@@ -232,7 +232,7 @@ struct ScanningRadar: View {
 
 /// Loops: grey "System Data" splits into colours, then messy files drop into a folder.
 struct WelcomeArt: View {
-    @State private var step = 0
+    @State private var step = Motion.isStatic ? 1 : 0
     private let colors: [Color] = [.orange, .yellow, .purple, .green, .blue, .pink]
 
     var body: some View {

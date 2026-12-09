@@ -41,9 +41,9 @@ extension RiskLevel {
 
     var sectionSubtitle: String {
         switch self {
-        case .safe: "Apps rebuild these by themselves. They go to the Trash, so you can change your mind."
-        case .review: "These might matter to you. You pick what goes, and it all goes to the Trash first."
-        case .guideOnly: "Kipple never touches these. It shows you the safe way to shrink them."
+        case .safe: "Rebuilt automatically. Goes to the Trash first."
+        case .review: "You pick what goes. Trash first, always."
+        case .guideOnly: "Kipple never touches these. It shows you Apple's safe way."
         }
     }
 

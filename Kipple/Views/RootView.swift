@@ -185,22 +185,20 @@ struct WelcomeView: View {
                 (Text("Make room. ") + Text("Make order.").foregroundColor(.accentColor))
                     .font(.system(size: 34, weight: .bold, design: .rounded))
                     .multilineTextAlignment(.center)
-                Text("Kipple finds what's filling your Mac, including the mysterious \"System Data\", and gives messy files clear names and the right folders.")
+                Text("See what's filling your Mac. Let messy files name and sort themselves.")
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: 560)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 520)
             }
 
-            VStack(alignment: .leading, spacing: 16) {
-                promise("internaldrive", .blue, "See what's using space", "and why, in plain English.")
-                promise("text.viewfinder", .purple, "Files that name themselves.", "Kipple reads PDFs, scans and screenshots on your Mac.")
-                promise("arrow.uturn.backward", .green, "Nothing is lost.", "Every change can be undone, and removals go to the Trash.")
-                promise("lock.fill", .orange, "No account, no cloud.", "Nothing ever leaves your Mac.")
+            HStack(spacing: 12) {
+                promise("internaldrive", .blue, "Explains space")
+                promise("text.viewfinder", .purple, "Names files")
+                promise("arrow.uturn.backward", .green, "Undo anything")
+                promise("lock.fill", .orange, "Stays on your Mac")
             }
-            .frame(maxWidth: 500, alignment: .leading)
-            .card(padding: 22, radius: 16)
-            .frame(maxWidth: 540)
 
             Button {
                 model.finishWelcome()
@@ -214,7 +212,7 @@ struct WelcomeView: View {
             .controlSize(.large)
             .keyboardShortcut(.defaultAction)
 
-            Text("First, Kipple looks at what's using space. That takes about a minute and changes nothing.")
+            Text("About a minute. Nothing changes while Kipple looks.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer(minLength: 20)
@@ -228,11 +226,13 @@ struct WelcomeView: View {
         }
     }
 
-    private func promise(_ symbol: String, _ tint: Color, _ title: String, _ rest: String) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            SymbolTile(name: symbol, size: 32, tint: tint)
-            (Text(title).fontWeight(.semibold) + Text(" " + rest).foregroundColor(.secondary))
-                .fixedSize(horizontal: false, vertical: true)
+    private func promise(_ symbol: String, _ tint: Color, _ title: String) -> some View {
+        VStack(spacing: 10) {
+            SymbolTile(name: symbol, size: 44, tint: tint)
+            Text(title).font(.callout.weight(.semibold)).lineLimit(1)
         }
+        .frame(width: 132)
+        .padding(.vertical, 16)
+        .card(padding: 0, radius: 16)
     }
 }
