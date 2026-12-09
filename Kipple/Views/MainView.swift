@@ -186,26 +186,37 @@ struct FreeableSummary: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 6) {
-            if model.freeableBytes > 0 {
-                Text("Kipple can free up to")
+            // Lead with what's safe right now; mention the rest honestly as "to review".
+            let review = max(0, model.freeableBytes - model.safeCleanBytes)
+            if model.safeCleanBytes > 0 {
+                Text("Safe to clean right now")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Text(model.safeCleanBytes.byteString)
+                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .foregroundStyle(.green)
+                    .contentTransition(.numericText())
+                if review > 0 {
+                    Text("+ \(review.byteString) more for you to review")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Button {
+                    model.cleanAllSafe()
+                } label: {
+                    Label("Clean up safe items", systemImage: model.isPro ? "sparkles" : "lock.fill")
+                        .padding(.horizontal, 4)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .help("Moves everything marked \"Safe to remove\" to the Trash, after you confirm")
+            } else if model.freeableBytes > 0 {
+                Text("For you to review")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Text(model.freeableBytes.byteString)
                     .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundStyle(.green)
-                    .contentTransition(.numericText())
-                if model.safeCleanBytes > 0 {
-                    Button {
-                        model.cleanAllSafe()
-                    } label: {
-                        Label("Clean up safe items · \(model.safeCleanBytes.byteString)",
-                              systemImage: model.isPro ? "sparkles" : "lock.fill")
-                            .padding(.horizontal, 4)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .help("Moves everything marked \"Safe to remove\" to the Trash, after you confirm")
-                }
+                    .foregroundStyle(.orange)
             }
         }
     }

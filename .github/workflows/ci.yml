@@ -30,6 +30,11 @@ jobs:
           { sw_vers; xcodebuild -version; swift --version; } 2>&1 | tee ci-out/toolchain.txt
           brew install xcodegen > ci-out/brew.txt 2>&1 || (cat ci-out/brew.txt; exit 1)
 
+      - name: Website culprit list matches the app
+        run: |
+          bash scripts/build-site-data.sh
+          git diff --exit-code site/culprits.js || { echo "::error::Run scripts/build-site-data.sh and commit site/culprits.js"; exit 1; }
+
       - name: Unit tests (KippleCore)
         id: tests
         run: |

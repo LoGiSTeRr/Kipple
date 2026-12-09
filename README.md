@@ -81,6 +81,16 @@ git archive origin/ci-logs screenshots | tar -x -C ./ci-screens   # all screensh
 
 Culprit verification reports land on `ci-verify-macos-14`, `ci-verify-macos-15` and `ci-verify-macos-26`.
 
+## Website (`site/`)
+
+Plain HTML, CSS and JavaScript. No build step, no frameworks, no trackers.
+
+- **Preview:** double-click `site/index.html`, or run `python -m http.server 8765 --directory site` and open http://127.0.0.1:8765.
+- **Try-it demo:** the "Try it right here" section is a clickable copy of the app (Make room / Make order) with sample data.
+- **Culprit list:** `site/culprits.js` is generated from the app's `Culprits.json` by `scripts/build-site-data.sh`. CI fails if you forget to run it.
+- **Links:** set `CONFIG.buyURL` and `CONFIG.downloadURL` at the top of `site/main.js` when the store and the DMG are live.
+- **Hosting:** Cloudflare Pages or Vercel, both free with private repos. Connect the repo, set the output directory to `site`, and leave the build command empty.
+
 ## Safety design
 
 These rules are enforced in code (`KippleCore`) and covered by tests.
