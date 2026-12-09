@@ -19,11 +19,9 @@ enum ScreenshotRenderer {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             MainActor.assumeIsolated {
                 log("rendering…")
-                Task { @MainActor in
-                    await render(to: URL(fileURLWithPath: path))
-                    log("done")
-                    exit(0)
-                }
+                render(to: URL(fileURLWithPath: path))
+                log("done")
+                exit(0)
             }
         }
     }
@@ -35,11 +33,11 @@ enum ScreenshotRenderer {
         var view: () -> AnyView
     }
 
-    static func render(to dir: URL) async {
+    static func render(to dir: URL) {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         log("building sample data")
         let sample = SampleData()
-        log("sample data ready: (sample.catalog.culprits.count) culprits")
+        log("sample data ready: \(sample.catalog.culprits.count) culprits")
 
         let scenes: [Shot] = [
             Shot(name: "01-welcome", size: CGSize(width: 920, height: 780),
@@ -109,14 +107,14 @@ enum ScreenshotRenderer {
                     .environment(model)
                     .frame(width: scene.size.width, height: scene.size.height, alignment: .top)
                     .background(Color(nsColor: .windowBackgroundColor))
-                await snapshot(root, size: scene.size, appearance: NSAppearance(named: appearanceName),
+                snapshot(root, size: scene.size, appearance: NSAppearance(named: appearanceName),
                                to: dir.appendingPathComponent("\(scene.name)-\(suffix).png"))
                 log("rendered \(scene.name)-\(suffix)")
             }
         }
     }
 
-    static func snapshot(_ view: some View, size: CGSize, appearance: NSAppearance?, to url: URL) async {
+    static func snapshot(_ view: some View, size: CGSize, appearance: NSAppearance?, to url: URL) {
         log("  hosting view")
         let hosting = NSHostingView(rootView: view)
         hosting.frame = CGRect(origin: .zero, size: size)
