@@ -116,12 +116,35 @@ struct RemovalLogView: View {
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(TidyModel.self) private var tidy
     @Environment(UpdaterModel.self) private var updater
 
     var body: some View {
         @Bindable var model = model
+        @Bindable var tidy = tidy
         @Bindable var updater = updater
         Form {
+            Section {
+                LabeledContent("Sorted files go to") {
+                    Menu(tidy.settings?.destination.title ?? "Not chosen yet") {
+                        Button("Folders in Documents") { tidy.setDestination(.documents) }
+                        Button("Folders in the same place") { tidy.setDestination(.sameFolder) }
+                        Button("Choose a Folder…") {
+                            if let d = tidy.chooseCustomDestination() { tidy.setDestination(d) }
+                        }
+                    }
+                    .fixedSize()
+                }
+                Toggle("Give files clearer names", isOn: $tidy.renameSetting)
+                    .disabled(tidy.settings == nil)
+                Toggle("Sort files into folders", isOn: $tidy.sortSetting)
+                    .disabled(tidy.settings == nil)
+                Text("Kipple reads files only on this Mac. Every rename and move can be undone in History.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } header: {
+                Text("Tidy")
+            }
+
             Section {
                 Toggle(isOn: $model.watcherEnabled) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -191,7 +214,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 520, height: 540)
+        .frame(width: 540, height: 680)
     }
 }
 

@@ -23,6 +23,13 @@ public struct DuplicateGroup: Sendable, Identifiable, Hashable {
     /// The copy Kipple suggests keeping.
     public var keep: URL
 
+    public init(id: String, size: Int64, files: [DuplicateFile], keep: URL) {
+        self.id = id
+        self.size = size
+        self.files = files
+        self.keep = keep
+    }
+
     /// Space freed by removing every extra copy.
     public var wastedBytes: Int64 { size * Int64(max(0, files.count - 1)) }
     public var extras: [DuplicateFile] { files.filter { $0.url != keep } }

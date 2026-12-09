@@ -509,8 +509,8 @@ struct LicenseView: View {
     var body: some View {
         VStack(spacing: 22) {
             VStack(spacing: 6) {
-                Text("Fix it all in one click").font(.title.weight(.bold))
-                Text("Looking is free forever. Fixing is a one-time $24. No subscription, no account.")
+                Text("Make room. Make order.").font(.title.weight(.bold))
+                Text("Looking and reading are free forever. Cleaning and tidying are a one-time $27. No subscription, no account.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -519,7 +519,8 @@ struct LicenseView: View {
                 PlanCard(name: "Free", price: "$0", note: "forever", highlighted: false, features: [
                     ("magnifyingglass", "See everything filling your Mac"),
                     ("text.bubble", "Plain-English explanations"),
-                    ("book", "Step-by-step guides"),
+                    ("text.viewfinder", "Preview new names and folders"),
+                    ("plus.square.on.square", "Find duplicates"),
                     ("lock.shield", "Nothing leaves your Mac"),
                 ]) {
                     Text(model.isPro ? "Included" : "Your current plan")
@@ -529,11 +530,13 @@ struct LicenseView: View {
                         .padding(.vertical, 6)
                         .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
-                PlanCard(name: "Pro", price: "$24", note: "once, yours forever", highlighted: true, features: [
+                PlanCard(name: "Pro", price: "$27", note: "once, yours forever", highlighted: true, features: [
                     ("sparkles", "One-click clean up"),
-                    ("exclamationmark.triangle", "Emergency mode when your Mac is full"),
-                    ("menubar.rectangle", "Menu bar watcher with weekly alerts"),
-                    ("arrow.uturn.backward", "Everything goes to the Trash first"),
+                    ("text.viewfinder", "Rename and sort files by what's inside"),
+                    ("bolt.fill", "Auto-tidy Downloads"),
+                    ("plus.square.on.square", "Remove duplicate copies"),
+                    ("exclamationmark.triangle", "Emergency mode and menu bar watcher"),
+                    ("arrow.uturn.backward", "Every change undoable"),
                 ]) {
                     if let url = model.purchaseURL {
                         Button {
@@ -569,7 +572,7 @@ struct LicenseView: View {
             }
         }
         .padding(28)
-        .frame(width: 600)
+        .frame(width: 640)
         .onAppear {
             guard !lifted else { return }
             withAnimation(.spring(duration: 0.6, bounce: 0.3).delay(0.15)) { lifted = true }

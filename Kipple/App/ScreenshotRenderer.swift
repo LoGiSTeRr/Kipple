@@ -145,6 +145,50 @@ enum ScreenshotRenderer {
                       $0.lastWatchCheck = Date().addingTimeInterval(-1800)
                   },
                   view: { AnyView(MenuBarView()) }),
+            Shot(name: "15-app-storage", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: sample.tidyPlan(), phase: .ready)
+                      m.sidebarSelection = .storage
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "16-tidy-choose", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: nil, folder: sample.downloads, plan: nil, phase: .idle)
+                      m.sidebarSelection = .tidy(sample.downloads.path)
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "17-tidy-read", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: nil, phase: .idle)
+                      m.sidebarSelection = .tidy(sample.downloads.path)
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "18-tidy-ready", size: CGSize(width: 1200, height: 1100),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: sample.tidyPlan(), phase: .ready)
+                      m.sidebarSelection = .tidy(sample.downloads.path)
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "19-duplicates", size: CGSize(width: 1200, height: 900),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: nil, phase: .idle,
+                                         duplicates: sample.duplicates())
+                      m.sidebarSelection = .duplicates
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "20-history", size: CGSize(width: 1200, height: 900),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: nil, phase: .idle,
+                                         batches: sample.batches())
+                      m.sidebarSelection = .history
+                  },
+                  view: { AnyView(AppShell()) }),
         ]
 
         for (suffix, appearanceName) in [("light", NSAppearance.Name.aqua), ("dark", NSAppearance.Name.darkAqua)] {
@@ -154,6 +198,7 @@ enum ScreenshotRenderer {
                 scene.setup(model)
                 let root = scene.view()
                     .environment(model)
+                    .environment(model.tidy)
                     .frame(width: scene.size.width, height: scene.size.height, alignment: .top)
                     .background(Color(nsColor: .windowBackgroundColor))
                 snapshot(root, size: scene.size, appearance: NSAppearance(named: appearanceName),
@@ -298,6 +343,78 @@ struct SampleData {
     func summary() -> FixSummary {
         let plans = safePlans()
         return FixSummary(reports: plans.map { FixReport(culprit: $0.culprit, succeeded: $0.items, failed: [], movedToTrash: true) })
+    }
+
+    // MARK: Tidy samples
+
+    var downloads: TidyFolder { TidyFolder(path: "/Users/anna/Downloads") }
+    private var docs: URL { URL(fileURLWithPath: "/Users/anna/Documents", isDirectory: true) }
+
+    private func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
+        DateComponents(calendar: .init(identifier: .gregorian), year: y, month: m, day: d, hour: 12).date!
+    }
+
+    func tidyPlan() -> TidyPlan {
+        func item(_ old: String, _ new: String?, _ kind: FileKind, _ org: String? = nil, _ amount: String? = nil,
+                  _ currency: String = "$", _ when: Date? = nil, status: TidyItem.Status = .ready, size: Int64 = 240_000) -> TidyItem {
+            let insight = Insight(kind: kind, confidence: status == .notSure ? 0.3 : 0.9, date: when, organization: org,
+                                  amount: amount.map { Money(amount: Decimal(string: $0)!, currency: currency) })
+            return TidyItem(source: downloads.url.appendingPathComponent(old), insight: insight, status: status,
+                            newName: new ?? old,
+                            destinationFolder: status == .notSure ? downloads.url : docs.appendingPathComponent(kind.folderName),
+                            size: size, isIncluded: status != .notSure)
+        }
+        let items = [
+            item("168623.pdf", "Kitepost Hosting invoice $1,511.52 2026-10-09.pdf", .invoice, "Kitepost Hosting", "1511.52", "$", date(2026, 10, 9)),
+            item("document (20).pdf", "Western Power bill £84.20 2026-10-29.pdf", .invoice, "Western Power", "84.20", "£", date(2026, 10, 29)),
+            item("Receipt_9217889.pdf", "ZipRide receipt €27.75 2026-11-02.pdf", .receipt, "ZipRide", "27.75", "€", date(2026, 11, 2)),
+            item("document.pdf", "Indus Airways ticket 2026-11-16.pdf", .ticket, "Indus Airways", nil, "$", date(2026, 11, 16)),
+            item("scan0004.pdf", "Lease agreement 2026-09-01.pdf", .contract, nil, nil, "$", date(2026, 9, 1)),
+            item("statement_oct.pdf", "Northbank bank statement 2026-10-31.pdf", .bankStatement, "Northbank", nil, "$", date(2026, 10, 31)),
+            item("IMG_4240.HEIC", "Photo 2026-11-04 at 19.22.10.HEIC", .photo, nil, nil, "$", date(2026, 11, 4)),
+            item("Screenshot 2026-11-28 at 10.14.03.png", nil, .screenshot, status: .nameKept),
+            item("Notion-3.12.0.dmg", nil, .installer, status: .nameKept, size: 98_000_000),
+            item("Figma-124.5.dmg", nil, .installer, status: .nameKept, size: 210_000_000),
+            item("tax-pack-2025.zip", nil, .archive, status: .nameKept),
+            item("budget-q4.xlsx", nil, .spreadsheet, status: .nameKept),
+            item("x7f2a9.bin", nil, .other, status: .notSure),
+        ]
+        return TidyPlan(folder: downloads.url, items: items, skipped: [("movie.mp4.crdownload", "It's still downloading.")])
+    }
+
+    func duplicates() -> [DuplicateGroup] {
+        let home = "/Users/anna"
+        func group(_ name: String, _ size: Int64, _ paths: [String]) -> DuplicateGroup {
+            let files = paths.map { DuplicateFile(url: URL(fileURLWithPath: "\(home)/\($0)/\(name)")) }
+            return DuplicateGroup(id: name, size: size, files: files, keep: files[0].url)
+        }
+        return [
+            group("Holiday video.mov", 1_840_000_000, ["Movies", "Downloads", "Desktop"]),
+            group("Figma-124.5.dmg", 210_000_000, ["Downloads", "Desktop"]),
+            group("Thesis final.pdf", 18_400_000, ["Documents", "Downloads", "Desktop", "Documents/Old"]),
+        ]
+    }
+
+    func batches() -> [ChangeBatch] {
+        let d = downloads.path
+        let changes = [
+            FileChange(kind: .move, from: "\(d)/168623.pdf", to: "\(docs.path)/Invoices/Kitepost Hosting invoice $1,511.52 2026-10-09.pdf",
+                       bytes: 240_000, folderLabel: "Invoices"),
+            FileChange(kind: .move, from: "\(d)/IMG_4240.HEIC", to: "\(docs.path)/Pictures/Photo 2026-11-04 at 19.22.10.HEIC",
+                       bytes: 3_200_000, folderLabel: "Pictures"),
+            FileChange(kind: .move, from: "\(d)/Notion-3.12.0.dmg", to: "\(docs.path)/Installers/Notion-3.12.0.dmg",
+                       bytes: 98_000_000, folderLabel: "Installers"),
+            FileChange(kind: .move, from: "\(d)/document.pdf", to: "\(docs.path)/Travel/Indus Airways ticket 2026-11-16.pdf",
+                       bytes: 120_000, folderLabel: "Travel", undone: true),
+        ]
+        return [
+            ChangeBatch(date: Date().addingTimeInterval(-600), title: "Tidied Downloads", changes: changes),
+            ChangeBatch(date: Date().addingTimeInterval(-86_400), title: "Auto-tidied Downloads", changes: Array(changes.prefix(2)),
+                        isAutomatic: true),
+            ChangeBatch(date: Date().addingTimeInterval(-3 * 86_400), title: "Removed duplicate copies",
+                        changes: [FileChange(kind: .trash, from: "\(d)/Figma-124.5.dmg", to: "/Users/anna/.Trash/Figma-124.5.dmg",
+                                             bytes: 210_000_000, folderLabel: "Trash")]),
+        ]
     }
 }
 #endif

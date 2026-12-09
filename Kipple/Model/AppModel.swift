@@ -54,6 +54,7 @@ final class AppModel {
     private(set) var fullDiskAccess: Bool
     private(set) var licenseState: LicenseState = .free
     var sheet: ActiveSheet? = nil
+    var sidebarSelection: SidebarItem? = .storage
     var isFixing = false
     var growthAlerts: [GrowthAlert] = []
     var lastWatchCheck: Date? = nil
@@ -93,6 +94,7 @@ final class AppModel {
     @ObservationIgnored let license: any LicenseService = StubLicenseService()
     @ObservationIgnored let removalLog = RemovalLog()
     @ObservationIgnored let identity = AppIdentityProvider()
+    @ObservationIgnored let tidy = TidyModel()
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var cachedWatcher: GrowthWatcher? = nil
     var watcher: GrowthWatcher {
@@ -117,6 +119,7 @@ final class AppModel {
             catalogSource = .bundled
             catalogError = error.localizedDescription
         }
+        tidy.app = self
         Task { await self.loadLicense() }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main

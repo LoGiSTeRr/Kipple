@@ -317,6 +317,7 @@ final class DuplicateTests: XCTestCase {
         let home = try TempHome()
         let original = try home.makeFile("Documents/report.pdf", bytes: 200_000)
         let data = try Data(contentsOf: original)
+        try home.makeDir("Downloads")
         try data.write(to: home.path("Downloads/report (1).pdf"))
         try FileManager.default.createDirectory(at: home.path("Desktop"), withIntermediateDirectories: true)
         try data.write(to: home.path("Desktop/report copy.pdf"))

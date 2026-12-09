@@ -63,6 +63,17 @@ public struct TidyItem: Sendable, Identifiable, Equatable {
     public var size: Int64
     public var isIncluded: Bool
 
+    public init(source: URL, insight: Insight, status: Status, newName: String, destinationFolder: URL,
+                size: Int64, isIncluded: Bool) {
+        self.source = source
+        self.insight = insight
+        self.status = status
+        self.newName = newName
+        self.destinationFolder = destinationFolder
+        self.size = size
+        self.isIncluded = isIncluded
+    }
+
     public var oldName: String { source.lastPathComponent }
     public var isRenamed: Bool { newName != oldName }
     public var isMoved: Bool { destinationFolder.standardizedFileURL.path != source.deletingLastPathComponent().standardizedFileURL.path }
@@ -74,6 +85,20 @@ public struct TidyPlan: Sendable {
     public var folder: URL
     public var items: [TidyItem]
     public var skipped: [(name: String, reason: String)]
+
+    public init(folder: URL, items: [TidyItem], skipped: [(name: String, reason: String)] = []) {
+        self.folder = folder
+        self.items = items
+        self.skipped = skipped
+    }
+
+    /// Destination folders with how many files go into each, biggest first.
+    public var folderCounts: [(folder: String, count: Int)] {
+        let moved = items.filter { $0.isIncluded && $0.isMoved }
+        return Dictionary(grouping: moved, by: { $0.destinationFolder.lastPathComponent })
+            .map { (folder: $0.key, count: $0.value.count) }
+            .sorted { $0.count > $1.count || ($0.count == $1.count && $0.folder < $1.folder) }
+    }
 
     public var changes: [TidyItem] { items.filter { $0.isIncluded && $0.changesSomething } }
 }

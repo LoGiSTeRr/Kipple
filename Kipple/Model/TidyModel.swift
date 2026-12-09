@@ -1,0 +1,405 @@
+import SwiftUI
+import AppKit
+import UserNotifications
+import UniformTypeIdentifiers
+import KippleCore
+
+enum SidebarItem: Hashable {
+    case storage
+    case tidy(String)
+    case duplicates
+    case history
+}
+
+/// A folder Kipple can tidy.
+struct TidyFolder: Identifiable, Hashable, Codable {
+    var path: String
+    var id: String { path }
+    var url: URL { URL(fileURLWithPath: path, isDirectory: true) }
+    var name: String { FileManager.default.displayName(atPath: path) }
+
+    var symbol: String {
+        switch url.lastPathComponent {
+        case "Downloads": "arrow.down.circle"
+        case "Desktop": "menubar.dock.rectangle"
+        case "Documents": "doc"
+        default: "folder"
+        }
+    }
+
+    static func home(_ name: String) -> TidyFolder {
+        TidyFolder(path: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(name).path)
+    }
+}
+
+enum TidyPhase: Equatable {
+    case idle
+    case reading
+    case ready
+    case applying
+    case done(String)
+}
+
+enum TidyFilter: String, CaseIterable, Identifiable {
+    case all = "All"
+    case renamed = "New names"
+    case kept = "Names kept"
+    case notSure = "Not sure"
+    var id: String { rawValue }
+}
+
+@MainActor
+@Observable
+final class TidyModel {
+    // Settings
+    var settings: TidySettings? {
+        didSet { save(settings, key: "tidySettings") }
+    }
+    var folders: [TidyFolder] {
+        didSet { save(folders, key: "tidyFolders") }
+    }
+    var autoTidyEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(autoTidyEnabled, forKey: "autoTidy")
+            autoTidy.update(enabled: autoTidyEnabled, folder: TidyFolder.home("Downloads").url)
+        }
+    }
+
+    // Per-folder state
+    var plans: [String: TidyPlan] = [:]
+    var phases: [String: TidyPhase] = [:]
+    var progress = ScanProgress.Snapshot()
+    var filter: TidyFilter = .all
+    var folderFilter: String? = nil
+    var lastBatch: ChangeBatch? = nil
+    var lastFailures: [String] = []
+
+    // Duplicates
+    var duplicateRoots: Set<String>
+    var duplicateGroups: [DuplicateGroup] = []
+    var duplicatePhase: TidyPhase = .idle
+    var duplicateKeep: [String: URL] = [:]
+
+    // History
+    var batches: [ChangeBatch] = []
+
+    @ObservationIgnored let history = ChangeHistory()
+    @ObservationIgnored private var autoTidyStorage: AutoTidyWatcher? = nil
+    var autoTidy: AutoTidyWatcher {
+        if let autoTidyStorage { return autoTidyStorage }
+        let watcher = AutoTidyWatcher(model: self)
+        autoTidyStorage = watcher
+        return watcher
+    }
+    @ObservationIgnored weak var app: AppModel?
+
+    init() {
+        settings = Self.load(TidySettings.self, key: "tidySettings")
+        folders = Self.load([TidyFolder].self, key: "tidyFolders") ?? [.home("Downloads"), .home("Desktop")]
+        autoTidyEnabled = UserDefaults.standard.bool(forKey: "autoTidy")
+        duplicateRoots = Set(["Downloads", "Desktop", "Documents"].map { TidyFolder.home($0).path })
+        Task { await loadHistory() }
+    }
+
+    var isPro: Bool { app?.isPro ?? false }
+
+    /// The sidebar switch: Pro only, and only once the user chose where sorted files go.
+    var autoTidySwitch: Bool {
+        get { autoTidyEnabled }
+        set {
+            guard isPro else { app?.sheet = .license; return }
+            guard settings != nil else { app?.sidebarSelection = .tidy(TidyFolder.home("Downloads").path); return }
+            autoTidyEnabled = newValue
+        }
+    }
+
+    func phase(_ folder: TidyFolder) -> TidyPhase { phases[folder.path] ?? .idle }
+    func plan(_ folder: TidyFolder) -> TidyPlan? { plans[folder.path] }
+
+    /// Files waiting to be tidied (for the sidebar badge).
+    func pendingCount(_ folder: TidyFolder) -> Int { plans[folder.path]?.changes.count ?? 0 }
+
+    // Settings bindings
+    var renameSetting: Bool {
+        get { settings?.renameFiles ?? true }
+        set { settings = settings.map { var s = $0; s.renameFiles = newValue; return s } }
+    }
+    var sortSetting: Bool {
+        get { settings?.sortFiles ?? true }
+        set { settings = settings.map { var s = $0; s.sortFiles = newValue; return s } }
+    }
+
+    func setDestination(_ destination: TidyDestination) {
+        var s = settings ?? TidySettings()
+        s.destination = destination
+        settings = s
+        plans = [:]
+        for f in folders where phases[f.path] != .reading { phases[f.path] = .idle }
+    }
+
+    static func icon(for url: URL) -> NSImage {
+        if FileManager.default.fileExists(atPath: url.path) { return NSWorkspace.shared.icon(forFile: url.path) }
+        return NSWorkspace.shared.icon(for: UTType(filenameExtension: url.pathExtension) ?? .data)
+    }
+
+    // MARK: Reading
+
+    func read(_ folder: TidyFolder) {
+        guard let settings, phase(folder) != .reading else { return }
+        phases[folder.path] = .reading
+        folderFilter = nil
+        let tracker = ScanProgress()
+        progress = .init()
+        let planner = TidyPlanner(settings: settings)
+        Task {
+            let poller = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    self?.progress = tracker.snapshot
+                    try? await Task.sleep(for: .milliseconds(120))
+                }
+            }
+            let plan = await planner.plan(folder: folder.url, progress: tracker)
+            poller.cancel()
+            plans[folder.path] = plan
+            phases[folder.path] = .ready
+        }
+    }
+
+    func items(_ folder: TidyFolder) -> [TidyItem] {
+        guard let plan = plans[folder.path] else { return [] }
+        return plan.items.filter { item in
+            let byFilter: Bool = switch filter {
+            case .all: true
+            case .renamed: item.status == .ready && item.isRenamed
+            case .kept: item.status == .nameKept
+            case .notSure: item.status == .notSure
+            }
+            let byFolder = folderFilter.map { item.destinationFolder.lastPathComponent == $0 } ?? true
+            return byFilter && byFolder
+        }
+    }
+
+    func toggle(_ item: TidyItem, in folder: TidyFolder) {
+        update(item, in: folder) { $0.isIncluded.toggle() }
+    }
+
+    func rename(_ item: TidyItem, to newBase: String, in folder: TidyFolder) {
+        let clean = Namer.sanitize(newBase)
+        guard !clean.isEmpty else { return }
+        let ext = (item.newName as NSString).pathExtension
+        update(item, in: folder) {
+            $0.newName = ext.isEmpty ? clean : "\(clean).\(ext)"
+            $0.isIncluded = true
+            if $0.status == .notSure { $0.status = .ready }
+        }
+    }
+
+    private func update(_ item: TidyItem, in folder: TidyFolder, _ change: (inout TidyItem) -> Void) {
+        guard var plan = plans[folder.path], let i = plan.items.firstIndex(where: { $0.id == item.id }) else { return }
+        change(&plan.items[i])
+        plans[folder.path] = plan
+    }
+
+    // MARK: Applying
+
+    func apply(_ folder: TidyFolder) {
+        guard isPro else { app?.sheet = .license; return }
+        guard let plan = plans[folder.path], let settings else { return }
+        phases[folder.path] = .applying
+        let root = settings.destination.root(for: folder.url, home: FileManager.default.homeDirectoryForCurrentUser)
+        let applier = TidyApplier(history: history, allowedSources: [folder.url], allowedDestinations: [root, folder.url])
+        let items = plan.changes
+        Task {
+            let report = await applier.apply(items, title: "Tidied \(folder.name)")
+            lastBatch = report.batch
+            lastFailures = report.failed.map { "\($0.item.oldName): \($0.reason)" }
+            let moved = report.batch.changes.count
+            withAnimation(.spring(duration: 0.5)) {
+                plans[folder.path] = nil
+                phases[folder.path] = .done("Tidied \(moved) file\(moved == 1 ? "" : "s").")
+            }
+            await loadHistory()
+        }
+    }
+
+    // MARK: History
+
+    func loadHistory() async {
+        batches = await history.batches()
+    }
+
+    func undo(_ batch: ChangeBatch) {
+        Task {
+            let report = await history.undo(batch: batch.id)
+            lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" }
+            if lastBatch?.id == batch.id { lastBatch = nil }
+            for f in folders where phases[f.path] != .reading { phases[f.path] = .idle }
+            await loadHistory()
+        }
+    }
+
+    func undo(_ change: FileChange) {
+        Task {
+            _ = await history.undo(change: change.id)
+            await loadHistory()
+        }
+    }
+
+    // MARK: Duplicates
+
+    func findDuplicates() {
+        duplicatePhase = .reading
+        let roots = duplicateRoots.map { URL(fileURLWithPath: $0) }
+        let tracker = ScanProgress()
+        Task {
+            let groups = await DuplicateFinder.find(in: roots, progress: tracker)
+            duplicateGroups = groups
+            duplicateKeep = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0.keep) })
+            duplicatePhase = .ready
+        }
+    }
+
+    var duplicateWaste: Int64 { duplicateGroups.reduce(0) { $0 + $1.wastedBytes } }
+
+    func removeDuplicates() {
+        guard isPro else { app?.sheet = .license; return }
+        let groups = duplicateGroups.map { g -> DuplicateGroup in
+            var g = g
+            g.keep = duplicateKeep[g.id] ?? g.keep
+            return g
+        }
+        duplicatePhase = .applying
+        Task {
+            let result = await DuplicateRemover(history: history).trashExtras(of: groups)
+            let n = result.batch.changes.count
+            withAnimation(.spring(duration: 0.5)) {
+                duplicateGroups = []
+                duplicatePhase = .done("Moved \(n) extra cop\(n == 1 ? "y" : "ies") to the Trash.")
+            }
+            lastFailures = result.failed.map { "\($0.0.url.lastPathComponent): \($0.1)" }
+            await loadHistory()
+        }
+    }
+
+    // MARK: Folders
+
+    func addFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Tidy This Folder"
+        panel.message = "Kipple will read the files in this folder (not its subfolders) and suggest names and folders."
+        if panel.runModal() == .OK, let url = panel.url {
+            let folder = TidyFolder(path: url.path)
+            if !folders.contains(folder) { folders.append(folder) }
+            app?.sidebarSelection = .tidy(folder.path)
+        }
+    }
+
+    func chooseCustomDestination() -> TidyDestination? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = "Put Sorted Files Here"
+        return panel.runModal() == .OK ? panel.url.map { .custom(path: $0.path) } : nil
+    }
+
+    // MARK: Persistence
+
+    private func save<T: Encodable>(_ value: T?, key: String) {
+        if let value, let data = try? JSONEncoder().encode(value) {
+            UserDefaults.standard.set(data, forKey: key)
+        } else {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
+    private static func load<T: Decodable>(_ type: T.Type, key: String) -> T? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    }
+
+    #if DEBUG
+    func loadPreview(settings: TidySettings?, folder: TidyFolder, plan: TidyPlan?, phase: TidyPhase,
+                     duplicates: [DuplicateGroup] = [], batches: [ChangeBatch] = []) {
+        self.settings = settings
+        if !folders.contains(folder) { folders.insert(folder, at: 0) }
+        plans[folder.path] = plan
+        phases[folder.path] = phase
+        duplicateGroups = duplicates
+        duplicateKeep = Dictionary(uniqueKeysWithValues: duplicates.map { ($0.id, $0.keep) })
+        duplicatePhase = duplicates.isEmpty ? .idle : .ready
+        self.batches = batches
+    }
+    #endif
+}
+
+/// Pro: watches Downloads and tidies new files a minute after they arrive.
+@MainActor
+final class AutoTidyWatcher {
+    private weak var model: TidyModel?
+    private var source: DispatchSourceFileSystemObject?
+    private var debounce: Task<Void, Never>?
+    private var sweep: Task<Void, Never>?
+
+    init(model: TidyModel) {
+        self.model = model
+    }
+
+    func update(enabled: Bool, folder: URL) {
+        stop()
+        guard enabled else { return }
+        let fd = open(folder.path, O_EVTONLY)
+        guard fd >= 0 else { return }
+        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: .write, queue: .main)
+        source.setEventHandler { [weak self] in
+            MainActor.assumeIsolated { self?.schedule(folder: folder, after: 70) }
+        }
+        source.setCancelHandler { close(fd) }
+        source.resume()
+        self.source = source
+        // Also look every 10 minutes, for files that were too new at the last look.
+        sweep = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(600))
+                await self?.run(folder: folder)
+            }
+        }
+    }
+
+    func stop() {
+        source?.cancel()
+        source = nil
+        debounce?.cancel()
+        sweep?.cancel()
+    }
+
+    private func schedule(folder: URL, after seconds: Double) {
+        debounce?.cancel()
+        debounce = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            await self?.run(folder: folder)
+        }
+    }
+
+    private func run(folder: URL) async {
+        guard let model, model.isPro, let settings = model.settings else { return }
+        let plan = await TidyPlanner(settings: settings).plan(folder: folder)
+        let confident = plan.items.filter { $0.status != .notSure && $0.changesSomething }
+        guard !confident.isEmpty else { return }
+        let root = settings.destination.root(for: folder, home: FileManager.default.homeDirectoryForCurrentUser)
+        let report = await TidyApplier(history: model.history, allowedSources: [folder], allowedDestinations: [root, folder])
+            .apply(confident, title: "Auto-tidied \(folder.lastPathComponent)", automatic: true)
+        await model.loadHistory()
+        let n = report.batch.changes.count
+        guard n > 0 else { return }
+        let content = UNMutableNotificationContent()
+        content.title = "Tidied \(n) new file\(n == 1 ? "" : "s") in \(folder.lastPathComponent)"
+        content.body = report.batch.changes.prefix(2).map(\.newName).joined(separator: ", ")
+            + (n > 2 ? " and \(n - 2) more. Undo anytime in History." : ". Undo anytime in History.")
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "autotidy-\(UUID())", content: content, trigger: nil),
+                                               withCompletionHandler: nil)
+    }
+}

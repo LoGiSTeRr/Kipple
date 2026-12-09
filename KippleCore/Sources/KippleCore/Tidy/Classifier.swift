@@ -269,15 +269,25 @@ public enum Classifier {
         let head = String(text.prefix(3_000))
         for match in detector.matches(in: head, range: NSRange(head.startIndex..., in: head)) {
             guard let date = match.date, date > earliest, date < latest else { continue }
-            // Ignore bare times ("10:30") that NSDataDetector turns into today's date.
+            // Only real dates: the text must show a year that matches. Phrases like "until 3" or "10:30"
+            // are turned into today's date by NSDataDetector and must be ignored.
             let snippet = (head as NSString).substring(with: match.range)
-            guard snippet.rangeOfCharacter(from: .decimalDigits) != nil, snippet.count >= 6 else { continue }
-            if Calendar.current.isDate(date, inSameDayAs: now), !snippet.contains(String(Calendar.current.component(.year, from: now))) {
-                continue
-            }
+            guard writtenYearMatches(snippet, date) else { continue }
             return date
         }
         return nil
+    }
+
+    static func writtenYearMatches(_ snippet: String, _ date: Date) -> Bool {
+        let year = Calendar(identifier: .gregorian).component(.year, from: date)
+        if snippet.range(of: #"\b(19|20)\d{2}\b"#, options: .regularExpression) != nil {
+            return snippet.contains(String(year))
+        }
+        // Numeric dates with a two-digit year: 14.03.26, 03/14/26
+        if snippet.range(of: #"\b\d{1,2}[./-]\d{1,2}[./-]\d{2}\b"#, options: .regularExpression) != nil {
+            return snippet.hasSuffix(String(format: "%02d", year % 100))
+        }
+        return false
     }
 
     // MARK: Who it's from

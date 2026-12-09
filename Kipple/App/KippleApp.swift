@@ -11,10 +11,11 @@ struct KippleApp: App {
         Window("Kipple", id: WindowID.main) {
             RootView()
                 .environment(model)
+                .environment(model.tidy)
                 .environment(updater)
-                .frame(minWidth: 780, minHeight: 600)
+                .frame(minWidth: 900, minHeight: 620)
         }
-        .defaultSize(width: 920, height: 760)
+        .defaultSize(width: 1120, height: 800)
         .commands {
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { updater.checkForUpdates() }
@@ -39,6 +40,7 @@ struct KippleApp: App {
         Settings {
             SettingsView()
                 .environment(model)
+                .environment(model.tidy)
                 .environment(updater)
         }
 

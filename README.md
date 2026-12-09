@@ -1,9 +1,9 @@
 # Kipple
 
-Kipple tells Mac owners what is filling their disk, especially the mysterious "System Data" in Settings, in plain English, and fixes it safely.
+Kipple tells Mac owners what is filling their disk, especially the mysterious "System Data" in Settings, in plain English, and fixes it safely. It also tidies messy folders: it reads files on the Mac, gives them clear names and sorts them into folders, with undo for everything.
 
-- **Free:** scan + explanations for everything it finds.
-- **Pro ($24, once):** one-click fixes, emergency mode, menu bar watcher with weekly growth alerts.
+- **Free:** scan + explanations for everything it finds; preview of new names and folders; duplicate finder.
+- **Pro ($27, once):** one-click cleanup, renaming and sorting files by content, auto-tidy Downloads, duplicate removal, emergency mode, menu bar watcher.
 - No subscription, no account, no analytics. The only network calls are license checks and update checks.
 
 macOS 14+, universal (Apple Silicon + Intel), Swift 6 + SwiftUI, not sandboxed (Developer ID), hardened runtime.
