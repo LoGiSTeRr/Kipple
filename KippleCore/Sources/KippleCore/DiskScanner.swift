@@ -357,15 +357,14 @@ public final class DiskScanner: Sendable {
 
     static func isExcluded(_ url: URL, culprit: Culprit, home: URL) -> Bool {
         guard !culprit.excludePaths.isEmpty else { return false }
-        let parent = url.deletingLastPathComponent().path
+        let parents = Set(PathKey.variants(of: url.deletingLastPathComponent().path).map { $0.lowercased() })
         let name = url.lastPathComponent
         for pattern in culprit.excludePaths {
             let expanded = PathPattern.expandTilde(pattern, home: home)
-            let pParent = (expanded as NSString).deletingLastPathComponent
             let pName = (expanded as NSString).lastPathComponent
-            if pParent.caseInsensitiveCompare(parent) == .orderedSame && PathPattern.matches(pName, name) {
-                return true
-            }
+            guard PathPattern.matches(pName, name) else { continue }
+            let pParents = PathKey.variants(of: (expanded as NSString).deletingLastPathComponent).map { $0.lowercased() }
+            if !parents.isDisjoint(with: pParents) { return true }
         }
         return false
     }

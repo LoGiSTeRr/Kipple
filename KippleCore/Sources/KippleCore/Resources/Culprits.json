@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026120901,
+  "catalogVersion": 2026120902,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -218,11 +218,14 @@
       "fix": "trash",
       "detector": "paths",
       "itemize": "children",
-      "paths": ["/Library/Application Support/com.apple.idleassetsd/Customer/4K*"],
+      "paths": [
+        "/Library/Application Support/com.apple.idleassetsd/Customer/4K*",
+        "/Library/Application Support/com.apple.idleassetsd/Customer/2K*"
+      ],
       "needsAdmin": true,
       "adminReason": "These videos belong to macOS, not to your user account, so Finder will ask for your Mac's password before moving them to the Trash.",
       "minimumBytes": 100000000,
-      "verification": "macOS 14+: videos in .../Customer/4KSDR240FPS. Owned by a system user, so moving them needs an admin password."
+      "verification": "Verified on macOS 15.8 (CI): Customer/ has 2KAVC, 2KHDR, 2KSDR, 4KHDR, 4KSDR, 4KSDR240FPS, owned by root:admin, not writable by the user, so moving them needs an admin password."
     },
     {
       "id": "trash",
@@ -413,7 +416,7 @@
       "needsAdmin": true,
       "adminReason": "Deleting snapshots is something only an administrator may do, so macOS will ask for your password.",
       "minimumBytes": 0,
-      "verification": "`tmutil listlocalsnapshots /` works without admin. Deleting is assumed to need admin; verify-culprits.sh checks."
+      "verification": "Verified on macOS 15.8 (CI): listing works without admin. `tmutil deletelocalsnapshots` exits 0 even when it fails, so Kipple re-lists snapshots afterwards to see what was really removed."
     },
     {
       "id": "cloud-folders",

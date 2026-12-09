@@ -55,8 +55,9 @@ check_one() {
   elif [ -e "$p" ]; then
     if ls "$p" >/dev/null 2>&1; then status="exists"; else status="exists, **not readable**"; fi
   else
-    # Distinguish "missing" from "parent not readable" (TCC).
-    if ls "$(dirname "$p")" >/dev/null 2>&1; then status="missing"; else status="**parent not readable**"; fi
+    # Distinguish "missing" from "parent exists but macOS won't let us look" (privacy protection).
+    local parent; parent="$(dirname "$p")"
+    if [ -e "$parent" ] && ! ls "$parent" >/dev/null 2>&1; then status="**parent not readable**"; else status="missing"; fi
   fi
   owner=$( [ -e "$p" ] && stat -f '%Su' "$p" 2>/dev/null || echo "–")
   # Moving to the Trash needs write permission on the parent folder.
@@ -84,10 +85,15 @@ while IFS=$'\t' read -r id fda admin pattern; do
   if [[ "$expanded" == *"*"* ]]; then
     matched=0
     shopt -s nullglob
-    for match in $expanded; do matched=1; check_one "$id" "$fda" "$admin" "$match"; done
+    # Paths contain spaces: split only on newlines, but still glob.
+    OLDIFS="$IFS"; IFS=$'\n'
+    matches=( $expanded )
+    IFS="$OLDIFS"
+    for match in "${matches[@]}"; do matched=1; check_one "$id" "$fda" "$admin" "$match"; done
     shopt -u nullglob
     if [ $matched -eq 0 ]; then
-      if ls "$(dirname "$expanded")" >/dev/null 2>&1; then st="no matches"; else st="**parent not readable**"; fi
+      parent="$(dirname "$expanded")"
+      if [ -e "$parent" ] && ! ls "$parent" >/dev/null 2>&1; then st="**parent not readable**"; else st="no matches"; fi
       echo "| $id | \`${pattern}\` | $st | – | – | – | $fda / $admin |"
     fi
   else

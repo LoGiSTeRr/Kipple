@@ -53,7 +53,7 @@ jobs:
           exit $status
 
       - name: Check universal binary and app size
-        if: steps.build.outcome == 'success'
+        if: always() && steps.build.outcome == 'success'
         run: |
           APP=build/DerivedData/Build/Products/Release/Kipple.app
           {
@@ -67,7 +67,7 @@ jobs:
 
       - name: UI screenshots (Debug build renders every screen, light + dark)
         id: screenshots
-        if: steps.build.outcome == 'success'
+        if: always() && steps.build.outcome == 'success'
         run: |
           set +e
           xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Debug \
