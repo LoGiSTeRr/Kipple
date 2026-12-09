@@ -70,9 +70,21 @@ final class AppModel {
     }
 
     /// Bound to the MenuBarExtra. Only shown for Pro with the watcher on.
-    var menuBarInserted = false {
-        didSet {
-            if !menuBarInserted && watcherEnabled && licenseState.isPro { watcherEnabled = false }
+    ///
+    /// SwiftUI writes this binding back on every scene update. An @Observable property announces a
+    /// change on *every* write, even of the same value, which re-runs the scene and writes again:
+    /// an endless update loop (100% CPU at launch). So equal writes are ignored here.
+    @ObservationIgnored private var menuBarInsertedStorage = false
+    var menuBarInserted: Bool {
+        get {
+            access(keyPath: \.menuBarInserted)
+            return menuBarInsertedStorage
+        }
+        set {
+            guard newValue != menuBarInsertedStorage else { return }
+            withMutation(keyPath: \.menuBarInserted) { menuBarInsertedStorage = newValue }
+            // The user removed the icon from the menu bar: treat that as turning the watcher off.
+            if !newValue && watcherEnabled && licenseState.isPro { watcherEnabled = false }
         }
     }
 

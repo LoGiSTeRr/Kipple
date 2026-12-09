@@ -97,6 +97,23 @@ jobs:
           cat ci-out/screenshots.log
           exit $status
 
+      - name: Launch smoke test (app must start and sit idle, not spin)
+        id: smoke
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          APP=build/DebugData/Build/Products/Debug/Kipple.app
+          [ -d "$APP" ] || { echo "debug app missing"; exit 1; }
+          "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES > ci-out/smoke.log 2>&1 &
+          pid=$!
+          sleep 12
+          if ! kill -0 "$pid" 2>/dev/null; then echo "App exited or crashed at launch" | tee -a ci-out/smoke.log; exit 1; fi
+          cpu=$(ps -o %cpu= -p "$pid" | tr -d ' ')
+          echo "CPU after 12 s idle: ${cpu}%" | tee -a ci-out/smoke.log
+          sample "$pid" 2 -file ci-out/smoke-sample.txt > /dev/null 2>&1 || true
+          kill "$pid" 2>/dev/null || true
+          # A healthy idle app is near 0%. An update loop pins a core at ~100%.
+          awk -v c="$cpu" 'BEGIN { exit (c > 40) ? 1 : 0 }' || { echo "::error::App is busy while idle (${cpu}% CPU), likely an update loop"; exit 1; }
+
       - name: Summary
         if: always()
         run: |
@@ -106,6 +123,7 @@ jobs:
             echo "- Unit tests: ${{ steps.tests.outcome }}"
             echo "- Build: ${{ steps.build.outcome }}"
             echo "- Screenshots: ${{ steps.screenshots.outcome }}"
+            echo "- Launch smoke test: ${{ steps.smoke.outcome }}"
             echo
             echo "## Build errors"
             echo '```'
