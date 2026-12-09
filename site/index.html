@@ -39,6 +39,12 @@
     <symbol id="i-fold" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 4.5a2 2 0 0 1 2-2h4.2l2 2.2h8.8a2 2 0 0 1 2 2v9.8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/><path d="M2.5 7.6h19"/></symbol>
     <symbol id="i-bin" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h15M9.5 4.5V2.8h5v1.7M6 4.5l1 13h10l1-13M10.3 8v6.5M13.7 8v6.5"/></symbol>
     <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h6" stroke-linecap="round"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3 9.5h4.5M3 14.5h4.5M16.5 9.5H21M16.5 14.5H21"/></symbol>
+    <symbol id="i-hammer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m13 7.5-8.8 8.8a1.8 1.8 0 0 0 2.5 2.5L15.5 10"/><path d="m11.5 6 3-3 6.5 6.5-3 3z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-disc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3.5" width="16" height="17" rx="3"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="11" r=".8" fill="currentColor"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 5.5h3"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
     <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M4.5 2.8v17l4.4-4.2 2.9 6.6 2.9-1.3-2.8-6.5h6.3z" fill="#151515" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
@@ -76,9 +82,9 @@
             <div class="sbtop"><div class="lights"><i></i><i></i><i></i></div><span class="tb"><svg><use href="#i-sidebar"/></svg></span></div>
             <div class="search"><svg class="i"><use href="#i-search"/></svg>Find a file by what's in it</div>
             <h6>Space</h6>
-            <div class="sb"><svg><use href="#i-drive"/></svg>Storage<span class="n" id="sbFree">6.4 GB</span></div>
+            <div class="sb on" id="sbStorage" data-act="clean"><svg><use href="#i-drive"/></svg>Storage<span class="n" id="sbFree">6.4 GB</span></div>
             <h6>Tidy</h6>
-            <div class="sb on"><svg><use href="#i-down"/></svg>Downloads<span class="n" id="sbCount">234</span></div>
+            <div class="sb" id="sbDown" data-act="sort"><svg><use href="#i-down"/></svg>Downloads<span class="n" id="sbCount">234</span></div>
             <div class="sb"><svg><use href="#i-desk"/></svg>Desktop<span class="n">38</span></div>
             <div class="sb"><svg><use href="#i-docs"/></svg>Documents</div>
             <h6>Clean up</h6>
@@ -86,19 +92,33 @@
             <div class="sb"><svg><use href="#i-clock"/></svg>History</div>
             <div class="autosort"><svg class="i" style="color:#c8802a;width:15px;height:15px"><use href="#i-bolt"/></svg><div><b>Auto-tidy</b><small>Off</small></div><span class="switch"></span></div>
           </aside>
-          <div class="main">
+          <div class="main" id="main" data-act="clean">
             <div class="mtop">
               <div class="tools"><span class="tb"><svg><use href="#i-refresh"/></svg></span><span class="tb"><svg><use href="#i-gear"/></svg></span></div>
               <div class="mright">
                 <div class="pill low" id="freePill"><svg><use href="#i-drive"/></svg><span id="free">6.4 GB free</span></div>
-                <button class="abtn" id="sortBtn"><svg><use href="#i-sparkle"/></svg><span>Sort 234 files</span></button>
+                <button class="abtn" id="actBtn"><svg><use href="#i-sparkle"/></svg><span>Free up 41 GB</span></button>
               </div>
             </div>
             <svg class="enso" id="enso" viewBox="0 0 132 116" aria-hidden="true"></svg>
             <div class="mhead">
               <div class="app-k"><img src="assets/icon.png" alt="">Kipple</div>
-              <h4>Your <span class="ac">Downloads</span>, ready to sort</h4>
-              <div class="status"><span class="dot" id="dot"></span><span id="status">234 files · 8 folders · 41 GB of leftovers</span></div>
+              <h4 id="h4">Your Mac is <span class="ac">almost full</span></h4>
+              <div class="status"><span class="dot" id="dot"></span><span id="status">6.4 GB free of 256 GB</span></div>
+            </div>
+            <div class="cboard" id="cboard">
+              <div class="caph"><span><b class="disk">Macintosh HD</b>&nbsp; 256 GB</span><span class="cfree" id="cfree"><b id="cfreeN">6.4 GB</b> free</span></div>
+              <div class="capbar" id="capbar"><i class="apps" style="flex-basis:17.2%"></i><i class="docs" style="flex-basis:11.7%"></i><i class="pics" style="flex-basis:9.2%"></i><i class="sys" id="capSys" style="flex-basis:59.4%"><span>System Data</span></i><i class="free" id="capFree"><span id="capFreeL"></span></i></div>
+              <div class="capkey"><span><i class="apps"></i>Apps</span><span><i class="docs"></i>Documents</span><span><i class="pics"></i>Photos</span><span><i class="sys"></i>System Data</span><span><i class="fr"></i>Free</span></div>
+              <div class="ccards">
+                <div class="ccard safe" id="csafe"><div class="cch"><b>Safe to clean</b><small>Goes to the Trash first</small><span class="ctot" id="ctot">41 GB</span></div>
+                  <div class="crow" data-gb="18.2"><span class="ico" style="--c:#d29a55"><svg><use href="#i-film"/></svg></span><div class="cn"><b>Video previews</b><small>Made while you edit. They come back if needed.</small></div><span class="sz">18.2 GB</span><span class="ck"><svg><use href="#i-check"/></svg></span></div><div class="crow" data-gb="12.4"><span class="ico" style="--c:#7b9fd6"><svg><use href="#i-hammer"/></svg></span><div class="cn"><b>Xcode build files</b><small>Leftovers from building apps.</small></div><span class="sz">12.4 GB</span><span class="ck"><svg><use href="#i-check"/></svg></span></div><div class="crow" data-gb="6.1"><span class="ico" style="--c:#c9926e"><svg><use href="#i-layers"/></svg></span><div class="cn"><b>App caches</b><small>Apps rebuild these on their own.</small></div><span class="sz">6.1 GB</span><span class="ck"><svg><use href="#i-check"/></svg></span></div><div class="crow" data-gb="4.3"><span class="ico" style="--c:#a08f78"><svg><use href="#i-disc"/></svg></span><div class="cn"><b>Old installers</b><small>Apps you already installed.</small></div><span class="sz">4.3 GB</span><span class="ck"><svg><use href="#i-check"/></svg></span></div>
+                  <div class="cdone"><span class="ok"><svg><use href="#i-check"/></svg></span><div><b>All clean</b><small>41 GB is in the Trash, if you change your mind.</small></div></div>
+                </div>
+                <div class="ccard look"><div class="cch"><b>Have a look first</b><small>You decide</small></div>
+                  <div class="crow"><span class="ico" style="--c:#9a8fd0"><svg><use href="#i-phone"/></svg></span><div class="cn"><b>iPhone backups</b><small>Two old backups of one phone.</small></div><span class="sz">54 GB</span><span class="tag">Look</span></div><div class="crow"><span class="ico" style="--c:#6fb08f"><svg><use href="#i-cube"/></svg></span><div class="cn"><b>Docker disk</b><small>Space your containers reserve.</small></div><span class="sz">31 GB</span><span class="tag">Look</span></div><div class="crow"><span class="ico" style="--c:#d68aa8"><svg><use href="#i-sparkle"/></svg></span><div class="cn"><b>AI models</b><small>Downloaded by apps like Ollama.</small></div><span class="sz">12 GB</span><span class="tag">Look</span></div>
+                </div>
+              </div>
             </div>
             <div class="board" id="board">
               <div class="col l" id="colL"><div class="colh">Paperwork</div></div>
@@ -107,7 +127,7 @@
             </div>
           </div>
         </div>
-        <div class="notice" id="notice"><img src="assets/icon.png" alt=""><div><b>Sorted 234 files</b><span>8 folders · 41 GB moved to the Trash</span></div><button id="nUndo">Undo</button></div>
+        <div class="notice" id="notice"><img src="assets/icon.png" alt=""><div><b id="nT">Freed 41 GB</b><span id="nS">4 items moved to the Trash</span></div><button id="nUndo">Undo</button></div>
         <div class="cursor" id="cursor"><svg><use href="#i-cursor"/></svg><span class="ring"></span></div>
       </div>
       </div>
@@ -117,6 +137,7 @@
 
     <div class="controls in-5">
       <button class="chip on" id="playChip"><svg class="i"><use href="#i-sparkle"/></svg><span>Playing on its own</span></button>
+      <button class="chip" id="cleanChip"><kbd>C</kbd> Clean up</button>
       <button class="chip" id="sortChip"><kbd>S</kbd> Sort</button>
       <button class="chip" id="undoChip"><kbd>⌘Z</kbd> Undo</button>
     </div>
@@ -190,9 +211,15 @@
       <article class="fcard rv" data-scene="map">
         <div class="scene">
           <div class="k"><div class="app-k"><img src="assets/icon.png" alt="">Kipple</div><b>What's using your Mac</b></div>
-          <div class="sd-panel"><div class="sd-bar"><i style="flex:0 0 12%;background:#5b8def"></i><i style="flex:0 0 9%;background:#e8b54a"></i><span class="grey" id="greyLbl">System Data · 152 GB</span></div><div class="tmap" id="tmap"></div></div>
+          <div class="zm" id="zm">
+            <div class="zh"><span>Macintosh HD</span><span><b>6.4 GB</b> free</span></div>
+            <div class="zbar"><i style="flex-basis:17.2%;background:#8aa3c8"></i><i style="flex-basis:11.7%;background:#d6b26e"></i><i style="flex-basis:9.2%;background:#93b79c"></i><i class="sys" id="zsys"><span>System Data · 152 GB</span></i><i class="fr"></i></div>
+            <svg class="zlines" id="zlines" aria-hidden="true"><path/></svg>
+            <div class="zbig" id="zbig"></div>
+            <div class="zkey" id="zkey"></div>
+          </div>
         </div>
-        <div class="tx"><h3>Explains System Data, <span class="ac">in plain English.</span></h3><p>The grey bar from Settings, broken into things you recognise.</p></div>
+        <div class="tx"><h3>Explains System Data, <span class="ac">in plain English.</span></h3><p>The grey bar from Settings, opened up.</p></div>
       </article>
       <article class="fcard rv d1" data-scene="invoice">
         <div class="scene">
