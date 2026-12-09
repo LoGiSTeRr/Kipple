@@ -8,20 +8,28 @@ struct RemovalLogView: View {
     @State private var entries: [RemovalLogEntry] = []
     @State private var message: String?
 
+    private var inTrash: [RemovalLogEntry] { entries.filter(\.canPutBack) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if entries.isEmpty {
-                ContentUnavailableView("Nothing removed yet", systemImage: "list.bullet.rectangle",
-                                       description: Text("Everything Kipple moves to the Trash shows up here, so you can always find it again."))
+                ContentUnavailableView {
+                    Label("Nothing removed yet", systemImage: "clock.arrow.circlepath")
+                } description: {
+                    Text("Everything Kipple moves to the Trash shows up here, with the date, size and where it came from, so you can always find it again.")
+                }
             } else {
+                header
+                Divider()
                 Table(entries) {
-                    TableColumn("Date") { e in
+                    TableColumn("When") { e in
                         Text(e.date.formatted(date: .abbreviated, time: .shortened))
+                            .foregroundStyle(.secondary)
                     }
                     .width(min: 120, ideal: 140)
                     TableColumn("What") { e in
-                        VStack(alignment: .leading) {
-                            Text(e.itemTitle)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(e.itemTitle).lineLimit(1)
                             Text(e.culpritName).font(.caption).foregroundStyle(.secondary)
                         }
                         .help(e.originalPath ?? "")
@@ -30,32 +38,60 @@ struct RemovalLogView: View {
                         Text(e.bytes > 0 ? e.bytes.byteString : "–").monospacedDigit()
                     }
                     .width(min: 70, ideal: 80)
-                    TableColumn("Where it went") { e in
+                    TableColumn("Where it is now") { e in
                         HStack {
-                            Text(status(e)).foregroundStyle(.secondary)
+                            Label(status(e).text, systemImage: status(e).symbol)
+                                .foregroundStyle(status(e).color)
                             Spacer()
                             if e.canPutBack {
-                                Button("Put Back") { putBack(e) }.controlSize(.small)
+                                Button("Put Back") { putBack(e) }
+                                    .controlSize(.small)
+                                    .help("Move it back to \(e.originalPath ?? "where it was")")
                             }
                         }
                     }
-                    .width(min: 180, ideal: 220)
+                    .width(min: 200, ideal: 240)
                 }
             }
             if let message {
-                Text(message).font(.callout).foregroundStyle(.secondary).padding(8)
+                Label(message, systemImage: "info.circle")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .padding(10)
             }
         }
         .navigationTitle("Removal Log")
         .task { await reload() }
     }
 
-    private func status(_ e: RemovalLogEntry) -> String {
-        if e.restored { return "Put back" }
+    private var header: some View {
+        HStack(spacing: 14) {
+            SymbolTile(name: "trash.fill", size: 40, tint: .accentColor)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(entries.count) item\(entries.count == 1 ? "" : "s") removed, \(entries.reduce(Int64(0)) { $0 + $1.bytes }.byteString) in total")
+                    .font(.headline)
+                Text(inTrash.isEmpty
+                     ? "Nothing is waiting in the Trash."
+                     : "\(inTrash.count) still in the Trash and can be put back with one click.")
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button {
+                NSWorkspace.shared.open(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash"))
+            } label: {
+                Label("Open Trash", systemImage: "trash")
+            }
+        }
+        .padding(16)
+    }
+
+    private func status(_ e: RemovalLogEntry) -> (text: String, symbol: String, color: Color) {
+        if e.restored { return ("Put back", "arrow.uturn.backward.circle.fill", .green) }
         switch e.method {
-        case .trash: return e.canPutBack ? "In the Trash" : "Trash emptied"
-        case .trashWithFinder: return "Moved to the Trash by Finder"
-        case .permanent: return "Removed for good"
+        case .trash:
+            return e.canPutBack ? ("In the Trash", "trash.fill", .secondary) : ("Trash emptied", "checkmark.circle", .secondary)
+        case .trashWithFinder: return ("Moved to the Trash by Finder", "trash.fill", .secondary)
+        case .permanent: return ("Removed for good", "xmark.circle", .orange)
         }
     }
 
@@ -86,29 +122,48 @@ struct SettingsView: View {
         @Bindable var model = model
         @Bindable var updater = updater
         Form {
-            Section("Menu bar watcher") {
-                Toggle("Show free space in the menu bar and warn me when something grows fast",
-                       isOn: $model.watcherEnabled)
-                    .disabled(!model.isPro)
-                if !model.isPro {
-                    Text("Part of Kipple Pro.").font(.caption).foregroundStyle(.secondary)
+            Section {
+                Toggle(isOn: $model.watcherEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Menu bar watcher")
+                        Text("Shows free space in the menu bar and lets you know when something grows fast, like \"WhatsApp grew 14 GB this week\".")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }
+                .disabled(!model.isPro)
+                if !model.isPro {
+                    HStack {
+                        Label("Part of Kipple Pro", systemImage: "lock.fill").foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Learn more…") { model.sheet = .license }
+                    }
+                }
+            } header: {
+                Text("Watcher")
             }
-            Section("Privacy") {
-                LabeledContent("Full Disk Access") {
-                    Text(model.fullDiskAccess ? "On" : "Off")
+
+            Section {
+                LabeledContent {
+                    Label(model.fullDiskAccess ? "On" : "Off",
+                          systemImage: model.fullDiskAccess ? "checkmark.circle.fill" : "minus.circle")
+                        .foregroundStyle(model.fullDiskAccess ? Color.green : Color.secondary)
+                } label: {
+                    Text("Full Disk Access")
                 }
                 if !model.fullDiskAccess {
                     Button("Turn on Full Disk Access…") { model.sheet = .fullDiskAccess }
                 }
-                Text("Kipple makes no network calls except license and update checks. No analytics.")
+                Text("Kipple makes no network calls except license and update checks. No analytics, no account.")
                     .font(.caption).foregroundStyle(.secondary)
+            } header: {
+                Text("Privacy")
             }
-            Section("License") {
+
+            Section {
                 LabeledContent("Status") {
                     switch model.licenseState {
                     case .free: Text("Free")
-                    case .pro(let licensee): Text("Pro · \(licensee)")
+                    case .pro(let licensee): Label("Pro · \(licensee)", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
                     }
                 }
                 if model.isPro {
@@ -116,8 +171,11 @@ struct SettingsView: View {
                 } else {
                     Button("Get Kipple Pro…") { model.sheet = .license }
                 }
+            } header: {
+                Text("License")
             }
-            Section("Updates") {
+
+            Section {
                 if updater.isAvailable {
                     Toggle("Check for updates automatically", isOn: $updater.automaticallyChecks)
                     Button("Check Now") { updater.checkForUpdates() }
@@ -125,12 +183,15 @@ struct SettingsView: View {
                     Text("Updates aren't set up in this build.").foregroundStyle(.secondary)
                 }
                 LabeledContent("Space hog list") {
-                    Text("version \(model.catalog.catalogVersion) (\(model.catalogSource == .bundled ? "built in" : "downloaded"))")
+                    Text("version \(String(model.catalog.catalogVersion)) · \(model.catalogSource == .bundled ? "built in" : "downloaded")")
+                        .foregroundStyle(.secondary)
                 }
+            } header: {
+                Text("Updates")
             }
         }
         .formStyle(.grouped)
-        .frame(width: 520, height: 520)
+        .frame(width: 520, height: 540)
     }
 }
 
@@ -142,38 +203,57 @@ struct MenuBarView: View {
     @State private var checking = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("Kipple", systemImage: "internaldrive.fill").font(.headline)
+                Spacer()
+                if let last = model.lastWatchCheck {
+                    Text("checked \(last.formatted(.relative(presentation: .named)))")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
             if let disk = model.disk {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("\(disk.availableBytes.byteString) free")
-                        .font(.title2.weight(.semibold))
-                    ProgressView(value: Double(disk.usedBytes), total: Double(max(disk.totalBytes, 1)))
-                        .tint(disk.isCriticallyLow ? Color.red : Color.accentColor)
+                        .font(.system(size: 26, weight: .bold, design: .rounded))
+                        .foregroundStyle(disk.isCriticallyLow ? Color.red : Color.primary)
+                    ShareBar(fraction: Double(disk.usedBytes) / Double(max(disk.totalBytes, 1)),
+                             color: disk.isCriticallyLow ? .red : .accentColor, height: 7)
                     Text("\(disk.usedBytes.byteString) used of \(disk.totalBytes.byteString)")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Divider()
-            if model.growthAlerts.isEmpty {
-                Label("Nothing grew much this week.", systemImage: "checkmark.circle")
-                    .foregroundStyle(.secondary)
-            } else {
-                Text("Growing fast").font(.headline)
-                ForEach(model.growthAlerts) { alert in
-                    Label(alert.message, systemImage: "arrow.up.right")
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("This week").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                if model.growthAlerts.isEmpty {
+                    Label("Nothing grew much. All calm.", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                } else {
+                    ForEach(model.growthAlerts) { alert in
+                        HStack(spacing: 10) {
+                            Image(systemName: "arrow.up.right.circle.fill")
+                                .foregroundStyle(.orange)
+                                .font(.title3)
+                            Text(alert.message).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
                 }
             }
-            if let last = model.lastWatchCheck {
-                Text("Checked \(last.formatted(.relative(presentation: .named)))")
-                    .font(.caption).foregroundStyle(.tertiary)
-            }
+
             Divider()
             HStack {
-                Button("Open Kipple") {
+                Button {
                     openWindow(id: WindowID.main)
-                    NSApp.activate(ignoringOtherApps: true)
+                    NSApp.activate()
+                } label: {
+                    Text("Open Kipple")
                 }
-                Spacer()
+                .buttonStyle(.borderedProminent)
                 Button(checking ? "Checking…" : "Check Now") {
                     checking = true
                     Task {
@@ -182,7 +262,13 @@ struct MenuBarView: View {
                     }
                 }
                 .disabled(checking)
-                Button("Quit") { NSApp.terminate(nil) }
+                Spacer()
+                Button {
+                    NSApp.terminate(nil)
+                } label: {
+                    Image(systemName: "power")
+                }
+                .help("Quit Kipple")
             }
         }
         .padding(16)

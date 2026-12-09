@@ -48,4 +48,22 @@ Legend: **FDA** = needs Full Disk Access to read · **Admin** = needs an adminis
 
 ## CI results
 
-_To be filled in from the first CI run's job summary._
+### macOS 15.8.2 (24H232), arm64, GitHub runner with Xcode 16.4 (2026-12-09)
+
+Confirmed:
+- `xcode-select -p` → `/Applications/Xcode_16.4.app/Contents/Developer`; `simctl` lives in `…/usr/bin/simctl`.
+- `simctl runtime list -j` returns a dictionary keyed by UUID with `identifier`, `runtimeIdentifier`, `version`, `build`,
+  `sizeBytes` and `deletable`, exactly what `CommandDetectors.parseRuntimes` reads. On macOS 15, runtimes are stored as
+  cryptex disk images under `/System/Library/AssetsV2/…` (deleted only through `simctl`, never by path).
+- `tmutil listlocalsnapshots /` works without admin. **`tmutil deletelocalsnapshots <date>` prints "Failed to delete…"
+  but exits 0**, so the exit code can't be trusted. Kipple re-lists snapshots after deleting to report what really went.
+- Aerial videos: `/Library/Application Support/com.apple.idleassetsd/Customer/` holds `2KAVC`, `2KHDR`, `2KSDR`, `4KHDR`,
+  `4KSDR` and `4KSDR240FPS`, all `root:admin`, `drwxr-xr-x`, so the user can't trash them without an admin password.
+  The catalog now covers `2K*` and `4K*`.
+- `/System/Volumes/Data/.Spotlight-V100` and `/Library/Caches/com.apple.iconservices.store` exist but aren't readable
+  (shown as "macOS keeps this private"). `/System/Volumes/VM` is readable.
+- Apple Intelligence: the runner (a VM without Apple Intelligence) only has `com_apple_MobileAsset_UAF_Siri_*` assets, so
+  the generative-model folder name is still **unverified**. Needs a real Apple Silicon Mac with Apple Intelligence on.
+
+Still to check on a real, lived-in Mac: Adobe, WhatsApp, Mail Downloads, iOS backups, Docker, Steam, Ollama/LM Studio,
+cloud folders (none exist on a clean runner), and the Docker folder's privacy prompt.

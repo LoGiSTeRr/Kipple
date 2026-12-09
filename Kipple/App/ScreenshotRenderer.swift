@@ -15,9 +15,16 @@ enum ScreenshotRenderer {
     static func runIfRequested() {
         guard let path = ProcessInfo.processInfo.environment["KIPPLE_RENDER_SCREENSHOTS"] else { return }
         log("screenshot renderer starting: \(path)")
-        Task { @MainActor in
-            await render(to: URL(fileURLWithPath: path))
-            exit(0)
+        // Let SwiftUI finish launching (its own windows, scenes) before we start.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            MainActor.assumeIsolated {
+                log("rendering…")
+                Task { @MainActor in
+                    await render(to: URL(fileURLWithPath: path))
+                    log("done")
+                    exit(0)
+                }
+            }
         }
     }
 
@@ -30,7 +37,9 @@ enum ScreenshotRenderer {
 
     static func render(to dir: URL) async {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        log("building sample data")
         let sample = SampleData()
+        log("sample data ready: (sample.catalog.culprits.count) culprits")
 
         let scenes: [Shot] = [
             Shot(name: "01-welcome", size: CGSize(width: 920, height: 780),
@@ -93,6 +102,7 @@ enum ScreenshotRenderer {
 
         for (suffix, appearanceName) in [("light", NSAppearance.Name.aqua), ("dark", NSAppearance.Name.darkAqua)] {
             for scene in scenes {
+                log("\(scene.name)-\(suffix): model")
                 let model = AppModel()
                 scene.setup(model)
                 let root = scene.view()
@@ -107,21 +117,34 @@ enum ScreenshotRenderer {
     }
 
     static func snapshot(_ view: some View, size: CGSize, appearance: NSAppearance?, to url: URL) async {
+        log("  hosting view")
         let hosting = NSHostingView(rootView: view)
         hosting.frame = CGRect(origin: .zero, size: size)
-        let window = NSWindow(contentRect: hosting.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        log("  window")
+        let window = NSWindow(contentRect: hosting.frame, styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
         window.appearance = appearance
         window.contentView = hosting
-        window.setFrameOrigin(NSPoint(x: 0, y: 0))
+        window.setContentSize(size)
         window.orderFrontRegardless()
-        try? await Task.sleep(for: .milliseconds(700))
+        log("  settle")
+        // Spin the run loop so SwiftUI lays out, loads fonts and finishes first-frame work.
+        RunLoop.main.run(until: Date().addingTimeInterval(0.8))
         hosting.layoutSubtreeIfNeeded()
-        hosting.display()
+        log("  capture")
         if let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) {
             hosting.cacheDisplay(in: hosting.bounds, to: rep)
-            try? rep.representation(using: .png, properties: [:])?.write(to: url)
+            let data = rep.representation(using: .png, properties: [:])
+            do {
+                try data?.write(to: url)
+            } catch {
+                log("  write failed: \(error)")
+            }
+        } else {
+            log("  no bitmap rep")
         }
         window.orderOut(nil)
+        window.contentView = nil
     }
 }
 
