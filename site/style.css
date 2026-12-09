@@ -1,5 +1,9 @@
 /* Kipple website v4 · warm paper, editorial serif, live app scenes. Own code; no frameworks, no trackers. */
 
+/* Self-hosted fonts (SIL Open Font License, see fonts/OFL-*.txt). No third-party requests. */
+@font-face { font-family: "Shippori Mincho"; src: url("fonts/ShipporiMincho-SemiBold-latin.woff2") format("woff2"); font-weight: 500 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("fonts/InterVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
 :root {
   --paper-top: #f7f3eb;
   --paper: #f3ede2;
@@ -71,6 +75,8 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .nav { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 14px;
   border-radius: 999px; background: rgba(252, 250, 246, 0.82); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
   box-shadow: 0 0 0 1px var(--line), 0 8px 24px -12px rgba(66, 48, 20, 0.25); }
+.nav { transition: background 0.4s var(--ease), box-shadow 0.4s var(--ease), backdrop-filter 0.4s; }
+.nav.top { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .nav .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 650; font-size: 15px; margin-right: 12px; }
 .nav .brand img { width: 26px; height: 26px; border-radius: 7px; box-shadow: 0 0 0 1px var(--line); }
 .nav a.link { text-decoration: none; font-size: 14px; color: var(--ink-2); padding: 8px 12px; border-radius: 999px; white-space: nowrap; transition: background 0.25s; }
@@ -88,7 +94,7 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .in-1, .in-2, .in-3, .in-4, .in-5 { opacity: 0; animation: rise 1s var(--ease) forwards; }
 .in-1 { animation-delay: 0.05s; } .in-2 { animation-delay: 0.35s; } .in-3 { animation-delay: 0.45s; } .in-4 { animation-delay: 0.55s; } .in-5 { animation-delay: 0.7s; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.hero .lede { margin: 0 auto 38px; max-width: 530px; }
+.hero .lede { margin: 0 auto 38px; max-width: 480px; }
 .hero .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .hero .free { margin: 18px auto 0; max-width: 430px; font-size: 15px; line-height: 1.6; color: var(--muted); }
 .hero .free a { color: var(--accent); text-underline-offset: 3px; }

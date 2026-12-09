@@ -14,6 +14,11 @@
   $$("[data-buy]").forEach((a) => CONFIG.buyURL !== "#pricing" && (a.href = CONFIG.buyURL));
   $$("[data-download]").forEach((a) => CONFIG.downloadURL !== "#pricing" && (a.href = CONFIG.downloadURL));
 
+  // ---------- Nav: plain at the top, floating pill once you scroll ----------
+  const nav = $(".nav");
+  const navState = () => nav && nav.classList.toggle("top", scrollY < 40);
+  navState(); addEventListener("scroll", navState, { passive: true });
+
   // ---------- Reveal + counters ----------
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
