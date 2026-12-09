@@ -1,0 +1,81 @@
+import SwiftUI
+import KippleCore
+
+@main
+struct KippleApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @State private var model = AppModel()
+    @State private var updater = UpdaterModel()
+
+    var body: some Scene {
+        Window("Kipple", id: WindowID.main) {
+            RootView()
+                .environment(model)
+                .environment(updater)
+                .frame(minWidth: 780, minHeight: 600)
+        }
+        .defaultSize(width: 920, height: 760)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { updater.checkForUpdates() }
+                    .disabled(!updater.isAvailable)
+            }
+            CommandGroup(after: .newItem) {
+                Button("Scan Again") { model.startScan() }
+                    .keyboardShortcut("r")
+                    .disabled(model.phase == .scanning)
+            }
+            CommandGroup(after: .windowList) {
+                OpenLogButton()
+            }
+        }
+
+        Window("Removal Log", id: WindowID.log) {
+            RemovalLogView()
+                .environment(model)
+                .frame(minWidth: 640, minHeight: 360)
+        }
+
+        Settings {
+            SettingsView()
+                .environment(model)
+                .environment(updater)
+        }
+
+        MenuBarExtra(isInserted: $model.menuBarInserted) {
+            MenuBarView()
+                .environment(model)
+        } label: {
+            Label(model.menuBarTitle, systemImage: "internaldrive")
+        }
+        .menuBarExtraStyle(.window)
+    }
+}
+
+enum WindowID {
+    static let main = "main"
+    static let log = "log"
+}
+
+private struct OpenLogButton: View {
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        Button("Removal Log") { openWindow(id: WindowID.log) }
+            .keyboardShortcut("l", modifiers: [.command, .shift])
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        // Keep running in the menu bar when the watcher is on.
+        !UserDefaults.standard.bool(forKey: DefaultsKey.menuBarActive)
+    }
+}
+
+enum DefaultsKey {
+    static let hasSeenWelcome = "hasSeenWelcome"
+    static let watcherEnabled = "watcherEnabled"
+    static let menuBarActive = "menuBarActive"
+    static let fdaExplained = "fullDiskAccessExplained"
+    static let lastAlerted = "growthLastAlerted"
+}

@@ -1,0 +1,94 @@
+name: CI
+
+# Every push builds the app (unsigned) and runs the unit tests on a real Mac,
+# so you can develop from Windows and still see Swift build errors.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build & test
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Unit tests (KippleCore)
+        run: |
+          set -o pipefail
+          swift test --package-path KippleCore 2>&1 | tee test.log
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build app (unsigned, universal Release)
+        run: |
+          set +e
+          xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
+          status=$?
+          grep -E 'error:|BUILD (SUCCEEDED|FAILED)' build.log | sort -u | head -200
+          exit $status
+
+      - name: Check universal binary and app size
+        run: |
+          APP=build/DerivedData/Build/Products/Release/Kipple.app
+          lipo -info "$APP/Contents/MacOS/Kipple"
+          lipo -info "$APP/Contents/MacOS/Kipple" | grep -q arm64
+          lipo -info "$APP/Contents/MacOS/Kipple" | grep -q x86_64
+          SIZE_KB=$(du -sk "$APP" | cut -f1)
+          echo "App bundle: $((SIZE_KB / 1024)) MB"
+          if [ "$SIZE_KB" -gt 20480 ]; then echo "::error::App bundle is over 20 MB"; exit 1; fi
+
+      - name: Show build errors
+        if: failure()
+        run: |
+          grep -E 'error:' build.log | sort -u | head -100 || true
+          grep -E 'error:|failed' test.log | head -100 || true
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: |
+            build.log
+            test.log
+          if-no-files-found: ignore
+
+  verify-culprits:
+    name: Verify culprit paths (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run verify-culprits.sh (read-only)
+        run: |
+          chmod +x scripts/verify-culprits.sh
+          scripts/verify-culprits.sh | tee report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: culprit-report-${{ matrix.os }}
+          path: report.md

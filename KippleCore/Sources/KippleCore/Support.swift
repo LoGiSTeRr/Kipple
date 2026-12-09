@@ -1,0 +1,226 @@
+import Foundation
+import Darwin
+
+// MARK: - Disk
+
+public struct DiskInfo: Sendable, Equatable {
+    public var totalBytes: Int64
+    /// What Settings shows as available (includes purgeable space).
+    public var availableBytes: Int64
+    public var usedBytes: Int64 { max(0, totalBytes - availableBytes) }
+
+    public init(totalBytes: Int64, availableBytes: Int64) {
+        self.totalBytes = totalBytes
+        self.availableBytes = availableBytes
+    }
+
+    public static func current(for url: URL = FileManager.default.homeDirectoryForCurrentUser) -> DiskInfo? {
+        guard let v = try? url.resourceValues(forKeys: [
+            .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey,
+        ]), let total = v.volumeTotalCapacity else { return nil }
+        let available = v.volumeAvailableCapacityForImportantUsage ?? Int64(v.volumeAvailableCapacity ?? 0)
+        return DiskInfo(totalBytes: Int64(total), availableBytes: available)
+    }
+
+    public static let emergencyThreshold: Int64 = 10 * 1_000_000_000
+    public var isCriticallyLow: Bool { availableBytes < Self.emergencyThreshold }
+}
+
+// MARK: - Full Disk Access
+
+public enum FullDiskAccess {
+    /// Probes files only readable with Full Disk Access. Never triggers a prompt.
+    public static func isGranted(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Bool {
+        let probes = [
+            "Library/Application Support/com.apple.TCC/TCC.db",
+            "Library/Safari/Bookmarks.plist",
+            "Library/Safari/CloudTabs.db",
+        ]
+        for p in probes {
+            let path = home.appendingPathComponent(p).path
+            let fd = open(path, O_RDONLY)
+            if fd >= 0 {
+                close(fd)
+                return true
+            }
+            if errno == EPERM || errno == EACCES { return false }
+        }
+        return false
+    }
+
+    /// System Settings › Privacy & Security › Full Disk Access.
+    public static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
+
+    /// Touch a protected file once so macOS lists this app in the Full Disk Access pane.
+    public static func registerWithSystem(home: URL = FileManager.default.homeDirectoryForCurrentUser) {
+        let path = home.appendingPathComponent("Library/Application Support/com.apple.TCC/TCC.db").path
+        let fd = open(path, O_RDONLY)
+        if fd >= 0 { close(fd) }
+    }
+}
+
+// MARK: - Running commands
+
+public struct CommandResult: Sendable {
+    public var status: Int32
+    public var stdout: String
+    public var stderr: String
+    public var succeeded: Bool { status == 0 }
+}
+
+public protocol CommandRunning: Sendable {
+    func run(_ executable: String, _ arguments: [String]) async throws -> CommandResult
+}
+
+public struct ProcessRunner: CommandRunning {
+    public init() {}
+
+    public func run(_ executable: String, _ arguments: [String]) async throws -> CommandResult {
+        try await Task.detached(priority: .utility) {
+            try Self.runSync(executable, arguments)
+        }.value
+    }
+
+    static func runSync(_ executable: String, _ arguments: [String]) throws -> CommandResult {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: executable)
+        process.arguments = arguments
+        process.standardInput = FileHandle.nullDevice
+
+        // stderr goes to a temp file so a chatty tool can't deadlock us while we read stdout.
+        let errURL = FileManager.default.temporaryDirectory.appendingPathComponent("kipple-\(UUID().uuidString).err")
+        FileManager.default.createFile(atPath: errURL.path, contents: nil)
+        defer { try? FileManager.default.removeItem(at: errURL) }
+        let errHandle = try FileHandle(forWritingTo: errURL)
+        defer { try? errHandle.close() }
+
+        let outPipe = Pipe()
+        process.standardOutput = outPipe
+        process.standardError = errHandle
+        try process.run()
+        let out = outPipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        let err = (try? Data(contentsOf: errURL)) ?? Data()
+        return CommandResult(
+            status: process.terminationStatus,
+            stdout: String(decoding: out, as: UTF8.self),
+            stderr: String(decoding: err, as: UTF8.self)
+        )
+    }
+}
+
+// MARK: - Developer tools
+
+public enum DeveloperTools {
+    /// Path to `simctl` if full Xcode is installed and selected.
+    /// Uses `xcode-select -p`, which never triggers the "install command line tools" prompt
+    /// (calling `xcrun` without tools installed would).
+    public static func simctlPath(runner: any CommandRunning) async -> String? {
+        guard let result = try? await runner.run("/usr/bin/xcode-select", ["-p"]), result.succeeded else { return nil }
+        let developerDir = result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard developerDir.contains(".app/Contents/Developer") else { return nil }
+        let simctl = developerDir + "/usr/bin/simctl"
+        return FileManager.default.isExecutableFile(atPath: simctl) ? simctl : nil
+    }
+
+    public static func dockerPath(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> String? {
+        [
+            "/usr/local/bin/docker",
+            "/opt/homebrew/bin/docker",
+            "/Applications/Docker.app/Contents/Resources/bin/docker",
+            home.appendingPathComponent(".docker/bin/docker").path,
+        ].first { FileManager.default.isExecutableFile(atPath: $0) }
+    }
+}
+
+// MARK: - Installed apps
+
+/// Bundle IDs of installed apps, used to spot leftovers of deleted apps.
+public struct InstalledAppIndex: Sendable {
+    public let bundleIDs: Set<String>
+    private let vendorProduct: Set<String>
+
+    public init(bundleIDs: Set<String>) {
+        let lowered = Set(bundleIDs.map { $0.lowercased() })
+        self.bundleIDs = lowered
+        vendorProduct = Set(lowered.map { Self.firstComponents($0, 3) })
+    }
+
+    public static func build(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> InstalledAppIndex {
+        let roots: [(String, Int)] = [
+            ("/Applications", 3),
+            (home.appendingPathComponent("Applications").path, 3),
+            ("/System/Applications", 2),
+            ("/System/Library/CoreServices", 1),
+            ("/Library/Application Support", 2),
+        ]
+        var ids = Set<String>()
+        for (root, depth) in roots { collect(in: root, depth: depth, into: &ids) }
+        return InstalledAppIndex(bundleIDs: ids)
+    }
+
+    private static func collect(in dir: String, depth: Int, into ids: inout Set<String>) {
+        guard depth > 0, let names = try? FileManager.default.contentsOfDirectory(atPath: dir) else { return }
+        for name in names {
+            let path = (dir as NSString).appendingPathComponent(name)
+            if name.hasSuffix(".app") {
+                let plist = path + "/Contents/Info.plist"
+                if let data = FileManager.default.contents(atPath: plist),
+                   let dict = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+                   let id = dict["CFBundleIdentifier"] as? String {
+                    ids.insert(id)
+                }
+            } else if !name.hasPrefix("."), !name.contains(".") || name.hasSuffix(".localized") {
+                var isDir: ObjCBool = false
+                if FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue {
+                    collect(in: path, depth: depth - 1, into: &ids)
+                }
+            }
+        }
+    }
+
+    /// Conservative: anything that shares vendor+product with an installed app, or is a prefix
+    /// relation of one, counts as installed — so we rather miss a leftover than flag a live app.
+    public func isInstalled(_ candidate: String) -> Bool {
+        let c = Self.stripTeamPrefix(candidate.lowercased())
+        if bundleIDs.contains(c) { return true }
+        if vendorProduct.contains(Self.firstComponents(c, 3)) { return true }
+        let parts = c.split(separator: ".")
+        if parts.count > 2 {
+            for n in 2..<parts.count where bundleIDs.contains(parts.prefix(n).joined(separator: ".")) {
+                return true
+            }
+        }
+        return bundleIDs.contains { $0.hasPrefix(c + ".") }
+    }
+
+    public static func looksLikeBundleID(_ name: String) -> Bool {
+        let parts = stripTeamPrefix(name).split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count >= 3, parts.allSatisfy({ !$0.isEmpty }) else { return false }
+        guard let first = parts.first, first.allSatisfy({ $0.isLetter }) else { return false }
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
+        return parts.allSatisfy { $0.unicodeScalars.allSatisfy(allowed.contains) }
+    }
+
+    /// "UBF8T346G9.com.microsoft.teams" → "com.microsoft.teams"
+    static func stripTeamPrefix(_ s: String) -> String {
+        let parts = s.split(separator: ".", maxSplits: 1)
+        if parts.count == 2, parts[0].count == 10,
+           parts[0].allSatisfy({ $0.isNumber || ($0.isLetter && $0.isUppercase) || ($0.isLetter && $0.isLowercase) }),
+           parts[0].contains(where: \.isNumber) {
+            return String(parts[1])
+        }
+        return s
+    }
+
+    static func firstComponents(_ s: String, _ n: Int) -> String {
+        s.split(separator: ".").prefix(n).joined(separator: ".")
+    }
+}
+
+// MARK: - Formatting
+
+public extension Int64 {
+    /// "137.4 GB"
+    var byteString: String { ByteCountFormatter.string(fromByteCount: self, countStyle: .file) }
+}

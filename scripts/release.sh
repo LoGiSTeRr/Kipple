@@ -1,0 +1,132 @@
+#!/bin/bash
+# Build, sign (Developer ID), notarize, staple and package Kipple as a DMG.
+# Runs the same way on your Mac and in .github/workflows/release.yml.
+#
+# Usage:
+#   scripts/release.sh 1.2.0 [build-number]
+#
+# Required environment:
+#   DEVELOPER_ID_APPLICATION   e.g. "Developer ID Application: Jane Doe (ABCDE12345)"
+#   APPLE_TEAM_ID              e.g. ABCDE12345
+#   NOTARY_KEYCHAIN_PROFILE    name used with `xcrun notarytool store-credentials`
+# Optional:
+#   NOTARY_KEYCHAIN            keychain that holds the notary profile (CI uses a temporary one)
+#   SPARKLE_ED_PRIVATE_KEY     Sparkle EdDSA private key; if set, prints the appcast signature
+#   SKIP_NOTARIZE=1            sign only (for a quick local check)
+set -euo pipefail
+
+VERSION="${1:?Usage: scripts/release.sh <version> [build-number]}"
+BUILD_NUMBER="${2:-$(date +%Y%m%d%H%M)}"
+: "${DEVELOPER_ID_APPLICATION:?Set DEVELOPER_ID_APPLICATION}"
+: "${APPLE_TEAM_ID:?Set APPLE_TEAM_ID}"
+if [ "${SKIP_NOTARIZE:-0}" != "1" ]; then
+  : "${NOTARY_KEYCHAIN_PROFILE:?Set NOTARY_KEYCHAIN_PROFILE (see README)}"
+fi
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+BUILD="$ROOT/build"
+ARCHIVE="$BUILD/Kipple.xcarchive"
+EXPORT="$BUILD/export"
+APP="$EXPORT/Kipple.app"
+DMG="$BUILD/Kipple-$VERSION.dmg"
+
+NOTARY_ARGS=(--keychain-profile "${NOTARY_KEYCHAIN_PROFILE:-}")
+if [ -n "${NOTARY_KEYCHAIN:-}" ]; then NOTARY_ARGS+=(--keychain "$NOTARY_KEYCHAIN"); fi
+
+step() { echo; echo "==> $*"; }
+
+notarize() {
+  local file="$1"
+  step "Notarizing $(basename "$file") (this takes a few minutes)"
+  local out="$BUILD/notary-$(basename "$file").json"
+  xcrun notarytool submit "$file" "${NOTARY_ARGS[@]}" --wait --output-format json | tee "$out"
+  local status id
+  status=$(plutil -extract status raw -o - "$out")
+  id=$(plutil -extract id raw -o - "$out")
+  if [ "$status" != "Accepted" ]; then
+    echo "Notarization failed ($status). Apple's log:"
+    xcrun notarytool log "$id" "${NOTARY_ARGS[@]}" || true
+    exit 1
+  fi
+}
+
+step "Cleaning"
+rm -rf "$BUILD"
+mkdir -p "$BUILD"
+
+step "Generating project"
+command -v xcodegen >/dev/null || { echo "Install XcodeGen: brew install xcodegen"; exit 1; }
+xcodegen generate
+
+step "Archiving $VERSION ($BUILD_NUMBER), universal"
+xcodebuild \
+  -project Kipple.xcodeproj \
+  -scheme Kipple \
+  -configuration Release \
+  -destination 'generic/platform=macOS' \
+  -archivePath "$ARCHIVE" \
+  -derivedDataPath "$BUILD/DerivedData" \
+  -clonedSourcePackagesDirPath "$BUILD/SourcePackages" \
+  MARKETING_VERSION="$VERSION" \
+  CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+  CODE_SIGN_STYLE=Manual \
+  CODE_SIGN_IDENTITY="$DEVELOPER_ID_APPLICATION" \
+  DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+  OTHER_CODE_SIGN_FLAGS="--timestamp" \
+  archive
+
+step "Exporting with Developer ID"
+cat > "$BUILD/ExportOptions.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>method</key><string>developer-id</string>
+  <key>signingStyle</key><string>manual</string>
+  <key>signingCertificate</key><string>Developer ID Application</string>
+  <key>teamID</key><string>$APPLE_TEAM_ID</string>
+</dict>
+</plist>
+PLIST
+xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$EXPORT" -exportOptionsPlist "$BUILD/ExportOptions.plist"
+
+step "Verifying signature"
+codesign --verify --deep --strict --verbose=2 "$APP"
+codesign -dv --verbose=4 "$APP" 2>&1 | grep -E "Authority|TeamIdentifier|flags|Runtime" || true
+lipo -info "$APP/Contents/MacOS/Kipple"
+du -sh "$APP"
+
+if [ "${SKIP_NOTARIZE:-0}" != "1" ]; then
+  ditto -c -k --keepParent "$APP" "$BUILD/Kipple.zip"
+  notarize "$BUILD/Kipple.zip"
+  step "Stapling app"
+  xcrun stapler staple "$APP"
+fi
+
+step "Creating DMG"
+STAGE="$BUILD/dmg"
+mkdir -p "$STAGE"
+cp -R "$APP" "$STAGE/"
+ln -s /Applications "$STAGE/Applications"
+hdiutil create -volname "Kipple" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+codesign --sign "$DEVELOPER_ID_APPLICATION" --timestamp "$DMG"
+
+if [ "${SKIP_NOTARIZE:-0}" != "1" ]; then
+  notarize "$DMG"
+  step "Stapling DMG"
+  xcrun stapler staple "$DMG"
+  step "Gatekeeper check"
+  spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
+fi
+
+if [ -n "${SPARKLE_ED_PRIVATE_KEY:-}" ]; then
+  step "Sparkle signature"
+  SIGN_UPDATE=$(find "$BUILD/SourcePackages/artifacts" -type f -name sign_update -perm -u+x | head -1)
+  KEYFILE=$(mktemp)
+  trap 'rm -f "$KEYFILE"' EXIT
+  printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > "$KEYFILE"
+  "$SIGN_UPDATE" --ed-key-file "$KEYFILE" "$DMG" | tee "$DMG.sparkle.txt"
+fi
+
+step "Done: $DMG"

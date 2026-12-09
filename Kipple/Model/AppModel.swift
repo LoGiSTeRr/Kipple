@@ -1,0 +1,315 @@
+import SwiftUI
+import AppKit
+import KippleCore
+
+/// A summary shown after a fix.
+struct FixSummary: Identifiable {
+    let id = UUID()
+    var reports: [FixReport]
+
+    var bytes: Int64 { reports.reduce(0) { $0 + $1.bytes } }
+    var succeededCount: Int { reports.reduce(0) { $0 + $1.succeeded.count } }
+    var failures: [FixFailure] { reports.flatMap(\.failed) }
+    var movedToTrash: Bool { reports.contains { $0.movedToTrash && !$0.succeeded.isEmpty } }
+}
+
+enum ActiveSheet: Identifiable {
+    case detail(String)
+    case confirm([FixPlan])
+    case result(FixSummary)
+    case fullDiskAccess
+    case license
+
+    var id: String {
+        switch self {
+        case .detail(let id): "detail-\(id)"
+        case .confirm: "confirm"
+        case .result(let s): "result-\(s.id)"
+        case .fullDiskAccess: "fda"
+        case .license: "license"
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class AppModel {
+    enum Phase: Equatable {
+        case idle
+        case scanning
+        case finished
+        case failed(String)
+    }
+
+    // MARK: State
+
+    private(set) var catalog: CulpritCatalog
+    private(set) var catalogSource: CatalogSource
+    private(set) var catalogError: String? = nil
+
+    var phase: Phase = .idle
+    var progress = ScanProgress.Snapshot()
+    private(set) var report: ScanReport? = nil
+    private(set) var disk: DiskInfo? = nil
+    private(set) var fullDiskAccess: Bool
+    private(set) var licenseState: LicenseState = .free
+    var sheet: ActiveSheet? = nil
+    var isFixing = false
+    var growthAlerts: [GrowthAlert] = []
+    var lastWatchCheck: Date? = nil
+
+    var hasSeenWelcome: Bool {
+        didSet { UserDefaults.standard.set(hasSeenWelcome, forKey: DefaultsKey.hasSeenWelcome) }
+    }
+
+    var watcherEnabled: Bool {
+        didSet {
+            UserDefaults.standard.set(watcherEnabled, forKey: DefaultsKey.watcherEnabled)
+            updateMenuBar()
+        }
+    }
+
+    /// Bound to the MenuBarExtra. Only shown for Pro with the watcher on.
+    var menuBarInserted = false {
+        didSet {
+            if !menuBarInserted && watcherEnabled && licenseState.isPro { watcherEnabled = false }
+        }
+    }
+
+    // MARK: Services
+
+    @ObservationIgnored let license: any LicenseService = StubLicenseService()
+    @ObservationIgnored let removalLog = RemovalLog()
+    @ObservationIgnored let identity = AppIdentityProvider()
+    @ObservationIgnored private var scanTask: Task<Void, Never>?
+    @ObservationIgnored private var cachedWatcher: GrowthWatcher? = nil
+    var watcher: GrowthWatcher {
+        if let cachedWatcher { return cachedWatcher }
+        let w = GrowthWatcher(model: self)
+        cachedWatcher = w
+        return w
+    }
+
+    init() {
+        let defaults = UserDefaults.standard
+        hasSeenWelcome = defaults.bool(forKey: DefaultsKey.hasSeenWelcome)
+        watcherEnabled = defaults.bool(forKey: DefaultsKey.watcherEnabled)
+        fullDiskAccess = FullDiskAccess.isGranted()
+        disk = DiskInfo.current()
+        do {
+            let loaded = try CatalogLoader.loadDefault()
+            catalog = loaded.catalog
+            catalogSource = loaded.source
+        } catch {
+            catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 0, culprits: [])
+            catalogSource = .bundled
+            catalogError = error.localizedDescription
+        }
+        Task { await self.loadLicense() }
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.appBecameActive() }
+        }
+    }
+
+    // MARK: Derived
+
+    var isPro: Bool { licenseState.isPro }
+    var isEmergency: Bool { disk?.isCriticallyLow ?? false }
+
+    var foundResults: [CulpritResult] { report?.found ?? [] }
+    var fixableResults: [CulpritResult] { foundResults.filter { $0.culprit.risk != .guideOnly } }
+    var guideResults: [CulpritResult] {
+        (report?.results ?? []).filter { $0.culprit.risk == .guideOnly && ($0.status == .found || $0.status == .unreadable) }
+    }
+    var hiddenByFullDiskAccess: [CulpritResult] { report?.hiddenByFullDiskAccess ?? [] }
+
+    func result(id: String) -> CulpritResult? { report?.results.first { $0.id == id } }
+
+    var menuBarTitle: String {
+        guard let disk else { return "Kipple" }
+        return "\(disk.availableBytes.byteString) free"
+    }
+
+    // MARK: Scanning
+
+    func finishWelcome() {
+        hasSeenWelcome = true
+        startScan()
+    }
+
+    func startScan() {
+        guard phase != .scanning else { return }
+        scanTask?.cancel()
+        refreshFullDiskAccess()
+        phase = .scanning
+        progress = .init()
+        let tracker = ScanProgress()
+        let scanner = Scanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fullDiskAccess))
+
+        scanTask = Task {
+            let poller = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    self?.progress = tracker.snapshot
+                    try? await Task.sleep(for: .milliseconds(150))
+                }
+            }
+            defer { poller.cancel() }
+            do {
+                let report = try await scanner.scan(progress: tracker)
+                self.report = report
+                self.disk = report.disk ?? DiskInfo.current()
+                self.phase = .finished
+            } catch is CancellationError {
+                self.phase = self.report == nil ? .idle : .finished
+            } catch {
+                self.phase = .failed(error.localizedDescription)
+            }
+        }
+    }
+
+    func cancelScan() {
+        scanTask?.cancel()
+    }
+
+    func refreshDisk() {
+        disk = DiskInfo.current()
+    }
+
+    func refreshFullDiskAccess() {
+        fullDiskAccess = FullDiskAccess.isGranted()
+    }
+
+    private func appBecameActive() {
+        let had = fullDiskAccess
+        refreshFullDiskAccess()
+        refreshDisk()
+        // The user just came back from System Settings with access turned on.
+        if !had && fullDiskAccess && hasSeenWelcome {
+            if case .fullDiskAccess = sheet { sheet = nil }
+            startScan()
+        }
+    }
+
+    // MARK: Full Disk Access
+
+    func openFullDiskAccessSettings() {
+        FullDiskAccess.registerWithSystem()
+        NSWorkspace.shared.open(FullDiskAccess.settingsURL)
+        UserDefaults.standard.set(true, forKey: DefaultsKey.fdaExplained)
+    }
+
+    // MARK: Fixing
+
+    /// The Fix button. Guide-only → detail sheet. Free → license sheet. Review → detail sheet to pick items.
+    func fixTapped(_ result: CulpritResult) {
+        switch result.culprit.risk {
+        case .guideOnly, .review:
+            sheet = .detail(result.id)
+        case .safe:
+            guard isPro else { sheet = .license; return }
+            requestFix(result, items: result.items)
+        }
+    }
+
+    func requestFix(_ result: CulpritResult, items: [ScanItem]) {
+        guard isPro else { sheet = .license; return }
+        guard !items.isEmpty else { return }
+        sheet = .confirm([FixPlan(culprit: result.culprit, items: items)])
+    }
+
+    /// Emergency mode: the three biggest one-click safe fixes, so the Mac is usable again.
+    var emergencyPlans: [FixPlan] {
+        foundResults
+            .filter { $0.culprit.risk == .safe && $0.culprit.fix == .trash && !$0.culprit.needsAdmin && $0.totalBytes > 0 }
+            .sorted { $0.totalBytes > $1.totalBytes }
+            .prefix(3)
+            .map { FixPlan(culprit: $0.culprit, items: $0.items) }
+    }
+
+    func startEmergencyFix() {
+        guard isPro else { sheet = .license; return }
+        let plans = emergencyPlans
+        guard !plans.isEmpty else { return }
+        sheet = .confirm(plans)
+    }
+
+    /// Run confirmed plans.
+    func perform(_ plans: [FixPlan]) async {
+        isFixing = true
+        defer { isFixing = false }
+        let fixer = makeFixer()
+        var reports: [FixReport] = []
+        for plan in plans {
+            reports.append(await fixer.execute(plan))
+        }
+        apply(reports)
+        refreshDisk()
+        sheet = .result(FixSummary(reports: reports))
+    }
+
+    /// The plan for "Empty Trash", offered after moving things to the Trash.
+    var emptyTrashPlan: FixPlan? {
+        guard let culprit = catalog.culprit(id: "trash") else { return nil }
+        let existing = result(id: "trash")?.items ?? []
+        let items = existing.isEmpty
+            ? [ScanItem(id: "trash", title: "Everything in the Trash",
+                        url: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash"))]
+            : existing
+        return FixPlan(culprit: culprit, items: items)
+    }
+
+    private func makeFixer() -> Fixer {
+        Fixer(
+            pathGuard: PathGuard(culprits: catalog.culprits),
+            privileged: AppleScriptPrivileged(),
+            log: removalLog
+        )
+    }
+
+    /// Remove fixed items from the results so the list matches reality without a rescan.
+    private func apply(_ reports: [FixReport]) {
+        guard var report else { return }
+        for fix in reports where !fix.succeeded.isEmpty {
+            guard let i = report.results.firstIndex(where: { $0.id == fix.culprit.id }) else { continue }
+            let done = Set(fix.succeeded.map(\.id))
+            report.results[i].items.removeAll { done.contains($0.id) }
+            if report.results[i].items.isEmpty { report.results[i].status = .empty }
+        }
+        report.results.sort { $0.totalBytes > $1.totalBytes }
+        self.report = report
+    }
+
+    // MARK: License
+
+    func loadLicense() async {
+        licenseState = await license.currentState()
+        updateMenuBar()
+        if licenseState.isPro && watcherEnabled { watcher.start() }
+    }
+
+    func activate(key: String) async throws {
+        licenseState = try await license.activate(key: key)
+        updateMenuBar()
+    }
+
+    func deactivateLicense() async {
+        await license.deactivate()
+        licenseState = .free
+        updateMenuBar()
+    }
+
+    var purchaseURL: URL? {
+        (Bundle.main.object(forInfoDictionaryKey: "KipplePurchaseURL") as? String).flatMap(URL.init(string:))
+    }
+
+    // MARK: Menu bar & watcher
+
+    private func updateMenuBar() {
+        let active = licenseState.isPro && watcherEnabled
+        if menuBarInserted != active { menuBarInserted = active }
+        UserDefaults.standard.set(active, forKey: DefaultsKey.menuBarActive)
+        if active { watcher.start() } else { watcher.stop() }
+    }
+}

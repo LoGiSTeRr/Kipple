@@ -1,0 +1,73 @@
+# Kipple — generate the Xcode project with:  xcodegen generate
+# Never edit Kipple.xcodeproj by hand; it is generated and git-ignored.
+name: Kipple
+
+options:
+  bundleIdPrefix: app.kipple
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+    # Local builds are ad-hoc signed ("Sign to Run Locally"). scripts/release.sh signs with Developer ID.
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+  configs:
+    Release:
+      # Universal binary: Apple Silicon + Intel.
+      ARCHS: "arm64 x86_64"
+      ONLY_ACTIVE_ARCH: NO
+      SWIFT_COMPILATION_MODE: wholemodule
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: "2.6.4"
+  KippleCore:
+    path: KippleCore
+
+targets:
+  Kipple:
+    type: application
+    platform: macOS
+    sources:
+      - path: Kipple
+        excludes:
+          - "Info.plist"
+          - "Kipple.entitlements"
+    dependencies:
+      - package: KippleCore
+      - package: Sparkle
+    settings:
+      base:
+        PRODUCT_NAME: Kipple
+        PRODUCT_BUNDLE_IDENTIFIER: app.kipple.Kipple
+        INFOPLIST_FILE: Kipple/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Kipple/Kipple.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_APP_SANDBOX: NO
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+        COMBINE_HIDPI_IMAGES: YES
+
+schemes:
+  Kipple:
+    build:
+      targets:
+        Kipple: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    archive:
+      config: Release

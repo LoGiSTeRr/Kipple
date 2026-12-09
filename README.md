@@ -1,0 +1,202 @@
+# Kipple
+
+Kipple tells Mac owners what is filling their disk, especially the mysterious "System Data" in Settings, in plain English, and fixes it safely.
+
+- **Free:** scan + explanations for everything it finds.
+- **Pro ($24, once):** one-click fixes, emergency mode, menu bar watcher with weekly growth alerts.
+- No subscription, no account, no analytics. The only network calls are license checks and update checks.
+
+macOS 14+, universal (Apple Silicon + Intel), Swift 6 + SwiftUI, not sandboxed (Developer ID), hardened runtime.
+
+---
+
+## Project layout
+
+```
+project.yml                  XcodeGen spec (the .xcodeproj is generated, never edited or committed)
+Kipple/                      The app: SwiftUI views, AppModel, Finder/admin bridge, Sparkle, watcher
+  App/KippleApp.swift        Scenes: main window, removal log, settings, menu bar extra
+  Model/AppModel.swift       App state, scan/fix flow, license gating, emergency mode
+  Model/Services.swift       App names/icons, AppleScript (Finder + admin), Sparkle, growth watcher
+  Views/                     Main window, detail/confirm/result sheets, FDA explainer, license, log
+KippleCore/                  Swift package with all the logic. No UI. Fully unit-tested.
+  Sources/KippleCore/
+    Resources/Culprits.json  The list of space hogs (data, not code)
+    Culprit.swift            The Culprit model
+    Catalog.swift            JSON loader: prefers a downloaded copy, falls back to the bundled one
+    Scanner.swift            Concurrent, cancellable scanner
+    SizeMeasurer.swift       Real on-disk size, never follows symlinks, skips cloud placeholders
+    PathGuard.swift          The "never touch" guard every trashed path must pass
+    Fixer.swift              Executes fixes: Trash only, plus a few confirmed built-in actions
+    RemovalLog.swift         Log of every removed item, with Put Back
+    License.swift            LicenseService protocol + stub
+    Growth.swift             Weekly growth alerts for the watcher
+  Tests/KippleCoreTests/     Size measurement, catalog loading, protected-path guard, Fixer
+scripts/
+  release.sh                 Build → sign → notarize → staple → DMG (local or CI)
+  verify-culprits.sh         Read-only check of every culprit path/command on the current Mac
+  make_icon.py               Regenerates the placeholder app icon
+.github/workflows/
+  ci.yml                     Every push: unit tests + unsigned universal build + path verification
+  release.yml                Tag v*: signed, notarized DMG on GitHub Releases
+```
+
+## Building
+
+### On a Mac
+
+```bash
+brew install xcodegen
+xcodegen generate
+open Kipple.xcodeproj           # or build from the terminal:
+xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Debug build
+swift test --package-path KippleCore
+```
+
+Debug builds are ad-hoc signed ("Sign to Run Locally"), so they run without an Apple Developer account.
+Re-run `xcodegen generate` whenever you add or remove files.
+
+### From Windows (or any machine without Xcode)
+
+Push to GitHub. `.github/workflows/ci.yml` runs on a macOS runner for every push:
+
+1. `swift test --package-path KippleCore` (unit tests)
+2. `xcodegen generate`
+3. Unsigned universal Release build with `xcodebuild`
+4. Checks the binary contains both `arm64` and `x86_64` and the app is under 20 MB
+5. Runs `scripts/verify-culprits.sh` on macOS 14, 15 and 26 runners and puts the report in the job summary
+
+Build errors appear in the **Build app** step, and `build.log` is attached as an artifact. With the GitHub CLI:
+
+```powershell
+gh run watch                     # follow the latest run
+gh run view --log-failed         # show only the failing steps
+```
+
+## Safety design
+
+These rules are enforced in code (`KippleCore`) and covered by tests.
+
+| Rule | Where |
+|---|---|
+| Never delete permanently: files go through `FileManager.trashItem` (or Finder, when a password is needed) | `Fixer.trash` |
+| Exceptions with no files (Time Machine snapshots, Docker prune, simulators, Empty Trash) need a confirmation sheet that says exactly what happens | `FixKind.action` + `confirmation` text, `FixConfirmationView` |
+| Confirmation lists every top-level item and its size before any fix | `FixConfirmationView` |
+| Never touch Photos library, Messages, Mail database, Keychains, `/System`, or anything outside known culprit paths. A hostile or buggy catalog can't override this. | `PathGuard` (+ `CatalogLoader.validate` rejects such catalogs) |
+| Photos and Messages are guide-only | `risk: guideOnly`, `fix: guide` |
+| Admin rights only for a specific fix, with an explanation first | `needsAdmin` + `adminReason`; macOS shows its own password dialog via AppleScript |
+| Full Disk Access explained before opening System Settings; app works without it | `FullDiskAccessView`; FDA-only culprits are skipped (never probed) without it |
+| Log of every removed item (path, size, date), viewable, with Put Back | `RemovalLog`, Window › Removal Log |
+| Built-in actions are a fixed list in code: a downloaded catalog can never run arbitrary commands | `FixAction` enum |
+
+## Adding a new culprit
+
+Edit `KippleCore/Sources/KippleCore/Resources/Culprits.json`, bump `catalogVersion`, then push. CI checks the JSON in `CatalogTests` and the path on real Macs with `verify-culprits.sh`.
+
+```json
+{
+  "id": "spotify-cache",
+  "name": "Spotify offline songs",
+  "category": "appData",
+  "symbol": "music.note",
+  "summary": "Songs Spotify downloaded for offline listening.",
+  "explanation": "Spotify keeps downloaded songs here. Removing them is safe; Spotify downloads them again when you play them.",
+  "risk": "safe",
+  "fix": "trash",
+  "detector": "paths",
+  "itemize": "whole",
+  "paths": ["~/Library/Application Support/Spotify/PersistentCache"],
+  "pathLabels": { "~/Library/Application Support/Spotify/PersistentCache": "Offline songs" },
+  "needsFullDiskAccess": false,
+  "needsAdmin": false,
+  "minimumBytes": 100000000,
+  "verification": "Checked on macOS 15.2, Spotify 1.2.50"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique, stable. Used in logs and growth history. |
+| `category` | `developer`, `caches`, `appData`, `backups`, `aiModels`, `games`, `cloud`, `leftovers`, `photosAndMessages`, `system`. Groups the donut chart. |
+| `symbol` | SF Symbol name (falls back to a folder if it doesn't exist on the user's macOS). |
+| `summary` / `explanation` | One line for the list / full explanation for the detail sheet. Plain English, no jargon. |
+| `risk` | `safe` (one-click), `review` (user picks items), `guideOnly` (instructions only). |
+| `fix` | `trash`, `action` (needs `action` + `confirmation`), or `guide` (needs `guideSteps`). |
+| `action` | One of the built-ins: `emptyTrash`, `simctlDeleteUnavailable`, `simctlDeleteRuntimes`, `tmutilDeleteSnapshots`, `dockerPrune`. |
+| `detector` | `paths` (most culprits), or a special one: `appCaches`, `iosBackups`, `leftovers`, `cloudStorage`, `unavailableSimulators`, `simulatorRuntimes`, `timeMachineSnapshots`. |
+| `itemize` | `whole`: each path is one item. `children`: each child of the path is one item. |
+| `paths` | `~` is home. `*` is allowed only in the last component. Paths claimed by one culprit are never counted again by another (e.g. Homebrew's cache isn't double-counted in App caches). |
+| `excludePaths` | Never list these (glob in the last component). |
+| `guideSteps` | Numbered steps shown in the detail sheet. Optional for non-guide culprits. |
+| `needsFullDiskAccess` | Skipped entirely without FDA (some locations would make macOS show a prompt). |
+| `needsAdmin` + `adminReason` | Items are trashed through Finder, which asks for the password. `adminReason` is shown first. |
+| `minimumBytes` | Hide the culprit when it's smaller than this. |
+
+A culprit that needs code (a new detector or action) needs a new app version. Older apps skip culprits they don't understand instead of failing.
+
+### Downloaded culprit lists
+
+`CatalogLoader.loadDefault()` prefers `~/Library/Application Support/Kipple/Culprits.json` when it's valid, uses the supported `schemaVersion`, and has a `catalogVersion` ≥ the bundled one. Otherwise it uses the bundled file. `RemoteCatalogUpdater(remoteURL:).refresh()` downloads, validates and saves a new list. It isn't called anywhere yet. Wire it up when the website is ready. Consider signing the file, and remember the "no network calls except license and update checks" promise.
+
+## Licensing
+
+`LicenseService` (in `KippleCore/License.swift`) is the integration point. `StubLicenseService` accepts any key shaped like `KIPPLE-XXXX-XXXX-XXXX-XXXX` and makes no network calls.
+
+> ⚠️ Replace the stub before shipping, or anyone can unlock Pro. Implement `LicenseService` against your payment provider (Paddle, Lemon Squeezy, Gumroad…) and swap it in `AppModel.license`. Set `KipplePurchaseURL` in `Kipple/Info.plist`.
+
+## Releasing
+
+### 1. One-time setup
+
+1. **Developer ID certificate.** In your Apple Developer account, create a *Developer ID Application* certificate. Install it in Keychain Access, then export it (certificate + private key) as a `.p12` with a password.
+2. **App-specific password.** At [account.apple.com](https://account.apple.com) › Sign-In and Security › App-Specific Passwords, create one for notarization.
+3. **Sparkle keys.** On a Mac, after building once, run Sparkle's `generate_keys` (found in `build/SourcePackages/artifacts/sparkle/Sparkle/bin/` or Xcode's DerivedData). Put the **public** key in `Kipple/Info.plist` › `SUPublicEDKey`, and set `SUFeedURL` to where you'll host `appcast.xml`. Updates stay off until the public key is set.
+
+### 2. GitHub secrets
+
+Repository › Settings › Secrets and variables › Actions › New repository secret:
+
+| Secret | What to put in it |
+|---|---|
+| `MACOS_CERTIFICATE_P12_BASE64` | The `.p12` as base64. Mac: `base64 -i DeveloperID.p12 \| pbcopy`. Windows: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("DeveloperID.p12")) \| Set-Clipboard` |
+| `MACOS_CERTIFICATE_PASSWORD` | The password you chose when exporting the `.p12` |
+| `DEVELOPER_ID_APPLICATION` | The full identity name, e.g. `Developer ID Application: Jane Doe (ABCDE12345)` |
+| `APPLE_TEAM_ID` | Your 10-character Team ID, e.g. `ABCDE12345` |
+| `APPLE_ID` | The Apple ID email used for notarization |
+| `APPLE_APP_SPECIFIC_PASSWORD` | The app-specific password from step 1.2 |
+| `SPARKLE_ED_PRIVATE_KEY` | *(optional)* Sparkle private key. If set, the release notes include the `sparkle:edSignature` for your appcast. |
+
+The temporary keychain password is generated during the run, so it isn't a secret.
+
+### 3. Ship it
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+`release.yml` runs the tests, then `scripts/release.sh`: it archives a universal build, exports with Developer ID, notarizes and staples the app, builds a DMG, signs, notarizes and staples the DMG, and attaches it to a GitHub Release.
+
+### Releasing from your own Mac
+
+```bash
+# once: store notarization credentials in your login keychain
+xcrun notarytool store-credentials kipple-notary \
+  --apple-id you@example.com --team-id ABCDE12345 --password <app-specific-password>
+
+export DEVELOPER_ID_APPLICATION="Developer ID Application: Jane Doe (ABCDE12345)"
+export APPLE_TEAM_ID=ABCDE12345
+export NOTARY_KEYCHAIN_PROFILE=kipple-notary
+scripts/release.sh 1.0.0
+# → build/Kipple-1.0.0.dmg
+```
+
+`SKIP_NOTARIZE=1 scripts/release.sh 1.0.0` signs without notarizing, for a quick check.
+
+## Verifying culprit paths
+
+```bash
+scripts/verify-culprits.sh > report.md
+```
+
+It's read-only. For each culprit path it reports whether the path exists, whether it's readable (Full Disk Access), the owner, whether the current user could move it to the Trash, and its size. It also checks the helper commands (`simctl`, `tmutil`, Docker). Run it on real Macs, both with and without Full Disk Access for Terminal, before changing `Culprits.json`. See [docs/culprit-verification.md](docs/culprit-verification.md) for the current status.

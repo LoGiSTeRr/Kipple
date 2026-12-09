@@ -1,0 +1,101 @@
+import Foundation
+
+public struct RemovalLogEntry: Codable, Sendable, Identifiable, Hashable {
+    public enum Method: String, Codable, Sendable {
+        /// Moved to the Trash by Kipple. Can be put back.
+        case trash
+        /// Moved to the Trash by Finder (needed a password).
+        case trashWithFinder
+        /// Removed by a built-in action; no Trash copy.
+        case permanent
+    }
+
+    public var id: UUID
+    public var date: Date
+    public var culpritID: String
+    public var culpritName: String
+    public var itemTitle: String
+    public var originalPath: String?
+    public var trashedPath: String?
+    public var bytes: Int64
+    public var method: Method
+    public var restored: Bool
+
+    public init(id: UUID = UUID(), date: Date = Date(), culpritID: String, culpritName: String, itemTitle: String,
+                originalPath: String?, trashedPath: String?, bytes: Int64, method: Method, restored: Bool = false) {
+        self.id = id
+        self.date = date
+        self.culpritID = culpritID
+        self.culpritName = culpritName
+        self.itemTitle = itemTitle
+        self.originalPath = originalPath
+        self.trashedPath = trashedPath
+        self.bytes = bytes
+        self.method = method
+        self.restored = restored
+    }
+
+    init(_ culprit: Culprit, _ item: ScanItem, trashedPath: String?, method: Method) {
+        self.init(culpritID: culprit.id, culpritName: culprit.name, itemTitle: item.title,
+                  originalPath: item.url?.path, trashedPath: trashedPath, bytes: item.bytes, method: method)
+    }
+
+    /// Can we still move it back?
+    public var canPutBack: Bool {
+        guard !restored, method == .trash, let trashedPath, let originalPath else { return false }
+        return FileManager.default.fileExists(atPath: trashedPath) && !FileManager.default.fileExists(atPath: originalPath)
+    }
+}
+
+/// A local record of everything Kipple removed. Never leaves the Mac.
+public actor RemovalLog {
+    public let fileURL: URL
+    private var cache: [RemovalLogEntry]?
+
+    public init(fileURL: URL = AppPaths.removalLog) {
+        self.fileURL = fileURL
+    }
+
+    public func entries() -> [RemovalLogEntry] {
+        load().sorted { $0.date > $1.date }
+    }
+
+    public func append(_ new: [RemovalLogEntry]) throws {
+        guard !new.isEmpty else { return }
+        var all = load()
+        all.append(contentsOf: new)
+        try save(all)
+    }
+
+    /// Move an item back from the Trash to where it was.
+    public func putBack(_ id: UUID) throws {
+        var all = load()
+        guard let i = all.firstIndex(where: { $0.id == id }), all[i].canPutBack,
+              let from = all[i].trashedPath, let to = all[i].originalPath else {
+            throw FixError.failed("This item can't be put back anymore.")
+        }
+        try FileManager.default.createDirectory(at: URL(fileURLWithPath: to).deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        try FileManager.default.moveItem(atPath: from, toPath: to)
+        all[i].restored = true
+        try save(all)
+    }
+
+    private func load() -> [RemovalLogEntry] {
+        if let cache { return cache }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let loaded = (try? Data(contentsOf: fileURL)).flatMap { try? decoder.decode([RemovalLogEntry].self, from: $0) } ?? []
+        cache = loaded
+        return loaded
+    }
+
+    private func save(_ all: [RemovalLogEntry]) throws {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try encoder.encode(all).write(to: fileURL, options: .atomic)
+        cache = all
+    }
+}

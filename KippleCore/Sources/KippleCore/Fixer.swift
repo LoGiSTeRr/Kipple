@@ -1,0 +1,263 @@
+import Foundation
+
+/// What the user confirmed: one culprit and the exact items to fix.
+public struct FixPlan: Sendable, Identifiable {
+    public let id = UUID()
+    public var culprit: Culprit
+    public var items: [ScanItem]
+
+    public init(culprit: Culprit, items: [ScanItem]) {
+        self.culprit = culprit
+        self.items = items
+    }
+
+    public var totalBytes: Int64 { items.reduce(0) { $0 + $1.bytes } }
+    /// True when the fix can't be undone from the Trash.
+    public var isPermanent: Bool { culprit.fix == .action }
+}
+
+public struct FixFailure: Sendable, Identifiable {
+    public var id: String { item.id }
+    public var item: ScanItem
+    public var reason: String
+}
+
+public struct FixReport: Sendable {
+    public var culprit: Culprit
+    public var succeeded: [ScanItem] = []
+    public var failed: [FixFailure] = []
+    public var movedToTrash: Bool
+
+    public var bytes: Int64 { succeeded.reduce(0) { $0 + $1.bytes } }
+}
+
+/// Moves a file to the Trash and returns where it went.
+public protocol Trashing: Sendable {
+    func trash(_ url: URL) throws -> URL?
+}
+
+public struct FileTrasher: Trashing {
+    public init() {}
+    public func trash(_ url: URL) throws -> URL? {
+        var resulting: NSURL?
+        try FileManager.default.trashItem(at: url, resultingItemURL: &resulting)
+        return resulting as URL?
+    }
+}
+
+/// Things only the app can do (Finder and admin prompts via AppleScript).
+public protocol PrivilegedOperations: Sendable {
+    /// Ask Finder to move items to the Trash. Finder asks for a password if needed.
+    func trashWithFinder(_ urls: [URL]) async throws
+    /// Ask Finder to empty the Trash.
+    func emptyTrash() async throws
+    /// Run commands with administrator rights. macOS shows its own password dialog.
+    func runAsAdministrator(_ commands: [[String]], prompt: String) async throws
+}
+
+public enum FixError: LocalizedError, Sendable {
+    case cancelled
+    case failed(String)
+    public var errorDescription: String? {
+        switch self {
+        case .cancelled: "Cancelled."
+        case .failed(let m): m
+        }
+    }
+}
+
+/// Executes fixes. Every file goes through `PathGuard` and then to the Trash.
+/// Nothing is ever deleted permanently, except built-in actions that have no files
+/// (snapshots, simulators, Docker, emptying the Trash), which the UI confirms explicitly.
+public final class Fixer: Sendable {
+    public let pathGuard: PathGuard
+    let trasher: any Trashing
+    let privileged: (any PrivilegedOperations)?
+    let runner: any CommandRunning
+    let log: RemovalLog
+    let home: URL
+
+    public init(
+        pathGuard: PathGuard,
+        trasher: any Trashing = FileTrasher(),
+        privileged: (any PrivilegedOperations)?,
+        runner: any CommandRunning = ProcessRunner(),
+        log: RemovalLog,
+        home: URL = FileManager.default.homeDirectoryForCurrentUser
+    ) {
+        self.pathGuard = pathGuard
+        self.trasher = trasher
+        self.privileged = privileged
+        self.runner = runner
+        self.log = log
+        self.home = home
+    }
+
+    public func execute(_ plan: FixPlan) async -> FixReport {
+        switch plan.culprit.fix {
+        case .guide:
+            return FixReport(culprit: plan.culprit,
+                             failed: plan.items.map { FixFailure(item: $0, reason: "Kipple only explains this one.") },
+                             movedToTrash: false)
+        case .trash:
+            return await trash(plan)
+        case .action:
+            return await runAction(plan)
+        }
+    }
+
+    // MARK: Trash
+
+    func trash(_ plan: FixPlan) async -> FixReport {
+        var report = FixReport(culprit: plan.culprit, movedToTrash: true)
+        var approved: [ScanItem] = []
+        for item in plan.items {
+            guard let url = item.url else {
+                report.failed.append(FixFailure(item: item, reason: "This item has no file."))
+                continue
+            }
+            if case .denied(let reason) = pathGuard.check(url, culprit: plan.culprit) {
+                report.failed.append(FixFailure(item: item, reason: reason))
+                continue
+            }
+            approved.append(item)
+        }
+
+        var entries: [RemovalLogEntry] = []
+        if plan.culprit.needsAdmin {
+            guard let privileged, !approved.isEmpty else {
+                report.failed += approved.map { FixFailure(item: $0, reason: "Needs your password; not available.") }
+                return report
+            }
+            do {
+                try await privileged.trashWithFinder(approved.compactMap(\.url))
+                for item in approved {
+                    if let url = item.url, FileManager.default.fileExists(atPath: url.path) {
+                        report.failed.append(FixFailure(item: item, reason: "Finder didn't move it."))
+                    } else {
+                        report.succeeded.append(item)
+                        entries.append(.init(plan.culprit, item, trashedPath: nil, method: .trashWithFinder))
+                    }
+                }
+            } catch {
+                report.failed += approved.map { FixFailure(item: $0, reason: error.localizedDescription) }
+            }
+        } else {
+            for item in approved {
+                guard let url = item.url else { continue }
+                do {
+                    let result = try trasher.trash(url)
+                    report.succeeded.append(item)
+                    entries.append(.init(plan.culprit, item, trashedPath: result?.path, method: .trash))
+                } catch {
+                    report.failed.append(FixFailure(item: item, reason: Self.friendly(error)))
+                }
+            }
+        }
+        try? await log.append(entries)
+        return report
+    }
+
+    // MARK: Actions
+
+    func runAction(_ plan: FixPlan) async -> FixReport {
+        var report = FixReport(culprit: plan.culprit, movedToTrash: false)
+        guard let action = plan.culprit.action else {
+            report.failed = plan.items.map { FixFailure(item: $0, reason: "Nothing to do.") }
+            return report
+        }
+        do {
+            switch action {
+            case .emptyTrash:
+                guard let privileged else { throw FixError.failed("Not available.") }
+                try await privileged.emptyTrash()
+                report.succeeded = plan.items
+
+            case .simctlDeleteUnavailable:
+                let simctl = try await requireSimctl()
+                let out = try await runner.run(simctl, ["delete", "unavailable"])
+                guard out.succeeded else { throw FixError.failed(Self.trimmed(out.stderr, "Xcode couldn't remove the simulators.")) }
+                report.succeeded = plan.items
+
+            case .simctlDeleteRuntimes:
+                let simctl = try await requireSimctl()
+                for item in plan.items {
+                    guard let id = item.token, CommandDetectors.isUUID(id) else {
+                        report.failed.append(FixFailure(item: item, reason: "Unknown runtime."))
+                        continue
+                    }
+                    let out = try await runner.run(simctl, ["runtime", "delete", id])
+                    if out.succeeded {
+                        report.succeeded.append(item)
+                    } else {
+                        report.failed.append(FixFailure(item: item, reason: Self.trimmed(out.stderr, "Xcode couldn't remove it.")))
+                    }
+                }
+
+            case .tmutilDeleteSnapshots:
+                guard let privileged else { throw FixError.failed("Not available.") }
+                let valid = plan.items.filter { $0.token.map(CommandDetectors.isValidSnapshotDate) ?? false }
+                report.failed += plan.items.filter { !valid.contains($0) }
+                    .map { FixFailure(item: $0, reason: "Unknown snapshot.") }
+                guard !valid.isEmpty else { break }
+                try await privileged.runAsAdministrator(
+                    valid.compactMap(\.token).map { ["/usr/bin/tmutil", "deletelocalsnapshots", $0] },
+                    prompt: plan.culprit.adminReason ?? "Kipple needs your password to remove Time Machine snapshots."
+                )
+                // Check what's really gone.
+                let remaining = (try? await runner.run("/usr/bin/tmutil", ["listlocalsnapshots", "/"]))
+                    .map { Set(CommandDetectors.parseSnapshotDates($0.stdout)) } ?? []
+                for item in valid {
+                    if let t = item.token, remaining.contains(t) {
+                        report.failed.append(FixFailure(item: item, reason: "macOS kept this snapshot."))
+                    } else {
+                        report.succeeded.append(item)
+                    }
+                }
+
+            case .dockerPrune:
+                guard let docker = DeveloperTools.dockerPath(home: home) else {
+                    throw FixError.failed("Docker isn't installed in a place Kipple knows.")
+                }
+                let out = try await runner.run(docker, ["system", "prune", "--force"])
+                guard out.succeeded else {
+                    throw FixError.failed("Docker needs to be running. Open Docker, wait until it has started, then try again.")
+                }
+                report.succeeded = plan.items
+            }
+        } catch {
+            let reason = Self.friendly(error)
+            let done = Set(report.succeeded.map(\.id)) .union(report.failed.map(\.id))
+            report.failed += plan.items.filter { !done.contains($0.id) }.map { FixFailure(item: $0, reason: reason) }
+        }
+        try? await log.append(report.succeeded.map { .init(plan.culprit, $0, trashedPath: nil, method: .permanent) })
+        return report
+    }
+
+    func requireSimctl() async throws -> String {
+        guard let path = await DeveloperTools.simctlPath(runner: runner) else {
+            throw FixError.failed("Xcode isn't installed or selected.")
+        }
+        return path
+    }
+
+    static func trimmed(_ s: String, _ fallback: String) -> String {
+        let t = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? fallback : String(t.prefix(300))
+    }
+
+    static func friendly(_ error: any Error) -> String {
+        if let e = error as? FixError { return e.localizedDescription }
+        let ns = error as NSError
+        if ns.domain == NSCocoaErrorDomain {
+            switch ns.code {
+            case NSFileWriteNoPermissionError, NSFileReadNoPermissionError:
+                return "macOS didn't allow this. Try moving it to the Trash in Finder."
+            case NSFileNoSuchFileError, NSFileReadNoSuchFileError:
+                return "It's already gone."
+            default: break
+            }
+        }
+        return ns.localizedDescription
+    }
+}
