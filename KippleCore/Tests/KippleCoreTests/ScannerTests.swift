@@ -127,6 +127,21 @@ final class ScannerTests: XCTestCase {
         }
     }
 
+    func testPrivateFoldersAreReportedAsUnreadableNotEmpty() async throws {
+        let home = try TempHome()
+        let locked = try home.makeDir("Private/Index")
+        try home.makeFile("Private/Index/store.db", bytes: 10_000)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path) }
+
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [
+            Culprit(id: "spot", name: "Spotlight", summary: "s", risk: .guideOnly, fix: .guide,
+                    paths: [locked.path], guideSteps: ["x"]),
+        ])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        XCTAssertEqual(report.results.first?.status, .unreadable)
+    }
+
     func testCloudNames() {
         XCTAssertEqual(DiskScanner.cloudName(URL(fileURLWithPath: "/x/OneDrive-Personal")), "OneDrive (Personal)")
         XCTAssertEqual(DiskScanner.cloudName(URL(fileURLWithPath: "/x/GoogleDrive-me@example.com")), "Google Drive (me@example.com)")

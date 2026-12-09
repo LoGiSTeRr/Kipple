@@ -205,8 +205,6 @@ struct ItemRow: View {
                 Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
                 if let subtitle = item.subtitle, !subtitle.isEmpty {
                     Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                } else if model.identity.identity(for: item.bundleID) != nil {
-                    Text(item.title).font(.caption).foregroundStyle(.tertiary).lineLimit(1)
                 }
             }
             Spacer(minLength: 12)
@@ -449,7 +447,7 @@ struct FullDiskAccessView: View {
                 }
             }
 
-            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 14) {
+            VStack(alignment: .leading, spacing: 14) {
                 point("questionmark.circle.fill", .blue, "Why",
                       "Some of the biggest space hogs, like iPhone backups, Mail and WhatsApp attachments and the Trash, are in folders macOS keeps private.")
                 point("eye.fill", .purple, "What Kipple reads",
@@ -486,12 +484,13 @@ struct FullDiskAccessView: View {
     }
 
     private func point(_ symbol: String, _ tint: Color, _ title: String, _ text: String) -> some View {
-        GridRow {
-            Image(systemName: symbol).foregroundStyle(tint).font(.title3)
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Image(systemName: symbol).foregroundStyle(tint).font(.title3).frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
                 Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

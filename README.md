@@ -64,14 +64,22 @@ Push to GitHub. `.github/workflows/ci.yml` runs on a macOS runner for every push
 2. `xcodegen generate`
 3. Unsigned universal Release build with `xcodebuild`
 4. Checks the binary contains both `arm64` and `x86_64` and the app is under 20 MB
-5. Runs `scripts/verify-culprits.sh` on macOS 14, 15 and 26 runners and puts the report in the job summary
+5. **Screenshots:** a Debug build renders every screen with realistic sample data, light and dark (`KIPPLE_RENDER_SCREENSHOTS`)
+6. **Launch smoke test:** starts the app fresh and fails if it crashes or uses CPU while idle (catches SwiftUI update loops)
+7. **Real-disk scan:** scans the runner's Mac read-only and reports every culprit, size and timing (`KIPPLE_SCAN_BENCHMARK`)
+8. Runs `scripts/verify-culprits.sh` on macOS 14, 15 and 26 runners
 
-Build errors appear in the **Build app** step, and `build.log` is attached as an artifact. With the GitHub CLI:
+Every run pushes its logs and screenshots to the **`ci-logs`** branch, so you don't need the GitHub CLI or the website:
 
 ```powershell
-gh run watch                     # follow the latest run
-gh run view --log-failed         # show only the failing steps
+git fetch origin ci-logs
+git show origin/ci-logs:SUMMARY.md          # pass/fail per step, build errors, failing tests
+git show origin/ci-logs:build.log           # full build log
+git show origin/ci-logs:benchmark.md        # real-disk scan results
+git archive origin/ci-logs screenshots | tar -x -C ./ci-screens   # all screenshots
 ```
+
+Culprit verification reports land on `ci-verify-macos-14`, `ci-verify-macos-15` and `ci-verify-macos-26`.
 
 ## Safety design
 

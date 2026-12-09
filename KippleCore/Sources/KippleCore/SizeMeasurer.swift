@@ -18,6 +18,9 @@ public struct SizeMeasurement: Sendable, Equatable {
     public var cancelled = false
 
     public init() {}
+
+    /// Nothing could be measured because macOS refused to let us look.
+    public var couldNotRead: Bool { rootUnreadable || (hadErrors && fileCount == 0 && allocatedBytes == 0) }
 }
 
 /// Live progress, shared between scanner tasks and the UI.

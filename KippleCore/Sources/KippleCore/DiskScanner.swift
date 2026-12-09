@@ -52,6 +52,8 @@ public final class DiskScanner: Sendable {
         /// Item indexes that still need measuring.
         var toMeasure: [Int] = []
         var trackPlaceholders = false
+        /// Items that exist but macOS wouldn't let us read.
+        var unreadableItems: Set<Int> = []
     }
 
     public func scan(progress: ScanProgress = ScanProgress()) async throws -> ScanReport {
@@ -136,6 +138,7 @@ public final class DiskScanner: Sendable {
             case .item(let ci, let ii):
                 resolved[ci].result.items[ii].bytes = m.allocatedBytes
                 resolved[ci].result.items[ii].placeholderBytes = m.placeholderBytes
+                if m.couldNotRead { resolved[ci].unreadableItems.insert(ii) }
             case .context(let bi):
                 buckets[bi].bucket.bytes += m.allocatedBytes
             }
@@ -339,7 +342,8 @@ public final class DiskScanner: Sendable {
                 .sorted { $0.bytes > $1.bytes }
         }
         if result.items.isEmpty {
-            result.status = .empty
+            // Exists, but macOS kept it private: say so honestly instead of "nothing here".
+            result.status = r.unreadableItems.isEmpty ? .empty : .unreadable
         } else if result.sizeIsKnown && result.totalBytes < result.culprit.minimumBytes
                     && result.placeholderBytes == 0 {
             result.status = .empty
