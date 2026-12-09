@@ -77,6 +77,8 @@ public enum SizeMeasurer {
         progress: ScanProgress? = nil
     ) -> SizeMeasurement {
         var m = SizeMeasurement()
+        // Match exclusions however macOS spells the path (/var vs /private/var, symlinks).
+        let excluding = Set(excluding.flatMap { PathKey.variants(of: $0) })
         let keys = trackPlaceholders ? cloudKeys : baseKeys
         let keySet = Set(keys)
 

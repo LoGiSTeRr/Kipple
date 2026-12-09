@@ -1,0 +1,208 @@
+import XCTest
+@testable import KippleCore
+
+/// Records commands instead of running them.
+final class RecordingRunner: CommandRunning, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _calls: [[String]] = []
+    var responses: [String: CommandResult] = [:]
+    var calls: [[String]] { lock.withLock { _calls } }
+
+    func run(_ executable: String, _ arguments: [String]) async throws -> CommandResult {
+        lock.withLock { _calls.append([executable] + arguments) }
+        let key = ([URL(fileURLWithPath: executable).lastPathComponent] + arguments).joined(separator: " ")
+        if let r = responses[key] { return r }
+        if executable == "/usr/bin/xcode-select" {
+            return CommandResult(status: 0, stdout: "/Applications/Xcode.app/Contents/Developer\n", stderr: "")
+        }
+        return CommandResult(status: 0, stdout: "", stderr: "")
+    }
+}
+
+final class FakePrivileged: PrivilegedOperations, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _adminCommands: [[String]] = []
+    private var _finderTrashed: [URL] = []
+    private var _emptied = 0
+    var shouldFail = false
+    var adminCommands: [[String]] { lock.withLock { _adminCommands } }
+    var finderTrashed: [URL] { lock.withLock { _finderTrashed } }
+    var emptied: Int { lock.withLock { _emptied } }
+
+    func trashWithFinder(_ urls: [URL]) async throws {
+        if shouldFail { throw FixError.cancelled }
+        lock.withLock { _finderTrashed += urls }
+        for url in urls { try? FileManager.default.removeItem(at: url) }
+    }
+
+    func emptyTrash() async throws {
+        if shouldFail { throw FixError.cancelled }
+        lock.withLock { _emptied += 1 }
+    }
+
+    func runAsAdministrator(_ commands: [[String]], prompt: String) async throws {
+        if shouldFail { throw FixError.cancelled }
+        lock.withLock { _adminCommands += commands }
+    }
+}
+
+final class FixerActionTests: XCTestCase {
+    private func makeFixer(home: TempHome, culprits: [Culprit], runner: RecordingRunner = RecordingRunner(),
+                           privileged: FakePrivileged? = FakePrivileged(), trasher: FakeTrasher = FakeTrasher()) -> Fixer {
+        Fixer(pathGuard: PathGuard(culprits: culprits, home: home.url), trasher: trasher, privileged: privileged,
+              runner: runner, log: RemovalLog(fileURL: home.path("log.json")), home: home.url)
+    }
+
+    // MARK: Time Machine
+
+    func testSnapshotDeletionValidatesDatesAndUsesAdmin() async throws {
+        let home = try TempHome()
+        let culprit = Culprit(id: "tm", name: "TM", summary: "s", risk: .review, fix: .action,
+                              action: .tmutilDeleteSnapshots, detector: .timeMachineSnapshots,
+                              confirmation: "c", needsAdmin: true, adminReason: "r")
+        let privileged = FakePrivileged()
+        let runner = RecordingRunner()
+        // After deleting, tmutil reports nothing left.
+        runner.responses["tmutil listlocalsnapshots /"] = CommandResult(status: 0, stdout: "Snapshots for disk /:\n", stderr: "")
+        let fixer = makeFixer(home: home, culprits: [culprit], runner: runner, privileged: privileged)
+
+        let report = await fixer.execute(FixPlan(culprit: culprit, items: [
+            ScanItem(id: "ok", title: "ok", token: "2026-12-01-101010"),
+            ScanItem(id: "evil", title: "evil", token: "2026-12-01-101010; rm -rf ~"),
+        ]))
+
+        XCTAssertEqual(report.succeeded.map(\.id), ["ok"])
+        XCTAssertEqual(report.failed.map(\.item.id), ["evil"])
+        XCTAssertEqual(privileged.adminCommands, [["/usr/bin/tmutil", "deletelocalsnapshots", "2026-12-01-101010"]])
+        XCTAssertFalse(report.movedToTrash)
+    }
+
+    func testSnapshotStillPresentIsReportedAsFailure() async throws {
+        let home = try TempHome()
+        let culprit = Culprit(id: "tm", name: "TM", summary: "s", risk: .review, fix: .action,
+                              action: .tmutilDeleteSnapshots, detector: .timeMachineSnapshots,
+                              confirmation: "c", needsAdmin: true, adminReason: "r")
+        let runner = RecordingRunner()
+        runner.responses["tmutil listlocalsnapshots /"] = CommandResult(
+            status: 0, stdout: "com.apple.TimeMachine.2026-12-01-101010.local\n", stderr: "")
+        let report = await makeFixer(home: home, culprits: [culprit], runner: runner)
+            .execute(FixPlan(culprit: culprit, items: [ScanItem(id: "a", title: "a", token: "2026-12-01-101010")]))
+        XCTAssertTrue(report.succeeded.isEmpty)
+        XCTAssertEqual(report.failed.first?.reason, "macOS kept this snapshot.")
+    }
+
+    func testCancelledPasswordPromptChangesNothing() async throws {
+        let home = try TempHome()
+        let culprit = Culprit(id: "tm", name: "TM", summary: "s", risk: .review, fix: .action,
+                              action: .tmutilDeleteSnapshots, detector: .timeMachineSnapshots,
+                              confirmation: "c", needsAdmin: true, adminReason: "r")
+        let privileged = FakePrivileged()
+        privileged.shouldFail = true
+        let report = await makeFixer(home: home, culprits: [culprit], privileged: privileged)
+            .execute(FixPlan(culprit: culprit, items: [ScanItem(id: "a", title: "a", token: "2026-12-01-101010")]))
+        XCTAssertTrue(report.succeeded.isEmpty)
+        XCTAssertEqual(report.failed.count, 1)
+    }
+
+    // MARK: Simulators
+
+    func testRuntimeDeletionOnlyAcceptsUUIDs() async throws {
+        let home = try TempHome()
+        let culprit = Culprit(id: "rt", name: "RT", summary: "s", risk: .review, fix: .action,
+                              action: .simctlDeleteRuntimes, detector: .simulatorRuntimes, confirmation: "c")
+        let runner = RecordingRunner()
+        let uuid = "D3A1E9A4-0000-4000-8000-000000000001"
+        let report = await makeFixer(home: home, culprits: [culprit], runner: runner).execute(FixPlan(culprit: culprit, items: [
+            ScanItem(id: "good", title: "iOS 17.2", token: uuid),
+            ScanItem(id: "bad", title: "bad", token: "--all"),
+        ]))
+        XCTAssertEqual(report.succeeded.map(\.id), ["good"])
+        XCTAssertEqual(report.failed.map(\.item.id), ["bad"])
+        let simctlCalls = runner.calls.filter { $0.first?.hasSuffix("simctl") == true }
+        XCTAssertEqual(simctlCalls, [["/Applications/Xcode.app/Contents/Developer/usr/bin/simctl", "runtime", "delete", uuid]])
+    }
+
+    func testNoXcodeMeansNothingRuns() async throws {
+        let home = try TempHome()
+        let culprit = Culprit(id: "sim", name: "Sim", summary: "s", fix: .action, action: .simctlDeleteUnavailable,
+                              detector: .unavailableSimulators, confirmation: "c")
+        let runner = RecordingRunner()
+        runner.responses["xcode-select -p"] = CommandResult(status: 0, stdout: "/Library/Developer/CommandLineTools\n", stderr: "")
+        let report = await makeFixer(home: home, culprits: [culprit], runner: runner)
+            .execute(FixPlan(culprit: culprit, items: [ScanItem(id: "x", title: "x")]))
+        XCTAssertTrue(report.succeeded.isEmpty)
+        XCTAssertEqual(runner.calls.count, 1, "only xcode-select may run")
+    }
+
+    // MARK: Trash & Finder
+
+    func testEmptyTrashGoesThroughFinderAndIsLoggedAsPermanent() async throws {
+        let home = try TempHome()
+        let culprit = Culprit(id: "trash", name: "Trash", summary: "s", fix: .action, action: .emptyTrash,
+                              paths: ["~/.Trash"], confirmation: "c")
+        let privileged = FakePrivileged()
+        let log = RemovalLog(fileURL: home.path("log.json"))
+        let fixer = Fixer(pathGuard: PathGuard(culprits: [culprit], home: home.url), privileged: privileged,
+                          runner: RecordingRunner(), log: log, home: home.url)
+        let report = await fixer.execute(FixPlan(culprit: culprit, items: [ScanItem(id: "t", title: "Trash", bytes: 42)]))
+        XCTAssertEqual(privileged.emptied, 1)
+        XCTAssertEqual(report.succeeded.count, 1)
+        let entries = await log.entries()
+        XCTAssertEqual(entries.first?.method, .permanent)
+    }
+
+    func testAdminTrashUsesFinderAndStillChecksTheGuard() async throws {
+        let home = try TempHome()
+        let video = try home.makeFile("Aerials/4KSDR240FPS/a.mov", bytes: 100)
+        let culprit = Culprit(id: "aerial", name: "Aerial", summary: "s", itemize: .children,
+                              paths: [home.url.path + "/Aerials/4K*"], needsAdmin: true, adminReason: "r")
+        let privileged = FakePrivileged()
+        let trasher = FakeTrasher()
+        let report = await makeFixer(home: home, culprits: [culprit], privileged: privileged, trasher: trasher)
+            .execute(FixPlan(culprit: culprit, items: [
+                ScanItem(id: "ok", title: "a.mov", url: video),
+                ScanItem(id: "no", title: "keychain", url: home.path("Library/Keychains/login.keychain-db")),
+            ]))
+        XCTAssertEqual(report.succeeded.map(\.id), ["ok"])
+        XCTAssertEqual(report.failed.map(\.item.id), ["no"])
+        XCTAssertEqual(privileged.finderTrashed.map(\.lastPathComponent), ["a.mov"])
+        XCTAssertTrue(trasher.trashed.isEmpty, "admin items never go through the normal trasher")
+    }
+
+    func testTrashErrorsBecomeFriendlyFailures() async throws {
+        struct Failing: Trashing {
+            func trash(_ url: URL) throws -> URL? { throw CocoaError(.fileWriteNoPermission) }
+        }
+        let home = try TempHome()
+        let file = try home.makeFile("Library/Caches/com.x.y/z", bytes: 10)
+        let culprit = Culprit(id: "c", name: "C", summary: "s", detector: .appCaches, paths: ["~/Library/Caches"])
+        let fixer = Fixer(pathGuard: PathGuard(culprits: [culprit], home: home.url), trasher: Failing(),
+                          privileged: nil, runner: RecordingRunner(), log: RemovalLog(fileURL: home.path("l.json")), home: home.url)
+        let report = await fixer.execute(FixPlan(culprit: culprit, items: [ScanItem(id: "a", title: "a", url: file.deletingLastPathComponent())]))
+        XCTAssertEqual(report.failed.first?.reason, "macOS didn't allow this. Try moving it to the Trash in Finder.")
+    }
+
+    // MARK: AppleScript (runs as admin: escaping must be airtight)
+
+    func testAppleScriptQuotingCannotBreakOut() {
+        XCTAssertEqual(AppleScriptSource.quote(#"a"b\c"#), #""a\"b\\c""#)
+        let script = AppleScriptSource.administratorShell([["/usr/bin/tmutil", "x\" & do shell script \"rm -rf /"]], prompt: "p")
+        // The injected quote is escaped, so it stays inside one string literal.
+        XCTAssertTrue(script.contains(#"quoted form of "x\" & do shell script \"rm -rf /""#))
+        XCTAssertTrue(script.hasSuffix("with administrator privileges"))
+    }
+
+    func testAdminShellQuotesEveryArgument() {
+        let script = AppleScriptSource.administratorShell([["/usr/bin/tmutil", "deletelocalsnapshots", "2026-12-01-101010"],
+                                                           ["/usr/bin/tmutil", "deletelocalsnapshots", "2026-12-02-101010"]],
+                                                          prompt: "Kipple needs your password")
+        XCTAssertEqual(script.components(separatedBy: "quoted form of").count - 1, 6)
+        XCTAssertTrue(script.contains(#" & " ; " & "#))
+    }
+
+    func testFinderScriptQuotesPaths() {
+        let script = AppleScriptSource.trashWithFinder(["/Library/a \"b\".mov"])
+        XCTAssertTrue(script.contains(#"POSIX file "/Library/a \"b\".mov" as alias"#))
+        XCTAssertTrue(script.hasSuffix(#"tell application "Finder" to delete itemsToTrash"#))
+    }
+}

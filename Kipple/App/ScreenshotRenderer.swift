@@ -1,0 +1,226 @@
+#if DEBUG
+import SwiftUI
+import AppKit
+import KippleCore
+
+/// Debug-only. With `KIPPLE_RENDER_SCREENSHOTS=/some/dir` set, the app renders every screen with
+/// realistic sample data, in light and dark mode, writes PNGs and quits. CI uses this so the UI can
+/// be reviewed from any machine (see the `ci-logs` branch, folder `screenshots/`).
+@MainActor
+enum ScreenshotRenderer {
+    static func runIfRequested() {
+        guard let path = ProcessInfo.processInfo.environment["KIPPLE_RENDER_SCREENSHOTS"] else { return }
+        Task { @MainActor in
+            await render(to: URL(fileURLWithPath: path))
+            exit(0)
+        }
+    }
+
+    struct Shot {
+        var name: String
+        var size: CGSize
+        var setup: (AppModel) -> Void
+        var view: () -> AnyView
+    }
+
+    static func render(to dir: URL) async {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let sample = SampleData()
+
+        let scenes: [Shot] = [
+            Shot(name: "01-welcome", size: CGSize(width: 920, height: 780),
+                  setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: true) },
+                  view: { AnyView(RootView()) }),
+            Shot(name: "02-scanning", size: CGSize(width: 980, height: 760),
+                  setup: {
+                      var p = ScanProgress.Snapshot()
+                      p.filesVisited = 412_883; p.bytesMeasured = 96_400_000_000
+                      p.completedJobs = 61; p.totalJobs = 140; p.currentName = "App caches"
+                      $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .scanning, progress: p,
+                                     fullDiskAccess: false, welcome: false)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "03-results-free", size: CGSize(width: 980, height: 2300),
+                  setup: { $0.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
+                                          phase: .finished, fullDiskAccess: false, welcome: false) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "04-emergency-pro", size: CGSize(width: 980, height: 1000),
+                  setup: { $0.loadPreview(report: sample.report(fda: true), disk: sample.lowDisk,
+                                          license: .pro(licensee: "License 7F2A"), phase: .finished,
+                                          fullDiskAccess: true, welcome: false) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "05-detail-review", size: CGSize(width: 660, height: 680),
+                  setup: sample.loaded,
+                  view: { AnyView(DetailHost(id: "ios-backups")) }),
+            Shot(name: "06-detail-safe", size: CGSize(width: 660, height: 680),
+                  setup: sample.loaded,
+                  view: { AnyView(DetailHost(id: "app-caches")) }),
+            Shot(name: "07-detail-guide", size: CGSize(width: 660, height: 680),
+                  setup: sample.loaded,
+                  view: { AnyView(DetailHost(id: "photos-library")) }),
+            Shot(name: "08-confirm-trash", size: CGSize(width: 580, height: 620),
+                  setup: sample.loaded,
+                  view: { AnyView(FixConfirmationView(plans: sample.safePlans())) }),
+            Shot(name: "09-confirm-permanent", size: CGSize(width: 580, height: 620),
+                  setup: sample.loaded,
+                  view: { AnyView(FixConfirmationView(plans: sample.snapshotPlans())) }),
+            Shot(name: "10-result", size: CGSize(width: 520, height: 420),
+                  setup: sample.loaded,
+                  view: { AnyView(FixResultView(summary: sample.summary())) }),
+            Shot(name: "11-full-disk-access", size: CGSize(width: 580, height: 740),
+                  setup: sample.loaded,
+                  view: { AnyView(FullDiskAccessView()) }),
+            Shot(name: "12-license", size: CGSize(width: 600, height: 720),
+                  setup: { $0.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
+                                          phase: .finished, fullDiskAccess: false, welcome: false) },
+                  view: { AnyView(LicenseView()) }),
+            Shot(name: "13-settings", size: CGSize(width: 520, height: 560),
+                  setup: sample.loaded,
+                  view: { AnyView(SettingsView().environment(UpdaterModel())) }),
+            Shot(name: "14-menu-bar", size: CGSize(width: 320, height: 330),
+                  setup: {
+                      sample.loaded($0)
+                      $0.growthAlerts = sample.alerts
+                      $0.lastWatchCheck = Date().addingTimeInterval(-1800)
+                  },
+                  view: { AnyView(MenuBarView()) }),
+        ]
+
+        for (suffix, appearanceName) in [("light", NSAppearance.Name.aqua), ("dark", NSAppearance.Name.darkAqua)] {
+            for scene in scenes {
+                let model = AppModel()
+                scene.setup(model)
+                let root = scene.view()
+                    .environment(model)
+                    .frame(width: scene.size.width, height: scene.size.height, alignment: .top)
+                    .background(Color(nsColor: .windowBackgroundColor))
+                await snapshot(root, size: scene.size, appearance: NSAppearance(named: appearanceName),
+                               to: dir.appendingPathComponent("\(scene.name)-\(suffix).png"))
+                print("rendered \(scene.name)-\(suffix)")
+            }
+        }
+    }
+
+    static func snapshot(_ view: some View, size: CGSize, appearance: NSAppearance?, to url: URL) async {
+        let hosting = NSHostingView(rootView: view)
+        hosting.frame = CGRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: hosting.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.appearance = appearance
+        window.contentView = hosting
+        window.setFrameOrigin(NSPoint(x: 0, y: 0))
+        window.orderFrontRegardless()
+        try? await Task.sleep(for: .milliseconds(700))
+        hosting.layoutSubtreeIfNeeded()
+        hosting.display()
+        if let rep = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) {
+            hosting.cacheDisplay(in: hosting.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: url)
+        }
+        window.orderOut(nil)
+    }
+}
+
+/// Sheets read results from the model by id, like the real app does.
+private struct DetailHost: View {
+    let id: String
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        if let result = model.result(id: id) { CulpritDetailView(result: result) }
+    }
+}
+
+/// Realistic numbers for a full 500 GB MacBook.
+@MainActor
+struct SampleData {
+    let catalog = (try? CatalogLoader.loadDefault().catalog) ?? CulpritCatalog(schemaVersion: 1, catalogVersion: 0, culprits: [])
+    let disk = DiskInfo(totalBytes: 494_380_000_000, availableBytes: 38_200_000_000)
+    let lowDisk = DiskInfo(totalBytes: 494_380_000_000, availableBytes: 6_400_000_000)
+    let gb: Int64 = 1_000_000_000
+
+    func loaded(_ model: AppModel) {
+        model.loadPreview(report: report(fda: true), disk: disk, license: .pro(licensee: "License 7F2A"),
+                          phase: .finished, fullDiskAccess: true, welcome: false)
+    }
+
+    var alerts: [GrowthAlert] {
+        [GrowthAlert(culpritID: "whatsapp-media", name: "WhatsApp photos & videos", grownBytes: 14 * gb,
+                     since: Date().addingTimeInterval(-7 * 86_400)),
+         GrowthAlert(culpritID: "xcode-derived-data", name: "Xcode build files", grownBytes: 6 * gb,
+                     since: Date().addingTimeInterval(-7 * 86_400))]
+    }
+
+    private func item(_ title: String, _ gbSize: Double, subtitle: String? = nil, bundleID: String? = nil,
+                      suggested: Bool = true, path: String? = nil) -> ScanItem {
+        ScanItem(id: path ?? title, title: title, subtitle: subtitle,
+                 url: URL(fileURLWithPath: path ?? "/tmp/\(title)"), bundleID: bundleID,
+                 bytes: Int64(gbSize * Double(gb)), isSuggested: suggested)
+    }
+
+    func report(fda: Bool) -> ScanReport {
+        func result(_ id: String, _ items: [ScanItem], status: CulpritStatus = .found, note: String? = nil) -> CulpritResult? {
+            guard let c = catalog.culprit(id: id) else { return nil }
+            return CulpritResult(culprit: c, status: status, items: items, note: note)
+        }
+        var results: [CulpritResult?] = [
+            result("adobe-media-cache", [item("Media Cache Files", 137.2), item("Media Cache database", 2.1)]),
+            result("xcode-derived-data", [item("Kipple-fhqzvbwk", 9.8), item("Weather-abcxyz", 6.2), item("OldProject-qqq", 4.4)]),
+            result("app-caches", [item("Spotify", 7.9, bundleID: "com.spotify.client"),
+                                  item("Google Chrome", 3.2, bundleID: "com.google.Chrome"),
+                                  item("Slack", 1.4, bundleID: "com.tinyspeck.slackmacgap"),
+                                  item("Figma", 0.9, bundleID: "com.figma.Desktop")]),
+            result("macos-installers", [item("Install macOS Sequoia", 14.8)]),
+            result("package-caches", [item("Homebrew", 4.1), item("npm", 2.7), item("Gradle", 1.9)]),
+            result("aerial-videos", [item("Tahoe Day", 1.1), item("Sequoia Night", 0.9), item("Coastal Fog", 0.8)]),
+            result("logs", [item("DiagnosticReports", 0.6), item("JetBrains", 0.4)]),
+            result("ios-backups", [item("Anna's iPhone", 64.2, subtitle: "iPhone 15 Pro · Backed up 3 March 2026", suggested: false),
+                                   item("Old iPad", 21.7, subtitle: "iPad Air · Backed up 12 June 2022", suggested: false)]),
+            result("simulator-runtimes", [item("iOS 17.2", 7.1, subtitle: "No simulators use this", suggested: true),
+                                          item("iOS 18.4", 8.3, subtitle: "Used by 4 simulators", suggested: false)]),
+            result("docker-disk", [item("Docker disk", 31.4)]),
+            result("leftovers", [item("com.oldvendor.photoeditor", 3.8, subtitle: "Last changed 2 Feb 2024", suggested: false)]),
+            result("tm-snapshots", [
+                ScanItem(id: "2026-12-08-101010", title: "Snapshot from 8 Dec 2026 at 10:10", token: "2026-12-08-101010"),
+                ScanItem(id: "2026-12-09-091500", title: "Snapshot from 9 Dec 2026 at 09:15", token: "2026-12-09-091500"),
+            ], note: "macOS doesn't say how much space these use. It also removes them by itself when space runs low."),
+            result("trash", [item("Everything in the Trash", 5.3)]),
+            result("photos-library", [item("Photos Library", 88.5)]),
+            result("messages-attachments", [item("Attachments", 23.6)]),
+            result("spotlight-index", [], status: .unreadable),
+        ]
+        if !fda {
+            results = results.map { r in
+                guard let r, r.culprit.needsFullDiskAccess else { return r }
+                return CulpritResult(culprit: r.culprit, status: .needsFullDiskAccess)
+            }
+            results.append(result("whatsapp-media", [], status: .needsFullDiskAccess))
+            results.append(result("mail-downloads", [], status: .needsFullDiskAccess))
+        } else {
+            results.append(result("whatsapp-media", [item("Family group", 9.4), item("Work chat", 4.6)]))
+        }
+        let all = results.compactMap { $0 }.sorted { $0.totalBytes > $1.totalBytes }
+        return ScanReport(
+            results: all,
+            context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 41 * gb),
+                      ContextBucket(id: "personal", name: "Your files", symbol: "person", bytes: 62 * gb,
+                                    note: fda ? nil : "Desktop, Documents and Downloads are counted once Full Disk Access is on.")],
+            disk: disk, fullDiskAccess: fda, duration: 38
+        )
+    }
+
+    func safePlans() -> [FixPlan] {
+        let r = report(fda: true)
+        return r.found.filter { $0.culprit.risk == .safe && $0.culprit.fix == .trash && !$0.culprit.needsAdmin }
+            .prefix(3).map { FixPlan(culprit: $0.culprit, items: $0.items) }
+    }
+
+    func snapshotPlans() -> [FixPlan] {
+        report(fda: true).found.filter { $0.culprit.id == "tm-snapshots" }
+            .map { FixPlan(culprit: $0.culprit, items: $0.items) }
+    }
+
+    func summary() -> FixSummary {
+        let plans = safePlans()
+        return FixSummary(reports: plans.map { FixReport(culprit: $0.culprit, succeeded: $0.items, failed: [], movedToTrash: true) })
+    }
+}
+#endif

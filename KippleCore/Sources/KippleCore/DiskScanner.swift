@@ -185,18 +185,27 @@ public final class DiskScanner: Sendable {
 
     // MARK: - Resolution
 
-    /// Every path any culprit points at. Used to avoid counting things twice.
+    /// Every path any culprit points at, in every spelling macOS may report it
+    /// (`/var/…` and `/private/var/…`, symlinks resolved). Used to avoid counting things twice.
     func claimedRoots() -> Set<String> {
         var set = Set<String>()
         for c in catalog.culprits {
-            for p in c.paths { set.formUnion(PathPattern.claimedPaths(p, home: environment.home)) }
+            for p in c.paths {
+                for path in PathPattern.claimedPaths(p, home: environment.home) {
+                    set.formUnion(PathKey.variants(of: path))
+                }
+            }
         }
         return set
     }
 
     static func nested(in path: String, from claimed: Set<String>) -> Set<String> {
-        let prefix = path.hasSuffix("/") ? path : path + "/"
-        return claimed.filter { $0.hasPrefix(prefix) }
+        var out = Set<String>()
+        for variant in PathKey.variants(of: path) {
+            let prefix = variant.hasSuffix("/") ? variant : variant + "/"
+            out.formUnion(claimed.filter { $0.hasPrefix(prefix) })
+        }
+        return out
     }
 
     static func resolve(

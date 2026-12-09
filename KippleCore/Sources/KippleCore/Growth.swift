@@ -17,6 +17,13 @@ public struct GrowthAlert: Sendable, Identifiable, Equatable {
     public var grownBytes: Int64
     public var since: Date
 
+    public init(culpritID: String, name: String, grownBytes: Int64, since: Date) {
+        self.culpritID = culpritID
+        self.name = name
+        self.grownBytes = grownBytes
+        self.since = since
+    }
+
     /// "WhatsApp media grew 14 GB this week"
     public var message: String {
         let days = max(1, Int((Date().timeIntervalSince(since) / 86_400).rounded()))

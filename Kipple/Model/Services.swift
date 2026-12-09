@@ -41,30 +41,16 @@ final class AppIdentityProvider {
 struct AppleScriptPrivileged: PrivilegedOperations {
     func trashWithFinder(_ urls: [URL]) async throws {
         guard !urls.isEmpty else { return }
-        var lines = ["set itemsToTrash to {}"]
-        for url in urls {
-            lines.append("set end of itemsToTrash to (POSIX file \(Self.quote(url.path)) as alias)")
-        }
-        lines.append("tell application \"Finder\" to delete itemsToTrash")
-        try await Self.run(lines.joined(separator: "\n"))
+        try await Self.run(AppleScriptSource.trashWithFinder(urls.map(\.path)))
     }
 
     func emptyTrash() async throws {
-        try await Self.run("tell application \"Finder\" to empty trash")
+        try await Self.run(AppleScriptSource.emptyTrash)
     }
 
     func runAsAdministrator(_ commands: [[String]], prompt: String) async throws {
         guard !commands.isEmpty else { return }
-        // Every argument goes through AppleScript's `quoted form of`, so nothing can be injected.
-        let shell = commands.map { command in
-            command.map { "quoted form of \(Self.quote($0))" }.joined(separator: " & \" \" & ")
-        }.joined(separator: " & \" ; \" & ")
-        let source = "do shell script (\(shell)) with prompt \(Self.quote(prompt)) with administrator privileges"
-        try await Self.run(source)
-    }
-
-    static func quote(_ s: String) -> String {
-        "\"" + s.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
+        try await Self.run(AppleScriptSource.administratorShell(commands, prompt: prompt))
     }
 
     static func run(_ source: String) async throws {

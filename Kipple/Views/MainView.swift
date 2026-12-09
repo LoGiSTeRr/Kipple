@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 import KippleCore
 
 struct MainView: View {
@@ -10,126 +9,124 @@ struct MainView: View {
         VStack(spacing: 0) {
             if model.isEmergency {
                 EmergencyBanner()
+                    .transition(.move(edge: .top).combined(with: .opacity))
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    OverviewCard()
+                VStack(alignment: .leading, spacing: 22) {
+                    StorageHero()
 
-                    if model.phase == .finished || model.report != nil {
+                    if model.phase == .scanning && model.report == nil {
+                        ScanningPlaceholder()
+                    }
+                    if let report = model.report {
                         if !model.fullDiskAccess && !model.hiddenByFullDiskAccess.isEmpty {
                             FullDiskAccessBanner()
                         }
-                        culpritSection
-                        guideSection
+                        if model.fixableResults.isEmpty && model.phase == .finished {
+                            AllTidyCard()
+                        }
+                        RiskSection(risk: .safe, results: model.safeResults)
+                        RiskSection(risk: .review, results: model.reviewResults)
+                        RiskSection(risk: .guideOnly, results: model.guideResults)
                         UnexplainedCard()
+                        ScanFooter(report: report)
                     }
                     if case .failed(let message) = model.phase {
-                        Card { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+                        Label(message, systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                            .card()
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 20)
+                .frame(maxWidth: 980)
+                .frame(maxWidth: .infinity)
             }
         }
+        .background(Color(nsColor: .windowBackgroundColor))
+        .animation(.spring(duration: 0.45), value: model.isEmergency)
         .toolbar {
-            ToolbarItemGroup {
+            ToolbarItemGroup(placement: .primaryAction) {
                 Button {
                     openWindow(id: WindowID.log)
                 } label: {
-                    Label("Removal Log", systemImage: "list.bullet.rectangle")
+                    Label("Removal Log", systemImage: "clock.arrow.circlepath")
                 }
-                .help("Everything Kipple moved to the Trash")
+                .help("Everything Kipple moved to the Trash, with Put Back")
 
                 if model.phase == .scanning {
-                    Button { model.cancelScan() } label: { Label("Stop", systemImage: "stop.circle") }
+                    Button { model.cancelScan() } label: { Label("Stop", systemImage: "stop.fill") }
+                        .help("Stop looking")
                 } else {
                     Button { model.startScan() } label: { Label("Scan Again", systemImage: "arrow.clockwise") }
-                        .help("Look again")
+                        .help("Look again (⌘R)")
                 }
             }
         }
         .navigationTitle("Kipple")
     }
-
-    @ViewBuilder private var culpritSection: some View {
-        let results = model.fixableResults
-        if !results.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("What's using space").font(.title2.weight(.semibold))
-                Text("Biggest first. Click anything to see what's inside.")
-                    .foregroundStyle(.secondary)
-                VStack(spacing: 0) {
-                    ForEach(results) { result in
-                        CulpritRow(result: result)
-                        if result.id != results.last?.id { Divider().padding(.leading, 56) }
-                    }
-                }
-                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            }
-        } else if model.phase == .finished {
-            Card {
-                Label("Nothing big to clean up. Your Mac looks tidy!", systemImage: "sparkles")
-                    .font(.title3)
-            }
-        }
-    }
-
-    @ViewBuilder private var guideSection: some View {
-        let results = model.guideResults
-        if !results.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Things to tidy with Apple's own tools").font(.title2.weight(.semibold))
-                Text("Kipple never touches these. It shows you how to shrink them safely.")
-                    .foregroundStyle(.secondary)
-                VStack(spacing: 0) {
-                    ForEach(results) { result in
-                        CulpritRow(result: result)
-                        if result.id != results.last?.id { Divider().padding(.leading, 56) }
-                    }
-                }
-                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            }
-        }
-    }
 }
 
-// MARK: - Overview
+// MARK: - Storage hero
 
-struct UsageSlice: Identifiable {
+struct StorageSegment: Identifiable {
     var id: String
     var name: String
     var bytes: Int64
+    var color: Color
 }
 
-struct OverviewCard: View {
+struct StorageHero: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Card {
-            HStack(alignment: .center, spacing: 28) {
-                donut
-                    .frame(width: 200, height: 200)
-                VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 20) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("Macintosh HD", systemImage: "internaldrive.fill")
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(.secondary)
                     if let disk = model.disk {
                         Text("\(disk.availableBytes.byteString) free")
-                            .font(.system(size: 34, weight: .semibold, design: .rounded))
+                            .font(.system(size: 38, weight: .bold, design: .rounded))
+                            .foregroundStyle(disk.isCriticallyLow ? Color.red : Color.primary)
+                            .contentTransition(.numericText())
                         Text("\(disk.usedBytes.byteString) used of \(disk.totalBytes.byteString)")
                             .foregroundStyle(.secondary)
                     }
-                    if model.phase == .scanning {
-                        ScanningStatus()
-                    } else if let report = model.report {
-                        legend
-                        Text("Looked around in \(Int(report.duration.rounded())) seconds.")
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
+                }
+                Spacer(minLength: 12)
+                if model.phase == .scanning {
+                    ScanningStatus()
+                } else if model.report != nil {
+                    FreeableSummary()
+                }
+            }
+
+            StorageBar(segments: segments, total: model.disk?.totalBytes ?? 1)
+                .frame(height: 26)
+
+            if !segments.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 10, alignment: .leading)],
+                          alignment: .leading, spacing: 8) {
+                    ForEach(segments) { segment in
+                        HStack(spacing: 7) {
+                            Circle().fill(segment.color).frame(width: 9, height: 9)
+                            Text(segment.name).lineLimit(1)
+                            Text(segment.bytes.byteString)
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.callout)
                     }
                 }
-                Spacer(minLength: 0)
             }
         }
+        .card(padding: 22, radius: 18)
     }
 
-    private var slices: [UsageSlice] {
+    /// Used space, by what Kipple found. Free space is the empty part of the bar.
+    private var segments: [StorageSegment] {
         guard let report = model.report else { return [] }
         var byCategory: [CulpritCategory: Int64] = [:]
         for r in report.found where r.sizeIsKnown {
@@ -137,122 +134,235 @@ struct OverviewCard: View {
         }
         var out = byCategory
             .filter { $0.value > 0 }
-            .map { UsageSlice(id: $0.key.rawValue, name: $0.key.displayName, bytes: $0.value) }
+            .map { StorageSegment(id: $0.key.rawValue, name: $0.key.displayName, bytes: $0.value, color: $0.key.color) }
             .sorted { $0.bytes > $1.bytes }
-        out += report.context.filter { $0.bytes > 0 }.map { UsageSlice(id: $0.id, name: $0.name, bytes: $0.bytes) }
+        let contextColors: [String: Color] = ["apps": .indigo, "personal": .teal]
+        out += report.context
+            .filter { $0.bytes > 0 }
+            .map { StorageSegment(id: $0.id, name: $0.name, bytes: $0.bytes, color: contextColors[$0.id] ?? .mint) }
         if report.unexplainedBytes > 0 {
-            out.append(UsageSlice(id: "unexplained", name: "macOS & other", bytes: report.unexplainedBytes))
+            out.append(StorageSegment(id: "other", name: "macOS & other", bytes: report.unexplainedBytes,
+                                      color: Color.secondary.opacity(0.55)))
         }
         return out
     }
+}
 
-    @ViewBuilder private var donut: some View {
-        let data = slices
-        if data.isEmpty {
-            ZStack {
-                Circle().stroke(Color.secondary.opacity(0.15), lineWidth: 28)
-                if model.phase == .scanning {
-                    ProgressView(value: model.progress.fraction).progressViewStyle(.circular)
+/// A stacked bar like the one in System Settings › Storage, but every colour is explained.
+struct StorageBar: View {
+    let segments: [StorageSegment]
+    let total: Int64
+    @State private var grown = Motion.isStatic
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { geo in
+            let usable = geo.size.width - CGFloat(max(0, segments.count - 1)) * 2
+            HStack(spacing: 2) {
+                ForEach(segments) { segment in
+                    Rectangle()
+                        .fill(segment.color.gradient)
+                        .frame(width: max(3, usable * CGFloat(Double(segment.bytes) / Double(max(total, 1))) * (grown ? 1 : 0)))
+                        .help("\(segment.name): \(segment.bytes.byteString)")
                 }
-            }
-            .padding(14)
-        } else {
-            Chart(data) { slice in
-                SectorMark(angle: .value("Size", Double(slice.bytes)), innerRadius: .ratio(0.62), angularInset: 1.5)
-                    .cornerRadius(3)
-                    .foregroundStyle(by: .value("What", slice.name))
-            }
-            .chartLegend(.hidden)
-            .chartBackground { _ in
-                if let disk = model.disk {
-                    VStack(spacing: 2) {
-                        Text(disk.usedBytes.byteString).font(.headline.monospacedDigit())
-                        Text("used").font(.caption).foregroundStyle(.secondary)
-                    }
-                }
+                Spacer(minLength: 0)
             }
         }
+        .background(Color.primary.opacity(0.07))
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+        .onAppear {
+            guard !grown else { return }
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.9, bounce: 0.15).delay(0.1)) { grown = true }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Storage use")
+        .accessibilityValue(segments.map { "\($0.name) \($0.bytes.byteString)" }.joined(separator: ", "))
     }
+}
 
-    private var legend: some View {
-        let data = slices.prefix(7)
-        return Chart(Array(data)) { slice in
-            BarMark(x: .value("Size", Double(slice.bytes)), y: .value("What", slice.name))
-                .foregroundStyle(by: .value("What", slice.name))
-                .annotation(position: .trailing) {
-                    Text(slice.bytes.byteString).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+struct FreeableSummary: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 6) {
+            if model.freeableBytes > 0 {
+                Text("Kipple can free up to")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Text(model.freeableBytes.byteString)
+                    .font(.system(size: 30, weight: .bold, design: .rounded))
+                    .foregroundStyle(.green)
+                    .contentTransition(.numericText())
+                if model.safeCleanBytes > 0 {
+                    Button {
+                        model.cleanAllSafe()
+                    } label: {
+                        Label("Clean up safe items · \(model.safeCleanBytes.byteString)",
+                              systemImage: model.isPro ? "sparkles" : "lock.fill")
+                            .padding(.horizontal, 4)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .help("Moves everything marked \"Safe to remove\" to the Trash, after you confirm")
                 }
+            }
         }
-        .chartLegend(.hidden)
-        .chartXAxis(.hidden)
-        .frame(height: CGFloat(data.count) * 22 + 8)
     }
 }
 
 struct ScanningStatus: View {
     @Environment(AppModel.self) private var model
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .trailing, spacing: 6) {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text(model.progress.currentName.isEmpty ? "Looking around…" : "Looking at \(model.progress.currentName)…")
+                    .lineLimit(1)
+            }
+            .font(.callout.weight(.medium))
             ProgressView(value: model.progress.fraction)
-                .frame(maxWidth: 320)
-            Text(model.progress.currentName.isEmpty ? "Looking around…" : "Looking at \(model.progress.currentName)…")
-                .foregroundStyle(.secondary)
-            Text("\(model.progress.filesVisited.formatted()) files · \(model.progress.bytesMeasured.byteString) measured")
+                .frame(width: 260)
+            Text("\(model.progress.filesVisited.formatted()) files · \(model.progress.bytesMeasured.byteString)")
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.tertiary)
-            Button("Stop") { model.cancelScan() }
-                .controlSize(.small)
+                .foregroundStyle(.secondary)
+                .contentTransition(.numericText())
         }
     }
 }
 
-// MARK: - Rows
+/// Grey rows while the first scan runs, so the window never looks empty.
+struct ScanningPlaceholder: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(title: "Looking around your Mac…",
+                          subtitle: "This usually takes under a minute. Nothing is changed while Kipple looks.")
+            VStack(spacing: 0) {
+                ForEach(0..<4, id: \.self) { i in
+                    HStack(spacing: 14) {
+                        RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.08)).frame(width: 40, height: 40)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Xcode build files and more").font(.headline)
+                            Text("Temporary files apps keep around for a while").foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text("12.3 GB").font(.title3)
+                    }
+                    .padding(14)
+                    if i < 3 { Divider().padding(.leading, 68) }
+                }
+            }
+            .redacted(reason: .placeholder)
+            .card(padding: 0)
+        }
+    }
+}
+
+// MARK: - Sections & rows
+
+struct RiskSection: View {
+    let risk: RiskLevel
+    let results: [CulpritResult]
+
+    var body: some View {
+        if !results.isEmpty {
+            let total = results.filter(\.sizeIsKnown).reduce(Int64(0)) { $0 + $1.totalBytes }
+            let largest = results.map(\.totalBytes).max() ?? 1
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(title: risk.sectionTitle, subtitle: risk.sectionSubtitle,
+                              trailing: total > 0 ? total.byteString : nil, tint: risk.color, symbol: risk.symbol)
+                VStack(spacing: 0) {
+                    ForEach(results) { result in
+                        CulpritRow(result: result, largest: largest)
+                        if result.id != results.last?.id {
+                            Divider().padding(.leading, 70)
+                        }
+                    }
+                }
+                .card(padding: 0)
+            }
+        }
+    }
+}
 
 struct CulpritRow: View {
     let result: CulpritResult
+    let largest: Int64
     @Environment(AppModel.self) private var model
 
+    private var culprit: Culprit { result.culprit }
+
     var body: some View {
-        HStack(spacing: 12) {
-            SymbolIcon(name: result.culprit.symbol, size: 32, tint: result.culprit.risk.color)
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
-                    Text(result.culprit.name).font(.headline)
-                    RiskBadge(risk: result.culprit.risk)
+        HStack(spacing: 14) {
+            SymbolTile(name: culprit.symbol, size: 42, tint: culprit.category.color)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(culprit.name).font(.headline)
+                    if culprit.needsAdmin && culprit.fix != .guide {
+                        Image(systemName: "key.fill").font(.caption).foregroundStyle(.secondary)
+                            .help("macOS will ask for your password")
+                    }
+                    if result.status == .found && result.items.count > 1 {
+                        Text("\(result.items.count) items").font(.caption).foregroundStyle(.tertiary)
+                    }
                 }
-                Text(result.status == .unreadable ? "macOS keeps this private, so no app can measure it." : result.culprit.summary)
+                Text(result.status == .unreadable ? "macOS keeps this private, so no app can measure it." : culprit.summary)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                if result.status == .found && result.sizeIsKnown && largest > 0 {
+                    ShareBar(fraction: Double(result.totalBytes) / Double(largest), color: culprit.category.color)
+                        .frame(maxWidth: 240)
+                        .padding(.top, 2)
+                }
             }
-            Spacer(minLength: 12)
-            if result.status == .found { SizeText(result: result) }
-            fixButton
+            Spacer(minLength: 16)
+            VStack(alignment: .trailing, spacing: 8) {
+                if result.status == .found {
+                    SizeText(result: result, font: .title3)
+                }
+                actionButton
+            }
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
+        .hoverHighlight()
         .onTapGesture { model.sheet = .detail(result.id) }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Shows what's inside and how to fix it")
     }
 
-    @ViewBuilder private var fixButton: some View {
-        switch result.culprit.risk {
+    @ViewBuilder private var actionButton: some View {
+        switch culprit.risk {
         case .guideOnly:
             Button("Show me how") { model.sheet = .detail(result.id) }
+                .controlSize(.small)
         case .review:
             Button("Review…") { model.sheet = .detail(result.id) }
+                .controlSize(.small)
         case .safe:
             Button {
                 model.fixTapped(result)
             } label: {
-                if model.isPro { Text("Fix") } else { Label("Fix", systemImage: "lock.fill") }
+                if model.isPro {
+                    Text(culprit.fix == .trash ? "Clean" : "Fix")
+                } else {
+                    Label(culprit.fix == .trash ? "Clean" : "Fix", systemImage: "lock.fill")
+                }
             }
             .buttonStyle(.borderedProminent)
+            .controlSize(.small)
         }
     }
 }
 
-// MARK: - Banners
+// MARK: - Banners & cards
 
 struct EmergencyBanner: View {
     @Environment(AppModel.self) private var model
@@ -260,28 +370,35 @@ struct EmergencyBanner: View {
     var body: some View {
         let plans = model.emergencyPlans
         let total = plans.reduce(Int64(0)) { $0 + $1.totalBytes }
+        let left = model.disk?.availableBytes.byteString ?? "very little"
         HStack(spacing: 14) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.title2)
-                .foregroundStyle(.white)
+                .font(.title)
+                .symbolRenderingMode(.hierarchical)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Your Mac is almost full").font(.headline).foregroundStyle(.white)
+                Text("Your Mac is almost full").font(.headline)
                 Text(plans.isEmpty
-                     ? "Only \(model.disk?.availableBytes.byteString ?? "a little") left. Apps may stop working until some space is freed."
-                     : "Only \(model.disk?.availableBytes.byteString ?? "a little") left. Kipple can free about \(total.byteString) right now with \(plans.count) quick, safe fixes.")
-                    .foregroundStyle(.white.opacity(0.9))
+                     ? "Only \(left) left. Apps may misbehave until some space is freed."
+                     : "Only \(left) left. Three quick, safe fixes can free about \(total.byteString) right now.")
+                    .opacity(0.92)
             }
             Spacer()
-            if !plans.isEmpty {
-                Button("Free up space now") { model.startEmergencyFix() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.white)
-                    .foregroundStyle(.red)
+            if !plans.isEmpty && model.report != nil {
+                Button {
+                    model.startEmergencyFix()
+                } label: {
+                    Text("Free up space now").fontWeight(.semibold).padding(.horizontal, 6)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.white)
+                .foregroundStyle(.red)
+                .controlSize(.large)
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .background(.red.gradient)
+        .foregroundStyle(.white)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 14)
+        .background(LinearGradient(colors: [Color.red, Color.red.opacity(0.82)], startPoint: .leading, endPoint: .trailing))
     }
 }
 
@@ -289,22 +406,41 @@ struct FullDiskAccessBanner: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        Card {
-            HStack(spacing: 14) {
-                SymbolIcon(name: "lock.shield", size: 36, tint: .blue)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("\(model.hiddenByFullDiskAccess.count) more places Kipple can check")
-                        .font(.headline)
-                    Text(model.hiddenByFullDiskAccess.prefix(4).map(\.culprit.name).joined(separator: ", ")
-                         + (model.hiddenByFullDiskAccess.count > 4 ? " and more" : "")
-                         + ". macOS keeps these private until you allow it.")
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer()
-                Button("Tell me more") { model.sheet = .fullDiskAccess }
+        HStack(alignment: .center, spacing: 16) {
+            SymbolTile(name: "lock.shield.fill", size: 46, tint: .blue)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Kipple can check \(model.hiddenByFullDiskAccess.count) more places")
+                    .font(.headline)
+                Text(names + ". macOS keeps these folders private until you say it's OK.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Button("Tell me more…") { model.sheet = .fullDiskAccess }
+                .controlSize(.large)
+        }
+        .card()
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.blue.opacity(0.25), lineWidth: 1))
+    }
+
+    private var names: String {
+        let hidden = model.hiddenByFullDiskAccess.map(\.culprit.name)
+        let shown = hidden.prefix(3).joined(separator: ", ")
+        return hidden.count > 3 ? "\(shown) and \(hidden.count - 3) more" : shown
+    }
+}
+
+struct AllTidyCard: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            SymbolTile(name: "sparkles", size: 46, tint: .green)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Nothing big to clean up").font(.headline)
+                Text("Your Mac looks tidy. Kipple will spot new space hogs next time you look.")
+                    .foregroundStyle(.secondary)
             }
         }
+        .card()
     }
 }
 
@@ -313,27 +449,48 @@ struct UnexplainedCard: View {
 
     var body: some View {
         if let report = model.report, report.unexplainedBytes > 0 {
-            Card {
-                HStack(alignment: .top, spacing: 14) {
-                    SymbolIcon(name: "questionmark.circle", size: 36, tint: .secondary)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("What we can't explain: about \(report.unexplainedBytes.byteString)")
-                            .font(.headline)
-                        Text(report.unexplainedMessage)
+            HStack(alignment: .top, spacing: 16) {
+                SymbolTile(name: "questionmark.circle.fill", size: 46, tint: .gray)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("What we can't explain").font(.headline)
+                        Spacer()
+                        Text("about \(report.unexplainedBytes.byteString)")
+                            .font(.headline.monospacedDigit())
                             .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        ForEach(report.context) { bucket in
-                            if let note = bucket.note {
-                                Text(note).font(.caption).foregroundStyle(.tertiary)
-                            }
+                    }
+                    Text(report.unexplainedMessage)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(report.context) { bucket in
+                        if let note = bucket.note {
+                            Text(note).font(.caption).foregroundStyle(.tertiary)
                         }
-                        if !report.fullDiskAccess {
-                            Button("Turn on Full Disk Access…") { model.sheet = .fullDiskAccess }
-                                .padding(.top, 4)
-                        }
+                    }
+                    if !report.fullDiskAccess {
+                        Button("Turn on Full Disk Access…") { model.sheet = .fullDiskAccess }
+                            .padding(.top, 2)
                     }
                 }
             }
+            .card()
         }
+    }
+}
+
+struct ScanFooter: View {
+    let report: ScanReport
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        HStack {
+            Text("Looked at everything in \(Int(report.duration.rounded())) seconds, \(report.finishedAt.formatted(date: .omitted, time: .shortened)). Nothing leaves your Mac.")
+            Spacer()
+            Button("Removal Log") { openWindow(id: WindowID.log) }
+                .buttonStyle(.link)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 4)
     }
 }

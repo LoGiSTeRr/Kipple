@@ -1,6 +1,24 @@
 import Foundation
 import Darwin
 
+/// The different spellings macOS uses for one path. `/var`, `/tmp` and `/etc` are symlinks
+/// into `/private`, and APIs disagree on which form they return.
+enum PathKey {
+    static func variants(of path: String) -> Set<String> {
+        var out: Set<String> = [path]
+        if path.hasPrefix("/private/") {
+            out.insert(String(path.dropFirst("/private".count)))
+        } else if ["/var/", "/tmp/", "/etc/"].contains(where: path.hasPrefix) {
+            out.insert("/private" + path)
+        }
+        if let resolved = realpath(path, nil) {
+            out.insert(String(cString: resolved))
+            free(resolved)
+        }
+        return out
+    }
+}
+
 /// Expands culprit path patterns: `~` → home, `*` glob in the last component.
 public enum PathPattern {
     public static func hasGlob(_ s: String) -> Bool {

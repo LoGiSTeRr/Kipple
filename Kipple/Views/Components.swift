@@ -2,12 +2,48 @@ import SwiftUI
 import AppKit
 import KippleCore
 
+// MARK: - Palette
+
+extension CulpritCategory {
+    /// One colour per category, used in the storage bar, legend and rows so they read as one system.
+    var color: Color {
+        switch self {
+        case .developer: .blue
+        case .caches: .orange
+        case .appData: .green
+        case .backups: .purple
+        case .aiModels: .pink
+        case .games: .red
+        case .cloud: .cyan
+        case .leftovers: .brown
+        case .photosAndMessages: .yellow
+        case .system: .gray
+        }
+    }
+}
+
 extension RiskLevel {
     var badgeText: String {
         switch self {
         case .safe: "Safe to remove"
         case .review: "Have a look first"
         case .guideOnly: "Use Apple's tools"
+        }
+    }
+
+    var sectionTitle: String {
+        switch self {
+        case .safe: "Safe to remove"
+        case .review: "Have a look first"
+        case .guideOnly: "Tidy up with Apple's own tools"
+        }
+    }
+
+    var sectionSubtitle: String {
+        switch self {
+        case .safe: "Apps rebuild these by themselves. They go to the Trash, so you can change your mind."
+        case .review: "These might matter to you. You pick what goes, and it all goes to the Trash first."
+        case .guideOnly: "Kipple never touches these. It shows you the safe way to shrink them."
         }
     }
 
@@ -21,96 +57,199 @@ extension RiskLevel {
 
     var symbol: String {
         switch self {
-        case .safe: "checkmark.shield"
-        case .review: "eye"
-        case .guideOnly: "book"
+        case .safe: "checkmark.shield.fill"
+        case .review: "eye.fill"
+        case .guideOnly: "book.fill"
         }
     }
 }
 
+// MARK: - Surfaces
+
+/// A card: system background, 1px edge ring, soft shadow.
+struct CardModifier: ViewModifier {
+    var padding: CGFloat = 18
+    var radius: CGFloat = 14
+
+    func body(content: Content) -> some View {
+        content
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+            .shadow(color: .black.opacity(0.05), radius: 10, y: 3)
+    }
+}
+
+extension View {
+    func card(padding: CGFloat = 18, radius: CGFloat = 14) -> some View {
+        modifier(CardModifier(padding: padding, radius: radius))
+    }
+}
+
+// MARK: - Badges & icons
+
 struct RiskBadge: View {
     let risk: RiskLevel
+
     var body: some View {
         Label(risk.badgeText, systemImage: risk.symbol)
-            .font(.caption.weight(.medium))
+            .labelStyle(.titleAndIcon)
+            .font(.caption.weight(.semibold))
+            .imageScale(.small)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .foregroundStyle(risk.color)
-            .background(risk.color.opacity(0.12), in: Capsule())
+            .background(risk.color.opacity(0.13), in: Capsule())
             .fixedSize()
     }
 }
 
-/// SF Symbol with a safe fallback, since newer symbol names don't exist on older macOS.
-struct SymbolIcon: View {
+/// Newer SF Symbol names don't exist on older macOS; fall back instead of showing nothing.
+func safeSymbol(_ name: String, fallback: String = "folder.fill") -> String {
+    NSImage(systemSymbolName: name, accessibilityDescription: nil) == nil ? fallback : name
+}
+
+/// SF Symbol on a tinted rounded tile.
+struct SymbolTile: View {
     let name: String
-    var size: CGFloat = 28
+    var size: CGFloat = 36
     var tint: Color = .accentColor
 
     var body: some View {
-        Image(systemName: NSImage(systemSymbolName: name, accessibilityDescription: nil) == nil ? "folder" : name)
-            .font(.system(size: size * 0.5, weight: .medium))
+        Image(systemName: safeSymbol(name))
+            .font(.system(size: size * 0.46, weight: .semibold))
+            .symbolRenderingMode(.hierarchical)
             .foregroundStyle(tint)
             .frame(width: size, height: size)
-            .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: size * 0.25, style: .continuous))
+            .background(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).fill(tint.opacity(0.14)))
+            .overlay(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).strokeBorder(tint.opacity(0.2), lineWidth: 1))
+            .accessibilityHidden(true)
     }
 }
 
 struct ItemIcon: View {
     let item: ScanItem
     let fallbackSymbol: String
+    var tint: Color = .secondary
     @Environment(AppModel.self) private var model
 
     var body: some View {
         if let identity = model.identity.identity(for: item.bundleID) {
             Image(nsImage: identity.icon)
                 .resizable()
-                .frame(width: 22, height: 22)
+                .interpolation(.high)
+                .frame(width: 24, height: 24)
         } else {
-            Image(systemName: NSImage(systemSymbolName: fallbackSymbol, accessibilityDescription: nil) == nil ? "folder" : fallbackSymbol)
-                .foregroundStyle(.secondary)
-                .frame(width: 22, height: 22)
+            Image(systemName: safeSymbol(fallbackSymbol))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(tint)
+                .frame(width: 24, height: 24)
         }
     }
 }
 
 struct SizeText: View {
     let result: CulpritResult
+    var font: Font = .body
+
     var body: some View {
         if result.sizeIsKnown {
             Text(result.totalBytes.byteString)
-                .font(.body.monospacedDigit().weight(.semibold))
+                .font(font.monospacedDigit().weight(.semibold))
+                .contentTransition(.numericText())
         } else {
             Text("\(result.items.count) found")
-                .font(.body.weight(.semibold))
+                .font(font.weight(.semibold))
         }
     }
 }
 
-struct Card<Content: View>: View {
-    @ViewBuilder var content: Content
+/// Thin proportional bar, to compare sizes at a glance.
+struct ShareBar: View {
+    let fraction: Double
+    let color: Color
+    var height: CGFloat = 4
+
     var body: some View {
-        content
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        GeometryReader { geo in
+            Capsule()
+                .fill(color.opacity(0.85))
+                .frame(width: max(height, geo.size.width * min(1, max(0, fraction))))
+        }
+        .frame(height: height)
+        .background(Capsule().fill(Color.primary.opacity(0.06)))
+        .accessibilityHidden(true)
     }
 }
 
 struct NumberedSteps: View {
     let steps: [String]
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("\(index + 1)")
                         .font(.callout.weight(.bold).monospacedDigit())
-                        .frame(width: 22, height: 22)
-                        .background(Color.accentColor.opacity(0.15), in: Circle())
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 24, height: 24)
+                        .background(Color.accentColor.opacity(0.14), in: Circle())
                     Text(step)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
     }
+}
+
+struct SectionHeader: View {
+    let title: String
+    var subtitle: String?
+    var trailing: String?
+    var tint: Color = .primary
+    var symbol: String?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    if let symbol {
+                        Image(systemName: symbol).foregroundStyle(tint)
+                    }
+                    Text(title).font(.title3.weight(.semibold))
+                }
+                if let subtitle {
+                    Text(subtitle).font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer()
+            if let trailing {
+                Text(trailing)
+                    .font(.title3.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Subtle highlight for clickable rows.
+struct HoverHighlight: ViewModifier {
+    @State private var hovering = false
+    func body(content: Content) -> some View {
+        content
+            .background(hovering ? Color.primary.opacity(0.045) : Color.clear)
+            .onHover { hovering = $0 }
+            .animation(.easeOut(duration: 0.12), value: hovering)
+    }
+}
+
+extension View {
+    func hoverHighlight() -> some View { modifier(HoverHighlight()) }
+}
+
+/// When the CI screenshot renderer runs, entrance animations are skipped so frames show the final state.
+enum Motion {
+    static var isStatic: Bool { ProcessInfo.processInfo.environment["KIPPLE_RENDER_SCREENSHOTS"] != nil }
 }

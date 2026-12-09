@@ -76,6 +76,14 @@ public struct ContextBucket: Sendable, Identifiable {
     public var symbol: String
     public var bytes: Int64
     public var note: String?
+
+    public init(id: String, name: String, symbol: String, bytes: Int64, note: String? = nil) {
+        self.id = id
+        self.name = name
+        self.symbol = symbol
+        self.bytes = bytes
+        self.note = note
+    }
 }
 
 public struct ScanReport: Sendable {

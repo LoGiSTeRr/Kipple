@@ -11,63 +11,66 @@ struct CulpritDetailView: View {
 
     private var culprit: Culprit { result.culprit }
     private var selectable: Bool { culprit.risk == .review && culprit.fix != .guide }
-    private var selectedItems: [ScanItem] { result.items.filter { selection.contains($0.id) } }
+    private var chosenItems: [ScanItem] { selectable ? result.items.filter { selection.contains($0.id) } : result.items }
+    private var chosenBytes: Int64 { chosenItems.reduce(0) { $0 + $1.bytes } }
+    private var largestItem: Int64 { result.items.map(\.bytes).max() ?? 1 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header.padding(20)
+            header
+                .padding(.horizontal, 24)
+                .padding(.top, 22)
+                .padding(.bottom, 18)
             Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 22) {
                     Text(culprit.explanation)
                         .font(.body)
+                        .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
 
-                    if let note = result.note {
-                        Label(note, systemImage: "info.circle").foregroundStyle(.secondary)
-                    }
-                    if result.status == .unreadable {
-                        Label("macOS keeps this private, so no app can measure it.", systemImage: "lock")
-                            .foregroundStyle(.secondary)
-                    }
-                    if culprit.needsAdmin, let reason = culprit.adminReason, culprit.fix != .guide {
-                        Label(reason, systemImage: "key").foregroundStyle(.secondary)
-                    }
+                    notes
 
                     if !culprit.guideSteps.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(culprit.fix == .guide ? "How to fix it" : "The other way: do it yourself")
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(culprit.fix == .guide ? "How to fix it" : "Prefer to do it yourself?")
                                 .font(.headline)
                             NumberedSteps(steps: culprit.guideSteps)
                         }
+                        .card(padding: 16, radius: 12)
                     }
 
                     if !result.items.isEmpty {
                         itemsList
                     }
                 }
-                .padding(20)
+                .padding(24)
             }
             Divider()
-            footer.padding(16)
+            footer
+                .padding(.horizontal, 24)
+                .padding(.vertical, 14)
         }
-        .frame(width: 620, height: 640)
+        .frame(width: 660, height: 680)
         .onAppear {
             selection = Set(result.items.filter(\.isSuggested).map(\.id))
         }
     }
 
     private var header: some View {
-        HStack(spacing: 14) {
-            SymbolIcon(name: culprit.symbol, size: 48, tint: culprit.risk.color)
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .center, spacing: 16) {
+            SymbolTile(name: culprit.symbol, size: 56, tint: culprit.category.color)
+            VStack(alignment: .leading, spacing: 6) {
                 Text(culprit.name).font(.title2.weight(.semibold))
-                RiskBadge(risk: culprit.risk)
+                HStack(spacing: 8) {
+                    RiskBadge(risk: culprit.risk)
+                    Text(culprit.category.displayName).font(.caption).foregroundStyle(.secondary)
+                }
             }
             Spacer()
             if result.status == .found {
-                VStack(alignment: .trailing) {
-                    SizeText(result: result).font(.title2)
+                VStack(alignment: .trailing, spacing: 2) {
+                    SizeText(result: result, font: .title)
                     if result.placeholderBytes > 0 {
                         Text("+ \(result.placeholderBytes.byteString) only in the cloud")
                             .font(.caption).foregroundStyle(.secondary)
@@ -77,10 +80,29 @@ struct CulpritDetailView: View {
         }
     }
 
+    @ViewBuilder private var notes: some View {
+        if let note = result.note {
+            InfoRow(symbol: "info.circle.fill", tint: .blue, text: note)
+        }
+        if result.status == .unreadable {
+            InfoRow(symbol: "lock.fill", tint: .secondary, text: "macOS keeps this private, so no app can measure it. The steps below still work.")
+        }
+        if culprit.needsAdmin, let reason = culprit.adminReason, culprit.fix != .guide {
+            InfoRow(symbol: "key.fill", tint: .orange, text: reason)
+        }
+        if culprit.fix == .trash && culprit.risk != .guideOnly {
+            InfoRow(symbol: "arrow.uturn.backward.circle.fill", tint: .green,
+                    text: "Everything goes to the Trash first, so you can put it back if you change your mind.")
+        }
+    }
+
     private var itemsList: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
                 Text(selectable ? "Pick what to remove" : "What's inside").font(.headline)
+                Text("\(result.items.count)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    .padding(.horizontal, 6).padding(.vertical, 1)
+                    .background(Color.primary.opacity(0.07), in: Capsule())
                 Spacer()
                 if selectable {
                     Button(selection.count == result.items.count ? "Select none" : "Select all") {
@@ -91,68 +113,95 @@ struct CulpritDetailView: View {
             }
             LazyVStack(spacing: 0) {
                 ForEach(result.items) { item in
-                    ItemRow(item: item, symbol: culprit.symbol, sizeKnown: result.sizeIsKnown,
+                    ItemRow(item: item, symbol: culprit.symbol, tint: culprit.category.color,
+                            sizeKnown: result.sizeIsKnown, fraction: Double(item.bytes) / Double(max(largestItem, 1)),
                             selectable: selectable, isSelected: selection.contains(item.id)) {
                         if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id) }
                     }
-                    Divider()
+                    if item.id != result.items.last?.id { Divider().padding(.leading, selectable ? 74 : 48) }
                 }
             }
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+            .card(padding: 0, radius: 12)
         }
     }
 
     @ViewBuilder private var footer: some View {
-        HStack {
-            if let url = result.items.first?.url, culprit.fix != .guide || result.status == .found {
-                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        HStack(spacing: 10) {
+            if let url = result.items.first?.url, result.status == .found, culprit.detector != .timeMachineSnapshots {
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                } label: {
+                    Label("Show in Finder", systemImage: "folder")
+                }
             }
             Spacer()
             Button("Close") { dismiss() }
                 .keyboardShortcut(.cancelAction)
             if culprit.fix != .guide && result.status == .found {
-                let items = selectable ? selectedItems : result.items
                 Button {
-                    model.requestFix(result, items: items)
+                    model.requestFix(result, items: chosenItems)
                 } label: {
-                    let bytes = items.reduce(Int64(0)) { $0 + $1.bytes }
-                    let title = culprit.fix == .trash ? "Move to Trash" : "Fix"
-                    if model.isPro {
-                        Text(result.sizeIsKnown ? "\(title) (\(bytes.byteString))" : title)
-                    } else {
-                        Label("\(title)…", systemImage: "lock.fill")
+                    HStack(spacing: 6) {
+                        if !model.isPro { Image(systemName: "lock.fill") }
+                        Text(primaryTitle)
                     }
+                    .padding(.horizontal, 4)
                 }
                 .buttonStyle(.borderedProminent)
+                .controlSize(.large)
                 .keyboardShortcut(.defaultAction)
-                .disabled(items.isEmpty)
+                .disabled(chosenItems.isEmpty)
             }
         }
+    }
+
+    private var primaryTitle: String {
+        let verb = culprit.fix == .trash ? "Move to Trash" : "Remove"
+        if selectable && chosenItems.isEmpty { return "Pick something first" }
+        guard result.sizeIsKnown, chosenBytes > 0 else { return verb + "…" }
+        return "\(verb) · \(chosenBytes.byteString)"
+    }
+}
+
+struct InfoRow: View {
+    let symbol: String
+    let tint: Color
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol).foregroundStyle(tint)
+            Text(text).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.callout)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 
 struct ItemRow: View {
     let item: ScanItem
     let symbol: String
+    let tint: Color
     let sizeKnown: Bool
+    let fraction: Double
     let selectable: Bool
     let isSelected: Bool
     let toggle: () -> Void
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             if selectable {
-                Button(action: toggle) {
-                    Image(systemName: isSelected ? "checkmark.square.fill" : "square")
-                        .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-                        .font(.title3)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isSelected ? "Selected" : "Not selected")
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary.opacity(0.6))
+                    .contentTransition(.symbolEffect(.replace))
+                    .accessibilityHidden(true)
             }
-            ItemIcon(item: item, fallbackSymbol: symbol)
-            VStack(alignment: .leading, spacing: 1) {
+            ItemIcon(item: item, fallbackSymbol: symbol, tint: tint)
+            VStack(alignment: .leading, spacing: 2) {
                 Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
                 if let subtitle = item.subtitle, !subtitle.isEmpty {
                     Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -160,20 +209,31 @@ struct ItemRow: View {
                     Text(item.title).font(.caption).foregroundStyle(.tertiary).lineLimit(1)
                 }
             }
-            Spacer()
+            Spacer(minLength: 12)
             if sizeKnown {
-                Text(item.bytes.byteString).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text(item.bytes.byteString).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                    ShareBar(fraction: fraction, color: tint, height: 3).frame(width: 70)
+                }
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
         .contentShape(Rectangle())
+        .hoverHighlight()
         .onTapGesture { if selectable { toggle() } }
         .help(item.url?.path ?? item.title)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(traits)
+    }
+
+    private var traits: AccessibilityTraits {
+        guard selectable else { return [] }
+        return isSelected ? [.isButton, .isSelected] : [.isButton]
     }
 }
 
-// MARK: - Confirmation (safety rule 2: list every item and its size)
+// MARK: - Confirmation (safety rule 2: every top-level item and its size)
 
 struct FixConfirmationView: View {
     let plans: [FixPlan]
@@ -183,91 +243,117 @@ struct FixConfirmationView: View {
     private var allItems: [ScanItem] { plans.flatMap(\.items) }
     private var total: Int64 { plans.reduce(0) { $0 + $1.totalBytes } }
     private var isPermanent: Bool { plans.contains(where: \.isPermanent) }
-    private var needsAdmin: Bool { plans.contains { $0.culprit.needsAdmin } }
+    private var isEmptyTrash: Bool { plans.count == 1 && plans[0].culprit.action == .emptyTrash }
+    private var tint: Color { isPermanent ? .orange : .accentColor }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 12) {
-                Image(systemName: isPermanent ? "exclamationmark.triangle" : "trash")
-                    .font(.largeTitle)
-                    .foregroundStyle(isPermanent ? Color.orange : Color.accentColor)
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .top, spacing: 16) {
+                SymbolTile(name: isPermanent ? "exclamationmark.triangle.fill" : "trash.fill", size: 52, tint: tint)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.title2.weight(.semibold))
                     Text(subtitle).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
 
-            ForEach(plans) { plan in
-                if let text = plan.culprit.confirmation {
-                    Label(text, systemImage: "info.circle")
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(plans) { plan in
+                    if let text = plan.culprit.confirmation {
+                        InfoRow(symbol: "info.circle.fill", tint: .orange, text: text)
+                    }
                 }
-            }
-            if needsAdmin {
                 ForEach(plans.filter { $0.culprit.needsAdmin }) { plan in
-                    Label(plan.culprit.adminReason ?? "macOS will ask for your password.", systemImage: "key")
-                        .fixedSize(horizontal: false, vertical: true)
+                    InfoRow(symbol: "key.fill", tint: .orange,
+                            text: plan.culprit.adminReason ?? "macOS will ask for your password.")
+                }
+                if !isPermanent {
+                    InfoRow(symbol: "app.badge.checkmark", tint: .blue,
+                            text: "Quit the apps involved first, so they don't recreate files while Kipple works.")
                 }
             }
 
-            List {
-                ForEach(plans) { plan in
-                    Section(plan.culprit.name) {
-                        ForEach(plan.items) { item in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(plans) { plan in
+                        VStack(alignment: .leading, spacing: 0) {
                             HStack {
-                                Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
+                                Text(plan.culprit.name).font(.subheadline.weight(.semibold))
                                 Spacer()
-                                if plan.culprit.detector != .timeMachineSnapshots {
-                                    Text(item.bytes.byteString).monospacedDigit().foregroundStyle(.secondary)
+                                if plan.culprit.detector != .timeMachineSnapshots && plan.totalBytes > 0 {
+                                    Text(plan.totalBytes.byteString).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                                 }
                             }
-                            .help(item.url?.path ?? item.title)
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(Color.primary.opacity(0.04))
+                            ForEach(plan.items) { item in
+                                Divider()
+                                HStack(spacing: 10) {
+                                    ItemIcon(item: item, fallbackSymbol: plan.culprit.symbol, tint: plan.culprit.category.color)
+                                    Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
+                                    Spacer()
+                                    if plan.culprit.detector != .timeMachineSnapshots {
+                                        Text(item.bytes.byteString).monospacedDigit().foregroundStyle(.secondary)
+                                    }
+                                }
+                                .padding(.horizontal, 14).padding(.vertical, 7)
+                                .help(item.url?.path ?? item.title)
+                            }
                         }
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.1)))
                     }
                 }
             }
-            .listStyle(.bordered(alternatesRowBackgrounds: true))
-            .frame(minHeight: 180)
+            .frame(minHeight: 160)
 
-            HStack {
+            HStack(spacing: 10) {
                 if total > 0 {
-                    Text("Total: \(total.byteString)").font(.headline)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Total").font(.caption).foregroundStyle(.secondary)
+                        Text(total.byteString).font(.title3.weight(.semibold).monospacedDigit())
+                    }
                 }
                 Spacer()
-                if model.isFixing { ProgressView().controlSize(.small) }
+                if model.isFixing {
+                    ProgressView().controlSize(.small)
+                    Text("Working…").foregroundStyle(.secondary)
+                }
                 Button("Cancel") { dismiss() }
                     .keyboardShortcut(.cancelAction)
                     .disabled(model.isFixing)
-                Button(actionTitle, role: isPermanent ? .destructive : nil) {
+                    .controlSize(.large)
+                Button(role: isPermanent ? .destructive : nil) {
                     Task { await model.perform(plans) }
+                } label: {
+                    Text(actionTitle).padding(.horizontal, 6)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(isPermanent ? Color.orange : Color.accentColor)
+                .tint(tint)
+                .controlSize(.large)
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.isFixing)
             }
         }
-        .padding(24)
-        .frame(width: 560, height: 560)
+        .padding(26)
+        .frame(width: 580, height: 620)
     }
 
     private var title: String {
-        if isPermanent {
-            if plans.count == 1, plans[0].culprit.action == .emptyTrash { return "Empty the Trash?" }
-            return "Remove \(allItems.count) item\(allItems.count == 1 ? "" : "s") for good?"
-        }
-        return "Move \(allItems.count) item\(allItems.count == 1 ? "" : "s") to the Trash?"
+        if isEmptyTrash { return "Empty the Trash?" }
+        let n = allItems.count
+        let things = "\(n) item\(n == 1 ? "" : "s")"
+        return isPermanent ? "Remove \(things) for good?" : "Move \(things) to the Trash?"
     }
 
     private var subtitle: String {
-        if isPermanent { return "This can't be undone. Here's exactly what will happen:" }
-        return "You can put anything back from the Trash until you empty it. Quit the apps involved first."
+        if isEmptyTrash { return "Everything in the Trash is deleted for good. This is the step that gives the space back." }
+        if isPermanent { return "This can't be undone. Here's exactly what will happen." }
+        return "You can put anything back from the Trash until you empty it. Every item is listed below."
     }
 
     private var actionTitle: String {
-        if !isPermanent { return "Move to Trash" }
-        if plans.count == 1, plans[0].culprit.action == .emptyTrash { return "Empty Trash" }
-        return "Remove"
+        if isEmptyTrash { return "Empty Trash" }
+        return isPermanent ? "Remove" : "Move to Trash"
     }
 }
 
@@ -278,57 +364,72 @@ struct FixResultView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openWindow) private var openWindow
+    @State private var celebrate = false
+
+    private var success: Bool { summary.failures.isEmpty && summary.succeededCount > 0 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 12) {
-                Image(systemName: summary.failures.isEmpty ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                    .font(.largeTitle)
-                    .foregroundStyle(summary.failures.isEmpty ? Color.green : Color.orange)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(headline).font(.title2.weight(.semibold))
-                    if summary.movedToTrash {
-                        Text("The space comes back when the Trash is emptied. Changed your mind? Open the Trash and choose Put Back, or use the Removal Log.")
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+        VStack(spacing: 18) {
+            Image(systemName: success ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                .font(.system(size: 60))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(success ? Color.green : Color.orange)
+                .symbolEffect(.bounce, value: celebrate)
+                .padding(.top, 6)
+
+            VStack(spacing: 6) {
+                Text(headline).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
+                if summary.movedToTrash {
+                    Text("The space comes back when the Trash is emptied. Changed your mind? Open the Trash and choose Put Back, or use the Removal Log.")
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
             if !summary.failures.isEmpty {
-                Text("Some things weren't removed:").font(.headline)
-                List(summary.failures) { failure in
-                    VStack(alignment: .leading) {
-                        Text(model.identity.displayName(for: failure.item))
-                        Text(failure.reason).font(.caption).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Some things stayed where they were").font(.headline)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ForEach(summary.failures) { failure in
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(model.identity.displayName(for: failure.item)).font(.callout.weight(.medium))
+                                    Text(failure.reason).font(.caption).foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
                     }
+                    .frame(maxHeight: 160)
                 }
-                .listStyle(.bordered)
-                .frame(minHeight: 100, maxHeight: 200)
+                .card(padding: 14, radius: 12)
             }
 
-            HStack {
+            HStack(spacing: 10) {
                 Button("Removal Log") { openWindow(id: WindowID.log) }
                 Spacer()
                 if summary.movedToTrash, let plan = model.emptyTrashPlan {
                     Button("Empty Trash…") { model.sheet = .confirm([plan]) }
+                        .controlSize(.large)
                 }
                 Button("Done") { dismiss() }
                     .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
                     .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(24)
+        .padding(28)
         .frame(width: 520)
+        .onAppear { celebrate = true }
     }
 
     private var headline: String {
         let count = summary.succeededCount
         if count == 0 { return "Nothing was removed" }
-        if summary.movedToTrash {
-            return "Moved \(count) item\(count == 1 ? "" : "s") (\(summary.bytes.byteString)) to the Trash"
-        }
-        return summary.bytes > 0 ? "Removed \(count) item\(count == 1 ? "" : "s") (\(summary.bytes.byteString))" : "Done"
+        let things = "\(count) item\(count == 1 ? "" : "s")"
+        if summary.movedToTrash { return "Moved \(summary.bytes.byteString) to the Trash" + (count > 1 ? " (\(things))" : "") }
+        return summary.bytes > 0 ? "Freed \(summary.bytes.byteString)" : "Done: \(things) removed"
     }
 }
 
@@ -339,21 +440,32 @@ struct FullDiskAccessView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 14) {
-                SymbolIcon(name: "lock.shield", size: 52, tint: .blue)
-                Text("Let Kipple look in a few more places").font(.title2.weight(.semibold))
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 16) {
+                SymbolTile(name: "lock.shield.fill", size: 58, tint: .blue)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Let Kipple look in a few more places").font(.title2.weight(.semibold))
+                    Text("Optional. Kipple works without it.").foregroundStyle(.secondary)
+                }
             }
-            point("Why", "Some of the biggest space hogs, like iPhone backups, Mail and WhatsApp attachments, and the Trash, are in folders macOS keeps private. To measure them, Kipple needs Full Disk Access.")
-            point("What Kipple reads", "Only names and sizes of files in the places listed in this app. It never opens your photos, messages, emails or documents.")
-            point("Nothing leaves your Mac", "Kipple has no account and sends nothing anywhere. Everything stays on this Mac.")
-            point("Without it", "Kipple still works. You'll see app caches, Xcode files, old installers and more, just not the private folders.")
 
-            VStack(alignment: .leading, spacing: 8) {
+            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 14) {
+                point("questionmark.circle.fill", .blue, "Why",
+                      "Some of the biggest space hogs, like iPhone backups, Mail and WhatsApp attachments and the Trash, are in folders macOS keeps private.")
+                point("eye.fill", .purple, "What Kipple reads",
+                      "Only the names and sizes of files in the places this app lists. It never opens your photos, messages, emails or documents.")
+                point("lock.fill", .green, "Nothing leaves your Mac",
+                      "Kipple has no account and sends nothing anywhere.")
+                point("checkmark.circle.fill", .orange, "Without it",
+                      "You still see app caches, Xcode files, old installers and more, just not the private folders.")
+            }
+            .card(padding: 16, radius: 12)
+
+            VStack(alignment: .leading, spacing: 10) {
                 Text("How to turn it on").font(.headline)
                 NumberedSteps(steps: [
                     "Click Open System Settings below.",
-                    "Find Kipple in the list and turn it on. If it isn't there, click +, and pick Kipple from your Applications folder.",
+                    "Turn on Kipple in the list. If it isn't there, click +, then pick Kipple in Applications.",
                     "Come back here. Kipple looks again by itself.",
                 ])
             }
@@ -362,24 +474,29 @@ struct FullDiskAccessView: View {
                 Spacer()
                 Button("Not now") { dismiss() }
                     .keyboardShortcut(.cancelAction)
+                    .controlSize(.large)
                 Button("Open System Settings") { model.openFullDiskAccessSettings() }
                     .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
                     .keyboardShortcut(.defaultAction)
             }
         }
         .padding(28)
-        .frame(width: 540)
+        .frame(width: 580)
     }
 
-    private func point(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.headline)
-            Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+    private func point(_ symbol: String, _ tint: Color, _ title: String, _ text: String) -> some View {
+        GridRow {
+            Image(systemName: symbol).foregroundStyle(tint).font(.title3)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline)
+                Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }
 
-// MARK: - License
+// MARK: - License (plan cards; Pro lifts)
 
 struct LicenseView: View {
     @Environment(AppModel.self) private var model
@@ -388,49 +505,68 @@ struct LicenseView: View {
     @State private var key = ""
     @State private var error: String?
     @State private var busy = false
+    @State private var lifted = Motion.isStatic
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 14) {
-                SymbolIcon(name: "sparkles", size: 52, tint: .purple)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Kipple Pro").font(.title2.weight(.semibold))
-                    Text("$24, once. No subscription, no account.").foregroundStyle(.secondary)
+        VStack(spacing: 22) {
+            VStack(spacing: 6) {
+                Text("Fix it all in one click").font(.title.weight(.bold))
+                Text("Looking is free forever. Fixing is a one-time $24. No subscription, no account.")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            HStack(alignment: .bottom, spacing: 16) {
+                PlanCard(name: "Free", price: "$0", note: "what you have now", highlighted: false, features: [
+                    ("magnifyingglass", "See everything filling your Mac"),
+                    ("text.bubble", "Plain-English explanations"),
+                    ("book", "Step-by-step guides"),
+                ])
+                PlanCard(name: "Pro", price: "$24", note: "once, yours forever", highlighted: true, features: [
+                    ("sparkles", "One-click clean up"),
+                    ("exclamationmark.triangle", "Emergency mode when your Mac is full"),
+                    ("menubar.rectangle", "Menu bar watcher with weekly alerts"),
+                    ("arrow.uturn.backward", "Everything goes to the Trash first"),
+                ]) {
+                    if let url = model.purchaseURL {
+                        Button {
+                            openURL(url)
+                        } label: {
+                            Text("Buy Kipple Pro").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                    }
+                }
+                .offset(y: lifted ? -8 : 0)
+            }
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Already bought it? Enter your license key").font(.headline)
+                HStack {
+                    TextField("KIPPLE-XXXX-XXXX-XXXX-XXXX", text: $key)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.body.monospaced())
+                        .onSubmit(activate)
+                    Button("Activate", action: activate)
+                        .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty || busy)
+                }
+                if let error {
+                    Label(error, systemImage: "exclamationmark.circle.fill").foregroundStyle(.red).font(.callout)
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                Label("Fix everything Kipple finds, in one click", systemImage: "wand.and.stars")
-                Label("Emergency mode when your Mac is nearly full", systemImage: "exclamationmark.triangle")
-                Label("Menu bar watcher with weekly growth alerts", systemImage: "menubar.rectangle")
-                Label("Looking and explanations stay free forever", systemImage: "magnifyingglass")
-            }
 
-            if let url = model.purchaseURL {
-                Button("Buy Kipple Pro") { openURL(url) }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-            }
-
-            Divider()
-            Text("Already bought it? Enter your license key:").font(.headline)
-            HStack {
-                TextField("KIPPLE-XXXX-XXXX-XXXX-XXXX", text: $key)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.body.monospaced())
-                    .onSubmit(activate)
-                Button("Activate", action: activate)
-                    .disabled(key.isEmpty || busy)
-            }
-            if let error {
-                Text(error).foregroundStyle(.red).font(.callout)
-            }
             HStack {
                 Spacer()
-                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Not now") { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }
         .padding(28)
-        .frame(width: 500)
+        .frame(width: 600)
+        .onAppear {
+            guard !lifted else { return }
+            withAnimation(.spring(duration: 0.6, bounce: 0.3).delay(0.15)) { lifted = true }
+        }
     }
 
     private func activate() {
@@ -445,5 +581,60 @@ struct LicenseView: View {
             }
             busy = false
         }
+    }
+}
+
+struct PlanCard<Footer: View>: View {
+    let name: String
+    let price: String
+    let note: String
+    let highlighted: Bool
+    let features: [(String, String)]
+    @ViewBuilder var footer: Footer
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(name).font(.title3.weight(.semibold))
+                Spacer()
+                if highlighted {
+                    Text("Recommended")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .foregroundStyle(.white)
+                        .background(Color.accentColor, in: Capsule())
+                }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(price).font(.system(size: 34, weight: .bold, design: .rounded))
+                Text(note).font(.caption).foregroundStyle(.secondary)
+            }
+            VStack(alignment: .leading, spacing: 9) {
+                ForEach(features, id: \.1) { feature in
+                    Label {
+                        Text(feature.1).fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: feature.0).foregroundStyle(highlighted ? Color.accentColor : Color.secondary)
+                    }
+                    .font(.callout)
+                }
+            }
+            Spacer(minLength: 0)
+            footer
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, minHeight: 260, alignment: .topLeading)
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(highlighted ? Color.accentColor : Color.primary.opacity(0.1), lineWidth: highlighted ? 2 : 1)
+        )
+        .shadow(color: .black.opacity(highlighted ? 0.14 : 0.04), radius: highlighted ? 18 : 6, y: highlighted ? 8 : 2)
+    }
+}
+
+extension PlanCard where Footer == EmptyView {
+    init(name: String, price: String, note: String, highlighted: Bool, features: [(String, String)]) {
+        self.init(name: name, price: price, note: note, highlighted: highlighted, features: features) { EmptyView() }
     }
 }

@@ -20,6 +20,11 @@ public struct FixFailure: Sendable, Identifiable {
     public var id: String { item.id }
     public var item: ScanItem
     public var reason: String
+
+    public init(item: ScanItem, reason: String) {
+        self.item = item
+        self.reason = reason
+    }
 }
 
 public struct FixReport: Sendable {
@@ -27,6 +32,13 @@ public struct FixReport: Sendable {
     public var succeeded: [ScanItem] = []
     public var failed: [FixFailure] = []
     public var movedToTrash: Bool
+
+    public init(culprit: Culprit, succeeded: [ScanItem] = [], failed: [FixFailure] = [], movedToTrash: Bool) {
+        self.culprit = culprit
+        self.succeeded = succeeded
+        self.failed = failed
+        self.movedToTrash = movedToTrash
+    }
 
     public var bytes: Int64 { succeeded.reduce(0) { $0 + $1.bytes } }
 }

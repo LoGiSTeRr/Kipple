@@ -66,6 +66,12 @@ private struct OpenLogButton: View {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        #if DEBUG
+        ScreenshotRenderer.runIfRequested()
+        #endif
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         // Keep running in the menu bar when the watcher is on.
         !UserDefaults.standard.bool(forKey: DefaultsKey.menuBarActive)

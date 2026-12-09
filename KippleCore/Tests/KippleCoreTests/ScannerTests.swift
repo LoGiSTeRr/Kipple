@@ -1,0 +1,218 @@
+import XCTest
+@testable import KippleCore
+
+final class ScannerTests: XCTestCase {
+    private func env(_ home: TempHome, fda: Bool = true) -> ScanEnvironment {
+        ScanEnvironment(home: home.url, fullDiskAccess: fda, runCommands: false, commandRunner: NoCommands(), measureContext: false)
+    }
+
+    func testGlobExpansion() throws {
+        let home = try TempHome()
+        try home.makeDir("Apps/Install macOS Sonoma.app")
+        try home.makeDir("Apps/Install macOS Sequoia.app")
+        try home.makeDir("Apps/Safari.app")
+        let urls = PathPattern.expand(home.url.path + "/Apps/Install macOS *.app", home: home.url).urls
+        XCTAssertEqual(urls.map(\.lastPathComponent), ["Install macOS Sequoia.app", "Install macOS Sonoma.app"])
+    }
+
+    func testGlobIsCaseInsensitive() throws {
+        let home = try TempHome()
+        try home.makeDir("x/Media Cache Files")
+        XCTAssertEqual(PathPattern.expand("~/x/media cache*", home: home.url).urls.count, 1)
+    }
+
+    func testTildeExpansion() throws {
+        let home = try TempHome()
+        XCTAssertEqual(PathPattern.expandTilde("~/Library", home: home.url), home.url.path + "/Library")
+        XCTAssertEqual(PathPattern.expandTilde("/System", home: home.url), "/System")
+    }
+
+    func testMissingPathsAreEmptyNotErrors() async throws {
+        let home = try TempHome()
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [
+            Culprit(id: "x", name: "X", summary: "s", paths: ["~/nope/nothing"]),
+        ])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        XCTAssertEqual(report.results.first?.status, .empty)
+    }
+
+    func testFullDiskAccessCulpritsAreNotTouchedWithoutAccess() async throws {
+        let home = try TempHome()
+        try home.makeFile("Library/Application Support/MobileSync/Backup/abc/Info.plist", bytes: 100)
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [
+            Culprit(id: "b", name: "B", summary: "s", risk: .review, detector: .iosBackups,
+                    paths: ["~/Library/Application Support/MobileSync/Backup"], needsFullDiskAccess: true),
+        ])
+        let without = try await DiskScanner(catalog: catalog, environment: env(home, fda: false)).scan()
+        XCTAssertEqual(without.results.first?.status, .needsFullDiskAccess)
+        XCTAssertEqual(without.hiddenByFullDiskAccess.count, 1)
+    }
+
+    func testIOSBackupsAreLabelledFromInfoPlist() async throws {
+        let home = try TempHome()
+        let dir = try home.makeDir("Library/Application Support/MobileSync/Backup/00008110-ABC")
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let plist: [String: Any] = ["Device Name": "Anna's iPhone", "Product Name": "iPhone 15 Pro", "Last Backup Date": date]
+        try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+            .write(to: dir.appendingPathComponent("Info.plist"))
+        try home.makeFile("Library/Application Support/MobileSync/Backup/00008110-ABC/blob", bytes: 50_000)
+
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [
+            Culprit(id: "b", name: "B", summary: "s", risk: .review, detector: .iosBackups,
+                    paths: ["~/Library/Application Support/MobileSync/Backup"], needsFullDiskAccess: true),
+        ])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        let item = try XCTUnwrap(report.results.first?.items.first)
+        XCTAssertEqual(item.title, "Anna's iPhone")
+        XCTAssertTrue(item.subtitle?.contains("iPhone 15 Pro") == true)
+        XCTAssertFalse(item.isSuggested, "backups are never pre-selected")
+        XCTAssertGreaterThan(item.bytes, 50_000)
+    }
+
+    func testLeftoversFindOnlyOldFoldersOfUninstalledApps() throws {
+        let home = try TempHome()
+        let old = Date().addingTimeInterval(-90 * 86_400)
+        for name in ["com.gone.app", "com.installed.app", "com.apple.something", "Plain Folder", "com.gone.recent"] {
+            try home.makeFile("Library/Application Support/\(name)/data.bin", bytes: 1_000)
+        }
+        for name in ["com.gone.app", "com.installed.app", "com.apple.something", "Plain Folder"] {
+            try FileManager.default.setAttributes([.modificationDate: old],
+                                                  ofItemAtPath: home.path("Library/Application Support/\(name)").path)
+        }
+        let culprit = Culprit(id: "l", name: "L", summary: "s", risk: .review, detector: .leftovers,
+                              paths: ["~/Library/Application Support", "~/Library/Containers"])
+        let resolved = DiskScanner.resolveLeftovers(culprit, env: env(home, fda: false),
+                                                    installed: InstalledAppIndex(bundleIDs: ["com.installed.app"]),
+                                                    claimed: [])
+        XCTAssertEqual(resolved.result.items.map(\.title), ["com.gone.app"])
+        XCTAssertFalse(resolved.result.items.first?.isSuggested ?? true)
+    }
+
+    func testExcludePathsAreRespected() async throws {
+        let home = try TempHome()
+        try home.makeFile("Library/Caches/com.apple.Safari/x", bytes: 5_000)
+        try home.makeFile("Library/Caches/com.example.app/x", bytes: 5_000)
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [
+            Culprit(id: "c", name: "C", summary: "s", detector: .appCaches, paths: ["~/Library/Caches"],
+                    excludePaths: ["~/Library/Caches/com.apple.*"]),
+        ])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        XCTAssertEqual(report.results.first?.items.map(\.title), ["com.example.app"])
+    }
+
+    func testMinimumBytesHidesTinyCulprits() async throws {
+        let home = try TempHome()
+        try home.makeFile("Library/Logs/a/x", bytes: 1_000)
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [
+            Culprit(id: "logs", name: "Logs", summary: "s", itemize: .children, paths: ["~/Library/Logs"], minimumBytes: 100_000_000),
+        ])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        XCTAssertEqual(report.results.first?.status, .empty)
+    }
+
+    func testCancellationStopsTheScan() async throws {
+        let home = try TempHome()
+        for i in 0..<200 { try home.makeFile("Library/Caches/com.x.app\(i)/f", bytes: 100) }
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [
+            Culprit(id: "c", name: "C", summary: "s", detector: .appCaches, paths: ["~/Library/Caches"]),
+        ])
+        let scanner = DiskScanner(catalog: catalog, environment: env(home))
+        let task = Task { try await scanner.scan() }
+        task.cancel()
+        do {
+            _ = try await task.value
+            // Finishing before the cancel landed is fine too; it must never hang or crash.
+        } catch {
+            XCTAssertTrue(error is CancellationError)
+        }
+    }
+
+    func testCloudNames() {
+        XCTAssertEqual(DiskScanner.cloudName(URL(fileURLWithPath: "/x/OneDrive-Personal")), "OneDrive (Personal)")
+        XCTAssertEqual(DiskScanner.cloudName(URL(fileURLWithPath: "/x/GoogleDrive-me@example.com")), "Google Drive (me@example.com)")
+        XCTAssertEqual(DiskScanner.cloudName(URL(fileURLWithPath: "/x/Dropbox")), "Dropbox")
+        XCTAssertEqual(DiskScanner.cloudName(URL(fileURLWithPath: "/x/Mobile Documents")), "iCloud Drive")
+    }
+
+    func testRuntimeNames() {
+        XCTAssertEqual(CommandDetectors.runtimeName("com.apple.CoreSimulator.SimRuntime.iOS-17-2"), "iOS 17.2")
+        XCTAssertEqual(CommandDetectors.runtimeName("com.apple.CoreSimulator.SimRuntime.xrOS-2-0"), "visionOS 2.0")
+        XCTAssertEqual(CommandDetectors.runtimeName("com.apple.CoreSimulator.SimRuntime.watchOS-11-0"), "watchOS 11.0")
+    }
+
+    func testRemovalLogPutBack() async throws {
+        let home = try TempHome()
+        let original = home.path("Library/Caches/com.x.y")
+        let trashed = try home.makeFile(".Trash/com.x.y", bytes: 10)
+        let log = RemovalLog(fileURL: home.path("log.json"))
+        let entry = RemovalLogEntry(culpritID: "c", culpritName: "C", itemTitle: "com.x.y", originalPath: original.path,
+                                    trashedPath: trashed.path, bytes: 10, method: .trash)
+        try await log.append([entry])
+        XCTAssertTrue(entry.canPutBack)
+        try await log.putBack(entry.id)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: original.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: trashed.path))
+        let after = await log.entries()
+        XCTAssertEqual(after.first?.restored, true)
+        // A second Put Back is refused.
+        do {
+            try await log.putBack(entry.id)
+            XCTFail("should refuse")
+        } catch {}
+    }
+
+    func testRemovalLogPersists() async throws {
+        let home = try TempHome()
+        let url = home.path("log.json")
+        try await RemovalLog(fileURL: url).append([
+            RemovalLogEntry(culpritID: "c", culpritName: "C", itemTitle: "x", originalPath: "/a", trashedPath: nil, bytes: 5, method: .permanent),
+        ])
+        let reloaded = await RemovalLog(fileURL: url).entries()
+        XCTAssertEqual(reloaded.map(\.itemTitle), ["x"])
+    }
+}
+
+final class CatalogCopyTests: XCTestCase {
+    /// The product promise is "plain English, zero jargon". Keep the list honest.
+    func testCopyIsShortAndPlain() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        for c in catalog.culprits {
+            XCTAssertLessThanOrEqual(c.summary.count, 110, "\(c.id): summary should fit one line")
+            XCTAssertTrue(c.summary.hasSuffix("."), "\(c.id): summary should be a sentence")
+            XCTAssertTrue(c.explanation.hasSuffix("."), "\(c.id): explanation should end with a full stop")
+            for word in ["sudo", "rm -rf", "TCC", "inode", "APFS", "symlink"] {
+                XCTAssertFalse(c.summary.contains(word), "\(c.id): jargon '\(word)' in summary")
+                XCTAssertFalse(c.explanation.contains(word), "\(c.id): jargon '\(word)' in explanation")
+            }
+        }
+    }
+
+    func testEveryCulpritHasAKnownSymbolName() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        for c in catalog.culprits {
+            XCTAssertFalse(c.symbol.isEmpty, c.id)
+        }
+    }
+
+    func testEveryReviewOrActionCulpritExplainsWhatHappens() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        for c in catalog.culprits where c.fix == .action {
+            XCTAssertNotNil(c.confirmation, c.id)
+            XCTAssertGreaterThan(c.confirmation?.count ?? 0, 40, "\(c.id): confirmation must say exactly what happens")
+        }
+    }
+
+    func testBundledTrashPathsAreAllAllowedByTheGuard() throws {
+        // Every trash culprit's own paths must be reachable, otherwise its Fix button can never work.
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        let home = try TempHome()
+        let pathGuard = PathGuard(culprits: catalog.culprits, home: home.url)
+        for c in catalog.culprits where c.fix == .trash {
+            for pattern in c.paths {
+                var example = PathPattern.expandTilde(pattern, home: home.url).replacingOccurrences(of: "*", with: "Example")
+                if c.itemsAreChildren { example += "/Example" }
+                XCTAssertEqual(pathGuard.check(URL(fileURLWithPath: example), culprit: c), .allowed, "\(c.id): \(example)")
+            }
+        }
+    }
+}

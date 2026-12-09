@@ -124,6 +124,21 @@ final class AppModel {
         (report?.results ?? []).filter { $0.culprit.risk == .guideOnly && ($0.status == .found || $0.status == .unreadable) }
     }
     var hiddenByFullDiskAccess: [CulpritResult] { report?.hiddenByFullDiskAccess ?? [] }
+    var safeResults: [CulpritResult] { foundResults.filter { $0.culprit.risk == .safe } }
+    var reviewResults: [CulpritResult] { foundResults.filter { $0.culprit.risk == .review } }
+
+    /// Everything Kipple could remove (safe + review), with known sizes.
+    var freeableBytes: Int64 {
+        fixableResults.filter(\.sizeIsKnown).reduce(0) { $0 + $1.totalBytes }
+    }
+
+    /// What "Clean up safe items" moves to the Trash: safe, one-click, no password needed.
+    var safeCleanPlans: [FixPlan] {
+        safeResults
+            .filter { $0.culprit.fix == .trash && !$0.culprit.needsAdmin && $0.totalBytes > 0 }
+            .map { FixPlan(culprit: $0.culprit, items: $0.items) }
+    }
+    var safeCleanBytes: Int64 { safeCleanPlans.reduce(0) { $0 + $1.totalBytes } }
 
     func result(id: String) -> CulpritResult? { report?.results.first { $0.id == id } }
 
@@ -228,6 +243,13 @@ final class AppModel {
             .map { FixPlan(culprit: $0.culprit, items: $0.items) }
     }
 
+    func cleanAllSafe() {
+        guard isPro else { sheet = .license; return }
+        let plans = safeCleanPlans
+        guard !plans.isEmpty else { return }
+        sheet = .confirm(plans)
+    }
+
     func startEmergencyFix() {
         guard isPro else { sheet = .license; return }
         let plans = emergencyPlans
@@ -303,6 +325,21 @@ final class AppModel {
     var purchaseURL: URL? {
         (Bundle.main.object(forInfoDictionaryKey: "KipplePurchaseURL") as? String).flatMap(URL.init(string:))
     }
+
+    // MARK: Previews (CI screenshots)
+
+    #if DEBUG
+    func loadPreview(report: ScanReport?, disk: DiskInfo, license: LicenseState, phase: Phase,
+                     progress: ScanProgress.Snapshot = .init(), fullDiskAccess: Bool, welcome: Bool) {
+        self.report = report
+        self.disk = disk
+        self.licenseState = license
+        self.phase = phase
+        self.progress = progress
+        self.fullDiskAccess = fullDiskAccess
+        self.hasSeenWelcome = !welcome
+    }
+    #endif
 
     // MARK: Menu bar & watcher
 
