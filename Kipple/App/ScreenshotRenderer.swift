@@ -8,8 +8,13 @@ import KippleCore
 /// be reviewed from any machine (see the `ci-logs` branch, folder `screenshots/`).
 @MainActor
 enum ScreenshotRenderer {
+    static func log(_ message: String) {
+        FileHandle.standardError.write(Data((message + "\n").utf8))
+    }
+
     static func runIfRequested() {
         guard let path = ProcessInfo.processInfo.environment["KIPPLE_RENDER_SCREENSHOTS"] else { return }
+        log("screenshot renderer starting: \(path)")
         Task { @MainActor in
             await render(to: URL(fileURLWithPath: path))
             exit(0)
@@ -96,7 +101,7 @@ enum ScreenshotRenderer {
                     .background(Color(nsColor: .windowBackgroundColor))
                 await snapshot(root, size: scene.size, appearance: NSAppearance(named: appearanceName),
                                to: dir.appendingPathComponent("\(scene.name)-\(suffix).png"))
-                print("rendered \(scene.name)-\(suffix)")
+                log("rendered \(scene.name)-\(suffix)")
             }
         }
     }

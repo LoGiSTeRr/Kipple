@@ -70,15 +70,20 @@ jobs:
         if: always() && steps.build.outcome == 'success'
         run: |
           set +e
+          # Ad-hoc signed (Apple Silicon won't run unsigned code), no hardened runtime: CI-only debug build.
           xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Debug \
             -destination 'platform=macOS' -derivedDataPath build/DebugData \
-            CODE_SIGNING_ALLOWED=NO build > ci-out/build-debug.log 2>&1 || { grep -E 'error:' ci-out/build-debug.log | sort -u; exit 1; }
+            CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO build > ci-out/build-debug.log 2>&1 \
+            || { grep -E 'error:' ci-out/build-debug.log | sort -u; exit 1; }
+          APP=build/DebugData/Build/Products/Debug/Kipple.app
+          codesign -dv "$APP" >> ci-out/screenshots.log 2>&1
           mkdir -p ci-out/screenshots
           KIPPLE_RENDER_SCREENSHOTS="$PWD/ci-out/screenshots" \
-            perl -e 'alarm 180; exec @ARGV' build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple \
-            > ci-out/screenshots.log 2>&1
+            perl -e 'alarm 240; exec @ARGV' "$APP/Contents/MacOS/Kipple" >> ci-out/screenshots.log 2>&1
           status=$?
-          ls -la ci-out/screenshots | tee -a ci-out/screenshots.log
+          echo "renderer exit status: $status" >> ci-out/screenshots.log
+          ls -la ci-out/screenshots >> ci-out/screenshots.log
+          cat ci-out/screenshots.log
           exit $status
 
       - name: Summary
