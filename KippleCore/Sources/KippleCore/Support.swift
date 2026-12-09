@@ -221,6 +221,20 @@ public struct InstalledAppIndex: Sendable {
 // MARK: - Formatting
 
 public extension Int64 {
-    /// "137.4 GB"
-    var byteString: String { ByteCountFormatter.string(fromByteCount: self, countStyle: .file) }
+    /// Sizes the way people say them: "137 GB", "37.9 GB", "408 MB", "1.2 TB".
+    /// Decimal units, like Finder and System Settings.
+    var byteString: String {
+        let value = Double(Swift.max(self, 0))
+        func fmt(_ v: Double, _ unit: String, maxFraction: Int) -> String {
+            v.formatted(.number.precision(.fractionLength(0...maxFraction))) + " " + unit
+        }
+        switch value {
+        case ..<1_000: return "\(Int(value)) bytes"
+        case ..<1_000_000: return fmt(value / 1_000, "KB", maxFraction: 0)
+        case ..<1_000_000_000: return fmt(value / 1_000_000, "MB", maxFraction: 0)
+        case ..<100_000_000_000: return fmt(value / 1_000_000_000, "GB", maxFraction: 1)
+        case ..<1_000_000_000_000: return fmt(value / 1_000_000_000, "GB", maxFraction: 0)
+        default: return fmt(value / 1_000_000_000_000, "TB", maxFraction: 2)
+        }
+    }
 }

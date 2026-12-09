@@ -338,6 +338,15 @@ struct CulpritRow: View {
         .accessibilityHint("Shows what's inside and how to fix it")
     }
 
+    private var actionLabel: String {
+        switch culprit.action {
+        case .emptyTrash: "Empty"
+        case .simctlDeleteUnavailable, .simctlDeleteRuntimes, .tmutilDeleteSnapshots: "Remove"
+        case .dockerPrune: "Clean"
+        case nil: "Clean"
+        }
+    }
+
     @ViewBuilder private var actionButton: some View {
         switch culprit.risk {
         case .guideOnly:
@@ -351,9 +360,9 @@ struct CulpritRow: View {
                 model.fixTapped(result)
             } label: {
                 if model.isPro {
-                    Text(culprit.fix == .trash ? "Clean" : "Fix")
+                    Text(actionLabel)
                 } else {
-                    Label(culprit.fix == .trash ? "Clean" : "Fix", systemImage: "lock.fill")
+                    Label(actionLabel, systemImage: "lock.fill")
                 }
             }
             .buttonStyle(.borderedProminent)

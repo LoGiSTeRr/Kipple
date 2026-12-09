@@ -76,6 +76,17 @@ final class MiscTests: XCTestCase {
         UserDefaults().removePersistentDomain(forName: suite)
     }
 
+    func testSizesReadLikePeopleSayThem() {
+        XCTAssertEqual(Int64(0).byteString, "0 bytes")
+        XCTAssertEqual(Int64(408_400_000).byteString, "408 MB")
+        XCTAssertEqual(Int64(14_000_000_000).byteString, "14 GB")
+        XCTAssertEqual(Int64(37_940_000_000).byteString, "37.9 GB")
+        XCTAssertEqual(Int64(137_400_000_000).byteString, "137 GB")
+        XCTAssertEqual(Int64(456_180_000_000).byteString, "456 GB")
+        XCTAssertEqual(Int64(1_200_000_000_000).byteString, "1.2 TB")
+        XCTAssertEqual(Int64(-5).byteString, "0 bytes")
+    }
+
     func testUnexplainedGapIsNeverNegative() {
         let report = ScanReport(results: [], context: [ContextBucket(id: "a", name: "A", symbol: "x", bytes: 900)],
                                 disk: DiskInfo(totalBytes: 1_000, availableBytes: 500), fullDiskAccess: true, duration: 0)

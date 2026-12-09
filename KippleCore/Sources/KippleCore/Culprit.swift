@@ -80,7 +80,7 @@ public enum CulpritCategory: String, Codable, Sendable, CaseIterable {
         case .cloud: "Cloud copies"
         case .leftovers: "Leftovers & Trash"
         case .photosAndMessages: "Photos & Messages"
-        case .system: "macOS"
+        case .system: "macOS extras"
         }
     }
 }

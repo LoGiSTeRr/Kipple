@@ -21,6 +21,8 @@ enum ScreenshotRenderer {
                 log("rendering…")
                 render(to: URL(fileURLWithPath: path))
                 log("done")
+                // Leave no trace: previews set "welcome seen" etc.
+                if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
                 exit(0)
             }
         }
@@ -124,7 +126,9 @@ enum ScreenshotRenderer {
         window.appearance = appearance
         window.contentView = hosting
         window.setContentSize(size)
-        window.orderFrontRegardless()
+        // Key + active, so prominent buttons render in the accent colour like in real use.
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
         log("  settle")
         // Spin the run loop so SwiftUI lays out, loads fonts and finishes first-frame work.
         RunLoop.main.run(until: Date().addingTimeInterval(0.8))

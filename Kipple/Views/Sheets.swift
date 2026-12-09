@@ -517,11 +517,19 @@ struct LicenseView: View {
             }
 
             HStack(alignment: .bottom, spacing: 16) {
-                PlanCard(name: "Free", price: "$0", note: "what you have now", highlighted: false, features: [
+                PlanCard(name: "Free", price: "$0", note: "forever", highlighted: false, features: [
                     ("magnifyingglass", "See everything filling your Mac"),
                     ("text.bubble", "Plain-English explanations"),
                     ("book", "Step-by-step guides"),
-                ])
+                    ("lock.shield", "Nothing leaves your Mac"),
+                ]) {
+                    Text(model.isPro ? "Included" : "Your current plan")
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                }
                 PlanCard(name: "Pro", price: "$24", note: "once, yours forever", highlighted: true, features: [
                     ("sparkles", "One-click clean up"),
                     ("exclamationmark.triangle", "Emergency mode when your Mac is full"),

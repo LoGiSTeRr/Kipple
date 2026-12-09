@@ -103,6 +103,8 @@ jobs:
         run: |
           APP=build/DebugData/Build/Products/Debug/Kipple.app
           [ -d "$APP" ] || { echo "debug app missing"; exit 1; }
+          # True first launch: welcome screen, no scan running, so CPU must be near zero.
+          defaults delete app.kipple.Kipple > /dev/null 2>&1 || true
           "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES > ci-out/smoke.log 2>&1 &
           pid=$!
           sleep 12
