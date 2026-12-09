@@ -1,0 +1,234 @@
+import Foundation
+
+/// One change Kipple made to a file. Everything here can be undone.
+public struct FileChange: Codable, Sendable, Identifiable, Hashable {
+    public enum Kind: String, Codable, Sendable {
+        case rename
+        case move
+        /// Moved to the Trash (duplicates, old installers). Undo moves it back out.
+        case trash
+    }
+
+    public var id: UUID
+    public var kind: Kind
+    public var from: String
+    public var to: String
+    public var bytes: Int64
+    /// Short label for the History list: "Invoices".
+    public var folderLabel: String?
+    public var undone: Bool
+
+    public init(id: UUID = UUID(), kind: Kind, from: String, to: String, bytes: Int64, folderLabel: String? = nil, undone: Bool = false) {
+        self.id = id
+        self.kind = kind
+        self.from = from
+        self.to = to
+        self.bytes = bytes
+        self.folderLabel = folderLabel
+        self.undone = undone
+    }
+
+    public var oldName: String { (from as NSString).lastPathComponent }
+    public var newName: String { (to as NSString).lastPathComponent }
+}
+
+/// Everything one action did: "Tidied Downloads · 42 files".
+public struct ChangeBatch: Codable, Sendable, Identifiable, Hashable {
+    public var id: UUID
+    public var date: Date
+    public var title: String
+    public var changes: [FileChange]
+    public var isAutomatic: Bool
+
+    public init(id: UUID = UUID(), date: Date = Date(), title: String, changes: [FileChange], isAutomatic: Bool = false) {
+        self.id = id
+        self.date = date
+        self.title = title
+        self.changes = changes
+        self.isAutomatic = isAutomatic
+    }
+
+    public var isFullyUndone: Bool { changes.allSatisfy(\.undone) }
+    public var activeCount: Int { changes.filter { !$0.undone }.count }
+}
+
+public struct UndoReport: Sendable {
+    public var restored: [FileChange] = []
+    public var failed: [(change: FileChange, reason: String)] = []
+}
+
+/// History of every rename, move and removal, saved on this Mac.
+public actor ChangeHistory {
+    public let fileURL: URL
+    private var cache: [ChangeBatch]?
+
+    public init(fileURL: URL = AppPaths.supportDirectory.appendingPathComponent("History.json")) {
+        self.fileURL = fileURL
+    }
+
+    public func batches() -> [ChangeBatch] {
+        load().sorted { $0.date > $1.date }
+    }
+
+    public func record(_ batch: ChangeBatch) throws {
+        guard !batch.changes.isEmpty else { return }
+        var all = load()
+        all.append(batch)
+        try save(all)
+    }
+
+    /// Put every file of a batch back where it was, under its old name. Newest changes first.
+    @discardableResult
+    public func undo(batch id: UUID) -> UndoReport {
+        var all = load()
+        guard let b = all.firstIndex(where: { $0.id == id }) else { return UndoReport() }
+        var report = UndoReport()
+        for c in all[b].changes.indices.reversed() where !all[b].changes[c].undone {
+            let change = all[b].changes[c]
+            if let reason = Self.restore(change) {
+                report.failed.append((change, reason))
+            } else {
+                all[b].changes[c].undone = true
+                report.restored.append(change)
+            }
+        }
+        try? save(all)
+        return report
+    }
+
+    /// Undo one change.
+    @discardableResult
+    public func undo(change id: UUID) -> UndoReport {
+        var all = load()
+        var report = UndoReport()
+        for b in all.indices {
+            if let c = all[b].changes.firstIndex(where: { $0.id == id }), !all[b].changes[c].undone {
+                let change = all[b].changes[c]
+                if let reason = Self.restore(change) {
+                    report.failed.append((change, reason))
+                } else {
+                    all[b].changes[c].undone = true
+                    report.restored.append(change)
+                }
+            }
+        }
+        try? save(all)
+        return report
+    }
+
+    /// Move a file back. Never overwrites: if something new sits at the old place, it refuses.
+    static func restore(_ change: FileChange) -> String? {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: change.to) else { return "It's no longer at \((change.to as NSString).abbreviatingWithTildeInPath)." }
+        guard !fm.fileExists(atPath: change.from) else { return "Another file now has its old name." }
+        do {
+            try fm.createDirectory(at: URL(fileURLWithPath: change.from).deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.moveItem(atPath: change.to, toPath: change.from)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    private func load() -> [ChangeBatch] {
+        if let cache { return cache }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let loaded = (try? Data(contentsOf: fileURL)).flatMap { try? decoder.decode([ChangeBatch].self, from: $0) } ?? []
+        cache = loaded
+        return loaded
+    }
+
+    private func save(_ all: [ChangeBatch]) throws {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try encoder.encode(all).write(to: fileURL, options: .atomic)
+        cache = all
+    }
+}
+
+public struct ApplyReport: Sendable {
+    public var batch: ChangeBatch
+    public var failed: [(item: TidyItem, reason: String)]
+}
+
+/// Renames and moves files exactly as planned. Never overwrites, never deletes.
+public struct TidyApplier: Sendable {
+    public let history: ChangeHistory
+    /// Folders Kipple may take files from (the folders being tidied).
+    public let allowedSources: [URL]
+    /// Folder sorted files may go into (the destination root, or the source folders themselves).
+    public let allowedDestinations: [URL]
+
+    public init(history: ChangeHistory, allowedSources: [URL], allowedDestinations: [URL]) {
+        self.history = history
+        self.allowedSources = allowedSources
+        self.allowedDestinations = allowedDestinations
+    }
+
+    public func apply(_ items: [TidyItem], title: String, automatic: Bool = false) async -> ApplyReport {
+        let fm = FileManager.default
+        var changes: [FileChange] = []
+        var failed: [(item: TidyItem, reason: String)] = []
+
+        for item in items where item.isIncluded && item.changesSomething {
+            if let reason = refusal(for: item) {
+                failed.append((item, reason))
+                continue
+            }
+            do {
+                try fm.createDirectory(at: item.destinationFolder, withIntermediateDirectories: true)
+                let target = Self.freeName(in: item.destinationFolder, wanted: item.newName)
+                try fm.moveItem(at: item.source, to: target)
+                changes.append(FileChange(kind: item.isMoved ? .move : .rename, from: item.source.path, to: target.path,
+                                          bytes: item.size, folderLabel: item.isMoved ? item.destinationFolder.lastPathComponent : nil))
+            } catch {
+                failed.append((item, (error as NSError).localizedDescription))
+            }
+        }
+        let batch = ChangeBatch(title: title, changes: changes, isAutomatic: automatic)
+        try? await history.record(batch)
+        return ApplyReport(batch: batch, failed: failed)
+    }
+
+    /// Safety checks: same rules as the cleaner's guard, plus "only inside the folders the user picked".
+    func refusal(for item: TidyItem) -> String? {
+        let source = item.source.standardizedFileURL.path
+        let destination = item.destinationFolder.standardizedFileURL.path
+        if PathGuard.isAlwaysProtected(source) || PathGuard.isAlwaysProtected(destination) {
+            return "Kipple never touches this location."
+        }
+        guard allowedSources.contains(where: { Self.isInside(source, $0) }) else { return "It's outside the folder being tidied." }
+        guard allowedDestinations.contains(where: { Self.isInside(destination, $0) || Self.isSame(destination, $0) })
+        else { return "That destination isn't one you chose." }
+        guard FileManager.default.fileExists(atPath: source) else { return "It's no longer there." }
+        return nil
+    }
+
+    /// Compares every spelling macOS uses for a path (/var vs /private/var, symlinks), case-insensitively.
+    static func isInside(_ path: String, _ folder: URL) -> Bool {
+        let roots = PathKey.variants(of: folder.standardizedFileURL.path).map { ($0.hasSuffix("/") ? $0 : $0 + "/").lowercased() }
+        return PathKey.variants(of: path).contains { p in roots.contains { p.lowercased().hasPrefix($0) } }
+    }
+
+    static func isSame(_ path: String, _ folder: URL) -> Bool {
+        let a = Set(PathKey.variants(of: path).map { $0.lowercased() })
+        return !a.isDisjoint(with: PathKey.variants(of: folder.standardizedFileURL.path).map { $0.lowercased() })
+    }
+
+    /// "Amazon invoice.pdf" → "Amazon invoice 2.pdf" if taken, like Finder.
+    static func freeName(in folder: URL, wanted: String) -> URL {
+        let fm = FileManager.default
+        var url = folder.appendingPathComponent(wanted)
+        let base = (wanted as NSString).deletingPathExtension
+        let ext = (wanted as NSString).pathExtension
+        var n = 2
+        while fm.fileExists(atPath: url.path) {
+            url = folder.appendingPathComponent(ext.isEmpty ? "\(base) \(n)" : "\(base) \(n).\(ext)")
+            n += 1
+        }
+        return url
+    }
+}

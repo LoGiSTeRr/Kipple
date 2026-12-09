@@ -1,0 +1,170 @@
+import Foundation
+import CryptoKit
+
+public struct DuplicateFile: Sendable, Identifiable, Hashable {
+    public var id: String { url.path }
+    public var url: URL
+    public var created: Date?
+    public var modified: Date?
+
+    public init(url: URL, created: Date? = nil, modified: Date? = nil) {
+        self.url = url
+        self.created = created
+        self.modified = modified
+    }
+}
+
+/// Files with exactly the same content.
+public struct DuplicateGroup: Sendable, Identifiable, Hashable {
+    /// Content fingerprint (SHA-256).
+    public var id: String
+    public var size: Int64
+    public var files: [DuplicateFile]
+    /// The copy Kipple suggests keeping.
+    public var keep: URL
+
+    /// Space freed by removing every extra copy.
+    public var wastedBytes: Int64 { size * Int64(max(0, files.count - 1)) }
+    public var extras: [DuplicateFile] { files.filter { $0.url != keep } }
+}
+
+/// Finds identical files: same size, then same first 64 KB, then same full fingerprint.
+/// Reads file contents only to compare them; nothing is changed.
+public enum DuplicateFinder {
+    public static func find(in roots: [URL], minimumSize: Int64 = 4_096, progress: ScanProgress? = nil) async -> [DuplicateGroup] {
+        // 1. Group by size (cheap).
+        var bySize: [Int64: [DuplicateFile]] = [:]
+        for root in roots {
+            for file in files(in: root, minimumSize: minimumSize) {
+                bySize[file.size, default: []].append(file.file)
+            }
+        }
+        let sameSize = bySize.filter { $0.value.count > 1 }
+        progress?.addJobs(sameSize.count)
+
+        // 2 + 3. Fingerprint only the files that could match.
+        return await withTaskGroup(of: [DuplicateGroup].self, returning: [DuplicateGroup].self) { group in
+            for (size, candidates) in sameSize {
+                group.addTask {
+                    let groups = Self.groupByContent(candidates, size: size)
+                    progress?.completeJob(name: candidates.first?.url.lastPathComponent ?? "")
+                    return groups
+                }
+            }
+            var all: [DuplicateGroup] = []
+            for await groups in group { all += groups }
+            return all.sorted { $0.wastedBytes > $1.wastedBytes }
+        }
+    }
+
+    static func groupByContent(_ candidates: [DuplicateFile], size: Int64) -> [DuplicateGroup] {
+        var byHead: [String: [DuplicateFile]] = [:]
+        for file in candidates {
+            guard let head = fingerprint(file.url, limit: 64 * 1024) else { continue }
+            byHead[head, default: []].append(file)
+        }
+        var groups: [DuplicateGroup] = []
+        for (_, sameHead) in byHead where sameHead.count > 1 {
+            var byFull: [String: [DuplicateFile]] = [:]
+            for file in sameHead {
+                // Files up to 64 KB are already fully hashed.
+                let full = size <= 64 * 1024 ? fingerprint(file.url, limit: 64 * 1024) : fingerprint(file.url, limit: nil)
+                guard let full else { continue }
+                byFull[full, default: []].append(file)
+            }
+            for (hash, same) in byFull where same.count > 1 {
+                let sorted = same.sorted { suggestKeep($0, over: $1) }
+                groups.append(DuplicateGroup(id: hash, size: size, files: sorted, keep: sorted[0].url))
+            }
+        }
+        return groups
+    }
+
+    /// Keep the copy that looks like the "real" one: not named "copy"/"(2)", then the oldest.
+    static func suggestKeep(_ a: DuplicateFile, over b: DuplicateFile) -> Bool {
+        let aCopy = looksLikeCopy(a.url.deletingPathExtension().lastPathComponent)
+        let bCopy = looksLikeCopy(b.url.deletingPathExtension().lastPathComponent)
+        if aCopy != bCopy { return !aCopy }
+        let aInDownloads = a.url.path.contains("/Downloads/"), bInDownloads = b.url.path.contains("/Downloads/")
+        if aInDownloads != bInDownloads { return !aInDownloads }
+        return (a.created ?? .distantFuture) < (b.created ?? .distantFuture)
+    }
+
+    static func looksLikeCopy(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        return lower.range(of: #"(\(\d+\)|\scopy(\s\d+)?|\s[2-9])$"#, options: .regularExpression) != nil
+            || lower.hasSuffix("-1") || lower.hasSuffix("_1")
+    }
+
+    static func fingerprint(_ url: URL, limit: Int?) -> String? {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        var hasher = SHA256()
+        var remaining = limit ?? .max
+        while remaining > 0 {
+            let chunk = (try? handle.read(upToCount: min(1 << 20, remaining))) ?? nil
+            guard let chunk, !chunk.isEmpty else { break }
+            hasher.update(data: chunk)
+            remaining -= chunk.count
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Regular files under a folder, skipping hidden files, packages (apps, Photos library), symlinks and cloud-only files.
+    static func files(in root: URL, minimumSize: Int64) -> [(size: Int64, file: DuplicateFile)] {
+        let keys: [URLResourceKey] = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .totalFileAllocatedSizeKey,
+                                      .creationDateKey, .contentModificationDateKey]
+        guard let e = FileManager.default.enumerator(at: root, includingPropertiesForKeys: keys,
+                                                     options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
+        var out: [(size: Int64, file: DuplicateFile)] = []
+        while let next = e.nextObject() {
+            guard let url = next as? URL, let v = try? url.resourceValues(forKeys: Set(keys)) else { continue }
+            if v.isSymbolicLink == true || v.isRegularFile != true { continue }
+            if PathGuard.isAlwaysProtected(url.path) { continue }
+            let size = Int64(v.fileSize ?? 0)
+            // Cloud-only placeholders have no data on this Mac: reading them would download them.
+            guard size >= minimumSize, (v.totalFileAllocatedSize ?? 0) > 0 else { continue }
+            out.append((size: size, file: DuplicateFile(url: url, created: v.creationDate, modified: v.contentModificationDate)))
+        }
+        return out
+    }
+}
+
+/// Moves extra copies to the Trash and records them in History, so they can be put back.
+public struct DuplicateRemover: Sendable {
+    public let history: ChangeHistory
+    public let trasher: any Trashing
+
+    public init(history: ChangeHistory, trasher: any Trashing = FileTrasher()) {
+        self.history = history
+        self.trasher = trasher
+    }
+
+    public func trashExtras(of groups: [DuplicateGroup]) async -> (batch: ChangeBatch, failed: [(DuplicateFile, String)]) {
+        var changes: [FileChange] = []
+        var failed: [(DuplicateFile, String)] = []
+        for group in groups {
+            // Never remove the last copy, even if asked.
+            guard FileManager.default.fileExists(atPath: group.keep.path) else {
+                failed += group.extras.map { ($0, "The copy to keep is missing, so nothing was removed.") }
+                continue
+            }
+            for extra in group.extras {
+                if PathGuard.isAlwaysProtected(extra.url.path) {
+                    failed.append((extra, "Kipple never touches this location."))
+                    continue
+                }
+                do {
+                    let trashed = try trasher.trash(extra.url)
+                    changes.append(FileChange(kind: .trash, from: extra.url.path, to: trashed?.path ?? "", bytes: group.size,
+                                              folderLabel: "Trash"))
+                } catch {
+                    failed.append((extra, (error as NSError).localizedDescription))
+                }
+            }
+        }
+        let batch = ChangeBatch(title: "Removed duplicate copies", changes: changes)
+        try? await history.record(batch)
+        return (batch, failed)
+    }
+}

@@ -121,6 +121,16 @@ public struct PathGuard: Sendable {
         return .allowed
     }
 
+    /// For Tidy and Duplicates: is this concrete path in an area Kipple never touches,
+    /// whatever the user picks? (Photos library, Mail, Messages, Keychains, /System…)
+    public static func isAlwaysProtected(_ path: String, home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Bool {
+        let comps = canonicalComponents(ofItemAt: path)
+        if comps.contains(where: { $0.lowercased().hasSuffix(".photoslibrary") }) { return true }
+        func canon(_ p: String) -> [String] { canonicalPatternComponents(PathPattern.expandTilde(p, home: home)) }
+        if exceptionPatterns.map(canon).contains(where: { prefixMatches(pattern: $0, path: comps) }) { return false }
+        return protectedPatterns.map(canon).contains { prefixMatches(pattern: $0, path: comps) }
+    }
+
     /// Used by catalog validation: does a trash pattern point into a protected area?
     public static func isPatternProtected(_ pattern: String) -> Bool {
         let home = FileManager.default.homeDirectoryForCurrentUser
