@@ -63,26 +63,116 @@
   // =====================================================================
   // HERO SCENE
   // =====================================================================
-  const clip = $("#scene"), ui = $("#ui");
-  if (clip && ui) heroScene();
+  const clip = $("#scene"), ui = $("#ui"), screen = $("#screen");
+  if (clip && ui && screen) heroScene();
+
+  // Tiny previews for the hero: mostly paper white, muted colour, like real files seen from afar.
+  const INKS = ["#9aa7bd", "#c49a8f", "#9cb5a3", "#b3a4c4", "#c9ad86", "#8fa6b2"];
+  const PHOTOS = ["#b9ad98", "#9fae9c", "#c7b59a", "#a3a8b4", "#d2c2a8", "#8e9a8a", "#c9b8a6", "#b5a48f", "#a9b7c0", "#cbb39b"];
+  const pick = (a) => a[(Math.random() * a.length) | 0];
+  function tiny(kind) {
+    const el = document.createElement("span");
+    let k = kind;
+    if (kind === "inv") k = Math.random() < 0.7 ? "paper hdr" : "paper";
+    if (kind === "trip") k = Math.random() < 0.3 ? "qr" : "paper hdr";
+    if (kind === "shot") k = Math.random() < 0.3 ? "dark" : "paper";
+    if (kind === "old") k = Math.random() < 0.7 ? "disk" : "dark";
+    el.className = "tt " + k;
+    if (k.includes("hdr") || k === "dark") el.style.setProperty("--b", pick(INKS));
+    if (k === "img") el.style.setProperty("--p", pick(PHOTOS));
+    return el;
+  }
+
+  // A raked sand garden: grooves, rings around stones, a little moss. Drawn once, deterministic.
+  function drawGarden(svg) {
+    const W = 640, H = 520, cx = 320, cy = 262;
+    const j = (i, k) => Math.sin(i * 12.9898 + k * 78.233) * 0.5 + 0.5; // stable pseudo-random
+    const blob = (x, y, rx, ry, amt, n, seed) => {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2, r = 1 - amt / 2 + j(i, seed) * amt;
+        pts.push([x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r]);
+      }
+      const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      let d = `M${mid(pts[n - 1], pts[0]).join(" ")}`;
+      for (let i = 0; i < n; i++) { const m = mid(pts[i], pts[(i + 1) % n]); d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`; }
+      return d + "Z";
+    };
+    const bed = blob(cx, cy, 300, 228, 0.1, 16, 3);
+    const STONES = [{ x: 150, y: 392, r: 34, s: 1 }, { x: 498, y: 132, r: 25, s: 2 }, { x: 540, y: 168, r: 12, s: 5 }];
+    let grooves = "";
+    for (let y = 18; y < H; y += 8.5) {
+      const w = 3.6 * Math.sin(y / 41);
+      grooves += `M-10 ${y.toFixed(1)} C160 ${(y + w).toFixed(1)} 480 ${(y - w).toFixed(1)} 650 ${y.toFixed(1)} `;
+    }
+    let masks = "", rings = "", stones = "";
+    STONES.forEach((st, i) => {
+      const n = st.r > 20 ? 6 : 4, R = st.r + 6;
+      masks += `<circle cx="${st.x}" cy="${st.y}" r="${R + n * 8 + 3}" fill="#ece4d4"/>`;
+      for (let k = 0; k <= n; k++) rings += `<circle cx="${st.x}" cy="${st.y}" r="${R + k * 8}"/>`;
+      stones += `<ellipse cx="${st.x + 3}" cy="${st.y + st.r * 0.55}" rx="${st.r * 1.05}" ry="${st.r * 0.42}" fill="#5b4d36" opacity=".18" filter="url(#gblur)"/>`
+        + `<path d="${blob(st.x, st.y, st.r * 1.08, st.r * 0.86, 0.22, 9, st.s)}" fill="url(#stone)"/>`
+        + `<path d="${blob(st.x - st.r * 0.25, st.y - st.r * 0.3, st.r * 0.42, st.r * 0.22, 0.3, 7, st.s + 1)}" fill="#fff" opacity=".16"/>`;
+    });
+    const moss = [[118, 420, 18, 9], [176, 424, 13, 6], [128, 368, 9, 5], [520, 150, 8, 4]]
+      .map(([x, y, rx, ry], i) => `<path d="${blob(x, y, rx, ry, 0.4, 8, i + 9)}" fill="${i % 2 ? "#8f9c6c" : "#7d8c5c"}" opacity=".85"/>`).join("");
+    svg.innerHTML = `<defs>
+        <clipPath id="bedClip"><path d="${bed}"/></clipPath>
+        <radialGradient id="stone" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#9b958a"/><stop offset=".55" stop-color="#77716a"/><stop offset="1" stop-color="#4f4a42"/></radialGradient>
+        <radialGradient id="sandg" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#f1eadc"/><stop offset="1" stop-color="#e6dcc8"/></radialGradient>
+        <filter id="gblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      </defs>
+      <path d="${bed}" transform="translate(0 10)" fill="#6b5634" opacity=".14" filter="url(#gblur)"/>
+      <path d="${bed}" fill="url(#sandg)"/>
+      <g clip-path="url(#bedClip)">
+        <path d="${grooves}" fill="none" stroke="#d3c6ac" stroke-width="1.3"/>
+        <path d="${grooves}" transform="translate(0 1.6)" fill="none" stroke="#faf5ea" stroke-width=".8" opacity=".9"/>
+        ${masks}
+        <g fill="none" stroke="#d3c6ac" stroke-width="1.3">${rings}</g>
+        <g fill="none" stroke="#faf5ea" stroke-width=".8" opacity=".9" transform="translate(0 1.4)">${rings}</g>
+        <path d="${bed}" fill="#fff" filter="url(#grain)" opacity=".7"/>
+      </g>
+      <path d="${bed}" fill="none" stroke="#cbbd9f" stroke-width="2.5" opacity=".7"/>
+      ${stones}${moss}`;
+  }
+
+  // A brush ensō with a small red seal.
+  function drawEnso(svg) {
+    const cx = 60, cy = 56, r = 44;
+    const P = (deg, rr = r) => { const a = (deg * Math.PI) / 180; return `${(cx + Math.cos(a) * rr).toFixed(1)} ${(cy + Math.sin(a) * rr).toFixed(1)}`; };
+    const arc = (a0, a1, rr = r) => `M${P(a0, rr)} A${rr} ${rr} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${P(a1, rr)}`;
+    svg.innerHTML = `<defs><filter id="brush" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>
+      <g filter="url(#brush)" fill="none" stroke="#2b2620" stroke-linecap="round">
+        <path d="${arc(118, 300)}" stroke-width="8.5" opacity=".9"/>
+        <path d="${arc(290, 380)}" stroke-width="6" opacity=".85"/>
+        <path d="${arc(372, 432, r - 0.6)}" stroke-width="3" opacity=".75"/>
+        <path d="${arc(130, 290, r + 3.2)}" stroke-width="1.1" opacity=".45"/>
+        <path d="${arc(160, 330, r - 3.4)}" stroke-width=".9" opacity=".4"/>
+        <path d="${arc(420, 446, r - 1.5)}" stroke-width="1.2" opacity=".5"/>
+      </g>
+      <rect x="104" y="92" width="17" height="17" rx="2" fill="#b4472f" opacity=".92"/>
+      <text x="112.5" y="104.6" text-anchor="middle" font-family="Shippori Mincho, serif" font-weight="600" font-size="12" fill="#f8efe4">K</text>`;
+  }
 
   function heroScene() {
-    const fit = () => { ui.style.transform = `scale(${clip.clientWidth / 1120})`; };
+    const fit = () => { ui.style.transform = `scale(${screen.clientWidth / 1200})`; };
     fit(); addEventListener("resize", fit);
+    drawGarden($("#sand")); drawEnso($("#enso"));
 
-    const board = $("#board"), pond = $("#pond"), cursor = $("#cursor"), notice = $("#notice");
+    const board = $("#board"), pond = $("#garden"), cursor = $("#cursor"), notice = $("#notice");
     const FOLDERS = [
-      { col: "l", name: "Invoices", kind: "pdf", n: 22 }, { col: "l", name: "Receipts", kind: "pdf", n: 18 },
-      { col: "l", name: "Travel", kind: "pdf", n: 12 }, { col: "l", name: "Bank", kind: "xls", n: 8 },
-      { col: "r", name: "Photos", kind: "img", n: 46 }, { col: "r", name: "Screenshots", kind: "shot", n: 24 },
-      { col: "r", name: "Installers", kind: "zip", n: 10 }, { col: "r", name: "Trash", kind: "dmg", n: 24, trash: true },
+      { col: "l", name: "Invoices", kind: "inv", n: 28 }, { col: "l", name: "Receipts", kind: "paper", n: 34 },
+      { col: "l", name: "Travel", kind: "trip", n: 14 }, { col: "l", name: "Bank", kind: "sheet", n: 12 },
+      { col: "r", name: "Photos", kind: "img", n: 62 }, { col: "r", name: "Screenshots", kind: "shot", n: 38 },
+      { col: "r", name: "Installers", kind: "disk", n: 16 }, { col: "r", name: "Old installers", kind: "old", n: 30, trash: true },
     ];
-    const TOTAL = FOLDERS.reduce((a, f) => a + f.n, 0); // 164
+    const TOTAL = FOLDERS.reduce((a, f) => a + f.n, 0); // 234
     const TRASH_GB = 41;
     FOLDERS.forEach((f) => {
       const card = document.createElement("div");
       card.className = "fold" + (f.trash ? " trash" : "");
-      card.innerHTML = `<div class="fh"><svg><use href="#${f.trash ? "i-trash" : "i-folder"}"/></svg><span>${f.name}</span><span class="c">Empty</span></div><div class="slots">${"<span class=\"slot\"></span>".repeat(24)}</div>`;
+      card.innerHTML = `<div class="fh"><svg><use href="#${f.trash ? "i-bin" : "i-fold"}"/></svg><span>${f.name}</span><span class="c">Empty</span></div><div class="slots">${"<span class=\"slot\"></span>".repeat(36)}</div>`;
       $(f.col === "l" ? "#colL" : "#colR").appendChild(card);
       f.card = card; f.count = 0; f.slots = $$(".slot", card);
     });
@@ -97,19 +187,19 @@
     };
 
     function buildPile() {
-      $$(".th", board).forEach((t) => t.remove());
+      $$(".tt", board).forEach((t) => t.remove());
       FOLDERS.forEach((f) => { f.count = 0; $(".c", f.card).textContent = "Empty"; f.slots.forEach((s) => { s.getAnimations().forEach((a) => a.cancel()); s.className = "slot"; s.innerHTML = ""; }); });
       setFree(6.4); trashed = 0;
-      const pw = pond.offsetWidth, ph = pond.offsetHeight - 40, px = pond.offsetLeft, py = pond.offsetTop;
+      const pw = pond.offsetWidth, ph = pond.offsetHeight, px = pond.offsetLeft, py = pond.offsetTop;
       files = [];
-      FOLDERS.forEach((f) => { for (let i = 0; i < f.n; i++) files.push({ f, kind: f.kind === "zip" && Math.random() < 0.5 ? "dmg" : f.kind }); });
+      FOLDERS.forEach((f) => { for (let i = 0; i < f.n; i++) files.push({ f, kind: f.kind }); });
       files.sort(() => Math.random() - 0.5);
       files.forEach((file, i) => {
-        // Heap: denser in the middle, like a pile.
-        const a = rnd(0, Math.PI * 2), r = Math.pow(Math.random(), 0.65);
-        const x = px + pw / 2 - 15 + Math.cos(a) * r * (pw * 0.4), y = py + ph / 2 - 18 + Math.sin(a) * r * (ph * 0.36);
-        const el = thumb(file.kind);
-        el.style.transform = `translate(${x}px, ${y}px) rotate(${rnd(-24, 24)}deg)`;
+        // A loose heap in the middle of the sand: dense core, scattered edges.
+        const a = rnd(0, Math.PI * 2), r = Math.pow(Math.random(), 0.7);
+        const x = px + pw / 2 - 7 + Math.cos(a) * r * (pw * 0.3), y = py + ph * 0.47 - 9 + Math.sin(a) * r * (ph * 0.2);
+        const el = tiny(file.kind);
+        el.style.transform = `translate(${x}px, ${y}px) rotate(${rnd(-35, 35)}deg)`;
         el.style.zIndex = 5 + i;
         board.appendChild(el);
         Object.assign(file, { el, x, y });
@@ -126,7 +216,7 @@
     async function moveTo(el, t) {
       const p = posIn(el, ui);
       cursor.style.opacity = "1";
-      cursor.animate([{ transform: cursor.style.transform || "translate(560px, 520px)" }, { transform: `translate(${p.x + p.w * 0.6}px, ${p.y + p.h * 0.6}px)` }],
+      cursor.animate([{ transform: cursor.style.transform || "translate(640px, 560px)" }, { transform: `translate(${p.x + p.w * 0.6}px, ${p.y + p.h * 0.6}px)` }],
         { duration: reduce ? 1 : 1000, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
       cursor.style.transform = `translate(${p.x + p.w * 0.6}px, ${p.y + p.h * 0.6}px)`;
       await sleep(1000, t);
@@ -145,24 +235,25 @@
       $("#dot").classList.add("busy");
       $("#status").textContent = `Reading ${TOTAL} files on this Mac…`;
       files.forEach((f, i) => f.el.animate([{ transform: f.el.style.transform }, { transform: f.el.style.transform + " translateY(-6px) scale(1.08)" }, { transform: f.el.style.transform }],
-        { duration: 520, delay: (f.x - 260) * 2.4 + rnd(0, 120), easing: ease }));
+        { duration: 520, delay: (f.x - pond.offsetLeft) * 2.6 + rnd(0, 120), easing: ease }));
       await sleep(1500, t);
       $("#status").textContent = "Sorting…";
       let done = 0;
       const order = files.slice().sort((a, b) => a.y - b.y);
       order.forEach((file, i) => {
         const f = file.f, idx = f.count++ , slot = f.slots[idx];
-        const dest = slot ? posIn(slot, board) : (() => { const h = posIn($(".fh", f.card), board); return { x: h.x + h.w - 30, y: h.y - 4, w: 20, h: 24 }; })();
-        const sc = dest.w / 30, mx = (file.x + dest.x) / 2 + rnd(-30, 30), my = Math.min(file.y, dest.y) - rnd(40, 110);
+        // Full folders swallow the rest through their icon.
+        const dest = slot ? posIn(slot, board) : (() => { const h = posIn($(".fh", f.card), board); return { x: h.x + 3, y: h.y + 3, w: 8, h: 10 }; })();
+        const sc = dest.w / 14, mx = (file.x + dest.x) / 2 + rnd(-30, 30), my = Math.min(file.y, dest.y) - rnd(30, 90);
         const anim = file.el.animate([
-          { transform: file.el.style.transform },
-          { transform: `translate(${mx}px, ${my}px) rotate(${rnd(-14, 14)}deg) scale(${(1 + sc) / 2})`, offset: 0.5 },
-          { transform: `translate(${dest.x}px, ${dest.y}px) rotate(0deg) scale(${sc})` },
-        ], { duration: reduce ? 1 : rnd(780, 1000), delay: reduce ? 0 : i * 16, easing: "cubic-bezier(.42,0,.22,1)", fill: "forwards" });
+          { transform: file.el.style.transform, opacity: 1 },
+          { transform: `translate(${mx}px, ${my}px) rotate(${rnd(-14, 14)}deg) scale(${(1 + sc) / 2})`, opacity: 1, offset: 0.5 },
+          { transform: `translate(${dest.x}px, ${dest.y}px) rotate(0deg) scale(${sc})`, opacity: slot ? 1 : 0 },
+        ], { duration: reduce ? 1 : rnd(760, 980), delay: reduce ? 0 : i * 13, easing: "cubic-bezier(.42,0,.22,1)", fill: "forwards" });
         anim.onfinish = () => {
           if (t !== token) return;
           file.el.remove();
-          if (slot) { slot.classList.add("on"); slot.appendChild(thumb(file.kind)); }
+          if (slot) { slot.classList.add("on"); slot.appendChild(tiny(file.kind)); }
           const shown = Math.min(f.n, ($(".c", f.card).dataset.n = (+$(".c", f.card).dataset.n || 0) + 1));
           $(".c", f.card).textContent = f.trash ? gb((shown / f.n) * TRASH_GB) : `${shown} file${shown === 1 ? "" : "s"}`;
           if (!f.card.classList.contains("pop")) { f.card.classList.add("pop"); setTimeout(() => f.card.classList.remove("pop"), 260); }
@@ -173,7 +264,7 @@
         };
       });
       FOLDERS.forEach((f) => { $(".c", f.card).dataset.n = 0; });
-      await sleep(order.length * 16 + 1100, t);
+      await sleep(order.length * 13 + 1100, t);
       $("#dot").classList.remove("busy");
       $("#status").textContent = `Done · ${TOTAL} files in 8 folders · ${TRASH_GB} GB to the Trash`;
       await sleep(300, t);
@@ -187,7 +278,7 @@
       await tween(free, 6.4, 900, setFree);
       await sleep(300, t);
       buildPile();
-      $$(".th", board).forEach((el, i) => el.animate([{ opacity: 0, transform: el.style.transform + " scale(.4)" }, { opacity: 1, transform: el.style.transform }], { duration: 500, delay: i * 3, easing: ease }));
+      $$(".tt", board).forEach((el, i) => el.animate([{ opacity: 0, transform: el.style.transform + " scale(.4)" }, { opacity: 1, transform: el.style.transform }], { duration: 500, delay: i * 2, easing: ease }));
     }
 
     async function play() {
