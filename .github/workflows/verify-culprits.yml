@@ -1,0 +1,43 @@
+name: Verify culprit paths
+
+# Read-only check of every culprit path and helper command on several macOS versions.
+# Runs only when the culprit list or the script changes (macOS runner minutes are costly),
+# or by hand from the Actions tab.
+on:
+  push:
+    branches-ignore: [ci-logs, "ci-verify-*"]
+    paths:
+      - "KippleCore/Sources/KippleCore/Resources/Culprits.json"
+      - "scripts/verify-culprits.sh"
+      - ".github/workflows/verify-culprits.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-culprits:
+    name: Verify culprit paths (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run verify-culprits.sh (read-only)
+        run: |
+          chmod +x scripts/verify-culprits.sh
+          scripts/verify-culprits.sh | tee report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish report to ci-verify-${{ matrix.os }}
+        if: always()
+        run: |
+          mkdir -p /tmp/verify && cp report.md /tmp/verify/
+          cd /tmp/verify
+          git init -q -b "ci-verify-${{ matrix.os }}"
+          git add -A
+          git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "verify ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-verify-${{ matrix.os }}"
