@@ -16,7 +16,8 @@ struct MainView: View {
                     StorageHero()
 
                     if model.phase == .scanning && model.report == nil {
-                        ScanningPlaceholder()
+                        ScanningRadar()
+                            .transition(.opacity.combined(with: .scale(scale: 0.96)))
                     }
                     if let report = model.report {
                         if !model.fullDiskAccess && !model.hiddenByFullDiskAccess.isEmpty {
@@ -24,6 +25,13 @@ struct MainView: View {
                         }
                         if model.fixableResults.isEmpty && model.phase == .finished {
                             AllTidyCard()
+                        }
+                        if model.foundResults.contains(where: { $0.sizeIsKnown && $0.totalBytes > 0 }) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                SectionHeader(title: "Space map", subtitle: "Bigger tile, more space. Click one to look inside.",
+                                              symbol: "square.grid.3x3.fill")
+                                SpaceMap(results: model.foundResults)
+                            }
                         }
                         RiskSection(risk: .safe, results: model.safeResults)
                         RiskSection(risk: .review, results: model.reviewResults)

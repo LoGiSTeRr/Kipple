@@ -72,6 +72,9 @@ final class TidyModel {
     var filter: TidyFilter = .all
     var folderFilter: String? = nil
     var lastBatch: ChangeBatch? = nil
+    /// Visual playback after applying: files that have "left" the list, and how many landed in each folder.
+    var flown: Set<String> = []
+    var landed: [String: Int] = [:]
     var lastFailures: [String] = []
 
     // Duplicates
@@ -148,6 +151,8 @@ final class TidyModel {
         guard let settings, phase(folder) != .reading else { return }
         phases[folder.path] = .reading
         folderFilter = nil
+        flown = []
+        landed = [:]
         let tracker = ScanProgress()
         progress = .init()
         let planner = TidyPlanner(settings: settings)
@@ -214,9 +219,23 @@ final class TidyModel {
             lastBatch = report.batch
             lastFailures = report.failed.map { "\($0.item.oldName): \($0.reason)" }
             let moved = report.batch.changes.count
+            // The files are already moved. Now show it: each one leaves the list and lands in its folder.
+            let done = Set(report.batch.changes.map(\.from))
+            let order = items.filter { done.contains($0.source.path) }
+            let step = min(0.09, 1.8 / Double(max(order.count, 1)))
+            for item in order.prefix(150) {
+                withAnimation(.spring(duration: 0.45, bounce: 0.25)) {
+                    flown.insert(item.id)
+                    landed[item.destinationFolder.lastPathComponent, default: 0] += 1
+                }
+                try? await Task.sleep(for: .seconds(step))
+            }
+            try? await Task.sleep(for: .milliseconds(450))
             withAnimation(.spring(duration: 0.5)) {
                 plans[folder.path] = nil
                 phases[folder.path] = .done("Tidied \(moved) file\(moved == 1 ? "" : "s").")
+                flown = []
+                landed = [:]
             }
             await loadHistory()
         }

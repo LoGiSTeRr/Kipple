@@ -170,18 +170,16 @@ struct WelcomeView: View {
     var body: some View {
         VStack(spacing: 30) {
             Spacer(minLength: 20)
-            ZStack {
-                Circle()
-                    .fill(LinearGradient(colors: [Color.accentColor.opacity(0.25), Color.accentColor.opacity(0.05)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .frame(width: 132, height: 132)
-                Image(systemName: "internaldrive.fill")
-                    .font(.system(size: 54, weight: .regular))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(.tint)
-            }
-            .scaleEffect(appeared ? 1 : 0.85)
-            .opacity(appeared ? 1 : 0)
+            WelcomeArt()
+                .padding(.vertical, 14)
+                .padding(.horizontal, 30)
+                .background(
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .fill(LinearGradient(colors: [Color.accentColor.opacity(0.16), Color.accentColor.opacity(0.03)],
+                                             startPoint: .top, endPoint: .bottom))
+                )
+                .scaleEffect(appeared ? 1 : 0.9)
+                .opacity(appeared ? 1 : 0)
 
             VStack(spacing: 10) {
                 (Text("Make room. ") + Text("Make order.").foregroundColor(.accentColor))

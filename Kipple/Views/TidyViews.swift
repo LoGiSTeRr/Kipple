@@ -160,6 +160,8 @@ struct ReadingProgress: View {
     @Environment(TidyModel.self) private var tidy
 
     var body: some View {
+        HStack(spacing: 22) {
+            ReadingDoc()
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 ProgressView().controlSize(.small)
@@ -173,6 +175,7 @@ struct ReadingProgress: View {
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .contentTransition(.numericText())
+        }
         }
         .card(padding: 22, radius: 16)
     }
@@ -195,14 +198,18 @@ struct TidyResults: View {
                 .labelsHidden()
                 .frame(maxWidth: 440)
 
-                let items = tidy.items(folder)
-                if items.isEmpty {
+                let items = tidy.items(folder).filter { !tidy.flown.contains($0.id) }
+                if items.isEmpty && tidy.flown.isEmpty {
                     Text("Nothing here.").foregroundStyle(.secondary).padding(.vertical, 20)
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(items) { item in
-                            TidyRow(item: item, folder: folder)
-                            if item.id != items.last?.id { Divider().padding(.leading, 60) }
+                            VStack(spacing: 0) {
+                                TidyRow(item: item, folder: folder)
+                                if item.id != items.last?.id { Divider().padding(.leading, 60) }
+                            }
+                            .transition(.asymmetric(insertion: .opacity,
+                                                    removal: .move(edge: .trailing).combined(with: .opacity).combined(with: .scale(scale: 0.9))))
                         }
                     }
                     .card(padding: 0)
@@ -264,12 +271,17 @@ struct FolderCards: View {
                     withAnimation(.snappy) { tidy.folderFilter = selected ? nil : entry.folder }
                 } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: selected ? "folder.fill" : "folder")
+                        let landed = tidy.landed[entry.folder] ?? 0
+                        Image(systemName: selected || landed > 0 ? "folder.fill" : "folder")
                             .foregroundStyle(Color.accentColor)
-                            .font(.title3)
+                            .font(.title2)
+                            .symbolEffect(.bounce, value: landed)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(entry.folder).font(.callout.weight(.semibold)).lineLimit(1)
-                            Text("\(entry.count) file\(entry.count == 1 ? "" : "s")").font(.caption).foregroundStyle(.secondary)
+                            Text(tidy.flown.isEmpty ? "\(entry.count) file\(entry.count == 1 ? "" : "s")" : "\(landed) of \(entry.count)")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(landed > 0 ? Color.accentColor : Color.secondary)
+                                .contentTransition(.numericText())
                         }
                         Spacer(minLength: 0)
                     }
@@ -559,7 +571,7 @@ struct DuplicateGroupCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Image(nsImage: TidyModel.icon(for: group.keep)).resizable().frame(width: 30, height: 30)
+                CopiesStack(url: group.keep, count: group.files.count)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(group.keep.lastPathComponent).font(.headline).lineLimit(1).truncationMode(.middle)
                     Text("\(group.files.count) identical copies · \(group.size.byteString) each")
