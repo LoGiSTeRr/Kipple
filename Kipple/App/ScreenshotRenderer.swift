@@ -8,8 +8,55 @@ import KippleCore
 /// be reviewed from any machine (see the `ci-logs` branch, folder `screenshots/`).
 @MainActor
 enum ScreenshotRenderer {
-    static func log(_ message: String) {
+    nonisolated static func log(_ message: String) {
         FileHandle.standardError.write(Data((message + "\n").utf8))
+    }
+
+    /// `KIPPLE_SCAN_BENCHMARK=1`: scan this Mac for real (read-only), print what was found and how long it took, quit.
+    static func runBenchmarkIfRequested() {
+        guard ProcessInfo.processInfo.environment["KIPPLE_SCAN_BENCHMARK"] != nil else { return }
+        Task.detached {
+            let started = Date()
+            let fda = FullDiskAccess.isGranted()
+            guard let catalog = try? CatalogLoader.loadDefault().catalog else { log("catalog failed"); exit(2) }
+            let progress = ScanProgress()
+            let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fda))
+            do {
+                let report = try await scanner.scan(progress: progress)
+                let p = progress.snapshot
+                var lines = [
+                    "# Real-disk scan benchmark",
+                    "",
+                    "- Duration: \(String(format: "%.1f", Date().timeIntervalSince(started))) s",
+                    "- Files measured: \(p.filesVisited), \(p.bytesMeasured.byteString)",
+                    "- Jobs: \(p.completedJobs)/\(p.totalJobs)",
+                    "- Full Disk Access: \(fda)",
+                    "- Disk: \(report.disk.map { "\($0.usedBytes.byteString) used of \($0.totalBytes.byteString), \($0.availableBytes.byteString) free" } ?? "unknown")",
+                    "- Found by culprits: \(report.culpritBytes.byteString); context: \(report.contextBytes.byteString); unexplained: \(report.unexplainedBytes.byteString)",
+                    "",
+                    "| Culprit | Status | Size | Items | Biggest item |",
+                    "|---|---|---|---|---|",
+                ]
+                for r in report.results {
+                    let status: String = switch r.status {
+                    case .found: "found"
+                    case .empty: "empty"
+                    case .needsFullDiskAccess: "needs FDA"
+                    case .unreadable: "unreadable"
+                    case .unavailable(let why): "unavailable: \(why)"
+                    }
+                    let biggest = r.items.first.map { "\($0.title) (\($0.bytes.byteString))" } ?? "–"
+                    lines.append("| \(r.culprit.id) | \(status) | \(r.sizeIsKnown ? r.totalBytes.byteString : "?") | \(r.items.count) | \(biggest) |")
+                }
+                lines.append("")
+                lines += report.context.map { "- Context \($0.name): \($0.bytes.byteString)" }
+                print(lines.joined(separator: "\n"))
+                exit(0)
+            } catch {
+                log("scan failed: \(error)")
+                exit(1)
+            }
+        }
     }
 
     static func runIfRequested() {

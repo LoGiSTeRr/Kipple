@@ -116,6 +116,19 @@ jobs:
           # A healthy idle app is near 0%. An update loop pins a core at ~100%.
           awk -v c="$cpu" 'BEGIN { exit (c > 40) ? 1 : 0 }' || { echo "::error::App is busy while idle (${cpu}% CPU), likely an update loop"; exit 1; }
 
+      - name: Real-disk scan benchmark (read-only scan of the runner's Mac)
+        id: benchmark
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          APP=build/DebugData/Build/Products/Debug/Kipple.app
+          defaults delete app.kipple.Kipple > /dev/null 2>&1 || true
+          set +e
+          KIPPLE_SCAN_BENCHMARK=1 perl -e 'alarm 420; exec @ARGV' "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES             > ci-out/benchmark.md 2> ci-out/benchmark.err
+          status=$?
+          cat ci-out/benchmark.md
+          [ $status -eq 0 ] || tail -20 ci-out/benchmark.err
+          exit $status
+
       - name: Summary
         if: always()
         run: |
@@ -126,6 +139,7 @@ jobs:
             echo "- Build: ${{ steps.build.outcome }}"
             echo "- Screenshots: ${{ steps.screenshots.outcome }}"
             echo "- Launch smoke test: ${{ steps.smoke.outcome }}"
+            echo "- Real-disk scan: ${{ steps.benchmark.outcome }}"
             echo
             echo "## Build errors"
             echo '```'
