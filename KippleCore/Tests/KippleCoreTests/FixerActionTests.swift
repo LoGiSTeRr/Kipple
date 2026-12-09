@@ -13,7 +13,8 @@ final class RecordingRunner: CommandRunning, @unchecked Sendable {
         let key = ([URL(fileURLWithPath: executable).lastPathComponent] + arguments).joined(separator: " ")
         if let r = responses[key] { return r }
         if executable == "/usr/bin/xcode-select" {
-            return CommandResult(status: 0, stdout: "/Applications/Xcode.app/Contents/Developer\n", stderr: "")
+            // Read-only: lets tests find the real simctl, which is then only *recorded*, never run.
+            return try await ProcessRunner().run(executable, arguments)
         }
         return CommandResult(status: 0, stdout: "", stderr: "")
     }
@@ -118,8 +119,8 @@ final class FixerActionTests: XCTestCase {
         ]))
         XCTAssertEqual(report.succeeded.map(\.id), ["good"])
         XCTAssertEqual(report.failed.map(\.item.id), ["bad"])
-        let simctlCalls = runner.calls.filter { $0.first?.hasSuffix("simctl") == true }
-        XCTAssertEqual(simctlCalls, [["/Applications/Xcode.app/Contents/Developer/usr/bin/simctl", "runtime", "delete", uuid]])
+        let simctlCalls = runner.calls.filter { $0.first?.hasSuffix("/simctl") == true }.map { Array($0.dropFirst()) }
+        XCTAssertEqual(simctlCalls, [["runtime", "delete", uuid]])
     }
 
     func testNoXcodeMeansNothingRuns() async throws {
