@@ -1,415 +1,504 @@
-/* Kipple website. Vanilla JS, no trackers, no cookies. */
+/* Kipple website v2. Vanilla JS. No trackers, no cookies, no dependencies. */
 (() => {
   "use strict";
 
-  // ---- Fill these in when the store and the download are live. ----
-  const CONFIG = {
-    buyURL: "#pricing",        // e.g. your Lemon Squeezy / Paddle checkout link
-    downloadURL: "#pricing",   // e.g. https://github.com/<you>/Kipple/releases/latest/download/Kipple.dmg
-  };
+  // ---- Fill in when the store and the download are live ----
+  const CONFIG = { buyURL: "#pricing", downloadURL: "#pricing" };
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const gb = (n) => (n >= 100 ? Math.round(n) : Math.round(n * 10) / 10).toLocaleString("en-US") + " GB";
+  const gb = (n) => (n >= 100 ? Math.round(n) : Math.round(n * 10) / 10) + " GB";
+  const rand = (a, b) => a + Math.random() * (b - a);
 
-  $$("[data-buy]").forEach((a) => { if (CONFIG.buyURL !== "#pricing") a.href = CONFIG.buyURL; });
-  $$("[data-download]").forEach((a) => { if (CONFIG.downloadURL !== "#pricing") a.href = CONFIG.downloadURL; });
+  $$("[data-buy]").forEach((a) => CONFIG.buyURL !== "#pricing" && (a.href = CONFIG.buyURL));
+  $$("[data-download]").forEach((a) => CONFIG.downloadURL !== "#pricing" && (a.href = CONFIG.downloadURL));
 
-  // ---- Reveal on scroll ----
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add("in");
-      io.unobserve(e.target);
-      e.target.dispatchEvent(new CustomEvent("revealed"));
-    });
-  }, { threshold: 0.18 });
+  // ---------- Paper files drifting across the sky ----------
+  const flock = $("#flock");
+  if (flock && !reduce) {
+    for (let i = 0; i < 9; i++) {
+      const b = document.createElement("i");
+      b.className = "bird";
+      b.style.top = rand(8, 62) + "%";
+      b.style.animationDuration = rand(26, 46) + "s";
+      b.style.animationDelay = -rand(0, 40) + "s";
+      b.style.scale = rand(0.6, 1.1).toFixed(2);
+      flock.appendChild(b);
+    }
+  }
+
+  // ---------- Reveal on scroll ----------
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    io.unobserve(e.target);
+    if (e.target.id === "proPlan") setTimeout(() => e.target.classList.add("lift"), reduce ? 0 : 500);
+  }), { threshold: 0.15 });
   $$(".reveal").forEach((el) => io.observe(el));
 
-  // ---- Count-ups ----
-  function countUp(el) {
-    const target = +el.dataset.count, suffix = el.dataset.suffix || "";
-    const start = performance.now(), dur = reduce ? 1 : 1200;
-    const tick = (t) => {
-      const p = Math.min(1, (t - start) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = Math.round(target * e) + suffix;
-      if (p < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-  const statsRow = $(".stats .grid");
-  statsRow?.addEventListener("revealed", () => $$("[data-count]", statsRow).forEach(countUp));
-
-  // ---- System Data explained, line by line ----
-  const explain = $("#explain");
-  if (explain) {
-    const obs = new IntersectionObserver(async (entries) => {
-      if (!entries[0].isIntersecting) return;
-      obs.disconnect();
-      for (const li of $$("li", explain)) { li.classList.add("in"); await wait(140); }
-    }, { threshold: 0.3 });
-    obs.observe(explain);
+  // ---------- Strip of things Kipple finds (from the app's own list) ----------
+  const catColor = { developer: "#3b82f6", caches: "#f59e0b", appData: "#22c55e", backups: "#a855f7", aiModels: "#ec4899",
+    games: "#ef4444", cloud: "#06b6d4", leftovers: "#a16207", photosAndMessages: "#eab308", system: "#9ca3af" };
+  const culprits = window.KIPPLE_CATALOG?.culprits ?? [];
+  const pill = (c) => `<span class="pill"><i style="background:${catColor[c.category] || "#888"}"></i>${esc(c.name)}</span>`;
+  const half = Math.ceil(culprits.length / 2);
+  const lane1 = $("#lane1"), lane2 = $("#lane2");
+  if (lane1) {
+    const a = culprits.slice(0, half).map(pill).join(""), b = culprits.slice(half).map(pill).join("");
+    lane1.innerHTML = a + a;
+    lane2.innerHTML = b + b;
   }
 
-  // ---- Pro plan lifts ----
-  const pro = $("#proPlan");
-  pro?.addEventListener("revealed", () => setTimeout(() => pro.classList.add("lift"), reduce ? 0 : 450));
+  // =====================================================================
+  // THE SELF-PLAYING WINDOW
+  // =====================================================================
+  const win = $(".window"), stage = $("#stage");
+  if (!win || !stage) return;
+  const cursor = $("#cursor"), notif = $("#notif");
+  win.appendChild(cursor); // the cursor can travel over the sidebar too
 
-  // ======================================================================
-  // HERO: the grey "System Data" splits into explained pieces.
-  // ======================================================================
+  const views = { space: $("#vSpace"), tidy: $("#vTidy"), history: $("#vHistory") };
   const TOTAL = 494;
-  const heroSegments = [
-    { name: "Caches & logs", gb: 154, color: "#f59e0b" },
-    { name: "Photos & Messages", gb: 112, color: "#eab308" },
-    { name: "Backups", gb: 86, color: "#a855f7" },
-    { name: "App downloads", gb: 45, color: "#22c55e" },
-    { name: "Developer files", gb: 44, color: "#3b82f6" },
-    { name: "Apps", gb: 41, color: "#6366f1" },
+  const CATS = [
+    { id: "caches", gb: 154, color: "#f59e0b" }, { id: "photos", gb: 112, color: "#eab308" }, { id: "backups", gb: 86, color: "#a855f7" },
+    { id: "apps", gb: 45, color: "#22c55e" }, { id: "dev", gb: 44, color: "#3b82f6" }, { id: "other", gb: 41, color: "#6366f1" },
   ];
-  const heroRows = [
-    { icon: "🎞️", tint: "#f59e0b", name: "Adobe video previews", sum: "Preview copies of every video you edited.", size: "139 GB", risk: "safe" },
-    { icon: "📱", tint: "#a855f7", name: "iPhone & iPad backups", sum: "Including an iPad you sold in 2022.", size: "85.9 GB", risk: "review" },
-    { icon: "🐳", tint: "#22c55e", name: "Docker disk image", sum: "One big file that rarely shrinks by itself.", size: "31.4 GB", risk: "review" },
-    { icon: "🔨", tint: "#3b82f6", name: "Xcode build files", sum: "Rebuilt automatically the next time you build.", size: "20.4 GB", risk: "safe" },
+  const TILES = [
+    { n: "Adobe video previews", v: 139, c: "#f59e0b", t: "Safe", safe: true },
+    { n: "Photos library", v: 88, c: "#eab308", t: "Guide" },
+    { n: "iPhone backups", v: 86, c: "#a855f7", t: "Review" },
+    { n: "Docker disk", v: 31, c: "#22c55e", t: "Review" },
+    { n: "Xcode build files", v: 20.4, c: "#3b82f6", t: "Safe", safe: true },
+    { n: "Old macOS installer", v: 14.8, c: "#a16207", t: "Safe", safe: true },
+    { n: "App caches", v: 13.4, c: "#fb923c", t: "Safe", safe: true },
+    { n: "AI models", v: 12, c: "#ec4899", t: "Review" },
+    { n: "Wallpaper videos", v: 8, c: "#94a3b8", t: "Safe", safe: true },
+    { n: "Logs", v: 3, c: "#64748b", t: "Safe", safe: true },
   ];
-  const riskLabel = { safe: "✓ Safe to remove", review: "👁 Have a look first", guide: "📖 Use Apple's tools" };
+  const FILES = [
+    ["168623.pdf", "Kitepost invoice $1,511.52 2026-10-09.pdf", "Invoices", "PDF"],
+    ["document (20).pdf", "Western Power bill £84.20 2026-10-29.pdf", "Invoices", "PDF"],
+    ["Receipt_9217889.pdf", "ZipRide receipt €27.75 2026-11-02.pdf", "Receipts", "PDF"],
+    ["document.pdf", "Indus Airways ticket 2026-11-16.pdf", "Travel", "PDF"],
+    ["IMG_4240.HEIC", "Photo 2026-11-04 at 19.22.HEIC", "Pictures", "HEIC"],
+    ["scan0004.pdf", "Booking.com hotel 2026-12-01.pdf", "Travel", "PDF"],
+    ["Notion-3.12.0.dmg", null, "Installers", "DMG"],
+    ["Screenshot 2026-11-28.png", null, "Screenshots", "PNG"],
+    ["IMG_4251.JPG", "Photo 2026-11-05 at 08.10.JPG", "Pictures", "JPG"],
+  ];
+  const FOLDERS = ["Invoices", "Receipts", "Travel", "Pictures", "Installers", "Screenshots"];
 
-  async function hero() {
-    const bar = $("#heroBar"), legend = $("#heroLegend"), rows = $("#heroRows");
-    if (!bar) return;
-    // Start like System Settings: one big mystery.
-    const sys = document.createElement("div");
-    sys.className = "seg sys";
-    bar.appendChild(sys);
-    const label = document.createElement("span");
-    label.className = "mystery";
-    label.textContent = "System Data · 152 GB ?";
-    bar.appendChild(label);
-    const segs = heroSegments.map((s) => {
-      const d = document.createElement("div");
-      d.className = "seg";
-      d.style.background = s.color;
-      d.title = `${s.name}: ${s.gb} GB`;
-      bar.insertBefore(d, sys);
-      return d;
-    });
-    await wait(300);
-    sys.style.flexBasis = (430 / TOTAL) * 100 + "%";
-    label.style.left = "44%";
-    await wait(1500);
-    // Explain it.
-    label.style.opacity = "0";
-    sys.style.flexBasis = "0%";
-    sys.style.opacity = "0";
-    segs.forEach((d, i) => (d.style.flexBasis = (heroSegments[i].gb / TOTAL) * 100 + "%"));
-    legend.innerHTML = heroSegments.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)} <em>${s.gb} GB</em></span>`).join("");
-    for (const span of $$("span", legend)) { span.classList.add("in"); await wait(70); }
-    $("#heroCan").style.opacity = "1";
-    rows.innerHTML = heroRows.map((r) => `
-      <div class="row">
-        <div class="tile" style="background:${r.tint}22">${r.icon}</div>
-        <div><div class="n">${esc(r.name)} <span class="badge ${r.risk}">${riskLabel[r.risk]}</span></div><div class="s">${esc(r.sum)}</div></div>
-        <div class="sz">${r.size}</div>
-      </div>`).join("");
-    for (const row of $$(".row", rows)) { row.classList.add("in"); await wait(110); }
-    await wait(700);
-    // And a messy file names itself.
-    const toast = $("#heroToast");
-    toast.classList.add("in");
-    await wait(600);
-    $("#toastOld").classList.add("strike");
-    const target = "Kitepost invoice $1,511.52 2026-10-09.pdf";
-    const out = $("#toastNew");
-    for (let i = 1; i <= target.length; i++) { out.textContent = target.slice(0, i); await wait(24); }
+  // ---- Run control: any user click stops the autoplay ("take over") ----
+  let token = 0, auto = true;
+  class Abort extends Error {}
+  const sleep = (ms, t) => new Promise((res, rej) => setTimeout(() => (t !== token ? rej(new Abort()) : res()), reduce ? Math.min(ms, 60) : ms));
+
+  // ---- Cursor ----
+  function point(el) {
+    const w = win.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return [r.left - w.left + r.width * 0.55, r.top - w.top + r.height * 0.55];
   }
-  hero();
-
-  // ======================================================================
-  // WHAT IT FINDS: the real list from the app (culprits.js).
-  // ======================================================================
-  const grid = $("#finds-grid");
-  if (grid && window.KIPPLE_CATALOG) {
-    const map = { safe: ["safe", "✓ Safe to remove"], review: ["review", "👁 Have a look first"], guideOnly: ["guide", "📖 Apple's tools"] };
-    grid.innerHTML = window.KIPPLE_CATALOG.culprits.map((c, i) => `
-      <div class="card find reveal ${["d1", "d2", "d3"][i % 3]}">
-        <div class="t"><b>${esc(c.name)}</b><span class="badge ${map[c.risk][0]}">${map[c.risk][1]}</span></div>
-        <p>${esc(c.summary)}</p>
-      </div>`).join("");
-    $$(".find", grid).forEach((el) => io.observe(el));
+  async function moveTo(el, t) {
+    const [x, y] = point(el);
+    cursor.style.opacity = "1";
+    cursor.style.transform = `translate(${x}px, ${y}px)`;
+    await sleep(950, t);
+  }
+  async function click(el, t) {
+    await moveTo(el, t);
+    cursor.classList.remove("click"); void cursor.offsetWidth; cursor.classList.add("click");
+    el.classList.add("press");
+    await sleep(160, t);
+    el.classList.remove("press");
   }
 
-  // ======================================================================
-  // DEMO: a small, honest copy of the app.
-  // ======================================================================
-  const side = $("#demoSide"), main = $("#demoMain"), back = $("#sheetBack"), sheet = $("#sheet");
-  if (!side) return;
-
-  const icons = { drive: "#i-drive", down: "#i-down", desk: "#i-desk", copy: "#i-copy", clock: "#i-clock" };
-  const fresh = () => ({
-    tab: "space",
-    freeGB: 6.4,
-    trashGB: 0,
-    removed: new Set(),
-    culprits: [
-      { id: "adobe", icon: "🎞️", tint: "#f59e0b", name: "Adobe video previews", risk: "safe", size: 139.3,
-        sum: "Preview copies Premiere makes of every video you edited.",
-        explain: "Adobe Premiere keeps preview copies of every video you ever edited. These are safe to remove; Premiere recreates them if needed.",
-        items: [["Media Cache Files", 137.2], ["Media Cache database", 2.1]] },
-      { id: "xcode", icon: "🔨", tint: "#3b82f6", name: "Xcode build files", risk: "safe", size: 20.4,
-        sum: "Temporary files Xcode makes every time it builds an app.",
-        explain: "Xcode keeps a copy of every build so the next one is faster. Old projects keep theirs forever. Xcode makes new ones when needed.",
-        items: [["Kipple-fhqzvbwk", 9.8], ["Weather-abcxyz", 6.2], ["OldProject-qqq", 4.4]] },
-      { id: "installers", icon: "📦", tint: "#a16207", name: "Old macOS installers", risk: "safe", size: 14.8,
-        sum: "Installers for macOS versions you already installed.",
-        explain: "These “Install macOS” apps are only needed to install that version. You can download them again from the App Store.",
-        items: [["Install macOS Sequoia", 14.8]] },
-      { id: "caches", icon: "🧺", tint: "#f59e0b", name: "App caches", risk: "safe", size: 13.4,
-        sum: "Temporary files apps keep so they open things faster.",
-        explain: "Apps save copies of things they downloaded or worked out. Removing them is safe; apps rebuild what they need.",
-        items: [["Spotify", 7.9], ["Google Chrome", 3.2], ["Slack", 1.4], ["Figma", 0.9]] },
-      { id: "backups", icon: "📱", tint: "#a855f7", name: "iPhone & iPad backups", risk: "review", size: 85.9,
-        sum: "Full backups of your phones and tablets, even ones you sold.",
-        explain: "Each backup is a full copy of a device. Only remove a backup if you don't need it, or if the device also backs up to iCloud.",
-        items: [["Anna's iPhone · backed up 3 March 2026", 64.2, false], ["Old iPad · backed up 12 June 2022", 21.7, true]] },
-      { id: "docker", icon: "🐳", tint: "#22c55e", name: "Docker disk image", risk: "review", size: 31.4,
-        sum: "One big file where Docker keeps its images and containers.",
-        explain: "Docker's own cleanup removes stopped containers and unused images. Running ones are kept.",
-        items: [["Docker disk", 31.4, true]] },
-      { id: "photos", icon: "🖼️", tint: "#eab308", name: "Photos library", risk: "guide", size: 88.5,
-        sum: "Your photos and videos. Kipple never touches it.",
-        explain: "Most of this is your own photos. Apple's tools can shrink it safely:",
-        steps: ["Photos › Settings › iCloud › Optimise Mac Storage.", "Quit Photos, hold ⌥⌘ while opening it, and choose Repair.", "Empty the Recently Deleted album."] },
-    ],
-    files: [
-      ["168623.pdf", "Kitepost invoice $1,511.52 2026-10-09.pdf", "Invoices", "pdf"],
-      ["document (20).pdf", "Western Power bill £84.20 2026-10-29.pdf", "Invoices", "pdf"],
-      ["Receipt_9217889.pdf", "ZipRide receipt €27.75 2026-11-02.pdf", "Receipts", "pdf"],
-      ["document.pdf", "Indus Airways ticket 2026-11-16.pdf", "Travel", "pdf"],
-      ["scan0004.pdf", "Lease agreement 2026-09-01.pdf", "Contracts", "pdf"],
-      ["statement_oct.pdf", "Northbank bank statement 2026-10-31.pdf", "Bank statements", "pdf"],
-      ["IMG_4240.HEIC", "Photo 2026-11-04 at 19.22.10.HEIC", "Pictures", "heic"],
-      ["Screenshot 2026-11-28 at 10.14.03.png", null, "Screenshots", "png"],
-      ["Notion-3.12.0.dmg", null, "Installers", "dmg"],
-      ["budget-q4.xlsx", null, "Spreadsheets", "xlsx"],
-      ["x7f2a9.bin", "unsure", null, "bin"],
-    ],
-    tidy: "idle", // idle → reading → ready → done
-    folders: {},
-  });
-  let S = fresh();
-
-  // ---- Sidebar ----
-  function renderSide() {
-    const it = (key, icon, name, badge, on) =>
-      `<div class="it ${on ? "on" : ""}" data-go="${key}" style="cursor:pointer"><svg class="ic"><use href="${icon}"/></svg>${name}${badge ? `<span class="b">${badge}</span>` : ""}</div>`;
-    side.innerHTML = `
-      <h6>Space</h6>${it("space", icons.drive, "Storage", S.removed.size ? "" : "251 GB", S.tab === "space")}
-      <h6>Tidy</h6>${it("tidy", icons.down, "Downloads", S.tidy === "done" ? "" : S.files.length, S.tab === "tidy")}
-      ${it("tidy", icons.desk, "Desktop", "38", false)}
-      <h6>Clean up</h6>${it("space", icons.copy, "Duplicates", "", false)}${it("tidy", icons.clock, "History", "", false)}`;
-    $$("[data-go]", side).forEach((el) => el.addEventListener("click", () => setTab(el.dataset.go)));
+  function show(view) {
+    Object.entries(views).forEach(([k, v]) => v.classList.toggle("off", k !== view));
+    $$(".side .it").forEach((it) => it.classList.toggle("on", it.dataset.view === view));
+    $$(".controls [data-jump]").forEach((k) => k.classList.toggle("on", !auto && k.dataset.jump === view));
   }
 
-  function setTab(tab) {
-    S.tab = tab;
-    $$(".tabs button").forEach((b) => { b.classList.toggle("on", b.dataset.tab === tab); b.setAttribute("aria-selected", b.dataset.tab === tab); });
-    render();
+  // ---- Storage: bar + treemap ----
+  const bar = $("#bar"), map = $("#map"), freeEl = $("#free"), trash = $("#trash");
+  let free = 6.4;
+  function setFree(v) {
+    free = v;
+    freeEl.textContent = gb(v) + " free";
+    freeEl.classList.toggle("low", v < 10);
   }
-  $$(".tabs button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
-
-  function render() {
-    renderSide();
-    S.tab === "space" ? renderSpace() : renderTidy();
-  }
-
-  // ---- Make room ----
-  function renderSpace() {
-    const left = S.culprits.filter((c) => !S.removed.has(c.id));
-    const used = TOTAL - S.freeGB;
-    const groups = [["safe", "Safe to remove"], ["review", "Have a look first"], ["guide", "Tidy up with Apple's tools"]];
-    main.innerHTML = `
-      <div class="card disk">
-        <div class="top">
-          <div><div class="hd">Macintosh HD</div>
-            <div class="free" style="color:${S.freeGB < 10 ? "var(--danger)" : "inherit"}">${gb(S.freeGB)} free</div>
-            <div class="used">${gb(used)} used of ${TOTAL} GB</div></div>
-          ${S.trashGB > 0 ? `<div class="can">In the Trash <b style="color:var(--ink)">${gb(S.trashGB)}</b><button class="mini" id="emptyTrash" style="margin-top:6px">Empty Trash…</button></div>` : ""}
-        </div>
-        <div class="bar">
-          ${heroSegments.map((s) => `<div class="seg" style="flex:0 0 ${(s.gb / TOTAL) * 100 * (used / (TOTAL - 6.4))}%;background:${s.color}"></div>`).join("")}
-        </div>
-        <div class="used" style="font-size:12.5px">${S.freeGB < 10 ? "⚠️ Your Mac is almost full. Start with the safe items below." : "Nice. That's room to breathe."}</div>
-      </div>
-      ${groups.map(([risk, title]) => {
-        const list = left.filter((c) => c.risk === risk);
-        if (!list.length) return "";
-        return `<div style="margin:18px 2px 8px;font-weight:700;font-size:14px">${title}</div>
-          <div class="card">${list.map((c) => `
-            <div class="row in d-row" data-open="${c.id}">
-              <div class="tile" style="background:${c.tint}22">${c.icon}</div>
-              <div><div class="n">${esc(c.name)} <span class="badge ${c.risk}">${riskLabel[c.risk]}</span></div><div class="s">${esc(c.sum)}</div></div>
-              <div class="act"><div class="sz">${gb(c.size)}</div>
-                <button class="mini ${c.risk === "safe" ? "" : "ghost"}" data-act="${c.id}">${c.risk === "safe" ? "Clean" : c.risk === "review" ? "Review…" : "Show me how"}</button></div>
-            </div>`).join("")}</div>`;
-      }).join("")}`;
-    $$("[data-open]", main).forEach((el) => el.addEventListener("click", (e) => {
-      if (e.target.closest("[data-act]")) return;
-      openDetail(el.dataset.open);
-    }));
-    $$("[data-act]", main).forEach((el) => el.addEventListener("click", () => {
-      const c = S.culprits.find((x) => x.id === el.dataset.act);
-      c.risk === "safe" ? confirmTrash(c, c.items) : openDetail(c.id);
-    }));
-    $("#emptyTrash")?.addEventListener("click", confirmEmpty);
-  }
-
-  function openDetail(id) {
-    const c = S.culprits.find((x) => x.id === id);
-    const pick = c.risk === "review";
-    showSheet(`
-      <h4>${c.icon} ${esc(c.name)}</h4>
-      <p>${esc(c.explain)}</p>
-      ${c.steps ? `<ol style="padding-left:20px;margin:0 0 14px">${c.steps.map((s) => `<li style="margin:6px 0">${esc(s)}</li>`).join("")}</ol>` : ""}
-      ${c.items ? `<div class="list">${c.items.map((it, i) => `
-        <label class="li" style="cursor:${pick ? "pointer" : "default"}">
-          <span>${pick ? `<input type="checkbox" data-i="${i}" ${it[2] ? "checked" : ""}> ` : ""}${esc(it[0])}</span><span>${gb(it[1])}</span>
-        </label>`).join("")}</div>` : ""}
-      ${c.risk !== "guide" ? `<div class="note">↶ Everything goes to the Trash first, so you can put it back.</div>` : ""}
-      <div class="acts" style="margin-top:16px">
-        <button class="mini ghost" data-close>Close</button>
-        ${c.risk !== "guide" ? `<button class="mini" id="detailGo">Move to Trash…</button>` : ""}
-      </div>`);
-    $("#detailGo")?.addEventListener("click", () => {
-      const items = pick ? $$("input[data-i]", sheet).filter((x) => x.checked).map((x) => c.items[+x.dataset.i]) : c.items;
-      if (!items.length) return;
-      confirmTrash(c, items);
-    });
-  }
-
-  function confirmTrash(c, items) {
-    const total = items.reduce((a, b) => a + b[1], 0);
-    showSheet(`
-      <h4>Move ${items.length} item${items.length > 1 ? "s" : ""} to the Trash?</h4>
-      <p>You can put anything back from the Trash until you empty it. Every item is listed below.</p>
-      <div class="list">${items.map((it) => `<div class="li"><span>${esc(it[0])}</span><span>${gb(it[1])}</span></div>`).join("")}</div>
-      <div class="acts"><span style="margin-right:auto;font-weight:700">Total ${gb(total)}</span>
-        <button class="mini ghost" data-close>Cancel</button><button class="mini" id="goTrash">Move to Trash</button></div>`);
-    $("#goTrash").addEventListener("click", async () => {
-      hideSheet();
-      const row = $(`[data-open="${c.id}"]`, main);
-      row?.classList.add("gone");
-      await wait(450);
-      c.size -= total;
-      c.items = c.items.filter((it) => !items.includes(it));
-      if (!c.items.length || c.size < 0.05) S.removed.add(c.id);
-      S.trashGB += total;
-      render();
-    });
-  }
-
-  function confirmEmpty() {
-    showSheet(`
-      <h4>Empty the Trash?</h4>
-      <p>This is the step that gives the space back. Everything in the Trash is deleted for good.</p>
-      <div class="acts"><button class="mini ghost" data-close>Cancel</button><button class="mini" id="goEmpty" style="background:var(--review)">Empty Trash</button></div>`);
-    $("#goEmpty").addEventListener("click", () => {
-      hideSheet();
-      const from = S.freeGB, to = S.freeGB + S.trashGB;
-      S.trashGB = 0;
-      const start = performance.now();
-      const tick = (t) => {
-        const p = Math.min(1, (t - start) / (reduce ? 1 : 900));
-        S.freeGB = from + (to - from) * (1 - Math.pow(1 - p, 3));
-        renderSpace();
-        if (p < 1) requestAnimationFrame(tick);
+  function countFree(to, ms) {
+    const from = free, start = performance.now();
+    return new Promise((res) => {
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / (reduce ? 1 : ms));
+        setFree(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+        p < 1 ? requestAnimationFrame(tick) : res();
       };
       requestAnimationFrame(tick);
     });
   }
 
-  // ---- Make order ----
-  function renderTidy() {
-    const counts = {};
-    if (S.tidy === "done") S.files.forEach((f) => f[2] && (counts[f[2]] = (counts[f[2]] || 0) + 1));
-    const folderNames = [...new Set(S.files.map((f) => f[2]).filter(Boolean))];
-    main.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
-        <div><div style="font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:-.02em">Tidy your <span class="tone">Downloads</span></div>
-          <div class="used">Kipple reads each file on this Mac and suggests a clear name and the right folder.</div></div>
-        <div id="tidyCta"></div>
-      </div>
-      <div class="folders">${folderNames.map((n) => `
-        <div class="folder" data-folder="${esc(n)}">📁<div><b>${esc(n)}</b><small>${counts[n] || 0} file${counts[n] === 1 ? "" : "s"}</small></div></div>`).join("")}</div>
-      <div class="card" id="tidyList">${S.tidy === "done" ? `<div style="padding:28px;text-align:center"><div style="font-size:40px">✅</div>
-        <div style="font-weight:750;font-size:18px;margin-top:6px">Tidied ${S.files.filter((f) => f[2]).length} files into ${folderNames.length} folders</div>
-        <div class="used">Every file can go back to its old name and place.</div></div>` : S.files.map((f, i) => tidyRow(f, i)).join("")}</div>`;
-    const cta = $("#tidyCta");
-    if (S.tidy === "idle") cta.innerHTML = `<button class="mini" style="height:36px;padding:0 16px" id="readBtn">🔍 Read ${S.files.length} files</button>`;
-    if (S.tidy === "ready") cta.innerHTML = `<button class="mini" style="height:36px;padding:0 16px" id="tidyBtn">Tidy ${S.files.filter((f) => f[2]).length} files</button>`;
-    if (S.tidy === "done") cta.innerHTML = `<button class="mini ghost" style="height:36px;padding:0 16px" id="undoBtn">↶ Undo</button>`;
-    $("#readBtn")?.addEventListener("click", readFiles);
-    $("#tidyBtn")?.addEventListener("click", tidyFiles);
-    $("#undoBtn")?.addEventListener("click", () => { S.tidy = "ready"; render(); });
-  }
-
-  function tidyRow(f, i, state = S.tidy) {
-    const [old, neu, folder, ext] = f;
-    if (state === "idle") return `<div class="t-row" data-row="${i}"><span></span><div class="doc" data-ext="${ext.toUpperCase()}"></div><div><div class="nm">${esc(old)}</div><div class="was">Not read yet</div></div><span></span></div>`;
-    if (state === "reading") return `<div class="t-row reading" data-row="${i}"><span></span><div class="doc shimmer" data-ext="${ext.toUpperCase()}"></div><div><div class="nm">${esc(old)}</div><div class="was">Reading on this Mac…</div></div><span></span></div>`;
-    if (neu === "unsure") return `<div class="t-row" data-row="${i}"><span></span><div class="doc" data-ext="${ext.toUpperCase()}"></div><div><div class="nm">${esc(old)}</div><div class="was" style="color:var(--review)">Not sure what this is, so it stays as it is</div></div><span></span></div>`;
-    return `<div class="t-row" data-row="${i}"><span class="ck">✓</span><div class="doc" data-ext="${ext.toUpperCase()}"></div>
-      <div><div class="nm">${esc(neu || old)}</div><div class="was">${neu ? `was ${esc(old)}` : "name kept"}</div></div><span class="chip">📁 ${esc(folder)}</span></div>`;
-  }
-
-  async function readFiles() {
-    S.tidy = "reading";
-    render();
-    const list = $("#tidyList");
-    for (let i = 0; i < S.files.length; i++) {
-      await wait(180);
-      const row = $(`[data-row="${i}"]`, list);
-      if (row) row.outerHTML = tidyRow(S.files[i], i, "ready");
-    }
-    S.tidy = "ready";
-    render();
-  }
-
-  async function tidyFiles() {
-    const list = $("#tidyList");
-    for (let i = 0; i < S.files.length; i++) {
-      const f = S.files[i];
-      if (!f[2]) continue;
-      const row = $(`[data-row="${i}"]`, list);
-      row?.classList.add("flown");
-      const card = $(`[data-folder="${CSS.escape(f[2])}"]`, main);
-      if (card) {
-        const small = $("small", card);
-        const n = (+small.textContent.split(" ")[0] || 0) + 1;
-        small.textContent = `${n} file${n === 1 ? "" : "s"}`;
-        card.classList.add("pulse");
-        setTimeout(() => card.classList.remove("pulse"), 280);
+  function squarify(items, W, H) {
+    const total = items.reduce((a, b) => a + b.v, 0);
+    let nodes = items.map((it) => ({ ...it, a: (it.v / total) * W * H }));
+    const rect = { x: 0, y: 0, w: W, h: H }, out = [];
+    const worst = (row, side) => {
+      const s = row.reduce((a, b) => a + b.a, 0), mx = Math.max(...row.map((r) => r.a)), mn = Math.min(...row.map((r) => r.a));
+      return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn));
+    };
+    const lay = (row) => {
+      const s = row.reduce((a, b) => a + b.a, 0);
+      if (rect.w >= rect.h) {
+        const cw = s / rect.h; let y = rect.y;
+        row.forEach((r) => { const h = r.a / cw; out.push({ ...r, x: rect.x, y, w: cw, h }); y += h; });
+        rect.x += cw; rect.w -= cw;
+      } else {
+        const rh = s / rect.w; let x = rect.x;
+        row.forEach((r) => { const w = r.a / rh; out.push({ ...r, x, y: rect.y, w, h: rh }); x += w; });
+        rect.y += rh; rect.h -= rh;
       }
-      await wait(150);
+    };
+    let row = [];
+    while (nodes.length) {
+      const side = Math.min(rect.w, rect.h), n = nodes[0];
+      if (!row.length || worst([...row, n], side) <= worst(row, side)) { row.push(n); nodes.shift(); }
+      else { lay(row); row = []; }
     }
-    await wait(300);
-    S.tidy = "done";
-    render();
+    if (row.length) lay(row);
+    return out;
+  }
+  function placeTiles(list, els) {
+    const rects = squarify(list, map.clientWidth, map.clientHeight);
+    rects.forEach((r) => {
+      const el = els.get(r.n);
+      Object.assign(el.style, { left: r.x + 3 + "px", top: r.y + 3 + "px", width: Math.max(0, r.w - 6) + "px", height: Math.max(0, r.h - 6) + "px" });
+      el.classList.toggle("small", r.w < 120 || r.h < 64);
+      el.classList.toggle("narrow", r.w < 175);
+    });
+  }
+  let tileEls = new Map();
+  function resetSpace() {
+    setFree(6.4);
+    $("#sideFree").textContent = "198 GB";
+    $("#cleanBtn").style.opacity = "1";
+    bar.innerHTML = CATS.map((c) => `<div class="seg" data-c="${c.id}" style="background:${c.color}"></div>`).join("") +
+      `<div class="seg sys" style="flex-basis:${(360 / TOTAL) * 100}%"></div><div class="q">System Data · 152 GB ?</div>`;
+    // Settings-style start: a little colour, a lot of grey.
+    $$(".seg[data-c]", bar).forEach((s, i) => (s.style.flexBasis = i < 2 ? "7%" : "3%"));
+    map.innerHTML = "";
+    tileEls = new Map();
+    TILES.forEach((t) => {
+      const el = document.createElement("div");
+      el.className = "tile";
+      el.style.background = `linear-gradient(160deg, ${t.c}, color-mix(in srgb, ${t.c} 78%, #000))`;
+      el.innerHTML = `<span class="tag">${t.t}</span><span class="nm">${esc(t.n)}</span><span class="gb">${gb(t.v)}</span>`;
+      map.appendChild(el);
+      tileEls.set(t.n, el);
+    });
+    placeTiles(TILES, tileEls);
+  }
+  async function explain(t) {
+    $(".sys", bar).style.flexBasis = "0%";
+    $(".q", bar).style.opacity = "0";
+    $$(".seg[data-c]", bar).forEach((s) => {
+      const c = CATS.find((x) => x.id === s.dataset.c);
+      s.style.flexBasis = (c.gb / TOTAL) * 100 + "%";
+    });
+    for (const t2 of TILES) { tileEls.get(t2.n).classList.add("in"); await sleep(90, t); }
+  }
+  async function clean(t) {
+    $("#cleanBtn").style.opacity = ".4";
+    const m = map.getBoundingClientRect(), tr = trash.getBoundingClientRect();
+    const safe = TILES.filter((x) => x.safe);
+    safe.forEach((s, i) => {
+      const el = tileEls.get(s.n), r = el.getBoundingClientRect();
+      el.style.setProperty("--tx", tr.left + tr.width / 2 - (r.left + r.width / 2) + "px");
+      el.style.setProperty("--ty", tr.top + tr.height / 2 - (r.top + r.height / 2) + "px");
+      setTimeout(() => el.classList.add("gone"), i * 90);
+    });
+    setTimeout(() => { trash.classList.add("gulp"); setTimeout(() => trash.classList.remove("gulp"), 300); }, 500);
+    $(".seg[data-c='caches']", bar).style.flexBasis = (9 / TOTAL) * 100 + "%";
+    $(".seg[data-c='dev']", bar).style.flexBasis = (12 / TOTAL) * 100 + "%";
+    void m;
+    await sleep(700, t);
+    const rest = TILES.filter((x) => !x.safe);
+    placeTiles(rest, tileEls);
+    $("#sideFree").textContent = "";
+    await countFree(204.6, 1400);
   }
 
-  // ---- Sheet ----
-  function showSheet(html) {
-    sheet.innerHTML = html;
-    back.classList.add("on");
-    $$("[data-close]", sheet).forEach((b) => b.addEventListener("click", hideSheet));
-    setTimeout(() => $("button:last-of-type", sheet)?.focus({ preventScroll: true }), 50);
+  // ---- Tidy board ----
+  const board = $("#board"), beam = $("#beam");
+  let fileEls = [], folderEls = {};
+  function resetTidy() {
+    $$(".file, .folder", board).forEach((e) => e.remove());
+    const W = board.clientWidth || 800, H = board.clientHeight || 480;
+    folderEls = {};
+    FOLDERS.forEach((name, i) => {
+      const el = document.createElement("div");
+      el.className = "folder";
+      el.innerHTML = `<span class="ic"></span><div><b>${name}</b><small>0 files</small></div>`;
+      const left = i < 3, row = i % 3;
+      el.style.left = (left ? 0 : W - 150) + "px";
+      el.style.top = 18 + row * ((H - 80) / 2) + "px";
+      board.appendChild(el);
+      folderEls[name] = el;
+    });
+    fileEls = FILES.map(([old, , , ext], i) => {
+      const el = document.createElement("div");
+      el.className = "file";
+      el.innerHTML = `<span class="doc" data-ext="${ext}"></span><span class="nm old">${esc(old)}</span>`;
+      const x = W / 2 - 105 + rand(-34, 34), y = H / 2 - 40 + rand(-46, 46);
+      el.style.transform = `translate(${x}px, ${y}px) rotate(${rand(-10, 10)}deg)`;
+      el.style.zIndex = 10 + i;
+      board.appendChild(el);
+      return el;
+    });
+    $("#sideDl").textContent = "9";
+    $("#sortBtn").style.opacity = "1";
   }
-  function hideSheet() { back.classList.remove("on"); }
-  back.addEventListener("click", (e) => { if (e.target === back) hideSheet(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideSheet(); });
+  function scramble(el, target, ms) {
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789$€£-";
+    const start = performance.now();
+    el.classList.remove("old");
+    return new Promise((res) => {
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / (reduce ? 1 : ms)), n = Math.floor(target.length * p);
+        el.textContent = target.slice(0, n) + Array.from({ length: Math.min(8, target.length - n) }, () => chars[(Math.random() * chars.length) | 0]).join("");
+        p < 1 ? requestAnimationFrame(tick) : (el.textContent = target, res());
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  async function readAndSort(t) {
+    $("#sortBtn").style.opacity = ".4";
+    const W = board.clientWidth, H = board.clientHeight;
+    // Line them up
+    fileEls.forEach((el, i) => {
+      el.style.transition = "transform .7s cubic-bezier(.34,1.56,.64,1), box-shadow .3s";
+      el.style.transform = `translate(${W / 2 - 115}px, ${14 + i * 50}px)`;
+      el.style.width = "230px";
+    });
+    await sleep(700, t);
+    // Read each one: a beam passes, the name rewrites itself
+    beam.style.opacity = "1";
+    for (let i = 0; i < fileEls.length; i++) {
+      beam.style.transform = `translateY(${i * 50 - 14}px)`;
+      const el = fileEls[i], [, neu] = FILES[i];
+      el.classList.add("reading");
+      if (neu) await scramble($(".nm", el), neu, 420); else await sleep(220, t);
+      el.classList.remove("reading");
+      if (t !== token) throw new Abort();
+    }
+    beam.style.opacity = "0";
+    await sleep(300, t);
+    // Fly into folders
+    for (let i = 0; i < fileEls.length; i++) {
+      const el = fileEls[i], f = folderEls[FILES[i][2]];
+      const from = el.style.transform;
+      const tx = parseFloat(f.style.left) + 20, ty = parseFloat(f.style.top) + 6;
+      const mx = (W / 2 - 115 + tx) / 2, my = Math.min(14 + i * 50, ty) - 60;
+      el.style.transition = "none";
+      el.animate([
+        { transform: from, opacity: 1 },
+        { transform: `translate(${mx}px, ${my}px) scale(.8) rotate(${tx < W / 2 ? -12 : 12}deg)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${tx}px, ${ty}px) scale(.25)`, opacity: 0 },
+      ], { duration: reduce ? 1 : 650, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+      setTimeout(() => {
+        const s = $("small", f), n = (parseInt(s.textContent) || 0) + 1;
+        s.textContent = `${n} file${n === 1 ? "" : "s"}`;
+        f.classList.add("pulse");
+        setTimeout(() => f.classList.remove("pulse"), 260);
+      }, reduce ? 0 : 600);
+      await sleep(170, t);
+    }
+    $("#sideDl").textContent = "";
+    await sleep(600, t);
+    notif.classList.add("in");
+  }
 
-  render();
+  // ---- History ----
+  const hist = $("#hist");
+  function resetHistory() {
+    hist.innerHTML = FILES.slice(0, 7).map(([old, neu, folder]) =>
+      `<div class="row"><span><span class="from">${esc(old)}</span>${neu ? ` → <span class="to">${esc(neu)}</span>` : ""}</span><span class="chip">📁 ${folder}</span></div>`).join("");
+  }
+  async function showHistory(t) {
+    for (const r of $$(".row", hist)) { r.classList.add("in"); await sleep(60, t); }
+  }
+  async function undoAll(t) {
+    notif.classList.remove("in");
+    for (const r of $$(".row", hist)) { r.classList.add("undone"); await sleep(110, t); }
+  }
+
+  // ---- Script ----
+  function resetAll() {
+    notif.classList.remove("in");
+    resetSpace(); resetTidy(); resetHistory();
+    show("space");
+  }
+  async function play() {
+    const t = ++token;
+    auto = true;
+    $("#playKey").classList.add("on");
+    $("#playKey").textContent = "▶ Playing on its own";
+    try {
+      while (true) {
+        resetAll();
+        cursor.style.opacity = "0";
+        await sleep(1300, t);
+        await explain(t);
+        await sleep(1200, t);
+        await click($("#cleanBtn"), t);
+        await clean(t);
+        await sleep(1100, t);
+        await click($(".side [data-view='tidy']"), t);
+        show("tidy");
+        await sleep(900, t);
+        await click($("#sortBtn"), t);
+        await readAndSort(t);
+        await sleep(1600, t);
+        await click($(".side [data-view='history']"), t);
+        show("history");
+        await showHistory(t);
+        await sleep(900, t);
+        await click($("#undoBtn"), t);
+        await undoAll(t);
+        await sleep(2600, t);
+      }
+    } catch (e) { if (!(e instanceof Abort)) throw e; }
+  }
+
+  // ---- Take over ----
+  function takeOver() {
+    if (!auto) return;
+    auto = false;
+    token++;
+    cursor.style.opacity = "0";
+    $("#playKey").classList.remove("on");
+    $("#playKey").textContent = "▶ Play again";
+  }
+  let busy = false;
+  async function manual(fn) {
+    takeOver();
+    if (busy) return;
+    busy = true;
+    const t = token;
+    try { await fn(t); } catch (e) { if (!(e instanceof Abort)) throw e; } finally { busy = false; }
+  }
+  function goto(view) {
+    takeOver();
+    show(view);
+    if (view === "history") $$(".row", hist).forEach((r) => r.classList.add("in"));
+  }
+  $("#playKey").addEventListener("click", () => { if (!auto) play(); });
+  $$(".controls [data-jump]").forEach((k) => k.addEventListener("click", () => goto(k.dataset.jump)));
+  $$(".side [data-view]").forEach((it) => it.addEventListener("click", () => goto(it.dataset.view)));
+  $("#cleanBtn").addEventListener("click", () => manual(async (t) => {
+    if (!$(".tile.in", map)) await explain(t);
+    if (!$(".tile.gone", map)) await clean(t);
+  }));
+  $("#sortBtn").addEventListener("click", () => manual(async (t) => {
+    if (!$("small", folderEls.Invoices).textContent.startsWith("0")) resetTidy();
+    await readAndSort(t);
+  }));
+  $("#undoBtn").addEventListener("click", () => manual(async (t) => { $$(".row", hist).forEach((r) => r.classList.add("in")); await undoAll(t); }));
+  $(".undo-btn", notif).addEventListener("click", () => { goto("history"); manual(undoAll); });
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, textarea")) return;
+    const map2 = { "1": "space", "2": "tidy", "3": "history" };
+    if (map2[e.key]) goto(map2[e.key]);
+  });
+
+  // Start when visible
+  let started = false;
+  new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; play(); } }, { threshold: 0.25 }).observe(win);
+  addEventListener("resize", () => { if (!auto) return; placeTiles(TILES.filter((x) => !$(".tile.gone", map) || !x.safe), tileEls); });
+
+  // =====================================================================
+  // FEATURE CARD LOOPS (only run while visible)
+  // =====================================================================
+  const loops = {
+    shatter(card) {
+      const grid = $("#shatter", card);
+      const colors = ["#f59e0b", "#f59e0b", "#f59e0b", "#a855f7", "#a855f7", "#22c55e", "#3b82f6", "#3b82f6", "#ec4899", "#eab308", "#94a3b8", "#fb923c"];
+      for (let i = 0; i < 32; i++) {
+        const c = document.createElement("i");
+        c.style.setProperty("--c", colors[(Math.random() * colors.length) | 0]);
+        c.style.setProperty("--d", (Math.random() * 0.6).toFixed(2) + "s");
+        grid.insertBefore(c, grid.firstChild);
+      }
+      return [1200, 4200];
+    },
+    names(card) {
+      const box = $("#names", card);
+      const rows = [["168623.pdf", "Kitepost invoice $1,511.52", "Invoices"], ["IMG_4240.HEIC", "Photo 2026-11-04 at 19.22", "Pictures"],
+        ["document.pdf", "Indus Airways ticket 2026-11-16", "Travel"], ["scan0004.pdf", "Lease agreement 2026-09-01", "Contracts"]];
+      box.innerHTML = rows.map(([o, , f]) => `<div class="nline"><span class="doc"></span><span class="t old">${esc(o)}</span><span class="chip">📁 ${f}</span></div>`).join("");
+      card._run = async () => {
+        const lines = $$(".nline", box);
+        lines.forEach((l, i) => { l.classList.remove("done"); const t = $(".t", l); t.className = "t old"; t.textContent = rows[i][0]; });
+        await new Promise((r) => setTimeout(r, 900));
+        for (let i = 0; i < lines.length; i++) { await scramble($(".t", lines[i]), rows[i][1], 520); lines[i].classList.add("done"); }
+      };
+      return [0, 4200];
+    },
+    dupes() { return [900, 2600]; },
+    undo() { return [1000, 2400]; },
+    auto(card) {
+      card._reset = () => { const f = $(".dlfile", card); f.style.animation = "none"; void f.offsetWidth; f.style.animation = ""; };
+      return [600, 4200];
+    },
+    emerg(card) {
+      const label = $("#emergFree", card);
+      card._run = () => new Promise((res) => {
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, Math.max(0, (now - start - 1000) / 1600));
+          label.textContent = gb(6.4 + 174 * (1 - Math.pow(1 - p, 3))) + " free";
+          p < 1 ? requestAnimationFrame(tick) : res();
+        };
+        requestAnimationFrame(tick);
+      });
+      card._reset = () => (label.textContent = "6.4 GB free");
+      return [500, 3800];
+    },
+    vault(card) {
+      const z = $("#zero", card);
+      card._run = () => new Promise((res) => {
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / 1400);
+          z.textContent = Math.round(9999 * Math.pow(1 - p, 3)).toLocaleString("en-US");
+          p < 1 ? requestAnimationFrame(tick) : res();
+        };
+        requestAnimationFrame(tick);
+      });
+      card._once = true;
+      return [200, 0];
+    },
+  };
+  $$("[data-loop]").forEach((card) => {
+    const [delay, hold] = loops[card.dataset.loop](card);
+    const vis = $(".vis", card);
+    let visible = false, running = false;
+    const cycle = async () => {
+      if (running) return;
+      running = true;
+      while (visible) {
+        card._reset?.();
+        vis.classList.remove("go");
+        await new Promise((r) => setTimeout(r, reduce ? 0 : delay));
+        if (!visible) break;
+        vis.classList.add("go");
+        await card._run?.();
+        if (card._once) break;
+        await new Promise((r) => setTimeout(r, reduce ? 0 : hold));
+      }
+      running = false;
+    };
+    new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) cycle(); }, { threshold: 0.35 }).observe(card);
+  });
 })();
