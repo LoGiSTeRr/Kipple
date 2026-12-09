@@ -99,7 +99,7 @@ final class SizeMeasurerTests: XCTestCase {
         ])
         let env = ScanEnvironment(home: home.url, fullDiskAccess: false, runCommands: false,
                                   commandRunner: NoCommands(), measureContext: false)
-        let report = try await Scanner(catalog: catalog, environment: env).scan()
+        let report = try await DiskScanner(catalog: catalog, environment: env).scan()
 
         let dd = try XCTUnwrap(report.results.first { $0.id == "dd" })
         XCTAssertEqual(dd.status, .found)

@@ -146,7 +146,7 @@ final class AppModel {
         phase = .scanning
         progress = .init()
         let tracker = ScanProgress()
-        let scanner = Scanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fullDiskAccess))
+        let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fullDiskAccess))
 
         scanTask = Task {
             let poller = Task { @MainActor [weak self] in

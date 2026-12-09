@@ -136,7 +136,7 @@ public final class Fixer: Sendable {
                         report.failed.append(FixFailure(item: item, reason: "Finder didn't move it."))
                     } else {
                         report.succeeded.append(item)
-                        entries.append(.init(plan.culprit, item, trashedPath: nil, method: .trashWithFinder))
+                        entries.append(RemovalLogEntry(plan.culprit, item, trashedPath: nil, method: .trashWithFinder))
                     }
                 }
             } catch {
@@ -148,7 +148,7 @@ public final class Fixer: Sendable {
                 do {
                     let result = try trasher.trash(url)
                     report.succeeded.append(item)
-                    entries.append(.init(plan.culprit, item, trashedPath: result?.path, method: .trash))
+                    entries.append(RemovalLogEntry(plan.culprit, item, trashedPath: result?.path, method: .trash))
                 } catch {
                     report.failed.append(FixFailure(item: item, reason: Self.friendly(error)))
                 }
@@ -230,7 +230,7 @@ public final class Fixer: Sendable {
             let done = Set(report.succeeded.map(\.id)) .union(report.failed.map(\.id))
             report.failed += plan.items.filter { !done.contains($0.id) }.map { FixFailure(item: $0, reason: reason) }
         }
-        try? await log.append(report.succeeded.map { .init(plan.culprit, $0, trashedPath: nil, method: .permanent) })
+        try? await log.append(report.succeeded.map { RemovalLogEntry(plan.culprit, $0, trashedPath: nil, method: .permanent) })
         return report
     }
 

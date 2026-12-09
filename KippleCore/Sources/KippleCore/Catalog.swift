@@ -129,7 +129,8 @@ public enum CatalogLoader {
                 if comps.contains("..") || comps.contains(".") { throw bad("path can't contain . or ..: \(p)") }
                 if comps.dropLast().contains(where: PathPattern.hasGlob) { throw bad("glob only allowed in the last component: \(p)") }
             }
-            if [.paths, .appCaches, .iosBackups, .leftovers, .cloudStorage].contains(c.detector) && c.paths.isEmpty {
+            let pathDetectors: [DetectorKind] = [.paths, .appCaches, .iosBackups, .leftovers, .cloudStorage]
+            if pathDetectors.contains(c.detector) && c.paths.isEmpty {
                 throw bad("this detector needs paths")
             }
             if c.fix == .trash {

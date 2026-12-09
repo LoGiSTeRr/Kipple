@@ -1,9 +1,11 @@
 name: CI
 
-# Every push builds the app (unsigned) and runs the unit tests on a real Mac,
-# so you can develop from Windows and still see Swift build errors.
+# Every push: unit tests + unsigned universal build + UI screenshots, on a real Mac.
+# Logs and screenshots are pushed to the `ci-logs` branch, so anyone (even on Windows,
+# without the GitHub CLI) can read them with:  git fetch origin ci-logs && git show origin/ci-logs:SUMMARY.md
 on:
   push:
+    branches-ignore: [ci-logs, "ci-verify-*"]
   pull_request:
   workflow_dispatch:
 
@@ -11,66 +13,112 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build-and-test:
     name: Build & test
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
-      - name: Show toolchain
+      - name: Prepare
         run: |
-          sw_vers
-          xcodebuild -version
-          swift --version
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
+          mkdir -p ci-out
+          { sw_vers; xcodebuild -version; swift --version; } 2>&1 | tee ci-out/toolchain.txt
+          brew install xcodegen > ci-out/brew.txt 2>&1 || (cat ci-out/brew.txt; exit 1)
 
       - name: Unit tests (KippleCore)
+        id: tests
         run: |
           set -o pipefail
-          swift test --package-path KippleCore 2>&1 | tee test.log
+          swift test --package-path KippleCore 2>&1 | tee ci-out/test.log
 
       - name: Generate Xcode project
-        run: xcodegen generate
+        if: always()
+        run: xcodegen generate 2>&1 | tee ci-out/xcodegen.log
 
       - name: Build app (unsigned, universal Release)
+        id: build
+        if: always()
         run: |
           set +e
           xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Release \
             -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1
+            CODE_SIGNING_ALLOWED=NO build > ci-out/build.log 2>&1
           status=$?
-          grep -E 'error:|BUILD (SUCCEEDED|FAILED)' build.log | sort -u | head -200
+          grep -E 'error:|BUILD (SUCCEEDED|FAILED)' ci-out/build.log | sort -u | head -200
           exit $status
 
       - name: Check universal binary and app size
+        if: steps.build.outcome == 'success'
         run: |
           APP=build/DerivedData/Build/Products/Release/Kipple.app
-          lipo -info "$APP/Contents/MacOS/Kipple"
+          {
+            lipo -info "$APP/Contents/MacOS/Kipple"
+            echo "App bundle: $(du -sh "$APP" | cut -f1)"
+          } | tee ci-out/binary.txt
           lipo -info "$APP/Contents/MacOS/Kipple" | grep -q arm64
           lipo -info "$APP/Contents/MacOS/Kipple" | grep -q x86_64
           SIZE_KB=$(du -sk "$APP" | cut -f1)
-          echo "App bundle: $((SIZE_KB / 1024)) MB"
           if [ "$SIZE_KB" -gt 20480 ]; then echo "::error::App bundle is over 20 MB"; exit 1; fi
 
-      - name: Show build errors
-        if: failure()
+      - name: UI screenshots (Debug build renders every screen, light + dark)
+        id: screenshots
+        if: steps.build.outcome == 'success'
         run: |
-          grep -E 'error:' build.log | sort -u | head -100 || true
-          grep -E 'error:|failed' test.log | head -100 || true
+          set +e
+          xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath build/DebugData \
+            CODE_SIGNING_ALLOWED=NO build > ci-out/build-debug.log 2>&1 || { grep -E 'error:' ci-out/build-debug.log | sort -u; exit 1; }
+          mkdir -p ci-out/screenshots
+          KIPPLE_RENDER_SCREENSHOTS="$PWD/ci-out/screenshots" \
+            perl -e 'alarm 180; exec @ARGV' build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple \
+            > ci-out/screenshots.log 2>&1
+          status=$?
+          ls -la ci-out/screenshots | tee -a ci-out/screenshots.log
+          exit $status
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "# CI for ${GITHUB_SHA::7}"
+            echo
+            echo "- Unit tests: ${{ steps.tests.outcome }}"
+            echo "- Build: ${{ steps.build.outcome }}"
+            echo "- Screenshots: ${{ steps.screenshots.outcome }}"
+            echo
+            echo "## Build errors"
+            echo '```'
+            grep -E 'error:' ci-out/build.log 2>/dev/null | sort -u | head -150 || true
+            echo '```'
+            echo "## Test failures"
+            echo '```'
+            grep -E 'error:|failed|Fatal' ci-out/test.log 2>/dev/null | head -150 || true
+            echo '```'
+          } > ci-out/SUMMARY.md
+          cat ci-out/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish logs to the ci-logs branch
+        if: always()
+        run: |
+          cp -R ci-out /tmp/ci-logs
+          cd /tmp/ci-logs
+          git init -q -b ci-logs
+          git add -A
+          git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" \
+            commit -qm "CI logs for ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-logs
 
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-logs
-          path: |
-            build.log
-            test.log
-          if-no-files-found: ignore
+          name: ci-out
+          path: ci-out
 
   verify-culprits:
     name: Verify culprit paths (${{ matrix.os }})
@@ -88,7 +136,12 @@ jobs:
           chmod +x scripts/verify-culprits.sh
           scripts/verify-culprits.sh | tee report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: culprit-report-${{ matrix.os }}
-          path: report.md
+      - name: Publish report to ci-verify-${{ matrix.os }}
+        if: always()
+        run: |
+          mkdir -p /tmp/verify && cp report.md /tmp/verify/
+          cd /tmp/verify
+          git init -q -b "ci-verify-${{ matrix.os }}"
+          git add -A
+          git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "verify ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-verify-${{ matrix.os }}"

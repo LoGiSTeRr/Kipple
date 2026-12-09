@@ -2,18 +2,18 @@ import Foundation
 
 /// Detectors that ask macOS tools instead of reading folders.
 enum CommandDetectors {
-    static func resolve(_ culprit: Culprit, env: ScanEnvironment) async -> Scanner.Resolved {
+    static func resolve(_ culprit: Culprit, env: ScanEnvironment) async -> DiskScanner.Resolved {
         switch culprit.detector {
-        case .unavailableSimulators: await unavailableSimulators(culprit, env: env)
-        case .simulatorRuntimes: await simulatorRuntimes(culprit, env: env)
-        case .timeMachineSnapshots: await snapshots(culprit, env: env)
-        default: Scanner.Resolved(result: CulpritResult(culprit: culprit, status: .empty))
+        case .unavailableSimulators: return await unavailableSimulators(culprit, env: env)
+        case .simulatorRuntimes: return await simulatorRuntimes(culprit, env: env)
+        case .timeMachineSnapshots: return await snapshots(culprit, env: env)
+        default: return DiskScanner.Resolved(result: CulpritResult(culprit: culprit, status: .empty))
         }
     }
 
     // MARK: Simulators
 
-    static func unavailableSimulators(_ culprit: Culprit, env: ScanEnvironment) async -> Scanner.Resolved {
+    static func unavailableSimulators(_ culprit: Culprit, env: ScanEnvironment) async -> DiskScanner.Resolved {
         guard let simctl = await DeveloperTools.simctlPath(runner: env.commandRunner) else {
             return .init(result: CulpritResult(culprit: culprit, status: .empty))
         }
@@ -26,10 +26,10 @@ enum CommandDetectors {
             ScanItem(id: d.udid, title: d.name, subtitle: runtimeName(d.runtime),
                      url: base.appendingPathComponent(d.udid), token: d.udid)
         }
-        return Scanner.measured(culprit, items: items, denied: false)
+        return DiskScanner.measured(culprit, items: items, denied: false)
     }
 
-    static func simulatorRuntimes(_ culprit: Culprit, env: ScanEnvironment) async -> Scanner.Resolved {
+    static func simulatorRuntimes(_ culprit: Culprit, env: ScanEnvironment) async -> DiskScanner.Resolved {
         guard let simctl = await DeveloperTools.simctlPath(runner: env.commandRunner) else {
             return .init(result: CulpritResult(culprit: culprit, status: .empty))
         }
@@ -111,7 +111,7 @@ enum CommandDetectors {
 
     // MARK: Time Machine
 
-    static func snapshots(_ culprit: Culprit, env: ScanEnvironment) async -> Scanner.Resolved {
+    static func snapshots(_ culprit: Culprit, env: ScanEnvironment) async -> DiskScanner.Resolved {
         guard let out = try? await env.commandRunner.run("/usr/bin/tmutil", ["listlocalsnapshots", "/"]), out.succeeded else {
             return .init(result: CulpritResult(culprit: culprit, status: .empty))
         }

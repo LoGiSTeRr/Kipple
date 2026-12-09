@@ -157,7 +157,7 @@ final class GrowthWatcher {
     func checkNow() async {
         guard let model else { return }
         let catalog = model.catalog
-        let scanner = Scanner(catalog: catalog, environment: ScanEnvironment(
+        let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(
             fullDiskAccess: FullDiskAccess.isGranted(), runCommands: false, measureContext: false
         ))
         let sizes = await scanner.quickSizes()

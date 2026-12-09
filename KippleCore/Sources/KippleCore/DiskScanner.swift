@@ -25,7 +25,7 @@ public struct ScanEnvironment: Sendable {
 }
 
 /// Finds and measures every culprit. Concurrent, cancellable, never follows symlinks.
-public final class Scanner: Sendable {
+public final class DiskScanner: Sendable {
     public let catalog: CulpritCatalog
     public let environment: ScanEnvironment
 
@@ -62,7 +62,7 @@ public final class Scanner: Sendable {
 
         // 1. Find items for every culprit (fast: listings and helper tools only).
         progress.setCurrent("Looking around…")
-        var resolved = await withTaskGroup(of: (Int, Resolved).self) { group in
+        var resolved = await withTaskGroup(of: (Int, Resolved).self, returning: [Resolved].self) { group in
             for (index, culprit) in catalog.culprits.enumerated() {
                 group.addTask {
                     (index, await Self.resolve(culprit, env: env, installed: installed, claimed: claimed))
@@ -105,11 +105,14 @@ public final class Scanner: Sendable {
 
         // 3. Measure with bounded concurrency.
         let width = max(4, ProcessInfo.processInfo.activeProcessorCount)
-        let measurements = try await withThrowingTaskGroup(of: (Int, SizeMeasurement).self) { group in
-            var out = [SizeMeasurement](repeating: SizeMeasurement(), count: jobs.count)
+        let allJobs = jobs
+        let measurements = try await withThrowingTaskGroup(
+            of: (Int, SizeMeasurement).self, returning: [SizeMeasurement].self
+        ) { group in
+            var out = [SizeMeasurement](repeating: SizeMeasurement(), count: allJobs.count)
             var next = 0
             func enqueue(_ i: Int) {
-                let job = jobs[i]
+                let job = allJobs[i]
                 group.addTask {
                     let m = SizeMeasurer.measure(job.url, excluding: job.excluding,
                                                  trackPlaceholders: job.trackPlaceholders, progress: progress)
@@ -117,11 +120,11 @@ public final class Scanner: Sendable {
                     return (i, m)
                 }
             }
-            while next < min(width, jobs.count) { enqueue(next); next += 1 }
-            while let (i, m) = try await group.next() {
-                out[i] = m
+            while next < min(width, allJobs.count) { enqueue(next); next += 1 }
+            while let finished = try await group.next() {
+                out[finished.0] = finished.1
                 try Task.checkCancellation()
-                if next < jobs.count { enqueue(next); next += 1 }
+                if next < allJobs.count { enqueue(next); next += 1 }
             }
             return out
         }
@@ -158,7 +161,7 @@ public final class Scanner: Sendable {
             ($0.detector == .paths || $0.detector == .appCaches)
                 && (env.fullDiskAccess || !$0.needsFullDiskAccess)
         }
-        return await withTaskGroup(of: (String, Int64).self) { group in
+        return await withTaskGroup(of: (String, Int64).self, returning: [String: Int64].self) { group in
             for culprit in culprits {
                 group.addTask {
                     var total: Int64 = 0

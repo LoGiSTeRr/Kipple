@@ -158,7 +158,7 @@ struct OverviewCard: View {
             .padding(14)
         } else {
             Chart(data) { slice in
-                SectorMark(angle: .value("Size", slice.bytes), innerRadius: .ratio(0.62), angularInset: 1.5)
+                SectorMark(angle: .value("Size", Double(slice.bytes)), innerRadius: .ratio(0.62), angularInset: 1.5)
                     .cornerRadius(3)
                     .foregroundStyle(by: .value("What", slice.name))
             }
@@ -177,7 +177,7 @@ struct OverviewCard: View {
     private var legend: some View {
         let data = slices.prefix(7)
         return Chart(Array(data)) { slice in
-            BarMark(x: .value("Size", slice.bytes), y: .value("What", slice.name))
+            BarMark(x: .value("Size", Double(slice.bytes)), y: .value("What", slice.name))
                 .foregroundStyle(by: .value("What", slice.name))
                 .annotation(position: .trailing) {
                     Text(slice.bytes.byteString).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
