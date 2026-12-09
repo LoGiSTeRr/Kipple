@@ -233,6 +233,8 @@ struct WelcomeView: View {
         }
         .frame(width: 132)
         .padding(.vertical, 16)
-        .card(padding: 0, radius: 16)
+        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+        .shadow(color: .black.opacity(0.05), radius: 8, y: 3)
     }
 }
