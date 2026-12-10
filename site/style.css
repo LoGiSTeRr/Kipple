@@ -544,15 +544,15 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .cs .big .t1 { font-size: 15px; font-weight: 600; opacity: 0.95; } .cs .big .t2 { font-family: var(--serif); font-size: 30px; font-weight: 600; } .cs .big .t3 { font-family: var(--serif); font-size: 22px; opacity: 0.8; }
 .cs .cracks path { fill: none; stroke: #5d574e; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 160; stroke-dashoffset: 160; transition: stroke-dashoffset 0.55s var(--ease); }
 .crack.cracking .cracks path { stroke-dashoffset: 0; }
-.crack.open .big { opacity: 0; transform: scale(1.08); }
-.cs .fr { opacity: 0; transition: transform 1s var(--spring), opacity 0.3s; transition-delay: var(--d); }
+.crack.open .big { opacity: 0; }
+.cs .fr { opacity: 0; transition: opacity 0.3s; }
 .crack.open .cs .fr { opacity: 1; }
 .cs .fr .ic { color: #fff; }
 .cs .fr .lk { fill: none; stroke: #c8802a; stroke-width: 1.6; stroke-dasharray: 3 3.5; }
 .ckey { display: flex; flex-direction: column; }
 .cr { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 13px; border-bottom: 1px solid rgba(66, 48, 20, 0.07); opacity: 0; transform: translateX(10px); transition: opacity 0.4s, transform 0.5s var(--ease); transition-delay: var(--d); }
 .crack.open .cr { opacity: 1; transform: none; }
-.cr .dt { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 1px 1px rgba(66, 48, 20, 0.2); }
+.cr .kd { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 1px 1px rgba(66, 48, 20, 0.2); }
 .cr b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cr .g { margin-left: auto; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cr .t { font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 999px; white-space: nowrap; min-width: 34px; text-align: center; }
@@ -604,8 +604,6 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .kept svg { width: 10px; height: 10px; }
 .dups2.done .kept { transform: none; }
 .dbin { position: absolute; right: 16px; bottom: 6px; width: 92px; height: 82px; overflow: visible; }
-.dbin .blid { transform-box: view-box; transform-origin: 18px 15px; transition: transform 0.45s var(--spring); }
-.dbin .blid.open { transform: rotate(-26deg); }
 
 /* Scene D: history */
 .hl-row .mini { width: 24px; height: 22px; }

@@ -409,10 +409,10 @@
       }
     }
     function tick(now) {
-      const el = Math.min(48, now - last); last = now;
+      const el = Math.min(1000, now - last); last = now;  // time-based: a slow frame rate never slows the story down
       acc += el * 0.24 * speed;
       let n = 0;
-      while (acc >= 1 && n < 90) { world.step(); acc -= 1; n++; }
+      while (acc >= 1 && n < 600) { world.step(); acc -= 1; n++; }
       draw();
       if (waiters.length) waiters = waiters.filter((w) => (w.test() ? (w.res(), false) : true));
       if (world.settled && !waiters.length) { raf = 0; acc = 0; return; }
@@ -483,17 +483,20 @@
 
     // Numbers glide toward their goal, so overlapping updates stay smooth.
     const live = { free: START_FREE, bin: 0 }, goal = { free: START_FREE, bin: 0 };
-    let pumping = false;
-    function pump() {
+    let pumping = false, pumpT = 0;
+    function pump(now = performance.now()) {
+      // Time-based easing, so the numbers move at the same speed at 30 fps or 120 fps.
+      const dt = Math.min(1000, Math.max(1, now - (pumpT || now - 16.7))), f = reduce ? 1 : 1 - Math.pow(0.91, dt / 16.7);
+      pumpT = now;
       let moving = false;
-      for (const k in goal) { const d = goal[k] - live[k]; if (Math.abs(d) > 0.04) { live[k] += d * (reduce ? 1 : 0.09); moving = true; } else live[k] = goal[k]; }
+      for (const k in goal) { const d = goal[k] - live[k]; if (Math.abs(d) > 0.04) { live[k] += d * f; moving = true; } else live[k] = goal[k]; }
       setFree(live.free);
       $("#binN").textContent = gb(live.bin);
       const h = Math.min(1, live.bin / 64) * 82, top = 140 - h;
       $("#binSand").setAttribute("d", h < 0.5 ? "" : `M18 ${(top + 9).toFixed(1)} Q60 ${(top - 9).toFixed(1)} 102 ${(top + 9).toFixed(1)} L102 150 L18 150 Z`);
       pumping = moving; if (moving) requestAnimationFrame(pump);
     }
-    const push = () => { if (!pumping) { pumping = true; requestAnimationFrame(pump); } };
+    const push = () => { if (!pumping) { pumping = true; pumpT = 0; requestAnimationFrame(pump); } };
     const jump = (f, b) => { live.free = goal.free = f; live.bin = goal.bin = b; pumping = false; pump(); };
 
     // ---- Act 2: sorting ----
@@ -1272,7 +1275,7 @@
         <ellipse cx="0" cy="122" rx="118" ry="9" fill="#5b4a30" opacity=".1"/>
         ${items.map((q, i) => {
           const K = KIND[q.k], s = Math.min(24, q.r * 0.72);
-          return `<g class="fr" style="--d:${(0.05 + i * 0.06).toFixed(2)}s;transform:translate(0px,0px) scale(.25)" data-x="${q.x.toFixed(1)}" data-y="${q.y.toFixed(1)}">
+          return `<g class="fr" transform="translate(0 0) scale(.25)" data-x="${q.x.toFixed(1)}" data-y="${q.y.toFixed(1)}">
             <path d="${stonePath(q.r, rng)}" fill="url(#cg-${q.k})" stroke="rgba(60,48,30,.18)"/>
             <ellipse cx="${(-q.r * 0.32).toFixed(1)}" cy="${(-q.r * 0.36).toFixed(1)}" rx="${(q.r * 0.34).toFixed(1)}" ry="${(q.r * 0.18).toFixed(1)}" fill="#fff" opacity=".24"/>
             ${K.icon ? `<use class="ic" href="#${K.icon}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}"/>` : ""}
@@ -1284,22 +1287,33 @@
           <g class="cracks">${crackLines.map((d) => `<path d="${d}"/>`).join("")}</g></g>`;
       key.innerHTML = items.slice().sort((a, b) => b.g - a.g).map((q, i) => {
         const K = KIND[q.k], t = K.tag || "o";
-        return `<div class="cr" style="--d:${(0.45 + i * 0.07).toFixed(2)}s"><span class="dt" style="background:radial-gradient(circle at 35% 30%, ${mixHex(K.c, "#ffffff", 0.45)}, ${K.c} 60%)"></span><b>${K.name}</b><span class="g">${gb(q.g)}</span><span class="t ${t}">${t === "s" ? "Safe" : t === "l" ? "Look" : "macOS"}</span></div>`;
+        return `<div class="cr" style="--d:${(0.45 + i * 0.07).toFixed(2)}s"><span class="kd" style="background:radial-gradient(circle at 35% 30%, ${mixHex(K.c, "#ffffff", 0.45)}, ${K.c} 60%)"></span><b>${K.name}</b><span class="g">${gb(q.g)}</span><span class="t ${t}">${t === "s" ? "Safe" : t === "l" ? "Look" : "macOS"}</span></div>`;
       }).join("");
       const big = $(".big", svg), frs = $$(".fr", svg);
+      // SVG moves use the transform attribute: CSS transforms on SVG misdraw inside a zoomed card (phones).
+      const frame = (ms, fn) => new Promise((res) => { const t0 = performance.now(); const f = (now) => { const p = reduce ? 1 : Math.min(1, (now - t0) / ms); fn(p); p < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+      const back = (p) => 1 + 3.04 * Math.pow(p - 1, 3) + 2.04 * Math.pow(p - 1, 2);
+      let gen = 0;
       return {
         reset() {
+          gen++;
           wrap.classList.remove("open", "cracking");
-          frs.forEach((g) => (g.style.transform = "translate(0px,0px) scale(.25)"));
+          big.removeAttribute("transform");
+          frs.forEach((g) => g.setAttribute("transform", "translate(0 0) scale(.25)"));
         },
         async run() {
+          const my = gen;
           await wait(900);
-          big.animate([{ transform: "rotate(0)" }, { transform: "rotate(-2.5deg)" }, { transform: "rotate(2deg)" }, { transform: "rotate(-1deg)" }, { transform: "rotate(0)" }], { duration: 480, easing: "ease-in-out" });
-          await wait(380);
+          await frame(480, (p) => my === gen && big.setAttribute("transform", `rotate(${(Math.sin(p * Math.PI * 3) * 2.6 * (1 - p)).toFixed(2)})`));
+          big.removeAttribute("transform");
           wrap.classList.add("cracking");
           await wait(650);
           wrap.classList.add("open");
-          frs.forEach((g) => (g.style.transform = `translate(${g.dataset.x}px, ${g.dataset.y}px) scale(1)`));
+          frs.forEach((g, i) => setTimeout(() => frame(950, (p) => {
+            if (my !== gen) return;
+            const e = back(p);
+            g.setAttribute("transform", `translate(${(g.dataset.x * e).toFixed(1)} ${(g.dataset.y * e).toFixed(1)}) scale(${(0.25 + 0.75 * e).toFixed(3)})`);
+          }), reduce ? 0 : 50 + i * 60));
           await wait(5600);
         },
       };
@@ -1318,10 +1332,10 @@
     dups(card) {
       const wrap = $("#dups2", card), copies = $$(".vc:not(.keep)", wrap), saved = $("#saved", card), bin = $(".dbin", wrap), lid = $(".blid", bin);
       return {
-        reset() { wrap.classList.remove("done"); lid.classList.remove("open"); copies.forEach((c) => c.getAnimations().forEach((an) => an.cancel())); saved.textContent = "+0 GB"; },
+        reset() { wrap.classList.remove("done"); lid.removeAttribute("transform"); copies.forEach((c) => c.getAnimations().forEach((an) => an.cancel())); saved.textContent = "+0 GB"; },
         async run() {
           await wait(1100);
-          lid.classList.add("open");
+          lid.setAttribute("transform", "rotate(-26 18 15)");
           const k = wrap.offsetWidth / wrap.getBoundingClientRect().width, b = bin.getBoundingClientRect();
           for (const [i, c] of [...copies].reverse().entries()) {
             const r = c.getBoundingClientRect(), base = getComputedStyle(c).transform;
@@ -1333,7 +1347,7 @@
             tween(from, from + 1.8, 500, (v) => (saved.textContent = "+" + gb(v)));
           }
           await wait(700);
-          lid.classList.remove("open");
+          lid.removeAttribute("transform");
           wrap.classList.add("done");
           await wait(3400);
         },
