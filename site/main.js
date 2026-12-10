@@ -180,50 +180,61 @@
     for (let i = 0; i < n; i++) { const m = mid(pts[i], pts[(i + 1) % n]); d += `Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`; }
     return d + "Z";
   }
-  // What really fills a Mac. Names follow Kipple's own catalog. Colours are muted nods to each app, icons are our own.
-  const KIND_TINT = { a: ["#9aabc6", "#7387a6"], d: ["#dcc08c", "#bd9b5c"], p: ["#a9c2aa", "#839f86"] };
-  const mk = (c, d, icon, name, extra = {}) => ({ c, d, icon, name, ...extra });
-  const grp = (g, icon, name) => mk(KIND_TINT[g][0], KIND_TINT[g][1], icon, name, { grp: g });
+  // What really fills a Mac. Names follow Kipple's own catalog. Colours are muted nods to each app; icons are our own.
+  // c/d: stone colours. ac: icon colour on the sticker. s: short name painted on the stone. t: one plain sentence.
+  const TINT = { a: ["#9aabc6", "#7387a6"], d: ["#dcc08c", "#bd9b5c"], p: ["#a9c2aa", "#839f86"] };
+  const mk = (c, d, ac, icon, name, s, t, extra = {}) => ({ c, d, ac, icon, name, s, t, ...extra });
+  const own = (g, ac, icon, name, s, t) => mk(TINT[g][0], TINT[g][1], ac, icon, name, s, t, { grp: g });
   const KIND = {
-    sys: mk("#bfb8ad", "#9a9388", null, "System Data"),
+    sys: mk("#bfb8ad", "#9a9388", "#8a8378", null, "System Data", "", "macOS lumps this together. Kipple looks inside."),
     // safe to clean
-    adobe: mk("#a493ec", "#7462c9", "i-film", "Adobe video previews", { tag: "s" }),
-    xb: mk("#78a9e6", "#4579c0", "i-hammer", "Xcode build files", { tag: "s" }),
-    ios: mk("#9fb5cf", "#6f87a6", "i-devices", "Old iPhone & iPad support files", { tag: "s" }),
-    simc: mk("#8fc3e0", "#5c95b8", "i-stack", "Simulator caches", { tag: "s" }),
-    spot: mk("#79c995", "#47a066", "i-music", "Spotify cache", { tag: "s" }),
-    chr: mk("#e8bf5a", "#c4952c", "i-globe", "Chrome cache", { tag: "s" }),
-    slk: mk("#ad7fae", "#7f507f", "i-hash", "Slack cache", { tag: "s" }),
-    tg: mk("#73b9e6", "#4590c2", "i-plane", "Telegram cache", { tag: "s" }),
-    dev: mk("#de817a", "#b5544d", "i-box", "npm & Homebrew downloads", { tag: "s" }),
-    mac: mk("#c4b098", "#9a8468", "i-disc", "Old macOS installer", { tag: "s" }),
-    wall: mk("#e6a983", "#c27c55", "i-play", "Moving wallpaper videos", { tag: "s" }),
-    logs: mk("#c2b9a8", "#9c927f", "i-lines", "Logs", { tag: "s" }),
+    adobe: mk("#a493ec", "#7462c9", "#6a55d6", "i-film", "Adobe video previews", "Adobe", "Premiere and After Effects make these while you edit. They rebuild when needed.", { tag: "s" }),
+    xb: mk("#78a9e6", "#4579c0", "#2f72d0", "i-hammer", "Xcode build files", "Xcode", "Leftovers from building apps. Xcode makes them again next build.", { tag: "s" }),
+    ios: mk("#9fb5cf", "#6f87a6", "#5b7aa3", "i-devices", "Old iPhone & iPad support files", "iOS files", "Saved when you once plugged in a phone. Made again if needed.", { tag: "s" }),
+    simc: mk("#8fc3e0", "#5c95b8", "#3f8bbd", "i-stack", "Simulator caches", "Simulators", "Caches from Xcode's iPhone simulators. Rebuilt automatically.", { tag: "s" }),
+    spot: mk("#79c995", "#47a066", "#2e9a57", "i-music", "Spotify cache", "Spotify", "Songs kept for quick playback. Spotify streams them again.", { tag: "s" }),
+    chr: mk("#e8bf5a", "#c4952c", "#c88a14", "i-globe", "Chrome cache", "Chrome", "Pages saved to load faster. Chrome fetches them again.", { tag: "s" }),
+    slk: mk("#ad7fae", "#7f507f", "#7a3f7b", "i-hash", "Slack cache", "Slack", "Pictures and files Slack kept. Still in your chats.", { tag: "s" }),
+    tg: mk("#73b9e6", "#4590c2", "#2a8bd0", "i-plane", "Telegram cache", "Telegram", "Media Telegram kept. Still in your chats.", { tag: "s" }),
+    dev: mk("#de817a", "#b5544d", "#c0443b", "i-box", "npm & Homebrew downloads", "npm", "Package downloads. Fetched again when a project needs them.", { tag: "s" }),
+    mac: mk("#c4b098", "#9a8468", "#8a7252", "i-disc", "Old macOS installer", "Installer", "A macOS installer you already used.", { tag: "s" }),
+    wall: mk("#e6a983", "#c27c55", "#c06a3d", "i-play", "Moving wallpaper videos", "Wallpapers", "Downloaded moving wallpapers. They come back if you pick one.", { tag: "s" }),
     // yours to decide
-    phone: mk("#a69bda", "#7a6eb6", "i-phone", "iPhone & iPad backups", { tag: "l" }),
-    docker: mk("#6ea9dc", "#3d7cb5", "i-cube", "Docker disk image", { tag: "l" }),
-    wa: mk("#7fd3a0", "#45a872", "i-chat", "WhatsApp photos & videos", { tag: "l" }),
-    ai: mk("#e097b4", "#bb6a8c", "i-sparkle", "Ollama AI models", { tag: "l" }),
-    os: mk("#c9c3b8", "#a39d92", "i-gear", "macOS itself", { grp: "o" }),
+    phone: mk("#a69bda", "#7a6eb6", "#6a5cc0", "i-phone", "iPhone & iPad backups", "iPhone", "Backups of an old phone. Delete only if you have a newer one.", { tag: "l" }),
+    docker: mk("#6ea9dc", "#3d7cb5", "#2577c4", "i-cube", "Docker disk image", "Docker", "Space Docker reserves for containers. Clean it inside Docker.", { tag: "l" }),
+    wa: mk("#7fd3a0", "#45a872", "#21a458", "i-chat", "WhatsApp photos & videos", "WhatsApp", "Every photo and video people sent you. Keep the ones you love.", { tag: "l" }),
+    ai: mk("#e097b4", "#bb6a8c", "#c2507e", "i-sparkle", "Ollama AI models", "Ollama", "Downloaded AI models. Remove the ones you stopped using.", { tag: "l" }),
+    os: mk("#c9c3b8", "#a39d92", "#7d776c", "i-gear", "macOS itself", "macOS", "Your Mac needs these. Kipple never touches them.", { grp: "o" }),
     // your own stuff
-    xcodeapp: grp("a", "i-hammer", "Xcode"), office: grp("a", "i-docs", "Microsoft Office"), fcp: grp("a", "i-clapper", "Final Cut Pro"),
-    ps: grp("a", "i-brush", "Photoshop"), logic: grp("a", "i-wave", "Logic Pro"), chromeapp: grp("a", "i-globe", "Chrome"),
-    zoom: grp("a", "i-video", "Zoom"), slackapp: grp("a", "i-hash", "Slack"), apps: grp("a", "i-grid", "Other apps"),
-    proj: grp("d", "i-fold", "Projects"), zrec: grp("d", "i-video", "Zoom recordings"), pdf: grp("d", "i-docs", "PDFs"),
-    desk: grp("d", "i-desk", "Desktop"), key: grp("d", "i-docs", "Keynote & Pages"), dl: grp("d", "i-down", "Downloads"),
-    lib: grp("p", "i-photo", "Photos library"), vid: grp("p", "i-video", "Videos"), shots: grp("p", "i-photo", "Screenshots"),
+    xcodeapp: own("a", "#2f72d0", "i-hammer", "Xcode", "Xcode", "An app you installed."),
+    office: own("a", "#d0532f", "i-docs", "Microsoft Office", "Office", "An app you installed."),
+    fcp: own("a", "#6f52c8", "i-clapper", "Final Cut Pro", "Final Cut", "An app you installed."),
+    ps: own("a", "#2f86d0", "i-brush", "Photoshop", "Photoshop", "An app you installed."),
+    logic: own("a", "#5f6e78", "i-wave", "Logic Pro", "Logic", "An app you installed."),
+    apps: own("a", "#6a7fa0", "i-grid", "Other apps", "Apps", "Everything else in Applications."),
+    proj: own("d", "#b0822a", "i-fold", "Projects", "Projects", "Your files."),
+    zrec: own("d", "#2d84e0", "i-video", "Zoom recordings", "Zoom", "Meetings you recorded."),
+    pdf: own("d", "#c8473f", "i-docs", "PDFs", "PDFs", "Your files."),
+    desk: own("d", "#8a7652", "i-desk", "Desktop", "Desktop", "Your files."),
+    key: own("d", "#d9822a", "i-docs", "Keynote & Pages", "Keynote", "Your files."),
+    dl: own("d", "#3f84c8", "i-down", "Downloads", "Downloads", "Your files."),
+    lib: own("p", "#d8664f", "i-photo", "Photos library", "Photos", "Your photos."),
+    vid: own("p", "#4f8a64", "i-video", "Videos", "Videos", "Your videos."),
+    shots: own("p", "#6f8794", "i-photo", "Screenshots", "Screens", "Your screenshots."),
   };
   const SYS_KINDS = Object.keys(KIND).filter((k) => KIND[k].tag || KIND[k].grp === "o");
   // 256 GB Mac, 6.4 GB free. System Data (152 GB) hides 41 GB that is safe to clean.
   const SPEC = [
-    ["adobe", 6.4], ["adobe", 4.6], ["xb", 4.6], ["xb", 3.4], ["ios", 2.4], ["ios", 2.0], ["simc", 2.6],
-    ["spot", 2.2], ["chr", 1.6], ["slk", 1.2], ["tg", 1.0], ["dev", 2.4], ["mac", 3.6], ["wall", 2.4], ["logs", 0.6],
+    ["adobe", 6.4], ["adobe", 4.6], ["xb", 4.6], ["xb", 3.4], ["ios", 4.4], ["simc", 2.6], ["spot", 2.2], ["chr", 1.6],
+    ["slk", 1.2], ["tg", 1.0], ["dev", 2.4], ["mac", 3.6], ["wall", 3.0],
     ["phone", 28], ["phone", 26], ["docker", 31], ["wa", 7], ["ai", 5],
-    ["os", 5], ["os", 4], ["os", 3], ["os", 2],
-    ["xcodeapp", 11], ["office", 5], ["fcp", 5], ["ps", 4], ["logic", 3], ["chromeapp", 1.5], ["zoom", 1.2], ["slackapp", 0.8], ["apps", 5], ["apps", 4], ["apps", 3.5],
+    ["os", 8], ["os", 6],
+    ["xcodeapp", 11], ["office", 5], ["fcp", 5], ["ps", 4], ["logic", 3], ["apps", 6], ["apps", 5], ["apps", 5],
     ["proj", 8], ["zrec", 6], ["pdf", 5], ["desk", 4], ["key", 4], ["dl", 3],
     ["lib", 12], ["vid", 6.6], ["shots", 5],
   ];
+  // Stones grow a little less than their size so small ones stay readable.
+  const pebbleR = (g, k) => Math.max(8, k * Math.pow(g, 0.43));
   const stoneDefs = (pre) => Object.entries(KIND).map(([k, v]) =>
     `<radialGradient id="${pre}-${k}" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="${mixHex(v.c, "#ffffff", 0.42)}"/><stop offset=".5" stop-color="${v.c}"/><stop offset="1" stop-color="${v.d}"/></radialGradient>`).join("");
   // Pack circles as tightly as possible around a centre (largest first).
@@ -317,7 +328,7 @@
     const sbStorage = $("#sbStorage"), sbDown = $("#sbDown");
 
     // ---- Act 1: the jar ----
-    const DISK = 256, START_FREE = 6.4, SAFE_GB = 41, PEBBLE = 9.7;
+    const DISK = 256, START_FREE = 6.4, SAFE_GB = 41, PEBBLE = 11.45;
     const cboard = $("#cboard"), jarSvg = $("#jarSvg"), jarBox = $("#jar"), tip = $("#ptip"), jkey = $("#jkey");
     const lvl = $("#lvl"), lvlLine = $("#lvlLine");
     const OUTER = "M96 40 L96 58 C96 74 26 78 26 112 L26 448 Q26 482 60 482 L320 482 Q354 482 354 448 L354 112 C354 78 284 74 284 58 L284 40 Z";
@@ -341,7 +352,7 @@
       const rng = makeRng(11);
       const list = SPEC.map(([k, g], i) => ({ k, g, i, key: g * (0.35 + rng() * 1.3), sx: rng() * 2 - 1, svx: (rng() * 2 - 1) * 60 }))
         .sort((a, b) => b.key - a.key);
-      list.forEach((b) => (b.r = Math.max(5, PEBBLE * Math.sqrt(b.g))));
+      list.forEach((b) => (b.r = pebbleR(b.g, PEBBLE)));
       const specks = Array.from({ length: 70 }, (_, i) => { const q = makeRng(40 + i); return `<circle cx="${(92 + q() * 196).toFixed(1)}" cy="${(16 + q() * 28).toFixed(1)}" r="${(0.5 + q() * 1.1).toFixed(1)}"/>`; }).join("");
       jarSvg.innerHTML = `<defs>${stoneDefs("pg")}
           <pattern id="grain" patternUnits="userSpaceOnUse" width="96" height="96"><image href="${grainURL()}" width="96" height="96"/></pattern>
@@ -399,26 +410,44 @@
           <text class="t1" x="7" y="172">Macintosh HD</text><text class="t2" x="7" y="185">256 GB</text></g>`;
       const layer = $("#pebLayer", jarSvg), shape = makeRng(5);
       list.forEach((p, i) => {
-        const K = KIND[p.k], hidden = SYS_KINDS.includes(p.k), s = Math.min(22, p.r * 0.78), d = stonePath(p.r, shape);
+        const K = KIND[p.k], hidden = SYS_KINDS.includes(p.k), d = stonePath(p.r, shape);
         const cls = K.tag || K.grp;
         const g = document.createElementNS(NS, "g");
         g.setAttribute("class", `pb ${cls}`);
         g.style.display = "none";
+        g.style.setProperty("--glow", K.c);
         g.innerHTML = `<g class="pin"><ellipse cx="0" cy="${(p.r * 0.5).toFixed(1)}" rx="${(p.r * 1.02).toFixed(1)}" ry="${(p.r * 0.56).toFixed(1)}" fill="url(#pshadow)"/><path class="st" d="${d}" fill="url(#pg-${hidden ? "sys" : p.k})"/>
           <path d="${d}" fill="url(#grain)" opacity=".5"/><path d="${d}" fill="url(#shade)"/>
           <ellipse cx="${(-p.r * 0.32).toFixed(1)}" cy="${(-p.r * 0.38).toFixed(1)}" rx="${(p.r * 0.36).toFixed(1)}" ry="${(p.r * 0.18).toFixed(1)}" fill="#fff" opacity=".26"/>
           <path class="fl" d="${d}" fill="#fff" opacity="0"/>
-          ${K.icon && p.r > 10 ? `<use class="ic" href="#${K.icon}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}"/>` : ""}
+          ${sticker(p, K)}
           ${hidden && p.r > 11 ? `<text class="q" y="${(p.r * 0.24).toFixed(1)}" font-size="${(p.r * 0.7).toFixed(1)}">?</text>` : ""}
-          ${K.tag === "s" && p.r > 9 ? `<g class="bd" transform="translate(${(p.r * 0.62).toFixed(1)} ${(-p.r * 0.55).toFixed(1)})"><circle r="6.5" fill="#0e7468" stroke="#fff" stroke-width="1.5"/><path d="M-2.6 0.2 L-0.7 2.1 L2.8 -1.8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
+          ${K.tag === "s" && p.r > 9 ? `<g class="bd" transform="translate(${(p.r * 0.7).toFixed(1)} ${(-p.r * 0.62).toFixed(1)})"><circle r="6.5" fill="#0e7468" stroke="#fff" stroke-width="1.5"/><path d="M-2.6 0.2 L-0.7 2.1 L2.8 -1.8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
           ${K.tag === "l" ? `<circle class="lk" r="${(p.r + 3).toFixed(1)}" fill="none" stroke="#c8802a" stroke-width="1.6" stroke-dasharray="3 3.5"/>` : ""}</g>`;
         layer.appendChild(g);
         Object.assign(p, { el: g, pin: $(".pin", g), known: !hidden, gone: false, vis: false, x: 190, y: -100 });
-        g.addEventListener("mouseenter", () => showTip(p));
-        g.addEventListener("mouseleave", () => tip.classList.remove("on"));
+        g.addEventListener("pointerenter", () => hoverOn(p));
+        g.addEventListener("pointerleave", () => hoverOff(p));
         g.addEventListener("pointerdown", (e) => grab(e, p, i));
       });
       return list;
+    }
+
+    // An app-icon-like sticker on the stone, with its short name painted underneath.
+    function sticker(p, K) {
+      if (!K.icon) return "";
+      const r = p.r, big = r >= 36;
+      const fs = Math.max(8.5, Math.min(13, r * 0.25));
+      const label = r >= 17 && K.s.length * fs * 0.6 <= r * 1.78;
+      const T = label ? Math.max(14, Math.min(30, r * 0.62)) : Math.max(12, Math.min(26, r * 1.05));
+      const ty = label ? -r * 0.2 - (big ? fs * 0.45 : 0) : 0, gl = T * 0.64;
+      return `<g class="stk">
+        <rect x="${(-T / 2).toFixed(1)}" y="${(ty - T / 2 + 1.2).toFixed(1)}" width="${T.toFixed(1)}" height="${T.toFixed(1)}" rx="${(T * 0.27).toFixed(1)}" fill="#2a1d0a" opacity=".16"/>
+        <rect x="${(-T / 2).toFixed(1)}" y="${(ty - T / 2).toFixed(1)}" width="${T.toFixed(1)}" height="${T.toFixed(1)}" rx="${(T * 0.27).toFixed(1)}" fill="#fff" opacity=".95"/>
+        <use href="#${K.icon}" x="${(-gl / 2).toFixed(1)}" y="${(ty - gl / 2).toFixed(1)}" width="${gl.toFixed(1)}" height="${gl.toFixed(1)}" style="color:${K.ac}"/>
+        ${label ? `<text class="nm" y="${(ty + T / 2 + fs + 1.5).toFixed(1)}" font-size="${fs.toFixed(1)}" style="stroke:${K.d}">${K.s}</text>` : ""}
+        ${label && big ? `<text class="gbv" y="${(ty + T / 2 + fs * 2.15 + 2).toFixed(1)}" font-size="${(fs * 0.82).toFixed(1)}" style="stroke:${K.d}">${gb(p.g)}</text>` : ""}
+      </g>`;
     }
 
     // ---- the live world ----
@@ -459,10 +488,27 @@
       $$(".kr[data-f]", jkey).forEach((r) => r.classList.toggle("on", r.dataset.f === f));
     }
     function showTip(p, msg) {
-      const K = KIND[p.known ? p.k : "sys"], jp = boxIn(jarSvg, cboard);
-      tip.innerHTML = msg ? `<b>${K.name}</b> · ${msg}` : p.known ? `<b>${K.name}</b> · ${gb(p.g)}${K.tag === "s" ? (scanned ? " · drag it to the Trash" : " · safe to clean") : K.tag === "l" ? " · yours to decide" : ""}` : `<b>System Data</b> · what is this?`;
-      tip.style.left = jp.x + p.x + "px"; tip.style.top = jp.y + p.y - p.r - 8 + "px";
+      const known = p.known, K = KIND[known ? p.k : "sys"], jp = boxIn(jarSvg, cboard);
+      const same = pebs.filter((q, i) => q.k === p.k && !q.gone && world.alive[i]), total = same.reduce((a, q) => a + q.g, 0);
+      const tag = !known ? "" : K.tag === "s" ? `<span class="tg s">Safe to clean</span>` : K.tag === "l" ? `<span class="tg l">Yours to decide</span>` : K.grp === "o" ? `<span class="tg o">macOS</span>` : `<span class="tg y">Yours</span>`;
+      const hint = msg || (scanned && K.tag === "s" ? "Drag it to the Trash, or click it." : scanned && K.tag === "l" ? "Drag it to the Trash if you're sure." : "");
+      tip.innerHTML = `${known && K.icon ? `<span class="tl" style="--ac:${K.ac};--bg:${K.c}"><svg><use href="#${K.icon}"/></svg></span>` : `<span class="tl q">?</span>`}
+        <span class="tx"><b>${K.name}</b><small>${known ? gb(total) + (same.length > 1 ? ` · ${same.length} pebbles` : "") : "152 GB, unexplained"}</small>${tag}<em>${known ? K.t : "macOS lumps this together. Kipple looks inside."}</em>${hint ? `<i>${hint}</i>` : ""}</span>`;
+      const x = Math.max(150, Math.min(cboard.offsetWidth - 150, jp.x + p.x));
+      tip.style.left = x + "px"; tip.style.top = jp.y + p.y - p.r - 10 + "px";
       tip.classList.add("on");
+    }
+    function hoverOn(p) {
+      if (hold || p.gone) return;
+      jarSvg.classList.add("hovering");
+      pebs.forEach((q) => q.el.classList.toggle("hot", q.k === p.k && (q.known || q === p)));
+      showTip(p);
+    }
+    function hoverOff() {
+      if (hold) return;
+      jarSvg.classList.remove("hovering");
+      pebs.forEach((q) => q.el.classList.remove("hot"));
+      tip.classList.remove("on");
     }
     function level() {
       const live = pebs.filter((p, i) => world.alive[i]);
@@ -479,6 +525,7 @@
       lvl.classList.toggle("quiet", on);
     }
     const freed = () => pebs.reduce((a, p) => a + (p.gone ? p.g : 0), 0);
+    const safeGB = () => pebs.reduce((a, p) => a + (KIND[p.k].tag === "s" && !p.gone ? p.g : 0), 0);
     const safeLeft = () => pebs.filter((p) => KIND[p.k].tag === "s" && !p.gone);
     function snapshot() { pebs.forEach((p) => { p.hx = p.x; p.hy = p.y; }); snapped = true; }
 
@@ -490,7 +537,7 @@
       for (const k in goal) { const d = goal[k] - live[k]; if (Math.abs(d) > 0.04) { live[k] += d * (reduce ? 1 : 0.09); moving = true; } else live[k] = goal[k]; }
       setFree(live.free);
       $("#binN").textContent = gb(live.bin);
-      const h = (live.bin / SAFE_GB) * 80, top = 140 - h;
+      const h = Math.min(1, live.bin / 64) * 82, top = 140 - h;
       $("#binSand").setAttribute("d", h < 0.5 ? "" : `M18 ${(top + 9).toFixed(1)} Q60 ${(top - 9).toFixed(1)} 102 ${(top + 9).toFixed(1)} L102 150 L18 150 Z`);
       pumping = moving; if (moving) requestAnimationFrame(pump);
     }
@@ -538,7 +585,7 @@
       notice.classList.remove("in");
       if (a === "clean") {
         if (cleaned) { say("Room to <span class=\"ac\">breathe</span> again", `${gb(free)} free of ${DISK} GB`); setBtn("Cleaned", false); }
-        else if (freed()) { say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(free)} free of ${DISK} GB`); setBtn(`Free up ${gb(SAFE_GB - freed())}`); }
+        else if (freed()) { say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(free)} free of ${DISK} GB`); setBtn(`Free up ${gb(safeGB())}`); }
         else { say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(free)} free of ${DISK} GB`); setBtn(`Free up ${gb(SAFE_GB)}`); }
       } else {
         const sorted = $$(".slot.on").length > 0;
@@ -595,7 +642,7 @@
       pebs.forEach((p) => reveal(p, true));
       scanned = true;
       jkey.classList.add("scanned"); jarSvg.classList.add("scanned");
-      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag a pebble to the Trash, or clean it all`);
+      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag anything else to the Trash yourself`);
     }
     function dust(p, jp, mouth) {
       const K = KIND[p.k], n = Math.min(44, Math.round(12 + p.r * 1.15));
@@ -676,10 +723,10 @@
         await sleep(300, t);
         notice.classList.add("in");
       } else if (got) {
-        say(null, `${gb(got)} in the Trash · ${gb(SAFE_GB - got)} more is safe to clean`);
-        setBtn(`Free up ${gb(SAFE_GB - got)}`);
+        say(null, `${gb(got)} in the Trash · ${gb(safeGB())} more is safe to clean`);
+        setBtn(`Free up ${gb(safeGB())}`);
       } else {
-        say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag a pebble to the Trash, or clean it all`);
+        say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag anything else to the Trash yourself`);
         setBtn(`Free up ${gb(SAFE_GB)}`);
       }
     }
@@ -694,9 +741,10 @@
     const cbPt = (e) => { const r = cboard.getBoundingClientRect(), k = cboard.offsetWidth / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
     const binBox = () => boxIn($("#binSvg"), cboard);
     const overBin = (x, y) => { const b = binBox(); return x > b.x - 24 && x < b.x + b.w + 24 && y > b.y - 40 && y < b.y + b.h; };
+    const movable = (p) => !!KIND[p.k].tag;
     function refuse(p) {
       p.pin.animate([{ transform: "rotate(0)" }, { transform: "rotate(-8deg)" }, { transform: "rotate(7deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(0)" }], { duration: 480, easing: "ease-in-out" });
-      showTip(p, "yours to decide. Kipple won't remove it on its own");
+      showTip(p, KIND[p.k].grp === "o" ? "Kipple never touches these." : "This is yours. Kipple leaves it alone.");
       clearTimeout(refuse.timer); refuse.timer = setTimeout(() => tip.classList.remove("on"), 2200);
     }
     function grab(e, p, i) {
@@ -707,7 +755,9 @@
     function beginHold(p, i, pt) {
       if (!snapped) snapshot();
       tip.classList.remove("on"); notice.classList.remove("in");
+      jarSvg.classList.remove("hovering"); pebs.forEach((q) => q.el.classList.remove("hot"));
       const el = p.el.cloneNode(true);
+      el.classList.add("hot");
       el.removeAttribute("transform"); el.style.display = ""; el.classList.add("lifted");
       heldSvg.appendChild(el);
       hold = { p, i, el, x: pt.x, y: pt.y };
@@ -763,7 +813,7 @@
       if (!down) return;
       if (!hold) {
         if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5) return;
-        if (KIND[down.p.k].tag !== "s") { if (KIND[down.p.k].tag === "l") refuse(down.p); down = null; return; }
+        if (!movable(down.p)) { refuse(down.p); down = null; return; }
         takeOver();
         beginHold(down.p, down.i, cbPt(e));
       }
@@ -774,7 +824,9 @@
       if (!down) return;
       const d = down; down = null;
       if (hold) { dropHold(token); return; }
-      if (KIND[d.p.k].tag === "s") pick(d.p, d.i); else if (KIND[d.p.k].tag === "l") refuse(d.p);
+      if (KIND[d.p.k].tag === "s") pick(d.p, d.i);
+      else if (KIND[d.p.k].tag === "l") { showTip(d.p); clearTimeout(refuse.timer); refuse.timer = setTimeout(() => tip.classList.remove("on"), 2600); }
+      else refuse(d.p);
     });
 
     // Click a safe pebble to clean just that one.
@@ -815,7 +867,7 @@
       draw(); level();
       cleaned = false;
       setAct("clean");
-      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag a pebble to the Trash, or clean it all`);
+      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag anything else to the Trash yourself`);
     }
 
     // ---- Act 2 ----
@@ -852,20 +904,21 @@
     }
     const ring = () => { cursor.classList.remove("click"); void cursor.offsetWidth; cursor.classList.add("click"); };
     async function tour(t) {
-      const jp = boxIn(jarSvg, cboard), alive = (p) => world.alive[pebs.indexOf(p)];
-      // 1. Point at the biggest thing you have to decide on.
-      const big = pebs.filter((p) => KIND[p.k].tag === "l" && alive(p)).sort((a, b) => b.r - a.r)[0];
-      if (big) { await moveToPt({ x: jp.x + big.x + big.r * 0.2, y: jp.y + big.y }, t); showTip(big); await sleep(1700, t); tip.classList.remove("on"); }
-      // 2. Drag one safe pebble into the Trash by hand.
-      const cand = pebs.map((p, i) => [p, i]).filter(([p, i]) => KIND[p.k].tag === "s" && world.alive[i] && p.r > 15).sort((a, b) => a[0].y - b[0].y)[0];
-      if (!cand) return;
-      const [p, i] = cand, start = { x: jp.x + p.x, y: jp.y + p.y };
-      await moveToPt(start, t, 850);
-      ring(); flash(p, 0.6); await sleep(220, t);
+      const jp = boxIn(jarSvg, cboard), alive = (p) => world.alive[pebs.indexOf(p)] && !p.gone;
+      // Kipple cleaned what's safe. What's left is your call: show one, then move it by hand.
+      const p = pebs.find((q) => q.k === "wa" && alive(q)) || pebs.filter((q) => KIND[q.k].tag === "l" && alive(q)).sort((a, b) => a.r - b.r)[0];
+      if (!p) return;
+      const i = pebs.indexOf(p), start = { x: jp.x + p.x, y: jp.y + p.y };
+      notice.classList.remove("in");
+      await moveToPt({ x: start.x + p.r * 0.25, y: start.y + p.r * 0.2 }, t);
+      hoverOn(p);
+      await sleep(2300, t);
+      await moveToPt(start, t, 380);
+      ring(); await sleep(200, t);
       beginHold(p, i, start);
       const b = binBox(), end = { x: b.x + 60, y: b.y + 26 }, ctrl = { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - 110 };
       const cb = posIn(cboard, ui);
-      await tween(0, 1, reduce ? 1 : 1250, (k) => {
+      await tween(0, 1, reduce ? 1 : 1300, (k) => {
         if (t !== token || !hold) return;
         const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         const x = (1 - e) * (1 - e) * start.x + 2 * (1 - e) * e * ctrl.x + e * e * end.x, y = (1 - e) * (1 - e) * start.y + 2 * (1 - e) * e * ctrl.y + e * e * end.y;
@@ -966,12 +1019,11 @@
           await sleep(700, t);
           await scan(t);
           focus("s");
-          await sleep(1100, t);
-          focus(null);
-          await tour(t);
-          await sleep(500, t);
+          await sleep(1300, t);
           await click(btn, t);
           await clean(t);
+          await sleep(1800, t);
+          await tour(t);
           await sleep(2600, t);
           await click(sbDown, t);
           setAct("sort");
