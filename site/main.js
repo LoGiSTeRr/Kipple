@@ -166,6 +166,21 @@
   const pebbleR = (g, k) => Math.max(8, k * Math.pow(g, 0.43));
   const stoneDefs = (pre) => Object.entries(KIND).map(([k, v]) =>
     `<radialGradient id="${pre}-${k}" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="${mixHex(v.c, "#ffffff", 0.42)}"/><stop offset=".5" stop-color="${v.c}"/><stop offset="1" stop-color="${v.d}"/></radialGradient>`).join("");
+  // A stone with its sticker (or a grey "?"), for the smaller drawings below the demo.
+  function miniStone(k, r, x, y, rng, o = {}) {
+    const K = KIND[k], d = stonePath(r, rng), T = Math.max(13, Math.min(28, r * 0.62)), fs = Math.max(8.5, Math.min(12.5, r * 0.26));
+    const lab = o.label && K.s, ty = lab ? -r * 0.18 : 0, gl = T * 0.64;
+    const hl = `<ellipse cx="${(-r * 0.32).toFixed(1)}" cy="${(-r * 0.38).toFixed(1)}" rx="${(r * 0.36).toFixed(1)}" ry="${(r * 0.18).toFixed(1)}" fill="#fff" opacity=".26"/>`;
+    const q = `<text class="q" y="${(r * 0.24).toFixed(1)}" font-size="${(r * 0.7).toFixed(1)}">?</text>`;
+    const stk = K.icon ? `<g class="stk"><rect x="${-T / 2}" y="${ty - T / 2 + 1.2}" width="${T}" height="${T}" rx="${T * 0.27}" fill="#2a1d0a" opacity=".16"/><rect x="${-T / 2}" y="${ty - T / 2}" width="${T}" height="${T}" rx="${T * 0.27}" fill="#fff" opacity=".95"/>
+      <use href="#${K.icon}" x="${-gl / 2}" y="${ty - gl / 2}" width="${gl}" height="${gl}" style="color:${K.ac}"/>${lab ? `<text class="nm" y="${(ty + T / 2 + fs + 1.5).toFixed(1)}" font-size="${fs.toFixed(1)}" style="stroke:${K.d}">${K.s}</text>` : ""}</g>` : "";
+    return `<g class="ms" transform="translate(${x} ${y})" style="--d:${o.d || 0}s"><ellipse cx="0" cy="${(r * 0.5).toFixed(1)}" rx="${(r * 1.02).toFixed(1)}" ry="${(r * 0.56).toFixed(1)}" fill="url(#pshadow)"/>
+      <path d="${d}" fill="url(#pg-${k})"/><path d="${d}" fill="url(#grain)" opacity=".5"/><path d="${d}" fill="url(#shade)"/>${hl}
+      ${o.q ? q : stk}
+      ${o.badge === "s" ? `<g class="bd" transform="translate(${(r * 0.7).toFixed(1)} ${(-r * 0.62).toFixed(1)})"><circle r="6.5" fill="#0e7468" stroke="#fff" stroke-width="1.5"/><path d="M-2.6 0.2 L-0.7 2.1 L2.8 -1.8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
+      ${o.badge === "l" ? `<circle class="lk" r="${(r + 3).toFixed(1)}" fill="none" stroke="#c8802a" stroke-width="1.6" stroke-dasharray="3 3.5"/>` : ""}
+      ${o.reveal ? `<g class="gr"><path d="${d}" fill="url(#pg-sys)"/><path d="${d}" fill="url(#grain)" opacity=".5"/>${hl}${q}</g>` : ""}</g>`;
+  }
   // Pack circles as tightly as possible around a centre (largest first).
   function spiralPack(items, gap = 3, seed = 1) {
     const rng = makeRng(seed), out = [];
@@ -1160,38 +1175,65 @@
   // =====================================================================
   const stepsEl = $("#stepsEl");
   if (stepsEl) {
-    const steps = $$(".step", stepsEl), wire = $("#wire");
+    // 1: a small jar of grey "?" stones with a scan band.
+    (() => {
+      const OUT = "M96 40 L96 58 C96 74 26 78 26 112 L26 448 Q26 482 60 482 L320 482 Q354 482 354 448 L354 112 C354 78 284 74 284 58 L284 40 Z";
+      const IN = "M102 44 L102 60 C102 80 32 82 32 114 L32 446 Q32 476 62 476 L318 476 Q348 476 348 446 L348 114 C348 82 278 80 278 60 L278 44 Z";
+      const rng = makeRng(33), shape = makeRng(34);
+      let stones = "", y = 475, row = 0;
+      while (y > 190) {
+        let x = 36 + (row % 2) * 18, maxR = 0;
+        const rowY = y;
+        while (x < 330) { const r = 30 + rng() * 18; if (x + r > 346) break; stones += miniStone("sys", r, x + r, rowY - r, shape, { q: true }); x += r * 2 + 3; maxR = Math.max(maxR, r); }
+        y -= maxR * 1.7; row++;
+      }
+      $("#art1").innerHTML = `<defs><clipPath id="a1clip"><path d="${IN}"/></clipPath></defs><g transform="translate(61 2) scale(.36)">
+        <ellipse cx="208" cy="487" rx="178" ry="13" fill="#4d3c22" opacity=".2"/>
+        <path d="${OUT}" fill="rgba(238,244,240,.5)"/><g clip-path="url(#a1clip)">${stones}<rect class="scanb" x="20" y="-44" width="340" height="88" fill="url(#scanFill)"/><rect class="scanb" x="20" y="-1.5" width="340" height="3" fill="#8fdccd"/></g>
+        <path d="${OUT}" fill="url(#glassBody)" stroke="rgba(70,58,40,.34)" stroke-width="4"/>
+        <path d="M44 134 Q39 300 45 440" stroke="#fff" stroke-width="12" opacity=".4" fill="none" stroke-linecap="round"/>
+        <rect x="86" y="10" width="208" height="36" rx="10" fill="url(#cork)"/></g>`;
+    })();
+    // 2: grey stones turn into what they really are.
+    (() => {
+      const shape = makeRng(51);
+      $("#art2").innerHTML = miniStone("docker", 44, 78, 92, shape, { label: true, badge: "l", reveal: true, d: 0.2 })
+        + miniStone("adobe", 36, 170, 66, shape, { label: true, badge: "s", reveal: true, d: 0.65 })
+        + miniStone("wa", 31, 192, 136, shape, { label: true, badge: "l", reveal: true, d: 1.1 });
+    })();
+    // 3: folders on the shelf, a photo dropping in, space won back.
+    (() => {
+      const fold = (c, d, name, papers, drop) => `<div class="mfold">
+        <svg viewBox="0 0 96 80"><path d="M6 16 Q6 9 13 9 H33 Q37.5 9 40 12.5 L42.5 16 H83 Q90 16 90 23 V73 Q90 78 85 78 H11 Q6 78 6 73 Z" fill="${d}"/></svg>
+        <div class="in">${papers.map((p, i) => `<div class="pp" style="left:${20 + i * 14}px;top:${8 + (i % 2) * 3}px;--r:${i % 2 ? 4 : -5}deg">${p}</div>`).join("")}${drop || ""}</div>
+        <svg viewBox="0 0 96 80"><path d="M2.5 29 Q2.5 25.5 6 25.5 H90 Q93.5 25.5 93.5 29 L90.5 74.5 Q90 78 86.5 78 H9.5 Q6 78 5.5 74.5 Z" fill="${c}"/><path d="M6 27 H90" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/></svg><em>${name}</em></div>`;
+      const sm = (cls, inner = "") => `<div class="dt ${cls}" style="transform:scale(.55);transform-origin:0 0">${inner}</div>`;
+      $("#art3").innerHTML = `<div class="gain"><b id="s3g">+0 GB</b><span>40 files put away · 41 GB to the Trash</span></div>
+        <div class="row3">${fold("#eeb497", "#c4785d", "Photos", [sm("photo photo-beach"), sm("photo photo-city")], `<div class="drop">${sm("photo photo-hills")}</div>`)}
+          ${fold("#97b6e0", "#5a83bf", "Invoices", [sm("invoice", '<i class="bar" style="background:#3f6fd6"></i>'), sm("invoice", '<i class="bar" style="background:#e0873b"></i>')])}
+          <div class="mbin"><svg viewBox="0 0 96 84"><path d="M22 24 L27 76 Q28 80 32 80 H64 Q68 80 69 76 L74 24 Z" fill="rgba(255,255,255,.6)" stroke="#8b8377" stroke-width="2.4" stroke-linejoin="round"/><path d="M39 34 L40 70 M48 34 V70 M57 34 L56 70" stroke="#8b8377" stroke-width="2" stroke-linecap="round" opacity=".26"/><ellipse cx="48" cy="24" rx="26" ry="4" fill="rgba(255,255,255,.7)" stroke="#8b8377" stroke-width="2.2"/><path d="M18 15 H78" stroke="#8b8377" stroke-width="3.2" stroke-linecap="round"/></svg><em>Trash</em></div></div>
+        <div class="mshelf"></div>`;
+    })();
+    const steps = $$(".st2", stepsEl);
     let running = false, visible = false, gen = 0;
-    const reset = () => {
-      gen++;
-      steps.forEach((s) => s.classList.remove("on", "done"));
-      $$(".fade-row", stepsEl).forEach((r) => r.classList.remove("in"));
-      $$("#s1bar i").forEach((i) => (i.style.width = "0"));
-      $$("[data-to]", stepsEl).forEach((r) => (r.textContent = "Empty"));
-      $("#s1n").textContent = "0 files looked at"; $("#s3free").textContent = "6.4 GB free";
-      wire.style.width = "0";
-    };
     const cycle = async () => {
       if (running) return; running = true;
       while (visible) {
-        reset(); await wait(700);
+        const g = ++gen;
+        steps.forEach((st) => st.classList.remove("on", "done"));
+        $("#s1n").textContent = "0"; $("#s3g").textContent = "+0 GB";
+        await wait(500);
         steps[0].classList.add("on");
-        [24, 18, 14, 9, 6].forEach((w, i) => setTimeout(() => ($$("#s1bar i")[i].style.width = w + "%"), i * 160));
-        const g = gen;
-        tween(0, 412883, 2200, (v) => g === gen && ($("#s1n").textContent = Math.round(v).toLocaleString("en-US") + " files looked at"));
-        for (const r of $$(".fade-row", steps[0])) { await wait(450); r.classList.add("in"); }
-        await wait(900);
-        steps[0].classList.replace("on", "done"); wire.style.width = "50%"; await wait(500);
-        steps[1].classList.add("on");
-        for (const r of $$(".fade-row", steps[1])) { await wait(500); r.classList.add("in"); }
-        await wait(900);
-        steps[1].classList.replace("on", "done"); wire.style.width = "100%"; await wait(500);
-        steps[2].classList.add("on"); await wait(700);
-        const b = $("#s3btn"); b.classList.add("press"); setTimeout(() => b.classList.remove("press"), 180);
-        $$("[data-to]", stepsEl).forEach((r, i) => setTimeout(() => tween(0, +r.dataset.to, 1200, (v) => g === gen && (r.textContent = r.dataset.unit ? gb(v) : `${Math.round(v)} files`)), i * 200));
-        await tween(6.4, 180.4, 1800, (v) => g === gen && ($("#s3free").textContent = gb(v) + " free"));
-        steps[2].classList.replace("on", "done");
+        tween(0, 412883, 2200, (v) => g === gen && ($("#s1n").textContent = Math.round(v).toLocaleString("en-US")));
+        await wait(2700);
+        steps[0].classList.replace("on", "done"); steps[1].classList.add("on");
         await wait(3000);
+        steps[1].classList.replace("on", "done"); steps[2].classList.add("on");
+        await wait(500);
+        await tween(0, 41, 1300, (v) => g === gen && ($("#s3g").textContent = `+${Math.round(v)} GB`));
+        await wait(2600);
+        steps[2].classList.replace("on", "done");
+        await wait(1800);
       }
       running = false;
     };
@@ -1260,10 +1302,27 @@
       };
     },
     dups(card) {
-      const xs = $$(".drow.x", card), saved = $("#saved", card);
+      const wrap = $("#dups2", card), copies = $$(".vc:not(.keep)", wrap), saved = $("#saved", card), bin = $(".dbin", wrap), lid = $(".blid", bin);
       return {
-        reset() { xs.forEach((r) => r.classList.remove("gone")); saved.classList.remove("in"); },
-        async run() { await wait(1200); for (const r of xs) { r.classList.add("gone"); await wait(260); } saved.classList.add("in"); await wait(3200); },
+        reset() { wrap.classList.remove("done"); lid.classList.remove("open"); copies.forEach((c) => c.getAnimations().forEach((an) => an.cancel())); saved.textContent = "+0 GB"; },
+        async run() {
+          await wait(1100);
+          lid.classList.add("open");
+          const k = wrap.offsetWidth / wrap.getBoundingClientRect().width, b = bin.getBoundingClientRect();
+          for (const [i, c] of [...copies].reverse().entries()) {
+            const r = c.getBoundingClientRect(), base = getComputedStyle(c).transform;
+            const dx = (b.left + b.width / 2 - (r.left + r.width / 2)) * k, dy = (b.top + b.height * 0.25 - (r.top + r.height / 2)) * k;
+            c.animate([{ transform: base }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 70}px) ${base} scale(.6)`, offset: 0.5 }, { transform: `translate(${dx}px, ${dy}px) ${base} scale(.12)`, opacity: 0 }],
+              { duration: 820, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" });
+            await wait(420);
+            const from = 1.8 * i;
+            tween(from, from + 1.8, 500, (v) => (saved.textContent = "+" + gb(v)));
+          }
+          await wait(700);
+          lid.classList.remove("open");
+          wrap.classList.add("done");
+          await wait(3400);
+        },
       };
     },
     history(card) {
@@ -1273,13 +1332,19 @@
         async run() { await wait(1500); u.classList.add("press"); await wait(180); u.classList.remove("press"); list.classList.add("undone"); await wait(3400); },
       };
     },
-    lighter(card) {
-      const rows = $$(".row", card), freed = $("#freed", card), sizes = [14.8, 0.1, 139, 20.4];
+    watch(card) {
+      const f = $("#wfree", card), bar = $("#wbarI", card), btn = $("#wbtn", card), kic = $("#kic", card), panel = $("#wpanel", card);
+      const set = (v) => { f.textContent = gb(v); bar.style.width = (((256 - v) / 256) * 100).toFixed(1) + "%"; const low = v < 10; panel.classList.toggle("low", low); kic.classList.toggle("low", low); };
       return {
-        reset() { rows.forEach((r) => r.classList.remove("gone")); freed.textContent = "0 GB"; },
+        reset() { panel.classList.remove("ok", "warn"); set(14.2); },
         async run() {
-          await wait(1000); let total = 0;
-          for (let i = 0; i < rows.length; i++) { rows[i].classList.add("gone"); const from = total; total += sizes[i]; tween(from, total, 500, (v) => (freed.textContent = gb(v))); await wait(520); }
+          await wait(800);
+          await tween(14.2, 6.4, 1700, set);
+          panel.classList.add("warn");
+          await wait(1500);
+          btn.classList.add("press"); await wait(180); btn.classList.remove("press");
+          panel.classList.replace("warn", "ok");
+          await tween(6.4, 47.4, 1500, set);
           await wait(3200);
         },
       };
