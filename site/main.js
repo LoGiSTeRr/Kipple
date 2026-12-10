@@ -205,22 +205,6 @@
   ];
   const stoneDefs = (pre) => Object.entries(KIND).map(([k, v]) =>
     `<radialGradient id="${pre}-${k}" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="${mixHex(v.c, "#ffffff", 0.42)}"/><stop offset=".5" stop-color="${v.c}"/><stop offset="1" stop-color="${v.d}"/></radialGradient>`).join("");
-  // Drop circles into a box one by one; each settles at the lowest spot it fits (y measured up from the floor).
-  function dropPack(items, W, k) {
-    const out = [];
-    for (const it of items) {
-      const r = Math.max(4.5, k * Math.sqrt(it.g));
-      let best = null;
-      for (let x = r; x <= W - r; x += 2) {
-        let y = r;
-        for (const q of out) { const dx = x - q.x, R = r + q.r + 1.5; if (dx < R && dx > -R) y = Math.max(y, q.y + Math.sqrt(R * R - dx * dx)); }
-        const sc = y + Math.abs(x - it.pref) * 0.05;
-        if (!best || sc < best.s) best = { x, y, s: sc };
-      }
-      out.push(Object.assign(it, { r, x: best.x, y: best.y }));
-    }
-    return out;
-  }
   // Pack circles as tightly as possible around a centre (largest first).
   function spiralPack(items, gap = 3, seed = 1) {
     const rng = makeRng(seed), out = [];
@@ -239,6 +223,68 @@
     return out;
   }
 
+  // ---------- A tiny, deterministic physics world for the jar (Verlet circles, fixed 240 Hz steps) ----------
+  const JAR_GEO = { L: 33, R: 347, floor: 475, neckY: 78, neckL: 103, neckR: 277, mid: 190 };
+  class World {
+    constructor(list) { this.list = list; this.alive = list.map(() => false); this.s = 0; this.events = []; this.calm = 0; this.maxV = 0; }
+    at(delay, fn) { this.events.push([this.s + delay, fn]); }
+    drop(i) {
+      const b = this.list[i];
+      if (b.gone) return;
+      b.x = JAR_GEO.mid + b.sx * (84 - b.r); b.y = -b.r - 8; b.px = b.x - b.svx / 240; b.py = b.y - 340 / 240;
+      this.alive[i] = true; this.calm = 0;
+    }
+    put(i, x, y) { const b = this.list[i]; b.x = b.px = x; b.y = b.py = y; this.alive[i] = true; this.calm = 0; }
+    kill(i) { this.alive[i] = false; this.calm = 0; }
+    get quiet() { return !this.events.length && this.maxV < 0.25; }
+    get settled() { return !this.events.length && this.calm > 48; }
+    step() {
+      const list = this.list, n = list.length, alive = this.alive, G = 2600 / 57600;
+      if (this.events.length) {
+        const due = this.events.filter((e) => e[0] <= this.s);
+        if (due.length) { this.events = this.events.filter((e) => e[0] > this.s); due.forEach((e) => e[1]()); }
+      }
+      let maxV = 0;
+      for (let i = 0; i < n; i++) {
+        if (!alive[i]) continue;
+        const b = list[i];
+        let vx = (b.x - b.px) * 0.988, vy = (b.y - b.py) * 0.988;
+        if (vx * vx + vy * vy < 0.0016) { vx = 0; vy = 0; }
+        b.px = b.x; b.py = b.y; b.x += vx; b.y += vy + G;
+        const v = Math.abs(vx) + Math.abs(vy); if (v > maxV) maxV = v;
+      }
+      for (let it = 0; it < 7; it++) {
+        for (let i = 0; i < n; i++) {
+          if (!alive[i]) continue;
+          const a = list[i];
+          for (let j = i + 1; j < n; j++) {
+            if (!alive[j]) continue;
+            const b = list[j], dx = b.x - a.x, dy = b.y - a.y, R = a.r + b.r;
+            if (dx > R || dx < -R || dy > R || dy < -R) continue;
+            const d2 = dx * dx + dy * dy;
+            if (d2 >= R * R || d2 < 1e-9) continue;
+            const d = Math.sqrt(d2), o = (R - d) / d, ma = a.r * a.r, mb = b.r * b.r, wa = mb / (ma + mb), wb = ma / (ma + mb);
+            a.x -= dx * o * wa; a.y -= dy * o * wa; b.x += dx * o * wb; b.y += dy * o * wb;
+          }
+        }
+        for (let i = 0; i < n; i++) {
+          if (!alive[i]) continue;
+          const b = list[i];
+          if (b.y > JAR_GEO.floor - b.r) { b.y = JAR_GEO.floor - b.r; b.px = b.x - (b.x - b.px) * 0.85; }
+          if (b.y > -12) {
+            // Below the neck the jar is straight-sided: pebbles never rest up in the shoulders.
+            const L = b.y <= JAR_GEO.neckY ? JAR_GEO.neckL : JAR_GEO.L, R = b.y <= JAR_GEO.neckY ? JAR_GEO.neckR : JAR_GEO.R;
+            if (b.x < L + b.r) { b.x = L + b.r; b.py = b.y - (b.y - b.py) * 0.9; }
+            if (b.x > R - b.r) { b.x = R - b.r; b.py = b.y - (b.y - b.py) * 0.9; }
+          }
+        }
+      }
+      this.maxV = maxV;
+      this.calm = maxV < 0.06 ? this.calm + 1 : 0;
+      this.s++;
+    }
+  }
+
   if (clip && ui && screen) heroScene();
   function heroScene() {
     const fit = () => { ui.style.transform = `scale(${screen.clientWidth / 1200})`; };
@@ -250,80 +296,162 @@
     const sbStorage = $("#sbStorage"), sbDown = $("#sbDown");
 
     // ---- Act 1: the jar ----
-    const DISK = 256, START_FREE = 6.4, SAFE_GB = 41;
-    const cboard = $("#cboard"), jarSvg = $("#jarSvg"), tip = $("#ptip"), jkey = $("#jkey");
-    const binSand = $("#binSand"), lvl = $("#lvl"), lvlLine = $("#lvlLine");
-    const JAR = { left: 32, floor: 476, W: 316, H: 362 };
+    const DISK = 256, START_FREE = 6.4, SAFE_GB = 41, PEBBLE = 10;
+    const cboard = $("#cboard"), jarSvg = $("#jarSvg"), jarBox = $("#jar"), tip = $("#ptip"), jkey = $("#jkey");
+    const lvl = $("#lvl"), lvlLine = $("#lvlLine");
+    const OUTER = "M96 40 L96 58 C96 74 26 78 26 112 L26 448 Q26 482 60 482 L320 482 Q354 482 354 448 L354 112 C354 78 284 74 284 58 L284 40 Z";
+    const INNER = "M102 44 L102 60 C102 80 32 82 32 114 L32 446 Q32 476 62 476 L318 476 Q348 476 348 446 L348 114 C348 82 278 80 278 60 L278 44 Z";
     const pebs = buildJar();
+    let world = new World(pebs), raf = 0, last = 0, acc = 0, speed = 1, waiters = [], snapped = false;
 
-    function buildJar() {
-      const rng = makeRng(11);
-      const items = SPEC.map(([k, g], i) => ({ k, g, i, pref: rng() * JAR.W, key: g * (0.5 + rng()) }))
-        .sort((a, b) => b.key - a.key);
-      let lo = 2, hi = 40;
-      for (let n = 0; n < 16; n++) {
-        const mid = (lo + hi) / 2, top = Math.max(...dropPack(items, JAR.W, mid).map((q) => q.y + q.r));
-        top > JAR.H * 0.975 ? (hi = mid) : (lo = mid);
+    function grainURL() {
+      const c = document.createElement("canvas"); c.width = c.height = 96;
+      const x = c.getContext("2d"), img = x.createImageData(96, 96), r = makeRng(17);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = r(), dark = v < 0.55;
+        img.data[i] = dark ? 62 : 255; img.data[i + 1] = dark ? 48 : 252; img.data[i + 2] = dark ? 30 : 244;
+        img.data[i + 3] = Math.floor(Math.pow(Math.abs(v - 0.5) * 2, 2.2) * 120);
       }
-      dropPack(items, JAR.W, lo);
-      const shape = makeRng(5);
-      let html = `<defs>${stoneDefs("pg")}
-          <clipPath id="jarIn"><path d="M102 44 L102 60 C102 80 32 82 32 114 L32 446 Q32 476 62 476 L318 476 Q348 476 348 446 L348 114 C348 82 278 80 278 60 L278 44 Z"/></clipPath>
-          <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".8" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#7d6a4f" stop-opacity=".12"/></linearGradient>
-          <linearGradient id="cork" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2b083"/><stop offset="1" stop-color="#a98457"/></linearGradient>
-          <filter id="jshadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+      x.putImageData(img, 0, 0);
+      return c.toDataURL();
+    }
+    function buildJar() {
+      // Same order and sizes as the calibrated pour: the jar always ends up "almost full".
+      const rng = makeRng(11);
+      const list = SPEC.map(([k, g], i) => ({ k, g, i, key: g * (0.35 + rng() * 1.3), sx: rng() * 2 - 1, svx: (rng() * 2 - 1) * 60 }))
+        .sort((a, b) => b.key - a.key);
+      list.forEach((b) => (b.r = Math.max(5, PEBBLE * Math.sqrt(b.g))));
+      const specks = Array.from({ length: 70 }, (_, i) => { const q = makeRng(40 + i); return `<circle cx="${(92 + q() * 196).toFixed(1)}" cy="${(16 + q() * 28).toFixed(1)}" r="${(0.5 + q() * 1.1).toFixed(1)}"/>`; }).join("");
+      jarSvg.innerHTML = `<defs>${stoneDefs("pg")}
+          <pattern id="grain" patternUnits="userSpaceOnUse" width="96" height="96"><image href="${grainURL()}" width="96" height="96"/></pattern>
+          <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".42" stop-color="#3c2c14" stop-opacity="0"/><stop offset="1" stop-color="#3c2c14" stop-opacity=".24"/></linearGradient>
+          <clipPath id="jarIn"><path d="${INNER}"/></clipPath>
+          <linearGradient id="glassBody" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".1" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset=".82" stop-color="#e6efe9" stop-opacity=".12"/><stop offset="1" stop-color="#5f5240" stop-opacity=".2"/></linearGradient>
+          <linearGradient id="glint" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="scanFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa08f" stop-opacity="0"/><stop offset=".5" stop-color="#2fa08f" stop-opacity=".22"/><stop offset="1" stop-color="#2fa08f" stop-opacity="0"/></linearGradient>
+          <linearGradient id="cork" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcbb8c"/><stop offset=".55" stop-color="#c49a68"/><stop offset="1" stop-color="#9c754a"/></linearGradient>
+          <linearGradient id="kraft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6cfa6"/><stop offset="1" stop-color="#cfb084"/></linearGradient>
+          <radialGradient id="caustic"><stop offset="0" stop-color="#fffaf0" stop-opacity="1"/><stop offset="1" stop-color="#fffaf0" stop-opacity="0"/></radialGradient>
+          <filter id="jshadow" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+          <filter id="soft4" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
         </defs>
-        <ellipse cx="190" cy="488" rx="170" ry="12" fill="#5b4a30" opacity=".22" filter="url(#jshadow)"/>
-        <path d="M96 40 L96 58 C96 74 26 78 26 112 L26 448 Q26 482 60 482 L320 482 Q354 482 354 448 L354 112 C354 78 284 74 284 58 L284 40 Z" fill="rgba(255,255,255,.34)"/>
-        <g clip-path="url(#jarIn)"><g id="pebLayer"></g><rect id="scanL" x="20" y="0" width="340" height="3" rx="1.5" fill="#0e7468" opacity="0"/></g>
-        <path d="M96 40 L96 58 C96 74 26 78 26 112 L26 448 Q26 482 60 482 L320 482 Q354 482 354 448 L354 112 C354 78 284 74 284 58 L284 40 Z" fill="url(#glass)" stroke="rgba(70,58,40,.32)" stroke-width="2" pointer-events="none"/>
-        <path d="M44 132 Q40 300 46 440" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45" fill="none" pointer-events="none"/>
-        <path d="M62 150 Q59 230 62 300" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".4" fill="none" pointer-events="none"/>
-        <path d="M336 140 Q340 300 334 450" stroke="#6e5c43" stroke-width="2" opacity=".14" fill="none" pointer-events="none"/>
-        <g id="lid"><rect x="88" y="14" width="204" height="32" rx="9" fill="url(#cork)"/>
-        <path d="M100 24 H280 M104 32 H270 M98 39 H284" stroke="#8d6a43" stroke-width="1" opacity=".35"/>
-        <rect x="92" y="16" width="196" height="5" rx="2.5" fill="#fff" opacity=".25"/></g>`;
-      jarSvg.innerHTML = html;
-      const layer = $("#pebLayer", jarSvg);
-      items.forEach((p) => {
-        const K = KIND[p.k], hidden = SYS_KINDS.includes(p.k), s = Math.min(22, p.r * 0.78);
-        p.y0 = p.y; p.x0 = p.x; p.known = !hidden; p.gone = false;
+        <ellipse cx="208" cy="487" rx="178" ry="13" fill="#4d3c22" opacity=".22" filter="url(#jshadow)"/>
+        <ellipse cx="232" cy="487" rx="74" ry="5" fill="url(#caustic)" opacity=".95" filter="url(#soft4)"/>
+        <path d="${OUTER}" fill="rgba(238,244,240,.42)"/>
+        <path d="${INNER}" fill="none" stroke="#fff" stroke-width="1" opacity=".55"/>
+        <g clip-path="url(#jarIn)">
+          <g id="pebLayer"></g>
+          <g id="scanG" opacity="0"><rect x="20" y="-44" width="340" height="88" fill="url(#scanFill)"/><rect x="20" y="-.8" width="340" height="1.6" fill="#8fdccd"/></g>
+          <g class="glint" opacity=".45"><rect x="-110" y="-20" width="64" height="540" fill="url(#glint)"/></g>
+          <g id="room"><text class="r1" x="190" y="0">47.4 GB</text><text class="r2" x="190" y="19">of room again</text></g>
+        </g>
+        <path d="${OUTER}" fill="url(#glassBody)" stroke="rgba(70,58,40,.34)" stroke-width="2" pointer-events="none"/>
+        <path d="${INNER}" fill="none" stroke="rgba(70,58,40,.13)" stroke-width="1.2" pointer-events="none"/>
+        <g pointer-events="none" fill="none" stroke-linecap="round">
+          <path d="M44 134 Q39 300 45 440" stroke="#fff" stroke-width="9" opacity=".42"/>
+          <path d="M61 150 Q58 230 61 302" stroke="#fff" stroke-width="3.5" opacity=".42"/>
+          <path d="M112 66 C76 74 46 88 39 112" stroke="#fff" stroke-width="4" opacity=".5"/>
+          <path d="M338 140 Q342 300 336 452" stroke="#5f5240" stroke-width="2.2" opacity=".14"/>
+          <path d="M44 470 Q190 492 336 470" stroke="#fff" stroke-width="3" opacity=".55"/>
+          <path d="M62 478 Q190 491 318 478" stroke="#5f5240" stroke-width="1.4" opacity=".14"/>
+        </g>
+        <rect x="91" y="40" width="198" height="13" rx="6.5" fill="rgba(255,255,255,.4)" stroke="rgba(70,58,40,.3)" stroke-width="1.5" pointer-events="none"/>
+        <g id="lid" class="off"><rect x="86" y="10" width="208" height="36" rx="10" fill="url(#cork)"/>
+          <g fill="#7d5a35" opacity=".32">${specks}</g>
+          <rect x="90" y="12" width="200" height="6" rx="3" fill="#fff" opacity=".28"/>
+          <rect x="86" y="40" width="208" height="6" rx="3" fill="#6d4e2c" opacity=".22"/></g>
+        <g id="twine" pointer-events="none">
+          <path d="M95 63 Q190 71 285 63" fill="none" stroke="#a8875a" stroke-width="2.4" stroke-dasharray="3.2 1.4"/>
+          <path d="M98 64 C62 72 30 96 8 146" fill="none" stroke="#a8875a" stroke-width="1.6"/>
+        </g>
+        <g id="tag"><rect x="-40" y="140" width="94" height="56" rx="7" fill="url(#kraft)" stroke="#b49064" stroke-width="1"/>
+          <rect x="-35" y="145" width="84" height="46" rx="5" fill="none" stroke="#a88457" stroke-width=".8" stroke-dasharray="2.5 2" opacity=".7"/>
+          <circle cx="7" cy="150" r="3.2" fill="#f3ede2" stroke="#a88457" stroke-width="1"/>
+          <text class="t1" x="7" y="172">Macintosh HD</text><text class="t2" x="7" y="185">256 GB</text></g>`;
+      const layer = $("#pebLayer", jarSvg), shape = makeRng(5);
+      list.forEach((p, i) => {
+        const K = KIND[p.k], hidden = SYS_KINDS.includes(p.k), s = Math.min(22, p.r * 0.78), d = stonePath(p.r, shape);
+        const cls = K.tag || { os: "o", apps: "a", docs: "d", pics: "p" }[p.k];
         const g = document.createElementNS(NS, "g");
-        g.setAttribute("class", "pb");
-        g.innerHTML = `<g class="pin"><path class="st" d="${stonePath(p.r, shape)}" fill="url(#pg-${hidden ? "sys" : p.k})"/>
-          <ellipse cx="${(-p.r * 0.32).toFixed(1)}" cy="${(-p.r * 0.36).toFixed(1)}" rx="${(p.r * 0.34).toFixed(1)}" ry="${(p.r * 0.18).toFixed(1)}" fill="#fff" opacity=".22"/>
+        g.setAttribute("class", `pb ${cls}`);
+        g.style.display = "none";
+        g.innerHTML = `<g class="pin"><path class="st" d="${d}" fill="url(#pg-${hidden ? "sys" : p.k})"/>
+          <path d="${d}" fill="url(#grain)" opacity=".5"/><path d="${d}" fill="url(#shade)"/>
+          <ellipse cx="${(-p.r * 0.32).toFixed(1)}" cy="${(-p.r * 0.38).toFixed(1)}" rx="${(p.r * 0.36).toFixed(1)}" ry="${(p.r * 0.18).toFixed(1)}" fill="#fff" opacity=".26"/>
+          <path class="fl" d="${d}" fill="#fff" opacity="0"/>
           ${K.icon && p.r > 10 ? `<use class="ic" href="#${K.icon}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}"/>` : ""}
           ${hidden && p.r > 11 ? `<text class="q" y="${(p.r * 0.24).toFixed(1)}" font-size="${(p.r * 0.7).toFixed(1)}">?</text>` : ""}
           ${K.tag === "s" && p.r > 9 ? `<g class="bd" transform="translate(${(p.r * 0.62).toFixed(1)} ${(-p.r * 0.55).toFixed(1)})"><circle r="6.5" fill="#0e7468" stroke="#fff" stroke-width="1.5"/><path d="M-2.6 0.2 L-0.7 2.1 L2.8 -1.8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
           ${K.tag === "l" ? `<circle class="lk" r="${(p.r + 3).toFixed(1)}" fill="none" stroke="#c8802a" stroke-width="1.6" stroke-dasharray="3 3.5"/>` : ""}</g>`;
         layer.appendChild(g);
-        p.el = g; p.pin = $(".pin", g);
+        Object.assign(p, { el: g, pin: $(".pin", g), known: !hidden, gone: false, vis: false, x: 190, y: -100 });
         g.addEventListener("mouseenter", () => showTip(p));
         g.addEventListener("mouseleave", () => tip.classList.remove("on"));
+        g.addEventListener("click", () => pick(p, i));
       });
-      return items;
+      return list;
     }
-    const sx = (p) => JAR.left + p.x, sy = (p, y = p.y) => JAR.floor - y;
-    function place(p, y = p.y, snap = false) {
-      p.y = y;
-      p.el.style.transition = snap ? "none" : "";
-      p.el.style.transform = `translate(${sx(p)}px, ${sy(p)}px)`;
+
+    // ---- the live world ----
+    function draw() {
+      for (let i = 0; i < pebs.length; i++) {
+        const b = pebs[i], on = world.alive[i];
+        if (on !== b.vis) { b.vis = on; b.el.style.display = on ? "" : "none"; }
+        if (on) b.el.setAttribute("transform", `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)})`);
+      }
     }
+    function tick(now) {
+      const el = Math.min(48, now - last); last = now;
+      acc += el * 0.24 * speed;
+      let n = 0;
+      while (acc >= 1 && n < 90) { world.step(); acc -= 1; n++; }
+      draw();
+      if (waiters.length) waiters = waiters.filter((w) => (w.test() ? (w.res(), false) : true));
+      if (world.settled && !waiters.length) { raf = 0; acc = 0; return; }
+      raf = requestAnimationFrame(tick);
+    }
+    function runWorld(sp) { if (sp) speed = sp; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+    function stopWorld() { if (raf) cancelAnimationFrame(raf); raf = 0; acc = 0; waiters = []; }
+    const until = (t, test) => new Promise((res) => { waiters.push({ test, res }); runWorld(); }).then(() => sleep(0, t));
+    const fastForward = () => { while (!world.settled && world.s < 6000) world.step(); draw(); };
+
     function reveal(p, on) {
       p.known = on || !SYS_KINDS.includes(p.k);
       p.el.classList.toggle("known", p.known);
       $(".st", p.el).setAttribute("fill", `url(#pg-${p.known ? p.k : "sys"})`);
     }
+    function flash(p, a = 0.7, lift = false) {
+      $(".fl", p.el).animate([{ opacity: 0 }, { opacity: a }, { opacity: 0 }], { duration: lift ? 300 : 460, easing: "ease-out" });
+      if (lift) p.pin.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }], { duration: 260, easing: "cubic-bezier(.3,1.4,.5,1)", fill: "forwards" });
+      else p.pin.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: 420, easing: ease });
+    }
+    function focus(f) {
+      jarSvg.dataset.focus = f || "";
+      $$(".kr[data-f]", jkey).forEach((r) => r.classList.toggle("on", r.dataset.f === f));
+    }
     function showTip(p) {
       const K = KIND[p.known ? p.k : "sys"], jp = boxIn(jarSvg, cboard);
-      tip.innerHTML = p.known ? `<b>${K.name}</b> · ${gb(p.g)}${K.tag === "s" ? " · safe to clean" : K.tag === "l" ? " · yours to decide" : ""}` : `<b>System Data</b> · what is this?`;
-      tip.style.left = jp.x + sx(p) + "px"; tip.style.top = jp.y + sy(p) - p.r - 8 + "px";
+      tip.innerHTML = p.known ? `<b>${K.name}</b> · ${gb(p.g)}${K.tag === "s" ? (scanned ? " · click to clean" : " · safe to clean") : K.tag === "l" ? " · yours to decide" : ""}` : `<b>System Data</b> · what is this?`;
+      tip.style.left = jp.x + p.x + "px"; tip.style.top = jp.y + p.y - p.r - 8 + "px";
       tip.classList.add("on");
     }
-    function level(snap) {
-      const live = pebs.filter((p) => !p.gone), top = Math.max(...live.map((p) => p.y + p.r)), y = sy(null, top) - 3;
-      [lvl, lvlLine].forEach((el) => { el.style.transition = snap ? "none" : ""; el.style.transform = `translateY(${y}px)`; });
+    function level() {
+      const live = pebs.filter((p, i) => world.alive[i]);
+      if (!live.length) { lvl.classList.add("hide"); lvlLine.classList.add("hide"); return 476; }
+      const top = Math.min(...live.map((p) => p.y - p.r)), y = top - 3;
+      [lvl, lvlLine].forEach((el) => { el.classList.remove("hide"); el.style.transform = `translateY(${y}px)`; });
+      return top;
     }
+    function room(top, on) {
+      const r = $("#room", jarSvg);
+      if (on) r.setAttribute("transform", `translate(0 ${Math.max(122, top - 34).toFixed(1)})`);
+      $(".r1", r).textContent = gb(START_FREE + freed());
+      r.classList.toggle("on", on);
+      lvl.classList.toggle("quiet", on);
+    }
+    const freed = () => pebs.reduce((a, p) => a + (p.gone ? p.g : 0), 0);
+    const safeLeft = () => pebs.filter((p) => KIND[p.k].tag === "s" && !p.gone);
+    function snapshot() { pebs.forEach((p) => { p.hx = p.x; p.hy = p.y; }); snapped = true; }
 
     // Numbers glide toward their goal, so overlapping updates stay smooth.
     const live = { free: START_FREE, bin: 0 }, goal = { free: START_FREE, bin: 0 };
@@ -333,8 +461,8 @@
       for (const k in goal) { const d = goal[k] - live[k]; if (Math.abs(d) > 0.04) { live[k] += d * (reduce ? 1 : 0.09); moving = true; } else live[k] = goal[k]; }
       setFree(live.free);
       $("#binN").textContent = gb(live.bin);
-      const h = (live.bin / SAFE_GB) * 78;
-      binSand.setAttribute("y", 132 - h); binSand.setAttribute("height", h);
+      const h = (live.bin / SAFE_GB) * 80, top = 140 - h;
+      $("#binSand").setAttribute("d", h < 0.5 ? "" : `M18 ${(top + 9).toFixed(1)} Q60 ${(top - 9).toFixed(1)} 102 ${(top + 9).toFixed(1)} L102 150 L18 150 Z`);
       pumping = moving; if (moving) requestAnimationFrame(pump);
     }
     const push = () => { if (!pumping) { pumping = true; requestAnimationFrame(pump); } };
@@ -381,6 +509,7 @@
       notice.classList.remove("in");
       if (a === "clean") {
         if (cleaned) { say("Room to <span class=\"ac\">breathe</span> again", `${gb(free)} free of ${DISK} GB`); setBtn("Cleaned", false); }
+        else if (freed()) { say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(free)} free of ${DISK} GB`); setBtn(`Free up ${gb(SAFE_GB - freed())}`); }
         else { say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(free)} free of ${DISK} GB`); setBtn(`Free up ${gb(SAFE_GB)}`); }
       } else {
         const sorted = $$(".slot.on").length > 0;
@@ -389,121 +518,167 @@
       }
     }
 
-    function resetClean() {
-      cleaned = false; scanned = false;
-      pebs.forEach((p) => { p.gone = false; p.x = p.x0; p.pin.getAnimations().forEach((an) => an.cancel()); reveal(p, false); place(p, p.y0, true); });
-      jkey.classList.remove("scanned");
-      $("#lid", jarSvg).classList.toggle("open", false);
+    function emptyJar() {
+      stopWorld();
+      pebs.forEach((p) => { p.gone = p.counted = false; p.vis = null; p.pin.getAnimations().forEach((an) => an.cancel()); reveal(p, false); });
+      world = new World(pebs); draw();
+      scanned = cleaned = snapped = false;
+      jkey.classList.remove("scanned"); jarSvg.classList.remove("scanned"); focus(null);
+      $("#lid", jarSvg).setAttribute("class", "off");
+      room(476, false); level();
       $$(".dust", cboard).forEach((d) => d.remove());
       jump(START_FREE, 0);
-      level(true);
+    }
+    async function pour(t) {
+      say("This is <span class=\"ac\">your Mac</span>", "Everything on it, one pebble at a time…", true);
+      setBtn(`Free up ${gb(SAFE_GB)}`, false);
+      pebs.forEach((p, i) => world.at(i * 8, () => world.drop(i)));
+      if (reduce) fastForward(); else { runWorld(2.1); await until(t, () => world.quiet); }
+      closeJar();
+      level();
+      say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(START_FREE)} free of ${DISK} GB`);
+      setBtn(`Free up ${gb(SAFE_GB)}`);
+    }
+    function closeJar() {
+      if (!snapped) snapshot();
+      const lid = $("#lid", jarSvg);
+      if (lid.classList.contains("off") || lid.classList.contains("open")) {
+        lid.setAttribute("class", "");
+        if (!reduce) {
+          jarBox.animate([{ transform: "translateY(0)" }, { transform: "translateY(2.5px)", offset: 0.35 }, { transform: "translateY(0)" }], { duration: 420, delay: 380, easing: "ease-out" });
+          $("#tag", jarSvg).animate([{ rotate: "0deg" }, { rotate: "9deg", offset: 0.3 }, { rotate: "-5deg", offset: 0.6 }, { rotate: "2deg", offset: 0.8 }, { rotate: "0deg" }], { duration: 1600, delay: 380, easing: "ease-out", composite: "add" });
+        }
+      }
     }
     async function scan(t) {
       if (scanned) return;
       say(null, "Looking inside System Data…", true);
-      const sl = $("#scanL", jarSvg), dur = reduce ? 1 : 1900;
-      sl.animate([{ transform: `translateY(${JAR.floor}px)`, opacity: 0 }, { transform: `translateY(${JAR.floor - 20}px)`, opacity: 0.85, offset: 0.06 },
-        { transform: `translateY(110px)`, opacity: 0.85, offset: 0.94 }, { transform: "translateY(100px)", opacity: 0 }], { duration: dur, easing: "cubic-bezier(.45,0,.4,1)" });
-      pebs.filter((p) => !p.known).forEach((p) => setTimeout(() => {
-        if (t !== token) return;
-        reveal(p, true);
-        p.pin.animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 420, easing: ease });
-      }, ((p.y - p.r * 0.5) / JAR.H) * dur * 0.92));
+      const dur = reduce ? 1 : 2100;
+      $("#scanG", jarSvg).animate([{ transform: "translateY(482px)", opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.9 }, { transform: "translateY(96px)", opacity: 0 }], { duration: dur, easing: "cubic-bezier(.45,0,.4,1)" });
+      pebs.forEach((p, i) => {
+        if (p.known || !world.alive[i]) return;
+        setTimeout(() => { if (t !== token) return; reveal(p, true); flash(p, 0.55); }, reduce ? 0 : Math.max(0, ((482 - p.y) / 386) * dur * 0.95));
+      });
       await sleep(dur + 200, t);
-      jkey.classList.add("scanned");
+      pebs.forEach((p) => reveal(p, true));
       scanned = true;
-      say(null, `Found ${gb(SAFE_GB)} that's safe to clean`);
+      jkey.classList.add("scanned"); jarSvg.classList.add("scanned");
+      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · click a pebble, or clean it all`);
     }
     function dust(p, jp, mouth) {
-      const K = KIND[p.k], n = Math.min(40, Math.round(10 + p.r * 1.1));
-      const cx = jp.x + sx(p), cy = jp.y + sy(p);
+      const K = KIND[p.k], n = Math.min(44, Math.round(12 + p.r * 1.15));
+      const cx = jp.x + p.x, cy = jp.y + p.y;
       const q = (a, c, b, t) => ({ x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.x + t * t * b.x, y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.y + t * t * b.y });
       for (let i = 0; i < n; i++) {
         const d = document.createElement("i");
-        d.className = "dust";
-        const sz = rnd(2, 4.6);
+        d.className = "dust" + (Math.random() < 0.12 ? " glow" : "");
+        const sz = rnd(2, 4.8);
         d.style.width = d.style.height = sz + "px";
         d.style.background = Math.random() < 0.5 ? K.c : K.d;
         cboard.appendChild(d);
         const a = rnd(0, Math.PI * 2), rr = Math.sqrt(Math.random()) * p.r * 0.85;
         const s0 = { x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr };
-        const b0 = { x: s0.x + Math.cos(a) * rnd(3, 10), y: s0.y + Math.sin(a) * rnd(3, 10) - 4 };
-        const neck = { x: jp.x + 190 + rnd(-44, 44), y: jp.y + rnd(14, 34) };
-        const end = { x: mouth.x + rnd(-24, 24), y: mouth.y + rnd(-2, 10) };
+        const b0 = { x: s0.x + Math.cos(a) * rnd(4, 12), y: s0.y + Math.sin(a) * rnd(4, 12) - 5 };
+        const neck = { x: jp.x + 190 + rnd(-44, 44), y: jp.y + rnd(16, 36) };
+        const end = { x: mouth.x + rnd(-22, 22), y: mouth.y + rnd(-2, 8) };
         const c1 = { x: b0.x + (neck.x - b0.x) * 0.3, y: neck.y + 40 };
-        const c2 = { x: (neck.x + end.x) / 2 + rnd(-24, 24), y: Math.min(neck.y, end.y) - rnd(8, 40) };
-        const kf = [{ transform: `translate(${s0.x}px, ${s0.y}px)`, opacity: 0 }, { transform: `translate(${b0.x}px, ${b0.y}px)`, opacity: 1, offset: 0.08 }];
-        for (let j = 1; j <= 5; j++) { const pt = q(b0, c1, neck, j / 5); kf.push({ transform: `translate(${pt.x}px, ${pt.y}px)`, offset: 0.08 + j * 0.07 }); }
-        for (let j = 1; j <= 6; j++) { const pt = q(neck, c2, end, j / 6); kf.push({ transform: `translate(${pt.x}px, ${pt.y}px) scale(${1 - j * 0.06})`, offset: 0.43 + j * 0.095 }); }
-        kf.forEach((k, j) => (k.offset = j === 0 ? 0 : j === kf.length - 1 ? 1 : Math.min(0.99, +k.offset.toFixed(3))));
+        const c2 = { x: (neck.x + end.x) / 2 + rnd(-24, 24), y: Math.min(neck.y, end.y) - rnd(10, 44) };
+        const kf = [{ transform: `translate(${s0.x}px, ${s0.y}px)`, opacity: 0 }, { transform: `translate(${b0.x}px, ${b0.y}px)`, opacity: 1 }];
+        for (let j = 1; j <= 5; j++) { const pt = q(b0, c1, neck, j / 5); kf.push({ transform: `translate(${pt.x}px, ${pt.y}px)` }); }
+        for (let j = 1; j <= 6; j++) { const pt = q(neck, c2, end, j / 6); kf.push({ transform: `translate(${pt.x}px, ${pt.y}px) scale(${1 - j * 0.06})` }); }
+        kf.forEach((k, j) => (k.offset = j === 0 ? 0 : j === kf.length - 1 ? 1 : Math.min(0.99, +(j === 1 ? 0.08 : j <= 6 ? 0.08 + (j - 1) * 0.07 : 0.43 + (j - 6) * 0.095).toFixed(3))));
         kf[kf.length - 1].opacity = 0.85;
-        const an = d.animate(kf, { duration: reduce ? 1 : rnd(1500, 1900), delay: reduce ? 0 : rnd(0, 320), easing: "cubic-bezier(.4,.1,.4,1)", fill: "both" });
+        const an = d.animate(kf, { duration: reduce ? 1 : rnd(1450, 1850), delay: reduce ? 0 : rnd(0, 300), easing: "cubic-bezier(.4,.1,.4,1)", fill: "both" });
         an.onfinish = () => d.remove();
       }
     }
+    // Each pebble adds to the counters exactly once, whether its dust has landed yet or not.
+    function count(p) { if (p.counted || !p.gone) return; p.counted = true; goal.bin += p.g; goal.free += p.g; push(); }
+    function vanish(p, i, t, jp, mouth) {
+      p.gone = true;
+      dust(p, jp, mouth);
+      world.kill(i);
+      $("#binLid").classList.add("open");
+      setTimeout(() => { if (t !== token && auto) return; count(p); }, reduce ? 0 : 1450);
+    }
     async function clean(t) {
       await scan(t);
+      const safe = pebs.map((p, i) => [p, i]).filter(([p, i]) => KIND[p.k].tag === "s" && !p.gone).sort((a, b) => a[0].y - b[0].y);
+      if (!safe.length) return finish(t);
+      if (!snapped) snapshot();
       setBtn("Cleaning…", false);
       say(null, "Moving to the Trash…", true);
-      const jp = boxIn(jarSvg, cboard), bp = boxIn($("#binSvg"), cboard), mouth = { x: bp.x + 60, y: bp.y + 40 };
-      const safe = pebs.filter((p) => KIND[p.k].tag === "s").sort((a, b) => b.y - a.y);
-      const lid = $("#lid", jarSvg);
-      lid.classList.add("open");
-      await sleep(350, t);
-      for (const p of safe) {
-        p.gone = true;
-        p.pin.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.16)", opacity: 1, offset: 0.35 }, { transform: "scale(.15)", opacity: 0 }],
-          { duration: reduce ? 1 : 560, easing: "cubic-bezier(.5,0,.6,1)", fill: "forwards" });
-        dust(p, jp, mouth);
-        setTimeout(() => { if (t !== token) return; goal.bin += p.g; goal.free += p.g; push(); }, reduce ? 0 : 1500);
-        await sleep(150, t);
-      }
-      await sleep(1500, t);
-      lid.classList.toggle("open", false);
-      // Everything left settles down into the gaps: the level drops.
-      const rest = pebs.filter((p) => !p.gone).sort((a, b) => a.y - b.y), done = [];
-      rest.forEach((p, i) => {
-        let best = null;
-        for (let x = p.r; x <= JAR.W - p.r; x += 2) {
-          let y = p.r;
-          for (const q of done) { const dx = x - q.x, R = p.r + q.r + 1.5; if (dx < R && dx > -R) y = Math.max(y, q.y + Math.sqrt(R * R - dx * dx)); }
-          const sc = y + Math.abs(x - p.x) * 0.45;
-          if (!best || sc < best.s) best = { x, y, s: sc };
-        }
-        p.x = best.x;
-        p.el.style.transitionDelay = (i * 9) / 1000 + "s";
-        place(p, best.y);
-        done.push(p);
+      focus("s");
+      const jp = boxIn(jarSvg, cboard), bp = boxIn($("#binSvg"), cboard), mouth = { x: bp.x + 60, y: bp.y + 44 };
+      $("#lid", jarSvg).setAttribute("class", "open");
+      await sleep(320, t);
+      safe.forEach(([p, i], n) => {
+        world.at(14 + 34 * n, () => flash(p, 0.95, true));
+        world.at(70 + 34 * n, () => vanish(p, i, t, jp, mouth));
       });
-      level();
-      await sleep(1400, t);
-      rest.forEach((p) => (p.el.style.transitionDelay = ""));
-      goal.free = START_FREE + SAFE_GB; goal.bin = SAFE_GB; push();
-      cleaned = true;
-      say("Room to <span class=\"ac\">breathe</span> again", `${gb(START_FREE + SAFE_GB)} free of ${DISK} GB · everything went to the Trash`);
-      setBtn("Cleaned", false);
-      $("#nT").textContent = `Freed ${gb(SAFE_GB)}`; $("#nS").textContent = `${safe.length} things moved to the Trash`;
-      await sleep(300, t);
-      notice.classList.add("in");
+      if (reduce) fastForward(); else { runWorld(1.45); await until(t, () => world.quiet); }
+      await finish(t);
+    }
+    async function finish(t) {
+      await sleep(reduce ? 0 : 900, t);
+      closeJar();
+      $("#binLid").classList.remove("open");
+      focus(null);
+      const top = level(), all = !safeLeft().length, got = freed();
+      pebs.forEach(count);
+      room(top, true);
+      if (all) {
+        cleaned = true;
+        say("Room to <span class=\"ac\">breathe</span> again", `${gb(START_FREE + got)} free of ${DISK} GB · everything went to the Trash`);
+        setBtn("Cleaned", false);
+        $("#nT").textContent = `Freed ${gb(got)}`; $("#nS").textContent = `${pebs.filter((p) => p.gone).length} things moved to the Trash`;
+        await sleep(300, t);
+        notice.classList.add("in");
+      } else {
+        say(null, `${gb(got)} in the Trash · ${gb(SAFE_GB - got)} more is safe to clean`);
+        setBtn(`Free up ${gb(SAFE_GB - got)}`);
+      }
+    }
+    // Click a safe pebble to clean just that one.
+    function pick(p, i) {
+      if (act !== "clean" || !scanned || KIND[p.k].tag !== "s" || p.gone || !world.alive[i]) return;
+      takeOver();
+      const t = token, jp = boxIn(jarSvg, cboard), bp = boxIn($("#binSvg"), cboard), mouth = { x: bp.x + 60, y: bp.y + 44 };
+      if (!snapped) snapshot();
+      tip.classList.remove("on");
+      notice.classList.remove("in");
+      flash(p, 0.95, true);
+      setTimeout(() => {
+        if (t !== token) return;
+        vanish(p, i, t, jp, mouth);
+        runWorld(1.45);
+        clearTimeout(pick.timer);
+        pick.timer = setTimeout(() => { if (t === token && !busy) until(t, () => world.quiet).then(() => finish(t)).catch(() => {}); }, 400);
+      }, reduce ? 0 : 240);
     }
     async function undoClean(t) {
       notice.classList.remove("in");
       say(null, "Putting everything back…", true);
+      room(476, false);
       goal.free = START_FREE; goal.bin = 0; push();
-      pebs.forEach((p, i) => { p.el.style.transitionDelay = (i * 6) / 1000 + "s"; p.x = p.x0; place(p, p.y0); });
-      level();
-      await sleep(500, t);
-      pebs.filter((p) => p.gone).forEach((p, i) => {
-        p.gone = false;
+      stopWorld();
+      if (!snapped) snapshot();
+      const from = pebs.map((p) => [p.x, p.y]), back = new Set();
+      pebs.forEach((p, i) => {
+        if (!p.gone) return;
+        p.gone = p.counted = false; back.add(p); p.x = p.hx; p.y = p.hy; world.put(i, p.hx, p.hy);
         p.pin.getAnimations().forEach((an) => an.cancel());
-        p.pin.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 500, delay: i * 40, easing: ease, fill: "backwards" });
+        p.pin.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 560, delay: rnd(150, 520), easing: "cubic-bezier(.3,1.4,.5,1)", fill: "backwards" });
       });
-      level();
-      await sleep(1100, t);
-      pebs.forEach((p) => (p.el.style.transitionDelay = ""));
+      await tween(0, 1, reduce ? 1 : 820, (k) => {
+        pebs.forEach((p, i) => { if (!back.has(p) && world.alive[i]) { p.x = from[i][0] + (p.hx - from[i][0]) * k; p.y = from[i][1] + (p.hy - from[i][1]) * k; } });
+        draw();
+      });
+      pebs.forEach((p, i) => world.put(i, p.hx, p.hy));
+      draw(); level();
       cleaned = false;
       setAct("clean");
-      say(null, `Found ${gb(SAFE_GB)} that's safe to clean`);
+      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · click a pebble, or clean it all`);
     }
 
     // ---- Act 2 ----
@@ -599,24 +774,29 @@
       setAct("sort");
     }
 
-    async function restart(t) {
-      ui.classList.add("blank"); await sleep(500, t);
+    async function restart(t, first) {
+      if (!first) { ui.classList.add("blank"); await sleep(500, t); }
       cursor.style.opacity = "0";
-      setAct("clean"); resetClean(); buildPile(); setAct("clean");
+      setAct("clean"); emptyJar(); buildPile(); setAct("clean");
       ui.classList.remove("blank");
+      await sleep(first ? 200 : 450, t);
+      await pour(t);
     }
 
+    let first = true;
     async function play() {
       const t = ++token; auto = true; setChips();
       try {
-        await restart(t);
+        await restart(t, first);
+        first = false;
         while (true) {
           await sleep(700, t);
           await scan(t);
-          await sleep(800, t);
+          focus("s");
+          await sleep(1300, t);
           await click(btn, t);
           await clean(t);
-          await sleep(2400, t);
+          await sleep(2600, t);
           await click(sbDown, t);
           setAct("sort");
           await sleep(1300, t);
@@ -626,7 +806,7 @@
           await click($("#nUndo"), t);
           await undoSort(t);
           await sleep(1400, t);
-          await restart(t);
+          await restart(t, false);
         }
       } catch (e) { if (!(e instanceof Stop)) throw e; }
     }
@@ -639,8 +819,9 @@
     async function run(fn) { takeOver(); if (busy) return; busy = true; const t = token; try { await fn(t); } catch (e) { if (!(e instanceof Stop)) throw e; } finally { busy = false; } }
     const sorted = () => $$(".slot.on").length > 0;
     const cleanNow = () => run(async (t) => { if (act !== "clean") { setAct("clean"); await sleep(400, t); } if (cleaned) { await undoClean(t); await sleep(300, t); } await clean(t); });
+    const undoable = () => pebs.some((p) => p.gone);
     const sortNow = () => run(async (t) => { if (act !== "sort") { setAct("sort"); await sleep(400, t); } if (sorted()) { await undoSort(t); await sleep(300, t); } await sort(t); });
-    const undoNow = () => run(async (t) => { if (act === "clean" && cleaned) await undoClean(t); else if (act === "sort" && sorted()) await undoSort(t); });
+    const undoNow = () => run(async (t) => { if (act === "clean" && undoable()) await undoClean(t); else if (act === "sort" && sorted()) await undoSort(t); });
     const actNow = () => (act === "clean" ? cleanNow() : sortNow());
     btn.addEventListener("click", actNow);
     $("#nUndo").addEventListener("click", undoNow);
@@ -655,7 +836,12 @@
       if (!e.metaKey && !e.ctrlKey && (e.key === "c" || e.key === "C")) cleanNow();
       if (e.key === "z" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoNow(); }
     });
-    resetClean(); buildPile(); setAct("clean");
+    emptyJar(); buildPile(); setAct("clean");
+    if (reduce) { pebs.forEach((p, i) => world.at(i * 8, () => world.drop(i))); fastForward(); closeJar(); level(); }
+    $$(".kr[data-f]", jkey).forEach((r) => {
+      r.addEventListener("mouseenter", () => scanned && focus(r.dataset.f));
+      r.addEventListener("mouseleave", () => focus(null));
+    });
     let started = false;
     new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; play(); } }, { threshold: 0.2 }).observe(clip);
   }
