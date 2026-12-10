@@ -180,28 +180,49 @@
     for (let i = 0; i < n; i++) { const m = mid(pts[i], pts[(i + 1) % n]); d += `Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`; }
     return d + "Z";
   }
+  // What really fills a Mac. Names follow Kipple's own catalog. Colours are muted nods to each app, icons are our own.
+  const KIND_TINT = { a: ["#9aabc6", "#7387a6"], d: ["#dcc08c", "#bd9b5c"], p: ["#a9c2aa", "#839f86"] };
+  const mk = (c, d, icon, name, extra = {}) => ({ c, d, icon, name, ...extra });
+  const grp = (g, icon, name) => mk(KIND_TINT[g][0], KIND_TINT[g][1], icon, name, { grp: g });
   const KIND = {
-    apps: { c: "#9aabc6", d: "#7387a6", name: "Apps" },
-    docs: { c: "#dcc08c", d: "#bd9b5c", name: "Documents" },
-    pics: { c: "#a9c2aa", d: "#839f86", name: "Photos" },
-    sys: { c: "#bfb8ad", d: "#9a9388", name: "System Data" },
-    video: { c: "#e0a35a", d: "#b8793a", icon: "i-film", name: "Video previews", tag: "s" },
-    xcode: { c: "#82a6de", d: "#557bb8", icon: "i-hammer", name: "Xcode build files", tag: "s" },
-    cache: { c: "#d99d76", d: "#b07250", icon: "i-layers", name: "App caches", tag: "s" },
-    inst: { c: "#b39f84", d: "#8a765d", icon: "i-disc", name: "Old installers", tag: "s" },
-    phone: { c: "#a69bda", d: "#7a6eb6", icon: "i-phone", name: "iPhone backups", tag: "l" },
-    docker: { c: "#7dbc9b", d: "#539373", icon: "i-cube", name: "Docker disk", tag: "l" },
-    ai: { c: "#e097b4", d: "#bb6a8c", icon: "i-sparkle", name: "AI models", tag: "l" },
-    os: { c: "#c9c3b8", d: "#a39d92", name: "macOS itself" },
+    sys: mk("#bfb8ad", "#9a9388", null, "System Data"),
+    // safe to clean
+    adobe: mk("#a493ec", "#7462c9", "i-film", "Adobe video previews", { tag: "s" }),
+    xb: mk("#78a9e6", "#4579c0", "i-hammer", "Xcode build files", { tag: "s" }),
+    ios: mk("#9fb5cf", "#6f87a6", "i-devices", "Old iPhone & iPad support files", { tag: "s" }),
+    simc: mk("#8fc3e0", "#5c95b8", "i-stack", "Simulator caches", { tag: "s" }),
+    spot: mk("#79c995", "#47a066", "i-music", "Spotify cache", { tag: "s" }),
+    chr: mk("#e8bf5a", "#c4952c", "i-globe", "Chrome cache", { tag: "s" }),
+    slk: mk("#ad7fae", "#7f507f", "i-hash", "Slack cache", { tag: "s" }),
+    tg: mk("#73b9e6", "#4590c2", "i-plane", "Telegram cache", { tag: "s" }),
+    dev: mk("#de817a", "#b5544d", "i-box", "npm & Homebrew downloads", { tag: "s" }),
+    mac: mk("#c4b098", "#9a8468", "i-disc", "Old macOS installer", { tag: "s" }),
+    wall: mk("#e6a983", "#c27c55", "i-play", "Moving wallpaper videos", { tag: "s" }),
+    logs: mk("#c2b9a8", "#9c927f", "i-lines", "Logs", { tag: "s" }),
+    // yours to decide
+    phone: mk("#a69bda", "#7a6eb6", "i-phone", "iPhone & iPad backups", { tag: "l" }),
+    docker: mk("#6ea9dc", "#3d7cb5", "i-cube", "Docker disk image", { tag: "l" }),
+    wa: mk("#7fd3a0", "#45a872", "i-chat", "WhatsApp photos & videos", { tag: "l" }),
+    ai: mk("#e097b4", "#bb6a8c", "i-sparkle", "Ollama AI models", { tag: "l" }),
+    os: mk("#c9c3b8", "#a39d92", "i-gear", "macOS itself", { grp: "o" }),
+    // your own stuff
+    xcodeapp: grp("a", "i-hammer", "Xcode"), office: grp("a", "i-docs", "Microsoft Office"), fcp: grp("a", "i-clapper", "Final Cut Pro"),
+    ps: grp("a", "i-brush", "Photoshop"), logic: grp("a", "i-wave", "Logic Pro"), chromeapp: grp("a", "i-globe", "Chrome"),
+    zoom: grp("a", "i-video", "Zoom"), slackapp: grp("a", "i-hash", "Slack"), apps: grp("a", "i-grid", "Other apps"),
+    proj: grp("d", "i-fold", "Projects"), zrec: grp("d", "i-video", "Zoom recordings"), pdf: grp("d", "i-docs", "PDFs"),
+    desk: grp("d", "i-desk", "Desktop"), key: grp("d", "i-docs", "Keynote & Pages"), dl: grp("d", "i-down", "Downloads"),
+    lib: grp("p", "i-photo", "Photos library"), vid: grp("p", "i-video", "Videos"), shots: grp("p", "i-photo", "Screenshots"),
   };
-  const SYS_KINDS = ["video", "xcode", "cache", "inst", "phone", "docker", "ai", "os"];
+  const SYS_KINDS = Object.keys(KIND).filter((k) => KIND[k].tag || KIND[k].grp === "o");
   // 256 GB Mac, 6.4 GB free. System Data (152 GB) hides 41 GB that is safe to clean.
   const SPEC = [
-    ...[5.2, 4.1, 3.6, 3.1, 2.2].map((g) => ["video", g]), ...[4.4, 3.5, 2.6, 1.9].map((g) => ["xcode", g]),
-    ...[1.6, 1.3, 1.1, 0.9, 0.7, 0.5].map((g) => ["cache", g]), ...[2.1, 1.3, 0.9].map((g) => ["inst", g]),
-    ["phone", 28], ["phone", 26], ["docker", 31], ["ai", 7], ["ai", 5], ...[5, 4, 3, 2].map((g) => ["os", g]),
-    ...[9, 7, 6, 5, 5, 4, 3, 3, 2].map((g) => ["apps", g]), ...[6, 5, 4, 4, 3, 3, 2, 2, 1].map((g) => ["docs", g]),
-    ...[6, 5, 4, 3.6, 3, 2].map((g) => ["pics", g]),
+    ["adobe", 6.4], ["adobe", 4.6], ["xb", 4.6], ["xb", 3.4], ["ios", 2.4], ["ios", 2.0], ["simc", 2.6],
+    ["spot", 2.2], ["chr", 1.6], ["slk", 1.2], ["tg", 1.0], ["dev", 2.4], ["mac", 3.6], ["wall", 2.4], ["logs", 0.6],
+    ["phone", 28], ["phone", 26], ["docker", 31], ["wa", 7], ["ai", 5],
+    ["os", 5], ["os", 4], ["os", 3], ["os", 2],
+    ["xcodeapp", 11], ["office", 5], ["fcp", 5], ["ps", 4], ["logic", 3], ["chromeapp", 1.5], ["zoom", 1.2], ["slackapp", 0.8], ["apps", 5], ["apps", 4], ["apps", 3.5],
+    ["proj", 8], ["zrec", 6], ["pdf", 5], ["desk", 4], ["key", 4], ["dl", 3],
+    ["lib", 12], ["vid", 6.6], ["shots", 5],
   ];
   const stoneDefs = (pre) => Object.entries(KIND).map(([k, v]) =>
     `<radialGradient id="${pre}-${k}" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="${mixHex(v.c, "#ffffff", 0.42)}"/><stop offset=".5" stop-color="${v.c}"/><stop offset="1" stop-color="${v.d}"/></radialGradient>`).join("");
@@ -296,7 +317,7 @@
     const sbStorage = $("#sbStorage"), sbDown = $("#sbDown");
 
     // ---- Act 1: the jar ----
-    const DISK = 256, START_FREE = 6.4, SAFE_GB = 41, PEBBLE = 10;
+    const DISK = 256, START_FREE = 6.4, SAFE_GB = 41, PEBBLE = 9.7;
     const cboard = $("#cboard"), jarSvg = $("#jarSvg"), jarBox = $("#jar"), tip = $("#ptip"), jkey = $("#jkey");
     const lvl = $("#lvl"), lvlLine = $("#lvlLine");
     const OUTER = "M96 40 L96 58 C96 74 26 78 26 112 L26 448 Q26 482 60 482 L320 482 Q354 482 354 448 L354 112 C354 78 284 74 284 58 L284 40 Z";
@@ -324,6 +345,8 @@
       const specks = Array.from({ length: 70 }, (_, i) => { const q = makeRng(40 + i); return `<circle cx="${(92 + q() * 196).toFixed(1)}" cy="${(16 + q() * 28).toFixed(1)}" r="${(0.5 + q() * 1.1).toFixed(1)}"/>`; }).join("");
       jarSvg.innerHTML = `<defs>${stoneDefs("pg")}
           <pattern id="grain" patternUnits="userSpaceOnUse" width="96" height="96"><image href="${grainURL()}" width="96" height="96"/></pattern>
+          <radialGradient id="pshadow"><stop offset="0" stop-color="#3a2810" stop-opacity=".3"/><stop offset="1" stop-color="#3a2810" stop-opacity="0"/></radialGradient>
+          <clipPath id="jarOut"><path d="${OUTER}"/></clipPath>
           <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset=".42" stop-color="#3c2c14" stop-opacity="0"/><stop offset="1" stop-color="#3c2c14" stop-opacity=".24"/></linearGradient>
           <clipPath id="jarIn"><path d="${INNER}"/></clipPath>
           <linearGradient id="glassBody" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".1" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset=".82" stop-color="#e6efe9" stop-opacity=".12"/><stop offset="1" stop-color="#5f5240" stop-opacity=".2"/></linearGradient>
@@ -341,6 +364,7 @@
         <path d="${INNER}" fill="none" stroke="#fff" stroke-width="1" opacity=".55"/>
         <g clip-path="url(#jarIn)">
           <g id="pebLayer"></g>
+          <g id="fx"></g>
           <g id="scanG" opacity="0"><rect x="20" y="-44" width="340" height="88" fill="url(#scanFill)"/><rect x="20" y="-.8" width="340" height="1.6" fill="#8fdccd"/></g>
           <g class="glint" opacity=".45"><rect x="-110" y="-20" width="64" height="540" fill="url(#glint)"/></g>
           <g id="room"><text class="r1" x="190" y="0">47.4 GB</text><text class="r2" x="190" y="19">of room again</text></g>
@@ -355,6 +379,11 @@
           <path d="M44 470 Q190 492 336 470" stroke="#fff" stroke-width="3" opacity=".55"/>
           <path d="M62 478 Q190 491 318 478" stroke="#5f5240" stroke-width="1.4" opacity=".14"/>
         </g>
+        <g class="scale" pointer-events="none">${[32, 64, 96, 128, 160, 192, 224, 256].map((v) => {
+          const y = (475 - (v / 256) * 357).toFixed(1), big = v % 64 === 0;
+          return `<path d="M${big ? 322 : 330} ${y} H341"/>${big && v < 256 ? `<text x="318" y="${(+y + 3.8).toFixed(1)}">${v} GB</text>` : ""}`;
+        }).join("")}</g>
+        <g clip-path="url(#jarOut)" pointer-events="none" opacity=".2"><g transform="skewY(-8)"><rect x="268" y="178" width="26" height="104" rx="5" fill="#fff"/><rect x="298" y="178" width="26" height="104" rx="5" fill="#fff"/></g></g>
         <rect x="91" y="40" width="198" height="13" rx="6.5" fill="rgba(255,255,255,.4)" stroke="rgba(70,58,40,.3)" stroke-width="1.5" pointer-events="none"/>
         <g id="lid" class="off"><rect x="86" y="10" width="208" height="36" rx="10" fill="url(#cork)"/>
           <g fill="#7d5a35" opacity=".32">${specks}</g>
@@ -371,11 +400,11 @@
       const layer = $("#pebLayer", jarSvg), shape = makeRng(5);
       list.forEach((p, i) => {
         const K = KIND[p.k], hidden = SYS_KINDS.includes(p.k), s = Math.min(22, p.r * 0.78), d = stonePath(p.r, shape);
-        const cls = K.tag || { os: "o", apps: "a", docs: "d", pics: "p" }[p.k];
+        const cls = K.tag || K.grp;
         const g = document.createElementNS(NS, "g");
         g.setAttribute("class", `pb ${cls}`);
         g.style.display = "none";
-        g.innerHTML = `<g class="pin"><path class="st" d="${d}" fill="url(#pg-${hidden ? "sys" : p.k})"/>
+        g.innerHTML = `<g class="pin"><ellipse cx="0" cy="${(p.r * 0.5).toFixed(1)}" rx="${(p.r * 1.02).toFixed(1)}" ry="${(p.r * 0.56).toFixed(1)}" fill="url(#pshadow)"/><path class="st" d="${d}" fill="url(#pg-${hidden ? "sys" : p.k})"/>
           <path d="${d}" fill="url(#grain)" opacity=".5"/><path d="${d}" fill="url(#shade)"/>
           <ellipse cx="${(-p.r * 0.32).toFixed(1)}" cy="${(-p.r * 0.38).toFixed(1)}" rx="${(p.r * 0.36).toFixed(1)}" ry="${(p.r * 0.18).toFixed(1)}" fill="#fff" opacity=".26"/>
           <path class="fl" d="${d}" fill="#fff" opacity="0"/>
@@ -387,7 +416,7 @@
         Object.assign(p, { el: g, pin: $(".pin", g), known: !hidden, gone: false, vis: false, x: 190, y: -100 });
         g.addEventListener("mouseenter", () => showTip(p));
         g.addEventListener("mouseleave", () => tip.classList.remove("on"));
-        g.addEventListener("click", () => pick(p, i));
+        g.addEventListener("pointerdown", (e) => grab(e, p, i));
       });
       return list;
     }
@@ -429,9 +458,9 @@
       jarSvg.dataset.focus = f || "";
       $$(".kr[data-f]", jkey).forEach((r) => r.classList.toggle("on", r.dataset.f === f));
     }
-    function showTip(p) {
+    function showTip(p, msg) {
       const K = KIND[p.known ? p.k : "sys"], jp = boxIn(jarSvg, cboard);
-      tip.innerHTML = p.known ? `<b>${K.name}</b> · ${gb(p.g)}${K.tag === "s" ? (scanned ? " · click to clean" : " · safe to clean") : K.tag === "l" ? " · yours to decide" : ""}` : `<b>System Data</b> · what is this?`;
+      tip.innerHTML = msg ? `<b>${K.name}</b> · ${msg}` : p.known ? `<b>${K.name}</b> · ${gb(p.g)}${K.tag === "s" ? (scanned ? " · drag it to the Trash" : " · safe to clean") : K.tag === "l" ? " · yours to decide" : ""}` : `<b>System Data</b> · what is this?`;
       tip.style.left = jp.x + p.x + "px"; tip.style.top = jp.y + p.y - p.r - 8 + "px";
       tip.classList.add("on");
     }
@@ -520,6 +549,8 @@
 
     function emptyJar() {
       stopWorld();
+      if (hold) { hold.el.remove(); hold = null; }
+      down = null; heldSvg.replaceChildren();
       pebs.forEach((p) => { p.gone = p.counted = false; p.vis = null; p.pin.getAnimations().forEach((an) => an.cancel()); reveal(p, false); });
       world = new World(pebs); draw();
       scanned = cleaned = snapped = false;
@@ -527,13 +558,14 @@
       $("#lid", jarSvg).setAttribute("class", "off");
       room(476, false); level();
       $$(".dust", cboard).forEach((d) => d.remove());
-      jump(START_FREE, 0);
+      jump(DISK, 0);
     }
     async function pour(t) {
-      say("This is <span class=\"ac\">your Mac</span>", "Everything on it, one pebble at a time…", true);
+      say("This is <span class=\"ac\">your Mac</span>", "Apps, photos, downloads… and a lot of System Data", true);
       setBtn(`Free up ${gb(SAFE_GB)}`, false);
-      pebs.forEach((p, i) => world.at(i * 8, () => world.drop(i)));
+      pebs.forEach((p, i) => world.at(i * 8, () => { world.drop(i); goal.free = Math.max(START_FREE, goal.free - p.g); push(); }));
       if (reduce) fastForward(); else { runWorld(2.1); await until(t, () => world.quiet); }
+      goal.free = START_FREE; push();
       closeJar();
       level();
       say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(START_FREE)} free of ${DISK} GB`);
@@ -563,7 +595,7 @@
       pebs.forEach((p) => reveal(p, true));
       scanned = true;
       jkey.classList.add("scanned"); jarSvg.classList.add("scanned");
-      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · click a pebble, or clean it all`);
+      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag a pebble to the Trash, or clean it all`);
     }
     function dust(p, jp, mouth) {
       const K = KIND[p.k], n = Math.min(44, Math.round(12 + p.r * 1.15));
@@ -594,8 +626,17 @@
     }
     // Each pebble adds to the counters exactly once, whether its dust has landed yet or not.
     function count(p) { if (p.counted || !p.gone) return; p.counted = true; goal.bin += p.g; goal.free += p.g; push(); }
+    function poof(p) {
+      if (reduce) return;
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", p.x); c.setAttribute("cy", p.y); c.setAttribute("r", p.r);
+      c.setAttribute("class", "poof");
+      $("#fx", jarSvg).appendChild(c);
+      c.animate([{ transform: "scale(.9)", opacity: 0.75 }, { transform: "scale(1.7)", opacity: 0 }], { duration: 620, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => c.remove();
+    }
     function vanish(p, i, t, jp, mouth) {
       p.gone = true;
+      poof(p);
       dust(p, jp, mouth);
       world.kill(i);
       $("#binLid").classList.add("open");
@@ -626,7 +667,7 @@
       focus(null);
       const top = level(), all = !safeLeft().length, got = freed();
       pebs.forEach(count);
-      room(top, true);
+      room(top, got > 0);
       if (all) {
         cleaned = true;
         say("Room to <span class=\"ac\">breathe</span> again", `${gb(START_FREE + got)} free of ${DISK} GB · everything went to the Trash`);
@@ -634,11 +675,108 @@
         $("#nT").textContent = `Freed ${gb(got)}`; $("#nS").textContent = `${pebs.filter((p) => p.gone).length} things moved to the Trash`;
         await sleep(300, t);
         notice.classList.add("in");
-      } else {
+      } else if (got) {
         say(null, `${gb(got)} in the Trash · ${gb(SAFE_GB - got)} more is safe to clean`);
         setBtn(`Free up ${gb(SAFE_GB - got)}`);
+      } else {
+        say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag a pebble to the Trash, or clean it all`);
+        setBtn(`Free up ${gb(SAFE_GB)}`);
       }
     }
+    function scheduleFinish(t) {
+      clearTimeout(scheduleFinish.timer);
+      scheduleFinish.timer = setTimeout(() => { if (t === token && !busy && !hold) until(t, () => world.quiet).then(() => finish(t)).catch(() => {}); }, 400);
+    }
+
+    // ---- Grab a pebble: drag it to the Trash, or drop it back into the jar ----
+    const heldSvg = $("#heldSvg");
+    let down = null, hold = null;
+    const cbPt = (e) => { const r = cboard.getBoundingClientRect(), k = cboard.offsetWidth / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
+    const binBox = () => boxIn($("#binSvg"), cboard);
+    const overBin = (x, y) => { const b = binBox(); return x > b.x - 24 && x < b.x + b.w + 24 && y > b.y - 40 && y < b.y + b.h; };
+    function refuse(p) {
+      p.pin.animate([{ transform: "rotate(0)" }, { transform: "rotate(-8deg)" }, { transform: "rotate(7deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(0)" }], { duration: 480, easing: "ease-in-out" });
+      showTip(p, "yours to decide. Kipple won't remove it on its own");
+      clearTimeout(refuse.timer); refuse.timer = setTimeout(() => tip.classList.remove("on"), 2200);
+    }
+    function grab(e, p, i) {
+      if (act !== "clean" || !scanned || p.gone || !world.alive[i] || (e.button || 0) > 0) return;
+      e.preventDefault();
+      down = { p, i, x: e.clientX, y: e.clientY };
+    }
+    function beginHold(p, i, pt) {
+      if (!snapped) snapshot();
+      tip.classList.remove("on"); notice.classList.remove("in");
+      const el = p.el.cloneNode(true);
+      el.removeAttribute("transform"); el.style.display = ""; el.classList.add("lifted");
+      heldSvg.appendChild(el);
+      hold = { p, i, el, x: pt.x, y: pt.y };
+      p.held = true;
+      world.kill(i); runWorld(1.3);
+      $("#lid", jarSvg).setAttribute("class", "open");
+      $("#binLid").classList.add("open");
+      moveHold(pt.x, pt.y);
+    }
+    function moveHold(x, y) {
+      hold.x = x; hold.y = y;
+      hold.el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+      $("#binSvg").classList.toggle("target", overBin(x, y));
+    }
+    function dropHold(t) {
+      const { p, i, el, x, y } = hold;
+      hold = null; p.held = false;
+      $("#binSvg").classList.remove("target");
+      if (overBin(x, y)) {
+        el.remove();
+        p.gone = true;
+        const b = binBox(), mouth = { x: b.x + 60, y: b.y + 44 };
+        crumble(p, x, y, mouth);
+        setTimeout(() => count(p), reduce ? 0 : 650);
+      } else {
+        // Missed: it falls back in through the neck.
+        const jp = boxIn(jarSvg, cboard), nx = Math.min(277 - p.r, Math.max(103 + p.r, x - jp.x));
+        el.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${jp.x + nx}px, ${jp.y + 10}px)` }], { duration: 260, easing: "ease-in" }).onfinish = () => {
+          el.remove();
+          world.put(i, nx, 10); world.list[i].py = 10 - 2; runWorld(1.3);
+        };
+      }
+      scheduleFinish(t);
+    }
+    // Pebble crumbles straight down into the bin.
+    function crumble(p, x, y, mouth) {
+      const K = KIND[p.k], n = Math.min(44, Math.round(14 + p.r * 1.1));
+      for (let j = 0; j < n; j++) {
+        const d = document.createElement("i");
+        d.className = "dust" + (Math.random() < 0.12 ? " glow" : "");
+        const sz = rnd(2, 4.8);
+        d.style.width = d.style.height = sz + "px";
+        d.style.background = Math.random() < 0.5 ? K.c : K.d;
+        cboard.appendChild(d);
+        const a = rnd(0, Math.PI * 2), rr = Math.sqrt(Math.random()) * p.r * 0.85;
+        const s0 = { x: x + Math.cos(a) * rr, y: y + Math.sin(a) * rr }, end = { x: mouth.x + rnd(-20, 20), y: mouth.y + rnd(0, 10) };
+        const mid = { x: (s0.x + end.x) / 2 + Math.cos(a) * 14, y: Math.min(s0.y, end.y) - rnd(6, 24) };
+        d.animate([{ transform: `translate(${s0.x}px, ${s0.y}px)`, opacity: 1 }, { transform: `translate(${mid.x}px, ${mid.y}px)`, offset: 0.45 }, { transform: `translate(${end.x}px, ${end.y}px) scale(.6)`, opacity: 0.85 }],
+          { duration: reduce ? 1 : rnd(520, 820), delay: reduce ? 0 : rnd(0, 120), easing: "cubic-bezier(.45,.05,.55,1)", fill: "both" }).onfinish = () => d.remove();
+      }
+    }
+    addEventListener("pointermove", (e) => {
+      if (!down) return;
+      if (!hold) {
+        if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 5) return;
+        if (KIND[down.p.k].tag !== "s") { if (KIND[down.p.k].tag === "l") refuse(down.p); down = null; return; }
+        takeOver();
+        beginHold(down.p, down.i, cbPt(e));
+      }
+      const pt = cbPt(e);
+      moveHold(pt.x, pt.y);
+    });
+    addEventListener("pointerup", () => {
+      if (!down) return;
+      const d = down; down = null;
+      if (hold) { dropHold(token); return; }
+      if (KIND[d.p.k].tag === "s") pick(d.p, d.i); else if (KIND[d.p.k].tag === "l") refuse(d.p);
+    });
+
     // Click a safe pebble to clean just that one.
     function pick(p, i) {
       if (act !== "clean" || !scanned || KIND[p.k].tag !== "s" || p.gone || !world.alive[i]) return;
@@ -652,8 +790,7 @@
         if (t !== token) return;
         vanish(p, i, t, jp, mouth);
         runWorld(1.45);
-        clearTimeout(pick.timer);
-        pick.timer = setTimeout(() => { if (t === token && !busy) until(t, () => world.quiet).then(() => finish(t)).catch(() => {}); }, 400);
+        scheduleFinish(t);
       }, reduce ? 0 : 240);
     }
     async function undoClean(t) {
@@ -678,7 +815,7 @@
       draw(); level();
       cleaned = false;
       setAct("clean");
-      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · click a pebble, or clean it all`);
+      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag a pebble to the Trash, or clean it all`);
     }
 
     // ---- Act 2 ----
@@ -705,6 +842,42 @@
     }
 
     // Cursor
+    // Cursor to a point in cboard coordinates.
+    async function moveToPt(pt, t, ms = 950) {
+      const cb = posIn(cboard, ui), to = `translate(${cb.x + pt.x - 3}px, ${cb.y + pt.y - 2}px)`;
+      cursor.style.opacity = "1";
+      cursor.animate([{ transform: cursor.style.transform || "translate(640px, 560px)" }, { transform: to }], { duration: reduce ? 1 : ms, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+      cursor.style.transform = to;
+      await sleep(ms, t);
+    }
+    const ring = () => { cursor.classList.remove("click"); void cursor.offsetWidth; cursor.classList.add("click"); };
+    async function tour(t) {
+      const jp = boxIn(jarSvg, cboard), alive = (p) => world.alive[pebs.indexOf(p)];
+      // 1. Point at the biggest thing you have to decide on.
+      const big = pebs.filter((p) => KIND[p.k].tag === "l" && alive(p)).sort((a, b) => b.r - a.r)[0];
+      if (big) { await moveToPt({ x: jp.x + big.x + big.r * 0.2, y: jp.y + big.y }, t); showTip(big); await sleep(1700, t); tip.classList.remove("on"); }
+      // 2. Drag one safe pebble into the Trash by hand.
+      const cand = pebs.map((p, i) => [p, i]).filter(([p, i]) => KIND[p.k].tag === "s" && world.alive[i] && p.r > 15).sort((a, b) => a[0].y - b[0].y)[0];
+      if (!cand) return;
+      const [p, i] = cand, start = { x: jp.x + p.x, y: jp.y + p.y };
+      await moveToPt(start, t, 850);
+      ring(); flash(p, 0.6); await sleep(220, t);
+      beginHold(p, i, start);
+      const b = binBox(), end = { x: b.x + 60, y: b.y + 26 }, ctrl = { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - 110 };
+      const cb = posIn(cboard, ui);
+      await tween(0, 1, reduce ? 1 : 1250, (k) => {
+        if (t !== token || !hold) return;
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const x = (1 - e) * (1 - e) * start.x + 2 * (1 - e) * e * ctrl.x + e * e * end.x, y = (1 - e) * (1 - e) * start.y + 2 * (1 - e) * e * ctrl.y + e * e * end.y;
+        moveHold(x, y);
+        cursor.style.transform = `translate(${cb.x + x - 3}px, ${cb.y + y - 2}px)`;
+      });
+      await sleep(120, t);
+      if (hold) dropHold(t);
+      await sleep(500, t);
+      await until(t, () => world.quiet);
+      await finish(t);
+    }
     async function moveTo(el, t) {
       const p = posIn(el, ui);
       cursor.style.opacity = "1";
@@ -793,7 +966,10 @@
           await sleep(700, t);
           await scan(t);
           focus("s");
-          await sleep(1300, t);
+          await sleep(1100, t);
+          focus(null);
+          await tour(t);
+          await sleep(500, t);
           await click(btn, t);
           await clean(t);
           await sleep(2600, t);
@@ -837,7 +1013,7 @@
       if (e.key === "z" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoNow(); }
     });
     emptyJar(); buildPile(); setAct("clean");
-    if (reduce) { pebs.forEach((p, i) => world.at(i * 8, () => world.drop(i))); fastForward(); closeJar(); level(); }
+    if (reduce) { pebs.forEach((p, i) => world.at(i * 8, () => world.drop(i))); fastForward(); jump(START_FREE, 0); closeJar(); level(); }
     $$(".kr[data-f]", jkey).forEach((r) => {
       r.addEventListener("mouseenter", () => scanned && focus(r.dataset.f));
       r.addEventListener("mouseleave", () => focus(null));
@@ -895,7 +1071,7 @@
   const scenes = {
     map(card) {
       // One grey stone ("System Data, 152 GB, ?") cracks into the named things inside it.
-      const P = [["phone", 54], ["docker", 31], ["video", 18.2], ["os", 14], ["xcode", 12.4], ["ai", 12], ["cache", 6.1], ["inst", 4.3]];
+      const P = [["phone", 54], ["docker", 31], ["os", 14], ["adobe", 11], ["xb", 8], ["wa", 7], ["ai", 5], ["mac", 3.6]];
       const wrap = $("#crack", card), svg = $("#crackSvg", card), key = $("#crackKey", card), rng = makeRng(23);
       const items = spiralPack(P.map(([k, g]) => ({ k, g, r: 8.6 * Math.sqrt(g) })), 4, 9);
       // Fit the cluster into the stage.
