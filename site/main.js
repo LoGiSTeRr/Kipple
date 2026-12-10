@@ -512,8 +512,20 @@
       ["trash", "pkg", "", "Zoom.pkg", "Already installed", "Installer · 120 MB · Zoom is installed", 0.12],
       ["trash", "dmg", "", "Slack-4.41.dmg", "Already installed", "Installer · 340 MB · Slack is installed", 0.34],
       ["trash", "zipf", "", "Spotify.zip", "Already installed", "Installer · 900 MB · Spotify is installed", 0.9],
+      ["inv", "invoice", "#d9534f", "Invoice-0042.pdf", "Brightline invoice · Jul 2026.pdf", "Invoice · Brightline Design · $1,200.00", "$1,200"],
+      ["rec", "receipt", "", "receipt (1).pdf", "Pharmacy receipt · 6 Nov.pdf", "Receipt · Farmácia Central · €9.40"],
+      ["trv", "pass", "#3f6fd6", "BoardingPass_LH.pdf", "Lufthansa · Berlin 2 Dec.pdf", "Boarding pass · LH 1173 · 2 Dec"],
+      ["bank", "statement", "#6b4fbf", "Statement_Sep.pdf", "Bank statement · Sep 2026.pdf", "Statement · September 2026"],
+      ["pho", "photo", "beach", "IMG_4241.HEIC", "Beach at Cascais (2) · 4 Nov.heic", "Photo · Cascais · 4 Nov 2026"],
+      ["pho", "photo", "city", "IMG_4388.HEIC", "Lisbon rooftops · 14 Nov.heic", "Photo · Lisbon · 14 Nov 2026"],
+      ["pho", "photo", "hills", "IMG_4390.HEIC", "Sintra palace · 21 Oct.heic", "Photo · Sintra · 21 Oct 2026"],
+      ["pho", "photo", "dinner", "IMG_4412.HEIC", "Pastéis at Belém · 16 Nov.heic", "Photo · Belém · 16 Nov 2026"],
+      ["shot", "shot", "order", "Screenshot 2026-11-02 at 11.03.55.png", "Parcel tracking · 2 Nov.png", "Screenshot · Parcel on its way"],
+      ["shot", "shot", "chat", "Screenshot 2026-11-15 at 20.21.09.png", "Dinner plans with Rui.png", "Screenshot · A chat with Rui"],
+      ["trash", "dmg", "", "Discord.dmg", "Already installed", "Installer · 110 MB · Discord is installed", 0.11],
+      ["trash", "pkg", "", "Notion-3.2.pkg", "Already installed", "Installer · 190 MB · Notion is installed", 0.19],
     ].map(([f, k, v, o, n, m, x], i) => ({ f, k, v, o, n, m, x, i }));
-    const TOTAL = FILES.length, TRASH_GB = 9.2;
+    const TOTAL = FILES.length, TRASH_GB = +FILES.reduce((a, f) => a + (f.f === "trash" ? f.x : 0), 0).toFixed(1);
     const desk = $("#desk"), folderRow = $("#folders"), stip = $("#stip");
     const FID = Object.fromEntries(FOLDERS.map((f) => [f.id, f]));
     let sortedNow = false;
@@ -532,7 +544,7 @@
         photo: ``,
         shot: `<i class="chrome"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i>`,
         dmg: `<i class="hub"></i>`,
-        zipf: `<i class="z"></i><i class="tag">${f.x >= 1 ? "7.2 GB" : ""}</i>`,
+        zipf: `<i class="z"></i><i class="tag">${f.x >= 1 ? gb(f.x) : ""}</i>`,
         pkg: `<i class="tp"></i>`,
       }[f.k];
       return `<div class="dt ${f.k}${v && !v.startsWith("#") ? " " + f.k + "-" + v : ""}" style="${v && v.startsWith("#") ? `--b:${v}` : ""}">${inner}</div>`;
@@ -567,16 +579,19 @@
       el.addEventListener("pointerenter", () => fileTip(f, true));
       el.addEventListener("pointerleave", () => fileTip(f, false));
     });
-    // A slightly messy icon grid, the way Downloads really looks.
+    // A real mess: a few piles, overlaps, tilts. Seeded, so it is the same mess every time.
     (function layoutDesk() {
-      const rng = makeRng(9), cols = 10, cw = (934 - 24) / cols, ch = 94;
-      const cells = Array.from({ length: 30 }, (_, i) => i).sort(() => rng() - 0.5).slice(0, TOTAL);
-      FILES.forEach((f, i) => {
-        const c = cells[i], col = c % cols, row = Math.floor(c / cols);
-        f.x0 = 12 + col * cw + cw / 2 - 46 + (rng() - 0.5) * 14;
-        f.y0 = 36 + row * ch + (rng() - 0.5) * 10;
-        f.r0 = (rng() - 0.5) * 12;
-        f.order = row * 100 + col;
+      const rng = makeRng(21), piles = [{ x: 150, y: 96 }, { x: 420, y: 120 }, { x: 690, y: 92 }];
+      FILES.forEach((f) => {
+        let x, y;
+        if (rng() < 0.62) { const p = piles[Math.floor(rng() * piles.length)]; x = p.x + (rng() - 0.5) * 250; y = p.y + (rng() - 0.5) * 150; }
+        else { x = 10 + rng() * 820; y = 26 + rng() * 200; }
+        f.x0 = Math.max(4, Math.min(934 - 98, x));
+        f.y0 = Math.max(22, Math.min(322 - 98, y));
+        f.r0 = (rng() - 0.5) * 46;
+        f.z = 1 + Math.floor(rng() * 60);
+        f.el.style.zIndex = f.z;
+        f.order = -f.z;
       });
     })();
 
@@ -960,33 +975,22 @@
       sortBase = snapped ? jarFree() : START_FREE;
       setFree(sortBase);
       stip.classList.remove("on");
+      // Off the top of the piles: each file gets its real name as it lifts off, then goes home.
       const order = FILES.slice().sort((a, b) => a.order - b.order);
-      // 1. Read every file and give it a real name: three slowly, so you can watch, then the rest.
-      const show = ["document (3).pdf", "IMG_4240.HEIC", "Screenshot 2026-11-13 at 09.12.41.png"].map((o) => FILES.find((f) => f.o === o));
-      const readOne = (f) => {
-        f.el.classList.add("reading");
-        setTimeout(() => f.el.classList.add("read"), 260);
-        setTimeout(() => f.el.classList.remove("reading"), 700);
-      };
-      say(null, `Reading ${TOTAL} files on this Mac…`, true);
-      for (const f of show) {
-        readOne(f);
-        say(null, `${f.o}  →  ${f.n}`, true);
-        await sleep(1100, t);
-      }
-      say(null, `Reading ${TOTAL} files on this Mac…`, true);
-      const rest = order.filter((f) => !show.includes(f));
-      rest.forEach((f, i) => setTimeout(() => { if (t === token) readOne(f); }, reduce ? 0 : i * 55));
-      await sleep(rest.length * 55 + 800, t);
-      say(null, `Renamed ${TOTAL} files · putting them away…`, true);
+      say(null, `Putting away ${TOTAL} files…`, true);
       setBtn("Sorting…", false);
-      // 2. Put each one away.
       let trashed = 0;
+      const STEP = 60, LIFT = 230;
       const bin = FID.trash;
       order.forEach((f, i) => {
         const fo = FID[f.f], p = boxIn(fo.el, board), k = p.w / 96, to = { x: p.x + p.w / 2 - 46, y: p.y + (fo.trash ? 6 : 12) * k - 34, r: 0, s: 0.5 * k };
-        setTimeout(() => { if (t === token) { f.el.classList.add("fly"); if (fo.trash) $(".blid", bin.el).classList.add("open"); } }, reduce ? 0 : i * 75);
-        flight(f, { x: f.x0, y: f.y0, r: f.r0, s: 1 }, to, rnd(820, 1000), i * 75, 0.5).onfinish = () => {
+        setTimeout(() => {
+          if (t !== token) return;
+          f.el.classList.add("read", "lift");
+          if (i % 4 === 0) say(null, `${f.o}  →  ${f.n}`, true);
+        }, reduce ? 0 : i * STEP);
+        setTimeout(() => { if (t === token) { f.el.classList.add("fly"); if (fo.trash) $(".blid", bin.el).classList.add("open"); } }, reduce ? 0 : i * STEP + LIFT);
+        flight(f, { x: f.x0, y: f.y0, r: f.r0, s: 1 }, to, rnd(760, 920), i * STEP + LIFT, 0.5).onfinish = () => {
           if (t !== token) return;
           file(f, fo);
           f.el.style.display = "none";
@@ -994,7 +998,7 @@
           if (fo.trash) { trashed += f.x; setFree(sortBase + trashed); }
         };
       });
-      await sleep(TOTAL * 75 + 1200, t);
+      await sleep(TOTAL * STEP + LIFT + 1050, t);
       $(".blid", bin.el).classList.remove("open");
       sortedNow = true;
       $("#deskDone").classList.add("in");
@@ -1013,7 +1017,7 @@
       FILES.slice().sort((a, b) => a.order - b.order).forEach((f, i) => {
         const fo = f.home || FID[f.f], p = boxIn(fo.el, board), k = p.w / 96;
         f.el.style.display = "";
-        f.el.classList.remove("read");
+        f.el.classList.remove("read", "lift");
         flight(f, { x: p.x + p.w / 2 - 46, y: p.y + 12 * k - 34, r: 0, s: 0.5 * k }, { x: f.x0, y: f.y0, r: f.r0, s: 1 }, 760, 200 + i * 28, 1).onfinish = () => { if (t === token) f.el.classList.remove("fly"); };
       });
       await sleep(200 + TOTAL * 28 + 900, t);
