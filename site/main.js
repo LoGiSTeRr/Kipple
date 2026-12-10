@@ -263,7 +263,13 @@
 
   if (clip && ui && screen) heroScene();
   function heroScene() {
-    const fit = () => { ui.style.transform = `scale(${screen.clientWidth / 1200})`; };
+    // Phones get a compact app window (no laptop, no sidebar); everything else the full Mac.
+    let compact = null, deskReady = false;
+    const fit = () => {
+      const c = clip.clientWidth < 700;
+      if (c !== compact) { compact = c; clip.classList.toggle("compact", c); relayout(); }
+      ui.style.transform = `scale(${screen.clientWidth / (c ? 640 : 1200)})`;
+    };
     fit(); addEventListener("resize", fit);
     drawEnso($("#enso"));
 
@@ -594,21 +600,29 @@
       el.addEventListener("pointerenter", () => fileTip(f, true));
       el.addEventListener("pointerleave", () => fileTip(f, false));
     });
-    // A real mess: a few piles, overlaps, tilts. Seeded, so it is the same mess every time.
-    (function layoutDesk() {
-      const rng = makeRng(21), piles = [{ x: 150, y: 96 }, { x: 420, y: 120 }, { x: 690, y: 92 }];
+    // A real mess: a few piles, overlaps, tilts. Seeded, so it is the same mess every time; it reflows with the desk's width.
+    function layoutDesk() {
+      const W = desk.offsetWidth || 934, H = desk.offsetHeight || 322, k = W / 934;
+      const rng = makeRng(21), piles = [{ x: 150 * k, y: 96 }, { x: 420 * k, y: 120 }, { x: 690 * k, y: 92 }];
       FILES.forEach((f) => {
         let x, y;
-        if (rng() < 0.62) { const p = piles[Math.floor(rng() * piles.length)]; x = p.x + (rng() - 0.5) * 250; y = p.y + (rng() - 0.5) * 150; }
-        else { x = 10 + rng() * 820; y = 26 + rng() * 200; }
-        f.x0 = Math.max(4, Math.min(934 - 98, x));
-        f.y0 = Math.max(22, Math.min(322 - 98, y));
+        if (rng() < 0.62) { const p = piles[Math.floor(rng() * piles.length)]; x = p.x + (rng() - 0.5) * 250 * k; y = p.y + (rng() - 0.5) * 150; }
+        else { x = 10 + rng() * (W - 114); y = 26 + rng() * 200; }
+        f.x0 = Math.max(4, Math.min(W - 98, x));
+        f.y0 = Math.max(22, Math.min(H - 98, y));
         f.r0 = (rng() - 0.5) * 46;
         f.z = 1 + Math.floor(rng() * 60);
         f.el.style.zIndex = f.z;
         f.order = -f.z;
       });
-    })();
+    }
+    layoutDesk();
+    deskReady = true;
+    function relayout() {
+      if (!deskReady) return;
+      layoutDesk();
+      if (!sortedNow) FILES.forEach((f) => { if (!f.el.classList.contains("fly")) f.el.style.transform = `translate(${f.x0.toFixed(1)}px, ${f.y0.toFixed(1)}px) rotate(${f.r0.toFixed(1)}deg) scale(1)`; });
+    }
 
     let act = "clean", files = [], token = 0, auto = true, free = START_FREE, cleaned = false, scanned = false, sortBase = START_FREE;
 
@@ -1119,7 +1133,7 @@
           await sleep(1800, t);
           await tour(t);
           await sleep(2600, t);
-          await click(sbDown, t);
+          if (compact) await sleep(700, t); else await click(sbDown, t);
           setAct("sort");
           await sleep(1300, t);
           await click(btn, t);
@@ -1366,6 +1380,11 @@
       };
     },
   };
+  const fitScenes = () => {
+    $$(".fcard .scene").forEach((sc) => sc.style.setProperty("--k", Math.min(1, (sc.parentElement.clientWidth - 24) / 560).toFixed(4)));
+    $$(".desk-card").forEach((dc) => dc.style.setProperty("--k", Math.min(1, dc.parentElement.clientWidth / 540).toFixed(4)));
+  };
+  fitScenes(); addEventListener("resize", fitScenes);
   $$("[data-scene]").forEach((card) => {
     const sc = scenes[card.dataset.scene]?.(card);
     if (!sc) return;
