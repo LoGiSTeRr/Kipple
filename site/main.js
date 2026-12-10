@@ -41,6 +41,11 @@
     });
   }
   // Position of el inside ancestor, in unscaled CSS pixels (immune to the scale transform).
+  // Same, for any element (SVG included): measured on screen, then un-scaled.
+  function boxIn(el, anc) {
+    const a = anc.getBoundingClientRect(), b = el.getBoundingClientRect(), k = anc.offsetWidth / a.width || 1;
+    return { x: (b.left - a.left) * k, y: (b.top - a.top) * k, w: b.width * k, h: b.height * k };
+  }
   function posIn(el, anc) {
     let x = 0, y = 0, n = el;
     while (n && n !== anc) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
@@ -154,6 +159,86 @@
       <text x="112.5" y="104.6" text-anchor="middle" font-family="Shippori Mincho, serif" font-weight="600" font-size="12" fill="#f8efe4">K</text>`;
   }
 
+
+  // ---------- Stones: shared by the hero jar and the System Data card ----------
+  const NS = "http://www.w3.org/2000/svg";
+  function makeRng(seed) { let x = seed >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); }
+  function mixHex(a, b, t) {
+    const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const A = p(a), B = p(b);
+    return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join("");
+  }
+  // A smooth, slightly irregular pebble outline centred on 0,0.
+  function stonePath(r, rng, amt = 0.13, n = 9) {
+    const pts = [], rot = rng() * Math.PI * 2, squash = 0.86 + rng() * 0.12;
+    for (let i = 0; i < n; i++) {
+      const a = rot + (i / n) * Math.PI * 2, rr = r * (1 - amt / 2 + rng() * amt);
+      pts.push([Math.cos(a) * rr, Math.sin(a) * rr * squash]);
+    }
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    let d = `M${mid(pts[n - 1], pts[0]).map((v) => v.toFixed(1)).join(" ")}`;
+    for (let i = 0; i < n; i++) { const m = mid(pts[i], pts[(i + 1) % n]); d += `Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`; }
+    return d + "Z";
+  }
+  const KIND = {
+    apps: { c: "#9aabc6", d: "#7387a6", name: "Apps" },
+    docs: { c: "#dcc08c", d: "#bd9b5c", name: "Documents" },
+    pics: { c: "#a9c2aa", d: "#839f86", name: "Photos" },
+    sys: { c: "#bfb8ad", d: "#9a9388", name: "System Data" },
+    video: { c: "#e0a35a", d: "#b8793a", icon: "i-film", name: "Video previews", tag: "s" },
+    xcode: { c: "#82a6de", d: "#557bb8", icon: "i-hammer", name: "Xcode build files", tag: "s" },
+    cache: { c: "#d99d76", d: "#b07250", icon: "i-layers", name: "App caches", tag: "s" },
+    inst: { c: "#b39f84", d: "#8a765d", icon: "i-disc", name: "Old installers", tag: "s" },
+    phone: { c: "#a69bda", d: "#7a6eb6", icon: "i-phone", name: "iPhone backups", tag: "l" },
+    docker: { c: "#7dbc9b", d: "#539373", icon: "i-cube", name: "Docker disk", tag: "l" },
+    ai: { c: "#e097b4", d: "#bb6a8c", icon: "i-sparkle", name: "AI models", tag: "l" },
+    os: { c: "#c9c3b8", d: "#a39d92", name: "macOS itself" },
+  };
+  const SYS_KINDS = ["video", "xcode", "cache", "inst", "phone", "docker", "ai", "os"];
+  // 256 GB Mac, 6.4 GB free. System Data (152 GB) hides 41 GB that is safe to clean.
+  const SPEC = [
+    ...[5.2, 4.1, 3.6, 3.1, 2.2].map((g) => ["video", g]), ...[4.4, 3.5, 2.6, 1.9].map((g) => ["xcode", g]),
+    ...[1.6, 1.3, 1.1, 0.9, 0.7, 0.5].map((g) => ["cache", g]), ...[2.1, 1.3, 0.9].map((g) => ["inst", g]),
+    ["phone", 28], ["phone", 26], ["docker", 31], ["ai", 7], ["ai", 5], ...[5, 4, 3, 2].map((g) => ["os", g]),
+    ...[9, 7, 6, 5, 5, 4, 3, 3, 2].map((g) => ["apps", g]), ...[6, 5, 4, 4, 3, 3, 2, 2, 1].map((g) => ["docs", g]),
+    ...[6, 5, 4, 3.6, 3, 2].map((g) => ["pics", g]),
+  ];
+  const stoneDefs = (pre) => Object.entries(KIND).map(([k, v]) =>
+    `<radialGradient id="${pre}-${k}" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="${mixHex(v.c, "#ffffff", 0.42)}"/><stop offset=".5" stop-color="${v.c}"/><stop offset="1" stop-color="${v.d}"/></radialGradient>`).join("");
+  // Drop circles into a box one by one; each settles at the lowest spot it fits (y measured up from the floor).
+  function dropPack(items, W, k) {
+    const out = [];
+    for (const it of items) {
+      const r = Math.max(4.5, k * Math.sqrt(it.g));
+      let best = null;
+      for (let x = r; x <= W - r; x += 2) {
+        let y = r;
+        for (const q of out) { const dx = x - q.x, R = r + q.r + 1.5; if (dx < R && dx > -R) y = Math.max(y, q.y + Math.sqrt(R * R - dx * dx)); }
+        const sc = y + Math.abs(x - it.pref) * 0.05;
+        if (!best || sc < best.s) best = { x, y, s: sc };
+      }
+      out.push(Object.assign(it, { r, x: best.x, y: best.y }));
+    }
+    return out;
+  }
+  // Pack circles as tightly as possible around a centre (largest first).
+  function spiralPack(items, gap = 3, seed = 1) {
+    const rng = makeRng(seed), out = [];
+    items.slice().sort((a, b) => b.r - a.r).forEach((it, i) => {
+      if (!i) { out.push(Object.assign(it, { x: 0, y: 0 })); return; }
+      const off = rng() * Math.PI * 2;
+      for (let d = 0; d < 2000; d += 1.5) {
+        let hit = null;
+        for (let a = 0; a < Math.PI * 2; a += 0.12) {
+          const x = Math.cos(a + off) * d, y = Math.sin(a + off) * d * 0.92;
+          if (out.every((q) => Math.hypot(x - q.x, y - q.y) >= it.r + q.r + gap)) { hit = { x, y }; break; }
+        }
+        if (hit) { out.push(Object.assign(it, hit)); return; }
+      }
+    });
+    return out;
+  }
+
   if (clip && ui && screen) heroScene();
   function heroScene() {
     const fit = () => { ui.style.transform = `scale(${screen.clientWidth / 1200})`; };
@@ -164,10 +249,96 @@
     const btn = $("#actBtn"), h4 = $("#h4"), status = $("#status"), dot = $("#dot");
     const sbStorage = $("#sbStorage"), sbDown = $("#sbDown");
 
-    // ---- Act 1: storage ----
-    const DISK = 256, START_FREE = 6.4, FIXED = 17.2 + 11.7 + 9.2; // apps + documents + photos, in % of the disk
-    const rows = $$("#csafe .crow"), lookRows = $$(".ccard.look .crow"), safeCard = $("#csafe");
-    const SAFE_GB = rows.reduce((a, r) => a + +r.dataset.gb, 0); // 41
+    // ---- Act 1: the jar ----
+    const DISK = 256, START_FREE = 6.4, SAFE_GB = 41;
+    const cboard = $("#cboard"), jarSvg = $("#jarSvg"), tip = $("#ptip"), jkey = $("#jkey");
+    const binSand = $("#binSand"), lvl = $("#lvl"), lvlLine = $("#lvlLine");
+    const JAR = { left: 32, floor: 476, W: 316, H: 362 };
+    const pebs = buildJar();
+
+    function buildJar() {
+      const rng = makeRng(11);
+      const items = SPEC.map(([k, g], i) => ({ k, g, i, pref: rng() * JAR.W, key: g * (0.5 + rng()) }))
+        .sort((a, b) => b.key - a.key);
+      let lo = 2, hi = 40;
+      for (let n = 0; n < 16; n++) {
+        const mid = (lo + hi) / 2, top = Math.max(...dropPack(items, JAR.W, mid).map((q) => q.y + q.r));
+        top > JAR.H * 0.975 ? (hi = mid) : (lo = mid);
+      }
+      dropPack(items, JAR.W, lo);
+      const shape = makeRng(5);
+      let html = `<defs>${stoneDefs("pg")}
+          <clipPath id="jarIn"><path d="M102 44 L102 60 C102 80 32 82 32 114 L32 446 Q32 476 62 476 L318 476 Q348 476 348 446 L348 114 C348 82 278 80 278 60 L278 44 Z"/></clipPath>
+          <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".18" stop-color="#fff" stop-opacity=".12"/><stop offset=".8" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#7d6a4f" stop-opacity=".12"/></linearGradient>
+          <linearGradient id="cork" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2b083"/><stop offset="1" stop-color="#a98457"/></linearGradient>
+          <filter id="jshadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+        </defs>
+        <ellipse cx="190" cy="488" rx="170" ry="12" fill="#5b4a30" opacity=".22" filter="url(#jshadow)"/>
+        <path d="M96 40 L96 58 C96 74 26 78 26 112 L26 448 Q26 482 60 482 L320 482 Q354 482 354 448 L354 112 C354 78 284 74 284 58 L284 40 Z" fill="rgba(255,255,255,.34)"/>
+        <g clip-path="url(#jarIn)"><g id="pebLayer"></g><rect id="scanL" x="20" y="0" width="340" height="3" rx="1.5" fill="#0e7468" opacity="0"/></g>
+        <path d="M96 40 L96 58 C96 74 26 78 26 112 L26 448 Q26 482 60 482 L320 482 Q354 482 354 448 L354 112 C354 78 284 74 284 58 L284 40 Z" fill="url(#glass)" stroke="rgba(70,58,40,.32)" stroke-width="2" pointer-events="none"/>
+        <path d="M44 132 Q40 300 46 440" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45" fill="none" pointer-events="none"/>
+        <path d="M62 150 Q59 230 62 300" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".4" fill="none" pointer-events="none"/>
+        <path d="M336 140 Q340 300 334 450" stroke="#6e5c43" stroke-width="2" opacity=".14" fill="none" pointer-events="none"/>
+        <g id="lid"><rect x="88" y="14" width="204" height="32" rx="9" fill="url(#cork)"/>
+        <path d="M100 24 H280 M104 32 H270 M98 39 H284" stroke="#8d6a43" stroke-width="1" opacity=".35"/>
+        <rect x="92" y="16" width="196" height="5" rx="2.5" fill="#fff" opacity=".25"/></g>`;
+      jarSvg.innerHTML = html;
+      const layer = $("#pebLayer", jarSvg);
+      items.forEach((p) => {
+        const K = KIND[p.k], hidden = SYS_KINDS.includes(p.k), s = Math.min(22, p.r * 0.78);
+        p.y0 = p.y; p.x0 = p.x; p.known = !hidden; p.gone = false;
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "pb");
+        g.innerHTML = `<g class="pin"><path class="st" d="${stonePath(p.r, shape)}" fill="url(#pg-${hidden ? "sys" : p.k})"/>
+          <ellipse cx="${(-p.r * 0.32).toFixed(1)}" cy="${(-p.r * 0.36).toFixed(1)}" rx="${(p.r * 0.34).toFixed(1)}" ry="${(p.r * 0.18).toFixed(1)}" fill="#fff" opacity=".22"/>
+          ${K.icon && p.r > 10 ? `<use class="ic" href="#${K.icon}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}"/>` : ""}
+          ${hidden && p.r > 11 ? `<text class="q" y="${(p.r * 0.24).toFixed(1)}" font-size="${(p.r * 0.7).toFixed(1)}">?</text>` : ""}
+          ${K.tag === "s" && p.r > 9 ? `<g class="bd" transform="translate(${(p.r * 0.62).toFixed(1)} ${(-p.r * 0.55).toFixed(1)})"><circle r="6.5" fill="#0e7468" stroke="#fff" stroke-width="1.5"/><path d="M-2.6 0.2 L-0.7 2.1 L2.8 -1.8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
+          ${K.tag === "l" ? `<circle class="lk" r="${(p.r + 3).toFixed(1)}" fill="none" stroke="#c8802a" stroke-width="1.6" stroke-dasharray="3 3.5"/>` : ""}</g>`;
+        layer.appendChild(g);
+        p.el = g; p.pin = $(".pin", g);
+        g.addEventListener("mouseenter", () => showTip(p));
+        g.addEventListener("mouseleave", () => tip.classList.remove("on"));
+      });
+      return items;
+    }
+    const sx = (p) => JAR.left + p.x, sy = (p, y = p.y) => JAR.floor - y;
+    function place(p, y = p.y, snap = false) {
+      p.y = y;
+      p.el.style.transition = snap ? "none" : "";
+      p.el.style.transform = `translate(${sx(p)}px, ${sy(p)}px)`;
+    }
+    function reveal(p, on) {
+      p.known = on || !SYS_KINDS.includes(p.k);
+      p.el.classList.toggle("known", p.known);
+      $(".st", p.el).setAttribute("fill", `url(#pg-${p.known ? p.k : "sys"})`);
+    }
+    function showTip(p) {
+      const K = KIND[p.known ? p.k : "sys"], jp = boxIn(jarSvg, cboard);
+      tip.innerHTML = p.known ? `<b>${K.name}</b> · ${gb(p.g)}${K.tag === "s" ? " · safe to clean" : K.tag === "l" ? " · yours to decide" : ""}` : `<b>System Data</b> · what is this?`;
+      tip.style.left = jp.x + sx(p) + "px"; tip.style.top = jp.y + sy(p) - p.r - 8 + "px";
+      tip.classList.add("on");
+    }
+    function level(snap) {
+      const live = pebs.filter((p) => !p.gone), top = Math.max(...live.map((p) => p.y + p.r)), y = sy(null, top) - 3;
+      [lvl, lvlLine].forEach((el) => { el.style.transition = snap ? "none" : ""; el.style.transform = `translateY(${y}px)`; });
+    }
+
+    // Numbers glide toward their goal, so overlapping updates stay smooth.
+    const live = { free: START_FREE, bin: 0 }, goal = { free: START_FREE, bin: 0 };
+    let pumping = false;
+    function pump() {
+      let moving = false;
+      for (const k in goal) { const d = goal[k] - live[k]; if (Math.abs(d) > 0.04) { live[k] += d * (reduce ? 1 : 0.09); moving = true; } else live[k] = goal[k]; }
+      setFree(live.free);
+      $("#binN").textContent = gb(live.bin);
+      const h = (live.bin / SAFE_GB) * 78;
+      binSand.setAttribute("y", 132 - h); binSand.setAttribute("height", h);
+      pumping = moving; if (moving) requestAnimationFrame(pump);
+    }
+    const push = () => { if (!pumping) { pumping = true; requestAnimationFrame(pump); } };
+    const jump = (f, b) => { live.free = goal.free = f; live.bin = goal.bin = b; pumping = false; pump(); };
 
     // ---- Act 2: sorting ----
     const FOLDERS = [
@@ -195,17 +366,16 @@
       $("#menuFree").textContent = g + " free";
       $("#sbFree").textContent = g;
       $("#cfreeN").textContent = g;
+      $("#lvlT").textContent = g + " free";
       $("#freePill").classList.toggle("low", v < 10);
       $("#cfree").classList.toggle("ok", v >= 10);
-      const pct = (v / DISK) * 100;
-      $("#capSys").style.flexBasis = Math.max(0, 100 - FIXED - pct) + "%";
-      $("#capFree").classList.toggle("ok", v >= 10);
-      $("#capFreeL").textContent = pct > 14 ? g + " free" : pct > 8 ? g : "";
+      lvl.classList.toggle("ok", v >= 10);
     };
     const say = (title, line, busy = false) => { if (title != null) h4.innerHTML = title; status.textContent = line; dot.classList.toggle("busy", busy); };
     const setBtn = (label, enabled = true) => { $("span", btn).textContent = label; btn.disabled = !enabled; };
 
     function setAct(a) {
+      if (a === "sort" && act !== "sort") jump(goal.free, goal.bin);
       act = a; main.dataset.act = a;
       sbStorage.classList.toggle("on", a === "clean"); sbDown.classList.toggle("on", a === "sort");
       notice.classList.remove("in");
@@ -221,50 +391,116 @@
 
     function resetClean() {
       cleaned = false; scanned = false;
-      rows.forEach((r) => r.classList.remove("in", "done", "gone"));
-      lookRows.forEach((r) => r.classList.remove("in"));
-      safeCard.classList.remove("clear");
-      $("#ctot").textContent = gb(SAFE_GB);
-      setFree(START_FREE);
+      pebs.forEach((p) => { p.gone = false; p.x = p.x0; p.pin.getAnimations().forEach((an) => an.cancel()); reveal(p, false); place(p, p.y0, true); });
+      jkey.classList.remove("scanned");
+      $("#lid", jarSvg).classList.toggle("open", false);
+      $$(".dust", cboard).forEach((d) => d.remove());
+      jump(START_FREE, 0);
+      level(true);
     }
     async function scan(t) {
       if (scanned) return;
-      say(null, "Looking around this Mac…", true);
-      for (const r of [...rows, ...lookRows]) { r.classList.add("in"); await sleep(150, t); }
+      say(null, "Looking inside System Data…", true);
+      const sl = $("#scanL", jarSvg), dur = reduce ? 1 : 1900;
+      sl.animate([{ transform: `translateY(${JAR.floor}px)`, opacity: 0 }, { transform: `translateY(${JAR.floor - 20}px)`, opacity: 0.85, offset: 0.06 },
+        { transform: `translateY(110px)`, opacity: 0.85, offset: 0.94 }, { transform: "translateY(100px)", opacity: 0 }], { duration: dur, easing: "cubic-bezier(.45,0,.4,1)" });
+      pebs.filter((p) => !p.known).forEach((p) => setTimeout(() => {
+        if (t !== token) return;
+        reveal(p, true);
+        p.pin.animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 420, easing: ease });
+      }, ((p.y - p.r * 0.5) / JAR.H) * dur * 0.92));
+      await sleep(dur + 200, t);
+      jkey.classList.add("scanned");
       scanned = true;
       say(null, `Found ${gb(SAFE_GB)} that's safe to clean`);
+    }
+    function dust(p, jp, mouth) {
+      const K = KIND[p.k], n = Math.min(40, Math.round(10 + p.r * 1.1));
+      const cx = jp.x + sx(p), cy = jp.y + sy(p);
+      const q = (a, c, b, t) => ({ x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.x + t * t * b.x, y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.y + t * t * b.y });
+      for (let i = 0; i < n; i++) {
+        const d = document.createElement("i");
+        d.className = "dust";
+        const sz = rnd(2, 4.6);
+        d.style.width = d.style.height = sz + "px";
+        d.style.background = Math.random() < 0.5 ? K.c : K.d;
+        cboard.appendChild(d);
+        const a = rnd(0, Math.PI * 2), rr = Math.sqrt(Math.random()) * p.r * 0.85;
+        const s0 = { x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr };
+        const b0 = { x: s0.x + Math.cos(a) * rnd(3, 10), y: s0.y + Math.sin(a) * rnd(3, 10) - 4 };
+        const neck = { x: jp.x + 190 + rnd(-44, 44), y: jp.y + rnd(14, 34) };
+        const end = { x: mouth.x + rnd(-24, 24), y: mouth.y + rnd(-2, 10) };
+        const c1 = { x: b0.x + (neck.x - b0.x) * 0.3, y: neck.y + 40 };
+        const c2 = { x: (neck.x + end.x) / 2 + rnd(-24, 24), y: Math.min(neck.y, end.y) - rnd(8, 40) };
+        const kf = [{ transform: `translate(${s0.x}px, ${s0.y}px)`, opacity: 0 }, { transform: `translate(${b0.x}px, ${b0.y}px)`, opacity: 1, offset: 0.08 }];
+        for (let j = 1; j <= 5; j++) { const pt = q(b0, c1, neck, j / 5); kf.push({ transform: `translate(${pt.x}px, ${pt.y}px)`, offset: 0.08 + j * 0.07 }); }
+        for (let j = 1; j <= 6; j++) { const pt = q(neck, c2, end, j / 6); kf.push({ transform: `translate(${pt.x}px, ${pt.y}px) scale(${1 - j * 0.06})`, offset: 0.43 + j * 0.095 }); }
+        kf.forEach((k, j) => (k.offset = j === 0 ? 0 : j === kf.length - 1 ? 1 : Math.min(0.99, +k.offset.toFixed(3))));
+        kf[kf.length - 1].opacity = 0.85;
+        const an = d.animate(kf, { duration: reduce ? 1 : rnd(1500, 1900), delay: reduce ? 0 : rnd(0, 320), easing: "cubic-bezier(.4,.1,.4,1)", fill: "both" });
+        an.onfinish = () => d.remove();
+      }
     }
     async function clean(t) {
       await scan(t);
       setBtn("Cleaning…", false);
       say(null, "Moving to the Trash…", true);
-      let left = SAFE_GB;
-      for (const r of rows) {
-        r.classList.add("done"); await sleep(260, t);
-        r.classList.add("gone");
-        const from = free, g = +r.dataset.gb; left -= g;
-        tween(from, from + g, 650, setFree);
-        tween(left + g, left, 650, (v) => ($("#ctot").textContent = gb(Math.max(0, v))));
-        await sleep(380, t);
+      const jp = boxIn(jarSvg, cboard), bp = boxIn($("#binSvg"), cboard), mouth = { x: bp.x + 60, y: bp.y + 40 };
+      const safe = pebs.filter((p) => KIND[p.k].tag === "s").sort((a, b) => b.y - a.y);
+      const lid = $("#lid", jarSvg);
+      lid.classList.add("open");
+      await sleep(350, t);
+      for (const p of safe) {
+        p.gone = true;
+        p.pin.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(1.16)", opacity: 1, offset: 0.35 }, { transform: "scale(.15)", opacity: 0 }],
+          { duration: reduce ? 1 : 560, easing: "cubic-bezier(.5,0,.6,1)", fill: "forwards" });
+        dust(p, jp, mouth);
+        setTimeout(() => { if (t !== token) return; goal.bin += p.g; goal.free += p.g; push(); }, reduce ? 0 : 1500);
+        await sleep(150, t);
       }
-      await sleep(450, t);
-      safeCard.classList.add("clear");
-      $("#ctot").textContent = "";
+      await sleep(1500, t);
+      lid.classList.toggle("open", false);
+      // Everything left settles down into the gaps: the level drops.
+      const rest = pebs.filter((p) => !p.gone).sort((a, b) => a.y - b.y), done = [];
+      rest.forEach((p, i) => {
+        let best = null;
+        for (let x = p.r; x <= JAR.W - p.r; x += 2) {
+          let y = p.r;
+          for (const q of done) { const dx = x - q.x, R = p.r + q.r + 1.5; if (dx < R && dx > -R) y = Math.max(y, q.y + Math.sqrt(R * R - dx * dx)); }
+          const sc = y + Math.abs(x - p.x) * 0.45;
+          if (!best || sc < best.s) best = { x, y, s: sc };
+        }
+        p.x = best.x;
+        p.el.style.transitionDelay = (i * 9) / 1000 + "s";
+        place(p, best.y);
+        done.push(p);
+      });
+      level();
+      await sleep(1400, t);
+      rest.forEach((p) => (p.el.style.transitionDelay = ""));
+      goal.free = START_FREE + SAFE_GB; goal.bin = SAFE_GB; push();
       cleaned = true;
-      say("Room to <span class=\"ac\">breathe</span> again", `${gb(free)} free of ${DISK} GB · everything went to the Trash`);
+      say("Room to <span class=\"ac\">breathe</span> again", `${gb(START_FREE + SAFE_GB)} free of ${DISK} GB · everything went to the Trash`);
       setBtn("Cleaned", false);
-      $("#nT").textContent = `Freed ${gb(SAFE_GB)}`; $("#nS").textContent = `${rows.length} items moved to the Trash`;
+      $("#nT").textContent = `Freed ${gb(SAFE_GB)}`; $("#nS").textContent = `${safe.length} things moved to the Trash`;
       await sleep(300, t);
       notice.classList.add("in");
     }
     async function undoClean(t) {
       notice.classList.remove("in");
       say(null, "Putting everything back…", true);
-      safeCard.classList.remove("clear");
-      await sleep(250, t);
-      rows.forEach((r) => r.classList.remove("gone", "done"));
-      tween(0, SAFE_GB, 800, (v) => ($("#ctot").textContent = gb(v)));
-      await tween(free, START_FREE, 800, setFree);
+      goal.free = START_FREE; goal.bin = 0; push();
+      pebs.forEach((p, i) => { p.el.style.transitionDelay = (i * 6) / 1000 + "s"; p.x = p.x0; place(p, p.y0); });
+      level();
+      await sleep(500, t);
+      pebs.filter((p) => p.gone).forEach((p, i) => {
+        p.gone = false;
+        p.pin.getAnimations().forEach((an) => an.cancel());
+        p.pin.animate([{ transform: "scale(.2)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 500, delay: i * 40, easing: ease, fill: "backwards" });
+      });
+      level();
+      await sleep(1100, t);
+      pebs.forEach((p) => (p.el.style.transitionDelay = ""));
       cleaned = false;
       setAct("clean");
       say(null, `Found ${gb(SAFE_GB)} that's safe to clean`);
@@ -472,29 +708,48 @@
   // =====================================================================
   const scenes = {
     map(card) {
-      // System Data, 152 GB, opened up into the things inside it.
-      const P = [["Video previews", 48, "#d29a55", "s"], ["iPhone backups", 41, "#9a8fd0", "l"], ["Docker disk", 22, "#6fb08f", "l"],
-        ["Xcode build files", 16, "#7b9fd6", "s"], ["AI models", 12, "#d68aa8", "l"], ["App caches", 8, "#c9926e", "s"], ["macOS itself", 5, "#b4ada1", ""]];
-      const total = P.reduce((a, p) => a + p[1], 0);
-      const zm = $("#zm", card), big = $("#zbig", card), key = $("#zkey", card), sys = $("#zsys", card), lines = $("#zlines", card);
-      big.innerHTML = P.map((p, i) => `<i style="background:${p[2]};--d:${0.35 + i * 0.09}s" data-b="${(p[1] / total) * 100}">${p[1] >= 16 ? p[1] + " GB" : ""}</i>`).join("");
-      key.innerHTML = P.slice(0, 6).map((p, i) => `<div class="zk" style="--d:${0.9 + i * 0.08}s"><span class="dt" style="background:${p[2]}"></span><b>${p[0]}</b><span class="g">${p[1]} GB</span><span class="t ${p[3]}">${p[3] === "s" ? "Safe" : "Look"}</span></div>`).join("");
-      const segs = $$("i", big);
-      const draw = () => {
-        const W = zm.offsetWidth, x1 = sys.offsetLeft, x2 = x1 + sys.offsetWidth;
-        lines.setAttribute("viewBox", `0 0 ${W} 44`);
-        $("path", lines).setAttribute("d", `M${x1} 0 L${x2} 0 L${W} 44 L0 44 Z`);
-        big.style.setProperty("--ox", `${((x1 + x2) / 2 / W) * 100}%`);
-      };
+      // One grey stone ("System Data, 152 GB, ?") cracks into the named things inside it.
+      const P = [["phone", 54], ["docker", 31], ["video", 18.2], ["os", 14], ["xcode", 12.4], ["ai", 12], ["cache", 6.1], ["inst", 4.3]];
+      const wrap = $("#crack", card), svg = $("#crackSvg", card), key = $("#crackKey", card), rng = makeRng(23);
+      const items = spiralPack(P.map(([k, g]) => ({ k, g, r: 8.6 * Math.sqrt(g) })), 4, 9);
+      // Fit the cluster into the stage.
+      const ext = Math.max(...items.map((q) => Math.max(Math.abs(q.x) + q.r, (Math.abs(q.y) + q.r) * 1.08)));
+      const f = 146 / ext;
+      items.forEach((q) => { q.x *= f; q.y *= f; q.r *= f; });
+      const crackLines = ["M-4 -12 L-22 -40 L-14 -62 L-30 -92", "M2 -6 L30 -20 L44 -6 L78 -18", "M-2 6 L-26 22 L-34 50 L-62 64", "M4 8 L18 36 L44 50 L52 82", "M-6 -2 L-48 -4 L-70 12 L-96 8"];
+      svg.innerHTML = `<defs>${stoneDefs("cg")}</defs>
+        <ellipse cx="0" cy="122" rx="118" ry="9" fill="#5b4a30" opacity=".1"/>
+        ${items.map((q, i) => {
+          const K = KIND[q.k], s = Math.min(24, q.r * 0.72);
+          return `<g class="fr" style="--d:${(0.05 + i * 0.06).toFixed(2)}s;transform:translate(0px,0px) scale(.25)" data-x="${q.x.toFixed(1)}" data-y="${q.y.toFixed(1)}">
+            <path d="${stonePath(q.r, rng)}" fill="url(#cg-${q.k})" stroke="rgba(60,48,30,.18)"/>
+            <ellipse cx="${(-q.r * 0.32).toFixed(1)}" cy="${(-q.r * 0.36).toFixed(1)}" rx="${(q.r * 0.34).toFixed(1)}" ry="${(q.r * 0.18).toFixed(1)}" fill="#fff" opacity=".24"/>
+            ${K.icon ? `<use class="ic" href="#${K.icon}" x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}"/>` : ""}
+            ${K.tag === "l" ? `<circle class="lk" r="${(q.r + 3.5).toFixed(1)}"/>` : ""}</g>`;
+        }).join("")}
+        <g class="big"><path d="${stonePath(104, makeRng(4), 0.08, 11)}" fill="url(#cg-sys)" stroke="rgba(60,48,30,.2)"/>
+          <ellipse cx="-34" cy="-40" rx="36" ry="18" fill="#fff" opacity=".2"/>
+          <text class="t1" y="-20">System Data</text><text class="t2" y="16">152 GB</text><text class="t3" y="46">?</text>
+          <g class="cracks">${crackLines.map((d) => `<path d="${d}"/>`).join("")}</g></g>`;
+      key.innerHTML = items.slice().sort((a, b) => b.g - a.g).map((q, i) => {
+        const K = KIND[q.k], t = K.tag || "o";
+        return `<div class="cr" style="--d:${(0.45 + i * 0.07).toFixed(2)}s"><span class="dt" style="background:radial-gradient(circle at 35% 30%, ${mixHex(K.c, "#ffffff", 0.45)}, ${K.c} 60%)"></span><b>${K.name}</b><span class="g">${gb(q.g)}</span><span class="t ${t}">${t === "s" ? "Safe" : t === "l" ? "Look" : "macOS"}</span></div>`;
+      }).join("");
+      const big = $(".big", svg), frs = $$(".fr", svg);
       return {
-        reset() { zm.classList.remove("open"); segs.forEach((s) => (s.style.flexBasis = "0")); },
+        reset() {
+          wrap.classList.remove("open", "cracking");
+          frs.forEach((g) => (g.style.transform = "translate(0px,0px) scale(.25)"));
+        },
         async run() {
-          draw();
-          await wait(1000);
-          zm.classList.add("open");
-          await wait(50);
-          segs.forEach((s) => (s.style.flexBasis = `calc(${s.dataset.b}% - 3px)`));
-          await wait(5200);
+          await wait(900);
+          big.animate([{ transform: "rotate(0)" }, { transform: "rotate(-2.5deg)" }, { transform: "rotate(2deg)" }, { transform: "rotate(-1deg)" }, { transform: "rotate(0)" }], { duration: 480, easing: "ease-in-out" });
+          await wait(380);
+          wrap.classList.add("cracking");
+          await wait(650);
+          wrap.classList.add("open");
+          frs.forEach((g) => (g.style.transform = `translate(${g.dataset.x}px, ${g.dataset.y}px) scale(1)`));
+          await wait(5600);
         },
       };
     },

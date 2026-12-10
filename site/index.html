@@ -107,18 +107,39 @@
               <div class="status"><span class="dot" id="dot"></span><span id="status">6.4 GB free of 256 GB</span></div>
             </div>
             <div class="cboard" id="cboard">
-              <div class="caph"><span><b class="disk">Macintosh HD</b>&nbsp; 256 GB</span><span class="cfree" id="cfree"><b id="cfreeN">6.4 GB</b> free</span></div>
-              <div class="capbar" id="capbar"><i class="apps" style="flex-basis:17.2%"></i><i class="docs" style="flex-basis:11.7%"></i><i class="pics" style="flex-basis:9.2%"></i><i class="sys" id="capSys" style="flex-basis:59.4%"><span>System Data</span></i><i class="free" id="capFree"><span id="capFreeL"></span></i></div>
-              <div class="capkey"><span><i class="apps"></i>Apps</span><span><i class="docs"></i>Documents</span><span><i class="pics"></i>Photos</span><span><i class="sys"></i>System Data</span><span><i class="fr"></i>Free</span></div>
-              <div class="ccards">
-                <div class="ccard safe" id="csafe"><div class="cch"><b>Safe to clean</b><small>Goes to the Trash first</small><span class="ctot" id="ctot">41 GB</span></div>
-                  <div class="crow" data-gb="18.2"><span class="ico" style="--c:#d29a55"><svg><use href="#i-film"/></svg></span><div class="cn"><b>Video previews</b><small>Made while you edit. They come back if needed.</small></div><span class="sz">18.2 GB</span><span class="ck"><svg><use href="#i-check"/></svg></span></div><div class="crow" data-gb="12.4"><span class="ico" style="--c:#7b9fd6"><svg><use href="#i-hammer"/></svg></span><div class="cn"><b>Xcode build files</b><small>Leftovers from building apps.</small></div><span class="sz">12.4 GB</span><span class="ck"><svg><use href="#i-check"/></svg></span></div><div class="crow" data-gb="6.1"><span class="ico" style="--c:#c9926e"><svg><use href="#i-layers"/></svg></span><div class="cn"><b>App caches</b><small>Apps rebuild these on their own.</small></div><span class="sz">6.1 GB</span><span class="ck"><svg><use href="#i-check"/></svg></span></div><div class="crow" data-gb="4.3"><span class="ico" style="--c:#a08f78"><svg><use href="#i-disc"/></svg></span><div class="cn"><b>Old installers</b><small>Apps you already installed.</small></div><span class="sz">4.3 GB</span><span class="ck"><svg><use href="#i-check"/></svg></span></div>
-                  <div class="cdone"><span class="ok"><svg><use href="#i-check"/></svg></span><div><b>All clean</b><small>41 GB is in the Trash, if you change your mind.</small></div></div>
-                </div>
-                <div class="ccard look"><div class="cch"><b>Have a look first</b><small>You decide</small></div>
-                  <div class="crow"><span class="ico" style="--c:#9a8fd0"><svg><use href="#i-phone"/></svg></span><div class="cn"><b>iPhone backups</b><small>Two old backups of one phone.</small></div><span class="sz">54 GB</span><span class="tag">Look</span></div><div class="crow"><span class="ico" style="--c:#6fb08f"><svg><use href="#i-cube"/></svg></span><div class="cn"><b>Docker disk</b><small>Space your containers reserve.</small></div><span class="sz">31 GB</span><span class="tag">Look</span></div><div class="crow"><span class="ico" style="--c:#d68aa8"><svg><use href="#i-sparkle"/></svg></span><div class="cn"><b>AI models</b><small>Downloaded by apps like Ollama.</small></div><span class="sz">12 GB</span><span class="tag">Look</span></div>
+              <div class="jl">
+                <div class="disk"><b>Macintosh HD</b>256 GB</div>
+                <div class="bigfree" id="cfree"><b id="cfreeN">6.4 GB</b><span>free</span></div>
+                <div class="jkey" id="jkey">
+                  <div class="kr"><i style="--c:#9aabc6"></i>Apps<span>44 GB</span></div>
+                  <div class="kr"><i style="--c:#dcc08c"></i>Documents<span>30 GB</span></div>
+                  <div class="kr"><i style="--c:#a9c2aa"></i>Photos<span>23.6 GB</span></div>
+                  <div class="kr sysr"><i style="--c:#bfb8ad"></i>System Data<span>152 GB</span></div>
+                  <div class="kr sub s"><i><svg><use href="#i-check"/></svg></i>Safe to clean<span>41 GB</span></div>
+                  <div class="kr sub l"><i></i>Yours to decide<span>97 GB</span></div>
+                  <div class="kr sub o"><i></i>macOS itself<span>14 GB</span></div>
                 </div>
               </div>
+              <div class="jar" id="jar">
+                <svg id="jarSvg" viewBox="0 0 380 500" aria-label="A glass jar full of pebbles: everything on this Mac"></svg>
+                <div class="lvline" id="lvlLine"></div>
+                <div class="lvl" id="lvl"><span id="lvlT">6.4 GB free</span></div>
+              </div>
+              <div class="jr">
+                <svg class="bin" id="binSvg" viewBox="0 0 120 140" aria-hidden="true">
+                  <defs><clipPath id="binClip"><path d="M25 40 L33 126 Q34 132 40 132 L80 132 Q86 132 87 126 L95 40 Z"/></clipPath>
+                    <linearGradient id="binSandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d6b6"/><stop offset="1" stop-color="#cdb68c"/></linearGradient></defs>
+                  <rect id="binSand" x="20" y="132" width="80" height="0" fill="url(#binSandG)" clip-path="url(#binClip)"/>
+                  <path d="M25 40 L33 126 Q34 132 40 132 L80 132 Q86 132 87 126 L95 40" fill="rgba(255,255,255,.35)" stroke="#8b8377" stroke-width="3" stroke-linejoin="round"/>
+                  <path d="M47 54 L49 118 M60 54 V118 M73 54 L71 118" stroke="#8b8377" stroke-width="2.4" stroke-linecap="round" opacity=".32"/>
+                  <path d="M16 32 H104" stroke="#8b8377" stroke-width="3.6" stroke-linecap="round"/>
+                  <path d="M47 32 V24 Q47 21 50 21 H70 Q73 21 73 24 V32" fill="none" stroke="#8b8377" stroke-width="3" stroke-linejoin="round"/>
+                </svg>
+                <div class="bink">In the Trash</div>
+                <div class="binn" id="binN">0 GB</div>
+                <div class="binsub">Nothing is gone until you empty it.</div>
+              </div>
+              <div class="ptip" id="ptip"></div>
             </div>
             <div class="board" id="board">
               <div class="col l" id="colL"><div class="colh">Paperwork</div></div>
@@ -211,15 +232,12 @@
       <article class="fcard rv" data-scene="map">
         <div class="scene">
           <div class="k"><div class="app-k"><img src="assets/icon.png" alt="">Kipple</div><b>What's using your Mac</b></div>
-          <div class="zm" id="zm">
-            <div class="zh"><span>Macintosh HD</span><span><b>6.4 GB</b> free</span></div>
-            <div class="zbar"><i style="flex-basis:17.2%;background:#8aa3c8"></i><i style="flex-basis:11.7%;background:#d6b26e"></i><i style="flex-basis:9.2%;background:#93b79c"></i><i class="sys" id="zsys"><span>System Data · 152 GB</span></i><i class="fr"></i></div>
-            <svg class="zlines" id="zlines" aria-hidden="true"><path/></svg>
-            <div class="zbig" id="zbig"></div>
-            <div class="zkey" id="zkey"></div>
+          <div class="crack" id="crack">
+            <svg class="cs" id="crackSvg" viewBox="-160 -140 320 280" aria-label="System Data cracking open into the things inside it"></svg>
+            <div class="ckey" id="crackKey"></div>
           </div>
         </div>
-        <div class="tx"><h3>Explains System Data, <span class="ac">in plain English.</span></h3><p>The grey bar from Settings, opened up.</p></div>
+        <div class="tx"><h3>Explains System Data, <span class="ac">in plain English.</span></h3><p>The grey mystery from Settings, cracked open.</p></div>
       </article>
       <article class="fcard rv d1" data-scene="invoice">
         <div class="scene">

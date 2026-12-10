@@ -1,0 +1,57 @@
+/* Kipple design variations: page chrome + stages. Builds on ../style.css. */
+.variant { min-height: 100vh; }
+.vtop { position: relative; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 18px 0; }
+.vbrand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 650; font-size: 15px; color: var(--ink); }
+.vbrand img { width: 26px; height: 26px; border-radius: 7px; box-shadow: 0 0 0 1px var(--line); }
+.vnav { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(252, 250, 246, 0.85); box-shadow: var(--shadow-sm); backdrop-filter: blur(14px); }
+.vnav a { padding: 8px 14px; border-radius: 999px; font-size: 13.5px; color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: background 0.25s, color 0.25s; }
+.vnav a:hover { background: rgba(66, 48, 20, 0.06); }
+.vnav a.on { background: var(--ink); color: #f8f3ea; }
+.vmain { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 40px 0 90px; text-align: center; }
+.vintro h1 { margin: 22px 0 16px; font-size: clamp(48px, 6vw, 84px); }
+.vintro .lede { margin: 0 auto; max-width: 600px; }
+.variant .mac { margin-top: 46px; }
+.variant .controls { margin-top: 30px; }
+
+/* the stage inside the app window */
+.stage { position: absolute; left: 30px; right: 30px; top: 150px; bottom: 8px; text-align: left; }
+.stage > svg { position: absolute; left: 0; top: 0; width: 934px; height: 574px; overflow: visible; }
+.ui.blank .app { opacity: 0; }
+
+/* B: the collector */
+.bb { transition: transform 1s cubic-bezier(.34, .9, .3, 1); }
+.bb .bin { transform-box: fill-box; transform-origin: center; }
+.bb .q { fill: #fff; opacity: 0.92; text-anchor: middle; font-family: var(--serif); font-weight: 600; }
+.bb .ic { color: #fff; opacity: 0; transition: opacity 0.4s; }
+.bb .lk { fill: none; stroke: #c8802a; stroke-width: 1.6; stroke-dasharray: 3 3.5; opacity: 0; transition: opacity 0.4s 0.15s; }
+.bb .bd { opacity: 0; transition: opacity 0.4s 0.15s; }
+.bb.known .ic, .bb.known .lk, .bb.known .bd { opacity: 1; } .bb.known .q { display: none; }
+.cc { position: absolute; left: 724px; top: 410px; transform: translateX(-50%); width: 260px; text-align: center; pointer-events: none; }
+.cc b { display: block; font-family: var(--serif); font-weight: 600; font-size: 40px; line-height: 1; letter-spacing: -0.03em; color: var(--accent); font-variant-numeric: tabular-nums; transition: color 0.6s; }
+.cc.low b { color: var(--red); }
+.cc > span { display: block; margin-top: 4px; font-size: 13px; color: #6f6759; }
+.cc small { display: block; margin-top: 10px; font-size: 12px; color: #9a9184; }
+.ccring { position: absolute; left: 724px; top: 262px; width: 248px; height: 248px; margin: -124px 0 0 -124px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(14, 116, 104, 0.35), 0 0 40px 8px rgba(14, 116, 104, 0.25); opacity: 0; }
+.ccap { position: absolute; transform: translateX(-50%); text-align: center; font-family: var(--serif); font-weight: 600; font-size: 17px; color: #3a352d; white-space: nowrap; }
+.ccap small { display: block; margin-top: 2px; font-family: var(--sans); font-weight: 400; font-size: 12px; color: #8b8377; }
+.mkey { position: absolute; left: 300px; bottom: -4px; transform: translateX(-50%); display: flex; gap: 16px; font-size: 12px; color: #7a7266; white-space: nowrap; }
+.mkey span, .lkey span { display: inline-flex; align-items: center; gap: 6px; }
+.mkey i, .lkey i { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 50%, #fff), var(--c) 60%); }
+
+/* C: the rake */
+.lf { will-change: transform; }
+#stageSvg .sv { fill: #fff; font-size: 11px; font-weight: 600; text-anchor: middle; font-family: var(--sans); text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2); }
+#stageSvg .sn { fill: #6f6759; font-size: 11.5px; font-weight: 500; text-anchor: middle; font-family: var(--sans); paint-order: stroke; stroke: #f1e9da; stroke-width: 3px; }
+#stageSvg .ring { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.9s var(--ease); transition-delay: var(--d); }
+#stageSvg.raked .ring { stroke-dashoffset: 0; }
+.big { position: absolute; left: 34px; top: 8px; display: flex; align-items: baseline; gap: 10px; }
+.big b { font-family: var(--serif); font-weight: 600; font-size: 46px; line-height: 1; letter-spacing: -0.03em; color: var(--red); font-variant-numeric: tabular-nums; transition: color 0.8s; }
+.big.ok b { color: var(--accent); }
+.big span { font-size: 13px; color: #8b8377; }
+.lkey { position: absolute; right: 150px; top: 30px; display: flex; gap: 14px; font-size: 12px; color: #7a7266; opacity: 0; transform: translateY(4px); transition: opacity 0.5s, transform 0.5s var(--ease); white-space: nowrap; }
+.v-c .stage:has(#stageSvg.found) .lkey { opacity: 1; transform: none; }
+.lkey i.tw { width: 14px; height: 3px; border-radius: 2px; background: #8a765d; transform: rotate(-12deg); }
+.vbin { position: absolute; right: -4px; top: 250px; width: 130px; text-align: center; }
+.vbin .bin { width: 110px; height: 128px; overflow: visible; }
+.vbin .bink { margin-top: 6px; font-size: 12px; color: #8b8377; }
+.vbin .binn { font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
