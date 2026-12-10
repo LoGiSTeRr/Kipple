@@ -70,77 +70,6 @@
   // =====================================================================
   const clip = $("#scene"), ui = $("#ui"), screen = $("#screen");
 
-  // Tiny previews for the hero: mostly paper white, muted colour, like real files seen from afar.
-  const INKS = ["#9aa7bd", "#c49a8f", "#9cb5a3", "#b3a4c4", "#c9ad86", "#8fa6b2"];
-  const PHOTOS = ["#b9ad98", "#9fae9c", "#c7b59a", "#a3a8b4", "#d2c2a8", "#8e9a8a", "#c9b8a6", "#b5a48f", "#a9b7c0", "#cbb39b"];
-  const pick = (a) => a[(Math.random() * a.length) | 0];
-  function tiny(kind) {
-    const el = document.createElement("span");
-    let k = kind;
-    if (kind === "inv") k = Math.random() < 0.7 ? "paper hdr" : "paper";
-    if (kind === "trip") k = Math.random() < 0.3 ? "qr" : "paper hdr";
-    if (kind === "shot") k = Math.random() < 0.3 ? "dark" : "paper";
-    if (kind === "old") k = Math.random() < 0.7 ? "disk" : "dark";
-    el.className = "tt " + k;
-    if (k.includes("hdr") || k === "dark") el.style.setProperty("--b", pick(INKS));
-    if (k === "img") el.style.setProperty("--p", pick(PHOTOS));
-    return el;
-  }
-
-  // A raked sand garden: grooves, rings around stones, a little moss. Drawn once, deterministic.
-  function drawGarden(svg) {
-    const W = 640, H = 520, cx = 320, cy = 262;
-    const j = (i, k) => Math.sin(i * 12.9898 + k * 78.233) * 0.5 + 0.5; // stable pseudo-random
-    const blob = (x, y, rx, ry, amt, n, seed) => {
-      const pts = [];
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2, r = 1 - amt / 2 + j(i, seed) * amt;
-        pts.push([x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r]);
-      }
-      const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-      let d = `M${mid(pts[n - 1], pts[0]).join(" ")}`;
-      for (let i = 0; i < n; i++) { const m = mid(pts[i], pts[(i + 1) % n]); d += ` Q${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`; }
-      return d + "Z";
-    };
-    const bed = blob(cx, cy, 300, 228, 0.1, 16, 3);
-    const STONES = [{ x: 150, y: 392, r: 34, s: 1 }, { x: 498, y: 132, r: 25, s: 2 }, { x: 540, y: 168, r: 12, s: 5 }];
-    let grooves = "";
-    for (let y = 18; y < H; y += 8.5) {
-      const w = 3.6 * Math.sin(y / 41);
-      grooves += `M-10 ${y.toFixed(1)} C160 ${(y + w).toFixed(1)} 480 ${(y - w).toFixed(1)} 650 ${y.toFixed(1)} `;
-    }
-    let masks = "", rings = "", stones = "";
-    STONES.forEach((st, i) => {
-      const n = st.r > 20 ? 6 : 4, R = st.r + 6;
-      masks += `<circle cx="${st.x}" cy="${st.y}" r="${R + n * 8 + 3}" fill="#ece4d4"/>`;
-      for (let k = 0; k <= n; k++) rings += `<circle cx="${st.x}" cy="${st.y}" r="${R + k * 8}"/>`;
-      stones += `<ellipse cx="${st.x + 3}" cy="${st.y + st.r * 0.55}" rx="${st.r * 1.05}" ry="${st.r * 0.42}" fill="#5b4d36" opacity=".18" filter="url(#gblur)"/>`
-        + `<path d="${blob(st.x, st.y, st.r * 1.08, st.r * 0.86, 0.22, 9, st.s)}" fill="url(#stone)"/>`
-        + `<path d="${blob(st.x - st.r * 0.25, st.y - st.r * 0.3, st.r * 0.42, st.r * 0.22, 0.3, 7, st.s + 1)}" fill="#fff" opacity=".16"/>`;
-    });
-    const moss = [[118, 420, 18, 9], [176, 424, 13, 6], [128, 368, 9, 5], [520, 150, 8, 4]]
-      .map(([x, y, rx, ry], i) => `<path d="${blob(x, y, rx, ry, 0.4, 8, i + 9)}" fill="${i % 2 ? "#8f9c6c" : "#7d8c5c"}" opacity=".85"/>`).join("");
-    svg.innerHTML = `<defs>
-        <clipPath id="bedClip"><path d="${bed}"/></clipPath>
-        <radialGradient id="stone" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#9b958a"/><stop offset=".55" stop-color="#77716a"/><stop offset="1" stop-color="#4f4a42"/></radialGradient>
-        <radialGradient id="sandg" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#f1eadc"/><stop offset="1" stop-color="#e6dcc8"/></radialGradient>
-        <filter id="gblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
-        <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .28  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
-      </defs>
-      <path d="${bed}" transform="translate(0 10)" fill="#6b5634" opacity=".14" filter="url(#gblur)"/>
-      <path d="${bed}" fill="url(#sandg)"/>
-      <g clip-path="url(#bedClip)">
-        <path d="${grooves}" fill="none" stroke="#d3c6ac" stroke-width="1.3"/>
-        <path d="${grooves}" transform="translate(0 1.6)" fill="none" stroke="#faf5ea" stroke-width=".8" opacity=".9"/>
-        ${masks}
-        <g fill="none" stroke="#d3c6ac" stroke-width="1.3">${rings}</g>
-        <g fill="none" stroke="#faf5ea" stroke-width=".8" opacity=".9" transform="translate(0 1.4)">${rings}</g>
-        <path d="${bed}" fill="#fff" filter="url(#grain)" opacity=".7"/>
-      </g>
-      <path d="${bed}" fill="none" stroke="#cbbd9f" stroke-width="2.5" opacity=".7"/>
-      ${stones}${moss}`;
-  }
-
   // A brush ensō with a small red seal.
   function drawEnso(svg) {
     const cx = 60, cy = 56, r = 44;
@@ -321,9 +250,9 @@
   function heroScene() {
     const fit = () => { ui.style.transform = `scale(${screen.clientWidth / 1200})`; };
     fit(); addEventListener("resize", fit);
-    drawGarden($("#sand")); drawEnso($("#enso"));
+    drawEnso($("#enso"));
 
-    const main = $("#main"), board = $("#board"), pond = $("#garden"), cursor = $("#cursor"), notice = $("#notice");
+    const main = $("#main"), board = $("#board"), cursor = $("#cursor"), notice = $("#notice");
     const btn = $("#actBtn"), h4 = $("#h4"), status = $("#status"), dot = $("#dot");
     const sbStorage = $("#sbStorage"), sbDown = $("#sbDown");
 
@@ -525,6 +454,8 @@
       lvl.classList.toggle("quiet", on);
     }
     const freed = () => pebs.reduce((a, p) => a + (p.gone ? p.g : 0), 0);
+    // Free space is simply the disk minus whatever is in the jar right now.
+    const jarFree = () => Math.max(START_FREE, DISK - pebs.reduce((a, p, i) => a + (world.alive[i] || p.held ? p.g : 0), 0));
     const safeGB = () => pebs.reduce((a, p) => a + (KIND[p.k].tag === "s" && !p.gone ? p.g : 0), 0);
     const safeLeft = () => pebs.filter((p) => KIND[p.k].tag === "s" && !p.gone);
     function snapshot() { pebs.forEach((p) => { p.hx = p.x; p.hy = p.y; }); snapped = true; }
@@ -545,21 +476,109 @@
     const jump = (f, b) => { live.free = goal.free = f; live.bin = goal.bin = b; pumping = false; pump(); };
 
     // ---- Act 2: sorting ----
+    // Real-looking files with the names they really arrive with, and what Kipple reads inside them.
     const FOLDERS = [
-      { col: "l", name: "Invoices", kind: "inv", n: 28 }, { col: "l", name: "Receipts", kind: "paper", n: 34 },
-      { col: "l", name: "Travel", kind: "trip", n: 14 }, { col: "l", name: "Bank", kind: "sheet", n: 12 },
-      { col: "r", name: "Photos", kind: "img", n: 62 }, { col: "r", name: "Screenshots", kind: "shot", n: 38 },
-      { col: "r", name: "Installers", kind: "disk", n: 16 }, { col: "r", name: "Old installers", kind: "old", n: 30, trash: true },
+      { id: "inv", name: "Invoices", c: "#86a9da", d: "#5a83bf" }, { id: "rec", name: "Receipts", c: "#e0bb73", d: "#bb924a" },
+      { id: "trv", name: "Travel", c: "#6dbaa9", d: "#3f9282" }, { id: "bank", name: "Bank", c: "#97bb93", d: "#6c956d" },
+      { id: "pho", name: "Photos", c: "#e8a387", d: "#c4785d" }, { id: "shot", name: "Screenshots", c: "#b0a3dd", d: "#8475bd" },
+      { id: "trash", name: "Trash", trash: true },
     ];
-    const TOTAL = FOLDERS.reduce((a, f) => a + f.n, 0); // 234
-    const TRASH_GB = 9.2;
-    FOLDERS.forEach((f) => {
-      const card = document.createElement("div");
-      card.className = "fold" + (f.trash ? " trash" : "");
-      card.innerHTML = `<div class="fh"><svg><use href="#${f.trash ? "i-bin" : "i-fold"}"/></svg><span>${f.name}</span><span class="c">Empty</span></div><div class="slots">${"<span class=\"slot\"></span>".repeat(36)}</div>`;
-      $(f.col === "l" ? "#colL" : "#colR").appendChild(card);
-      f.card = card; f.count = 0; f.slots = $$(".slot", card);
+    const FILES = [
+      ["inv", "invoice", "#3f6fd6", "document (3).pdf", "Kitepost invoice · Oct 2026.pdf", "Invoice · Kitepost Hosting · $1,511.52", "$1,511"],
+      ["inv", "invoice", "#2f9e6e", "INV-20931.pdf", "Fernhill Studio invoice · Sep 2026.pdf", "Invoice · Fernhill Studio · €840.00", "€840"],
+      ["inv", "invoice", "#7b61d1", "download.pdf", "Northwind invoice · Nov 2026.pdf", "Invoice · Northwind Hosting · $96.00", "$96"],
+      ["inv", "invoice", "#e0873b", "invoice_final_v2.pdf", "Atlas Print invoice · Aug 2026.pdf", "Invoice · Atlas Print · $312.40", "$312"],
+      ["rec", "receipt", "", "receipt.pdf", "Corner Café receipt · 12 Nov.pdf", "Receipt · Corner Café · €14.80"],
+      ["rec", "receiptimg", "", "Scan 14.jpeg", "Hardware store receipt · 3 Nov.jpeg", "Receipt · Leroy Hardware · €62.15"],
+      ["rec", "receipt", "", "IMG_8812.HEIC", "Taxi receipt · 28 Oct.heic", "Receipt · Taxi · €23.00"],
+      ["trv", "pass", "#c0457a", "boarding_pass.pdf", "Indus Airways · Lisbon 16 Nov.pdf", "Boarding pass · Flight IA 482 · 16 Nov"],
+      ["trv", "ticket", "#2f9e6e", "e-ticket(1).pdf", "Train to Porto · 18 Nov.pdf", "Train ticket · Lisbon to Porto"],
+      ["trv", "booking", "", "confirmation.pdf", "Hotel Mirante booking · Nov.pdf", "Booking · Hotel Mirante · 3 nights"],
+      ["bank", "statement", "#1b7fa3", "statement.pdf", "Bank statement · Oct 2026.pdf", "Statement · October 2026"],
+      ["bank", "csv", "", "export.csv", "Card spending · Oct 2026.csv", "Spreadsheet · 214 card payments"],
+      ["pho", "photo", "beach", "IMG_4240.HEIC", "Beach at Cascais · 4 Nov.heic", "Photo · Cascais · 4 Nov 2026"],
+      ["pho", "photo", "dinner", "IMG_4251.HEIC", "Dinner with friends · 5 Nov.heic", "Photo · Lisbon · 5 Nov 2026"],
+      ["pho", "photo", "hills", "DSC0021.JPG", "Hike in Sintra · 21 Oct.jpg", "Photo · Sintra · 21 Oct 2026"],
+      ["pho", "photo", "city", "photo (2).jpg", "Porto at dusk · 18 Nov.jpg", "Photo · Porto · 18 Nov 2026"],
+      ["pho", "photo", "party", "IMG_4302.HEIC", "Ana's birthday · 9 Nov.heic", "Photo · Lisbon · 9 Nov 2026"],
+      ["pho", "photo", "flower", "IMG_4317.HEIC", "Garden flowers · 11 Nov.heic", "Photo · 11 Nov 2026"],
+      ["shot", "shot", "flight", "Screenshot 2026-11-13 at 09.12.41.png", "Flight status · 13 Nov.png", "Screenshot · Flight IA 482 is on time"],
+      ["shot", "shot", "order", "Screenshot 2026-11-09 at 22.10.03.png", "Order confirmation · 9 Nov.png", "Screenshot · Order #88213 confirmed"],
+      ["shot", "shot", "map", "Screen Shot (4).png", "Map to the venue.png", "Screenshot · A map with a pin"],
+      ["shot", "shot", "chat", "Screenshot 2026-10-30 at 18.44.10.png", "Wi-Fi password from Ana.png", "Screenshot · A chat with Ana"],
+      ["trash", "dmg", "", "GoogleChrome.dmg", "Already installed", "Installer · 230 MB · Chrome is installed", 0.23],
+      ["trash", "dmg", "", "Figma-124.1.dmg", "Already installed", "Installer · 410 MB · Figma is installed", 0.41],
+      ["trash", "zipf", "", "Xcode_16.2.xip", "Already installed", "Download · 7.2 GB · Xcode is installed", 7.2],
+      ["trash", "pkg", "", "Zoom.pkg", "Already installed", "Installer · 120 MB · Zoom is installed", 0.12],
+      ["trash", "dmg", "", "Slack-4.41.dmg", "Already installed", "Installer · 340 MB · Slack is installed", 0.34],
+      ["trash", "zipf", "", "Spotify.zip", "Already installed", "Installer · 900 MB · Spotify is installed", 0.9],
+    ].map(([f, k, v, o, n, m, x], i) => ({ f, k, v, o, n, m, x, i }));
+    const TOTAL = FILES.length, TRASH_GB = 9.2;
+    const desk = $("#desk"), folderRow = $("#folders"), stip = $("#stip");
+    const FID = Object.fromEntries(FOLDERS.map((f) => [f.id, f]));
+    let sortedNow = false;
+
+    function thumb(f) {
+      const v = f.v;
+      const inner = {
+        invoice: `<i class="bar"></i><i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i><i class="tb"></i><i class="amt">${f.x}</i>`,
+        receipt: `<i class="rh"></i><i class="rl"></i><i class="rt"></i>`,
+        receiptimg: `<i class="slip"></i>`,
+        pass: `<i class="stub"></i><i class="cc">LIS <b>›</b> OPO</i><i class="pl"></i><i class="perf"></i><i class="qr"></i>`,
+        ticket: `<i class="stub"></i><i class="cc">LISBOA › PORTO</i><i class="bc"></i>`,
+        booking: `<i class="img"></i><i class="ln l1"></i><i class="ln l2"></i><i class="ln l3"></i>`,
+        statement: `<i class="bar"></i><i class="rows"></i><i class="amt">Oct</i>`,
+        csv: `<i class="bar"></i><i class="grid"></i>`,
+        photo: ``,
+        shot: `<i class="chrome"></i><i class="b1"></i><i class="b2"></i><i class="b3"></i>`,
+        dmg: `<i class="hub"></i>`,
+        zipf: `<i class="z"></i><i class="tag">${f.x >= 1 ? "7.2 GB" : ""}</i>`,
+        pkg: `<i class="tp"></i>`,
+      }[f.k];
+      return `<div class="dt ${f.k}${v && !v.startsWith("#") ? " " + f.k + "-" + v : ""}" style="${v && v.startsWith("#") ? `--b:${v}` : ""}">${inner}</div>`;
+    }
+    FOLDERS.forEach((fo) => {
+      const el = document.createElement("div");
+      el.className = "fd" + (fo.trash ? " trash" : "");
+      el.innerHTML = fo.trash
+        ? `<svg class="fbin" viewBox="0 0 96 84"><ellipse cx="48" cy="81" rx="30" ry="3.5" fill="#4d3c22" opacity=".15"/>
+            <path d="M22 24 L27 76 Q28 80 32 80 H64 Q68 80 69 76 L74 24 Z" fill="rgba(255,255,255,.6)" stroke="#8b8377" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M39 34 L40 70 M48 34 V70 M57 34 L56 70" stroke="#8b8377" stroke-width="2" stroke-linecap="round" opacity=".26"/>
+            <ellipse cx="48" cy="24" rx="26" ry="4" fill="rgba(255,255,255,.7)" stroke="#8b8377" stroke-width="2.2"/>
+            <g class="blid"><path d="M18 15 H78" stroke="#8b8377" stroke-width="3.2" stroke-linecap="round"/><path d="M40 15 V9.5 Q40 7.5 42 7.5 H54 Q56 7.5 56 9.5 V15" fill="none" stroke="#8b8377" stroke-width="2.6"/></g></svg>
+           <div class="fl"><b>${fo.name}</b><span class="fc">Empty</span></div>`
+        : `<svg class="fback" viewBox="0 0 96 80"><path d="M6 16 Q6 9 13 9 H33 Q37.5 9 40 12.5 L42.5 16 H83 Q90 16 90 23 V73 Q90 78 85 78 H11 Q6 78 6 73 Z" fill="${fo.d}"/></svg>
+           <div class="in"></div>
+           <svg class="ffront" viewBox="0 0 96 80"><defs><linearGradient id="fg-${fo.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixHex(fo.c, "#ffffff", 0.18)}"/><stop offset="1" stop-color="${fo.c}"/></linearGradient></defs>
+             <path d="M2.5 29 Q2.5 25.5 6 25.5 H90 Q93.5 25.5 93.5 29 L90.5 74.5 Q90 78 86.5 78 H9.5 Q6 78 5.5 74.5 Z" fill="url(#fg-${fo.id})"/>
+             <path d="M6 27 H90" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><path d="M6.5 76.5 H89.5" stroke="#000" stroke-opacity=".08"/></svg>
+           <div class="fl"><b>${fo.name}</b><span class="fc">Empty</span></div>`;
+      folderRow.appendChild(el);
+      fo.el = el; fo.in = $(".in", el); fo.items = [];
+      el.addEventListener("pointerenter", () => folderTip(fo, true));
+      el.addEventListener("pointerleave", () => folderTip(fo, false));
     });
+    FILES.forEach((f) => {
+      const el = document.createElement("div");
+      el.className = "df";
+      el.innerHTML = `<div class="tbx">${thumb(f)}</div><div class="dn"><span class="o">${f.o}</span><span class="n${f.f === "trash" ? " gone" : ""}">${f.n}</span></div>`;
+      desk.appendChild(el);
+      f.el = el; f.dt = $(".dt", el);
+      el.addEventListener("pointerenter", () => fileTip(f, true));
+      el.addEventListener("pointerleave", () => fileTip(f, false));
+    });
+    // A slightly messy icon grid, the way Downloads really looks.
+    (function layoutDesk() {
+      const rng = makeRng(9), cols = 10, cw = (934 - 24) / cols, ch = 94;
+      const cells = Array.from({ length: 30 }, (_, i) => i).sort(() => rng() - 0.5).slice(0, TOTAL);
+      FILES.forEach((f, i) => {
+        const c = cells[i], col = c % cols, row = Math.floor(c / cols);
+        f.x0 = 12 + col * cw + cw / 2 - 46 + (rng() - 0.5) * 14;
+        f.y0 = 36 + row * ch + (rng() - 0.5) * 10;
+        f.r0 = (rng() - 0.5) * 12;
+        f.order = row * 100 + col;
+      });
+    })();
 
     let act = "clean", files = [], token = 0, auto = true, free = START_FREE, cleaned = false, scanned = false, sortBase = START_FREE;
 
@@ -579,7 +598,8 @@
     const setBtn = (label, enabled = true) => { $("span", btn).textContent = label; btn.disabled = !enabled; };
 
     function setAct(a) {
-      if (a === "sort" && act !== "sort") jump(goal.free, goal.bin);
+      if (a === "sort" && act !== "sort") jump(snapped ? jarFree() : START_FREE, goal.bin);
+      if (a === "clean" && act === "sort") jump(jarFree(), goal.bin);
       act = a; main.dataset.act = a;
       sbStorage.classList.toggle("on", a === "clean"); sbDown.classList.toggle("on", a === "sort");
       notice.classList.remove("in");
@@ -588,9 +608,9 @@
         else if (freed()) { say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(free)} free of ${DISK} GB`); setBtn(`Free up ${gb(safeGB())}`); }
         else { say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(free)} free of ${DISK} GB`); setBtn(`Free up ${gb(SAFE_GB)}`); }
       } else {
-        const sorted = $$(".slot.on").length > 0;
-        say("Your <span class=\"ac\">Downloads</span>, ready to sort", sorted ? `Done · ${TOTAL} files in 8 folders` : `${TOTAL} files · 8 folders · ${gb(TRASH_GB)} of old installers`);
-        setBtn(sorted ? "Sorted" : `Sort ${TOTAL} files`, !sorted);
+        say(sortedNow ? "Your <span class=\"ac\">Downloads</span>, put away" : "Your <span class=\"ac\">Downloads</span>, ready to sort",
+          sortedNow ? `${TOTAL} files renamed and filed · ${gb(TRASH_GB)} of installers in the Trash` : `${TOTAL} files with names like IMG_4240.HEIC and document (3).pdf`);
+        setBtn(sortedNow ? "Sorted" : `Sort ${TOTAL} files`, !sortedNow);
       }
     }
 
@@ -604,13 +624,14 @@
       jkey.classList.remove("scanned"); jarSvg.classList.remove("scanned"); focus(null);
       $("#lid", jarSvg).setAttribute("class", "off");
       room(476, false); level();
+      const rm = $("#room", jarSvg); rm.style.transition = "none"; requestAnimationFrame(() => requestAnimationFrame(() => (rm.style.transition = "")));
       $$(".dust", cboard).forEach((d) => d.remove());
       jump(DISK, 0);
     }
     async function pour(t) {
       say("This is <span class=\"ac\">your Mac</span>", "Apps, photos, downloads… and a lot of System Data", true);
       setBtn(`Free up ${gb(SAFE_GB)}`, false);
-      pebs.forEach((p, i) => world.at(i * 8, () => { world.drop(i); goal.free = Math.max(START_FREE, goal.free - p.g); push(); }));
+      pebs.forEach((p, i) => world.at(i * 8, () => { world.drop(i); if (act === "clean") { goal.free = jarFree(); push(); } }));
       if (reduce) fastForward(); else { runWorld(2.1); await until(t, () => world.quiet); }
       goal.free = START_FREE; push();
       closeJar();
@@ -871,26 +892,133 @@
     }
 
     // ---- Act 2 ----
+    const placeFile = (f, x, y, r = 0, sc = 1) => (f.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r.toFixed(1)}deg) scale(${sc})`);
     function buildPile() {
-      $$(".tt", board).forEach((t) => t.remove());
-      FOLDERS.forEach((f) => { f.count = 0; $(".c", f.card).textContent = "Empty"; f.slots.forEach((s) => { s.getAnimations().forEach((a) => a.cancel()); s.className = "slot"; s.innerHTML = ""; }); });
-      const pw = pond.offsetWidth, ph = pond.offsetHeight, px = pond.offsetLeft, py = pond.offsetTop;
-      files = [];
-      FOLDERS.forEach((f) => { for (let i = 0; i < f.n; i++) files.push({ f, kind: f.kind }); });
-      files.sort(() => Math.random() - 0.5);
-      files.forEach((file, i) => {
-        // A loose heap in the middle of the sand: dense core, scattered edges.
-        const a = rnd(0, Math.PI * 2), r = Math.pow(Math.random(), 0.7);
-        const x = px + pw / 2 - 7 + Math.cos(a) * r * (pw * 0.3), y = py + ph * 0.47 - 9 + Math.sin(a) * r * (ph * 0.2);
-        const el = tiny(file.kind);
-        el.style.transform = `translate(${x}px, ${y}px) rotate(${rnd(-35, 35)}deg)`;
-        el.style.zIndex = 5 + i;
-        board.appendChild(el);
-        Object.assign(file, { el, x, y });
+      sortedNow = false;
+      FILES.forEach((f) => {
+        f.el.getAnimations().forEach((an) => an.cancel());
+        f.el.className = "df"; f.el.style.display = ""; f.home = null;
+        placeFile(f, f.x0, f.y0, f.r0);
       });
-      $("#waitN").textContent = TOTAL;
+      FOLDERS.forEach((fo) => { fo.items = []; if (fo.in) fo.in.replaceChildren(); $(".fc", fo.el).textContent = "Empty"; fo.el.classList.remove("has", "open"); });
+      $("#deskDone").classList.remove("in");
       $("#sbCount").textContent = TOTAL;
+      stip.classList.remove("on");
       if (act === "sort") setAct("sort");
+    }
+    // Tooltips: what Kipple read, and where it goes.
+    function tipAt(x, y, html) {
+      stip.innerHTML = html;
+      stip.style.left = Math.max(140, Math.min(board.offsetWidth - 140, x)) + "px"; stip.style.top = y + "px";
+      stip.classList.add("on");
+    }
+    function fileTip(f, on) {
+      if (!on || f.el.classList.contains("fly")) return stip.classList.remove("on");
+      const fo = FID[f.f], read = f.el.classList.contains("read");
+      tipAt(f.x0 + 46, f.y0 + 2, `<span class="tl" style="--ac:${fo.trash ? "#8b8377" : fo.d};--bg:${fo.trash ? "#d8d1c5" : fo.c}"><svg><use href="#${fo.trash ? "i-bin" : "i-fold"}"/></svg></span>
+        <span class="tx"><b>${read ? f.n : f.o}</b><small>${f.m}</small><span class="tg ${fo.trash ? "l" : "s"}">${fo.trash ? "Goes to the Trash" : "Goes to " + fo.name}</span><em>${read ? (fo.trash ? `${f.o} is no longer needed.` : `Was ${f.o}`) : "Kipple reads it on your Mac, then names it and puts it away."}</em></span>`);
+    }
+    function folderTip(fo, on) {
+      fo.el.classList.toggle("open", on && fo.items.length > 0);
+      if (!on || !fo.items.length) return stip.classList.remove("on");
+      const p = boxIn(fo.el, board), list = fo.items.slice(0, 4).map((f) => f.n.replace(/\.(\w+)$/, "")).join("<br>") + (fo.items.length > 4 ? `<br>and ${fo.items.length - 4} more` : "");
+      tipAt(p.x + p.w / 2, p.y - 18, `<span class="tl" style="--ac:${fo.trash ? "#8b8377" : fo.d};--bg:${fo.trash ? "#d8d1c5" : fo.c}"><svg><use href="#${fo.trash ? "i-bin" : "i-fold"}"/></svg></span>
+        <span class="tx"><b>${fo.name}</b><small>${fo.trash ? gb(fo.items.reduce((a, f) => a + f.x, 0)) + " of installers" : fo.items.length + " files"}</small><em>${list}</em></span>`);
+    }
+    // A file lands in its folder: a little copy drops in behind the front, its top peeking out.
+    function file(f, fo) {
+      fo.items.push(f); f.home = fo;
+      $(".fc", fo.el).textContent = fo.trash ? gb(fo.items.reduce((a, q) => a + q.x, 0)) : `${fo.items.length} file${fo.items.length > 1 ? "s" : ""}`;
+      fo.el.classList.add("has");
+      fo.el.animate([{ transform: "none" }, { transform: "translateY(-3px) scale(1.06)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.3,1.5,.5,1)" });
+      if (fo.trash) return;
+      const n = fo.items.length - 1, w = f.dt.offsetWidth, h = f.dt.offsetHeight, sc = Math.min(0.62, 52 / w);
+      const pp = document.createElement("div");
+      pp.className = "pp";
+      pp.style.left = (48 - (w * sc) / 2 + ((n % 3) - 1) * 9).toFixed(1) + "px";
+      pp.style.top = (8 + (n % 2) * 3 + Math.max(0, 3 - n) * 2).toFixed(1) + "px";
+      pp.style.setProperty("--r", ((n % 2 ? 1 : -1) * (2 + (n % 3) * 2)) + "deg");
+      pp.style.setProperty("--d", (n * 0.03).toFixed(2) + "s");
+      pp.style.width = w * sc + "px"; pp.style.height = h * sc + "px";
+      const dt = f.dt.cloneNode(true);
+      dt.style.transform = `scale(${sc})`;
+      pp.appendChild(dt);
+      fo.in.appendChild(pp);
+      pp.animate([{ transform: "translateY(-26px) rotate(var(--r))", opacity: 0.6 }, { transform: "translateY(0) rotate(var(--r))", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.3,1.3,.5,1)" });
+    }
+    function flight(f, from, to, ms, delay, endScale) {
+      const c = { x: (from.x + to.x) / 2 + rnd(-30, 30), y: Math.min(from.y, to.y) - rnd(50, 110) };
+      const kf = [];
+      for (let j = 0; j <= 10; j++) {
+        const t = j / 10, x = (1 - t) * (1 - t) * from.x + 2 * (1 - t) * t * c.x + t * t * to.x, y = (1 - t) * (1 - t) * from.y + 2 * (1 - t) * t * c.y + t * t * to.y;
+        kf.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(from.r * (1 - t) + to.r * t).toFixed(1)}deg) scale(${(from.s + (to.s - from.s) * t + Math.sin(t * Math.PI) * 0.08).toFixed(3)})` });
+      }
+      return f.el.animate(kf, { duration: reduce ? 1 : ms, delay: reduce ? 0 : delay, easing: "cubic-bezier(.45,.05,.35,1)", fill: "both" });
+    }
+    async function sort(t) {
+      setBtn("Reading…", false);
+      sortBase = snapped ? jarFree() : START_FREE;
+      setFree(sortBase);
+      stip.classList.remove("on");
+      const order = FILES.slice().sort((a, b) => a.order - b.order);
+      // 1. Read every file and give it a real name: three slowly, so you can watch, then the rest.
+      const show = ["document (3).pdf", "IMG_4240.HEIC", "Screenshot 2026-11-13 at 09.12.41.png"].map((o) => FILES.find((f) => f.o === o));
+      const readOne = (f) => {
+        f.el.classList.add("reading");
+        setTimeout(() => f.el.classList.add("read"), 260);
+        setTimeout(() => f.el.classList.remove("reading"), 700);
+      };
+      say(null, `Reading ${TOTAL} files on this Mac…`, true);
+      for (const f of show) {
+        readOne(f);
+        say(null, `${f.o}  →  ${f.n}`, true);
+        await sleep(1100, t);
+      }
+      say(null, `Reading ${TOTAL} files on this Mac…`, true);
+      const rest = order.filter((f) => !show.includes(f));
+      rest.forEach((f, i) => setTimeout(() => { if (t === token) readOne(f); }, reduce ? 0 : i * 55));
+      await sleep(rest.length * 55 + 800, t);
+      say(null, `Renamed ${TOTAL} files · putting them away…`, true);
+      setBtn("Sorting…", false);
+      // 2. Put each one away.
+      let trashed = 0;
+      const bin = FID.trash;
+      order.forEach((f, i) => {
+        const fo = FID[f.f], p = boxIn(fo.el, board), k = p.w / 96, to = { x: p.x + p.w / 2 - 46, y: p.y + (fo.trash ? 6 : 12) * k - 34, r: 0, s: 0.5 * k };
+        setTimeout(() => { if (t === token) { f.el.classList.add("fly"); if (fo.trash) $(".blid", bin.el).classList.add("open"); } }, reduce ? 0 : i * 75);
+        flight(f, { x: f.x0, y: f.y0, r: f.r0, s: 1 }, to, rnd(820, 1000), i * 75, 0.5).onfinish = () => {
+          if (t !== token) return;
+          file(f, fo);
+          f.el.style.display = "none";
+          $("#sbCount").textContent = TOTAL - FILES.filter((q) => q.home).length || "";
+          if (fo.trash) { trashed += f.x; setFree(sortBase + trashed); }
+        };
+      });
+      await sleep(TOTAL * 75 + 1200, t);
+      $(".blid", bin.el).classList.remove("open");
+      sortedNow = true;
+      $("#deskDone").classList.add("in");
+      say("Your <span class=\"ac\">Downloads</span>, put away", `${TOTAL} files renamed and filed · ${gb(TRASH_GB)} of installers in the Trash`);
+      setBtn("Sorted", false);
+      $("#nT").textContent = `Sorted ${TOTAL} files`; $("#nS").textContent = `Renamed and filed · ${gb(TRASH_GB)} to the Trash`;
+      await sleep(300, t);
+      notice.classList.add("in");
+    }
+    async function undoSort(t) {
+      notice.classList.remove("in");
+      say(null, "Putting everything back…", true);
+      $("#deskDone").classList.remove("in");
+      FOLDERS.forEach((fo) => { fo.el.classList.remove("open"); if (fo.in) $$(".pp", fo.in).forEach((pp, i) => pp.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-20px)" }], { duration: 260, delay: i * 30, fill: "forwards" })); });
+      tween(free, sortBase, 900, setFree);
+      FILES.slice().sort((a, b) => a.order - b.order).forEach((f, i) => {
+        const fo = f.home || FID[f.f], p = boxIn(fo.el, board), k = p.w / 96;
+        f.el.style.display = "";
+        f.el.classList.remove("read");
+        flight(f, { x: p.x + p.w / 2 - 46, y: p.y + 12 * k - 34, r: 0, s: 0.5 * k }, { x: f.x0, y: f.y0, r: f.r0, s: 1 }, 760, 200 + i * 28, 1).onfinish = () => { if (t === token) f.el.classList.remove("fly"); };
+      });
+      await sleep(200 + TOTAL * 28 + 900, t);
+      buildPile();
+      setAct("sort");
     }
 
     // Cursor
@@ -947,59 +1075,6 @@
     class Stop extends Error {}
     const sleep = (ms, t) => new Promise((res, rej) => setTimeout(() => (t !== token ? rej(new Stop()) : res()), reduce ? 0 : ms));
 
-    async function sort(t) {
-      setBtn("Sorting…", false);
-      sortBase = free;
-      say(null, `Reading ${TOTAL} files on this Mac…`, true);
-      files.forEach((f) => f.el.animate([{ transform: f.el.style.transform }, { transform: f.el.style.transform + " translateY(-6px) scale(1.08)" }, { transform: f.el.style.transform }],
-        { duration: 520, delay: (f.x - pond.offsetLeft) * 2.6 + rnd(0, 120), easing: ease }));
-      await sleep(1500, t);
-      say(null, "Sorting…", true);
-      let done = 0, trashed = 0;
-      FOLDERS.forEach((f) => { $(".c", f.card).dataset.n = 0; });
-      const order = files.slice().sort((a, b) => a.y - b.y);
-      order.forEach((file, i) => {
-        const f = file.f, idx = f.count++, slot = f.slots[idx];
-        // Full folders swallow the rest through their icon.
-        const dest = slot ? posIn(slot, board) : (() => { const h = posIn($(".fh", f.card), board); return { x: h.x + 3, y: h.y + 3, w: 8, h: 10 }; })();
-        const sc = dest.w / 14, mx = (file.x + dest.x) / 2 + rnd(-30, 30), my = Math.min(file.y, dest.y) - rnd(30, 90);
-        const anim = file.el.animate([
-          { transform: file.el.style.transform, opacity: 1 },
-          { transform: `translate(${mx}px, ${my}px) rotate(${rnd(-14, 14)}deg) scale(${(1 + sc) / 2})`, opacity: 1, offset: 0.5 },
-          { transform: `translate(${dest.x}px, ${dest.y}px) rotate(0deg) scale(${sc})`, opacity: slot ? 1 : 0 },
-        ], { duration: reduce ? 1 : rnd(760, 980), delay: reduce ? 0 : i * 13, easing: "cubic-bezier(.42,0,.22,1)", fill: "forwards" });
-        anim.onfinish = () => {
-          if (t !== token) return;
-          file.el.remove();
-          if (slot) { slot.classList.add("on"); slot.appendChild(tiny(file.kind)); }
-          const c = $(".c", f.card), shown = Math.min(f.n, (c.dataset.n = +c.dataset.n + 1));
-          c.textContent = f.trash ? gb((shown / f.n) * TRASH_GB) : `${shown} file${shown === 1 ? "" : "s"}`;
-          if (!f.card.classList.contains("pop")) { f.card.classList.add("pop"); setTimeout(() => f.card.classList.remove("pop"), 260); }
-          done++;
-          $("#waitN").textContent = TOTAL - done;
-          $("#sbCount").textContent = TOTAL - done || "";
-          if (f.trash) { trashed++; setFree(sortBase + (trashed / f.n) * TRASH_GB); }
-        };
-      });
-      await sleep(order.length * 13 + 1100, t);
-      say(null, `Done · ${TOTAL} files in 8 folders · ${gb(TRASH_GB)} to the Trash`);
-      setBtn("Sorted", false);
-      $("#nT").textContent = `Sorted ${TOTAL} files`; $("#nS").textContent = `8 folders · ${gb(TRASH_GB)} moved to the Trash`;
-      await sleep(300, t);
-      notice.classList.add("in");
-    }
-
-    async function undoSort(t) {
-      notice.classList.remove("in");
-      say(null, "Putting everything back…", true);
-      $$(".slot.on").forEach((s, i) => s.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.3)", opacity: 0 }], { duration: 300, delay: i * 2, fill: "forwards" }));
-      await tween(free, sortBase, 900, setFree);
-      await sleep(300, t);
-      buildPile();
-      $$(".tt", board).forEach((el, i) => el.animate([{ opacity: 0, transform: el.style.transform + " scale(.4)" }, { opacity: 1, transform: el.style.transform }], { duration: 500, delay: i * 2, easing: ease }));
-      setAct("sort");
-    }
-
     async function restart(t, first) {
       if (!first) { ui.classList.add("blank"); await sleep(500, t); }
       cursor.style.opacity = "0";
@@ -1030,7 +1105,9 @@
           await sleep(1300, t);
           await click(btn, t);
           await sort(t);
-          await sleep(2200, t);
+          await sleep(900, t);
+          { const fo = FID.pho; await moveTo(fo.el, t); folderTip(fo, true); await sleep(2400, t); folderTip(fo, false); }
+          await sleep(300, t);
           await click($("#nUndo"), t);
           await undoSort(t);
           await sleep(1400, t);
@@ -1045,7 +1122,7 @@
     }
     let busy = false;
     async function run(fn) { takeOver(); if (busy) return; busy = true; const t = token; try { await fn(t); } catch (e) { if (!(e instanceof Stop)) throw e; } finally { busy = false; } }
-    const sorted = () => $$(".slot.on").length > 0;
+    const sorted = () => sortedNow;
     const cleanNow = () => run(async (t) => { if (act !== "clean") { setAct("clean"); await sleep(400, t); } if (cleaned) { await undoClean(t); await sleep(300, t); } await clean(t); });
     const undoable = () => pebs.some((p) => p.gone);
     const sortNow = () => run(async (t) => { if (act !== "sort") { setAct("sort"); await sleep(400, t); } if (sorted()) { await undoSort(t); await sleep(300, t); } await sort(t); });
@@ -1071,7 +1148,7 @@
       r.addEventListener("mouseleave", () => focus(null));
     });
     let started = false;
-    new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; play(); } }, { threshold: 0.2 }).observe(clip);
+    new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; if (auto) play(); } }, { threshold: 0.2 }).observe(clip);
   }
 
   // =====================================================================

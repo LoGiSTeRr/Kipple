@@ -172,9 +172,22 @@
               <div class="ptip" id="ptip"></div>
             </div>
             <div class="board" id="board">
-              <div class="col l" id="colL"><div class="colh">Paperwork</div></div>
-              <div class="garden" id="garden"><svg class="sand" id="sand" viewBox="0 0 640 520" aria-hidden="true"></svg><div class="lbl"><b id="waitN">234</b> waiting to be sorted</div></div>
-              <div class="col r" id="colR"><div class="colh">Everything else</div></div>
+              <div class="desk" id="desk">
+                <div class="desk-k"><svg><use href="#i-down"/></svg>Downloads</div>
+                <div class="desk-done" id="deskDone"><b>Nothing left lying around.</b><span>Every file has a clear name and a home.</span></div>
+              </div>
+              <svg class="shelf2" viewBox="0 0 900 40" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="oakTop2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e5cf"/><stop offset="1" stop-color="#e4d1b0"/></linearGradient>
+                  <linearGradient id="oakEdge2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcc29a"/><stop offset="1" stop-color="#c3a376"/></linearGradient>
+                  <filter id="shelfBlur2" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+                <rect x="14" y="26" width="872" height="12" rx="6" fill="#4d3c22" opacity=".2" filter="url(#shelfBlur2)"/>
+                <path d="M7 6 H893 L900 14 H0 Z" fill="url(#oakTop2)"/>
+                <rect x="0" y="14" width="900" height="15" rx="3" fill="url(#oakEdge2)"/>
+                <rect x="0" y="14" width="900" height="1.2" fill="#fff" opacity=".55"/>
+                <path d="M16 19.5 C180 18 340 21 520 19.5 S780 18.5 886 20 M30 24 C220 25.5 430 22.5 610 24.5 S820 25 880 23.5" fill="none" stroke="#a88457" stroke-width=".8" opacity=".35"/>
+              </svg>
+              <div class="folders" id="folders"></div>
+              <div class="ptip stip" id="stip"></div>
             </div>
           </div>
         </div>
