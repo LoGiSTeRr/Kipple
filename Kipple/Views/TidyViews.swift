@@ -3,59 +3,59 @@ import AppKit
 import UniformTypeIdentifiers
 import KippleCore
 
-// MARK: - Tidy a folder
+// MARK: - Tidy a folder: the desk
 
 struct TidyView: View {
     let folder: TidyFolder
     @Environment(TidyModel.self) private var tidy
+    @State private var width: CGFloat = 920
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                header
-                if tidy.settings == nil {
-                    DestinationChooser()
-                } else {
-                    switch tidy.phase(folder) {
-                    case .idle: ReadPrompt(folder: folder)
-                    case .reading: ReadingProgress()
-                    case .ready, .applying: TidyResults(folder: folder)
-                    case .done(let message): TidyDone(folder: folder, message: message)
+        let phase = tidy.phase(folder)
+        let scale = min(1, max(0.55, width / DeskLayout.size.width))
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    TidyHeader(folder: folder)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background {
+                            GeometryReader { g in
+                                Color.clear
+                                    .onAppear { width = g.size.width }
+                                    .onChange(of: g.size.width) { _, w in width = w }
+                            }
+                        }
+                    if tidy.settings == nil {
+                        DestinationChooser()
+                    } else {
+                        DeskBoard(folder: folder)
+                            .frame(width: DeskLayout.size.width, height: DeskLayout.size.height, alignment: .topLeading)
+                            .scaleEffect(scale, anchor: .topLeading)
+                            .frame(width: DeskLayout.size.width * scale, height: DeskLayout.size.height * scale, alignment: .topLeading)
+                            .frame(maxWidth: .infinity)
+                            .zIndex(1)
+                        if phase == .ready || phase == .applying {
+                            TidyChanges(folder: folder).id("changes")
+                        }
+                        if case .done = phase, !tidy.lastFailures.isEmpty {
+                            Label("\(tidy.lastFailures.count) file\(tidy.lastFailures.count == 1 ? "" : "s") stayed put: \(tidy.lastFailures.prefix(2).joined(separator: "; "))",
+                                  systemImage: "exclamationmark.circle.fill")
+                                .font(.callout).foregroundStyle(Paper.amber)
+                        }
                     }
                 }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 20)
+                .frame(maxWidth: DeskLayout.size.width + 48)
+                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 24)
-            .frame(maxWidth: 1000)
-            .frame(maxWidth: .infinity)
-        }
-        .background(Color(nsColor: .windowBackgroundColor))
-        .safeAreaInset(edge: .bottom) {
-            if tidy.phase(folder) == .ready || tidy.phase(folder) == .applying, let plan = tidy.plan(folder) {
-                TidyActionBar(folder: folder, plan: plan)
+            .onChange(of: tidy.folderFilter) { _, filter in
+                guard filter != nil else { return }
+                withAnimation(.easeInOut(duration: 0.45)) { proxy.scrollTo("changes", anchor: .top) }
             }
         }
+        .background(Paper.background)
         .navigationTitle(folder.name)
-    }
-
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 6) {
-                (Text("Tidy your ") + Text(folder.name).foregroundColor(.accentColor))
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                Text("Kipple reads each file on your Mac and suggests a clear name and the right folder. Nothing changes until you say so.")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer()
-            if tidy.phase(folder) == .ready {
-                Button {
-                    tidy.read(folder)
-                } label: {
-                    Label("Read Again", systemImage: "arrow.clockwise")
-                }
-            }
-        }
     }
 }
 
@@ -66,18 +66,19 @@ struct DestinationChooser: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("First, where should sorted files go?").font(.title3.weight(.semibold))
-            Text("You can change this later in Settings.").foregroundStyle(.secondary)
+            Text("Where should sorted files go?").font(.serif(22)).foregroundStyle(Paper.ink)
+            Text("Kipple makes a folder for each kind of file (Invoices, Receipts, Travel…) in the place you choose.")
+                .foregroundStyle(Paper.muted)
             HStack(alignment: .top, spacing: 14) {
-                option(0, symbol: "doc.on.doc.fill", tint: .blue, title: "Folders in Documents",
+                option(0, folders: ["Invoices", "Receipts"], title: "Folders in Documents",
                        example: "Documents › Invoices\nDocuments › Receipts", note: "Downloads and Desktop stay clean.") {
                     tidy.setDestination(.documents)
                 }
-                option(1, symbol: "folder.fill", tint: .orange, title: "Folders in the same place",
-                       example: "Downloads › Invoices\nDesktop › Screenshots", note: "Files stay near where they were.") {
+                option(1, folders: ["Travel", "Screenshots"], title: "Folders in the same place",
+                       example: "Downloads › Travel\nDesktop › Screenshots", note: "Files stay near where they were.") {
                     tidy.setDestination(.sameFolder)
                 }
-                option(2, symbol: "folder.badge.plus", tint: .purple, title: "A folder I choose",
+                option(2, folders: ["Bank statements", "Pictures"], title: "A folder I choose",
                        example: "Any folder, even on\nanother drive", note: "Kipple makes the folders inside it.") {
                     if let destination = tidy.chooseCustomDestination() {
                         tidy.setDestination(destination)
@@ -88,24 +89,36 @@ struct DestinationChooser: View {
         .card(padding: 22, radius: 16)
     }
 
-    private func option(_ index: Int, symbol: String, tint: Color, title: String, example: String, note: String,
+    private func option(_ index: Int, folders: [String], title: String, example: String, note: String,
                         action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
-                SymbolTile(name: symbol, size: 40, tint: tint)
-                Text(title).font(.headline).foregroundStyle(.primary)
+                HStack(spacing: -18) {
+                    ForEach(Array(folders.enumerated()), id: \.offset) { n, name in
+                        let c = FolderPalette.colors(for: name)
+                        ZStack {
+                            FolderBack().fill(Color(nsColor: c.dark))
+                            FolderFront().fill(Color(nsColor: c.light))
+                        }
+                        .frame(width: 96, height: 80)
+                        .scaleEffect(0.5)
+                        .frame(width: 48, height: 40)
+                        .rotationEffect(.degrees(n == 0 ? -4 : 5))
+                    }
+                }
+                Text(title).font(.headline).foregroundStyle(Paper.ink)
                 Text(example)
                     .font(.callout.monospaced())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(note).font(.caption).foregroundStyle(.tertiary)
+                Text(note).font(.caption).foregroundStyle(Paper.muted.opacity(0.8))
                 Spacer(minLength: 0)
             }
             .padding(16)
             .frame(maxWidth: .infinity, minHeight: 190, alignment: .topLeading)
-            .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Paper.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(hovered == index ? tint : Color.primary.opacity(0.1), lineWidth: hovered == index ? 2 : 1))
+                .strokeBorder(hovered == index ? Paper.accent : Paper.line, lineWidth: hovered == index ? 2 : 1))
             .scaleEffect(hovered == index ? 1.015 : 1)
             .animation(.spring(duration: 0.25), value: hovered)
         }
@@ -114,83 +127,29 @@ struct DestinationChooser: View {
     }
 }
 
-struct ReadPrompt: View {
-    let folder: TidyFolder
-    @Environment(TidyModel.self) private var tidy
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 20) {
-            ZStack {
-                ForEach(0..<3, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color(nsColor: .controlBackgroundColor))
-                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.primary.opacity(0.12)))
-                        .frame(width: 54, height: 68)
-                        .rotationEffect(.degrees(Double(i - 1) * 9))
-                        .offset(x: CGFloat(i - 1) * 10)
-                        .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
-                }
-                Image(systemName: "text.viewfinder").font(.title).foregroundStyle(.tint)
-            }
-            .frame(width: 110, height: 100)
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Ready to read \(folder.name)").font(.title3.weight(.semibold))
-                Text("Kipple looks inside PDFs, scans and screenshots to find dates, totals and who sent them. It all happens on this Mac. Nothing is uploaded, and nothing moves yet.")
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("macOS may ask whether Kipple can see your \(folder.name) folder. Click OK.")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                Button {
-                    tidy.read(folder)
-                } label: {
-                    Label("Read the files", systemImage: "sparkle.magnifyingglass")
-                        .padding(.horizontal, 6)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .padding(.top, 4)
-            }
-        }
-        .card(padding: 24, radius: 16)
-    }
-}
-
-struct ReadingProgress: View {
-    @Environment(TidyModel.self) private var tidy
-
-    var body: some View {
-        HStack(spacing: 22) {
-            ReadingDoc()
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                ProgressView().controlSize(.small)
-                Text(tidy.progress.currentName.isEmpty ? "Opening files…" : "Reading \(tidy.progress.currentName)")
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
-            .font(.callout.weight(.medium))
-            ProgressView(value: tidy.progress.fraction)
-            Text("\(tidy.progress.completedJobs) of \(tidy.progress.totalJobs) files")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .contentTransition(.numericText())
-        }
-        }
-        .card(padding: 22, radius: 16)
-    }
-}
-
-struct TidyResults: View {
+/// Under the desk: every change, one by one, to check, leave out or rename before sorting.
+struct TidyChanges: View {
     let folder: TidyFolder
     @Environment(TidyModel.self) private var tidy
 
     var body: some View {
         @Bindable var tidy = tidy
         if let plan = tidy.plan(folder) {
-            VStack(alignment: .leading, spacing: 18) {
-                summary(plan)
-                if !plan.folderCounts.isEmpty { FolderCards(plan: plan) }
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Every change, one by one").font(.serif(22)).foregroundStyle(Paper.ink)
+                    Spacer()
+                    if let only = tidy.folderFilter {
+                        Button {
+                            withAnimation(.snappy) { tidy.folderFilter = nil }
+                        } label: {
+                            Label("Only \(only)", systemImage: "xmark.circle.fill")
+                        }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(Paper.accent)
+                        .help("Show every file")
+                    }
+                }
                 Picker("Show", selection: $tidy.filter) {
                     ForEach(TidyFilter.allCases) { f in Text(f.rawValue).tag(f) }
                 }
@@ -199,8 +158,8 @@ struct TidyResults: View {
                 .frame(maxWidth: 440)
 
                 let items = tidy.items(folder).filter { !tidy.flown.contains($0.id) }
-                if items.isEmpty && tidy.flown.isEmpty {
-                    Text("Nothing here.").foregroundStyle(.secondary).padding(.vertical, 20)
+                if items.isEmpty {
+                    Text("Nothing here.").foregroundStyle(Paper.muted).padding(.vertical, 20)
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(items) { item in
@@ -208,8 +167,6 @@ struct TidyResults: View {
                                 TidyRow(item: item, folder: folder)
                                 if item.id != items.last?.id { Divider().padding(.leading, 60) }
                             }
-                            .transition(.asymmetric(insertion: .opacity,
-                                                    removal: .move(edge: .trailing).combined(with: .opacity).combined(with: .scale(scale: 0.9))))
                         }
                     }
                     .card(padding: 0)
@@ -221,77 +178,15 @@ struct TidyResults: View {
                                 HStack {
                                     Text(skip.name).lineLimit(1).truncationMode(.middle)
                                     Spacer()
-                                    Text(skip.reason).foregroundStyle(.secondary)
+                                    Text(skip.reason).foregroundStyle(Paper.muted)
                                 }
                                 .font(.callout)
                             }
                         }
                         .padding(.top, 6)
                     }
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
                 }
-            }
-        }
-    }
-
-    private func summary(_ plan: TidyPlan) -> some View {
-        let renamed = plan.items.filter { $0.status == .ready && $0.isRenamed }.count
-        let unsure = plan.items.filter { $0.status == .notSure }.count
-        return HStack(spacing: 0) {
-            stat("\(plan.items.count)", "files read")
-            Divider().frame(height: 34)
-            stat("\(renamed)", "clearer names")
-            Divider().frame(height: 34)
-            stat("\(plan.folderCounts.count)", "folders")
-            Divider().frame(height: 34)
-            stat("\(unsure)", "not sure, left as is")
-        }
-        .card(padding: 14, radius: 14)
-    }
-
-    private func stat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(.system(size: 26, weight: .bold, design: .rounded)).contentTransition(.numericText())
-            Text(label).font(.caption).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// Destination folders as cards (click one to show only its files).
-struct FolderCards: View {
-    let plan: TidyPlan
-    @Environment(TidyModel.self) private var tidy
-
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
-            ForEach(plan.folderCounts, id: \.folder) { entry in
-                let selected = tidy.folderFilter == entry.folder
-                Button {
-                    withAnimation(.snappy) { tidy.folderFilter = selected ? nil : entry.folder }
-                } label: {
-                    HStack(spacing: 10) {
-                        let landed = tidy.landed[entry.folder] ?? 0
-                        Image(systemName: selected || landed > 0 ? "folder.fill" : "folder")
-                            .foregroundStyle(Color.accentColor)
-                            .font(.title2)
-                            .symbolEffect(.bounce, value: landed)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(entry.folder).font(.callout.weight(.semibold)).lineLimit(1)
-                            Text(tidy.flown.isEmpty ? "\(entry.count) file\(entry.count == 1 ? "" : "s")" : "\(landed) of \(entry.count)")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(landed > 0 ? Color.accentColor : Color.secondary)
-                                .contentTransition(.numericText())
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .padding(12)
-                    .background(selected ? Color.accentColor.opacity(0.12) : Color(nsColor: .controlBackgroundColor),
-                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.08), lineWidth: selected ? 1.5 : 1))
-                }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -382,85 +277,6 @@ struct TidyRow: View {
     private func startEditing() {
         draft = (item.newName as NSString).deletingPathExtension
         editing = true
-    }
-}
-
-struct TidyActionBar: View {
-    let folder: TidyFolder
-    let plan: TidyPlan
-    @Environment(TidyModel.self) private var tidy
-    @Environment(AppModel.self) private var app
-
-    var body: some View {
-        let count = plan.changes.count
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(count) change\(count == 1 ? "" : "s") ready").font(.headline)
-                Text("Sorted into \(tidy.settings?.destination.title ?? "folders"). Undo anytime in History.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            if tidy.phase(folder) == .applying {
-                ProgressView().controlSize(.small)
-            }
-            Button {
-                tidy.apply(folder)
-            } label: {
-                HStack(spacing: 6) {
-                    if !app.isPro { Image(systemName: "lock.fill") }
-                    Text("Tidy \(count) file\(count == 1 ? "" : "s")")
-                }
-                .padding(.horizontal, 8)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .keyboardShortcut(.defaultAction)
-            .disabled(count == 0 || tidy.phase(folder) == .applying)
-        }
-        .padding(.horizontal, 28)
-        .padding(.vertical, 14)
-        .background(.bar)
-        .overlay(alignment: .top) { Divider() }
-    }
-}
-
-struct TidyDone: View {
-    let folder: TidyFolder
-    let message: String
-    @Environment(TidyModel.self) private var tidy
-    @State private var bounce = false
-
-    var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 56))
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(.green)
-                .symbolEffect(.bounce, value: bounce)
-            Text(message).font(.title2.weight(.semibold))
-            Text("Every file can go back to its old name and place from History.")
-                .foregroundStyle(.secondary)
-            if !tidy.lastFailures.isEmpty {
-                Text("\(tidy.lastFailures.count) file\(tidy.lastFailures.count == 1 ? "" : "s") stayed put: \(tidy.lastFailures.prefix(2).joined(separator: "; "))")
-                    .font(.caption).foregroundStyle(.orange).multilineTextAlignment(.center)
-            }
-            HStack {
-                if let batch = tidy.lastBatch {
-                    Button {
-                        tidy.undo(batch)
-                    } label: {
-                        Label("Undo", systemImage: "arrow.uturn.backward")
-                    }
-                }
-                Button("Read \(folder.name) Again") { tidy.read(folder) }
-                    .buttonStyle(.borderedProminent)
-            }
-            .controlSize(.large)
-        }
-        .frame(maxWidth: .infinity)
-        .card(padding: 32, radius: 18)
-        .onAppear { bounce = true }
     }
 }
 

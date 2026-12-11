@@ -75,7 +75,14 @@ final class TidyModel {
     /// Visual playback after applying: files that have "left" the list, and how many landed in each folder.
     var flown: Set<String> = []
     var landed: [String: Int] = [:]
+    /// Which files landed in each folder (item IDs), so a few can peek out of it.
+    var landedItems: [String: [String]] = [:]
+    /// "old name → new name" while sorting.
+    var sortLine: String = ""
     var lastFailures: [String] = []
+    /// The files lying on the desk while Kipple reads them (before there's a plan).
+    var deskPreview: [String: [URL]] = [:]
+    @ObservationIgnored private var lastAppliedFolder: TidyFolder?
 
     // Duplicates
     var duplicateRoots: Set<String>
@@ -120,7 +127,10 @@ final class TidyModel {
     func plan(_ folder: TidyFolder) -> TidyPlan? { plans[folder.path] }
 
     /// Files waiting to be tidied (for the sidebar badge).
-    func pendingCount(_ folder: TidyFolder) -> Int { plans[folder.path]?.changes.count ?? 0 }
+    func pendingCount(_ folder: TidyFolder) -> Int {
+        guard phase(folder) == .ready else { return 0 }
+        return plans[folder.path]?.changes.count ?? 0
+    }
 
     // Settings bindings
     var renameSetting: Bool {
@@ -153,10 +163,15 @@ final class TidyModel {
         folderFilter = nil
         flown = []
         landed = [:]
+        landedItems = [:]
+        sortLine = ""
         let tracker = ScanProgress()
         progress = .init()
         let planner = TidyPlanner(settings: settings)
+        let url = folder.url
         Task {
+            // Put the files on the desk right away; reading them takes longer.
+            deskPreview[folder.path] = await Task.detached(priority: .userInitiated) { Self.listFiles(in: url) }.value
             let poller = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
                     self?.progress = tracker.snapshot
@@ -167,7 +182,20 @@ final class TidyModel {
             poller.cancel()
             plans[folder.path] = plan
             phases[folder.path] = .ready
+            deskPreview[folder.path] = nil
         }
+    }
+
+    /// The newest files in a folder (no subfolders, no hidden files), for the desk while reading.
+    nonisolated static func listFiles(in folder: URL) -> [URL] {
+        let keys: [URLResourceKey] = [.isRegularFileKey, .contentModificationDateKey]
+        guard let urls = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys,
+                                                                       options: [.skipsHiddenFiles]) else { return [] }
+        let files = urls.compactMap { url -> (URL, Date)? in
+            guard let v = try? url.resourceValues(forKeys: Set(keys)), v.isRegularFile == true else { return nil }
+            return (url, v.contentModificationDate ?? .distantPast)
+        }
+        return files.sorted { $0.1 > $1.1 }.prefix(DeskLayout.maxCards).map(\.0)
     }
 
     func items(_ folder: TidyFolder) -> [TidyItem] {
@@ -214,30 +242,51 @@ final class TidyModel {
         let root = settings.destination.root(for: folder.url, home: FileManager.default.homeDirectoryForCurrentUser)
         let applier = TidyApplier(history: history, allowedSources: [folder.url], allowedDestinations: [root, folder.url])
         let items = plan.changes
+        lastAppliedFolder = folder
         Task {
             let report = await applier.apply(items, title: "Tidied \(folder.name)")
             lastBatch = report.batch
             lastFailures = report.failed.map { "\($0.item.oldName): \($0.reason)" }
             let moved = report.batch.changes.count
-            // The files are already moved. Now show it: each one leaves the list and lands in its folder.
+            // The files are already moved. Now show it: off the top of the piles, each file gets its new name
+            // as it lifts, flies to its folder, and lands (the folder counts it when it arrives).
             let done = Set(report.batch.changes.map(\.from))
+            let onDesk = Array(plan.items.prefix(DeskLayout.maxCards))
+            let pileOrder = DeskLayout.flightOrder(count: onDesk.count).map { onDesk[$0].id }
+            let rank = Dictionary(uniqueKeysWithValues: pileOrder.enumerated().map { ($1, $0) })
             let order = items.filter { done.contains($0.source.path) }
-            let step = min(0.09, 1.8 / Double(max(order.count, 1)))
-            for item in order.prefix(150) {
-                withAnimation(.spring(duration: 0.45, bounce: 0.25)) {
-                    flown.insert(item.id)
-                    landed[item.destinationFolder.lastPathComponent, default: 0] += 1
+                .sorted { (rank[$0.id] ?? Int.max) < (rank[$1.id] ?? Int.max) }
+            let instant = Motion.reduced
+            let step = instant ? 0 : min(0.07, 2.2 / Double(max(order.count, 1)))
+            for item in order {
+                let name = item.destinationFolder.lastPathComponent
+                sortLine = item.isRenamed ? "\(item.oldName)  →  \(item.newName)" : "\(item.oldName)  →  \(name)"
+                flown.insert(item.id)
+                let id = item.id
+                if instant {
+                    land(id, in: name)
+                } else {
+                    Task {
+                        try? await Task.sleep(for: .seconds(DeskLayout.liftAndFlight))
+                        self.land(id, in: name)
+                    }
+                    try? await Task.sleep(for: .seconds(step))
                 }
-                try? await Task.sleep(for: .seconds(step))
             }
-            try? await Task.sleep(for: .milliseconds(450))
+            if !instant { try? await Task.sleep(for: .seconds(DeskLayout.liftAndFlight + 0.2)) }
+            sortLine = ""
             withAnimation(.spring(duration: 0.5)) {
-                plans[folder.path] = nil
                 phases[folder.path] = .done("Tidied \(moved) file\(moved == 1 ? "" : "s").")
-                flown = []
-                landed = [:]
             }
             await loadHistory()
+        }
+    }
+
+    /// A file arrived in its folder: the folder counts it and a copy peeks out.
+    private func land(_ id: String, in folder: String) {
+        withAnimation(.spring(duration: 0.4, bounce: 0.35)) {
+            landed[folder, default: 0] += 1
+            landedItems[folder, default: []].append(id)
         }
     }
 
@@ -251,9 +300,16 @@ final class TidyModel {
         Task {
             let report = await history.undo(batch: batch.id)
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" }
-            if lastBatch?.id == batch.id { lastBatch = nil }
-            for f in folders where phases[f.path] != .reading { phases[f.path] = .idle }
+            let wasLast = lastBatch?.id == batch.id
+            if wasLast { lastBatch = nil }
+            for f in folders where phases[f.path] != .reading {
+                phases[f.path] = .idle
+                plans[f.path] = nil
+            }
+            flown = []; landed = [:]; landedItems = [:]
             await loadHistory()
+            // The files are back where they were: read the folder again, so the desk shows them.
+            if wasLast, let folder = lastAppliedFolder { read(folder) }
         }
     }
 
@@ -350,6 +406,28 @@ final class TidyModel {
         duplicateKeep = Dictionary(uniqueKeysWithValues: duplicates.map { ($0.id, $0.keep) })
         duplicatePhase = duplicates.isEmpty ? .idle : .ready
         self.batches = batches
+    }
+
+    /// The desk after sorting: every change landed in its folder.
+    func previewSorted(_ folder: TidyFolder) {
+        guard let plan = plans[folder.path] else { return }
+        for item in plan.changes {
+            let name = item.destinationFolder.lastPathComponent
+            flown.insert(item.id)
+            landed[name, default: 0] += 1
+            landedItems[name, default: []].append(item.id)
+        }
+        phases[folder.path] = .done("Tidied \(plan.changes.count) files.")
+    }
+
+    /// The desk while reading: the files are out, some already read.
+    func previewReading(_ folder: TidyFolder, files: [URL]) {
+        deskPreview[folder.path] = files
+        var p = ScanProgress.Snapshot()
+        p.totalJobs = files.count; p.completedJobs = files.count / 2
+        p.currentName = files.dropFirst(files.count / 2).first?.lastPathComponent ?? ""
+        progress = p
+        phases[folder.path] = .reading
     }
     #endif
 }

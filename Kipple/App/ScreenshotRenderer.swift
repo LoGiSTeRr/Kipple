@@ -207,6 +207,29 @@ enum ScreenshotRenderer {
                       m.sidebarSelection = .tidy(sample.downloads.path)
                   },
                   view: { AnyView(AppShell()) }),
+            Shot(name: "18b-tidy-reading", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: nil, phase: .idle)
+                      m.tidy.previewReading(sample.downloads, files: sample.tidyPlan().items.map(\.source))
+                      m.sidebarSelection = .tidy(sample.downloads.path)
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "18c-tidy-sorted", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: sample.tidyPlan(), phase: .ready)
+                      m.tidy.previewSorted(sample.downloads)
+                      m.sidebarSelection = .tidy(sample.downloads.path)
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "18d-tidy-ready-narrow", size: CGSize(width: 900, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: sample.tidyPlan(), phase: .ready)
+                      m.sidebarSelection = .tidy(sample.downloads.path)
+                  },
+                  view: { AnyView(AppShell()) }),
             Shot(name: "19-duplicates", size: CGSize(width: 1200, height: 900),
                   setup: { m in
                       sample.loaded(m)
