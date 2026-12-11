@@ -17,7 +17,15 @@ struct StorageJarSection: View {
             // The header always takes the width it's offered, so it measures the room we really have
             // (the stage itself is a fixed size and would just report its own width).
             JarHeader()
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    // Read on appear too: a width that never changes would otherwise never be reported.
+                    GeometryReader { g in
+                        Color.clear
+                            .onAppear { width = g.size.width }
+                            .onChange(of: g.size.width) { _, w in width = w }
+                    }
+                }
             if !layout.hasPanel {
                 JarSummary(compact: true)
             }
