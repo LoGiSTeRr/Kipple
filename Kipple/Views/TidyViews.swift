@@ -32,7 +32,7 @@ struct TidyView: View {
                         if phase == .ready || phase == .applying {
                             TidyChanges(folder: folder).id("changes")
                         }
-                        if case .done = phase, !tidy.lastFailures.isEmpty {
+                        if phase.isDone || phase == .ready, !tidy.lastFailures.isEmpty {
                             Label("\(tidy.lastFailures.count) file\(tidy.lastFailures.count == 1 ? "" : "s") stayed put: \(tidy.lastFailures.prefix(2).joined(separator: "; "))",
                                   systemImage: "exclamationmark.circle.fill")
                                 .font(.callout).foregroundStyle(Paper.amber)
@@ -208,9 +208,7 @@ struct TidyRow: View {
             .buttonStyle(.plain)
             .help(item.isIncluded ? "Leave this file as it is" : "Include this file")
 
-            Image(nsImage: TidyModel.icon(for: item.source))
-                .resizable()
-                .frame(width: 28, height: 28)
+            RowThumb(item: item)
 
             VStack(alignment: .leading, spacing: 3) {
                 if editing {
@@ -245,11 +243,7 @@ struct TidyRow: View {
             }
             Spacer(minLength: 12)
             if item.isMoved {
-                Label(item.destinationFolder.lastPathComponent, systemImage: "folder.fill")
-                    .font(.caption.weight(.medium))
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Color.accentColor.opacity(0.1), in: Capsule())
-                    .foregroundStyle(Color.accentColor)
+                FolderChip(name: item.destinationFolder.lastPathComponent)
             }
             Button {
                 startEditing()

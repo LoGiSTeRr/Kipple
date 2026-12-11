@@ -73,10 +73,12 @@ final class TidyModel {
     var folderFilter: String? = nil
     var lastBatch: ChangeBatch? = nil
     /// Visual playback after applying: files that have "left" the list, and how many landed in each folder.
+    /// Files that have left the desk (item IDs are full paths, so they never clash between folders).
     var flown: Set<String> = []
-    var landed: [String: Int] = [:]
-    /// Which files landed in each folder (item IDs), so a few can peek out of it.
-    var landedItems: [String: [String]] = [:]
+    /// Per tidied folder (its path): how many files landed in each destination folder, and which ones,
+    /// so a few can peek out. Kept per folder, so tidying Desktop never resets what Downloads shows.
+    var landed: [String: [String: Int]] = [:]
+    var landedItems: [String: [String: [String]]] = [:]
     /// "old name → new name" while sorting.
     var sortLine: String = ""
     var lastFailures: [String] = []
@@ -163,9 +165,11 @@ final class TidyModel {
         guard let settings, phase(folder) != .reading else { return }
         phases[folder.path] = .reading
         folderFilter = nil
-        flown = []
-        landed = [:]
-        landedItems = [:]
+        let prefix = folder.path.hasSuffix("/") ? folder.path : folder.path + "/"
+        flown = flown.filter { !$0.hasPrefix(prefix) }
+        landed[folder.path] = nil
+        landedItems[folder.path] = nil
+        lastFailures = []
         sortLine = ""
         let tracker = ScanProgress()
         progress = .init()
@@ -276,31 +280,37 @@ final class TidyModel {
                 let name = item.destinationFolder.lastPathComponent
                 sortLine = item.isRenamed ? "\(item.oldName)  →  \(item.newName)" : "\(item.oldName)  →  \(name)"
                 flown.insert(item.id)
+                // Renamed in place: no folder to land in.
+                guard item.isMoved else {
+                    if !instant { try? await Task.sleep(for: .seconds(step)) }
+                    continue
+                }
                 let id = item.id
                 if instant {
-                    land(id, in: name)
+                    land(id, in: name, from: folder)
                 } else {
                     Task {
                         try? await Task.sleep(for: .seconds(DeskLayout.liftAndFlight))
-                        self.land(id, in: name)
+                        self.land(id, in: name, from: folder)
                     }
                     try? await Task.sleep(for: .seconds(step))
                 }
             }
-            if !instant { try? await Task.sleep(for: .seconds(DeskLayout.liftAndFlight + 0.2)) }
+            if !instant && !order.isEmpty { try? await Task.sleep(for: .seconds(DeskLayout.liftAndFlight + 0.2)) }
             sortLine = ""
             withAnimation(.spring(duration: 0.5)) {
-                phases[folder.path] = .done("Tidied \(moved) file\(moved == 1 ? "" : "s").")
+                // Nothing moved (every file failed): stay ready, with the reasons, so it can be tried again.
+                phases[folder.path] = moved == 0 ? .ready : .done("Tidied \(moved) file\(moved == 1 ? "" : "s").")
             }
             await loadHistory()
         }
     }
 
     /// A file arrived in its folder: the folder counts it and a copy peeks out.
-    private func land(_ id: String, in folder: String) {
+    private func land(_ id: String, in destination: String, from folder: TidyFolder) {
         withAnimation(.spring(duration: 0.4, bounce: 0.35)) {
-            landed[folder, default: 0] += 1
-            landedItems[folder, default: []].append(id)
+            landed[folder.path, default: [:]][destination, default: 0] += 1
+            landedItems[folder.path, default: [:]][destination, default: []].append(id)
         }
     }
 
@@ -426,10 +436,8 @@ final class TidyModel {
     func previewSorted(_ folder: TidyFolder) {
         guard let plan = plans[folder.path] else { return }
         for item in plan.changes {
-            let name = item.destinationFolder.lastPathComponent
             flown.insert(item.id)
-            landed[name, default: 0] += 1
-            landedItems[name, default: []].append(item.id)
+            if item.isMoved { land(item.id, in: item.destinationFolder.lastPathComponent, from: folder) }
         }
         phases[folder.path] = .done("Tidied \(plan.changes.count) files.")
     }

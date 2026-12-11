@@ -117,9 +117,12 @@ struct DeskModel {
     let folders: [String]
     /// How many files each shelf folder will get.
     let planned: [String: Int]
+    /// The tidied folder's path (what's landed is kept per tidied folder).
+    let path: String
 
     @MainActor
     init(tidy: TidyModel, folder: TidyFolder) {
+        path = folder.path
         if let plan = tidy.plan(folder) {
             let counts = plan.folderCounts
             let named = counts.count > DeskLayout.maxFolders
@@ -161,8 +164,8 @@ struct DeskModel {
     func landed(_ tidy: TidyModel) -> (counts: [String: Int], items: [String: [String]]) {
         let onShelf = Set(folders)
         var counts: [String: Int] = [:], items: [String: [String]] = [:]
-        for (name, n) in tidy.landed { counts[onShelf.contains(name) ? name : Self.moreFolder, default: 0] += n }
-        for (name, ids) in tidy.landedItems { items[onShelf.contains(name) ? name : Self.moreFolder, default: []] += ids }
+        for (name, n) in tidy.landed[path] ?? [:] { counts[onShelf.contains(name) ? name : Self.moreFolder, default: 0] += n }
+        for (name, ids) in tidy.landedItems[path] ?? [:] { items[onShelf.contains(name) ? name : Self.moreFolder, default: []] += ids }
         return (counts, items)
     }
 }
@@ -263,10 +266,8 @@ struct DeskBoard: View {
                             selected: tidy.folderFilter == name,
                             open: $openFolder)
                     .offset(x: (x[name] ?? 0) - DeskLayout.folderSize.width / 2 - 20, y: DeskLayout.folderTop)
-                    .onTapGesture {
-                        guard phase == .ready, name != DeskModel.moreFolder else { return }
-                        withAnimation(.snappy) { tidy.folderFilter = tidy.folderFilter == name ? nil : name }
-                    }
+                    .onTapGesture { showOnly(name, phase: phase) }
+                    .accessibilityAction { showOnly(name, phase: phase) }
                     .zIndex(200)
             }
 
@@ -283,6 +284,12 @@ struct DeskBoard: View {
         .accessibilityLabel("\(folder.name) as a desk, with folders on a shelf below")
     }
 
+    /// Click a folder before sorting: the list below shows just the files going into it.
+    private func showOnly(_ name: String, phase: TidyPhase) {
+        guard phase == .ready, name != DeskModel.moreFolder else { return }
+        withAnimation(.snappy) { tidy.folderFilter = tidy.folderFilter == name ? nil : name }
+    }
+
     private func tipOffset(_ s: DeskLayout.Spot) -> CGSize {
         let w = DeskTip.width, h: CGFloat = 112
         let x = min(DeskLayout.size.width - w, max(0, s.center.x - w / 2))
@@ -291,7 +298,7 @@ struct DeskBoard: View {
     }
 }
 
-private extension TidyPhase {
+extension TidyPhase {
     var isDone: Bool { if case .done = self { true } else { false } }
 }
 
@@ -411,6 +418,8 @@ struct DeskCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(file.isRenamed ? "\(file.oldName), will be named \(file.newName)" : file.oldName)
         .accessibilityValue(file.folder.map { "Goes to \($0)" } ?? "Stays here")
+        .accessibilityAction(named: "Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file.url]) }
+        .accessibilityAction(named: "Open") { NSWorkspace.shared.open(file.url) }
     }
 
     @ViewBuilder private var badge: some View {
@@ -622,6 +631,50 @@ struct PaperSketch: View {
     }
 }
 
+// MARK: - Small pieces shared with the list
+
+/// The file's real preview in a list row, or its icon until macOS has made one.
+struct RowThumb: View {
+    let item: TidyItem
+
+    var body: some View {
+        Group {
+            if let image = Thumbnails.shared.images[item.id] {
+                Image(nsImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                    .shadow(color: .black.opacity(0.15), radius: 1.5, y: 1)
+            } else {
+                Image(nsImage: TidyModel.icon(for: item.source)).resizable()
+            }
+        }
+        .frame(width: 30, height: 30)
+        .task(id: item.id) { await Thumbnails.shared.load(item.source, id: item.id) }
+    }
+}
+
+/// "Invoices" with a little folder in that folder's shelf colour.
+struct FolderChip: View {
+    let name: String
+
+    var body: some View {
+        let c = FolderPalette.colors(for: name)
+        HStack(spacing: 5) {
+            ZStack {
+                FolderBack().fill(Color(nsColor: c.dark))
+                FolderFront().fill(Color(nsColor: c.light))
+            }
+            .frame(width: 96, height: 80)
+            .scaleEffect(0.16)
+            .frame(width: 15, height: 13)
+            Text(name).lineLimit(1)
+        }
+        .font(.caption.weight(.medium))
+        .foregroundStyle(Paper.ink)
+        .padding(.horizontal, 8).padding(.vertical, 4)
+        .background(Color(nsColor: c.light).opacity(0.22), in: Capsule())
+    }
+}
+
 // MARK: - Folders on the shelf
 
 struct ShelfFolder: View {
@@ -686,6 +739,7 @@ struct ShelfFolder: View {
         .help(helpText)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name) folder, \(countText)")
+        .accessibilityAddTraits(.isButton)
     }
 
     private var countText: String {
