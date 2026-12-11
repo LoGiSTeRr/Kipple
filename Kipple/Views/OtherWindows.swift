@@ -240,12 +240,12 @@ struct MenuBarView: View {
             if let disk = model.disk {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("\(disk.availableBytes.byteString) free")
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundStyle(disk.isCriticallyLow ? Color.red : Color.primary)
+                        .font(.serif(30))
+                        .foregroundStyle(disk.isCriticallyLow ? Paper.red : Paper.accent)
                     ShareBar(fraction: Double(disk.usedBytes) / Double(max(disk.totalBytes, 1)),
-                             color: disk.isCriticallyLow ? .red : .accentColor, height: 7)
+                             color: disk.isCriticallyLow ? Paper.red : Paper.accent, height: 7)
                     Text("\(disk.usedBytes.byteString) used of \(disk.totalBytes.byteString)")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Paper.muted)
                 }
             }
 
@@ -258,13 +258,13 @@ struct MenuBarView: View {
                     ForEach(model.growthAlerts) { alert in
                         HStack(spacing: 10) {
                             Image(systemName: "arrow.up.right.circle.fill")
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(Paper.amber)
                                 .font(.title3)
-                            Text(alert.message).fixedSize(horizontal: false, vertical: true)
+                            Text(alert.message).foregroundStyle(Paper.ink).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(Paper.amber.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                 }
             }
@@ -297,5 +297,7 @@ struct MenuBarView: View {
         }
         .padding(16)
         .frame(width: 320)
+        .background(Paper.background)
+        .tint(Paper.accent)
     }
 }

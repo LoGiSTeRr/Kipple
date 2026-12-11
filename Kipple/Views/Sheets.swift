@@ -61,7 +61,7 @@ struct CulpritDetailView: View {
         HStack(alignment: .center, spacing: 16) {
             SymbolTile(name: culprit.symbol, size: 56, tint: culprit.category.color)
             VStack(alignment: .leading, spacing: 6) {
-                Text(culprit.name).font(.title2.weight(.semibold))
+                Text(culprit.name).font(.serif(24)).foregroundStyle(Paper.ink)
                 HStack(spacing: 8) {
                     RiskBadge(risk: culprit.risk)
                     Text(culprit.category.displayName).font(.caption).foregroundStyle(.secondary)
@@ -249,7 +249,7 @@ struct FixConfirmationView: View {
             HStack(alignment: .top, spacing: 16) {
                 SymbolTile(name: isPermanent ? "exclamationmark.triangle.fill" : "trash.fill", size: 52, tint: tint)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.title2.weight(.semibold))
+                    Text(title).font(.serif(24)).foregroundStyle(Paper.ink)
                     Text(subtitle).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -376,7 +376,7 @@ struct FixResultView: View {
                 .padding(.top, 6)
 
             VStack(spacing: 6) {
-                Text(headline).font(.title2.weight(.semibold)).multilineTextAlignment(.center)
+                Text(headline).font(.serif(26)).foregroundStyle(Paper.ink).multilineTextAlignment(.center)
                 if summary.movedToTrash {
                     Text("The space comes back when the Trash is emptied. Changed your mind? Open the Trash and choose Put Back, or use the Removal Log.")
                         .foregroundStyle(.secondary)
@@ -442,7 +442,7 @@ struct FullDiskAccessView: View {
             HStack(spacing: 16) {
                 SymbolTile(name: "lock.shield.fill", size: 58, tint: .blue)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Let Kipple look in a few more places").font(.title2.weight(.semibold))
+                    Text("Let Kipple look in a few more places").font(.serif(24)).foregroundStyle(Paper.ink)
                     Text("Optional. Kipple works without it.").foregroundStyle(.secondary)
                 }
             }
@@ -509,7 +509,7 @@ struct LicenseView: View {
     var body: some View {
         VStack(spacing: 22) {
             VStack(spacing: 6) {
-                Text("Make room. Make order.").font(.title.weight(.bold))
+                (Text("Make room. ") + Text("Make order.").foregroundStyle(Paper.accent)).font(.serif(30)).foregroundStyle(Paper.ink)
                 Text("Looking and reading are free forever. Cleaning and tidying are a one-time $27. No subscription, no account.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -616,7 +616,7 @@ struct PlanCard<Footer: View>: View {
                 }
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(price).font(.system(size: 34, weight: .bold, design: .rounded))
+                Text(price).font(.serif(36))
                 Text(note).font(.caption).foregroundStyle(.secondary)
             }
             VStack(alignment: .leading, spacing: 9) {
@@ -634,7 +634,7 @@ struct PlanCard<Footer: View>: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, minHeight: 260, alignment: .topLeading)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Paper.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(highlighted ? Color.accentColor : Color.primary.opacity(0.1), lineWidth: highlighted ? 2 : 1)

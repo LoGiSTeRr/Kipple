@@ -131,7 +131,7 @@ struct DeskModel {
             for c in counts { planned[slot(c.folder), default: 0] += c.count }
             folders = named
             self.planned = planned
-            files = plan.items.prefix(DeskLayout.maxCards).map { item in
+            files = tidy.deskItems(folder).map { item in
                 let moves = item.isIncluded && item.isMoved
                 return DeskFile(
                     id: item.id, url: item.source, oldName: item.oldName, newName: item.newName,
@@ -395,6 +395,8 @@ struct DeskCard: View {
                              endScale: target == nil ? 1 : 0.42))
         .opacity(target != nil && t > 0.97 ? 0 : 1)
         .contentShape(Rectangle())
+        // Once it has flown into its folder it's gone from the desk: no hover, no menu where it used to lie.
+        .allowsHitTesting(!(target != nil && flying))
         .onHover { on in
             if on { hovered = file.id } else if hovered == file.id { hovered = nil }
         }
@@ -424,12 +426,12 @@ struct DeskCard: View {
         }
     }
 
-    /// The old name, and the new one once it lifts (rename-on-lift).
+    /// The old name, and the new one once it lifts (rename-on-lift). A file renamed in place keeps its new name.
     private var nameLabel: some View {
-        let showNew = lifted && file.isRenamed
+        let showNew = (lifted || flying) && file.isRenamed
         return Text(showNew ? file.newName : file.oldName)
             .font(.system(size: 9.5, weight: showNew ? .semibold : .regular))
-            .foregroundStyle(showNew ? Paper.accent : Paper.ink)
+            .foregroundStyle(lifted && file.isRenamed ? Paper.accent : Paper.ink)
             .lineLimit(1)
             .truncationMode(.middle)
             .padding(.horizontal, 4).padding(.vertical, 1)
@@ -457,7 +459,7 @@ struct DeskCard: View {
     }
 
     private func finish() {
-        lifted = target == nil && file.isRenamed
+        lifted = false
         t = target == nil ? 0 : 1
     }
 }

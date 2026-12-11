@@ -10,7 +10,9 @@ struct StorageJarSection: View {
 
     var body: some View {
         @Bindable var jar = model.jar
-        let width = available ?? StageLayout.wide.size.width
+        // Until the real width is known, assume none: a wide guess would push the page (and the window's
+        // split view) wider than the window, and the measurement would then read that wider page back.
+        let width = available ?? 0
         // Narrow windows get the compact stage (summary above, jar and Trash only), so text never gets tiny.
         let layout: StageLayout = width < 760 ? .compact : .wide
         let scale = min(1, max(0.5, width / layout.size.width))

@@ -18,7 +18,10 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.3), value: model.hasSeenWelcome)
         .sheet(item: $model.sheet) { sheet in
             SheetContent(sheet: sheet)
+                .background(Paper.background)
+                .tint(Paper.accent)
         }
+        .tint(Paper.accent)
         .onAppear {
             if model.hasSeenWelcome && model.phase == .idle { model.startScan() }
         }
@@ -171,55 +174,45 @@ struct WelcomeView: View {
         VStack(spacing: 30) {
             Spacer(minLength: 20)
             WelcomeArt()
-                .padding(.vertical, 14)
-                .padding(.horizontal, 30)
-                .background(
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(LinearGradient(colors: [Color.accentColor.opacity(0.16), Color.accentColor.opacity(0.03)],
-                                             startPoint: .top, endPoint: .bottom))
-                )
-                .scaleEffect(appeared ? 1 : 0.9)
+                .scaleEffect(appeared ? 1 : 0.94)
                 .opacity(appeared ? 1 : 0)
 
             VStack(spacing: 10) {
-                (Text("Make room. ") + Text("Make order.").foregroundColor(.accentColor))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
+                (Text("Make room. ") + Text("Make order.").foregroundStyle(Paper.accent))
+                    .font(.serif(38))
+                    .foregroundStyle(Paper.ink)
                     .multilineTextAlignment(.center)
                 Text("See what's filling your Mac. Let messy files name and sort themselves.")
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 520)
             }
 
             HStack(spacing: 12) {
-                promise("internaldrive", .blue, "Explains space")
-                promise("text.viewfinder", .purple, "Names files")
-                promise("arrow.uturn.backward", .green, "Undo anything")
-                promise("lock.fill", .orange, "Stays on your Mac")
+                promise("internaldrive", Paper.accent, "Explains space")
+                promise("text.viewfinder", Color(nsColor: Paper.hex(0x8475BD)), "Names files")
+                promise("arrow.uturn.backward", Color(nsColor: Paper.hex(0x6C956D)), "Undo anything")
+                promise("lock.fill", Paper.amber, "Stays on your Mac")
             }
 
             Button {
                 model.finishWelcome()
             } label: {
-                Text("Start")
-                    .font(.headline)
-                    .frame(minWidth: 200)
-                    .padding(.vertical, 4)
+                Text("Start").frame(minWidth: 170)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(InkButtonStyle())
             .keyboardShortcut(.defaultAction)
 
             Text("About a minute. Nothing changes while Kipple looks.")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Paper.muted)
             Spacer(minLength: 20)
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Paper.background)
         .onAppear {
             guard !appeared else { return }
             withAnimation(.spring(duration: 0.7, bounce: 0.35)) { appeared = true }
@@ -229,12 +222,12 @@ struct WelcomeView: View {
     private func promise(_ symbol: String, _ tint: Color, _ title: String) -> some View {
         VStack(spacing: 10) {
             SymbolTile(name: symbol, size: 44, tint: tint)
-            Text(title).font(.callout.weight(.semibold)).lineLimit(1)
+            Text(title).font(.callout.weight(.semibold)).foregroundStyle(Paper.ink).lineLimit(1)
         }
         .frame(width: 132)
         .padding(.vertical, 16)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))
+        .background(Paper.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Paper.line))
         .shadow(color: .black.opacity(0.05), radius: 8, y: 3)
     }
 }

@@ -13,7 +13,8 @@ struct TidyView: View {
     var body: some View {
         let phase = tidy.phase(folder)
         // Measured on the scroll view (the window's width), never on the content, which the board itself widens.
-        let width = viewport.map { min($0, DeskLayout.size.width + 48) - 48 } ?? DeskLayout.size.width
+        // Until it's measured, assume no width (a wide guess would widen the page and be read back as the window).
+        let width = viewport.map { min($0, DeskLayout.size.width + 48) - 48 } ?? 0
         let scale = min(1, max(0.55, width / DeskLayout.size.width))
         ScrollViewReader { proxy in
             ScrollView {
@@ -287,10 +288,11 @@ struct DuplicatesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
-                    (Text("Find ") + Text("duplicates").foregroundColor(.accentColor))
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                    (Text("Find ") + Text("duplicates").foregroundStyle(Paper.accent))
+                        .font(.serif(34))
+                        .foregroundStyle(Paper.ink)
                     Text("Files with exactly the same content, even under different names. Kipple keeps one and moves the extra copies to the Trash, so you can put them back.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 roots
@@ -310,37 +312,34 @@ struct DuplicatesView: View {
                     Label("No duplicates found. Nice and tidy.", systemImage: "sparkles").card()
                 }
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 24)
-            .frame(maxWidth: 1000)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 20)
+            .frame(maxWidth: 968)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Paper.background)
         .safeAreaInset(edge: .bottom) {
             if !tidy.duplicateGroups.isEmpty {
                 let extras = tidy.duplicateGroups.reduce(0) { $0 + $1.files.count - 1 }
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(extras) extra cop\(extras == 1 ? "y" : "ies") · \(tidy.duplicateWaste.byteString)").font(.headline)
-                        Text("One copy of each file is always kept.").font(.caption).foregroundStyle(.secondary)
+                        Text("\(extras) extra cop\(extras == 1 ? "y" : "ies") · \(tidy.duplicateWaste.byteString)")
+                            .font(.headline).foregroundStyle(Paper.ink)
+                        Text("One copy of each file is always kept. The rest go to the Trash, so you can put them back.")
+                            .font(.caption).foregroundStyle(Paper.muted)
                     }
                     Spacer()
                     Button {
                         tidy.removeDuplicates()
                     } label: {
-                        HStack(spacing: 6) {
-                            if !app.isPro { Image(systemName: "lock.fill") }
-                            Text("Move \(extras) to Trash")
-                        }
-                        .padding(.horizontal, 8)
+                        Label("Move \(extras) to the Trash", systemImage: app.isPro ? "trash" : "lock.fill")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(InkButtonStyle())
                 }
-                .padding(.horizontal, 28)
-                .padding(.vertical, 14)
-                .background(.bar)
-                .overlay(alignment: .top) { Divider() }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .background(Paper.card)
+                .overlay(alignment: .top) { Rectangle().fill(Paper.line).frame(height: 1) }
             }
         }
         .navigationTitle("Duplicates")
@@ -436,9 +435,10 @@ struct HistoryView: View {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 6) {
-                        (Text("Every change, ") + Text("undoable").foregroundColor(.accentColor))
-                            .font(.system(size: 30, weight: .bold, design: .rounded))
-                        Text("Undo puts files back where they were, under their old names.").foregroundStyle(.secondary)
+                        (Text("Every change, ") + Text("undoable").foregroundStyle(Paper.accent))
+                            .font(.serif(34))
+                            .foregroundStyle(Paper.ink)
+                        Text("Undo puts files back where they were, under their old names.").foregroundStyle(Paper.muted)
                     }
                     Spacer()
                     Button("Storage Removal Log") { openWindow(id: WindowID.log) }
@@ -452,12 +452,12 @@ struct HistoryView: View {
                     BatchCard(batch: batch)
                 }
             }
-            .padding(.horizontal, 28)
-            .padding(.vertical, 24)
-            .frame(maxWidth: 1000)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 20)
+            .frame(maxWidth: 968)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Paper.background)
         .task { await tidy.loadHistory() }
         .navigationTitle("History")
     }

@@ -3,65 +3,104 @@ import KippleCore
 
 // MARK: - Welcome art
 
-/// Loops: grey "System Data" splits into colours, then messy files drop into a folder.
+/// The two things Kipple does, as on the landing page: a jar of what's on the Mac, and papers flying into a folder,
+/// both standing on the oak shelf. The papers loop.
 struct WelcomeArt: View {
-    @State private var step = Motion.isStatic ? 1 : 0
-    private let colors: [Color] = [.orange, .yellow, .purple, .green, .blue, .pink]
+    @State private var step = Motion.isStatic ? 2 : 0
 
     var body: some View {
-        VStack(spacing: 22) {
-            // Storage bar
-            GeometryReader { geo in
-                HStack(spacing: 2) {
-                    ForEach(Array(colors.enumerated()), id: \.offset) { i, c in
-                        RoundedRectangle(cornerRadius: 3)
-                            .fill(step >= 1 ? c : Color.gray.opacity(0.45))
-                            .frame(width: (geo.size.width - 10) * [0.3, 0.2, 0.17, 0.1, 0.09, 0.14][i])
-                            .animation(.spring(duration: 0.6).delay(Double(i) * 0.07), value: step)
+        let invoices = FolderPalette.colors(for: "Invoices")
+        ZStack(alignment: .bottom) {
+            DeskShelf().frame(width: 380, height: 23)
+            HStack(alignment: .bottom, spacing: 64) {
+                MiniJar().frame(width: 117, height: 154)
+                ZStack(alignment: .topLeading) {
+                    FolderBack().fill(Color(nsColor: invoices.dark))
+                    ForEach(0..<2, id: \.self) { i in
+                        PaperSketch(kind: .invoice, amount: i == 0 ? "$96" : nil, accent: 0x5A83BF)
+                            .scaleEffect(0.5, anchor: .top)
+                            .frame(width: 30, height: 30, alignment: .top)
+                            .rotationEffect(.degrees(i == 0 ? -5 : 6), anchor: .bottom)
+                            .offset(x: 26 + CGFloat(i) * 16, y: step >= 2 ? 6 : 30)
+                            .opacity(step >= 2 ? 1 : 0)
+                            .animation(.spring(duration: 0.45, bounce: 0.3).delay(0.9 + Double(i) * 0.12), value: step)
+                    }
+                    FolderFront().fill(LinearGradient(colors: [Color(nsColor: invoices.light.blended(withFraction: 0.18, of: .white) ?? invoices.light),
+                                                               Color(nsColor: invoices.light)], startPoint: .top, endPoint: .bottom))
+                }
+                .frame(width: 96, height: 80)
+                .shadow(color: .black.opacity(0.12), radius: 5, y: 4)
+                .overlay(alignment: .top) {
+                    // Messy downloads, flying in.
+                    ZStack {
+                        ForEach(0..<3, id: \.self) { i in
+                            let kinds: [FileKind] = [.receipt, .invoice, .bankStatement]
+                            let accents: [UInt32] = [0xBB924A, 0x5A83BF, 0x6C956D]
+                            PaperSketch(kind: kinds[i], amount: i == 1 ? "€84" : nil, accent: accents[i])
+                                .rotationEffect(.degrees(step >= 1 ? 0 : Double(i - 1) * 16))
+                                .scaleEffect(step >= 1 ? 0.4 : 0.8)
+                                .offset(x: step >= 1 ? 0 : CGFloat(i - 1) * 64, y: step >= 1 ? 30 : -78 + CGFloat(abs(i - 1)) * 10)
+                                .opacity(step >= 1 ? 0 : 1)
+                                .animation(.timingCurve(0.45, 0.05, 0.35, 1, duration: 0.8).delay(Double(i) * 0.12), value: step)
+                        }
                     }
                 }
             }
-            .frame(width: 320, height: 22)
-            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-            .overlay {
-                Text("System Data ?")
-                    .font(.caption.weight(.heavy))
-                    .foregroundStyle(.white)
-                    .opacity(step == 0 ? 1 : 0)
-                    .animation(.easeOut(duration: 0.3), value: step)
-            }
-
-            // Files into a folder
-            ZStack {
-                Image(systemName: "folder.fill")
-                    .font(.system(size: 64))
-                    .foregroundStyle(LinearGradient(colors: [Color(red: 0.5, green: 0.8, blue: 0.98), Color(red: 0.29, green: 0.66, blue: 0.94)],
-                                                    startPoint: .top, endPoint: .bottom))
-                    .offset(y: 30)
-                    .symbolEffect(.bounce, value: step == 2)
-                ForEach(0..<3, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(Color(nsColor: .controlBackgroundColor))
-                        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Color.primary.opacity(0.15)))
-                        .frame(width: 30, height: 38)
-                        .rotationEffect(.degrees(step >= 2 ? 0 : Double(i - 1) * 18))
-                        .offset(x: step >= 2 ? 0 : CGFloat(i - 1) * 70, y: step >= 2 ? 26 : -34)
-                        .scaleEffect(step >= 2 ? 0.4 : 1)
-                        .opacity(step >= 2 ? 0 : 1)
-                        .animation(.spring(duration: 0.7, bounce: 0.25).delay(Double(i) * 0.12), value: step)
-                }
-            }
-            .frame(height: 110)
+            .padding(.bottom, 21)
         }
+        .frame(width: 400, height: 200, alignment: .bottom)
         .task {
-            guard !Motion.isStatic else { step = 1; return }
+            guard !Motion.reduced else { step = 2; return }
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1.2)); step = 1
-                try? await Task.sleep(for: .seconds(1.6)); step = 2
-                try? await Task.sleep(for: .seconds(2.0)); step = 0
+                try? await Task.sleep(for: .seconds(1.4)); step = 1
+                try? await Task.sleep(for: .seconds(0.4)); step = 2
+                try? await Task.sleep(for: .seconds(2.6)); step = 0
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// A small jar of pebbles, settled with the app's own physics so it looks like the real thing.
+struct MiniJar: View {
+    private static let pebbles: [(x: Double, y: Double, r: Double, color: UInt32)] = {
+        let radii: [Double] = [62, 54, 48, 44, 40, 36, 34, 30, 28, 26, 24, 22, 20]
+        let colors: [UInt32] = [0xE0A35A, 0x9AABC6, 0xA69BDA, 0x7FD3A0, 0xDCC08C, 0x78A9E6, 0xE097B4,
+                                0xC9C3B8, 0xE8A387, 0x73B9E6, 0xDCC08C, 0x9C8FE0, 0xC4B098]
+        var rng = SeededRandom(seed: 3)
+        var world = JarWorld(bodies: radii.map { JarBody(radius: $0, dropOffset: rng.next() * 2 - 1, dropSpeed: (rng.next() * 2 - 1) * 60) })
+        world.schedulePour()
+        world.runUntilSettled()
+        return world.bodies.enumerated().map { (x: $1.x, y: $1.y, r: $1.radius, color: colors[$0 % colors.count]) }
+    }()
+
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let dark = scheme == .dark
+        Canvas { ctx, size in
+            let k = size.width / JarGeometry.width
+            ctx.scaleBy(x: k, y: k)
+            ctx.fill(JarShape.outer, with: .color(.white.opacity(dark ? 0.05 : 0.34)))
+            ctx.drawLayer { inside in
+                inside.clip(to: JarShape.inner)
+                for p in Self.pebbles {
+                    let base = Paper.hex(p.color)
+                    let rect = CGRect(x: p.x - p.r, y: p.y - p.r, width: p.r * 2, height: p.r * 2)
+                    inside.fill(Path(ellipseIn: rect), with: .radialGradient(
+                        Gradient(colors: [Color(nsColor: base.blended(withFraction: 0.42, of: .white) ?? base), Color(nsColor: base),
+                                          Color(nsColor: base.blended(withFraction: 0.25, of: .black) ?? base)]),
+                        center: CGPoint(x: p.x - p.r * 0.32, y: p.y - p.r * 0.38), startRadius: 0, endRadius: p.r * 1.55))
+                }
+            }
+            ctx.fill(JarShape.outer, with: .linearGradient(
+                Gradient(colors: [.white.opacity(dark ? 0.16 : 0.6), .white.opacity(0.03), .black.opacity(dark ? 0.25 : 0.1)]),
+                startPoint: CGPoint(x: 26, y: 0), endPoint: CGPoint(x: 354, y: 0)))
+            ctx.stroke(JarShape.outer, with: .color(Paper.ink.opacity(0.3)), lineWidth: 3)
+            ctx.fill(Path(roundedRect: CGRect(x: 86, y: 10, width: 208, height: 36), cornerRadius: 10), with: .linearGradient(
+                Gradient(colors: [Color(nsColor: Paper.hex(0xDCBB8C)), Color(nsColor: Paper.hex(0x9C754A))]),
+                startPoint: CGPoint(x: 0, y: 10), endPoint: CGPoint(x: 0, y: 46)))
+        }
     }
 }
 
@@ -74,7 +113,7 @@ struct ReadingDoc: View {
             let t = Motion.isStatic ? 0.4 : (ctx.date.timeIntervalSinceReferenceDate / 1.4).truncatingRemainder(dividingBy: 1)
             ZStack(alignment: .top) {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Color(nsColor: .controlBackgroundColor))
+                    .fill(Paper.card)
                     .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.primary.opacity(0.14)))
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(0..<6, id: \.self) { i in

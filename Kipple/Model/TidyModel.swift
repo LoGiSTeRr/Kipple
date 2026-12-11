@@ -82,6 +82,8 @@ final class TidyModel {
     var lastFailures: [String] = []
     /// The files lying on the desk while Kipple reads them (before there's a plan).
     var deskPreview: [String: [URL]] = [:]
+    /// The order the files lay on the desk while reading, so they stay put when the plan arrives.
+    @ObservationIgnored private var deskOrder: [String: [String]] = [:]
     @ObservationIgnored private var lastAppliedFolder: TidyFolder?
 
     // Duplicates
@@ -180,10 +182,22 @@ final class TidyModel {
             }
             let plan = await planner.plan(folder: folder.url, progress: tracker)
             poller.cancel()
+            deskOrder[folder.path] = (deskPreview[folder.path] ?? []).map(\.path)
             plans[folder.path] = plan
             phases[folder.path] = .ready
             deskPreview[folder.path] = nil
         }
+    }
+
+    /// The files on the desk, in the order they lay there while Kipple read them (then the rest of the plan).
+    func deskItems(_ folder: TidyFolder) -> [TidyItem] {
+        guard let plan = plans[folder.path] else { return [] }
+        let order = deskOrder[folder.path] ?? []
+        let rank = Dictionary(order.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+        let sorted = plan.items.enumerated().sorted { a, b in
+            (rank[a.element.id] ?? order.count + a.offset) < (rank[b.element.id] ?? order.count + b.offset)
+        }
+        return sorted.prefix(DeskLayout.maxCards).map(\.element)
     }
 
     /// The newest files in a folder (no subfolders, no hidden files), for the desk while reading.
@@ -251,7 +265,7 @@ final class TidyModel {
             // The files are already moved. Now show it: off the top of the piles, each file gets its new name
             // as it lifts, flies to its folder, and lands (the folder counts it when it arrives).
             let done = Set(report.batch.changes.map(\.from))
-            let onDesk = Array(plan.items.prefix(DeskLayout.maxCards))
+            let onDesk = deskItems(folder)
             let pileOrder = DeskLayout.flightOrder(count: onDesk.count).map { onDesk[$0].id }
             let rank = Dictionary(uniqueKeysWithValues: pileOrder.enumerated().map { ($1, $0) })
             let order = items.filter { done.contains($0.source.path) }
