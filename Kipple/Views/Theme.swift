@@ -1,0 +1,110 @@
+import SwiftUI
+import AppKit
+import KippleCore
+
+/// The landing page's look: warm paper, a serif for headings, teal for good news, red for trouble.
+/// Every colour has a dark-mode twin, so the app still feels like the site at night.
+enum Paper {
+    static func hex(_ v: UInt32, _ alpha: CGFloat = 1) -> NSColor {
+        NSColor(srgbRed: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
+                blue: CGFloat(v & 0xFF) / 255, alpha: alpha)
+    }
+    static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? hex(dark) : hex(light)
+        })
+    }
+
+    static let background = dynamic(0xF5EFE4, 0x1E1B17)
+    static let backgroundDeep = dynamic(0xEFE6D6, 0x191612)
+    static let card = dynamic(0xFCFAF6, 0x2A2621)
+    static let ink = dynamic(0x2B2721, 0xEFE8DC)
+    static let muted = dynamic(0x8B8377, 0xA39A8C)
+    static let line = dynamic(0xE6DDCC, 0x3A342C)
+    static let accent = dynamic(0x0E7468, 0x4FB3A4)
+    static let red = dynamic(0xC8473F, 0xE0756C)
+    static let amber = dynamic(0xA26A2C, 0xE0A45A)
+    static let oakTop = dynamic(0xF1E5CF, 0x5A4A36)
+    static let oakEdge = dynamic(0xCDB085, 0x4A3B2A)
+    static let kraft = Color(nsColor: hex(0xDCC29A))
+}
+
+extension Font {
+    /// The heading serif (New York): the app's stand-in for the site's Shippori Mincho.
+    static func serif(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
+        .system(size: size, weight: weight, design: .serif)
+    }
+}
+
+/// Stone colours. What Kipple found is colourful; your own stuff stays in calm tints.
+enum StoneColors {
+    struct Look {
+        var base: NSColor
+        var dark: NSColor
+        var light: NSColor { base.blended(withFraction: 0.42, of: .white) ?? base }
+    }
+
+    static func look(_ base: UInt32, _ dark: UInt32) -> Look { Look(base: Paper.hex(base), dark: Paper.hex(dark)) }
+
+    static var unknown: Look { look(0xBFB8AD, 0x9A9388) }
+
+    static func look(for pebble: Pebble, iconTint: NSColor?) -> Look {
+        switch pebble.kind {
+        case .context(let id): return id == "apps" ? look(0x9AABC6, 0x7387A6) : look(0xDCC08C, 0xBD9B5C)
+        case .system: return look(0xC9C3B8, 0xA39D92)
+        case .found:
+            if let iconTint {
+                return Look(base: iconTint, dark: iconTint.blended(withFraction: 0.32, of: .black) ?? iconTint)
+            }
+            switch pebble.category ?? .caches {
+            case .developer: return look(0x78A9E6, 0x4579C0)
+            case .caches: return look(0xE0A35A, 0xB8793A)
+            case .appData: return look(0x7FD3A0, 0x45A872)
+            case .backups: return look(0xA69BDA, 0x7A6EB6)
+            case .aiModels: return look(0xE097B4, 0xBB6A8C)
+            case .games: return look(0x9C8FE0, 0x6E61C0)
+            case .cloud: return look(0x73B9E6, 0x4590C2)
+            case .leftovers: return look(0xC4B098, 0x9A8468)
+            case .photosAndMessages: return look(0xE8A387, 0xC4785D)
+            case .system: return look(0xC9C3B8, 0xA39D92)
+            }
+        }
+    }
+}
+
+/// A muted colour taken from an app's own icon, so its stone matches the app.
+@MainActor
+enum IconTint {
+    private static var cache: [String: NSColor] = [:]
+
+    static func tint(for image: NSImage, key: String) -> NSColor? {
+        if let hit = cache[key] { return hit }
+        let side = 8
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8,
+                                      bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        guard drawn else { return nil }
+        var r = 0.0, g = 0.0, b = 0.0, weight = 0.0
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            let a = Double(pixels[i + 3]) / 255
+            guard a > 0.4 else { continue }
+            let pr = Double(pixels[i]) / 255 / a, pg = Double(pixels[i + 1]) / 255 / a, pb = Double(pixels[i + 2]) / 255 / a
+            // Favour saturated pixels: they carry the app's colour, not its white or grey background.
+            let sat = max(pr, pg, pb) - min(pr, pg, pb)
+            let w = a * (0.15 + sat)
+            r += pr * w; g += pg * w; b += pb * w; weight += w
+        }
+        guard weight > 0 else { return nil }
+        let raw = NSColor(srgbRed: r / weight, green: g / weight, blue: b / weight, alpha: 1)
+        // Mute it towards the paper so the jar stays calm.
+        let muted = raw.blended(withFraction: 0.3, of: Paper.hex(0xE8DFCF)) ?? raw
+        cache[key] = muted
+        return muted
+    }
+}

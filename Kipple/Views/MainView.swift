@@ -13,12 +13,8 @@ struct MainView: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    StorageHero()
+                    StorageJarSection()
 
-                    if model.phase == .scanning && model.report == nil {
-                        ScanningRadar()
-                            .transition(.opacity.combined(with: .scale(scale: 0.96)))
-                    }
                     if let report = model.report {
                         if !model.fullDiskAccess && !model.hiddenByFullDiskAccess.isEmpty {
                             FullDiskAccessBanner()
@@ -26,12 +22,11 @@ struct MainView: View {
                         if model.fixableResults.isEmpty && model.phase == .finished {
                             AllTidyCard()
                         }
-                        if model.foundResults.contains(where: { $0.sizeIsKnown && $0.totalBytes > 0 }) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                SectionHeader(title: "Space map", subtitle: "Bigger tile, more space. Click one to look inside.",
-                                              symbol: "square.grid.3x3.fill")
-                                SpaceMap(results: model.foundResults)
-                            }
+                        if !model.foundResults.isEmpty {
+                            Text("Everything Kipple found")
+                                .font(.serif(22))
+                                .foregroundStyle(Paper.ink)
+                                .padding(.top, 6)
                         }
                         RiskSection(risk: .safe, results: model.safeResults)
                         RiskSection(risk: .review, results: model.reviewResults)
@@ -51,7 +46,7 @@ struct MainView: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Paper.background)
         .animation(.spring(duration: 0.45), value: model.isEmergency)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {

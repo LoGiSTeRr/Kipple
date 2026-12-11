@@ -110,6 +110,12 @@ enum ScreenshotRenderer {
                                           license: .pro(licensee: "License 7F2A"), phase: .finished,
                                           fullDiskAccess: true, welcome: false) },
                   view: { AnyView(MainView()) }),
+            Shot(name: "04b-storage-cleaned", size: CGSize(width: 980, height: 760),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewCleanedSafe()
+                  },
+                  view: { AnyView(MainView()) }),
             Shot(name: "05-detail-review", size: CGSize(width: 660, height: 680),
                   setup: sample.loaded,
                   view: { AnyView(DetailHost(id: "ios-backups")) }),

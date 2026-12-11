@@ -95,6 +95,8 @@ final class AppModel {
     @ObservationIgnored let removalLog = RemovalLog()
     @ObservationIgnored let identity = AppIdentityProvider()
     @ObservationIgnored let tidy = TidyModel()
+    /// The Storage jar. It only shows what the scan found and what the user cleaned.
+    @ObservationIgnored let jar = JarModel()
     @ObservationIgnored private var scanTask: Task<Void, Never>?
     @ObservationIgnored private var cachedWatcher: GrowthWatcher? = nil
     var watcher: GrowthWatcher {
@@ -175,6 +177,7 @@ final class AppModel {
         refreshFullDiskAccess()
         phase = .scanning
         progress = .init()
+        if report == nil { jar.beginScan() }
         let tracker = ScanProgress()
         let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fullDiskAccess))
 
@@ -191,6 +194,7 @@ final class AppModel {
                 self.report = report
                 self.disk = report.disk ?? DiskInfo.current()
                 self.phase = .finished
+                self.jar.load(report: report, disk: self.disk, animated: true)
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
             } catch {
@@ -258,6 +262,18 @@ final class AppModel {
             .map { FixPlan(culprit: $0.culprit, items: $0.items) }
     }
 
+    /// A pebble dragged out of the jar onto the Trash. Same as Fix: Pro, then the confirmation list.
+    func droppedInTrash(_ pebble: Pebble) {
+        guard let id = pebble.culpritID, let result = result(id: id), pebble.isMovable else { return }
+        let ids = Set(pebble.itemIDs)
+        let items = result.items.filter { ids.contains($0.id) }
+        if result.culprit.fix == .trash {
+            requestFix(result, items: items)
+        } else {
+            sheet = .detail(id)
+        }
+    }
+
     func cleanAllSafe() {
         guard isPro else { sheet = .license; return }
         let plans = safeCleanPlans
@@ -307,6 +323,7 @@ final class AppModel {
 
     /// Remove fixed items from the results so the list matches reality without a rescan.
     private func apply(_ reports: [FixReport]) {
+        jar.remove(itemIDs: Set(reports.flatMap { $0.succeeded.map(\.id) }))
         guard var report else { return }
         for fix in reports where !fix.succeeded.isEmpty {
             guard let i = report.results.firstIndex(where: { $0.id == fix.culprit.id }) else { continue }
@@ -353,6 +370,26 @@ final class AppModel {
         self.progress = progress
         self.fullDiskAccess = fullDiskAccess
         self.hasSeenWelcome = !welcome
+        if let report {
+            jar.load(report: report, disk: disk, animated: false)
+        } else if phase == .scanning {
+            jar.beginScan()
+        }
+    }
+
+    /// The jar right after "Free up": safe items gone, more room. Screenshots only; nothing is touched.
+    func previewCleanedSafe() {
+        let plans = safeCleanPlans
+        let ids = Set(plans.flatMap { $0.items.map(\.id) })
+        let freed = plans.reduce(0) { $0 + $1.totalBytes }
+        jar.remove(itemIDs: ids)
+        if let d = disk { disk = DiskInfo(totalBytes: d.totalBytes, availableBytes: d.availableBytes + freed) }
+        guard var report else { return }
+        for i in report.results.indices where report.results[i].culprit.risk == .safe {
+            report.results[i].items.removeAll { ids.contains($0.id) }
+            if report.results[i].items.isEmpty { report.results[i].status = .empty }
+        }
+        self.report = report
     }
     #endif
 
