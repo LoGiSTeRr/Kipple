@@ -8,23 +8,17 @@ import KippleCore
 struct TidyView: View {
     let folder: TidyFolder
     @Environment(TidyModel.self) private var tidy
-    @State private var width: CGFloat = 920
+    @State private var viewport: CGFloat?
 
     var body: some View {
         let phase = tidy.phase(folder)
+        // Measured on the scroll view (the window's width), never on the content, which the board itself widens.
+        let width = viewport.map { min($0, DeskLayout.size.width + 48) - 48 } ?? DeskLayout.size.width
         let scale = min(1, max(0.55, width / DeskLayout.size.width))
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     TidyHeader(folder: folder)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background {
-                            GeometryReader { g in
-                                Color.clear
-                                    .onAppear { width = g.size.width }
-                                    .onChange(of: g.size.width) { _, w in width = w }
-                            }
-                        }
                     if tidy.settings == nil {
                         DestinationChooser()
                     } else {
@@ -49,6 +43,7 @@ struct TidyView: View {
                 .frame(maxWidth: DeskLayout.size.width + 48)
                 .frame(maxWidth: .infinity)
             }
+            .background { WidthReader(width: $viewport) }
             .onChange(of: tidy.folderFilter) { _, filter in
                 guard filter != nil else { return }
                 withAnimation(.easeInOut(duration: 0.45)) { proxy.scrollTo("changes", anchor: .top) }

@@ -49,6 +49,32 @@ struct InkButtonStyle: ButtonStyle {
     }
 }
 
+/// The width the page's content really has: measured on the scroll view itself (its size is the window's,
+/// whatever its content does), minus the page padding. Stages pick their layout and scale from it.
+private struct ContentWidthKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+extension EnvironmentValues {
+    var contentWidth: CGFloat? {
+        get { self[ContentWidthKey.self] }
+        set { self[ContentWidthKey.self] = newValue }
+    }
+}
+
+/// Reads the width of the view it's on (on appear too, so a width that never changes is still reported).
+struct WidthReader: View {
+    @Binding var width: CGFloat?
+
+    var body: some View {
+        GeometryReader { g in
+            Color.clear
+                .onAppear { width = g.size.width }
+                .onChange(of: g.size.width) { _, w in width = w }
+        }
+    }
+}
+
 extension Font {
     /// The heading serif (New York): the app's stand-in for the site's Shippori Mincho.
     static func serif(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {

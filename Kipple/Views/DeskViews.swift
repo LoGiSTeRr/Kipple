@@ -381,11 +381,11 @@ struct DeskCard: View {
         let isHovered = hovered == file.id
         VStack(spacing: 5) {
             DeskThumb(file: file)
+                .overlay(alignment: .topTrailing) { badge }
                 .frame(width: DeskLayout.card.width, height: 64, alignment: .bottom)
                 .shadow(color: lifted ? Paper.accent.opacity(0.45) : .clear, radius: lifted ? 8 : 0)
                 .offset(y: lifted || isHovered ? -4 : 0)
                 .scaleEffect(lifted ? 1.05 : 1, anchor: .bottom)
-                .overlay(alignment: .topTrailing) { badge }
             nameLabel
                 .opacity(t > 0.05 ? 0 : 1)
         }
@@ -415,12 +415,12 @@ struct DeskCard: View {
         if read {
             Image(systemName: "checkmark").font(.system(size: 7, weight: .heavy)).foregroundStyle(.white)
                 .frame(width: 14, height: 14).background(Paper.accent, in: Circle())
-                .offset(x: -14, y: -2)
+                .offset(x: 6, y: -6)
                 .transition(.scale.combined(with: .opacity))
         } else if file.notSure {
             Text("?").font(.system(size: 9, weight: .heavy)).foregroundStyle(.white)
                 .frame(width: 14, height: 14).background(Paper.amber, in: Circle())
-                .offset(x: -14, y: -2)
+                .offset(x: 6, y: -6)
         }
     }
 
@@ -430,8 +430,7 @@ struct DeskCard: View {
         return Text(showNew ? file.newName : file.oldName)
             .font(.system(size: 9.5, weight: showNew ? .semibold : .regular))
             .foregroundStyle(showNew ? Paper.accent : Paper.ink)
-            .multilineTextAlignment(.center)
-            .lineLimit(2)
+            .lineLimit(1)
             .truncationMode(.middle)
             .padding(.horizontal, 4).padding(.vertical, 1)
             .background(Paper.background.opacity(0.92), in: RoundedRectangle(cornerRadius: 4))

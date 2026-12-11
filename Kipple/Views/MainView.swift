@@ -3,6 +3,7 @@ import KippleCore
 
 struct MainView: View {
     @Environment(AppModel.self) private var model
+    @State private var viewport: CGFloat?
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -47,7 +48,9 @@ struct MainView: View {
                     .padding(.vertical, 20)
                     .frame(maxWidth: StageLayout.wide.size.width + 48)
                     .frame(maxWidth: .infinity)
+                    .environment(\.contentWidth, viewport.map { min($0, StageLayout.wide.size.width + 48) - 48 })
                 }
+                .background { WidthReader(width: $viewport) }
                 .onChange(of: model.jar.scrollRequest) { _, target in
                     guard let target else { return }
                     withAnimation(.easeInOut(duration: 0.45)) { proxy.scrollTo(target, anchor: .top) }

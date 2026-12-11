@@ -6,26 +6,16 @@ import KippleCore
 
 struct StorageJarSection: View {
     @Environment(AppModel.self) private var model
-    @State private var width: CGFloat = 920
+    @Environment(\.contentWidth) private var available
 
     var body: some View {
         @Bindable var jar = model.jar
+        let width = available ?? StageLayout.wide.size.width
         // Narrow windows get the compact stage (summary above, jar and Trash only), so text never gets tiny.
         let layout: StageLayout = width < 760 ? .compact : .wide
         let scale = min(1, max(0.5, width / layout.size.width))
         VStack(alignment: .leading, spacing: 14) {
-            // The header always takes the width it's offered, so it measures the room we really have
-            // (the stage itself is a fixed size and would just report its own width).
             JarHeader()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background {
-                    // Read on appear too: a width that never changes would otherwise never be reported.
-                    GeometryReader { g in
-                        Color.clear
-                            .onAppear { width = g.size.width }
-                            .onChange(of: g.size.width) { _, w in width = w }
-                    }
-                }
             if !layout.hasPanel {
                 JarSummary(compact: true)
             }
