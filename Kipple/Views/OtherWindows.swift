@@ -253,7 +253,7 @@ struct MenuBarView: View {
                 Text("This week").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                 if model.growthAlerts.isEmpty {
                     Label("Nothing grew much. All calm.", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Paper.accent)
                 } else {
                     ForEach(model.growthAlerts) { alert in
                         HStack(spacing: 10) {
@@ -277,7 +277,7 @@ struct MenuBarView: View {
                 } label: {
                     Text("Open Kipple")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(InkButtonStyle())
                 Button(checking ? "Checking…" : "Check Now") {
                     checking = true
                     Task {

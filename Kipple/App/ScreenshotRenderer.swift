@@ -82,6 +82,16 @@ enum ScreenshotRenderer {
         var view: () -> AnyView
     }
 
+    /// A filmstrip: one model, several frames. Each frame's step moves the scene on (the jar's pretend clock,
+    /// or the sort's progress) and may return the desk's film progress.
+    struct Film {
+        var name: String
+        var size: CGSize
+        var setup: (AppModel) -> Void
+        var view: () -> AnyView
+        var frames: [(label: String, step: (AppModel) -> Double?)]
+    }
+
     static func render(to dir: URL) {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         log("building sample data")
@@ -247,6 +257,54 @@ enum ScreenshotRenderer {
                   },
                   view: { AnyView(AppShell()) }),
         ]
+
+        // Filmstrips of the motion (light only): the jar's pour and reveal, dust into the Trash, files flying into folders.
+        func advance(_ seconds: Double) -> (AppModel) -> Double? { { $0.jar.filmAdvance(by: seconds); return nil } }
+        func sortAt(_ p: Double) -> (AppModel) -> Double? { { $0.tidy.previewSortFilm(sample.downloads, progress: p); return p } }
+        let films: [Film] = [
+            Film(name: "F1-jar-pour", size: CGSize(width: 980, height: 700),
+                 setup: { m in
+                     sample.loaded(m)
+                     if let report = m.report { m.jar.filmPour(report: report, disk: m.disk) }
+                 },
+                 view: { AnyView(MainView()) },
+                 frames: [("0.25s", advance(0.25)), ("0.60s", advance(0.35)), ("1.00s", advance(0.4)),
+                          ("1.60s", advance(0.6)), ("2.60s", advance(1.0)), ("4.50s", advance(1.9))]),
+            Film(name: "F2-jar-dust", size: CGSize(width: 980, height: 700),
+                 setup: { m in
+                     sample.loaded(m)
+                     m.jar.filmStart()
+                     m.previewCleanedSafe()
+                 },
+                 view: { AnyView(MainView()) },
+                 frames: [("0.20s", advance(0.2)), ("0.55s", advance(0.35)), ("0.95s", advance(0.4)),
+                          ("1.50s", advance(0.55)), ("2.40s", advance(0.9))]),
+            Film(name: "F3-desk-sort", size: CGSize(width: 1200, height: 860),
+                 setup: { m in
+                     sample.loaded(m)
+                     m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: sample.tidyPlan(), phase: .ready)
+                     m.sidebarSelection = .tidy(sample.downloads.path)
+                 },
+                 view: { AnyView(AppShell()) },
+                 frames: [("10pct", sortAt(0.1)), ("30pct", sortAt(0.3)), ("50pct", sortAt(0.5)),
+                          ("75pct", sortAt(0.75)), ("100pct", sortAt(1.0))]),
+        ]
+        for film in films {
+            let model = AppModel()
+            film.setup(model)
+            for frame in film.frames {
+                let progress = frame.step(model)
+                let root = film.view()
+                    .environment(model)
+                    .environment(model.tidy)
+                    .environment(\.deskFilm, progress)
+                    .frame(width: film.size.width, height: film.size.height, alignment: .top)
+                    .background(Color(nsColor: .windowBackgroundColor))
+                snapshot(root, size: film.size, appearance: NSAppearance(named: .aqua),
+                         to: dir.appendingPathComponent("\(film.name)-\(frame.label)-light.png"))
+                log("rendered \(film.name) \(frame.label)")
+            }
+        }
 
         for (suffix, appearanceName) in [("light", NSAppearance.Name.aqua), ("dark", NSAppearance.Name.darkAqua)] {
             for scene in scenes {

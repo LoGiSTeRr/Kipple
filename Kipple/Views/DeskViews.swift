@@ -9,7 +9,12 @@ import KippleCore
 /// The Tidy board, in design units (scaled as a whole to fit the window): the desk with the files on it,
 /// then the oak shelf with the folders standing on it. Same proportions as the landing page's desk.
 enum DeskLayout {
+    /// The wide board. Narrow windows use the compact width (fewer folders on the shelf), so nothing gets tiny.
     static let size = CGSize(width: 920, height: 486)
+    static let compactWidth: CGFloat = 640
+    static func width(forAvailable available: CGFloat) -> CGFloat { available < 860 ? compactWidth : size.width }
+    /// Room for one folder and its name on the shelf.
+    static let folderSlot: CGFloat = 116
     static let deskHeight: CGFloat = 326
     static let card = CGSize(width: 92, height: 100)
     /// More than this stay off the desk (they're still in the list, and still sorted).
@@ -17,7 +22,7 @@ enum DeskLayout {
     static let folderSize = CGSize(width: 96, height: 80)
     static let folderTop: CGFloat = 344
     static let plankY: CGFloat = 424
-    static let maxFolders = 7
+    static func maxFolders(width: CGFloat) -> Int { width < size.width ? 5 : 7 }
     static let lift: Double = 0.23
     static let flight: Double = 0.85
     static var liftAndFlight: Double { lift + flight }
@@ -31,15 +36,15 @@ enum DeskLayout {
     }
 
     /// A real mess: a few piles, overlaps, tilts. Seeded, so it's the same mess every time.
-    static func spots(count: Int) -> [Spot] {
+    static func spots(count: Int, width: CGFloat = size.width) -> [Spot] {
         var rng = SeededRandom(seed: 21)
-        let w = Double(size.width), h = Double(deskHeight)
-        let piles: [(Double, Double)] = [(150, 96), (420, 120), (690, 92)]
+        let w = Double(width), h = Double(deskHeight), k = w / Double(size.width)
+        let piles: [(Double, Double)] = [(150 * k, 96), (420 * k, 120), (690 * k, 92)]
         return (0..<count).map { _ in
             var x: Double, y: Double
             if rng.next() < 0.62 {
                 let p = piles[min(2, Int(rng.next() * 3))]
-                x = p.0 + (rng.next() - 0.5) * 250
+                x = p.0 + (rng.next() - 0.5) * 250 * k
                 y = p.1 + (rng.next() - 0.5) * 150
             } else {
                 x = 10 + rng.next() * (w - 114)
@@ -58,11 +63,18 @@ enum DeskLayout {
     }
 
     /// Where each folder stands on the shelf (centres), evenly spread.
-    static func folderCenters(count: Int) -> [CGFloat] {
+    static func folderCenters(count: Int, width: CGFloat = size.width) -> [CGFloat] {
         guard count > 0 else { return [] }
-        let spacing = min(124, (size.width - 60) / CGFloat(count))
-        let start = (size.width - spacing * CGFloat(count)) / 2 + spacing / 2
+        let spacing = min(124, (width - 40) / CGFloat(count))
+        let start = (width - spacing * CGFloat(count)) / 2 + spacing / 2
         return (0..<count).map { start + spacing * CGFloat($0) }
+    }
+
+    /// Filmstrips: how far one file is through lift-and-flight (0…1) when the whole sort is `progress` done,
+    /// off the top of the pile first. TidyModel and the cards use the same formula, so frames agree.
+    static func filmStage(progress: Double, rank: Int, count: Int) -> Double {
+        let n = Double(max(count, 1))
+        return min(1, max(0, (progress * (n + 5) - Double(rank)) / 5))
     }
 
     /// Where a flying file aims: just inside the folder's mouth.
@@ -121,12 +133,13 @@ struct DeskModel {
     let path: String
 
     @MainActor
-    init(tidy: TidyModel, folder: TidyFolder) {
+    init(tidy: TidyModel, folder: TidyFolder, width: CGFloat = DeskLayout.size.width) {
         path = folder.path
         if let plan = tidy.plan(folder) {
             let counts = plan.folderCounts
-            let named = counts.count > DeskLayout.maxFolders
-                ? counts.prefix(DeskLayout.maxFolders - 1).map(\.folder) + [Self.moreFolder]
+            let most = DeskLayout.maxFolders(width: width)
+            let named = counts.count > most
+                ? counts.prefix(most - 1).map(\.folder) + [Self.moreFolder]
                 : counts.map(\.folder)
             let onShelf = Set(named)
             func slot(_ name: String) -> String { onShelf.contains(name) ? name : Self.moreFolder }
@@ -170,6 +183,18 @@ struct DeskModel {
     }
 }
 
+/// Filmstrips: when set, the desk shows the sort at this point (0…1) instead of animating.
+private struct DeskFilmKey: EnvironmentKey {
+    static let defaultValue: Double? = nil
+}
+
+extension EnvironmentValues {
+    var deskFilm: Double? {
+        get { self[DeskFilmKey.self] }
+        set { self[DeskFilmKey.self] = newValue }
+    }
+}
+
 // MARK: - Thumbnails
 
 /// Real previews from macOS (QuickLook), made on this Mac, cached for the session.
@@ -195,23 +220,25 @@ final class Thumbnails {
 
 struct DeskBoard: View {
     let folder: TidyFolder
+    var width: CGFloat = DeskLayout.size.width
     @Environment(TidyModel.self) private var tidy
     @State private var hovered: String?
     @State private var openFolder: String?
 
     var body: some View {
-        let desk = DeskModel(tidy: tidy, folder: folder)
+        let desk = DeskModel(tidy: tidy, folder: folder, width: width)
         let phase = tidy.phase(folder)
-        let spots = DeskLayout.spots(count: desk.files.count)
-        let centers = DeskLayout.folderCenters(count: desk.folders.count)
+        let spots = DeskLayout.spots(count: desk.files.count, width: width)
+        let centers = DeskLayout.folderCenters(count: desk.folders.count, width: width)
         let x = Dictionary(uniqueKeysWithValues: zip(desk.folders, centers))
         let landed = desk.landed(tidy)
         let done = tidy.progress.completedJobs
         let leftOnDesk = desk.files.filter { !(tidy.flown.contains($0.id) && $0.folder != nil) }
+        let ranks = Dictionary(uniqueKeysWithValues: DeskLayout.flightOrder(count: desk.files.count).enumerated().map { ($1, $0) })
 
         ZStack(alignment: .topLeading) {
             DeskSurface()
-                .frame(width: DeskLayout.size.width, height: DeskLayout.deskHeight)
+                .frame(width: width, height: DeskLayout.deskHeight)
             Label(folder.name.uppercased(), systemImage: folder.symbol)
                 .font(.system(size: 10.5, weight: .semibold))
                 .kerning(1.4)
@@ -235,12 +262,12 @@ struct DeskBoard: View {
                     EmptyView()
                 }
             }
-            .frame(width: DeskLayout.size.width, height: DeskLayout.deskHeight)
+            .frame(width: width, height: DeskLayout.deskHeight)
             .allowsHitTesting(phase == .idle)
 
             ForEach(Array(desk.files.enumerated()), id: \.element.id) { i, file in
                 let target = file.folder.flatMap { x[$0] }.map(DeskLayout.mouth(x:))
-                DeskCard(file: file, spot: spots[i], index: i, target: target,
+                DeskCard(file: file, spot: spots[i], index: i, rank: ranks[i] ?? i, count: desk.files.count, target: target,
                          flying: tidy.flown.contains(file.id),
                          read: phase == .reading && i < done,
                          hovered: $hovered)
@@ -248,13 +275,13 @@ struct DeskBoard: View {
             }
 
             DeskShelf()
-                .frame(width: DeskLayout.size.width, height: 24)
+                .frame(width: width, height: 24)
                 .offset(y: DeskLayout.plankY)
                 .zIndex(-1)
             if desk.folders.isEmpty {
                 Text(phase.isDone ? "" : "Folders appear here once Kipple has read the files.")
                     .font(.caption).foregroundStyle(Paper.muted)
-                    .frame(width: DeskLayout.size.width)
+                    .frame(width: width)
                     .offset(y: DeskLayout.plankY - 26)
             }
             ForEach(desk.folders, id: \.self) { name in
@@ -265,7 +292,7 @@ struct DeskBoard: View {
                             sorting: phase == .applying || phase.isDone,
                             selected: tidy.folderFilter == name,
                             open: $openFolder)
-                    .offset(x: (x[name] ?? 0) - DeskLayout.folderSize.width / 2 - 20, y: DeskLayout.folderTop)
+                    .offset(x: (x[name] ?? 0) - DeskLayout.folderSlot / 2, y: DeskLayout.folderTop)
                     .onTapGesture { showOnly(name, phase: phase) }
                     .accessibilityAction { showOnly(name, phase: phase) }
                     .zIndex(200)
@@ -278,7 +305,7 @@ struct DeskBoard: View {
                     .zIndex(400)
             }
         }
-        .frame(width: DeskLayout.size.width, height: DeskLayout.size.height, alignment: .topLeading)
+        .frame(width: width, height: DeskLayout.size.height, alignment: .topLeading)
         .animation(.spring(duration: 0.5), value: phase)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(folder.name) as a desk, with folders on a shelf below")
@@ -292,7 +319,7 @@ struct DeskBoard: View {
 
     private func tipOffset(_ s: DeskLayout.Spot) -> CGSize {
         let w = DeskTip.width, h: CGFloat = 112
-        let x = min(DeskLayout.size.width - w, max(0, s.center.x - w / 2))
+        let x = min(width - w, max(0, s.center.x - w / 2))
         let above = s.y - h - 6
         return CGSize(width: x, height: above >= 0 ? above : s.y + DeskLayout.card.height + 4)
     }
@@ -372,14 +399,22 @@ struct DeskCard: View {
     let file: DeskFile
     let spot: DeskLayout.Spot
     let index: Int
+    /// Its turn in the sort (off the top of the pile first), and how many are on the desk.
+    let rank: Int
+    let count: Int
     let target: CGPoint?
     let flying: Bool
     let read: Bool
     @Binding var hovered: String?
     @State private var lifted = false
     @State private var t: CGFloat = 0
+    @Environment(\.deskFilm) private var film
 
     var body: some View {
+        // Filmstrips draw the sort at a fixed point; otherwise the card's own animation state.
+        let stage: Double? = film.map { flying ? DeskLayout.filmStage(progress: $0, rank: rank, count: count) : 0 }
+        let lifted = stage.map { $0 > 0 && (target == nil || $0 < 1) } ?? self.lifted
+        let t: CGFloat = stage.map { target == nil ? 0 : CGFloat(max(0, ($0 - 0.22) / 0.78)) } ?? self.t
         let start = spot.center
         let end = target ?? start
         var rng = SeededRandom(seed: UInt64(index + 7))
@@ -393,7 +428,7 @@ struct DeskCard: View {
                 .shadow(color: lifted ? Paper.accent.opacity(0.45) : .clear, radius: lifted ? 8 : 0)
                 .offset(y: lifted || isHovered ? -4 : 0)
                 .scaleEffect(lifted ? 1.05 : 1, anchor: .bottom)
-            nameLabel
+            nameLabel(lifted: lifted)
                 .opacity(t > 0.05 ? 0 : 1)
         }
         .frame(width: DeskLayout.card.width, height: DeskLayout.card.height, alignment: .top)
@@ -436,7 +471,7 @@ struct DeskCard: View {
     }
 
     /// The old name, and the new one once it lifts (rename-on-lift). A file renamed in place keeps its new name.
-    private var nameLabel: some View {
+    private func nameLabel(lifted: Bool) -> some View {
         let showNew = (lifted || flying) && file.isRenamed
         return Text(showNew ? file.newName : file.oldName)
             .font(.system(size: 9.5, weight: showNew ? .semibold : .regular))
@@ -721,15 +756,16 @@ struct ShelfFolder: View {
             .shadow(color: .black.opacity(0.12), radius: 5, y: 4)
             Spacer().frame(height: 30)
             VStack(spacing: 1) {
-                Text(name).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Paper.ink).lineLimit(1)
+                Text(name).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Paper.ink)
+                    .lineLimit(1).minimumScaleFactor(0.78)
                 Text(countText).font(.system(size: 11)).monospacedDigit()
                     .foregroundStyle(landed > 0 ? Paper.accent : Paper.muted)
                     .fontWeight(landed > 0 ? .semibold : .regular)
                     .contentTransition(.numericText())
             }
-            .frame(width: 136)
+            .frame(width: DeskLayout.folderSlot)
         }
-        .frame(width: 136)
+        .frame(width: DeskLayout.folderSlot)
         .contentShape(Rectangle())
         .onHover { on in
             if on { open = name } else if open == name { open = nil }

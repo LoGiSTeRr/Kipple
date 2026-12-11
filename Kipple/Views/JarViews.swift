@@ -411,7 +411,8 @@ struct JarCanvas: View {
         TimelineView(.animation(minimumInterval: jar.isScanningBand ? 1.0 / 30 : nil, paused: !animating)) { timeline in
             Canvas { ctx, _ in
                 ctx.translateBy(x: StageLayout.jarMargin.width, y: StageLayout.jarMargin.height)
-                JarPainter(model: model, dark: scheme == .dark, highContrast: contrast == .increased, date: timeline.date)
+                JarPainter(model: model, dark: scheme == .dark, highContrast: contrast == .increased,
+                           date: jar.simulatedNow ?? timeline.date)
                     .paintJar(&ctx)
             }
         }
@@ -641,17 +642,18 @@ struct OverlayCanvas: View {
         let _ = (jar.dust.count, jar.held?.center, jar.returning?.index)
         TimelineView(.animation(paused: !(jar.hasDust || jar.returning != nil) || Motion.isStatic)) { timeline in
             Canvas { ctx, _ in
+                let date = jar.simulatedNow ?? timeline.date
                 for speck in jar.dust {
-                    guard let p = speck.position(at: timeline.date) else { continue }
+                    guard let p = speck.position(at: date) else { continue }
                     ctx.fill(Path(ellipseIn: CGRect(x: p.x - speck.size / 2, y: p.y - speck.size / 2, width: speck.size, height: speck.size)),
                              with: .color(speck.color))
                 }
-                let painter = JarPainter(model: model, dark: scheme == .dark, highContrast: contrast == .increased, date: timeline.date)
+                let painter = JarPainter(model: model, dark: scheme == .dark, highContrast: contrast == .increased, date: date)
                 if let held = jar.held {
                     painter.paintStone(&ctx, stone: jar.stones[held.index], at: held.center, revealed: true,
                                        dim: false, hot: false, lifted: true)
                 }
-                if let r = jar.returning, let c = jar.returningCenter(at: timeline.date) {
+                if let r = jar.returning, let c = jar.returningCenter(at: date) {
                     painter.paintStone(&ctx, stone: jar.stones[r.index], at: c, revealed: true, dim: false, hot: false, lifted: true)
                 }
             }
@@ -738,15 +740,15 @@ struct JarSummary: View {
         }
         Group {
             if compact {
-                HStack(alignment: .top, spacing: 24) {
+                // Narrow windows: the numbers, then the legend across the full width (every row on one line).
+                VStack(alignment: .leading, spacing: 12) {
                     numbers
                     if model.report != nil {
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 18), GridItem(.flexible(), spacing: 18)], spacing: 0) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 196), spacing: 18)], spacing: 0) {
                             ForEach(rows, id: \.title) { LegendRow(row: $0) }
                         }
-                    } else {
-                        scanningNote
                     }
+                    scanningNote
                 }
             } else {
                 VStack(alignment: .leading, spacing: 0) {

@@ -49,9 +49,9 @@ extension RiskLevel {
 
     var color: Color {
         switch self {
-        case .safe: .green
-        case .review: .orange
-        case .guideOnly: .blue
+        case .safe: Paper.accent
+        case .review: Paper.amber
+        case .guideOnly: Paper.guide
         }
     }
 

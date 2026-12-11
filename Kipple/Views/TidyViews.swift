@@ -15,7 +15,8 @@ struct TidyView: View {
         // Measured on the scroll view (the window's width), never on the content, which the board itself widens.
         // Until it's measured, assume no width (a wide guess would widen the page and be read back as the window).
         let width = viewport.map { min($0, DeskLayout.size.width + 48) - 48 } ?? 0
-        let scale = min(1, max(0.55, width / DeskLayout.size.width))
+        let boardWidth = DeskLayout.width(forAvailable: width)
+        let scale = min(1, max(0.55, width / boardWidth))
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
@@ -23,10 +24,10 @@ struct TidyView: View {
                     if tidy.settings == nil {
                         DestinationChooser()
                     } else {
-                        DeskBoard(folder: folder)
-                            .frame(width: DeskLayout.size.width, height: DeskLayout.size.height, alignment: .topLeading)
+                        DeskBoard(folder: folder, width: boardWidth)
+                            .frame(width: boardWidth, height: DeskLayout.size.height, alignment: .topLeading)
                             .scaleEffect(scale, anchor: .topLeading)
-                            .frame(width: DeskLayout.size.width * scale, height: DeskLayout.size.height * scale, alignment: .topLeading)
+                            .frame(width: boardWidth * scale, height: DeskLayout.size.height * scale, alignment: .topLeading)
                             .frame(maxWidth: .infinity)
                             .zIndex(1)
                         if phase == .ready || phase == .applying {
@@ -294,7 +295,7 @@ struct DuplicatesView: View {
                 case .reading:
                     HStack { ProgressView().controlSize(.small); Text("Comparing files…") }.card()
                 case .done(let message):
-                    Label(message, systemImage: "checkmark.circle.fill").foregroundStyle(.green).card()
+                    Label(message, systemImage: "checkmark.circle.fill").foregroundStyle(Paper.accent).card()
                 default:
                     EmptyView()
                 }
@@ -382,7 +383,7 @@ struct DuplicateGroupCard: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text("+\(group.wastedBytes.byteString)").font(.headline.monospacedDigit()).foregroundStyle(.green)
+                Text("+\(group.wastedBytes.byteString)").font(.headline.monospacedDigit()).foregroundStyle(Paper.accent)
             }
             .padding(14)
             Divider()
@@ -405,7 +406,7 @@ struct DuplicateGroupCard: View {
                     Spacer()
                     Text(keep ? "Keep" : "To Trash")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(keep ? Color.green : Color.secondary)
+                        .foregroundStyle(keep ? Paper.accent : Paper.muted)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
@@ -467,7 +468,7 @@ struct BatchCard: View {
             HStack(spacing: 12) {
                 Image(systemName: batch.isFullyUndone ? "arrow.uturn.backward.circle.fill" : "checkmark.circle.fill")
                     .font(.title2)
-                    .foregroundStyle(batch.isFullyUndone ? Color.secondary : Color.green)
+                    .foregroundStyle(batch.isFullyUndone ? Paper.muted : Paper.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(batch.title).font(.headline)
@@ -512,10 +513,14 @@ struct BatchCard: View {
                     }
                     Spacer(minLength: 8)
                     if let label = change.folderLabel {
-                        Label(label, systemImage: change.kind == .trash ? "trash" : "folder.fill")
-                            .font(.caption)
-                            .padding(.horizontal, 7).padding(.vertical, 3)
-                            .background(Color.primary.opacity(0.06), in: Capsule())
+                        if change.kind == .trash {
+                            Label(label, systemImage: "trash")
+                                .font(.caption)
+                                .padding(.horizontal, 7).padding(.vertical, 3)
+                                .background(Paper.ink.opacity(0.06), in: Capsule())
+                        } else {
+                            FolderChip(name: label)
+                        }
                     }
                 }
                 .strikethrough(change.undone, color: .secondary)

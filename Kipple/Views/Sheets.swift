@@ -91,7 +91,7 @@ struct CulpritDetailView: View {
             InfoRow(symbol: "key.fill", tint: .orange, text: reason)
         }
         if culprit.fix == .trash && culprit.risk != .guideOnly {
-            InfoRow(symbol: "arrow.uturn.backward.circle.fill", tint: .green,
+            InfoRow(symbol: "arrow.uturn.backward.circle.fill", tint: Paper.accent,
                     text: "Everything goes to the Trash first, so you can put it back if you change your mind.")
         }
     }
@@ -371,7 +371,7 @@ struct FixResultView: View {
             Image(systemName: success ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
                 .font(.system(size: 60))
                 .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(success ? Color.green : Color.orange)
+                .foregroundStyle(success ? Paper.accent : Paper.amber)
                 .symbolEffect(.bounce, value: celebrate)
                 .padding(.top, 6)
 
@@ -452,7 +452,7 @@ struct FullDiskAccessView: View {
                       "Some of the biggest space hogs, like iPhone backups, Mail and WhatsApp attachments and the Trash, are in folders macOS keeps private.")
                 point("eye.fill", .purple, "What Kipple reads",
                       "Only the names and sizes of files in the places this app lists. It never opens your photos, messages, emails or documents.")
-                point("lock.fill", .green, "Nothing leaves your Mac",
+                point("lock.fill", Paper.accent, "Nothing leaves your Mac",
                       "Kipple has no account and sends nothing anywhere.")
                 point("checkmark.circle.fill", .orange, "Without it",
                       "You still see app caches, Xcode files, old installers and more, just not the private folders.")

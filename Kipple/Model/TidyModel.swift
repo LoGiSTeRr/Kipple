@@ -442,6 +442,32 @@ final class TidyModel {
         phases[folder.path] = .done("Tidied \(plan.changes.count) files.")
     }
 
+    /// Filmstrips: the sort at a point (0…1), with the same order and timing formula the desk cards use.
+    func previewSortFilm(_ folder: TidyFolder, progress p: Double) {
+        guard let plan = plans[folder.path] else { return }
+        flown = []
+        landed[folder.path] = nil
+        landedItems[folder.path] = nil
+        let onDesk = deskItems(folder)
+        let order = DeskLayout.flightOrder(count: onDesk.count)
+        let changing = Set(plan.changes.map(\.id))
+        for (rank, i) in order.enumerated() {
+            let item = onDesk[i]
+            guard changing.contains(item.id) else { continue }
+            let stage = DeskLayout.filmStage(progress: p, rank: rank, count: onDesk.count)
+            if stage > 0 {
+                flown.insert(item.id)
+                if stage < 1 { sortLine = "\(item.oldName)  →  \(item.newName)" }
+            }
+            if stage >= 1, item.isMoved {
+                let name = item.destinationFolder.lastPathComponent
+                landed[folder.path, default: [:]][name, default: 0] += 1
+                landedItems[folder.path, default: [:]][name, default: []].append(item.id)
+            }
+        }
+        phases[folder.path] = p >= 1 ? .done("Tidied \(plan.changes.count) files.") : .applying
+    }
+
     /// The desk while reading: the files are out, some already read.
     func previewReading(_ folder: TidyFolder, files: [URL]) {
         deskPreview[folder.path] = files

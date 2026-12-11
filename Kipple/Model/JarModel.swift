@@ -174,6 +174,12 @@ final class JarModel {
     @ObservationIgnored private var queue: [Change] = []
     @ObservationIgnored private var lastTick: Date?
     @ObservationIgnored private var lastActivity = Date()
+    /// CI filmstrips: a pretend clock the renderer moves forward, so frames show the real choreography.
+    @ObservationIgnored private(set) var simulatedNow: Date?
+    @ObservationIgnored private var filming = false
+    private var clock: Date { simulatedNow ?? Date() }
+    /// Skip the choreography: Reduce Motion or plain screenshots (never while filming).
+    private var instantMotion: Bool { Motion.reduced && !filming }
     @ObservationIgnored private var stepDebt: Double = 0
     @ObservationIgnored private var speed: Double = 2.1
     @ObservationIgnored private var scale: Double = 1
@@ -257,7 +263,7 @@ final class JarModel {
         }
         world = JarWorld(bodies: bodies)
         let all = Set(stones.map(\.id))
-        let instant = !animated || Motion.reduced
+        let instant = !animated || instantMotion
 
         if !previous.isEmpty && !instant {
             var drops = 0
@@ -329,8 +335,8 @@ final class JarModel {
         guard r.cleanedBytes > 0 || !r.gone.isEmpty else { return }
         cleanedBytes += r.cleanedBytes
         trashBytes += r.trashBytes
-        let instant = Motion.reduced
-        let now = Date()
+        let instant = instantMotion
+        let now = clock
 
         // Partly cleaned: the pebble shrinks and sheds a little dust.
         for i in r.shrunk {
@@ -385,7 +391,7 @@ final class JarModel {
                 drops += 1
             }
         }
-        if Motion.reduced {
+        if instantMotion {
             world.runUntilSettled()
         } else {
             speed = 1.45
@@ -455,8 +461,8 @@ final class JarModel {
     }
 
     private func glideBack(_ h: Held) {
-        guard !Motion.reduced else { return }
-        returning = Returning(index: h.index, from: h.center, start: Date())
+        guard !instantMotion else { return }
+        returning = Returning(index: h.index, from: h.center, start: clock)
         run()
     }
 
@@ -535,7 +541,7 @@ final class JarModel {
     // MARK: Loop
 
     private func run() {
-        lastActivity = Date()
+        lastActivity = clock
         guard isVisible, !Motion.isStatic, !ticker.isRunning else { return }
         lastTick = nil
         ticker.start()
@@ -589,7 +595,7 @@ final class JarModel {
     /// Where the reveal band is (jar units), while it runs.
     var bandY: Double? {
         guard let revealStart else { return nil }
-        let p = Date().timeIntervalSince(revealStart) / 1.6
+        let p = clock.timeIntervalSince(revealStart) / 1.6
         return p < 1 ? JarGeometry.floor - (JarGeometry.floor - JarGeometry.shoulder + 30) * p : nil
     }
 
@@ -662,6 +668,37 @@ final class JarModel {
     func previewDrag() {
         guard let i = biggestSafe else { return }
         held = Held(index: i, center: CGPoint(x: layout.trashFrame.midX - 34, y: layout.trashFrame.minY - 8), grab: .zero)
+    }
+
+    /// Filmstrips: run on the pretend clock from here on.
+    func filmStart() {
+        filming = true
+        isVisible = true
+        let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        simulatedNow = start
+        lastTick = start
+        lastActivity = start
+    }
+
+    /// Filmstrips: pour this report into an empty jar, as on the first scan.
+    func filmPour(report: ScanReport, disk: DiskInfo?) {
+        filmStart()
+        stones = []
+        world = JarWorld(bodies: [])
+        revealed = []
+        loadedReport = nil
+        load(report: report, disk: disk, animated: true)
+    }
+
+    /// Filmstrips: move the pretend clock forward, stepping exactly as the display link would (60 fps).
+    func filmAdvance(by seconds: Double) {
+        guard var t = simulatedNow else { return }
+        let end = t.addingTimeInterval(seconds)
+        while t < end {
+            t = t.addingTimeInterval(1.0 / 60)
+            simulatedNow = t
+            _ = tick(t)
+        }
     }
 
     func previewDust() {

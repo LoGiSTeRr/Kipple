@@ -265,7 +265,7 @@ struct FullDiskAccessBanner: View {
 struct AllTidyCard: View {
     var body: some View {
         HStack(spacing: 16) {
-            SymbolTile(name: "sparkles", size: 46, tint: .green)
+            SymbolTile(name: "sparkles", size: 46, tint: Paper.accent)
             VStack(alignment: .leading, spacing: 3) {
                 Text("Nothing big to clean up").font(.headline)
                 Text("Your Mac looks tidy. Kipple will spot new space hogs next time you look.")
