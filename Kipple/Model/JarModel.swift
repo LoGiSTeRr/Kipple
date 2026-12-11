@@ -7,7 +7,7 @@ enum Stage {
     /// Top-left of the jar drawing (380 × 500) on the stage.
     static let jarOrigin = CGPoint(x: 268, y: 8)
     static let shelfY: CGFloat = 498
-    static let trashFrame = CGRect(x: 730, y: 330, width: 120, height: 150)
+    static let trashFrame = CGRect(x: 760, y: 346, width: 120, height: 150)
     static var trashMouth: CGPoint { CGPoint(x: trashFrame.midX, y: trashFrame.minY + 44) }
 
     static func stagePoint(jarX: Double, jarY: Double) -> CGPoint {
@@ -30,9 +30,9 @@ struct Dust: Identifiable {
         guard t >= 0, t <= 1, points.count > 1 else { return nil }
         // Ease in-out along a polyline of curve samples.
         let e = t < 0.5 ? 2 * t * t : 1 - pow(-2 * t + 2, 2) / 2
-        let f = e * Double(points.count - 1), i = min(points.count - 2, Int(f)), k = f - Double(i)
-        return CGPoint(x: points[i].x + (points[i + 1].x - points[i].x) * k,
-                       y: points[i].y + (points[i + 1].y - points[i].y) * k)
+        let f = e * Double(points.count - 1), i = min(points.count - 2, Int(f)), k = CGFloat(f - Double(i))
+        let a = points[i], b = points[i + 1]
+        return CGPoint(x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k)
     }
 }
 
@@ -55,7 +55,10 @@ final class JarModel {
     private(set) var revealed: Set<String> = []
     private(set) var dissolved: Set<String> = []
     private(set) var dust: [Dust] = []
+    /// Bytes Kipple moved to the Trash since the scan. Not free yet: the Mac frees them when the Trash is emptied.
     private(set) var trashBytes: Int64 = 0
+    /// Bytes cleaned since the scan (in the Trash or already gone).
+    private(set) var cleanedBytes: Int64 = 0
     private(set) var isScanningBand = false
     private(set) var lidOpen = false
     var hoverID: String?
@@ -65,9 +68,11 @@ final class JarModel {
 
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored private var lastTick: Date?
+    /// When something last asked the jar to move (pour, drag, clean). Caps how long the loop runs.
+    @ObservationIgnored private var lastActivity = Date()
     @ObservationIgnored private var stepDebt: Double = 0
     @ObservationIgnored private var speed: Double = 2.1
-    @ObservationIgnored private var revealStart: Date?
+    private var revealStart: Date?
     @ObservationIgnored private var loadedReport: Date?
 
     var isEmpty: Bool { stones.isEmpty }
@@ -79,7 +84,7 @@ final class JarModel {
     func beginScan() {
         stop()
         stones = []; world = JarWorld(bodies: []); revealed = []; dissolved = []; dust = []
-        trashBytes = 0; loadedReport = nil
+        trashBytes = 0; cleanedBytes = 0; loadedReport = nil
         isScanningBand = true
     }
 
@@ -88,7 +93,7 @@ final class JarModel {
         guard loadedReport != report.finishedAt else { return }
         loadedReport = report.finishedAt
         isScanningBand = false
-        dissolved = []; dust = []; trashBytes = 0; held = nil; hoverID = nil
+        dissolved = []; dust = []; trashBytes = 0; cleanedBytes = 0; held = nil; hoverID = nil
         let pebbles = PebbleBuilder.pebbles(from: report)
         let used = disk.map { Double($0.usedBytes) / Double(max(1, $0.totalBytes)) } ?? 0.8
         let radii = PebbleBuilder.radii(for: pebbles, usedFraction: used)
@@ -113,7 +118,8 @@ final class JarModel {
     // MARK: The clean-up, after AppModel moved items to the Trash
 
     /// Items that are now gone. Their pebbles crumble into dust that pours into the Trash.
-    func remove(itemIDs: Set<String>) {
+    /// `inTrash` is the part that was moved to the Trash (the rest was deleted for good, e.g. emptying the Trash).
+    func remove(itemIDs: Set<String>, inTrash: Set<String>) {
         guard !itemIDs.isEmpty else { return }
         let targets = stones.indices.filter { i in
             let ids = stones[i].pebble.itemIDs
@@ -123,7 +129,7 @@ final class JarModel {
         if Motion.isStatic {
             for i in targets {
                 dissolved.insert(stones[i].id)
-                trashBytes += stones[i].pebble.bytes
+                count(stones[i].pebble, inTrash: inTrash)
                 world.remove(i)
             }
             world.runUntilSettled()
@@ -134,7 +140,7 @@ final class JarModel {
         // Top of the pile first, a beat apart.
         for (n, i) in targets.sorted(by: { world.bodies[$0].y < world.bodies[$1].y }).enumerated() {
             dissolved.insert(stones[i].id)
-            trashBytes += stones[i].pebble.bytes
+            count(stones[i].pebble, inTrash: inTrash)
             if held?.index == i { held = nil }
             let b = world.bodies[i]
             let from = Stage.stagePoint(jarX: b.x, jarY: b.y)
@@ -143,6 +149,16 @@ final class JarModel {
         }
         speed = 1.45
         run()
+    }
+
+    private func count(_ pebble: Pebble, inTrash: Set<String>) {
+        cleanedBytes += pebble.bytes
+        if Set(pebble.itemIDs).isSubset(of: inTrash) { trashBytes += pebble.bytes }
+    }
+
+    /// The Trash was emptied: what Kipple put there is really free now.
+    func trashEmptied() {
+        trashBytes = 0
     }
 
     // MARK: Hit testing and dragging (stage coordinates)
@@ -207,6 +223,7 @@ final class JarModel {
     // MARK: Loop
 
     private func run() {
+        lastActivity = Date()
         guard loop == nil else { return }
         lastTick = nil
         loop = Task { [weak self] in
@@ -215,7 +232,8 @@ final class JarModel {
                 if !self.tick(Date()) { break }
                 try? await Task.sleep(for: .milliseconds(16))
             }
-            self?.loop = nil
+            // stop() already cleared it, and may have started a new loop since.
+            if !Task.isCancelled { self?.loop = nil }
         }
     }
 
@@ -237,7 +255,9 @@ final class JarModel {
             steps += 1
         }
         world = w
-        if world.isQuiet && revealStart == nil && revealed.count < stones.count {
+        let idle = now.timeIntervalSince(lastActivity)
+        // Reveal once the pour is quiet, or after a few seconds whatever the pile is doing.
+        if (world.isQuiet || (idle > 3 && !world.hasPendingEvents)) && revealStart == nil && revealed.count < stones.count {
             revealStart = now
         }
         if let revealStart {
@@ -245,7 +265,8 @@ final class JarModel {
         }
         if !dust.isEmpty { dust.removeAll { $0.end < now } }
         if dust.isEmpty && lidOpen && held == nil && !world.hasPendingEvents { lidOpen = false }
-        let busy = !world.isSettled || !dust.isEmpty || held != nil || (revealStart != nil && revealed.count < stones.count)
+        let moving = !world.isSettled && (idle < 8 || world.hasPendingEvents)
+        let busy = moving || !dust.isEmpty || held != nil || (revealStart != nil && revealed.count < stones.count)
         return busy
     }
 
@@ -275,7 +296,7 @@ final class JarModel {
         let count = min(44, Int(12 + radius * 1.15))
         for _ in 0..<count {
             let a = Double.random(in: 0..<(2 * .pi)), rr = sqrt(Double.random(in: 0...1)) * radius * 0.85
-            let s0 = CGPoint(x: from.x + cos(a) * rr, y: from.y + sin(a) * rr)
+            let s0 = CGPoint(x: Double(from.x) + cos(a) * rr, y: Double(from.y) + sin(a) * rr)
             let neck = CGPoint(x: Stage.jarOrigin.x + 190 + .random(in: -44...44), y: Stage.jarOrigin.y + .random(in: 16...36))
             let end = CGPoint(x: mouth.x + .random(in: -22...22), y: mouth.y + .random(in: -2...8))
             let c1 = CGPoint(x: s0.x + (neck.x - s0.x) * 0.3, y: neck.y + 40)
@@ -290,7 +311,10 @@ final class JarModel {
 
     private func quad(_ a: CGPoint, _ c: CGPoint, _ b: CGPoint, _ t: Double) -> CGPoint {
         let u = 1 - t
-        return CGPoint(x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y)
+        let w0 = u * u, w1 = 2 * u * t, w2 = t * t
+        let x: Double = w0 * Double(a.x) + w1 * Double(c.x) + w2 * Double(b.x)
+        let y: Double = w0 * Double(a.y) + w1 * Double(c.y) + w2 * Double(b.y)
+        return CGPoint(x: x, y: y)
     }
 
     /// A smooth, slightly irregular pebble outline centred on 0,0 (same recipe as the website).

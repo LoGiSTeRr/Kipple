@@ -323,7 +323,11 @@ final class AppModel {
 
     /// Remove fixed items from the results so the list matches reality without a rescan.
     private func apply(_ reports: [FixReport]) {
-        jar.remove(itemIDs: Set(reports.flatMap { $0.succeeded.map(\.id) }))
+        jar.remove(itemIDs: Set(reports.flatMap { $0.succeeded.map(\.id) }),
+                   inTrash: Set(reports.filter(\.movedToTrash).flatMap { $0.succeeded.map(\.id) }))
+        if reports.contains(where: { $0.culprit.id == "trash" && !$0.succeeded.isEmpty }) {
+            jar.trashEmptied()
+        }
         guard var report else { return }
         for fix in reports where !fix.succeeded.isEmpty {
             guard let i = report.results.firstIndex(where: { $0.id == fix.culprit.id }) else { continue }
@@ -381,9 +385,8 @@ final class AppModel {
     func previewCleanedSafe() {
         let plans = safeCleanPlans
         let ids = Set(plans.flatMap { $0.items.map(\.id) })
-        let freed = plans.reduce(0) { $0 + $1.totalBytes }
-        jar.remove(itemIDs: ids)
-        if let d = disk { disk = DiskInfo(totalBytes: d.totalBytes, availableBytes: d.availableBytes + freed) }
+        // Moving to the Trash doesn't free space until it's emptied, so the disk stays as it is.
+        jar.remove(itemIDs: ids, inTrash: ids)
         guard var report else { return }
         for i in report.results.indices where report.results[i].culprit.risk == .safe {
             report.results[i].items.removeAll { ids.contains($0.id) }

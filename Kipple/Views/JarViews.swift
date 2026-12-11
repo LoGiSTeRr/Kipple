@@ -26,6 +26,7 @@ struct StorageJarSection: View {
                 } else if model.safeCleanBytes > 0 {
                     Button { model.cleanAllSafe() } label: {
                         Label("Free up \(model.safeCleanBytes.byteString)", systemImage: model.isPro ? "sparkles" : "lock.fill")
+                            .foregroundStyle(Paper.background)
                             .padding(.horizontal, 6)
                     }
                     .buttonStyle(.borderedProminent)
@@ -50,7 +51,7 @@ struct StorageJarSection: View {
         if model.phase == .scanning && model.report == nil {
             return Text("Looking inside ") + Text("your Mac").foregroundStyle(Paper.accent)
         }
-        if model.jar.trashBytes > 0 {
+        if model.jar.cleanedBytes > 0 {
             return Text("Room to ") + Text("breathe").foregroundStyle(Paper.accent) + Text(" again")
         }
         let usedShare = Double(disk.usedBytes) / Double(max(1, disk.totalBytes))
@@ -80,7 +81,7 @@ struct JarStage: View {
         let jar = model.jar
         ZStack(alignment: .topLeading) {
             JarSidePanel()
-                .frame(width: 236, alignment: .topLeading)
+                .frame(width: 216, alignment: .topLeading)
                 .offset(x: 0, y: 62)
             Shelf()
                 .frame(width: 660, height: 34)
@@ -93,9 +94,13 @@ struct JarStage: View {
                     .offset(x: Stage.jarOrigin.x + 360, y: Stage.jarOrigin.y + jar.pileTop - 12)
                     .animation(.spring(duration: 0.9), value: jar.pileTop)
             }
-            TrashColumn()
-                .frame(width: 180)
-                .offset(x: Stage.trashFrame.midX - 90, y: Stage.trashFrame.minY - 96)
+            TrashLabels()
+                .frame(width: 160, height: 120, alignment: .bottom)
+                .offset(x: Stage.trashFrame.midX - 80, y: Stage.trashFrame.minY - 112)
+            TrashBin(fill: min(1, Double(jar.trashBytes) / 64_000_000_000), open: jar.lidOpen || jar.held != nil)
+                .frame(width: Stage.trashFrame.width, height: Stage.trashFrame.height)
+                .offset(x: Stage.trashFrame.minX, y: Stage.trashFrame.minY)
+                .animation(.spring(duration: 0.6), value: jar.trashBytes)
             OverlayCanvas()
                 .frame(width: Stage.size.width, height: Stage.size.height)
                 .allowsHitTesting(false)
@@ -110,10 +115,11 @@ struct JarStage: View {
         .contentShape(Rectangle())
         .onContinuousHover(coordinateSpace: .local) { phase in
             guard jar.held == nil else { return }
-            switch phase {
-            case .active(let p): jar.hoverID = jar.stoneIndex(at: p).map { jar.stones[$0].id }
-            case .ended: jar.hoverID = nil
+            let id: String? = switch phase {
+            case .active(let p): jar.stoneIndex(at: p).map { jar.stones[$0].id }
+            case .ended: nil
             }
+            if jar.hoverID != id { jar.hoverID = id }
         }
         .gesture(
             DragGesture(minimumDistance: 4, coordinateSpace: .local)
@@ -153,9 +159,10 @@ struct JarStage: View {
     private func tipOffset(for i: Int) -> CGSize {
         let b = model.jar.world.bodies[i]
         let p = Stage.stagePoint(jarX: b.x, jarY: b.y)
+        let r = CGFloat(b.radius)
         let x = min(Stage.size.width - 280, max(0, p.x - 130))
-        let y = max(0, p.y - b.radius - 128)
-        return CGSize(width: x, height: y)
+        let above = p.y - r - 140
+        return CGSize(width: x, height: above >= 0 ? above : p.y + r + 10)
     }
 }
 
@@ -197,6 +204,9 @@ struct JarCanvas: View {
 
     var body: some View {
         let jar = model.jar
+        // Touch everything the painter reads, so any change redraws the jar.
+        let _ = (jar.world.bodies, jar.stones.count, jar.revealed, jar.hoverID, jar.focus, jar.held?.index,
+                 jar.lidOpen, jar.trashBytes, jar.cleanedBytes, model.disk)
         TimelineView(.animation(paused: !(jar.isScanningBand || jar.bandY != nil) || Motion.isStatic)) { timeline in
             Canvas { ctx, _ in
                 JarPainter(model: model, dark: scheme == .dark, date: timeline.date).paintJar(&ctx)
@@ -241,11 +251,12 @@ struct JarPainter {
                 inside.fill(Path(CGRect(x: 20, y: y - 0.8, width: 340, height: 1.6)), with: .color(Color(nsColor: Paper.hex(0x8FDCCD))))
             }
             // Room again, written on the glass.
-            if jar.trashBytes > 0 && !jar.isEmpty {
-                let free = (model.disk?.availableBytes ?? 0)
+            if jar.cleanedBytes > 0 && !jar.isEmpty {
+                let room = (model.disk?.availableBytes ?? 0) + jar.trashBytes
+                let caption = jar.trashBytes > 0 ? "OF ROOM ONCE THE TRASH IS EMPTIED" : "OF ROOM"
                 let y = max(130, jar.pileTop - 36)
-                inside.draw(Text(free.byteString).font(.serif(30)).foregroundStyle(Paper.accent), at: CGPoint(x: 190, y: y), anchor: .bottom)
-                inside.draw(Text("OF ROOM").font(.system(size: 10.5, weight: .semibold)).kerning(1.6).foregroundStyle(Paper.accent.opacity(0.8)),
+                inside.draw(Text(room.byteString).font(.serif(30)).foregroundStyle(Paper.accent), at: CGPoint(x: 190, y: y), anchor: .bottom)
+                inside.draw(Text(caption).font(.system(size: 9.5, weight: .semibold)).kerning(1.2).foregroundStyle(Paper.accent.opacity(0.8)),
                             at: CGPoint(x: 190, y: y + 6), anchor: .top)
             }
         }
@@ -404,6 +415,7 @@ struct OverlayCanvas: View {
 
     var body: some View {
         let jar = model.jar
+        let _ = (jar.dust.count, jar.held?.point)
         TimelineView(.animation(paused: !jar.hasDust)) { timeline in
             Canvas { ctx, _ in
                 for speck in jar.dust {
@@ -433,7 +445,7 @@ struct LevelLabel: View {
         }
         .font(.system(size: 12.5, weight: .semibold))
         .foregroundStyle(low ? Paper.red : Paper.accent)
-        .opacity(model.jar.trashBytes > 0 ? 0 : 1)
+        .opacity(model.jar.cleanedBytes > 0 ? 0 : 1)
     }
 }
 
@@ -507,7 +519,7 @@ struct LegendRow: View {
         .contentShape(Rectangle())
         .onHover { on in
             hovering = on
-            model.jar.focus = on ? row.focus : nil
+            if on { model.jar.focus = row.focus } else if model.jar.focus == row.focus { model.jar.focus = nil }
         }
     }
 
@@ -536,20 +548,18 @@ struct Shelf: View {
     }
 }
 
-struct TrashColumn: View {
+struct TrashLabels: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let jar = model.jar
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             Text("In the Trash").font(.caption).foregroundStyle(Paper.muted)
-            Text(jar.trashBytes.byteString).font(.serif(30)).foregroundStyle(Paper.ink)
+            Text(jar.trashBytes.byteString).font(.serif(28)).foregroundStyle(Paper.ink)
                 .contentTransition(.numericText())
-            Text("Nothing is gone until you empty it.").font(.caption).foregroundStyle(Paper.muted)
+            Text("Nothing is gone until you empty it.").font(.caption2).foregroundStyle(Paper.muted)
                 .multilineTextAlignment(.center)
-                .padding(.bottom, 6)
-            TrashBin(fill: min(1, Double(jar.trashBytes) / 64_000_000_000), open: jar.lidOpen || jar.held != nil)
-                .frame(width: 120, height: 150)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .animation(.spring(duration: 0.6), value: jar.trashBytes)
     }

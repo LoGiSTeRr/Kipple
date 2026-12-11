@@ -52,6 +52,9 @@ public struct JarWorld: Sendable {
     public private(set) var stepCount = 0
     public private(set) var maxSpeed: Double = 0
     private var calmSteps = 0
+    /// Steps in a row where nothing moved visibly. A tightly packed pile can jitter by a fraction of a
+    /// pixel forever; after a second of that it counts as settled, so the UI stops stepping.
+    private var quietSteps = 0
     private var pending: [(at: Int, event: JarEvent)] = []
 
     public init(bodies: [JarBody]) {
@@ -61,7 +64,7 @@ public struct JarWorld: Sendable {
     /// Nothing left to happen and everything has (nearly) stopped: good enough to show results.
     public var isQuiet: Bool { pending.isEmpty && maxSpeed < 0.25 }
     /// Fully at rest: the UI can stop stepping.
-    public var isSettled: Bool { pending.isEmpty && calmSteps > 48 }
+    public var isSettled: Bool { pending.isEmpty && (calmSteps > 48 || quietSteps > Int(Self.stepsPerSecond)) }
     public var hasPendingEvents: Bool { !pending.isEmpty }
 
     /// Schedule something to happen this many steps from now.
@@ -83,7 +86,7 @@ public struct JarWorld: Sendable {
         b.previousY = b.y - 340 / Self.stepsPerSecond
         b.alive = true
         bodies[i] = b
-        calmSteps = 0
+        calmSteps = 0; quietSteps = 0
     }
 
     /// Place a body at rest (used to restore a saved layout).
@@ -92,13 +95,13 @@ public struct JarWorld: Sendable {
         bodies[i].x = x; bodies[i].previousX = x
         bodies[i].y = y; bodies[i].previousY = y
         bodies[i].alive = true
-        calmSteps = 0
+        calmSteps = 0; quietSteps = 0
     }
 
     public mutating func remove(_ i: Int) {
         guard bodies.indices.contains(i) else { return }
         bodies[i].alive = false
-        calmSteps = 0
+        calmSteps = 0; quietSteps = 0
     }
 
     /// The top of the pile (smallest y), or the floor when the jar is empty.
@@ -176,6 +179,7 @@ public struct JarWorld: Sendable {
         }
         maxSpeed = fastest
         calmSteps = fastest < 0.06 ? calmSteps + 1 : 0
+        quietSteps = fastest < 0.25 ? quietSteps + 1 : 0
         stepCount += 1
         return fired
     }
