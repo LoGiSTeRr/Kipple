@@ -31,6 +31,24 @@ enum Paper {
     static let kraft = Color(nsColor: hex(0xDCC29A))
 }
 
+/// The site's main button: ink on paper. Drawn by hand so it looks the same whether or not the window is in front.
+struct InkButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13.5, weight: .semibold))
+            .foregroundStyle(Paper.background)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+            .background(Paper.ink.opacity(configuration.isPressed ? 0.82 : 1), in: Capsule())
+            .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(Capsule())
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 extension Font {
     /// The heading serif (New York): the app's stand-in for the site's Shippori Mincho.
     static func serif(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {

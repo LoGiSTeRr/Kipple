@@ -30,7 +30,8 @@ struct MainView: View {
                                     .foregroundStyle(Paper.ink)
                                     .padding(.top, 6)
                             }
-                            RiskSection(risk: .safe, results: model.safeResults).id("section-safe")
+                            RiskSection(risk: .safe, results: model.safeResults.filter { $0.culprit.id != PebbleBuilder.trashCulpritID })
+                            .id("section-safe")
                             RiskSection(risk: .review, results: model.reviewResults).id("section-review")
                             RiskSection(risk: .guideOnly, results: model.guideResults).id("section-guide")
                             UnexplainedCard().id("section-system")

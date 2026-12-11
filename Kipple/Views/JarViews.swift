@@ -14,7 +14,10 @@ struct StorageJarSection: View {
         let layout: StageLayout = width < 760 ? .compact : .wide
         let scale = min(1, max(0.5, width / layout.size.width))
         VStack(alignment: .leading, spacing: 14) {
+            // The header always takes the width it's offered, so it measures the room we really have
+            // (the stage itself is a fixed size and would just report its own width).
             JarHeader()
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             if !layout.hasPanel {
                 JarSummary(compact: true)
             }
@@ -28,7 +31,6 @@ struct StorageJarSection: View {
                 .frame(maxWidth: .infinity)
             JarFooter()
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onChange(of: layout, initial: true) { _, new in jar.layout = new }
     }
 }
@@ -63,12 +65,8 @@ struct JarHeader: View {
                 VStack(alignment: .trailing, spacing: 5) {
                     Button { model.cleanAllSafe() } label: {
                         Label("Clean up \(model.safeCleanBytes.byteString)", systemImage: model.isPro ? "sparkles" : "lock.fill")
-                            .foregroundStyle(Paper.background)
-                            .padding(.horizontal, 6)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Paper.ink)
-                    .controlSize(.large)
+                    .buttonStyle(InkButtonStyle())
                     .help("Moves everything that's safe to clean to the Trash, after you confirm the list")
                     let more = model.safeFoundBytes - model.safeCleanBytes
                     if more >= 100_000_000 {
@@ -114,6 +112,7 @@ struct JarHeader: View {
 
     private var status: String {
         if model.phase == .scanning {
+            if model.progress.filesVisited == 0 { return "Getting started…" }
             let now = model.progress.currentName.isEmpty ? "" : " · \(model.progress.currentName)"
             return "\(model.progress.filesVisited.formatted()) files looked at · \(model.progress.bytesMeasured.byteString)\(now)"
         }
@@ -453,7 +452,8 @@ struct JarPainter {
             if let y = bandY {
                 let glow = dark ? Paper.hex(0x4FB3A4) : Paper.hex(0x8FDCCD)
                 inside.fill(Path(CGRect(x: 20, y: y - 36, width: 340, height: 72)),
-                            with: .linearGradient(Gradient(colors: [.clear, Color(nsColor: glow).opacity(dark ? 0.22 : 0.4), .clear]),
+                            with: .linearGradient(Gradient(colors: [Color(nsColor: glow).opacity(0), Color(nsColor: glow).opacity(dark ? 0.24 : 0.45),
+                                                                    Color(nsColor: glow).opacity(0)]),
                                                   startPoint: CGPoint(x: 0, y: y - 36), endPoint: CGPoint(x: 0, y: y + 36)))
                 inside.fill(Path(CGRect(x: 20, y: y - 0.75, width: 340, height: 1.5)), with: .color(Color(nsColor: glow)))
             }
@@ -816,11 +816,14 @@ struct LegendRow: View {
                 Text(row.title)
                     .fontWeight(row.style == .safe ? .semibold : .regular)
                     .foregroundStyle(row.style == .safe ? Paper.accent : Paper.ink)
-                Spacer(minLength: 8)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .layoutPriority(1)
+                Spacer(minLength: 6)
                 Text(row.bytes.byteString).monospacedDigit()
                     .foregroundStyle(row.style == .safe ? Paper.accent : Paper.muted)
-                Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(Paper.muted.opacity(hovering ? 1 : 0))
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .font(.system(size: 13))
             .padding(.vertical, 8).padding(.horizontal, 6)
