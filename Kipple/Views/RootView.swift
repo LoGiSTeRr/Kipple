@@ -64,7 +64,8 @@ struct Sidebar: View {
         List(selection: $model.sidebarSelection) {
             Section("Space") {
                 Label("Storage", systemImage: "internaldrive")
-                    .badge(model.freeableBytes > 0 ? Text(model.freeableBytes.byteString) : nil)
+                    // The same number the Storage header calls safe to clean.
+                    .badge(model.safeFoundBytes > 0 ? Text(model.safeFoundBytes.byteString) : nil)
                     .tag(SidebarItem.storage)
             }
             Section("Tidy") {
@@ -127,7 +128,7 @@ struct AutoTidyCard: View {
         @Bindable var tidy = tidy
         HStack(spacing: 10) {
             Image(systemName: "bolt.fill")
-                .foregroundStyle(tidy.autoTidyEnabled ? Color.yellow : Color.secondary)
+                .foregroundStyle(tidy.autoTidyEnabled ? Paper.amber : Color.secondary)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Auto-tidy Downloads").font(.callout.weight(.medium))
                 Text(tidy.autoTidyEnabled ? "New files get sorted" : (model.isPro ? "Off" : "Pro"))

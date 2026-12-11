@@ -292,8 +292,17 @@ final class AppModel {
         if result.culprit.risk == .safe && result.culprit.fix == .trash && !items.isEmpty {
             requestFix(result, items: items)
         } else {
+            detailPreselection = ids
             sheet = .detail(id)
         }
+    }
+
+    /// Items to tick when the detail sheet opens (the pebble that was dragged). Read once.
+    @ObservationIgnored private var detailPreselection: Set<String>?
+
+    func takeDetailPreselection() -> Set<String>? {
+        defer { detailPreselection = nil }
+        return detailPreselection
     }
 
     /// Everything safe the scan found, as the jar's legend counts it (the Trash is the bin, not a pebble).

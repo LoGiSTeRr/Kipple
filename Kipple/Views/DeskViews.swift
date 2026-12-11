@@ -208,6 +208,9 @@ final class Thumbnails {
     func load(_ url: URL, id: String) async {
         guard !Motion.isStatic, !requested.contains(id), FileManager.default.fileExists(atPath: url.path) else { return }
         requested.insert(id)
+        // Never for iCloud files that aren't on this Mac: making a preview would download them.
+        let cloud = try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]).ubiquitousItemDownloadingStatus
+        if cloud == .notDownloaded { return }
         let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 124, height: 128), scale: 2,
                                                    representationTypes: .thumbnail)
         if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {
@@ -274,12 +277,21 @@ struct DeskBoard: View {
                     .zIndex(Double(spots[i].z) + (hovered == file.id ? 100 : 0))
             }
 
+            if let plan = tidy.plan(folder), plan.items.count > desk.files.count {
+                Text("+ \(plan.items.count - desk.files.count) more in the list below")
+                    .font(.caption.weight(.medium)).foregroundStyle(Paper.muted)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(Paper.background.opacity(0.85), in: Capsule())
+                    .frame(width: width - 16, height: DeskLayout.deskHeight - 10, alignment: .bottomTrailing)
+                    .allowsHitTesting(false)
+            }
             DeskShelf()
                 .frame(width: width, height: 24)
                 .offset(y: DeskLayout.plankY)
                 .zIndex(-1)
             if desk.folders.isEmpty {
-                Text(phase.isDone ? "" : "Folders appear here once Kipple has read the files.")
+                Text(phase == .idle || phase == .reading ? "Folders appear here once Kipple has read the files."
+                     : phase == .ready ? "Nothing here needs a new folder." : "")
                     .font(.caption).foregroundStyle(Paper.muted)
                     .frame(width: width)
                     .offset(y: DeskLayout.plankY - 26)
@@ -911,13 +923,23 @@ struct TidyHeader: View {
             guard n > 0 else { return "Everything here already has a clear name and a home." }
             let examples = plan.changes.filter(\.isRenamed).prefix(2).map(\.oldName)
             let like = examples.isEmpty ? "" : " with names like \(examples.joined(separator: " and "))"
-            return "\(n) file\(n == 1 ? "" : "s")\(like) · sorted into \(tidy.settings?.destination.title.lowercased() ?? "folders")"
+            return "\(n) file\(n == 1 ? "" : "s")\(like) · sorted into \(destinationPhrase)"
         case .applying:
             return tidy.sortLine.isEmpty ? "Putting files away…" : tidy.sortLine
         case .done(let message):
             let stayed = tidy.plan(folder).map { $0.items.count - $0.changes.count } ?? 0
             let extra = stayed > 0 ? " · \(stayed) stayed where \(stayed == 1 ? "it was" : "they were")" : ""
             return message.replacingOccurrences(of: ".", with: "") + extra + " · undo anytime in History"
+        }
+    }
+
+    /// "folders in Documents" for the built-in choices; a chosen folder keeps its path exactly as written.
+    private var destinationPhrase: String {
+        switch tidy.settings?.destination {
+        case .documents?: "folders in Documents"
+        case .sameFolder?: "folders in the same place"
+        case .custom(let path)?: "folders in " + (path as NSString).abbreviatingWithTildeInPath
+        case nil: "folders"
         }
     }
 

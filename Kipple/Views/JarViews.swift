@@ -25,6 +25,7 @@ struct StorageJarSection: View {
                 .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
                 .scaleEffect(scale, anchor: .topLeading)
                 .frame(width: layout.size.width * scale, height: layout.size.height * scale, alignment: .topLeading)
+                .opacity(available == nil ? 0 : 1)   // hidden for the one frame before the width is known
                 .popover(item: $jar.info, attachmentAnchor: .point(jar.info?.anchor ?? .center), arrowEdge: .top) { info in
                     JarInfoView(info: info).environment(model)
                 }
@@ -281,6 +282,8 @@ struct JarStage: View {
         .onAppear {
             jar.setVisible(true)
             if model.sheet == nil { jar.playQueued() }
+            // So the arrow keys work straight away, as the hint says.
+            focused = true
         }
         .onDisappear {
             jar.setVisible(false)

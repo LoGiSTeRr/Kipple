@@ -40,7 +40,7 @@ struct MainView: View {
                         }
                         if case .failed(let message) = model.phase {
                             Label(message, systemImage: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.red)
+                                .foregroundStyle(Paper.red)
                                 .card()
                         }
                     }
@@ -223,14 +223,14 @@ struct EmergencyBanner: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.white)
-                .foregroundStyle(.red)
+                .foregroundStyle(Paper.red)
                 .controlSize(.large)
             }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
-        .background(LinearGradient(colors: [Color.red, Color.red.opacity(0.82)], startPoint: .leading, endPoint: .trailing))
+        .background(LinearGradient(colors: [Paper.red, Paper.red.opacity(0.82)], startPoint: .leading, endPoint: .trailing))
     }
 }
 
@@ -239,7 +239,7 @@ struct FullDiskAccessBanner: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
-            SymbolTile(name: "lock.shield.fill", size: 46, tint: .blue)
+            SymbolTile(name: "lock.shield.fill", size: 46, tint: Paper.accent)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Kipple can check \(model.hiddenByFullDiskAccess.count) more places")
                     .font(.headline)
@@ -252,7 +252,7 @@ struct FullDiskAccessBanner: View {
                 .controlSize(.large)
         }
         .card()
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.blue.opacity(0.25), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Paper.accent.opacity(0.25), lineWidth: 1))
     }
 
     private var names: String {

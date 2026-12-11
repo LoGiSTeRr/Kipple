@@ -28,6 +28,7 @@ struct TidyView: View {
                             .frame(width: boardWidth, height: DeskLayout.size.height, alignment: .topLeading)
                             .scaleEffect(scale, anchor: .topLeading)
                             .frame(width: boardWidth * scale, height: DeskLayout.size.height * scale, alignment: .topLeading)
+                            .opacity(viewport == nil ? 0 : 1)
                             .frame(maxWidth: .infinity)
                             .zIndex(1)
                         if phase == .ready || phase == .applying {
@@ -234,7 +235,7 @@ struct TidyRow: View {
                     switch item.status {
                     case .notSure:
                         Label("Not sure what this is, so it stays as it is", systemImage: "questionmark.circle")
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Paper.amber)
                     case .ready, .nameKept:
                         Text(item.isRenamed ? "· \(item.insight.summary)" : item.insight.summary).foregroundStyle(.tertiary)
                     }

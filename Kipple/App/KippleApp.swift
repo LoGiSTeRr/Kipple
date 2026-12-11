@@ -35,6 +35,8 @@ struct KippleApp: App {
             RemovalLogView()
                 .environment(model)
                 .frame(minWidth: 640, minHeight: 360)
+                .background(Paper.background)
+                .tint(Paper.accent)
         }
 
         Settings {

@@ -53,7 +53,12 @@ struct CulpritDetailView: View {
         }
         .frame(width: 660, height: 680)
         .onAppear {
-            selection = Set(result.items.filter(\.isSuggested).map(\.id))
+            // Dragged from the jar: exactly what was in that pebble. Otherwise what Kipple suggests.
+            if let chosen = model.takeDetailPreselection() {
+                selection = Set(result.items.map(\.id)).intersection(chosen)
+            } else {
+                selection = Set(result.items.filter(\.isSuggested).map(\.id))
+            }
         }
     }
 
@@ -82,13 +87,13 @@ struct CulpritDetailView: View {
 
     @ViewBuilder private var notes: some View {
         if let note = result.note {
-            InfoRow(symbol: "info.circle.fill", tint: .blue, text: note)
+            InfoRow(symbol: "info.circle.fill", tint: Paper.accent, text: note)
         }
         if result.status == .unreadable {
             InfoRow(symbol: "lock.fill", tint: .secondary, text: "macOS keeps this private, so no app can measure it. The steps below still work.")
         }
         if culprit.needsAdmin, let reason = culprit.adminReason, culprit.fix != .guide {
-            InfoRow(symbol: "key.fill", tint: .orange, text: reason)
+            InfoRow(symbol: "key.fill", tint: Paper.amber, text: reason)
         }
         if culprit.fix == .trash && culprit.risk != .guideOnly {
             InfoRow(symbol: "arrow.uturn.backward.circle.fill", tint: Paper.accent,
@@ -257,15 +262,15 @@ struct FixConfirmationView: View {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(plans) { plan in
                     if let text = plan.culprit.confirmation {
-                        InfoRow(symbol: "info.circle.fill", tint: .orange, text: text)
+                        InfoRow(symbol: "info.circle.fill", tint: Paper.amber, text: text)
                     }
                 }
                 ForEach(plans.filter { $0.culprit.needsAdmin }) { plan in
-                    InfoRow(symbol: "key.fill", tint: .orange,
+                    InfoRow(symbol: "key.fill", tint: Paper.amber,
                             text: plan.culprit.adminReason ?? "macOS will ask for your password.")
                 }
                 if !isPermanent {
-                    InfoRow(symbol: "app.badge.checkmark", tint: .blue,
+                    InfoRow(symbol: "app.badge.checkmark", tint: Paper.accent,
                             text: "Quit the apps involved first, so they don't recreate files while Kipple works.")
                 }
             }
@@ -440,7 +445,7 @@ struct FullDiskAccessView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(spacing: 16) {
-                SymbolTile(name: "lock.shield.fill", size: 58, tint: .blue)
+                SymbolTile(name: "lock.shield.fill", size: 58, tint: Paper.accent)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Let Kipple look in a few more places").font(.serif(24)).foregroundStyle(Paper.ink)
                     Text("Optional. Kipple works without it.").foregroundStyle(.secondary)
@@ -448,9 +453,9 @@ struct FullDiskAccessView: View {
             }
 
             VStack(alignment: .leading, spacing: 14) {
-                point("questionmark.circle.fill", .blue, "Why",
+                point("questionmark.circle.fill", Paper.accent, "Why",
                       "Some of the biggest space hogs, like iPhone backups, Mail and WhatsApp attachments and the Trash, are in folders macOS keeps private.")
-                point("eye.fill", .purple, "What Kipple reads",
+                point("eye.fill", Color(nsColor: Paper.hex(0x8475BD)), "What Kipple reads",
                       "Only the names and sizes of files in the places this app lists. It never opens your photos, messages, emails or documents.")
                 point("lock.fill", Paper.accent, "Nothing leaves your Mac",
                       "Kipple has no account and sends nothing anywhere.")
@@ -562,7 +567,7 @@ struct LicenseView: View {
                         .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty || busy)
                 }
                 if let error {
-                    Label(error, systemImage: "exclamationmark.circle.fill").foregroundStyle(.red).font(.callout)
+                    Label(error, systemImage: "exclamationmark.circle.fill").foregroundStyle(Paper.red).font(.callout)
                 }
             }
 
