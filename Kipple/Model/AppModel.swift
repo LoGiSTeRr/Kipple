@@ -13,6 +13,13 @@ struct FixSummary: Identifiable {
     var movedToTrash: Bool { reports.contains { $0.movedToTrash && !$0.succeeded.isEmpty } }
 }
 
+/// The last clean that moved things to the Trash, offered for Put Back right on the Storage screen.
+struct LastClean: Equatable {
+    var bytes: Int64
+    var paths: [String]
+    var date: Date
+}
+
 enum ActiveSheet: Identifiable {
     case detail(String)
     case confirm([FixPlan])
@@ -57,6 +64,10 @@ final class AppModel {
     var sidebarSelection: SidebarItem? = .storage
     var isFixing = false
     var growthAlerts: [GrowthAlert] = []
+    /// What the last clean moved to the Trash (for Put Back on the Storage screen).
+    var lastClean: LastClean? = nil
+    /// A short note after Put Back, when something couldn't come back.
+    var cleanNote: String? = nil
     var lastWatchCheck: Date? = nil
 
     var hasSeenWelcome: Bool {
@@ -98,6 +109,8 @@ final class AppModel {
     /// The Storage jar. It only shows what the scan found and what the user cleaned.
     @ObservationIgnored let jar = JarModel()
     @ObservationIgnored private var scanTask: Task<Void, Never>?
+    /// Items cleaned since the scan, so Put Back can bring them back into the list.
+    @ObservationIgnored private var removedItems: [String: (culpritID: String, item: ScanItem)] = [:]
     @ObservationIgnored private var cachedWatcher: GrowthWatcher? = nil
     var watcher: GrowthWatcher {
         if let cachedWatcher { return cachedWatcher }
@@ -122,6 +135,8 @@ final class AppModel {
             catalogError = error.localizedDescription
         }
         tidy.app = self
+        let identity = self.identity
+        jar.iconFor = { identity.identity(for: $0)?.icon }
         Task { await self.loadLicense() }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
@@ -177,7 +192,9 @@ final class AppModel {
         refreshFullDiskAccess()
         phase = .scanning
         progress = .init()
-        if report == nil { jar.beginScan() }
+        jar.beginScan()
+        lastClean = nil
+        cleanNote = nil
         let tracker = ScanProgress()
         let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fullDiskAccess))
 
@@ -197,8 +214,10 @@ final class AppModel {
                 self.jar.load(report: report, disk: self.disk, animated: true)
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
+                self.jar.endScan()
             } catch {
                 self.phase = .failed(error.localizedDescription)
+                self.jar.endScan()
             }
         }
     }
@@ -217,8 +236,10 @@ final class AppModel {
 
     private func appBecameActive() {
         let had = fullDiskAccess
+        let availableBefore = disk?.availableBytes
         refreshFullDiskAccess()
         refreshDisk()
+        refreshTrash(availableBefore: availableBefore)
         // The user just came back from System Settings with access turned on.
         if !had && fullDiskAccess && hasSeenWelcome {
             if case .fullDiskAccess = sheet { sheet = nil }
@@ -262,16 +283,30 @@ final class AppModel {
             .map { FixPlan(culprit: $0.culprit, items: $0.items) }
     }
 
-    /// A pebble dragged out of the jar onto the Trash. Same as Fix: Pro, then the confirmation list.
+    /// A pebble dragged out of the jar onto the Trash. Safe things go to the confirmation list (Pro);
+    /// things that are yours to decide open their list, so you choose item by item. Kipple never guesses.
     func droppedInTrash(_ pebble: Pebble) {
         guard let id = pebble.culpritID, let result = result(id: id), pebble.isMovable else { return }
         let ids = Set(pebble.itemIDs)
         let items = result.items.filter { ids.contains($0.id) }
-        if result.culprit.fix == .trash {
+        if result.culprit.risk == .safe && result.culprit.fix == .trash && !items.isEmpty {
             requestFix(result, items: items)
         } else {
             sheet = .detail(id)
         }
+    }
+
+    /// Everything safe the scan found, as the jar's legend counts it (the Trash is the bin, not a pebble).
+    var safeFoundBytes: Int64 {
+        safeResults.filter { $0.sizeIsKnown && $0.culprit.id != PebbleBuilder.trashCulpritID }
+            .reduce(0) { $0 + $1.totalBytes }
+    }
+
+    /// The bin's Empty Trash button.
+    func emptyTrashTapped() {
+        guard isPro else { sheet = .license; return }
+        guard let plan = emptyTrashPlan else { return }
+        sheet = .confirm([plan])
     }
 
     func cleanAllSafe() {
@@ -322,14 +357,23 @@ final class AppModel {
     }
 
     /// Remove fixed items from the results so the list matches reality without a rescan.
+    /// The jar plays it once no sheet covers it.
     private func apply(_ reports: [FixReport]) {
-        jar.remove(itemIDs: Set(reports.flatMap { $0.succeeded.map(\.id) }),
-                   inTrash: Set(reports.filter(\.movedToTrash).flatMap { $0.succeeded.map(\.id) }))
-        if reports.contains(where: { $0.culprit.id == "trash" && !$0.succeeded.isEmpty }) {
-            jar.trashEmptied()
+        let trashed = reports.filter(\.movedToTrash)
+        jar.enqueueRemoval(removed: Set(reports.flatMap { $0.succeeded.map(\.id) }),
+                           inTrash: Set(trashed.flatMap { $0.succeeded.map(\.id) }))
+        let paths = trashed.flatMap { $0.succeeded.compactMap { $0.url?.path } }
+        if !paths.isEmpty {
+            lastClean = LastClean(bytes: trashed.reduce(0) { $0 + $1.bytes }, paths: paths, date: Date())
+            cleanNote = nil
+        }
+        if reports.contains(where: { $0.culprit.id == PebbleBuilder.trashCulpritID && !$0.succeeded.isEmpty }) {
+            jar.enqueueTrashEmptied()
+            lastClean = nil
         }
         guard var report else { return }
         for fix in reports where !fix.succeeded.isEmpty {
+            for item in fix.succeeded { removedItems[item.id] = (fix.culprit.id, item) }
             guard let i = report.results.firstIndex(where: { $0.id == fix.culprit.id }) else { continue }
             let done = Set(fix.succeeded.map(\.id))
             report.results[i].items.removeAll { done.contains($0.id) }
@@ -337,6 +381,68 @@ final class AppModel {
         }
         report.results.sort { $0.totalBytes > $1.totalBytes }
         self.report = report
+    }
+
+    // MARK: Put Back and the Trash
+
+    /// Put Back everything the last clean moved to the Trash (the Storage screen's undo).
+    func putBackLastClean() async {
+        guard let clean = lastClean else { return }
+        lastClean = nil
+        let wanted = Set(clean.paths)
+        let entries = await removalLog.entries().filter { e in
+            (e.originalPath.map { wanted.contains($0) } ?? false) && e.canPutBack
+        }
+        var back: [String] = []
+        var failed = 0
+        for e in entries {
+            do {
+                try await removalLog.putBack(e.id)
+                if let p = e.originalPath { back.append(p) }
+            } catch {
+                failed += 1
+            }
+        }
+        let missing = wanted.count - back.count - failed
+        didPutBack(paths: back)
+        if failed + missing > 0 {
+            cleanNote = "\(failed + missing) of \(wanted.count) couldn't be put back (maybe the Trash was emptied). The Removal Log has the details."
+        }
+    }
+
+    /// Things came back from the Trash: show them again in the list and in the jar.
+    func didPutBack(paths: [String]) {
+        let ids = Set(paths)
+        guard !ids.isEmpty else { return }
+        if var report {
+            for id in ids {
+                guard let removed = removedItems.removeValue(forKey: id),
+                      let i = report.results.firstIndex(where: { $0.id == removed.culpritID }) else { continue }
+                report.results[i].items.append(removed.item)
+                report.results[i].status = .found
+            }
+            report.results.sort { $0.totalBytes > $1.totalBytes }
+            self.report = report
+        }
+        jar.enqueueRestore(ids)
+        refreshDisk()
+    }
+
+    /// Measure the Trash again: the user may have emptied it in Finder (or put things back) while away.
+    /// Without Full Disk Access the Trash can't be read; then a jump in free space that matches it says it was emptied.
+    private func refreshTrash(availableBefore: Int64?) {
+        guard report != nil, !jar.hasQueuedChanges else { return }
+        let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
+        Task {
+            let m = await Task.detached(priority: .utility) { SizeMeasurer.measure(url) }.value
+            guard !jar.hasQueuedChanges else { return }
+            if !m.rootUnreadable && !m.hadErrors {
+                jar.setTrash(bytes: m.allocatedBytes)
+            } else if let before = availableBefore, let now = disk?.availableBytes, jar.trashBytes > 0,
+                      now - before >= jar.trashBytes * 8 / 10 {
+                jar.setTrash(bytes: 0)
+            }
+        }
     }
 
     // MARK: License
@@ -381,12 +487,14 @@ final class AppModel {
         }
     }
 
-    /// The jar right after "Free up": safe items gone, more room. Screenshots only; nothing is touched.
+    /// The jar right after "Clean up": safe items in the Trash. Screenshots only; nothing is touched.
     func previewCleanedSafe() {
         let plans = safeCleanPlans
         let ids = Set(plans.flatMap { $0.items.map(\.id) })
         // Moving to the Trash doesn't free space until it's emptied, so the disk stays as it is.
-        jar.remove(itemIDs: ids, inTrash: ids)
+        jar.enqueueRemoval(removed: ids, inTrash: ids)
+        jar.playQueued()
+        lastClean = LastClean(bytes: plans.reduce(0) { $0 + $1.totalBytes }, paths: Array(ids), date: Date())
         guard var report else { return }
         for i in report.results.indices where report.results[i].culprit.risk == .safe {
             report.results[i].items.removeAll { ids.contains($0.id) }

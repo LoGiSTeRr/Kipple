@@ -98,6 +98,13 @@ public struct JarWorld: Sendable {
         calmSteps = 0; quietSteps = 0
     }
 
+    /// Change a body's size (a pebble that lost some of its items). The solver sorts out any overlap.
+    public mutating func resize(_ i: Int, radius: Double) {
+        guard bodies.indices.contains(i), radius > 0 else { return }
+        bodies[i].radius = radius
+        calmSteps = 0; quietSteps = 0
+    }
+
     public mutating func remove(_ i: Int) {
         guard bodies.indices.contains(i) else { return }
         bodies[i].alive = false

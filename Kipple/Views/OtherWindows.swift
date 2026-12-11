@@ -103,6 +103,7 @@ struct RemovalLogView: View {
         Task {
             do {
                 try await model.removalLog.putBack(e.id)
+                model.didPutBack(paths: [e.originalPath].compactMap { $0 })
                 message = "\(e.itemTitle) is back where it was."
             } catch {
                 message = error.localizedDescription

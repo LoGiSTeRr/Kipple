@@ -75,8 +75,8 @@ struct CardModifier: ViewModifier {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+            .background(Paper.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Paper.line, lineWidth: 1))
             .shadow(color: .black.opacity(0.05), radius: 10, y: 3)
     }
 }
@@ -216,7 +216,7 @@ struct SectionHeader: View {
                     if let symbol {
                         Image(systemName: symbol).foregroundStyle(tint)
                     }
-                    Text(title).font(.title3.weight(.semibold))
+                    Text(title).font(.serif(19))
                 }
                 if let subtitle {
                     Text(subtitle).font(.callout).foregroundStyle(.secondary)
@@ -252,4 +252,6 @@ extension View {
 /// When the CI screenshot renderer runs, entrance animations are skipped so frames show the final state.
 enum Motion {
     static var isStatic: Bool { ProcessInfo.processInfo.environment["KIPPLE_RENDER_SCREENSHOTS"] != nil }
+    /// No choreography: screenshots, or the user turned on Reduce Motion.
+    @MainActor static var reduced: Bool { isStatic || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 }

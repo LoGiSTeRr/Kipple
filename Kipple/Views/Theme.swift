@@ -24,6 +24,8 @@ enum Paper {
     static let accent = dynamic(0x0E7468, 0x4FB3A4)
     static let red = dynamic(0xC8473F, 0xE0756C)
     static let amber = dynamic(0xA26A2C, 0xE0A45A)
+    /// "Clean it with Apple's own tools": a calm, neutral marker.
+    static let guide = dynamic(0x8E8271, 0xA89C8A)
     static let oakTop = dynamic(0xF1E5CF, 0x5A4A36)
     static let oakEdge = dynamic(0xCDB085, 0x4A3B2A)
     static let kraft = Color(nsColor: hex(0xDCC29A))

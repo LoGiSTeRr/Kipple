@@ -1,18 +1,48 @@
 import SwiftUI
+import AppKit
+import QuartzCore
 import KippleCore
 
-/// Where things sit on the Storage stage, in design units (the stage is scaled to fit the window).
-enum Stage {
-    static let size = CGSize(width: 920, height: 560)
-    /// Top-left of the jar drawing (380 × 500) on the stage.
-    static let jarOrigin = CGPoint(x: 268, y: 8)
-    static let shelfY: CGFloat = 498
-    static let trashFrame = CGRect(x: 760, y: 346, width: 120, height: 150)
-    static var trashMouth: CGPoint { CGPoint(x: trashFrame.midX, y: trashFrame.minY + 44) }
+/// Where things sit on the Storage stage, in design units. The stage is scaled as a whole to fit the window.
+/// Wide puts the summary panel beside the jar; compact (narrow windows) shows it above the stage instead.
+struct StageLayout: Equatable {
+    var size: CGSize
+    /// Top-left of the 380 × 500 jar drawing.
+    var jarOrigin: CGPoint
+    var shelf: CGRect
+    var trashFrame: CGRect
+    var hasPanel: Bool
 
-    static func stagePoint(jarX: Double, jarY: Double) -> CGPoint {
-        CGPoint(x: jarOrigin.x + jarX, y: jarOrigin.y + jarY)
+    /// Room around the jar drawing for the kraft tag (left) and the lifted cork (top).
+    static let jarMargin = CGSize(width: 64, height: 44)
+
+    static let wide = StageLayout(
+        size: CGSize(width: 920, height: 548), jarOrigin: CGPoint(x: 268, y: 20),
+        shelf: CGRect(x: 248, y: 500, width: 672, height: 24),
+        trashFrame: CGRect(x: 768, y: 362, width: 120, height: 150), hasPanel: true)
+    static let compact = StageLayout(
+        size: CGSize(width: 640, height: 548), jarOrigin: CGPoint(x: 52, y: 20),
+        shelf: CGRect(x: 0, y: 500, width: 640, height: 24),
+        trashFrame: CGRect(x: 494, y: 362, width: 120, height: 150), hasPanel: false)
+
+    var trashMouth: CGPoint { CGPoint(x: trashFrame.midX, y: trashFrame.minY + 44) }
+    /// Generous: dropping near the bin counts.
+    var trashDropZone: CGRect { trashFrame.insetBy(dx: -30, dy: -48) }
+
+    func stagePoint(jarX: Double, jarY: Double) -> CGPoint {
+        CGPoint(x: Double(jarOrigin.x) + jarX, y: Double(jarOrigin.y) + jarY)
     }
+    func jarPoint(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x - jarOrigin.x, y: p.y - jarOrigin.y) }
+}
+
+/// What a click on Apps, Your files or macOS explains (they aren't Kipple's to clean).
+struct JarInfo: Identifiable, Equatable {
+    enum Kind: Equatable { case apps, files, system }
+    let id: String
+    let kind: Kind
+    let bytes: Int64
+    /// Where the popover points, relative to the stage.
+    let anchor: UnitPoint
 }
 
 /// A speck of dust on its way from a dissolving pebble to the Trash.
@@ -36,176 +66,458 @@ struct Dust: Identifiable {
     }
 }
 
+/// Calls back once per display refresh, in step with the screen (and during scrolling and resizing,
+/// when a plain timer on the main queue would pause). Stops when the callback returns false.
+@MainActor
+final class FrameTicker: NSObject {
+    var onFrame: ((Date) -> Bool)?
+    private var link: CADisplayLink?
+    private var timer: Timer?
+
+    var isRunning: Bool { link != nil || timer != nil }
+
+    func start() {
+        guard !isRunning else { return }
+        if let screen = NSScreen.main ?? NSScreen.screens.first {
+            let l = screen.displayLink(target: self, selector: #selector(frame(_:)))
+            l.add(to: .main, forMode: .common)
+            link = l
+        } else {
+            let t = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.fire() }
+            }
+            RunLoop.main.add(t, forMode: .common)
+            timer = t
+        }
+    }
+
+    func stop() {
+        link?.invalidate(); link = nil
+        timer?.invalidate(); timer = nil
+    }
+
+    @objc private func frame(_ link: CADisplayLink) { fire() }
+
+    private func fire() {
+        if !(onFrame?(Date()) ?? false) { stop() }
+    }
+}
+
 /// The Storage jar: pebbles for what's on the Mac, real physics, and the clean-up choreography.
 /// It never removes anything itself: it only shows what AppModel did, after the user confirmed.
 @MainActor
 @Observable
 final class JarModel {
     struct Stone: Identifiable {
-        let pebble: Pebble
-        let radius: Double
-        let outline: Path
-        var id: String { pebble.id }
+        /// What's still there (shrinks when some of its items are cleaned).
+        var pebble: Pebble
+        /// As scanned. Used to put things back.
+        let original: Pebble
+        var radius: Double
+        let unitOutline: Path
+        var outline: Path
+        var id: String { original.id }
+    }
+
+    /// A pebble lifted out by the user. Its body stays in the jar, so the pile doesn't move while dragging.
+    struct Held {
+        var index: Int
+        var center: CGPoint
+        var grab: CGSize
+    }
+
+    /// A dropped pebble gliding back to its place.
+    struct Returning {
+        var index: Int
+        var from: CGPoint
+        var start: Date
+        static let duration: TimeInterval = 0.32
     }
 
     enum Focus: Equatable { case safe, review, guide, apps, files, system }
+
+    private enum Change {
+        case removal(removed: Set<String>, inTrash: Set<String>)
+        case restore(Set<String>)
+        case trashEmptied
+    }
 
     private(set) var stones: [Stone] = []
     private(set) var world = JarWorld(bodies: [])
     private(set) var revealed: Set<String> = []
     private(set) var dissolved: Set<String> = []
     private(set) var dust: [Dust] = []
-    /// Bytes Kipple moved to the Trash since the scan. Not free yet: the Mac frees them when the Trash is emptied.
+    /// What's in the Trash: as scanned, plus what Kipple moved there. Takes space until the Trash is emptied.
     private(set) var trashBytes: Int64 = 0
-    /// Bytes cleaned since the scan (in the Trash or already gone).
+    /// False when the scan couldn't measure the Trash (no Full Disk Access) and Kipple hasn't emptied it.
+    private(set) var trashKnown = false
+    /// Cleaned since the scan (moved to the Trash or deleted).
     private(set) var cleanedBytes: Int64 = 0
     private(set) var isScanningBand = false
     private(set) var lidOpen = false
+    private(set) var returning: Returning?
+    private(set) var revealStart: Date?
+    private(set) var isVisible = false
+    /// The pebble the tip is about: under the mouse, or chosen with the arrow keys.
     var hoverID: String?
     var focus: Focus?
-    /// A pebble the user is dragging, in stage coordinates.
-    var held: (index: Int, point: CGPoint)?
+    var held: Held?
+    var layout: StageLayout = .wide
+    /// A section of the list below to scroll to (the legend asks for it).
+    var scrollRequest: String?
+    /// The explanation popover for Apps, Your files or macOS.
+    var info: JarInfo?
 
-    @ObservationIgnored private var loop: Task<Void, Never>?
+    /// The app's icon for a bundle ID (set by AppModel), so stones and dust match the app.
+    @ObservationIgnored var iconFor: ((String) -> NSImage?)?
+    @ObservationIgnored private let ticker = FrameTicker()
+    @ObservationIgnored private var queue: [Change] = []
     @ObservationIgnored private var lastTick: Date?
-    /// When something last asked the jar to move (pour, drag, clean). Caps how long the loop runs.
     @ObservationIgnored private var lastActivity = Date()
     @ObservationIgnored private var stepDebt: Double = 0
     @ObservationIgnored private var speed: Double = 2.1
-    private var revealStart: Date?
+    @ObservationIgnored private var scale: Double = 1
     @ObservationIgnored private var loadedReport: Date?
+
+    init() {
+        ticker.onFrame = { [weak self] now in self?.tick(now) ?? false }
+    }
 
     var isEmpty: Bool { stones.isEmpty }
     var hasDust: Bool { !dust.isEmpty }
+    var pileTop: Double { world.pileTop }
+    func isRevealed(_ i: Int) -> Bool { revealed.contains(stones[i].id) }
+    func isPresent(_ i: Int) -> Bool { world.bodies[i].alive && !dissolved.contains(stones[i].id) }
+    var focusedIndex: Int? { hoverID.flatMap { id in stones.firstIndex { $0.id == id } } }
 
-    // MARK: Loading
-
-    /// The scan is running: an empty jar with the scan band going up and down.
-    func beginScan() {
-        stop()
-        stones = []; world = JarWorld(bodies: []); revealed = []; dissolved = []; dust = []
-        trashBytes = 0; cleanedBytes = 0; loadedReport = nil
-        isScanningBand = true
+    func center(of i: Int) -> CGPoint {
+        layout.stagePoint(jarX: world.bodies[i].x, jarY: world.bodies[i].y)
     }
 
-    /// Fill the jar from a finished scan. Animated: pour, then reveal. Static: settled and revealed at once.
+    // MARK: Looks (shared with the views, so stones and dust agree)
+
+    func icon(for pebble: Pebble) -> NSImage? { pebble.bundleID.flatMap { iconFor?($0) } }
+
+    func look(for pebble: Pebble) -> StoneColors.Look {
+        let tint = pebble.bundleID.flatMap { id in icon(for: pebble).flatMap { IconTint.tint(for: $0, key: id) } }
+        return StoneColors.look(for: pebble, iconTint: tint)
+    }
+
+    // MARK: Visibility
+
+    /// The jar only animates while it's on screen; a pour that finished off screen would be missed.
+    func setVisible(_ visible: Bool) {
+        guard isVisible != visible else { return }
+        isVisible = visible
+        if visible { run() } else { ticker.stop() }
+    }
+
+    // MARK: Scanning and loading
+
+    /// A scan is running. The first time the jar is empty; on a rescan the pebbles stay while the band sweeps.
+    func beginScan() {
+        isScanningBand = true
+        if stones.isEmpty {
+            world = JarWorld(bodies: []); revealed = []; dissolved = []; dust = []
+        }
+    }
+
+    /// The scan stopped or failed without a new report.
+    func endScan() {
+        isScanningBand = false
+    }
+
+    /// Fill the jar from a finished scan. First scan: pour, then reveal. Rescan: the pebbles stay where they were
+    /// and only new ones drop in. Static (screenshots, Reduce Motion): settled and revealed at once.
     func load(report: ScanReport, disk: DiskInfo?, animated: Bool) {
         guard loadedReport != report.finishedAt else { return }
         loadedReport = report.finishedAt
+        var previous: [String: CGPoint] = [:]
+        for i in stones.indices where world.bodies.indices.contains(i) && isPresent(i) {
+            previous[stones[i].id] = CGPoint(x: world.bodies[i].x, y: world.bodies[i].y)
+        }
         isScanningBand = false
-        dissolved = []; dust = []; trashBytes = 0; cleanedBytes = 0; held = nil; hoverID = nil
+        dissolved = []; dust = []; queue = []; held = nil; returning = nil; hoverID = nil; revealStart = nil
+        cleanedBytes = 0
+        let trash = PebbleBuilder.trashBytes(in: report)
+        trashKnown = trash != nil
+        trashBytes = trash ?? 0
+
         let pebbles = PebbleBuilder.pebbles(from: report)
-        let used = disk.map { Double($0.usedBytes) / Double(max(1, $0.totalBytes)) } ?? 0.8
-        let radii = PebbleBuilder.radii(for: pebbles, usedFraction: used)
+        // The Trash sits in the bin, so the jar holds the rest of what's used.
+        let used = disk.map { Double(max(0, $0.usedBytes - trashBytes)) / Double(max(1, $0.totalBytes)) } ?? 0.8
+        scale = PebbleBuilder.scale(for: pebbles, usedFraction: used)
+        let radii = pebbles.map { PebbleBuilder.radius(bytes: $0.bytes, scale: scale) }
         let (bodies, order) = PebbleBuilder.bodies(for: pebbles, radii: radii)
         var rng = SeededRandom(seed: 5)
         stones = order.map { i in
-            Stone(pebble: pebbles[i], radius: radii[i], outline: Self.stonePath(radius: radii[i], rng: &rng))
+            let unit = Self.stonePath(rng: &rng)
+            return Stone(pebble: pebbles[i], original: pebbles[i], radius: radii[i],
+                         unitOutline: unit, outline: Self.scaled(unit, radii[i]))
         }
         world = JarWorld(bodies: bodies)
-        world.schedulePour()
-        if animated && !Motion.isStatic {
-            revealed = Set(stones.filter { $0.pebble.culpritID == nil }.map(\.id))
-            revealStart = nil
-            speed = 2.1
+        let all = Set(stones.map(\.id))
+        let instant = !animated || Motion.reduced
+
+        if !previous.isEmpty && !instant {
+            var drops = 0
+            for i in stones.indices {
+                if let p = previous[stones[i].id] {
+                    world.place(i, x: Double(p.x), y: Double(p.y))
+                } else {
+                    world.schedule(.drop(i), afterSteps: drops * 8)
+                    drops += 1
+                }
+            }
+            revealed = all
+            speed = 1.45
             run()
         } else {
-            world.runUntilSettled()
-            revealed = Set(stones.map(\.id))
+            world.schedulePour()
+            if instant {
+                world.runUntilSettled()
+                revealed = all
+            } else {
+                revealed = Set(stones.filter { $0.pebble.culpritID == nil }.map(\.id))
+                speed = 2.1
+                run()
+            }
         }
     }
 
-    // MARK: The clean-up, after AppModel moved items to the Trash
+    // MARK: Changes from AppModel, played when the jar can be seen
 
-    /// Items that are now gone. Their pebbles crumble into dust that pours into the Trash.
-    /// `inTrash` is the part that was moved to the Trash (the rest was deleted for good, e.g. emptying the Trash).
-    func remove(itemIDs: Set<String>, inTrash: Set<String>) {
-        guard !itemIDs.isEmpty else { return }
-        let targets = stones.indices.filter { i in
-            let ids = stones[i].pebble.itemIDs
-            return !ids.isEmpty && !dissolved.contains(stones[i].id) && Set(ids).isSubset(of: itemIDs)
-        }
-        guard !targets.isEmpty else { return }
-        if Motion.isStatic {
-            for i in targets {
-                dissolved.insert(stones[i].id)
-                count(stones[i].pebble, inTrash: inTrash)
-                world.remove(i)
+    /// Items that are now gone. Played later, when no sheet covers the jar.
+    func enqueueRemoval(removed: Set<String>, inTrash: Set<String>) {
+        guard !removed.isEmpty else { return }
+        queue.append(.removal(removed: removed, inTrash: inTrash))
+    }
+
+    /// Items that came back from the Trash (Put Back).
+    func enqueueRestore(_ ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        queue.append(.restore(ids))
+    }
+
+    func enqueueTrashEmptied() { queue.append(.trashEmptied) }
+
+    var hasQueuedChanges: Bool { !queue.isEmpty }
+
+    /// The Trash was measured again (the user may have emptied it in Finder).
+    func setTrash(bytes: Int64) {
+        trashBytes = max(0, bytes)
+        trashKnown = true
+    }
+
+    /// Play everything that happened while a sheet covered the jar or the jar was off screen.
+    func playQueued() {
+        guard !queue.isEmpty, isVisible || Motion.isStatic else { return }
+        let changes = queue
+        queue = []
+        for change in changes {
+            switch change {
+            case .removal(let removed, let inTrash): playRemoval(removed: removed, inTrash: inTrash)
+            case .restore(let ids): playRestore(ids)
+            case .trashEmptied: trashBytes = 0; trashKnown = true
             }
+        }
+    }
+
+    private func playRemoval(removed: Set<String>, inTrash: Set<String>) {
+        let skipping = Set(stones.indices.filter { dissolved.contains(stones[$0].id) })
+        let r = PebbleBuilder.removal(of: stones.map(\.pebble), removed: removed, inTrash: inTrash, skipping: skipping)
+        guard r.cleanedBytes > 0 || !r.gone.isEmpty else { return }
+        cleanedBytes += r.cleanedBytes
+        trashBytes += r.trashBytes
+        let instant = Motion.reduced
+        let now = Date()
+
+        // Partly cleaned: the pebble shrinks and sheds a little dust.
+        for i in r.shrunk {
+            let before = stones[i].radius
+            stones[i].pebble = stones[i].pebble.removing(removed)
+            resize(i)
+            if !instant { spawnDust(from: i, share: max(0.25, 1 - stones[i].radius / before), start: now) }
+        }
+
+        // All gone: top of the pile first, a beat apart; the whole thing takes at most about a second.
+        let order = r.gone.sorted { world.bodies[$0].y < world.bodies[$1].y }
+        let specks = order.reduce(0) { $0 + Self.speckCount(radius: world.bodies[$1].radius) }
+        let thin = min(1, 700 / Double(max(1, specks)))
+        let gap = order.isEmpty ? 0 : min(0.12, 1.1 / Double(order.count))
+        for (n, i) in order.enumerated() {
+            dissolved.insert(stones[i].id)
+            if held?.index == i { held = nil }
+            if returning?.index == i { returning = nil }
+            if hoverID == stones[i].id { hoverID = nil }
+            if instant { world.remove(i); continue }
+            let delay = Double(n) * gap
+            spawnDust(from: i, share: thin, start: now.addingTimeInterval(delay))
+            world.schedule(.remove(i), afterSteps: Int(delay * JarWorld.stepsPerSecond * 1.45) + 1)
+        }
+        if instant {
             world.runUntilSettled()
             return
         }
         lidOpen = true
-        let now = Date()
-        // Top of the pile first, a beat apart.
-        for (n, i) in targets.sorted(by: { world.bodies[$0].y < world.bodies[$1].y }).enumerated() {
-            dissolved.insert(stones[i].id)
-            count(stones[i].pebble, inTrash: inTrash)
-            if held?.index == i { held = nil }
-            let b = world.bodies[i]
-            let from = Stage.stagePoint(jarX: b.x, jarY: b.y)
-            spawnDust(from: from, radius: b.radius, stone: stones[i], start: now.addingTimeInterval(Double(n) * 0.12))
-            world.schedule(.remove(i), afterSteps: Int(Double(n) * 0.12 * JarWorld.stepsPerSecond * 1.45) + 1)
-        }
         speed = 1.45
         run()
     }
 
-    private func count(_ pebble: Pebble, inTrash: Set<String>) {
-        cleanedBytes += pebble.bytes
-        if Set(pebble.itemIDs).isSubset(of: inTrash) { trashBytes += pebble.bytes }
-    }
-
-    /// The Trash was emptied: what Kipple put there is really free now.
-    func trashEmptied() {
-        trashBytes = 0
-    }
-
-    // MARK: Hit testing and dragging (stage coordinates)
-
-    func stoneIndex(at point: CGPoint) -> Int? {
-        let p = CGPoint(x: point.x - Stage.jarOrigin.x, y: point.y - Stage.jarOrigin.y)
-        // Last drawn is on top.
-        for i in stones.indices.reversed() where world.bodies[i].alive && !dissolved.contains(stones[i].id) {
-            let b = world.bodies[i]
-            let dx = p.x - b.x, dy = p.y - b.y
-            if dx * dx + dy * dy <= b.radius * b.radius { return i }
+    private func playRestore(_ ids: Set<String>) {
+        var drops = 0
+        for i in stones.indices {
+            let original = stones[i].original
+            let back = Set(original.itemIDs).intersection(ids)
+            guard !back.isEmpty else { continue }
+            let wasGone = dissolved.contains(stones[i].id)
+            let base = wasGone ? original.removing(Set(original.itemIDs)) : stones[i].pebble
+            let next = base.restoring(back, from: original)
+            let added = next.bytes - base.bytes
+            guard added > 0 else { continue }
+            stones[i].pebble = next
+            cleanedBytes = max(0, cleanedBytes - added)
+            trashBytes = max(0, trashBytes - added)
+            resize(i)
+            if wasGone {
+                dissolved.remove(stones[i].id)
+                world.schedule(.drop(i), afterSteps: drops * 10)
+                drops += 1
+            }
         }
-        return nil
+        if Motion.reduced {
+            world.runUntilSettled()
+        } else {
+            speed = 1.45
+            run()
+        }
+    }
+
+    private func resize(_ i: Int) {
+        let r = PebbleBuilder.radius(bytes: stones[i].pebble.bytes, scale: scale)
+        stones[i].radius = r
+        stones[i].outline = Self.scaled(stones[i].unitOutline, r)
+        world.resize(i, radius: r)
+    }
+
+    // MARK: Pointer and keyboard (stage coordinates)
+
+    /// The pebble under a point. Small pebbles get a little extra reach so they're easy to hit.
+    func stoneIndex(at point: CGPoint) -> Int? {
+        let p = layout.jarPoint(point)
+        var best: (index: Int, score: Double)?
+        for i in stones.indices where isPresent(i) {
+            let b = world.bodies[i]
+            let d = hypot(Double(p.x) - b.x, Double(p.y) - b.y)
+            guard d <= max(b.radius, 12) else { continue }
+            let score = d - b.radius
+            if best == nil || score < best!.score { best = (i, score) }
+        }
+        return best?.index
+    }
+
+    func canPickUp(_ i: Int) -> Bool {
+        stones[i].pebble.isMovable && isRevealed(i) && isPresent(i)
     }
 
     func pickUp(_ i: Int, at point: CGPoint) {
-        guard stones[i].pebble.isMovable, revealed.contains(stones[i].id) else { return }
-        held = (i, point)
-        lidOpen = true
-        world.remove(i)
-        run()
+        guard canPickUp(i) else { return }
+        let c = center(of: i)
+        held = Held(index: i, center: c, grab: CGSize(width: point.x - c.x, height: point.y - c.y))
+        returning = nil
+        hoverID = nil
     }
 
     func moveHeld(to point: CGPoint) {
-        guard let h = held else { return }
-        held = (h.index, point)
+        guard var h = held else { return }
+        let r = CGFloat(stones[h.index].radius)
+        h.center = CGPoint(x: min(layout.size.width - r, max(r, point.x - h.grab.width)),
+                           y: min(layout.size.height - r, max(r, point.y - h.grab.height)))
+        held = h
     }
 
-    /// Let go: the pebble drops back into the jar through the neck. If it was over the Trash, the
-    /// caller asks the user to confirm first; it only crumbles once the items are really gone.
+    var heldOverTrash: Bool { held.map { layout.trashDropZone.contains($0.center) } ?? false }
+
+    /// Let go. The pebble glides back to its place; if it was over the Trash, the caller asks the user
+    /// to confirm, and it only crumbles once its items are really gone.
     func release() -> (pebble: Pebble, overTrash: Bool)? {
         guard let h = held else { return nil }
+        let over = heldOverTrash
         held = nil
-        let over = Stage.trashFrame.insetBy(dx: -24, dy: -40).contains(h.point)
-        let r = world.bodies[h.index].radius
-        let x = min(JarGeometry.neckRight - r, max(JarGeometry.neckLeft + r, Double(h.point.x - Stage.jarOrigin.x)))
-        world.place(h.index, x: x, y: 10)
-        lidOpen = false
-        run()
+        glideBack(h)
         return (stones[h.index].pebble, over)
     }
 
-    // MARK: Derived
+    func cancelHeld() {
+        guard let h = held else { return }
+        held = nil
+        glideBack(h)
+    }
 
-    var pileTop: Double { world.pileTop }
+    private func glideBack(_ h: Held) {
+        guard !Motion.reduced else { return }
+        returning = Returning(index: h.index, from: h.center, start: Date())
+        run()
+    }
 
-    func isRevealed(_ i: Int) -> Bool { revealed.contains(stones[i].id) }
+    /// Where a returning pebble is drawn right now.
+    func returningCenter(at date: Date) -> CGPoint? {
+        guard let r = returning else { return nil }
+        let t = min(1, max(0, date.timeIntervalSince(r.start) / Returning.duration))
+        let e = 1 - pow(1 - t, 3)
+        let to = center(of: r.index)
+        return CGPoint(x: r.from.x + (to.x - r.from.x) * e, y: r.from.y + (to.y - r.from.y) * e)
+    }
+
+    /// Arrow keys: move to the nearest pebble in that direction (the biggest one first).
+    func moveKeyFocus(dx: Double, dy: Double) {
+        let candidates = stones.indices.filter(isPresent)
+        guard !candidates.isEmpty else { return }
+        guard let cur = focusedIndex, candidates.contains(cur) else {
+            hoverID = candidates.max { stones[$0].pebble.bytes < stones[$1].pebble.bytes }.map { stones[$0].id }
+            return
+        }
+        let a = world.bodies[cur]
+        var best: (index: Int, score: Double)?
+        for i in candidates where i != cur {
+            let b = world.bodies[i]
+            let vx = b.x - a.x, vy = b.y - a.y
+            let along = vx * dx + vy * dy
+            guard along > 1 else { continue }
+            let score = along + abs(vx * dy - vy * dx) * 2
+            if best == nil || score < best!.score { best = (i, score) }
+        }
+        if let best { hoverID = stones[best.index].id }
+    }
+
+    // MARK: Explanations
+
+    func infoKind(of pebble: Pebble) -> JarInfo.Kind? {
+        switch pebble.kind {
+        case .context(let id): return id == "apps" ? JarInfo.Kind.apps : JarInfo.Kind.files
+        case .system: return .system
+        case .found: return nil
+        }
+    }
+
+    /// Explain a pebble that isn't Kipple's to clean.
+    func showInfo(for i: Int) {
+        guard let kind = infoKind(of: stones[i].pebble) else { return }
+        let total = stones.indices.filter { isPresent($0) && infoKind(of: stones[$0].pebble) == kind }
+            .reduce(Int64(0)) { $0 + stones[$1].pebble.bytes }
+        let c = center(of: i)
+        info = JarInfo(id: stones[i].id, kind: kind, bytes: total,
+                       anchor: UnitPoint(x: c.x / layout.size.width, y: c.y / layout.size.height))
+    }
+
+    /// Explain a kind, pointing at its biggest pebble (the legend asks for it).
+    func showInfo(kind: JarInfo.Kind) {
+        let match = stones.indices.filter { isPresent($0) && infoKind(of: stones[$0].pebble) == kind }
+        guard let i = match.max(by: { stones[$0].pebble.bytes < stones[$1].pebble.bytes }) else { return }
+        showInfo(for: i)
+    }
+
+    // MARK: Focus
 
     func matchesFocus(_ stone: Stone) -> Bool {
         guard let focus else { return true }
@@ -224,50 +536,42 @@ final class JarModel {
 
     private func run() {
         lastActivity = Date()
-        guard loop == nil else { return }
+        guard isVisible, !Motion.isStatic, !ticker.isRunning else { return }
         lastTick = nil
-        loop = Task { [weak self] in
-            while !Task.isCancelled {
-                guard let self else { return }
-                if !self.tick(Date()) { break }
-                try? await Task.sleep(for: .milliseconds(16))
-            }
-            // stop() already cleared it, and may have started a new loop since.
-            if !Task.isCancelled { self?.loop = nil }
-        }
+        ticker.start()
     }
 
-    private func stop() {
-        loop?.cancel()
-        loop = nil
-    }
-
-    /// Advance the world by real time (a slow frame rate never slows the story). Returns false when there's nothing left to animate.
+    /// Advance by real time (a slow frame never slows the story). Returns false when there's nothing left to animate.
     private func tick(_ now: Date) -> Bool {
-        let elapsed = min(1.0, now.timeIntervalSince(lastTick ?? now))
+        guard isVisible else { return false }
+        // After a stall, skip ahead instead of running hundreds of steps in one frame.
+        let elapsed = min(0.1, now.timeIntervalSince(lastTick ?? now))
         lastTick = now
         stepDebt += elapsed * JarWorld.stepsPerSecond * speed
-        var w = world
-        var steps = 0
-        while stepDebt >= 1 && steps < 600 {
-            w.step()
-            stepDebt -= 1
-            steps += 1
+        if stepDebt >= 1 {
+            var w = world
+            var steps = 0
+            while stepDebt >= 1 && steps < 120 {
+                w.step()
+                stepDebt -= 1
+                steps += 1
+            }
+            if steps == 120 { stepDebt = 0 }
+            world = w
         }
-        world = w
         let idle = now.timeIntervalSince(lastActivity)
         // Reveal once the pour is quiet, or after a few seconds whatever the pile is doing.
-        if (world.isQuiet || (idle > 3 && !world.hasPendingEvents)) && revealStart == nil && revealed.count < stones.count {
+        if revealStart == nil && revealed.count < stones.count && (world.isQuiet || (idle > 3 && !world.hasPendingEvents)) {
             revealStart = now
         }
         if let revealStart {
             revealBand(progress: now.timeIntervalSince(revealStart) / 1.6)
         }
-        if !dust.isEmpty { dust.removeAll { $0.end < now } }
-        if dust.isEmpty && lidOpen && held == nil && !world.hasPendingEvents { lidOpen = false }
+        if dust.contains(where: { $0.end < now }) { dust.removeAll { $0.end < now } }
+        if let r = returning, now.timeIntervalSince(r.start) > Returning.duration { returning = nil }
+        if lidOpen && dust.isEmpty && !world.hasPendingEvents { lidOpen = false }
         let moving = !world.isSettled && (idle < 8 || world.hasPendingEvents)
-        let busy = moving || !dust.isEmpty || held != nil || (revealStart != nil && revealed.count < stones.count)
-        return busy
+        return moving || !dust.isEmpty || returning != nil || revealStart != nil
     }
 
     /// The scan band rises through the jar and each stone it passes shows what it really is.
@@ -282,34 +586,41 @@ final class JarModel {
         if progress >= 1 { revealStart = nil }
     }
 
-    /// Where the scan band is (jar units), while it runs.
+    /// Where the reveal band is (jar units), while it runs.
     var bandY: Double? {
         guard let revealStart else { return nil }
         let p = Date().timeIntervalSince(revealStart) / 1.6
         return p < 1 ? JarGeometry.floor - (JarGeometry.floor - JarGeometry.shoulder + 30) * p : nil
     }
 
-    private func spawnDust(from: CGPoint, radius: Double, stone: Stone, start: Date) {
-        let look = StoneColors.look(for: stone.pebble, iconTint: nil)
-        let colors = [Color(nsColor: look.base), Color(nsColor: look.dark)]
-        let mouth = Stage.trashMouth
-        let count = min(44, Int(12 + radius * 1.15))
+    // MARK: Dust
+
+    private static func speckCount(radius: Double) -> Int { min(44, Int(12 + radius * 1.15)) }
+
+    private func spawnDust(from i: Int, share: Double, start: Date) {
+        let b = world.bodies[i]
+        let from = center(of: i)
+        let look = look(for: stones[i].pebble)
+        let colors = [Color(nsColor: look.base), Color(nsColor: look.dark), Color(nsColor: look.light)]
+        let mouth = layout.trashMouth
+        let neckX = Double(layout.jarOrigin.x) + JarGeometry.middle, neckY = Double(layout.jarOrigin.y)
+        let count = max(4, Int(Double(Self.speckCount(radius: b.radius)) * share))
         for _ in 0..<count {
-            let a = Double.random(in: 0..<(2 * .pi)), rr = sqrt(Double.random(in: 0...1)) * radius * 0.85
+            let a = Double.random(in: 0..<(2 * .pi)), rr = sqrt(Double.random(in: 0...1)) * b.radius * 0.85
             let s0 = CGPoint(x: Double(from.x) + cos(a) * rr, y: Double(from.y) + sin(a) * rr)
-            let neck = CGPoint(x: Stage.jarOrigin.x + 190 + .random(in: -44...44), y: Stage.jarOrigin.y + .random(in: 16...36))
-            let end = CGPoint(x: mouth.x + .random(in: -22...22), y: mouth.y + .random(in: -2...8))
+            let neck = CGPoint(x: neckX + .random(in: -44...44), y: neckY + .random(in: 16...36))
+            let end = CGPoint(x: Double(mouth.x) + .random(in: -22...22), y: Double(mouth.y) + .random(in: -2...8))
             let c1 = CGPoint(x: s0.x + (neck.x - s0.x) * 0.3, y: neck.y + 40)
             let c2 = CGPoint(x: (neck.x + end.x) / 2 + .random(in: -24...24), y: min(neck.y, end.y) - .random(in: 10...44))
             var pts: [CGPoint] = []
-            for j in 0...5 { pts.append(quad(s0, c1, neck, Double(j) / 5)) }
-            for j in 1...6 { pts.append(quad(neck, c2, end, Double(j) / 6)) }
+            for j in 0...5 { pts.append(Self.quad(s0, c1, neck, Double(j) / 5)) }
+            for j in 1...6 { pts.append(Self.quad(neck, c2, end, Double(j) / 6)) }
             dust.append(Dust(start: start.addingTimeInterval(.random(in: 0...0.3)), duration: .random(in: 1.45...1.85),
                              points: pts, color: colors.randomElement()!, size: .random(in: 2...4.6)))
         }
     }
 
-    private func quad(_ a: CGPoint, _ c: CGPoint, _ b: CGPoint, _ t: Double) -> CGPoint {
+    private static func quad(_ a: CGPoint, _ c: CGPoint, _ b: CGPoint, _ t: Double) -> CGPoint {
         let u = 1 - t
         let w0 = u * u, w1 = 2 * u * t, w2 = t * t
         let x: Double = w0 * Double(a.x) + w1 * Double(c.x) + w2 * Double(b.x)
@@ -317,11 +628,13 @@ final class JarModel {
         return CGPoint(x: x, y: y)
     }
 
-    /// A smooth, slightly irregular pebble outline centred on 0,0 (same recipe as the website).
-    static func stonePath(radius r: Double, rng: inout SeededRandom, amount: Double = 0.13, points n: Int = 9) -> Path {
+    // MARK: Shapes
+
+    /// A smooth, slightly irregular pebble outline of radius 1 centred on 0,0 (same recipe as the website).
+    static func stonePath(rng: inout SeededRandom, amount: Double = 0.13, points n: Int = 9) -> Path {
         let rot = rng.next() * 2 * .pi, squash = 0.86 + rng.next() * 0.12
         let pts: [CGPoint] = (0..<n).map { i in
-            let a = rot + Double(i) / Double(n) * 2 * .pi, rr = r * (1 - amount / 2 + rng.next() * amount)
+            let a = rot + Double(i) / Double(n) * 2 * .pi, rr = 1 - amount / 2 + rng.next() * amount
             return CGPoint(x: cos(a) * rr, y: sin(a) * rr * squash)
         }
         func mid(_ p: CGPoint, _ q: CGPoint) -> CGPoint { CGPoint(x: (p.x + q.x) / 2, y: (p.y + q.y) / 2) }
@@ -331,4 +644,37 @@ final class JarModel {
         path.closeSubpath()
         return path
     }
+
+    static func scaled(_ unit: Path, _ r: Double) -> Path {
+        unit.applying(CGAffineTransform(scaleX: r, y: r))
+    }
+
+    // MARK: Screenshots
+
+    #if DEBUG
+    private var biggestSafe: Int? {
+        stones.indices.filter { stones[$0].pebble.isSafe && isPresent($0) }
+            .max { stones[$0].pebble.bytes < stones[$1].pebble.bytes }
+    }
+
+    func previewHover() { hoverID = biggestSafe.map { stones[$0].id } }
+
+    func previewDrag() {
+        guard let i = biggestSafe else { return }
+        held = Held(index: i, center: CGPoint(x: layout.trashFrame.midX - 34, y: layout.trashFrame.minY - 8), grab: .zero)
+    }
+
+    func previewDust() {
+        let start = Date().addingTimeInterval(-0.25)
+        let safe = stones.indices.filter { stones[$0].pebble.isSafe && isPresent($0) }
+            .sorted { stones[$0].pebble.bytes > stones[$1].pebble.bytes }.prefix(3)
+        for i in safe {
+            spawnDust(from: i, share: 1, start: start)
+            dissolved.insert(stones[i].id)
+            world.remove(i)
+        }
+        world.runUntilSettled()
+        lidOpen = true
+    }
+    #endif
 }

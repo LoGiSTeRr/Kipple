@@ -116,6 +116,34 @@ enum ScreenshotRenderer {
                       m.previewCleanedSafe()
                   },
                   view: { AnyView(MainView()) }),
+            Shot(name: "04c-storage-hover", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.jar.previewHover()
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "04d-storage-drag", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.jar.previewDrag()
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "04e-storage-compact", size: CGSize(width: 700, height: 980),
+                  setup: sample.loaded,
+                  view: { AnyView(MainView()) }),
+            Shot(name: "04f-storage-dust", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.jar.previewDust()
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "04g-storage-rescan", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.phase = .scanning
+                      m.jar.beginScan()
+                  },
+                  view: { AnyView(MainView()) }),
             Shot(name: "05-detail-review", size: CGSize(width: 660, height: 680),
                   setup: sample.loaded,
                   view: { AnyView(DetailHost(id: "ios-backups")) }),

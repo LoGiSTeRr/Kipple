@@ -11,39 +11,47 @@ struct MainView: View {
                 EmergencyBanner()
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    StorageJarSection()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 22) {
+                        StorageJarSection()
+                            .zIndex(1)   // hover tips may reach over the list below
 
-                    if let report = model.report {
-                        if !model.fullDiskAccess && !model.hiddenByFullDiskAccess.isEmpty {
-                            FullDiskAccessBanner()
+                        if let report = model.report {
+                            if !model.fullDiskAccess && !model.hiddenByFullDiskAccess.isEmpty {
+                                FullDiskAccessBanner()
+                            }
+                            if model.fixableResults.isEmpty && model.phase == .finished {
+                                AllTidyCard()
+                            }
+                            if !model.foundResults.isEmpty {
+                                Text("Everything Kipple found")
+                                    .font(.serif(22))
+                                    .foregroundStyle(Paper.ink)
+                                    .padding(.top, 6)
+                            }
+                            RiskSection(risk: .safe, results: model.safeResults).id("section-safe")
+                            RiskSection(risk: .review, results: model.reviewResults).id("section-review")
+                            RiskSection(risk: .guideOnly, results: model.guideResults).id("section-guide")
+                            UnexplainedCard().id("section-system")
+                            ScanFooter(report: report)
                         }
-                        if model.fixableResults.isEmpty && model.phase == .finished {
-                            AllTidyCard()
+                        if case .failed(let message) = model.phase {
+                            Label(message, systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.red)
+                                .card()
                         }
-                        if !model.foundResults.isEmpty {
-                            Text("Everything Kipple found")
-                                .font(.serif(22))
-                                .foregroundStyle(Paper.ink)
-                                .padding(.top, 6)
-                        }
-                        RiskSection(risk: .safe, results: model.safeResults)
-                        RiskSection(risk: .review, results: model.reviewResults)
-                        RiskSection(risk: .guideOnly, results: model.guideResults)
-                        UnexplainedCard()
-                        ScanFooter(report: report)
                     }
-                    if case .failed(let message) = model.phase {
-                        Label(message, systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.red)
-                            .card()
-                    }
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 20)
+                    .frame(maxWidth: StageLayout.wide.size.width + 48)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 20)
-                .frame(maxWidth: 980)
-                .frame(maxWidth: .infinity)
+                .onChange(of: model.jar.scrollRequest) { _, target in
+                    guard let target else { return }
+                    withAnimation(.easeInOut(duration: 0.45)) { proxy.scrollTo(target, anchor: .top) }
+                    model.jar.scrollRequest = nil
+                }
             }
         }
         .background(Paper.background)

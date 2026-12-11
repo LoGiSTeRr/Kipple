@@ -132,6 +132,88 @@ final class JarTests: XCTestCase {
         XCTAssertGreaterThan(world.pileTop, before)
     }
 
+    // MARK: Trash, duplicates, cleaning
+
+    private func trashResult(_ status: CulpritStatus, gb: Double = 0) -> CulpritResult {
+        let trash = Culprit(id: PebbleBuilder.trashCulpritID, name: "Trash", category: .leftovers, symbol: "trash",
+                            risk: .safe, fix: .action, action: .emptyTrash)
+        let items = gb > 0 ? [ScanItem(id: "/Users/me/.Trash", title: "Everything in the Trash", bytes: Int64(gb * 1e9))] : []
+        return CulpritResult(culprit: trash, status: status, items: items)
+    }
+
+    func testTheTrashIsTheBinNotAPebble() {
+        var r = report()
+        r.results.append(trashResult(.found, gb: 5))
+        let pebbles = PebbleBuilder.pebbles(from: r)
+        XCTAssertFalse(pebbles.contains { $0.culpritID == PebbleBuilder.trashCulpritID })
+        XCTAssertEqual(PebbleBuilder.trashBytes(in: r), 5 * gb)
+
+        var empty = report()
+        empty.results.append(trashResult(.empty))
+        XCTAssertEqual(PebbleBuilder.trashBytes(in: empty), 0)
+
+        var hidden = report()
+        hidden.results.append(trashResult(.needsFullDiskAccess))
+        XCTAssertNil(PebbleBuilder.trashBytes(in: hidden), "unknown is not the same as empty")
+        XCTAssertNil(PebbleBuilder.trashBytes(in: report()))
+    }
+
+    func testAFolderListedByTwoCulpritsIsShownOnce() {
+        var r = report()
+        let other = Culprit(id: "also-adobe", name: "Also Adobe", category: .caches, symbol: "film", risk: .safe)
+        r.results.append(CulpritResult(culprit: other, status: .found, items: [ScanItem(id: "adobe", title: "adobe", bytes: 11 * gb)]))
+        let pebbles = PebbleBuilder.pebbles(from: r)
+        XCTAssertEqual(pebbles.flatMap(\.itemIDs).filter { $0 == "adobe" }.count, 1)
+        XCTAssertFalse(pebbles.contains { $0.culpritID == "also-adobe" })
+    }
+
+    func testOnlyTheBiggestContextStoneIsNamed() {
+        let pebbles = PebbleBuilder.pebbles(from: report())
+        let apps = pebbles.filter { $0.kind == .context(bucketID: "apps") }
+        XCTAssertGreaterThan(apps.count, 1)
+        XCTAssertEqual(apps.filter { !$0.shortName.isEmpty }.count, 1)
+        XCTAssertEqual(apps.first?.shortName, "Apps")
+        XCTAssertEqual(apps.first?.bytes, apps.map(\.bytes).max(), "the named stone is the biggest")
+    }
+
+    func testRemovalAccountsForEveryItem() {
+        let pebbles = PebbleBuilder.pebbles(from: report())
+        let caches = pebbles.indices.filter { pebbles[$0].culpritID == "app-caches" }
+        let shared = caches.last!                                   // the shared tail: slack, telegram, tiny
+        let spotify = caches.first!
+        let removed: Set<String> = ["spotify", "slack", "phone-a"]
+        let inTrash: Set<String> = ["spotify", "slack"]             // phone-a was deleted for good
+        let r = PebbleBuilder.removal(of: pebbles, removed: removed, inTrash: inTrash)
+        XCTAssertTrue(r.gone.contains(spotify))
+        XCTAssertTrue(r.shrunk.contains(shared))
+        XCTAssertEqual(r.cleanedBytes, Int64(2.2 * 1e9) + Int64(1.2 * 1e9) + 28 * gb)
+        XCTAssertEqual(r.trashBytes, Int64(2.2 * 1e9) + Int64(1.2 * 1e9))
+        XCTAssertTrue(PebbleBuilder.removal(of: pebbles, removed: removed, inTrash: inTrash, skipping: [spotify]).gone.allSatisfy { $0 != spotify })
+    }
+
+    func testRemovingAndRestoringItemsRoundTrips() {
+        let pebbles = PebbleBuilder.pebbles(from: report())
+        let shared = pebbles.last { $0.culpritID == "app-caches" }!
+        let smaller = shared.removing(["slack"])
+        XCTAssertEqual(smaller.itemIDs.count, shared.itemIDs.count - 1)
+        XCTAssertEqual(smaller.bytes, shared.bytes - Int64(1.2 * 1e9))
+        let back = smaller.restoring(["slack", "not-mine"], from: shared)
+        XCTAssertEqual(Set(back.itemIDs), Set(shared.itemIDs))
+        XCTAssertEqual(back.bytes, shared.bytes)
+        XCTAssertEqual(back.restoring(["slack"], from: shared).bytes, shared.bytes, "restoring twice adds nothing")
+    }
+
+    func testResizedStonesStayInsideTheJar() {
+        var world = pour(usedFraction: 0.9)
+        let biggest = world.bodies.indices.max { world.bodies[$0].radius < world.bodies[$1].radius }!
+        world.resize(biggest, radius: world.bodies[biggest].radius * 0.5)
+        world.runUntilSettled()
+        XCTAssertTrue(world.isSettled)
+        let b = world.bodies[biggest]
+        XCTAssertGreaterThanOrEqual(b.x - b.radius, JarGeometry.left - 0.5)
+        XCTAssertLessThanOrEqual(b.y + b.radius, JarGeometry.floor + 0.5)
+    }
+
     func testSeededRandomRepeats() {
         var a = SeededRandom(seed: 3), b = SeededRandom(seed: 3)
         for _ in 0..<10 {

@@ -8,18 +8,22 @@ public struct DiskInfo: Sendable, Equatable {
     /// What Settings shows as available (includes purgeable space).
     public var availableBytes: Int64
     public var usedBytes: Int64 { max(0, totalBytes - availableBytes) }
+    /// The volume's name as Finder shows it ("Macintosh HD"), when known.
+    public var name: String?
 
-    public init(totalBytes: Int64, availableBytes: Int64) {
+    public init(totalBytes: Int64, availableBytes: Int64, name: String? = nil) {
         self.totalBytes = totalBytes
         self.availableBytes = availableBytes
+        self.name = name
     }
 
     public static func current(for url: URL = FileManager.default.homeDirectoryForCurrentUser) -> DiskInfo? {
         guard let v = try? url.resourceValues(forKeys: [
             .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey,
+            .volumeLocalizedNameKey,
         ]), let total = v.volumeTotalCapacity else { return nil }
         let available = v.volumeAvailableCapacityForImportantUsage ?? Int64(v.volumeAvailableCapacity ?? 0)
-        return DiskInfo(totalBytes: Int64(total), availableBytes: available)
+        return DiskInfo(totalBytes: Int64(total), availableBytes: available, name: v.volumeLocalizedName)
     }
 
     public static let emergencyThreshold: Int64 = 10 * 1_000_000_000
