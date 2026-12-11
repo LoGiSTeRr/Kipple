@@ -357,9 +357,17 @@ final class AppModel {
         return FixPlan(culprit: culprit, items: items)
     }
 
+    #if DEBUG
+    /// Flow tests: culprits for their throwaway folder, so the real Fixer (and its path guard) can clean it.
+    @ObservationIgnored var extraCulprits: [Culprit] = []
+    private var fixerCulprits: [Culprit] { catalog.culprits + extraCulprits }
+    #else
+    private var fixerCulprits: [Culprit] { catalog.culprits }
+    #endif
+
     private func makeFixer() -> Fixer {
         Fixer(
-            pathGuard: PathGuard(culprits: catalog.culprits),
+            pathGuard: PathGuard(culprits: fixerCulprits),
             privileged: AppleScriptPrivileged(),
             log: removalLog
         )

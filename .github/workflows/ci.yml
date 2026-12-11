@@ -102,6 +102,20 @@ jobs:
           cat ci-out/screenshots.log
           exit $status
 
+      - name: Flow tests (real files in a throwaway folder - Tidy sort and Undo, clean to the Trash and Put Back)
+        id: flow
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          APP=build/DebugData/Build/Products/Debug/Kipple.app
+          [ -d "$APP" ] || { echo "debug app missing"; exit 1; }
+          mkdir -p ci-out/flow
+          defaults delete app.kipple.Kipple > /dev/null 2>&1 || true
+          set +e
+          KIPPLE_FLOW_TEST="$PWD/ci-out/flow" perl -e 'alarm 360; exec @ARGV' "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES > ci-out/flow.log 2>&1
+          status=$?
+          cat ci-out/flow/flow.md 2>/dev/null || tail -40 ci-out/flow.log
+          exit $status
+
       - name: Launch smoke test (app must start and sit idle, not spin)
         id: smoke
         if: always() && steps.build.outcome == 'success'
@@ -143,6 +157,7 @@ jobs:
             echo "- Unit tests: ${{ steps.tests.outcome }}"
             echo "- Build: ${{ steps.build.outcome }}"
             echo "- Screenshots: ${{ steps.screenshots.outcome }}"
+            echo "- Flow tests: ${{ steps.flow.outcome }}"
             echo "- Launch smoke test: ${{ steps.smoke.outcome }}"
             echo "- Real-disk scan: ${{ steps.benchmark.outcome }}"
             echo
@@ -154,6 +169,8 @@ jobs:
             echo '```'
             grep -E 'error:|failed|Fatal' ci-out/test.log 2>/dev/null | head -150 || true
             echo '```'
+            echo
+            cat ci-out/flow/flow.md 2>/dev/null || echo "(no flow report)"
           } > ci-out/SUMMARY.md
           cat ci-out/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
 

@@ -542,7 +542,7 @@ final class JarModel {
 
     private func run() {
         lastActivity = clock
-        guard isVisible, !Motion.isStatic, !ticker.isRunning else { return }
+        guard isVisible, !Motion.isStatic, !filming, !ticker.isRunning else { return }
         lastTick = nil
         ticker.start()
     }

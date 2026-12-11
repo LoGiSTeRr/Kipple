@@ -74,6 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
         ScreenshotRenderer.runIfRequested()
         ScreenshotRenderer.runBenchmarkIfRequested()
+        FlowTests.runIfRequested()
         #endif
     }
 
