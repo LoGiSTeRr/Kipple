@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · Kipple</title>
+  <meta name="description" content="What Kipple does with your data: your files never leave your Mac. The app goes online for license checks and update checks, nothing else.">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .legal { max-width: 680px; margin: 0 auto; padding: 56px 20px 80px; }
+    .legal .back { display: inline-flex; gap: 8px; align-items: center; color: var(--ink-2); text-decoration: none; font-size: 14px; }
+    .legal .back img { width: 22px; height: 22px; }
+    .legal h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(34px, 6vw, 46px); line-height: 1.1; margin: 28px 0 8px; color: var(--ink); }
+    .legal .lead { font-size: 18px; color: var(--ink-2); margin: 0 0 8px; }
+    .legal .date { font-size: 13px; color: #8b8377; margin: 0 0 36px; }
+    .legal h2 { font-family: var(--serif); font-weight: 600; font-size: 23px; margin: 40px 0 10px; color: var(--ink); }
+    .legal p, .legal li { font-size: 16px; line-height: 1.65; color: var(--ink-2); }
+    .legal ul { padding-left: 20px; }
+    .legal li { margin: 6px 0; }
+    .legal b { color: var(--ink); }
+    .legal a { color: var(--accent); }
+    .legal .box { background: var(--card); border: 1px solid rgba(66, 48, 20, 0.1); border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
+  </style>
+</head>
+<body>
+<main class="legal">
+  <a class="back" href="index.html"><img src="assets/icon.png" alt="">Kipple</a>
+  <h1>Privacy</h1>
+  <p class="lead">Your files never leave your Mac.</p>
+  <p class="date">Last updated December 2026</p>
+
+  <div class="box">
+    <p><b>In short:</b> Kipple looks at your disk and reads your files on your Mac, with Apple's own on-device tools.
+    It has no account and no tracking. It goes online for exactly two things: checking your license and checking
+    for updates.</p>
+  </div>
+
+  <h2>What stays on your Mac</h2>
+  <ul>
+    <li><b>Your files and what's in them.</b> Sizes, names, and the text Kipple reads from PDFs, scans and screenshots
+      to suggest a clear name. None of it is uploaded, ever.</li>
+    <li><b>What Kipple changes.</b> The Removal Log and the History of renames and moves are kept in
+      <code>~/Library/Application Support/Kipple</code> on your Mac, so everything can be undone.</li>
+    <li><b>Your settings</b>, such as where sorted files go, and the size history the optional menu bar watcher uses
+      to spot fast-growing folders.</li>
+  </ul>
+
+  <h2>What goes online, and why</h2>
+  <ul>
+    <li><b>License checks.</b> When you enter your license key, and about once a week after that, Kipple sends your
+      key and an anonymous ID for your Mac to Kipple's license server. The ID is a one-way hash of your Mac's
+      hardware ID: it can't be turned back into the hardware ID, and it isn't used for anything else. The server asks
+      Whop whether the key is valid and records which Mac it's active on, so one purchase works on one Mac at a time.
+      Nothing about your files is sent. Kipple keeps working offline for a month between checks.</li>
+    <li><b>Update checks.</b> Kipple asks its update feed whether a newer version exists, and downloads it if you
+      choose to update. Only Kipple's version number is sent with these checks: nothing about your Mac or your files.</li>
+  </ul>
+  <p>That's all. Kipple has no analytics, no crash reporting service and no advertising.</p>
+
+  <h2>Buying Kipple</h2>
+  <p>Payments are handled by <a href="https://whop.com">Whop</a>; Kipple never sees your card. Whop's own privacy
+    policy covers the checkout. Whop shares the details of your purchase (such as your email address and your order)
+    with us, so we can help if you have a problem with your license. We don't use them for anything else and never
+    sell them.</p>
+
+  <h2>This website</h2>
+  <p>The site has no trackers, analytics or cookies. Like every website, it's served by a hosting provider that may
+    keep standard, short-lived server logs (such as IP addresses) for security.</p>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li>To stop license checks, choose <b>Remove License from This Mac</b> in Kipple's Settings. Kipple then works as
+      the free version.</li>
+    <li>To delete Kipple's logs and history, quit it and delete <code>~/Library/Application Support/Kipple</code>.
+      Removing the app the usual way (dragging it to the Trash) leaves your files exactly as they are.</li>
+    <li>For anything about your purchase data, email us and we'll help.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Questions? <a href="mailto:hello@kipple.app">hello@kipple.app</a></p>
+</main>
+</body>
+</html>
