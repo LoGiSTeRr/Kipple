@@ -7,6 +7,10 @@ struct KippleApp: App {
     @State private var model = AppModel()
     @State private var updater = UpdaterModel()
 
+    init() {
+        BundledFonts.register()
+    }
+
     var body: some Scene {
         Window("Kipple", id: WindowID.main) {
             RootView()

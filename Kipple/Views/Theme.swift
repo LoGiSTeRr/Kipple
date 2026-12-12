@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import CoreText
 import KippleCore
 
 /// The landing page's look: warm paper, a serif for headings, teal for good news, red for trouble.
@@ -75,10 +76,26 @@ struct WidthReader: View {
     }
 }
 
+/// The site's heading font, Shippori Mincho SemiBold (SIL Open Font License, license in Resources), bundled with the app.
+enum BundledFonts {
+    static let serifName = "ShipporiMincho-SemiBold"
+
+    /// Call once at launch, before any view draws.
+    static func register() {
+        for url in Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? [] {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+    }
+
+    /// If the font somehow didn't load, headings fall back to Apple's serif (New York), never to plain sans.
+    static let hasSerif: Bool = NSFont(name: serifName, size: 12) != nil
+}
+
 extension Font {
-    /// The heading serif (New York): the app's stand-in for the site's Shippori Mincho.
+    /// The heading serif: the site's Shippori Mincho (it has one weight, SemiBold), or New York as a fallback.
     static func serif(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {
-        .system(size: size, weight: weight, design: .serif)
+        BundledFonts.hasSerif ? .custom(BundledFonts.serifName, fixedSize: size)
+                              : .system(size: size, weight: weight, design: .serif)
     }
 }
 
