@@ -14,10 +14,13 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     env:
-      KEYCHAIN_PATH: ${{ runner.temp }}/kipple-signing.keychain-db
       NOTARY_PROFILE: kipple-notary
     steps:
       - uses: actions/checkout@v4
+
+      # The runner context isn't available in job-level env (GitHub rejects the whole workflow), so set it here.
+      - name: Paths
+        run: echo "KEYCHAIN_PATH=$RUNNER_TEMP/kipple-signing.keychain-db" >> "$GITHUB_ENV"
 
       - name: Install XcodeGen
         run: brew install xcodegen

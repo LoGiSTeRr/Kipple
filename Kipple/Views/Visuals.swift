@@ -64,7 +64,7 @@ struct WelcomeArt: View {
 /// A small jar of pebbles, settled with the app's own physics so it looks like the real thing.
 struct MiniJar: View {
     private static let pebbles: [(x: Double, y: Double, r: Double, color: UInt32)] = {
-        let radii: [Double] = [62, 54, 48, 44, 40, 36, 34, 30, 28, 26, 24, 22, 20]
+        let radii: [Double] = [62, 56, 50, 46, 44, 40, 38, 36, 34, 32, 30, 28, 26, 24, 24, 22, 20, 18]
         let colors: [UInt32] = [0xE0A35A, 0x9AABC6, 0xA69BDA, 0x7FD3A0, 0xDCC08C, 0x78A9E6, 0xE097B4,
                                 0xC9C3B8, 0xE8A387, 0x73B9E6, 0xDCC08C, 0x9C8FE0, 0xC4B098]
         var rng = SeededRandom(seed: 3)

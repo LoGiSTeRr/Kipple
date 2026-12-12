@@ -57,6 +57,10 @@ enum FlowTests {
         try? fm.removeItem(at: root)
         lines = ["# Flow tests", ""]
         let model = AppModel()
+        // A new model loads the license in the background; let that finish first, or it could turn the
+        // test's Pro back into Free halfway through (and Sort would open the license sheet instead).
+        await model.loadLicense()
+        try? await Task.sleep(for: .seconds(1))
         await storageFlow(model, root: root, out: out)
         await tidyFlow(model, root: root, out: out)
         try? fm.removeItem(at: root)
@@ -163,6 +167,7 @@ enum FlowTests {
         lines += plan.items.filter { !$0.changesSomething }.map { "    - \($0.oldName) stays (\($0.status))" }
         snapshot(AppShell(), model, size: CGSize(width: 1200, height: 860), to: out.appendingPathComponent("flow-tidy-ready.png"))
 
+        check(model.isPro, "Pro is on for the sort")
         tidy.apply(folder)
         let finished = await wait(60) { tidy.phase(folder).isDone || (tidy.phase(folder) == .ready && !tidy.lastFailures.isEmpty) }
         check(finished && tidy.phase(folder).isDone,

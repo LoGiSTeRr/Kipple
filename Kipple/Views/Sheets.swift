@@ -383,8 +383,8 @@ struct FixResultView: View {
             VStack(spacing: 6) {
                 Text(headline).font(.serif(26)).foregroundStyle(Paper.ink).multilineTextAlignment(.center)
                 if summary.movedToTrash {
-                    Text("The space comes back when the Trash is emptied. Changed your mind? Open the Trash and choose Put Back, or use the Removal Log.")
-                        .foregroundStyle(.secondary)
+                    Text("The space comes back when the Trash is emptied. Changed your mind? Put Back is right under the jar, and in the Removal Log.")
+                        .foregroundStyle(Paper.muted)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }

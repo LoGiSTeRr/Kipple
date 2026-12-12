@@ -86,7 +86,7 @@ struct RemovalLogView: View {
     }
 
     private func status(_ e: RemovalLogEntry) -> (text: String, symbol: String, color: Color) {
-        if e.restored { return ("Put back", "arrow.uturn.backward.circle.fill", .green) }
+        if e.restored { return ("Put back", "arrow.uturn.backward.circle.fill", Paper.accent) }
         switch e.method {
         case .trash:
             return e.canPutBack ? ("In the Trash", "trash.fill", .secondary) : ("Trash emptied", "checkmark.circle", .secondary)
@@ -170,7 +170,7 @@ struct SettingsView: View {
                 LabeledContent {
                     Label(model.fullDiskAccess ? "On" : "Off",
                           systemImage: model.fullDiskAccess ? "checkmark.circle.fill" : "minus.circle")
-                        .foregroundStyle(model.fullDiskAccess ? Color.green : Color.secondary)
+                        .foregroundStyle(model.fullDiskAccess ? Paper.accent : Color.secondary)
                 } label: {
                     Text("Full Disk Access")
                 }
@@ -187,7 +187,7 @@ struct SettingsView: View {
                 LabeledContent("Status") {
                     switch model.licenseState {
                     case .free: Text("Free")
-                    case .pro(let licensee): Label("Pro · \(licensee)", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
+                    case .pro(let licensee): Label("Pro · \(licensee)", systemImage: "checkmark.seal.fill").foregroundStyle(Paper.accent)
                     }
                 }
                 if model.isPro {
