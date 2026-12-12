@@ -1,8 +1,38 @@
 import AppKit
 import SwiftUI
 import UserNotifications
+import IOKit
+import CryptoKit
 @preconcurrency import Sparkle
 import KippleCore
+
+// MARK: - License
+
+/// Which license check this build uses.
+enum LicenseServices {
+    static func make() -> any LicenseService {
+        if let raw = Bundle.main.object(forInfoDictionaryKey: "KippleLicenseServer") as? String,
+           let url = URL(string: raw), url.scheme == "https" {
+            return WhopLicenseService(endpoint: url, machine: MachineID.hashed, store: KeychainLicenseStore())
+        }
+        #if DEBUG
+        return StubLicenseService()        // development and CI only
+        #else
+        return UnconfiguredLicenseService() // a release without a server can never be unlocked by a made-up key
+        #endif
+    }
+}
+
+/// This Mac, for binding a license to one machine: a hash of its hardware UUID (the UUID never leaves the Mac).
+enum MachineID {
+    static let hashed: String = {
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPlatformExpertDevice"))
+        defer { IOObjectRelease(service) }
+        let uuid = IORegistryEntryCreateCFProperty(service, "IOPlatformUUID" as CFString, kCFAllocatorDefault, 0)?
+            .takeRetainedValue() as? String ?? "unknown-mac"
+        return SHA256.hash(data: Data("kipple:\(uuid)".utf8)).map { String(format: "%02x", $0) }.joined()
+    }()
+}
 
 // MARK: - App names & icons
 

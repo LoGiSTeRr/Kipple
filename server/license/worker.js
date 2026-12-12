@@ -1,0 +1,108 @@
+// Kipple license server: a tiny Cloudflare Worker between the app and Whop.
+//
+// Whop's rule: check keys from your own server, never from the software you ship, because the
+// account API key can read and change every membership. So the key lives here as a secret
+// (WHOP_API_KEY) and the app only ever talks to this Worker.
+//
+// POST /v1/activate   { key, machine }  -> { ok, status, expiresAt } or { ok: false, reason }
+// POST /v1/deactivate { key, machine }  -> { ok }
+//
+// `machine` is a SHA-256 hash of the Mac's hardware UUID (the app hashes it; the UUID itself never
+// leaves the Mac). A key is bound to the first Mac that activates it, through the membership's
+// metadata, and can be freed again from that Mac (Deactivate) or by the customer from their Whop orders.
+
+const VALID_STATUSES = new Set(["active", "trialing", "completed"]);
+const MACHINE_FIELD = "kipple_machine";
+const DEFAULT_BASE = "https://api.whop.com/api/v1";
+const DEFAULT_VERSION = "2026-12-09-3";
+
+export default {
+  async fetch(request, env) {
+    if (request.method !== "POST") return reply({ ok: false, reason: "method" }, 405);
+    const url = new URL(request.url);
+    if (url.pathname !== "/v1/activate" && url.pathname !== "/v1/deactivate") {
+      return reply({ ok: false, reason: "not_found" }, 404);
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return reply({ ok: false, reason: "bad_request" }, 400);
+    }
+    const key = typeof body?.key === "string" ? body.key.trim() : "";
+    const machine = typeof body?.machine === "string" ? body.machine.trim().toLowerCase() : "";
+    if (!/^[A-Za-z0-9_-]{6,128}$/.test(key) || !/^[a-f0-9]{64}$/.test(machine)) {
+      return reply({ ok: false, reason: "bad_request" }, 400);
+    }
+    if (!env.WHOP_API_KEY) return reply({ ok: false, reason: "not_configured" }, 503);
+
+    try {
+      return url.pathname === "/v1/activate"
+        ? await activate(key, machine, env)
+        : await deactivate(key, machine, env);
+    } catch {
+      return reply({ ok: false, reason: "upstream" }, 502);
+    }
+  },
+};
+
+/// Check the key with Whop, bind it to this Mac if it isn't bound yet.
+async function activate(key, machine, env) {
+  const membership = await findMembership(key, env);
+  if (!membership) return reply({ ok: false, reason: "unknown_key" }, 404);
+  if (!VALID_STATUSES.has(membership.status)) {
+    return reply({ ok: false, reason: "inactive", status: membership.status ?? null }, 403);
+  }
+  const bound = membership.metadata?.[MACHINE_FIELD];
+  if (bound && bound !== machine) return reply({ ok: false, reason: "other_mac" }, 409);
+  if (!bound) {
+    const res = await whop(env, `/memberships/${encodeURIComponent(membership.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ metadata: { [MACHINE_FIELD]: machine } }),
+    });
+    if (!res.ok) throw new Error(`whop ${res.status}`);
+  }
+  return reply({ ok: true, status: membership.status, expiresAt: membership.expires_at ?? null }, 200);
+}
+
+/// Free the key, but only from the Mac it's bound to.
+async function deactivate(key, machine, env) {
+  const membership = await findMembership(key, env);
+  if (membership && membership.metadata?.[MACHINE_FIELD] === machine) {
+    // An empty metadata object clears it (Kipple stores nothing else there).
+    const res = await whop(env, `/memberships/${encodeURIComponent(membership.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ metadata: {} }),
+    });
+    if (!res.ok) throw new Error(`whop ${res.status}`);
+  }
+  return reply({ ok: true }, 200);
+}
+
+/// Whop accepts a license key in place of a membership ID. An unknown key is a 404.
+async function findMembership(key, env) {
+  const res = await whop(env, `/memberships/${encodeURIComponent(key)}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`whop ${res.status}`);
+  return await res.json();
+}
+
+function whop(env, path, init = {}) {
+  return fetch((env.WHOP_API_BASE || DEFAULT_BASE) + path, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${env.WHOP_API_KEY}`,
+      "Api-Version-Date": env.WHOP_API_VERSION || DEFAULT_VERSION,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+  });
+}
+
+function reply(body, status) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}

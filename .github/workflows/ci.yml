@@ -35,6 +35,10 @@ jobs:
           bash scripts/build-site-data.sh
           git diff --exit-code site/culprits.js || { echo "::error::Run scripts/build-site-data.sh and commit site/culprits.js"; exit 1; }
 
+      - name: License server tests (Cloudflare Worker, Whop faked)
+        id: license
+        run: node --test server/license/worker.test.mjs 2>&1 | tee ci-out/license.log
+
       - name: Unit tests (KippleCore)
         id: tests
         run: |
@@ -155,6 +159,7 @@ jobs:
             echo "# CI for ${GITHUB_SHA::7}"
             echo
             echo "- Unit tests: ${{ steps.tests.outcome }}"
+            echo "- License server tests: ${{ steps.license.outcome }}"
             echo "- Build: ${{ steps.build.outcome }}"
             echo "- Screenshots: ${{ steps.screenshots.outcome }}"
             echo "- Flow tests: ${{ steps.flow.outcome }}"

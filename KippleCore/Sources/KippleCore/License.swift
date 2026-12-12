@@ -10,14 +10,23 @@ public enum LicenseState: Sendable, Equatable {
     }
 }
 
-public enum LicenseError: LocalizedError, Sendable {
+public enum LicenseError: LocalizedError, Sendable, Equatable {
     case invalidKey
     case network(String)
+    /// The purchase was refunded, or the membership ended.
+    case inactive
+    /// The key is active on another Mac.
+    case inUseElsewhere
+    /// This build has no license server (a release must never fall back to accepting any key).
+    case notConfigured
 
     public var errorDescription: String? {
         switch self {
         case .invalidKey: "That license key doesn't look right. Check for typos and try again."
         case .network(let m): "Couldn't check the license: \(m)"
+        case .inactive: "This license is no longer active (the purchase was refunded or has ended)."
+        case .inUseElsewhere: "This key is already active on another Mac. Deactivate it there (Settings › License), or reset it from your Whop orders page."
+        case .notConfigured: "License checks aren't set up in this build of Kipple."
         }
     }
 }

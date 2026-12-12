@@ -27,7 +27,11 @@ The Mac app works and passes CI, but still has the old look and flow.
 ## Phase 3: release wiring (once Phase 2 exists)
 
 1. Sparkle signing keys and an update feed hosted next to the site.
-2. Real Whop license check in place of StubLicenseService, with the Free/Pro split from the pricing table.
+2. Whop license check: done in code. `WhopLicenseService` (app) talks to Kipple's own license server, a
+   Cloudflare Worker in `server/license` that holds the Whop API key (Whop: never ship it in the app). Keys bind to
+   one Mac; weekly re-check, 30 days offline grace; releases without a server stay Free. Remaining: create the
+   product and API key, deploy the Worker, put its URL in Info.plist, and confirm against Whop's sandbox
+   (steps in `server/license/README.md`).
 3. Site: point the Buy and Download buttons at Whop and the download (`CONFIG` in site/main.js); real Help, Privacy and Contact pages.
 4. A signed, notarized .dmg built in CI.
 5. Safari/iPhone check of the site, and a social preview image.

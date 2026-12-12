@@ -42,5 +42,8 @@
 	<!-- Kipple -->
 	<key>KipplePurchaseURL</key>
 	<string>https://kipple.app/buy</string>
+	<!-- The license server (server/license, a Cloudflare Worker). Empty: debug builds use a stub, releases stay Free. -->
+	<key>KippleLicenseServer</key>
+	<string></string>
 </dict>
 </plist>

@@ -1,0 +1,15 @@
+# Kipple license server (Cloudflare Worker). See README.md.
+name = "kipple-license"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Production Whop by default. For testing against Whop's sandbox:
+#   wrangler deploy --env sandbox
+[vars]
+WHOP_API_BASE = "https://api.whop.com/api/v1"
+
+[env.sandbox.vars]
+WHOP_API_BASE = "https://sandbox-api.whop.com/api/v1"
+
+# The Whop API key is a secret, never in this file:
+#   wrangler secret put WHOP_API_KEY

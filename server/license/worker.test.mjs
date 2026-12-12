@@ -1,0 +1,137 @@
+// Tests for the license Worker, with Whop faked. Run: node --test (Node 18+).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import worker from "./worker.js";
+
+const MACHINE = "a".repeat(64);
+const OTHER = "b".repeat(64);
+const KEY = "K-ABCDE-12345";
+const env = { WHOP_API_KEY: "secret-key", WHOP_API_BASE: "https://whop.test/api/v1" };
+
+/// Fake Whop: one membership (or none), records every call.
+function fakeWhop({ membership = null, status = 200, patchStatus = 200 } = {}) {
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url, method: init.method ?? "GET", headers: init.headers, body: init.body ? JSON.parse(init.body) : null });
+    if ((init.method ?? "GET") === "PATCH") return new Response("{}", { status: patchStatus });
+    if (status !== 200) return new Response("{}", { status });
+    if (!membership) return new Response("{}", { status: 404 });
+    return new Response(JSON.stringify(membership), { status: 200 });
+  };
+  return calls;
+}
+
+function call(path, body, method = "POST") {
+  return worker.fetch(new Request(`https://license.test${path}`, {
+    method, body: method === "POST" ? JSON.stringify(body) : undefined,
+  }), env);
+}
+
+const member = (extra = {}) => ({ id: "mem_1", status: "completed", metadata: {}, license_key: KEY, ...extra });
+
+test("a new key binds to this Mac", async () => {
+  const calls = fakeWhop({ membership: member() });
+  const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, status: "completed", expiresAt: null });
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, `https://whop.test/api/v1/memberships/${KEY}`);
+  assert.equal(calls[0].headers.Authorization, "Bearer secret-key");
+  assert.ok(calls[0].headers["Api-Version-Date"]);
+  assert.equal(calls[1].method, "PATCH");
+  assert.equal(calls[1].url, "https://whop.test/api/v1/memberships/mem_1");
+  assert.deepEqual(calls[1].body, { metadata: { kipple_machine: MACHINE } });
+});
+
+test("the same Mac again is fine and changes nothing", async () => {
+  const calls = fakeWhop({ membership: member({ metadata: { kipple_machine: MACHINE } }) });
+  const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).ok, true);
+  assert.equal(calls.length, 1, "no write when already bound here");
+});
+
+test("a key bound to another Mac is refused", async () => {
+  const calls = fakeWhop({ membership: member({ metadata: { kipple_machine: OTHER } }) });
+  const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+  assert.equal(res.status, 409);
+  assert.deepEqual(await res.json(), { ok: false, reason: "other_mac" });
+  assert.equal(calls.length, 1, "never overwrites another Mac's binding");
+});
+
+test("an unknown key is a 404", async () => {
+  fakeWhop({ membership: null });
+  const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).reason, "unknown_key");
+});
+
+test("refunded or ended purchases are inactive", async () => {
+  for (const status of ["canceled", "expired", "past_due", "unresolved"]) {
+    const calls = fakeWhop({ membership: member({ status }) });
+    const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+    assert.equal(res.status, 403, status);
+    assert.deepEqual(await res.json(), { ok: false, reason: "inactive", status });
+    assert.equal(calls.length, 1, "no binding for an inactive key");
+  }
+});
+
+test("active and trialing count as valid too", async () => {
+  for (const status of ["active", "trialing"]) {
+    fakeWhop({ membership: member({ status }) });
+    const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+    assert.equal(res.status, 200, status);
+  }
+});
+
+test("bad input never reaches Whop", async () => {
+  const calls = fakeWhop({ membership: member() });
+  for (const body of [{ key: KEY, machine: "not-a-hash" }, { key: "", machine: MACHINE }, { key: "x/../y", machine: MACHINE }, {}]) {
+    const res = await call("/v1/activate", body);
+    assert.equal(res.status, 400);
+  }
+  const notJSON = await worker.fetch(new Request("https://license.test/v1/activate", { method: "POST", body: "{" }), env);
+  assert.equal(notJSON.status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("only POST to the two routes", async () => {
+  fakeWhop({ membership: member() });
+  assert.equal((await call("/v1/activate", null, "GET")).status, 405);
+  assert.equal((await call("/v1/other", { key: KEY, machine: MACHINE })).status, 404);
+});
+
+test("without the Whop key the server says so", async () => {
+  fakeWhop({ membership: member() });
+  const res = await worker.fetch(new Request("https://license.test/v1/activate", {
+    method: "POST", body: JSON.stringify({ key: KEY, machine: MACHINE }),
+  }), {});
+  assert.equal(res.status, 503);
+});
+
+test("Whop trouble is a 502, never a false 'invalid key'", async () => {
+  fakeWhop({ status: 500 });
+  const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+  assert.equal(res.status, 502);
+  assert.equal((await res.json()).reason, "upstream");
+  fakeWhop({ membership: member(), patchStatus: 500 });
+  assert.equal((await call("/v1/activate", { key: KEY, machine: MACHINE })).status, 502);
+});
+
+test("deactivate frees the key only from its own Mac", async () => {
+  let calls = fakeWhop({ membership: member({ metadata: { kipple_machine: MACHINE } }) });
+  let res = await call("/v1/deactivate", { key: KEY, machine: MACHINE });
+  assert.equal(res.status, 200);
+  assert.deepEqual(calls[1].body, { metadata: {} });
+
+  calls = fakeWhop({ membership: member({ metadata: { kipple_machine: OTHER } }) });
+  res = await call("/v1/deactivate", { key: KEY, machine: MACHINE });
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1, "another Mac's binding is left alone");
+});
+
+test("the license key is URL-encoded on the way to Whop", async () => {
+  const calls = fakeWhop({ membership: member() });
+  await call("/v1/activate", { key: "K_abc-123", machine: MACHINE });
+  assert.ok(calls[0].url.endsWith("/memberships/K_abc-123"));
+});

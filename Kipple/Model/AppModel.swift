@@ -102,7 +102,7 @@ final class AppModel {
 
     // MARK: Services
 
-    @ObservationIgnored let license: any LicenseService = StubLicenseService()
+    @ObservationIgnored let license: any LicenseService = LicenseServices.make()
     @ObservationIgnored let removalLog = RemovalLog()
     @ObservationIgnored let identity = AppIdentityProvider()
     @ObservationIgnored let tidy = TidyModel()

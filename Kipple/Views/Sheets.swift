@@ -558,8 +558,10 @@ struct LicenseView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Already bought it? Enter your license key").font(.headline)
+                Text("It's in your Whop receipt, and on your Whop orders page.")
+                    .font(.caption).foregroundStyle(Paper.muted)
                 HStack {
-                    TextField("KIPPLE-XXXX-XXXX-XXXX-XXXX", text: $key)
+                    TextField("Your license key", text: $key)
                         .textFieldStyle(.roundedBorder)
                         .font(.body.monospaced())
                         .onSubmit(activate)
