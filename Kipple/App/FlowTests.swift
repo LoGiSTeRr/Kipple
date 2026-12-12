@@ -13,14 +13,14 @@ enum FlowTests {
     static func runIfRequested() {
         guard let path = ProcessInfo.processInfo.environment["KIPPLE_FLOW_TEST"] else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            MainActor.assumeIsolated {
-                Task { @MainActor in
-                    let ok = await run(out: URL(fileURLWithPath: path))
-                    if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
-                    exit(ok ? 0 : 1)
-                }
-            }
+            Task { @MainActor in await runAndExit(out: URL(fileURLWithPath: path)) }
         }
+    }
+
+    private static func runAndExit(out: URL) async {
+        let ok = await run(out: out)
+        if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
+        exit(ok ? 0 : 1)
     }
 
     private static var lines: [String] = []
