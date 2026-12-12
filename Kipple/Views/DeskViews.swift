@@ -460,7 +460,7 @@ struct DeskCard: View {
         }
         .onAppear { if flying { finish() } }
         .onChange(of: flying) { _, now in
-            if now { go() } else { lifted = false; t = 0 }
+            if now { go() } else { self.lifted = false; self.t = 0 }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(file.isRenamed ? "\(file.oldName), will be named \(file.newName)" : file.oldName)

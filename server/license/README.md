@@ -11,7 +11,7 @@ Kipple.app  --POST {key, machine}-->  this Worker  --Bearer WHOP_API_KEY-->  api
 - `POST /v1/activate` checks the key with Whop. It must belong to a membership that is `active`, `trialing`
   or `completed` (a one-time purchase). The first Mac to activate it is bound to it through the membership's
   metadata (`kipple_machine`); a second Mac gets `other_mac`.
-- `POST /v1/deactivate` frees the key, but only from the Mac it's bound to. Customers can also reset it from
+- `POST /v1/deactivate` frees the key, but only from the Mac it's bound to (Settings › Remove License from This Mac). Customers can also reset it from
   their Whop orders page.
 - `machine` is a SHA-256 hash of the Mac's hardware UUID. The UUID itself never leaves the Mac, and the Worker
   stores nothing.
