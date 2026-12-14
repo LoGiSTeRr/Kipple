@@ -18,6 +18,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Fail in the first seconds, with every missing piece named, instead of halfway through a 30-minute build.
+      - name: Preflight
+        env:
+          MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
+        run: |
+          missing=0
+          for name in MACOS_CERTIFICATE_P12_BASE64 MACOS_CERTIFICATE_PASSWORD DEVELOPER_ID_APPLICATION APPLE_TEAM_ID APPLE_ID APPLE_APP_SPECIFIC_PASSWORD SPARKLE_ED_PRIVATE_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name (README › Releasing)"; missing=1; fi
+          done
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME should look like v1.0.0"; missing=1
+          fi
+          PUB=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" Kipple/Info.plist)
+          if [ "$PUB" = "REPLACE_WITH_SPARKLE_PUBLIC_KEY" ] || [ -z "$PUB" ]; then
+            echo "::error::Kipple/Info.plist › SUPublicEDKey is still the placeholder (node scripts/sparkle-keys.mjs)"; missing=1
+          fi
+          SERVER=$(/usr/libexec/PlistBuddy -c "Print :KippleLicenseServer" Kipple/Info.plist 2>/dev/null || true)
+          if [ -z "$SERVER" ]; then
+            echo "::error::Kipple/Info.plist › KippleLicenseServer is empty: this release could never unlock Pro (docs/whop-setup.md)"; missing=1
+          fi
+          exit $missing
+
       # The runner context isn't available in job-level env (GitHub rejects the whole workflow), so set it here.
       - name: Paths
         run: echo "KEYCHAIN_PATH=$RUNNER_TEMP/kipple-signing.keychain-db" >> "$GITHUB_ENV"
@@ -69,18 +98,40 @@ jobs:
           chmod +x scripts/release.sh
           scripts/release.sh "${GITHUB_REF_NAME#v}" "${{ github.run_number }}"
 
+      # The update feed. The DMG is served from this release; set the repository variable DOWNLOAD_BASE_URL to
+      # serve it from elsewhere (it must then hold Kipple-<version>.dmg).
+      - name: Appcast
+        env:
+          DOWNLOAD_BASE_URL: ${{ vars.DOWNLOAD_BASE_URL }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          BASE="${DOWNLOAD_BASE_URL:-https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}}"
+          node scripts/make-appcast.mjs "$VERSION" "${{ github.run_number }}" "${BASE%/}/Kipple-$VERSION.dmg" \
+            "build/Kipple-$VERSION.dmg.sparkle.txt" build/appcast.xml
+          # The same file under a fixed name, so the site's Download button can always link to the newest:
+          # https://github.com/<owner>/<repo>/releases/latest/download/Kipple.dmg
+          cp "build/Kipple-$VERSION.dmg" build/Kipple.dmg
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          NOTES="build/release-notes.md"
-          echo "Kipple $VERSION" > "$NOTES"
-          if [ -f "build/Kipple-$VERSION.dmg.sparkle.txt" ]; then
-            printf '\n\nSparkle appcast enclosure attributes:\n\n```\n%s\n```\n' "$(cat build/Kipple-$VERSION.dmg.sparkle.txt)" >> "$NOTES"
-          fi
-          gh release create "$GITHUB_REF_NAME" "build/Kipple-$VERSION.dmg" \
-            --title "Kipple $VERSION" --notes-file "$NOTES" --generate-notes
+          gh release create "$GITHUB_REF_NAME" "build/Kipple-$VERSION.dmg" build/Kipple.dmg build/appcast.xml \
+            --title "Kipple $VERSION" --generate-notes
+
+      # The app reads its feed from the site (Info.plist › SUFeedURL, https://kipple.app/appcast.xml), so the
+      # new appcast goes into site/ on main. Pushes made with the workflow token don't start CI again.
+      - name: Publish the appcast on the site
+        run: |
+          git fetch -q origin main
+          git checkout -q -B main origin/main
+          cp build/appcast.xml site/appcast.xml
+          git config user.name "Kipple release"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/appcast.xml
+          git commit -q -m "Appcast for Kipple ${GITHUB_REF_NAME#v}"
+          git push -q origin main
 
       - name: Clean up keychain
         if: always()

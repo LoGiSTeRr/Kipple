@@ -168,7 +168,8 @@ A culprit that needs code (a new detector or action) needs a new app version. Ol
 
 1. **Developer ID certificate.** In your Apple Developer account, create a *Developer ID Application* certificate. Install it in Keychain Access, then export it (certificate + private key) as a `.p12` with a password.
 2. **App-specific password.** At [account.apple.com](https://account.apple.com) › Sign-In and Security › App-Specific Passwords, create one for notarization.
-3. **Sparkle keys.** On a Mac, after building once, run Sparkle's `generate_keys` (found in `build/SourcePackages/artifacts/sparkle/Sparkle/bin/` or Xcode's DerivedData). Put the **public** key in `Kipple/Info.plist` › `SUPublicEDKey`, and set `SUFeedURL` to where you'll host `appcast.xml`. Updates stay off until the public key is set.
+3. **Sparkle keys** (no Mac needed): `node scripts/sparkle-keys.mjs`. It writes the **private** key to `~/kipple-secrets/sparkle-private-key.txt` (outside the repo; back it up: a lost key means existing copies can't update) and prints the **public** key for `Kipple/Info.plist` › `SUPublicEDKey`. CI checks on every push that Sparkle's own `sign_update` accepts keys made this way. Updates stay off until the public key is set.
+4. **License server and checkout**: [docs/whop-setup.md](docs/whop-setup.md). A release refuses to build while `KippleLicenseServer` is empty, since it could never unlock Pro.
 
 ### 2. GitHub secrets
 
@@ -182,7 +183,7 @@ Repository › Settings › Secrets and variables › Actions › New repository
 | `APPLE_TEAM_ID` | Your 10-character Team ID, e.g. `ABCDE12345` |
 | `APPLE_ID` | The Apple ID email used for notarization |
 | `APPLE_APP_SPECIFIC_PASSWORD` | The app-specific password from step 1.2 |
-| `SPARKLE_ED_PRIVATE_KEY` | *(optional)* Sparkle private key. If set, the release notes include the `sparkle:edSignature` for your appcast. |
+| `SPARKLE_ED_PRIVATE_KEY` | The contents of `~/kipple-secrets/sparkle-private-key.txt` (step 1.3). Signs the update feed. |
 
 The temporary keychain password is generated during the run, so it isn't a secret.
 
@@ -193,7 +194,12 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-`release.yml` runs the tests, then `scripts/release.sh`: it archives a universal build, exports with Developer ID, notarizes and staples the app, builds a DMG, signs, notarizes and staples the DMG, and attaches it to a GitHub Release.
+`release.yml` first checks that every secret and setting is in place (and names what's missing), runs the tests, then `scripts/release.sh`: it archives a universal build, exports with Developer ID, notarizes and staples the app, builds a DMG, signs, notarizes and staples the DMG. Then it:
+
+- publishes a GitHub Release with `Kipple-<version>.dmg`, `Kipple.dmg` (the same file under a fixed name) and `appcast.xml`;
+- commits the new `site/appcast.xml` to main, which is the feed the app checks (`SUFeedURL`, `https://kipple.app/appcast.xml`) once the site is deployed.
+
+The site's Download button can point at `https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg` (`site/config.js`), which is always the newest release. To serve DMGs from somewhere else, set the repository variable `DOWNLOAD_BASE_URL`.
 
 ### Releasing from your own Mac
 

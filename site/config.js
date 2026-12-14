@@ -2,5 +2,5 @@
    (the page the app's "Buy Kipple Pro" button opens). */
 window.KIPPLE_CONFIG = {
   buyURL: "#pricing",      // e.g. your Whop checkout link: https://whop.com/checkout/...
-  downloadURL: "#pricing", // e.g. https://kipple.app/Kipple.dmg
+  downloadURL: "#pricing", // after the first release: https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg
 };

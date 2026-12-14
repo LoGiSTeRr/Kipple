@@ -74,6 +74,25 @@ jobs:
           SIZE_KB=$(du -sk "$APP" | cut -f1)
           if [ "$SIZE_KB" -gt 20480 ]; then echo "::error::App bundle is over 20 MB"; exit 1; fi
 
+      # The real Sparkle keys are made on Windows (scripts/sparkle-keys.mjs). Prove Sparkle's own sign_update takes a
+      # key in that format and that its signature checks out against the matching public key, plus the appcast script.
+      - name: Sparkle keys from Windows
+        id: sparkle
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          set -euo pipefail
+          SIGN=$(find build/DerivedData -type f -name sign_update -perm -u+x | head -1)
+          [ -n "$SIGN" ] || { echo "::error::sign_update not found in the Sparkle package"; exit 1; }
+          K="$RUNNER_TEMP/sparkle-test"
+          node scripts/sparkle-keys.mjs --test-pair "$K"
+          head -c 300000 /dev/urandom > "$K/Kipple-0.0.1.dmg"
+          "$SIGN" --ed-key-file "$K/private.txt" "$K/Kipple-0.0.1.dmg" | tee "$K/sig.txt"
+          SIG=$(sed -E 's/.*edSignature="([^"]+)".*/\1/' "$K/sig.txt")
+          node scripts/sparkle-keys.mjs --verify "$(cat "$K/public.txt")" "$K/Kipple-0.0.1.dmg" "$SIG"
+          node scripts/make-appcast.mjs 0.0.1 1 https://example.com/Kipple-0.0.1.dmg "$K/sig.txt" "$K/appcast.xml"
+          xmllint --noout "$K/appcast.xml"
+          grep -q 'length="300000"' "$K/appcast.xml"
+
       - name: UI screenshots (Debug build renders every screen, light + dark)
         id: screenshots
         if: always() && steps.build.outcome == 'success'
@@ -163,6 +182,7 @@ jobs:
             echo "- Unit tests: ${{ steps.tests.outcome }}"
             echo "- License server tests: ${{ steps.license.outcome }}"
             echo "- Build: ${{ steps.build.outcome }}"
+            echo "- Sparkle keys: ${{ steps.sparkle.outcome }}"
             echo "- Screenshots: ${{ steps.screenshots.outcome }}"
             echo "- Flow tests: ${{ steps.flow.outcome }}"
             echo "- Launch smoke test: ${{ steps.smoke.outcome }}"
