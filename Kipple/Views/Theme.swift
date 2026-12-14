@@ -41,6 +41,13 @@ struct InkButtonStyle: ButtonStyle {
     var compact = false
     @Environment(\.isEnabled) private var isEnabled
 
+    // Spelled out: the private environment property would make the memberwise init private.
+    init(fill: Color = Paper.ink, text: Color = Paper.background, compact: Bool = false) {
+        self.fill = fill
+        self.text = text
+        self.compact = compact
+    }
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: compact ? 11.5 : 13.5, weight: .semibold))

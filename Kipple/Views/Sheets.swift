@@ -251,7 +251,8 @@ struct FixConfirmationView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top, spacing: 16) {
-                SymbolTile(name: isPermanent ? "exclamationmark.triangle.fill" : "trash.fill", size: 52, tint: tint)
+                SymbolTile(name: isPermanent ? "exclamationmark.triangle.fill" : "trash.fill", size: 52,
+                           tint: isPermanent ? Paper.amber : Paper.accent)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.serif(24)).foregroundStyle(Paper.ink)
                     Text(subtitle).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
