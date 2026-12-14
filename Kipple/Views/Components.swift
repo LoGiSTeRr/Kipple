@@ -132,7 +132,7 @@ struct SymbolTile: View {
 struct ItemIcon: View {
     let item: ScanItem
     let fallbackSymbol: String
-    var tint: Color = .secondary
+    var tint: Color = Paper.muted
     @Environment(AppModel.self) private var model
 
     var body: some View {

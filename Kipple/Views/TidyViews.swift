@@ -530,7 +530,7 @@ struct BatchCard: View {
                         }
                     }
                 }
-                .strikethrough(change.undone, color: .secondary)
+                .strikethrough(change.undone, color: Paper.muted)
                 .opacity(change.undone ? 0.55 : 1)
                 .font(.callout)
                 .padding(.horizontal, 14)
