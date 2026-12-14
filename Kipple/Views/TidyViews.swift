@@ -210,6 +210,8 @@ struct TidyRow: View {
             }
             .buttonStyle(.plain)
             .help(item.isIncluded ? "Leave this file as it is" : "Include this file")
+            .accessibilityLabel("Include \(item.oldName)")
+            .accessibilityValue(item.isIncluded ? "On" : "Off")
 
             RowThumb(item: item)
 
@@ -255,6 +257,7 @@ struct TidyRow: View {
             }
             .buttonStyle(.borderless)
             .help("Change the name")
+            .accessibilityLabel("Change the name of \(item.oldName)")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -400,6 +403,8 @@ struct DuplicateGroupCard: View {
                     }
                     .buttonStyle(.plain)
                     .help("Keep this copy")
+                    .accessibilityLabel("Keep \(file.url.lastPathComponent)")
+                    .accessibilityAddTraits(keep ? .isSelected : [])
                     VStack(alignment: .leading, spacing: 1) {
                         Text(file.url.lastPathComponent).lineLimit(1).truncationMode(.middle)
                         Text((file.url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)

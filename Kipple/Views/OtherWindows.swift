@@ -305,6 +305,7 @@ struct MenuBarView: View {
                     Image(systemName: "power")
                 }
                 .help("Quit Kipple")
+                .accessibilityLabel("Quit Kipple")
             }
         }
         .padding(16)
