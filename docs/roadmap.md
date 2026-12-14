@@ -48,5 +48,5 @@ The Mac app matches the landing-page demo and passes CI (unit, flow and screensh
 ## Phase 4: launch
 
 - A screen recording of the real app, for the hero and Product Hunt.
-- Final copy and claims check ("29 space hogs", "24 kinds of file").
+- Claims check: done 14 Dec (29 space hogs, 24 kinds of file and 3 ways match the code; "never deletes for good" and "100% of changes undoable" corrected: Time Machine snapshots, old simulators and Docker leftovers can only go for good, behind their own amber confirmation).
 - A short privacy policy and terms.

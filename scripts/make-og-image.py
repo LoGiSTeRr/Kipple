@@ -73,7 +73,7 @@ draw.text((70, y + 74), "Files in their place.", font=serif, fill=ink)
 
 draw.text((72, y + 178), "Mac cleaner and file organizer in one.", font=sans, fill=muted)
 
-draw.text((72, y + 218), "Everything undoable · nothing uploaded · $27 once", font=small, fill=muted)
+draw.text((72, y + 218), "Trash first · undo built in · nothing uploaded · $27 once", font=small, fill=muted)
 
 print("text right edge", 70 + draw.textlength("Files in their place.", font=serif), "jar left", x0)
 

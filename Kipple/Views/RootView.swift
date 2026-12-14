@@ -199,7 +199,7 @@ struct WelcomeView: View {
             HStack(spacing: 12) {
                 promise("internaldrive", Paper.accent, "Explains space")
                 promise("text.viewfinder", Color(nsColor: Paper.hex(0x8475BD)), "Names files")
-                promise("arrow.uturn.backward", Color(nsColor: Paper.hex(0x6C956D)), "Undo anything")
+                promise("arrow.uturn.backward", Color(nsColor: Paper.hex(0x6C956D)), "Undo built in")
                 promise("lock.fill", Paper.amber, "Stays on your Mac")
             }
 
