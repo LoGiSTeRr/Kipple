@@ -1,7 +1,7 @@
 /* Kipple website v4. Vanilla JS, no dependencies, no trackers. */
 (() => {
   "use strict";
-  const CONFIG = { buyURL: "#pricing", downloadURL: "#pricing" }; // fill in when the store and DMG are live
+  const CONFIG = window.KIPPLE_CONFIG || { buyURL: "#pricing", downloadURL: "#pricing" }; // set in config.js
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, el = document) => el.querySelector(s);

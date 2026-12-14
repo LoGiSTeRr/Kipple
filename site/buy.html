@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buy Kipple Pro</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script>
+    // The app links here, so the checkout link lives in one place (config.js) and can change without an app update.
+    (function () {
+      var url = (window.KIPPLE_CONFIG || {}).buyURL || "#pricing";
+      location.replace(url.charAt(0) === "#" ? "index.html" + url : url);
+    })();
+  </script>
+</head>
+<body>
+  <main style="max-width:560px;margin:0 auto;padding:80px 20px;text-align:center">
+    <p>Taking you to the checkout… If nothing happens, <a href="index.html#pricing">see pricing</a>.</p>
+  </main>
+</body>
+</html>

@@ -541,7 +541,14 @@ struct LicenseView: View {
                     ("exclamationmark.triangle", "Emergency mode and menu bar watcher"),
                     ("arrow.uturn.backward", "Every change undoable"),
                 ]) {
-                    if let url = model.purchaseURL {
+                    if model.isPro {
+                        Label("Yours. Thank you!", systemImage: "checkmark.seal.fill")
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(Paper.accent)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                            .background(Paper.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    } else if let url = model.purchaseURL {
                         Button {
                             openURL(url)
                         } label: {
@@ -553,26 +560,30 @@ struct LicenseView: View {
                 .offset(y: lifted ? -8 : 0)
             }
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Already bought it? Enter your license key").font(.headline)
-                Text("It's in your Whop receipt, and on your Whop orders page.")
-                    .font(.caption).foregroundStyle(Paper.muted)
-                HStack {
-                    TextField("Your license key", text: $key)
-                        .textFieldStyle(.roundedBorder)
-                        .font(.body.monospaced())
-                        .onSubmit(activate)
-                    Button("Activate", action: activate)
+            if !model.isPro {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Already bought it? Enter your license key").font(.headline)
+                    Text("It's in your Whop receipt, and on your Whop orders page.")
+                        .font(.caption).foregroundStyle(Paper.muted)
+                    HStack {
+                        TextField("Your license key", text: $key)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.body.monospaced())
+                            .onSubmit(activate)
+                        Button(action: activate) {
+                            if busy { ProgressView().controlSize(.small).padding(.horizontal, 14) } else { Text("Activate") }
+                        }
                         .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty || busy)
-                }
-                if let error {
-                    Label(error, systemImage: "exclamationmark.circle.fill").foregroundStyle(Paper.red).font(.callout)
+                    }
+                    if let error {
+                        Label(error, systemImage: "exclamationmark.circle.fill").foregroundStyle(Paper.red).font(.callout)
+                    }
                 }
             }
 
             HStack {
                 Spacer()
-                Button("Not now") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(model.isPro ? "Close" : "Not now") { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }
         .padding(28)
@@ -585,6 +596,8 @@ struct LicenseView: View {
     }
 
     private func activate() {
+        // Return in the empty field, or a second Return while the first check runs, does nothing.
+        guard !busy, !key.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         busy = true
         error = nil
         Task {

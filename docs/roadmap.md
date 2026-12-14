@@ -35,7 +35,7 @@ The Mac app works and passes CI, but still has the old look and flow.
    one Mac; weekly re-check, 30 days offline grace; releases without a server stay Free. Remaining: create the
    product and API key, deploy the Worker, put its URL in Info.plist, and confirm against Whop's sandbox
    (steps in `server/license/README.md`).
-3. Site: point the Buy and Download buttons at Whop and the download (`CONFIG` in site/main.js). Privacy page: done (site/privacy.html). Help is the FAQ; Contact is hello@kipple.app (needs the domain).
+3. Site: put the Whop checkout link and the DMG link in site/config.js (the home page and /buy, which the app opens, both read it). Privacy page: done (site/privacy.html). Help is the FAQ; Contact is hello@kipple.app (needs the domain).
 4. A signed, notarized .dmg built in CI.
 5. Safari/iPhone check of the site, and a social preview image.
 
