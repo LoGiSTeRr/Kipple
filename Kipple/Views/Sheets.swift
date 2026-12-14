@@ -549,12 +549,16 @@ struct LicenseView: View {
                             .padding(.vertical, 6)
                             .background(Paper.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                     } else if let url = model.purchaseURL {
-                        Button {
-                            openURL(url)
-                        } label: {
-                            Text("Buy Kipple Pro").frame(maxWidth: .infinity)
+                        VStack(spacing: 6) {
+                            Button {
+                                openURL(url)
+                            } label: {
+                                Text("Buy Kipple Pro").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(InkButtonStyle(fill: Paper.accent))
+                            Text("One Mac · No account · 14-day refund")
+                                .font(.caption2).foregroundStyle(Paper.muted)
                         }
-                        .buttonStyle(InkButtonStyle(fill: Paper.accent))
                     }
                 }
                 .offset(y: lifted ? -8 : 0)
