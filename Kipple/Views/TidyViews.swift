@@ -541,7 +541,7 @@ struct BatchCard: View {
                 Button(expanded ? "Show less" : "Show all \(batch.changes.count)") {
                     withAnimation(.snappy) { expanded.toggle() }
                 }
-                .buttonStyle(.link)
+                .buttonStyle(.plain).foregroundStyle(Paper.accent)
                 .padding(14)
             }
         }

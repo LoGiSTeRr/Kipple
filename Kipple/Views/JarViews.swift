@@ -747,7 +747,7 @@ struct JarSummary: View {
                 VStack(alignment: .leading, spacing: 12) {
                     numbers
                     if model.report != nil {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 196), spacing: 18)], spacing: 0) {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 18)], spacing: 0) {
                             ForEach(rows, id: \.title) { LegendRow(row: $0) }
                         }
                     }

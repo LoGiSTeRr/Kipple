@@ -52,6 +52,7 @@ struct CulpritDetailView: View {
                 .padding(.vertical, 14)
         }
         .frame(width: 660, height: 680)
+        .background(Paper.background)
         .onAppear {
             // Dragged from the jar: exactly what was in that pebble. Otherwise what Kipple suggests.
             if let chosen = model.takeDetailPreselection() {
@@ -113,7 +114,7 @@ struct CulpritDetailView: View {
                     Button(selection.count == result.items.count ? "Select none" : "Select all") {
                         selection = selection.count == result.items.count ? [] : Set(result.items.map(\.id))
                     }
-                    .buttonStyle(.link)
+                    .buttonStyle(.plain).foregroundStyle(Paper.accent)
                 }
             }
             LazyVStack(spacing: 0) {

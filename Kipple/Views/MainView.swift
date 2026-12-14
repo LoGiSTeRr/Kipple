@@ -320,7 +320,7 @@ struct ScanFooter: View {
             Text("Looked at everything in \(Int(report.duration.rounded())) seconds, \(report.finishedAt.formatted(date: .omitted, time: .shortened)). Nothing leaves your Mac.")
             Spacer()
             Button("Removal Log") { openWindow(id: WindowID.log) }
-                .buttonStyle(.link)
+                .buttonStyle(.plain).foregroundStyle(Paper.accent)
         }
         .font(.caption)
         .foregroundStyle(Paper.muted)
