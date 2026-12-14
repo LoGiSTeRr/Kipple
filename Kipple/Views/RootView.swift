@@ -74,8 +74,8 @@ struct Sidebar: View {
                         .badge(tidy.pendingCount(folder))
                         .tag(SidebarItem.tidy(folder.path))
                         .contextMenu {
-                            if tidy.folders.count > 1 {
-                                Button("Remove from Sidebar") { tidy.folders.removeAll { $0 == folder } }
+                            if tidy.folders.count > 1 && tidy.phases[folder.path] != .applying {
+                                Button("Remove from Sidebar") { tidy.removeFolder(folder) }
                             }
                         }
                 }
