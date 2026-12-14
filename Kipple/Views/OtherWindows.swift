@@ -119,6 +119,15 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(TidyModel.self) private var tidy
     @Environment(UpdaterModel.self) private var updater
+    @Environment(\.openWindow) private var openWindow
+
+    /// Sheets belong to the main window: bring it forward first, or the sheet opens behind Settings
+    /// (or nowhere, if the main window was closed) and the button seems to do nothing.
+    private func show(_ sheet: ActiveSheet) {
+        openWindow(id: WindowID.main)
+        NSApp.activate()
+        model.sheet = sheet
+    }
 
     var body: some View {
         @Bindable var model = model
@@ -159,7 +168,7 @@ struct SettingsView: View {
                     HStack {
                         Label("Part of Kipple Pro", systemImage: "lock.fill").foregroundStyle(Paper.muted)
                         Spacer()
-                        Button("Learn more…") { model.sheet = .license }
+                        Button("Learn more…") { show(.license) }
                     }
                 }
             } header: {
@@ -175,7 +184,7 @@ struct SettingsView: View {
                     Text("Full Disk Access")
                 }
                 if !model.fullDiskAccess {
-                    Button("Turn on Full Disk Access…") { model.sheet = .fullDiskAccess }
+                    Button("Turn on Full Disk Access…") { show(.fullDiskAccess) }
                 }
                 Text("Kipple makes no network calls except license and update checks. No analytics, no account.")
                     .font(.caption).foregroundStyle(Paper.muted)
@@ -193,7 +202,7 @@ struct SettingsView: View {
                 if model.isPro {
                     Button("Remove License from This Mac") { Task { await model.deactivateLicense() } }
                 } else {
-                    Button("Get Kipple Pro…") { model.sheet = .license }
+                    Button("Get Kipple Pro…") { show(.license) }
                 }
             } header: {
                 Text("License")
@@ -215,6 +224,9 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(Paper.background)
+        .tint(Paper.accent)
         .frame(width: 540, height: 680)
     }
 }
