@@ -52,6 +52,7 @@ struct RemovalLogView: View {
                     }
                     .width(min: 200, ideal: 240)
                 }
+                .scrollContentBackground(.hidden)
             }
             if let message {
                 Label(message, systemImage: "info.circle")
@@ -61,7 +62,8 @@ struct RemovalLogView: View {
             }
         }
         .navigationTitle("Removal Log")
-        .task { await reload() }
+        // Reloads when a clean or a Put Back elsewhere changes the log while this window is open.
+        .task(id: model.logRevision) { await reload() }
     }
 
     private var header: some View {
@@ -89,9 +91,9 @@ struct RemovalLogView: View {
         if e.restored { return ("Put back", "arrow.uturn.backward.circle.fill", Paper.accent) }
         switch e.method {
         case .trash:
-            return e.canPutBack ? ("In the Trash", "trash.fill", .secondary) : ("Trash emptied", "checkmark.circle", .secondary)
-        case .trashWithFinder: return ("Moved to the Trash by Finder", "trash.fill", .secondary)
-        case .permanent: return ("Removed for good", "xmark.circle", .orange)
+            return e.canPutBack ? ("In the Trash", "trash.fill", Paper.muted) : ("Trash emptied", "checkmark.circle", Paper.muted)
+        case .trashWithFinder: return ("Moved to the Trash by Finder", "trash.fill", Paper.muted)
+        case .permanent: return ("Removed for good", "xmark.circle", Paper.amber)
         }
     }
 

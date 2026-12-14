@@ -66,6 +66,8 @@ final class AppModel {
     var growthAlerts: [GrowthAlert] = []
     /// What the last clean moved to the Trash (for Put Back on the Storage screen).
     var lastClean: LastClean? = nil
+    /// Bumped whenever the Removal Log changes (a clean, a Put Back), so an open log window reloads.
+    var logRevision = 0
     /// A short note after Put Back, when something couldn't come back.
     var cleanNote: String? = nil
     var lastWatchCheck: Date? = nil
@@ -342,6 +344,7 @@ final class AppModel {
             reports.append(await fixer.execute(plan))
         }
         apply(reports)
+        logRevision += 1
         refreshDisk()
         sheet = .result(FixSummary(reports: reports))
     }
@@ -428,6 +431,7 @@ final class AppModel {
     func didPutBack(paths: [String]) {
         let ids = Set(paths)
         guard !ids.isEmpty else { return }
+        logRevision += 1
         if var report {
             for id in ids {
                 guard let removed = removedItems.removeValue(forKey: id),
