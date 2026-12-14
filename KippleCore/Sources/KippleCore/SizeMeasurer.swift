@@ -100,26 +100,32 @@ public enum SizeMeasurer {
             return m
         }
 
-        let errorFlag = OSAllocatedUnfairLock(initialState: false)
-        guard let enumerator = FileManager.default.enumerator(
-            at: root,
-            includingPropertiesForKeys: keys,
-            options: [],
-            errorHandler: { _, _ in
-                errorFlag.withLock { $0 = true }
-                return true
-            }
-        ) else {
-            m.rootUnreadable = true
-            return m
+        walk(root.path, excluding: excluding, trackPlaceholders: trackPlaceholders, progress: progress, into: &m)
+        return m
+    }
+
+    /// The walk itself, with fts: one lstat per entry gives size, allocation and the dataless flag at once
+    /// (about 3x faster than FileManager's enumerator with resource keys, which builds a URL per file).
+    /// Physical walk: symlinks are reported, never followed.
+    private static func walk(_ path: String, excluding: Set<String>, trackPlaceholders: Bool,
+                             progress: ScanProgress?, into m: inout SizeMeasurement) {
+        let opened: UnsafeMutablePointer<FTS>? = path.withCString { cPath in
+            let copy = strdup(cPath)
+            defer { free(copy) }   // fts copies the name into its own entry
+            var argv: [UnsafeMutablePointer<CChar>?] = [copy, nil]
+            return fts_open(&argv, FTS_PHYSICAL | FTS_NOCHDIR, nil)
         }
+        guard let fts = opened else {
+            m.rootUnreadable = true
+            return
+        }
+        defer { fts_close(fts) }
 
         var visited = 0
         var pendingFiles = 0
         var pendingBytes: Int64 = 0
 
-        while let next = enumerator.nextObject() {
-            guard let url = next as? URL else { continue }
+        while let entry = fts_read(fts) {
             visited += 1
             if visited & 0x3FF == 0 {
                 progress?.add(files: pendingFiles, bytes: pendingBytes)
@@ -130,32 +136,41 @@ public enum SizeMeasurer {
                     break
                 }
             }
-
-            guard let v = try? url.resourceValues(forKeys: keySet) else {
-                m.hadErrors = true
-                continue
-            }
-            if v.isSymbolicLink == true { continue }
-
-            if v.isDirectory == true {
-                if !excluding.isEmpty && excluding.contains(url.path) {
-                    enumerator.skipDescendants()
-                } else if isDataless(url.path) {
+            let e = entry.pointee
+            switch Int32(e.fts_info) {
+            case FTS_D:
+                guard e.fts_level > 0 else { continue }
+                if !excluding.isEmpty && excluding.contains(String(cString: e.fts_path)) {
+                    _ = fts_set(fts, entry, FTS_SKIP)
+                } else if let st = e.fts_statp, st.pointee.st_flags & datalessFlag != 0 {
+                    // Never list a cloud-only folder: that would make macOS fetch it from the network.
                     m.placeholderCount += 1
-                    enumerator.skipDescendants()
+                    _ = fts_set(fts, entry, FTS_SKIP)
                 }
-                continue
+            case FTS_F, FTS_DEFAULT:
+                guard let st = e.fts_statp else {
+                    m.hadErrors = true
+                    continue
+                }
+                let allocated = Int64(st.pointee.st_blocks) * 512
+                let logical = Int64(st.pointee.st_size)
+                if trackPlaceholders && (st.pointee.st_flags & datalessFlag != 0 || (allocated == 0 && logical > 0)) {
+                    m.placeholderBytes += logical
+                    m.placeholderCount += 1
+                    continue
+                }
+                m.allocatedBytes += allocated
+                m.logicalBytes += logical
+                m.fileCount += 1
+                pendingFiles += 1
+                pendingBytes += allocated
+            case FTS_DNR, FTS_ERR, FTS_NS:
+                m.hadErrors = true
+            default:
+                break   // FTS_DP (leaving a folder), FTS_SL/FTS_SLNONE (symlinks), FTS_DC (a cycle), FTS_DOT
             }
-
-            let before = m.allocatedBytes
-            add(v, to: &m, trackPlaceholders: trackPlaceholders)
-            pendingFiles += 1
-            pendingBytes += m.allocatedBytes - before
         }
         progress?.add(files: pendingFiles, bytes: pendingBytes)
-
-        if errorFlag.withLock({ $0 }) { m.hadErrors = true }
-        return m
     }
 
     private static func add(_ v: URLResourceValues, to m: inout SizeMeasurement, trackPlaceholders: Bool) {
