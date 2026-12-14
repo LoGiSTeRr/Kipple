@@ -195,6 +195,15 @@ final class NamerTests: XCTestCase {
         XCTAssertEqual(Namer.newName(for: facts, insight: insight), "Kitepost invoice $1,511.52 2026-10-09.pdf")
     }
 
+    /// Found by the CI flow test: with no sender the name began "invoice $96.00…".
+    func testANameWithoutASenderStartsWithACapital() {
+        let facts = FileFacts(url: URL(fileURLWithPath: "/tmp/document (3).pdf"))
+        let date = DateComponents(calendar: .init(identifier: .gregorian), year: 2026, month: 11, day: 12, hour: 12).date!
+        let insight = Insight(kind: .invoice, confidence: 0.9, date: date,
+                              amount: Money(amount: Decimal(string: "96")!, currency: "$"))
+        XCTAssertEqual(Namer.newName(for: facts, insight: insight)?.first, "I")
+    }
+
     func testKeepsGoodNamesAndUnsureFiles() {
         let good = FileFacts(url: URL(fileURLWithPath: "/tmp/Lease agreement signed.pdf"))
         XCTAssertNil(Namer.newName(for: good, insight: Insight(kind: .contract, confidence: 0.9)))

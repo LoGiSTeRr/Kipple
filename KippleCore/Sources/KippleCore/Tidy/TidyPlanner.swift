@@ -130,8 +130,10 @@ public enum Namer {
         default:
             return nil
         }
-        let name = sanitize(parts.joined(separator: " "))
+        var name = sanitize(parts.joined(separator: " "))
         guard !name.isEmpty else { return nil }
+        // Without a sender the name starts with the kind: "Invoice $96.00 2026-11-12", not "invoice …".
+        name = name.prefix(1).uppercased() + name.dropFirst()
         let full = ext.isEmpty ? name : "\(name).\(ext)"
         return full == facts.url.lastPathComponent ? nil : full
     }
