@@ -431,6 +431,8 @@ final class TidyModel {
     func loadPreview(settings: TidySettings?, folder: TidyFolder, plan: TidyPlan?, phase: TidyPhase,
                      duplicates: [DuplicateGroup] = [], batches: [ChangeBatch] = []) {
         self.settings = settings
+        // The pretend folder stands in for the real one of the same name (no second "Downloads" in the sidebar).
+        folders.removeAll { $0 != folder && $0.name == folder.name }
         if !folders.contains(folder) { folders.insert(folder, at: 0) }
         plans[folder.path] = plan
         phases[folder.path] = phase
