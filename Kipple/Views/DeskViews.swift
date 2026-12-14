@@ -37,10 +37,22 @@ enum DeskLayout {
 
     /// A real mess: a few piles, overlaps, tilts. Seeded, so it's the same mess every time.
     static func spots(count: Int, width: CGFloat = size.width) -> [Spot] {
+        let key = SpotKey(count: count, width: width)
+        if let hit = spotCache.get(key) { return hit }
+        let made = makeSpots(count: count, width: width)
+        spotCache.set(key, made)
+        return made
+    }
+
+    private struct SpotKey: Hashable { let count: Int; let width: CGFloat }
+    /// Boards redraw every animation frame; the layout only changes with the count and width.
+    private static let spotCache = LockedCache<SpotKey, [Spot]>()
+
+    private static func makeSpots(count: Int, width: CGFloat) -> [Spot] {
         var rng = SeededRandom(seed: 21)
         let w = Double(width), h = Double(deskHeight), k = w / Double(size.width)
         let piles: [(Double, Double)] = [(150 * k, 96), (420 * k, 120), (690 * k, 92)]
-        return (0..<count).map { _ in
+        var spots: [Spot] = (0..<count).map { _ in
             var x: Double, y: Double
             if rng.next() < 0.62 {
                 let p = piles[min(2, Int(rng.next() * 3))]
@@ -52,8 +64,38 @@ enum DeskLayout {
             }
             let r = (rng.next() - 0.5) * 46
             let z = 1 + Int(rng.next() * 60)
-            return Spot(x: CGFloat(min(w - 98, max(4, x))), y: CGFloat(min(h - 102, max(24, y))), r: r, z: z)
+            return Spot(x: CGFloat(x), y: CGFloat(y), r: r, z: z)
         }
+        // Piles may overlap, but no two names should print over each other: nudge cards apart until each pair is
+        // either a card-width apart sideways or about half a card apart up and down (then the upper name tucks
+        // under the lower card, like paper in a pile). Crowded desks get a smaller gap, since everything must fit.
+        let minX = 4.0, maxX = w - 98, minY = 24.0, maxY = h - 102
+        let room = (maxX - minX + 92) * (maxY - minY + 100) / Double(max(count, 1))
+        let squeeze = min(1, room.squareRoot() / 100)
+        let ax = 92 * squeeze, ay = 52 * squeeze
+        func clamp(_ i: Int) {
+            spots[i].x = CGFloat(min(maxX, max(minX, Double(spots[i].x))))
+            spots[i].y = CGFloat(min(maxY, max(minY, Double(spots[i].y))))
+        }
+        for i in spots.indices { clamp(i) }
+        for _ in 0..<60 {
+            var moved = false
+            for i in spots.indices {
+                for j in spots.indices where j > i {
+                    var dx = Double(spots[j].x - spots[i].x), dy = Double(spots[j].y - spots[i].y)
+                    if dx == 0 && dy == 0 { dx = 1; dy = Double(j - i) }
+                    let d = ((dx / ax) * (dx / ax) + (dy / ay) * (dy / ay)).squareRoot()
+                    guard d < 1 else { continue }
+                    let push = (1 - d) / d * 0.5
+                    spots[i].x -= CGFloat(dx * push); spots[i].y -= CGFloat(dy * push)
+                    spots[j].x += CGFloat(dx * push); spots[j].y += CGFloat(dy * push)
+                    clamp(i); clamp(j)
+                    moved = true
+                }
+            }
+            if !moved { break }
+        }
+        return spots
     }
 
     /// Off the top of the piles first.
@@ -981,4 +1023,12 @@ private extension NSColor {
         guard let c = usingColorSpace(.sRGB) else { return 0x8B8377 }
         return (UInt32(c.redComponent * 255) << 16) | (UInt32(c.greenComponent * 255) << 8) | UInt32(c.blueComponent * 255)
     }
+}
+
+/// A tiny thread-safe memo table.
+final class LockedCache<Key: Hashable, Value>: @unchecked Sendable {
+    private var table: [Key: Value] = [:]
+    private let lock = NSLock()
+    func get(_ key: Key) -> Value? { lock.lock(); defer { lock.unlock() }; return table[key] }
+    func set(_ key: Key, _ value: Value) { lock.lock(); defer { lock.unlock() }; table[key] = value }
 }
