@@ -51,6 +51,7 @@ struct MainView: View {
                     .environment(\.contentWidth, viewport.map { min($0, StageLayout.wide.size.width + 48) - 48 })
                 }
                 .background { WidthReader(width: $viewport) }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewport = $0 }
                 .onChange(of: model.jar.scrollRequest) { _, target in
                     guard let target else { return }
                     withAnimation(.easeInOut(duration: 0.45)) { proxy.scrollTo(target, anchor: .top) }

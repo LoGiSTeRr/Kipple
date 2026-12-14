@@ -180,6 +180,8 @@ enum FlowTests {
         let landed = tidy.landed[folder.path]?.values.reduce(0, +) ?? 0
         check(landed == movedCount, "the shelf counted every file that moved (\(landed) of \(movedCount))")
         check(changes.allSatisfy { tidy.flown.contains($0.id) }, "every changed file left the desk")
+        check(!changes.contains { $0.newName.lowercased().contains("invoice invoice") },
+              "names don't repeat the document's heading (no \"Invoice invoice\")")
         snapshot(AppShell(), model, size: CGSize(width: 1200, height: 860), to: out.appendingPathComponent("flow-tidy-done.png"))
 
         guard let batch = tidy.lastBatch else { check(false, "the sort can be undone"); return }

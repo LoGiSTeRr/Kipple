@@ -47,6 +47,7 @@ struct TidyView: View {
                 .frame(maxWidth: .infinity)
             }
             .background { WidthReader(width: $viewport) }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { viewport = $0 }
             .onChange(of: tidy.folderFilter) { _, filter in
                 guard filter != nil else { return }
                 withAnimation(.easeInOut(duration: 0.45)) { proxy.scrollTo("changes", anchor: .top) }

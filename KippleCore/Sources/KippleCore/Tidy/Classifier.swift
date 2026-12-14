@@ -317,13 +317,31 @@ public enum Classifier {
         var found: String?
         tagger.enumerateTags(in: head.startIndex..<head.endIndex, unit: .word, scheme: .nameType,
                              options: [.omitWhitespace, .omitPunctuation, .joinNames]) { tag, range in
-            if tag == .organizationName {
-                let name = String(head[range]).trimmingCharacters(in: .whitespacesAndNewlines)
-                if name.count >= 2 && name.count <= 40 { found = name; return false }
+            if tag == .organizationName, let name = cleanedOrganization(String(head[range])) {
+                found = name
+                return false
             }
             return true
         }
         return found
+    }
+
+    /// Words a document's heading is made of, never part of who sent it ("INVOICE", "Receipt", "Total due").
+    static let documentWords: Set<String> = [
+        "invoice", "invoices", "receipt", "receipts", "bill", "statement", "order", "orders", "total", "due", "tax",
+        "date", "number", "no", "amount", "payment", "paid", "quote", "estimate", "ticket", "booking", "confirmation",
+        "page", "subtotal", "vat", "from", "to", "the",
+    ]
+
+    /// The tagger sometimes calls a document's heading an organization: "INVOICE" or "INVOICE Northwind Hosting".
+    /// Drop document words from the edges; nothing left means it wasn't a sender.
+    static func cleanedOrganization(_ raw: String) -> String? {
+        var words = raw.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        let isDocWord = { (w: String) in documentWords.contains(w.lowercased().trimmingCharacters(in: .punctuationCharacters)) }
+        while let first = words.first, isDocWord(first) { words.removeFirst() }
+        while let last = words.last, isDocWord(last) { words.removeLast() }
+        let name = words.joined(separator: " ")
+        return name.count >= 2 && name.count <= 40 ? name : nil
     }
 
     /// "https://www.amazon.de/gp/css/..." → "Amazon". Hosting sites return nil.

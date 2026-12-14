@@ -158,6 +158,16 @@ final class ClassifierTests: XCTestCase {
         XCTAssertNil(Classifier.siteName("https://www.dropbox.com/s/abc/file.pdf"))
     }
 
+    /// Found on a real Mac by the CI flow test: an invoice was named "Invoice invoice $96.00 …".
+    func testADocumentsHeadingIsNeverTheSender() {
+        XCTAssertNil(Classifier.cleanedOrganization("INVOICE"))
+        XCTAssertNil(Classifier.cleanedOrganization("Receipt"))
+        XCTAssertNil(Classifier.cleanedOrganization("Total due"))
+        XCTAssertEqual(Classifier.cleanedOrganization("INVOICE Northwind Hosting"), "Northwind Hosting")
+        XCTAssertEqual(Classifier.cleanedOrganization("Northwind Hosting"), "Northwind Hosting")
+        XCTAssertEqual(Classifier.cleanedOrganization("Western Power bill"), "Western Power")
+    }
+
     func testIgnoresFutureAndAncientDates() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         XCTAssertNil(Classifier.documentDate(in: "Valid until 3 January 2099", now: now))

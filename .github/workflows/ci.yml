@@ -91,7 +91,7 @@ jobs:
             "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES >> ci-out/screenshots.log 2>&1 &
           pid=$!
           status=124
-          for i in $(seq 1 120); do
+          for i in $(seq 1 300); do   # up to 10 minutes: filmstrips + ~45 screens in light and dark
             if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; status=$?; break; fi
             # Stuck before rendering starts? Capture where the main thread is waiting, then stop.
             if [ "$i" -eq 20 ] && ! grep -q "rendering" ci-out/screenshots.log; then

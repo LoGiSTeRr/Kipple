@@ -439,6 +439,8 @@ final class AppModel {
             self.report = report
         }
         jar.enqueueRestore(ids)
+        // Put Back from the strip under the jar has no sheet to close, so play it now (found by the CI flow test).
+        if sheet == nil { jar.playQueued() }
         refreshDisk()
     }
 

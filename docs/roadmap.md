@@ -3,19 +3,22 @@
 Status as of 11 December 2026. The website is finished: demo, sections, phone/tablet layouts and QA.
 The Mac app works and passes CI, but still has the old look and flow.
 
-## Phase 1: make the app match the landing-page demo (in progress)
+## Phase 1: make the app match the landing-page demo (built; final checks running)
 
-1. Design system: paper palette, Shippori Mincho and Inter bundled (both OFL), teal accent, oak shelf.
-2. Storage screen is the jar:
-   - Pebble physics ported from the site to Swift.
-   - Every space hog the scan finds is a pebble; Apps, Documents and Photos are measured too.
-   - Stickers use the real app icons from the Mac.
-   - Scan reveal, then "Free up" turns safe pebbles to dust into the Trash. Pebbles can also be dragged to the Trash, and everything can be undone.
-3. Tidy screen is the desk:
-   - The real Downloads files, with thumbnails from macOS's preview generator (QuickLook).
-   - Folders on the shelf, rename-on-lift, papers peeking out of the folders, undo.
-4. Duplicates, History, the menu bar watcher and the welcome / Full Disk Access screen restyled to match.
-5. Every screen verified through CI screenshots, plus tests for the physics and the data mapping.
+1. Design system: done. Paper palette, teal accent (also the system accent colour), oak shelf, ink buttons, warm
+   cards. Headings use the site's own Shippori Mincho (bundled, OFL). Body text stays in Apple's system font: the
+   site's Inter was designed to look like it, and macOS controls draw in it anyway.
+2. Storage is the jar: done. Real pebbles from the scan with app-icon stickers, deterministic physics, scan reveal,
+   Clean up turns pebbles to dust into the Trash after the sheet closes, drag a pebble to the Trash (review items open
+   their list with the pebble's items ticked), Put Back undo, the Trash shown as the bin (measured, re-measured,
+   Empty Trash), compact layout for narrow windows, keyboard and VoiceOver, Reduce Motion.
+3. Tidy is the desk: done. Real files with QuickLook thumbnails (never downloading iCloud-only files), a seeded mess,
+   folders on the shelf in the site's colours, rename-on-lift, flights into folders with papers peeking out, files
+   Kipple isn't sure about stay on the desk, Undo re-reads the folder, compact desk for narrow windows.
+4. Duplicates, History, the menu bar watcher, welcome, sheets and the Removal Log restyled: done.
+5. Verification: unit tests (physics, pebble mapping, Trash, removal and restore, licensing), about 40 screenshots
+   in light and dark, filmstrips of the motion, and flow tests that run the real clean, Put Back, sort and Undo on
+   real files in a throwaway folder on every push.
 
 ## Phase 2: things the owner sets up (these gate the release)
 
@@ -32,7 +35,7 @@ The Mac app works and passes CI, but still has the old look and flow.
    one Mac; weekly re-check, 30 days offline grace; releases without a server stay Free. Remaining: create the
    product and API key, deploy the Worker, put its URL in Info.plist, and confirm against Whop's sandbox
    (steps in `server/license/README.md`).
-3. Site: point the Buy and Download buttons at Whop and the download (`CONFIG` in site/main.js); real Help, Privacy and Contact pages.
+3. Site: point the Buy and Download buttons at Whop and the download (`CONFIG` in site/main.js). Privacy page: done (site/privacy.html). Help is the FAQ; Contact is hello@kipple.app (needs the domain).
 4. A signed, notarized .dmg built in CI.
 5. Safari/iPhone check of the site, and a social preview image.
 

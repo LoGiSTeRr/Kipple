@@ -317,7 +317,7 @@ final class JarModel {
 
     /// Play everything that happened while a sheet covered the jar or the jar was off screen.
     func playQueued() {
-        guard !queue.isEmpty, isVisible || Motion.isStatic else { return }
+        guard !queue.isEmpty, isVisible || Motion.isStatic || filming else { return }
         let changes = queue
         queue = []
         for change in changes {
@@ -549,7 +549,7 @@ final class JarModel {
 
     /// Advance by real time (a slow frame never slows the story). Returns false when there's nothing left to animate.
     private func tick(_ now: Date) -> Bool {
-        guard isVisible else { return false }
+        guard isVisible || filming else { return false }
         // After a stall, skip ahead instead of running hundreds of steps in one frame.
         let elapsed = min(0.1, now.timeIntervalSince(lastTick ?? now))
         lastTick = now
