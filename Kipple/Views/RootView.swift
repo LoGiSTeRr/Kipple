@@ -154,6 +154,11 @@ struct SheetContent: View {
         case .detail(let id):
             if let result = model.result(id: id) {
                 CulpritDetailView(result: result)
+            } else {
+                // A rescan replaced the item while the sheet opened: close it rather than show an empty sheet
+                // with no way out.
+                Color.clear.frame(width: 1, height: 1)
+                    .onAppear { model.sheet = nil }
             }
         case .confirm(let plans):
             FixConfirmationView(plans: plans)
