@@ -1,9 +1,9 @@
 # Kipple roadmap
 
-Status as of 11 December 2026. The website is finished: demo, sections, phone/tablet layouts and QA.
-The Mac app works and passes CI, but still has the old look and flow.
+Status as of 14 December 2026. The website is finished: demo, sections, phone/tablet layouts and QA.
+The Mac app matches the landing-page demo and passes CI (unit, flow and screenshot tests on a real Mac runner).
 
-## Phase 1: make the app match the landing-page demo (built; final checks running)
+## Phase 1: make the app match the landing-page demo (done)
 
 1. Design system: done. Paper palette, teal accent (also the system accent colour), oak shelf, ink buttons, warm
    cards. Headings use the site's own Shippori Mincho (bundled, OFL). Body text stays in Apple's system font: the
@@ -27,17 +27,23 @@ The Mac app works and passes CI, but still has the old look and flow.
 3. Payments: **Whop**. It issues license keys; Kipple validates them and unlocks Pro.
 4. A domain, plus static hosting for site/ (Cloudflare Pages or Netlify).
 
-## Phase 3: release wiring (once Phase 2 exists)
+## Phase 3: release wiring (built; each item waits only on the owner's accounts)
 
-1. Sparkle signing keys and an update feed hosted next to the site.
+1. Updates (Sparkle): done in code. `node scripts/sparkle-keys.mjs` makes the keys on Windows (CI proves Sparkle's
+   `sign_update` accepts them). Each release writes the appcast itself and commits it to `site/appcast.xml`.
+   Remaining: run the script once, put the public key in Info.plist and the private key in the GitHub secrets.
 2. Whop license check: done in code. `WhopLicenseService` (app) talks to Kipple's own license server, a
    Cloudflare Worker in `server/license` that holds the Whop API key (Whop: never ship it in the app). Keys bind to
-   one Mac; weekly re-check, 30 days offline grace; releases without a server stay Free. Remaining: create the
-   product and API key, deploy the Worker, put its URL in Info.plist, and confirm against Whop's sandbox
-   (owner checklist: `docs/whop-setup.md`; only Kipple Pro's product ID unlocks, `check.mjs` tests a deployed server, `release.mjs` frees stuck keys).
-3. Site: put the Whop checkout link and the DMG link in site/config.js (the home page and /buy, which the app opens, both read it). Privacy page: done (site/privacy.html). Help is the FAQ; Contact is hello@kipple.app (needs the domain).
-4. A signed, notarized .dmg built in CI.
-5. Safari/iPhone check of the site, and a social preview image.
+   one Mac; weekly re-check, 30 days offline grace; releases without a server stay Free; only Kipple Pro's own
+   product unlocks. Remaining: the owner checklist in `docs/whop-setup.md` (product, API key, one secret), then I
+   deploy, check with `check.mjs` against the sandbox, and fill in `KippleLicenseServer`. `release.mjs` frees stuck keys.
+3. Site: done apart from the links. The Whop checkout and the DMG go in `site/config.js` (the home page and /buy,
+   which the app opens, both read it); after the first release the DMG link is
+   `https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg`. Privacy page, share card
+   (`assets/og.png`) and share tags: done. Help is the FAQ; Contact is hello@kipple.app (needs the domain).
+4. A signed, notarized DMG built in CI: done in code (`release.yml`; a preflight names any missing secret or setting).
+   Remaining: the Apple Developer account and its secrets (README › Releasing).
+5. Safari/iPhone check of the site.
 
 ## Phase 4: launch
 
