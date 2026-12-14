@@ -298,6 +298,7 @@ struct UnexplainedCard: View {
                     }
                     if !report.fullDiskAccess {
                         Button("Turn on Full Disk Access…") { model.sheet = .fullDiskAccess }
+                            .buttonStyle(LineButtonStyle(compact: true))
                             .padding(.top, 2)
                     }
                 }

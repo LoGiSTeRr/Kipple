@@ -45,7 +45,7 @@ struct RemovalLogView: View {
                             Spacer()
                             if e.canPutBack {
                                 Button("Put Back") { putBack(e) }
-                                    .controlSize(.small)
+                                    .buttonStyle(LineButtonStyle(compact: true))
                                     .help("Move it back to \(e.originalPath ?? "where it was")")
                             }
                         }

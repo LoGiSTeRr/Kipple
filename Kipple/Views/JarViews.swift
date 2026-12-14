@@ -143,8 +143,10 @@ struct JarFooter: View {
                     Text("Nothing is gone until you empty it.").foregroundStyle(Paper.muted)
                     Spacer(minLength: 8)
                     Button("Put Back") { Task { await model.putBackLastClean() } }
+                        .buttonStyle(InkButtonStyle(compact: true))
                         .help("Moves everything from this clean back where it was")
                     Button("Empty Trash…") { model.emptyTrashTapped() }
+                        .buttonStyle(LineButtonStyle(compact: true))
                     Button { model.lastClean = nil } label: { Image(systemName: "xmark") }
                         .buttonStyle(.borderless)
                         .help("Hide")
