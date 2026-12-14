@@ -109,8 +109,8 @@ struct Sidebar: View {
                             Spacer()
                         }
                         .padding(10)
-                        .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .foregroundStyle(Color.accentColor)
+                        .background(Paper.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .foregroundStyle(Paper.accent)
                     }
                     .buttonStyle(.plain)
                 }
@@ -128,7 +128,7 @@ struct AutoTidyCard: View {
         @Bindable var tidy = tidy
         HStack(spacing: 10) {
             Image(systemName: "bolt.fill")
-                .foregroundStyle(tidy.autoTidyEnabled ? Paper.amber : Color.secondary)
+                .foregroundStyle(tidy.autoTidyEnabled ? Paper.amber : Paper.muted)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Auto-tidy Downloads").font(.callout.weight(.medium))
                 Text(tidy.autoTidyEnabled ? "New files get sorted" : (model.isPro ? "Off" : "Pro"))

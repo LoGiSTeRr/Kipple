@@ -123,7 +123,7 @@ struct ReadingDoc: View {
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Rectangle()
-                    .fill(LinearGradient(colors: [Color.accentColor.opacity(0), Color.accentColor.opacity(0.55), Color.accentColor.opacity(0)],
+                    .fill(LinearGradient(colors: [Paper.accent.opacity(0), Paper.accent.opacity(0.55), Paper.accent.opacity(0)],
                                          startPoint: .top, endPoint: .bottom))
                     .frame(height: 16)
                     .offset(y: 64 * t)

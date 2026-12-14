@@ -66,7 +66,7 @@ struct RemovalLogView: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            SymbolTile(name: "trash.fill", size: 40, tint: .accentColor)
+            SymbolTile(name: "trash.fill", size: 40, tint: Paper.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(entries.count) item\(entries.count == 1 ? "" : "s") removed, \(entries.reduce(Int64(0)) { $0 + $1.bytes }.byteString) in total")
                     .font(.headline)
@@ -170,7 +170,7 @@ struct SettingsView: View {
                 LabeledContent {
                     Label(model.fullDiskAccess ? "On" : "Off",
                           systemImage: model.fullDiskAccess ? "checkmark.circle.fill" : "minus.circle")
-                        .foregroundStyle(model.fullDiskAccess ? Paper.accent : Color.secondary)
+                        .foregroundStyle(model.fullDiskAccess ? Paper.accent : Paper.muted)
                 } label: {
                     Text("Full Disk Access")
                 }

@@ -205,7 +205,7 @@ struct TidyRow: View {
             } label: {
                 Image(systemName: item.isIncluded ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(item.isIncluded ? Color.accentColor : Color.secondary.opacity(0.5))
+                    .foregroundStyle(item.isIncluded ? Paper.accent : Paper.muted.opacity(0.5))
                     .contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(.plain)
@@ -354,8 +354,8 @@ struct DuplicatesView: View {
                 } label: {
                     Text(name)
                         .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(on ? Color.accentColor.opacity(0.14) : Paper.ink.opacity(0.05), in: Capsule())
-                        .foregroundStyle(on ? Color.accentColor : Color.secondary)
+                        .background(on ? Paper.accent.opacity(0.14) : Paper.ink.opacity(0.05), in: Capsule())
+                        .foregroundStyle(on ? Paper.accent : Paper.muted)
                 }
                 .buttonStyle(.plain)
             }
@@ -396,7 +396,7 @@ struct DuplicateGroupCard: View {
                         tidy.duplicateKeep[group.id] = file.url
                     } label: {
                         Image(systemName: keep ? "largecircle.fill.circle" : "circle")
-                            .foregroundStyle(keep ? Color.accentColor : Color.secondary)
+                            .foregroundStyle(keep ? Paper.accent : Paper.muted)
                     }
                     .buttonStyle(.plain)
                     .help("Keep this copy")
@@ -477,8 +477,8 @@ struct BatchCard: View {
                         if batch.isAutomatic {
                             Text("Auto").font(.caption2.weight(.semibold))
                                 .padding(.horizontal, 6).padding(.vertical, 1)
-                                .background(Color.accentColor.opacity(0.14), in: Capsule())
-                                .foregroundStyle(Color.accentColor)
+                                .background(Paper.accent.opacity(0.14), in: Capsule())
+                                .foregroundStyle(Paper.accent)
                         }
                     }
                     Text("\(batch.changes.count) file\(batch.changes.count == 1 ? "" : "s") · \(batch.date.formatted(date: .abbreviated, time: .shortened))")
@@ -509,7 +509,7 @@ struct BatchCard: View {
                         Text(change.oldName).foregroundStyle(Paper.muted).lineLimit(1).truncationMode(.middle)
                         Image(systemName: "arrow.right").font(.caption).foregroundStyle(Paper.muted.opacity(0.75))
                         Text(change.newName).fontWeight(.medium).lineLimit(1).truncationMode(.middle)
-                            .foregroundStyle(change.undone ? Color.secondary : Color.accentColor)
+                            .foregroundStyle(change.undone ? Paper.muted : Paper.accent)
                     } else {
                         Text(change.newName).lineLimit(1)
                     }

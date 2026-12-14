@@ -5,19 +5,20 @@ import KippleCore
 // MARK: - Palette
 
 extension CulpritCategory {
-    /// One colour per category, used in the storage bar, legend and rows so they read as one system.
+    /// One colour per category, used in the legend, rows and sheets: the deeper tone of the category's
+    /// stone in the jar, so a row and its pebble read as the same thing.
     var color: Color {
         switch self {
-        case .developer: .blue
-        case .caches: .orange
-        case .appData: .green
-        case .backups: .purple
-        case .aiModels: .pink
-        case .games: .red
-        case .cloud: .cyan
-        case .leftovers: .brown
-        case .photosAndMessages: .yellow
-        case .system: .gray
+        case .developer: Paper.dynamic(0x4579C0, 0x78A9E6)
+        case .caches: Paper.dynamic(0xB8793A, 0xE0A35A)
+        case .appData: Paper.dynamic(0x45A872, 0x7FD3A0)
+        case .backups: Paper.dynamic(0x7A6EB6, 0xA69BDA)
+        case .aiModels: Paper.dynamic(0xBB6A8C, 0xE097B4)
+        case .games: Paper.dynamic(0x6E61C0, 0x9C8FE0)
+        case .cloud: Paper.dynamic(0x4590C2, 0x73B9E6)
+        case .leftovers: Paper.dynamic(0x9A8468, 0xC4B098)
+        case .photosAndMessages: Paper.dynamic(0xC4785D, 0xE8A387)
+        case .system: Paper.dynamic(0xA39D92, 0xC9C3B8)
         }
     }
 }
@@ -114,7 +115,7 @@ func safeSymbol(_ name: String, fallback: String = "folder.fill") -> String {
 struct SymbolTile: View {
     let name: String
     var size: CGFloat = 36
-    var tint: Color = .accentColor
+    var tint: Color = Paper.accent
 
     var body: some View {
         Image(systemName: safeSymbol(name))
@@ -191,9 +192,9 @@ struct NumberedSteps: View {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("\(index + 1)")
                         .font(.callout.weight(.bold).monospacedDigit())
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Paper.accent)
                         .frame(width: 24, height: 24)
-                        .background(Color.accentColor.opacity(0.14), in: Circle())
+                        .background(Paper.accent.opacity(0.14), in: Circle())
                     Text(step)
                         .fixedSize(horizontal: false, vertical: true)
                 }

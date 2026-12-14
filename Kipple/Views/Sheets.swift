@@ -201,7 +201,7 @@ struct ItemRow: View {
             if selectable {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary.opacity(0.6))
+                    .foregroundStyle(isSelected ? Paper.accent : Paper.muted.opacity(0.6))
                     .contentTransition(.symbolEffect(.replace))
                     .accessibilityHidden(true)
             }
@@ -617,7 +617,7 @@ struct PlanCard<Footer: View>: View {
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .foregroundStyle(.white)
-                        .background(Color.accentColor, in: Capsule())
+                        .background(Paper.accent, in: Capsule())
                 }
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -629,7 +629,7 @@ struct PlanCard<Footer: View>: View {
                     Label {
                         Text(feature.1).fixedSize(horizontal: false, vertical: true)
                     } icon: {
-                        Image(systemName: feature.0).foregroundStyle(highlighted ? Color.accentColor : Color.secondary)
+                        Image(systemName: feature.0).foregroundStyle(highlighted ? Paper.accent : Paper.muted)
                     }
                     .font(.callout)
                 }
@@ -642,7 +642,7 @@ struct PlanCard<Footer: View>: View {
         .background(Paper.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(highlighted ? Color.accentColor : Paper.ink.opacity(0.1), lineWidth: highlighted ? 2 : 1)
+                .strokeBorder(highlighted ? Paper.accent : Paper.ink.opacity(0.1), lineWidth: highlighted ? 2 : 1)
         )
         .shadow(color: .black.opacity(highlighted ? 0.14 : 0.04), radius: highlighted ? 18 : 6, y: highlighted ? 8 : 2)
     }
