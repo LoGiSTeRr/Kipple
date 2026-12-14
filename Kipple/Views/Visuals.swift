@@ -114,10 +114,10 @@ struct ReadingDoc: View {
             ZStack(alignment: .top) {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(Paper.card)
-                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.primary.opacity(0.14)))
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Paper.ink.opacity(0.14)))
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(0..<6, id: \.self) { i in
-                        Capsule().fill(Color.primary.opacity(0.14)).frame(width: [44, 36, 40, 28, 38, 22][i], height: 4)
+                        Capsule().fill(Paper.ink.opacity(0.14)).frame(width: [44, 36, 40, 28, 38, 22][i], height: 4)
                     }
                 }
                 .padding(10)

@@ -107,7 +107,7 @@ struct CulpritDetailView: View {
                 Text(selectable ? "Pick what to remove" : "What's inside").font(.headline)
                 Text("\(result.items.count)").font(.caption.weight(.semibold)).foregroundStyle(Paper.muted)
                     .padding(.horizontal, 6).padding(.vertical, 1)
-                    .background(Color.primary.opacity(0.07), in: Capsule())
+                    .background(Paper.ink.opacity(0.07), in: Capsule())
                 Spacer()
                 if selectable {
                     Button(selection.count == result.items.count ? "Select none" : "Select all") {
@@ -287,7 +287,7 @@ struct FixConfirmationView: View {
                                 }
                             }
                             .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(Color.primary.opacity(0.04))
+                            .background(Paper.ink.opacity(0.04))
                             ForEach(plan.items) { item in
                                 Divider()
                                 HStack(spacing: 10) {
@@ -303,7 +303,7 @@ struct FixConfirmationView: View {
                             }
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.1)))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Paper.ink.opacity(0.1)))
                     }
                 }
             }
@@ -533,7 +533,7 @@ struct LicenseView: View {
                         .foregroundStyle(Paper.muted)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
-                        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .background(Paper.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
                 PlanCard(name: "Pro", price: "$27", note: "once, yours forever", highlighted: true, features: [
                     ("sparkles", "One-click clean up"),
@@ -644,7 +644,7 @@ struct PlanCard<Footer: View>: View {
         .background(Paper.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(highlighted ? Color.accentColor : Color.primary.opacity(0.1), lineWidth: highlighted ? 2 : 1)
+                .strokeBorder(highlighted ? Color.accentColor : Paper.ink.opacity(0.1), lineWidth: highlighted ? 2 : 1)
         )
         .shadow(color: .black.opacity(highlighted ? 0.14 : 0.04), radius: highlighted ? 18 : 6, y: highlighted ? 8 : 2)
     }

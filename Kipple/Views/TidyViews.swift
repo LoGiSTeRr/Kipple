@@ -354,7 +354,7 @@ struct DuplicatesView: View {
                 } label: {
                     Text(name)
                         .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(on ? Color.accentColor.opacity(0.14) : Color.primary.opacity(0.05), in: Capsule())
+                        .background(on ? Color.accentColor.opacity(0.14) : Paper.ink.opacity(0.05), in: Capsule())
                         .foregroundStyle(on ? Color.accentColor : Color.secondary)
                 }
                 .buttonStyle(.plain)

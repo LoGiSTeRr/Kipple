@@ -141,7 +141,7 @@ struct AutoTidyCard: View {
             .controlSize(.mini)
         }
         .padding(10)
-        .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Paper.ink.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 

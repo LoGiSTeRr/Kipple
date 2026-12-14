@@ -178,7 +178,7 @@ struct ShareBar: View {
                 .frame(width: max(height, geo.size.width * min(1, max(0, fraction))))
         }
         .frame(height: height)
-        .background(Capsule().fill(Color.primary.opacity(0.06)))
+        .background(Capsule().fill(Paper.ink.opacity(0.06)))
         .accessibilityHidden(true)
     }
 }
@@ -239,7 +239,7 @@ struct HoverHighlight: ViewModifier {
     @State private var hovering = false
     func body(content: Content) -> some View {
         content
-            .background(hovering ? Color.primary.opacity(0.045) : Color.clear)
+            .background(hovering ? Paper.ink.opacity(0.045) : Color.clear)
             .onHover { hovering = $0 }
             .animation(.easeOut(duration: 0.12), value: hovering)
     }
