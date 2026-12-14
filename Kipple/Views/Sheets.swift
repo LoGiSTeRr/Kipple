@@ -69,7 +69,7 @@ struct CulpritDetailView: View {
                 Text(culprit.name).font(.serif(24)).foregroundStyle(Paper.ink)
                 HStack(spacing: 8) {
                     RiskBadge(risk: culprit.risk)
-                    Text(culprit.category.displayName).font(.caption).foregroundStyle(.secondary)
+                    Text(culprit.category.displayName).font(.caption).foregroundStyle(Paper.muted)
                 }
             }
             Spacer()
@@ -78,7 +78,7 @@ struct CulpritDetailView: View {
                     SizeText(result: result, font: .title)
                     if result.placeholderBytes > 0 {
                         Text("+ \(result.placeholderBytes.byteString) only in the cloud")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Paper.muted)
                     }
                 }
             }
@@ -90,7 +90,7 @@ struct CulpritDetailView: View {
             InfoRow(symbol: "info.circle.fill", tint: Paper.accent, text: note)
         }
         if result.status == .unreadable {
-            InfoRow(symbol: "lock.fill", tint: .secondary, text: "macOS keeps this private, so no app can measure it. The steps below still work.")
+            InfoRow(symbol: "lock.fill", tint: Paper.muted, text: "macOS keeps this private, so no app can measure it. The steps below still work.")
         }
         if culprit.needsAdmin, let reason = culprit.adminReason, culprit.fix != .guide {
             InfoRow(symbol: "key.fill", tint: Paper.amber, text: reason)
@@ -105,7 +105,7 @@ struct CulpritDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 Text(selectable ? "Pick what to remove" : "What's inside").font(.headline)
-                Text("\(result.items.count)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("\(result.items.count)").font(.caption.weight(.semibold)).foregroundStyle(Paper.muted)
                     .padding(.horizontal, 6).padding(.vertical, 1)
                     .background(Color.primary.opacity(0.07), in: Capsule())
                 Spacer()
@@ -209,13 +209,13 @@ struct ItemRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
                 if let subtitle = item.subtitle, !subtitle.isEmpty {
-                    Text(subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(subtitle).font(.caption).foregroundStyle(Paper.muted).lineLimit(1)
                 }
             }
             Spacer(minLength: 12)
             if sizeKnown {
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(item.bytes.byteString).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                    Text(item.bytes.byteString).font(.callout.monospacedDigit()).foregroundStyle(Paper.muted)
                     ShareBar(fraction: fraction, color: tint, height: 3).frame(width: 70)
                 }
             }
@@ -255,7 +255,7 @@ struct FixConfirmationView: View {
                 SymbolTile(name: isPermanent ? "exclamationmark.triangle.fill" : "trash.fill", size: 52, tint: tint)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.serif(24)).foregroundStyle(Paper.ink)
-                    Text(subtitle).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(subtitle).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -283,7 +283,7 @@ struct FixConfirmationView: View {
                                 Text(plan.culprit.name).font(.subheadline.weight(.semibold))
                                 Spacer()
                                 if plan.culprit.detector != .timeMachineSnapshots && plan.totalBytes > 0 {
-                                    Text(plan.totalBytes.byteString).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                                    Text(plan.totalBytes.byteString).font(.subheadline.monospacedDigit()).foregroundStyle(Paper.muted)
                                 }
                             }
                             .padding(.horizontal, 14).padding(.vertical, 8)
@@ -295,7 +295,7 @@ struct FixConfirmationView: View {
                                     Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
                                     Spacer()
                                     if plan.culprit.detector != .timeMachineSnapshots {
-                                        Text(item.bytes.byteString).monospacedDigit().foregroundStyle(.secondary)
+                                        Text(item.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted)
                                     }
                                 }
                                 .padding(.horizontal, 14).padding(.vertical, 7)
@@ -312,14 +312,14 @@ struct FixConfirmationView: View {
             HStack(spacing: 10) {
                 if total > 0 {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Total").font(.caption).foregroundStyle(.secondary)
+                        Text("Total").font(.caption).foregroundStyle(Paper.muted)
                         Text(total.byteString).font(.title3.weight(.semibold).monospacedDigit())
                     }
                 }
                 Spacer()
                 if model.isFixing {
                     ProgressView().controlSize(.small)
-                    Text("Working…").foregroundStyle(.secondary)
+                    Text("Working…").foregroundStyle(Paper.muted)
                 }
                 Button("Cancel") { dismiss() }
                     .keyboardShortcut(.cancelAction)
@@ -398,7 +398,7 @@ struct FixResultView: View {
                             ForEach(summary.failures) { failure in
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(model.identity.displayName(for: failure.item)).font(.callout.weight(.medium))
-                                    Text(failure.reason).font(.caption).foregroundStyle(.secondary)
+                                    Text(failure.reason).font(.caption).foregroundStyle(Paper.muted)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
@@ -448,7 +448,7 @@ struct FullDiskAccessView: View {
                 SymbolTile(name: "lock.shield.fill", size: 58, tint: Paper.accent)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Let Kipple look in a few more places").font(.serif(24)).foregroundStyle(Paper.ink)
-                    Text("Optional. Kipple works without it.").foregroundStyle(.secondary)
+                    Text("Optional. Kipple works without it.").foregroundStyle(Paper.muted)
                 }
             }
 
@@ -493,7 +493,7 @@ struct FullDiskAccessView: View {
             Image(systemName: symbol).foregroundStyle(tint).font(.title3).frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
-                Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(text).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -516,7 +516,7 @@ struct LicenseView: View {
             VStack(spacing: 6) {
                 (Text("Make room. ") + Text("Make order.").foregroundStyle(Paper.accent)).font(.serif(30)).foregroundStyle(Paper.ink)
                 Text("Looking and reading are free forever. Cleaning and tidying are a one-time $27. No subscription, no account.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
             }
 
@@ -530,7 +530,7 @@ struct LicenseView: View {
                 ]) {
                     Text(model.isPro ? "Included" : "Your current plan")
                         .font(.callout.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Paper.muted)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                         .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
@@ -624,7 +624,7 @@ struct PlanCard<Footer: View>: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text(price).font(.serif(36))
-                Text(note).font(.caption).foregroundStyle(.secondary)
+                Text(note).font(.caption).foregroundStyle(Paper.muted)
             }
             VStack(alignment: .leading, spacing: 9) {
                 ForEach(features, id: \.1) { feature in

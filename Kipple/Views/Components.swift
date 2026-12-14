@@ -219,7 +219,7 @@ struct SectionHeader: View {
                     Text(title).font(.serif(19))
                 }
                 if let subtitle {
-                    Text(subtitle).font(.callout).foregroundStyle(.secondary)
+                    Text(subtitle).font(.callout).foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -227,7 +227,7 @@ struct SectionHeader: View {
             if let trailing {
                 Text(trailing)
                     .font(.title3.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
             }
         }
         .accessibilityElement(children: .combine)

@@ -83,7 +83,7 @@ struct Sidebar: View {
                     tidy.addFolder()
                 } label: {
                     Label("Add Folder…", systemImage: "plus")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Paper.muted)
                 }
                 .buttonStyle(.plain)
             }
@@ -132,7 +132,7 @@ struct AutoTidyCard: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("Auto-tidy Downloads").font(.callout.weight(.medium))
                 Text(tidy.autoTidyEnabled ? "New files get sorted" : (model.isPro ? "Off" : "Pro"))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Paper.muted)
             }
             Spacer()
             Toggle("", isOn: $tidy.autoTidySwitch)

@@ -24,13 +24,13 @@ struct RemovalLogView: View {
                 Table(entries) {
                     TableColumn("When") { e in
                         Text(e.date.formatted(date: .abbreviated, time: .shortened))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Paper.muted)
                     }
                     .width(min: 120, ideal: 140)
                     TableColumn("What") { e in
                         VStack(alignment: .leading, spacing: 1) {
                             Text(e.itemTitle).lineLimit(1)
-                            Text(e.culpritName).font(.caption).foregroundStyle(.secondary)
+                            Text(e.culpritName).font(.caption).foregroundStyle(Paper.muted)
                         }
                         .help(e.originalPath ?? "")
                     }
@@ -56,7 +56,7 @@ struct RemovalLogView: View {
             if let message {
                 Label(message, systemImage: "info.circle")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
                     .padding(10)
             }
         }
@@ -73,7 +73,7 @@ struct RemovalLogView: View {
                 Text(inTrash.isEmpty
                      ? "Nothing is waiting in the Trash."
                      : "\(inTrash.count) still in the Trash and can be put back with one click.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
             }
             Spacer()
             Button {
@@ -141,7 +141,7 @@ struct SettingsView: View {
                 Toggle("Sort files into folders", isOn: $tidy.sortSetting)
                     .disabled(tidy.settings == nil)
                 Text("Kipple reads files only on this Mac. Every rename and move can be undone in History.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Paper.muted)
             } header: {
                 Text("Tidy")
             }
@@ -151,13 +151,13 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Menu bar watcher")
                         Text("Shows free space in the menu bar and lets you know when something grows fast, like \"WhatsApp grew 14 GB this week\".")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Paper.muted)
                     }
                 }
                 .disabled(!model.isPro)
                 if !model.isPro {
                     HStack {
-                        Label("Part of Kipple Pro", systemImage: "lock.fill").foregroundStyle(.secondary)
+                        Label("Part of Kipple Pro", systemImage: "lock.fill").foregroundStyle(Paper.muted)
                         Spacer()
                         Button("Learn more…") { model.sheet = .license }
                     }
@@ -178,7 +178,7 @@ struct SettingsView: View {
                     Button("Turn on Full Disk Access…") { model.sheet = .fullDiskAccess }
                 }
                 Text("Kipple makes no network calls except license and update checks. No analytics, no account.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Paper.muted)
             } header: {
                 Text("Privacy")
             }
@@ -204,11 +204,11 @@ struct SettingsView: View {
                     Toggle("Check for updates automatically", isOn: $updater.automaticallyChecks)
                     Button("Check Now") { updater.checkForUpdates() }
                 } else {
-                    Text("Updates aren't set up in this build.").foregroundStyle(.secondary)
+                    Text("Updates aren't set up in this build.").foregroundStyle(Paper.muted)
                 }
                 LabeledContent("Space hog list") {
                     Text("version \(String(model.catalog.catalogVersion)) · \(model.catalogSource == .bundled ? "built in" : "downloaded")")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Paper.muted)
                 }
             } header: {
                 Text("Updates")
@@ -233,7 +233,7 @@ struct MenuBarView: View {
                 Spacer()
                 if let last = model.lastWatchCheck {
                     Text("checked \(last.formatted(.relative(presentation: .named)))")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Paper.muted)
                 }
             }
 
@@ -250,7 +250,7 @@ struct MenuBarView: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("This week").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                Text("This week").font(.subheadline.weight(.semibold)).foregroundStyle(Paper.muted)
                 if model.growthAlerts.isEmpty {
                     Label("Nothing grew much. All calm.", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(Paper.accent)

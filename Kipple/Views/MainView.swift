@@ -124,15 +124,15 @@ struct CulpritRow: View {
                 HStack(spacing: 6) {
                     Text(culprit.name).font(.headline)
                     if culprit.needsAdmin && culprit.fix != .guide {
-                        Image(systemName: "key.fill").font(.caption).foregroundStyle(.secondary)
+                        Image(systemName: "key.fill").font(.caption).foregroundStyle(Paper.muted)
                             .help("macOS will ask for your password")
                     }
                     if result.status == .found && result.items.count > 1 {
-                        Text("\(result.items.count) items").font(.caption).foregroundStyle(.tertiary)
+                        Text("\(result.items.count) items").font(.caption).foregroundStyle(Paper.muted.opacity(0.75))
                     }
                 }
                 Text(result.status == .unreadable ? "macOS keeps this private, so no app can measure it." : culprit.summary)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 if result.status == .found && result.sizeIsKnown && largest > 0 {
@@ -150,7 +150,7 @@ struct CulpritRow: View {
             }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Paper.muted.opacity(0.75))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
@@ -245,7 +245,7 @@ struct FullDiskAccessBanner: View {
                 Text("Kipple can check \(model.hiddenByFullDiskAccess.count) more places")
                     .font(.headline)
                 Text(names + ". macOS keeps these folders private until you say it's OK.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
@@ -270,7 +270,7 @@ struct AllTidyCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Nothing big to clean up").font(.headline)
                 Text("Your Mac looks tidy. Kipple will spot new space hogs next time you look.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Paper.muted)
             }
         }
         .card()
@@ -290,14 +290,14 @@ struct UnexplainedCard: View {
                         Spacer()
                         Text("about \(report.unexplainedBytes.byteString)")
                             .font(.headline.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Paper.muted)
                     }
                     Text(report.unexplainedMessage)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(report.context) { bucket in
                         if let note = bucket.note {
-                            Text(note).font(.caption).foregroundStyle(.tertiary)
+                            Text(note).font(.caption).foregroundStyle(Paper.muted.opacity(0.75))
                         }
                     }
                     if !report.fullDiskAccess {
@@ -323,7 +323,7 @@ struct ScanFooter: View {
                 .buttonStyle(.link)
         }
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Paper.muted)
         .padding(.horizontal, 4)
     }
 }

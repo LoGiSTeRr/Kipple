@@ -231,14 +231,14 @@ struct TidyRow: View {
                 }
                 HStack(spacing: 6) {
                     if item.isRenamed {
-                        Text("was \(item.oldName)").strikethrough(false).foregroundStyle(.secondary)
+                        Text("was \(item.oldName)").strikethrough(false).foregroundStyle(Paper.muted)
                     }
                     switch item.status {
                     case .notSure:
                         Label("Not sure what this is, so it stays as it is", systemImage: "questionmark.circle")
                             .foregroundStyle(Paper.amber)
                     case .ready, .nameKept:
-                        Text(item.isRenamed ? "· \(item.insight.summary)" : item.insight.summary).foregroundStyle(.tertiary)
+                        Text(item.isRenamed ? "· \(item.insight.summary)" : item.insight.summary).foregroundStyle(Paper.muted.opacity(0.75))
                     }
                 }
                 .font(.caption)
@@ -345,7 +345,7 @@ struct DuplicatesView: View {
     private var roots: some View {
         @Bindable var tidy = tidy
         return HStack(spacing: 8) {
-            Text("Look in").foregroundStyle(.secondary)
+            Text("Look in").foregroundStyle(Paper.muted)
             ForEach(candidateRoots, id: \.self) { name in
                 let path = TidyFolder.home(name).path
                 let on = tidy.duplicateRoots.contains(path)
@@ -382,7 +382,7 @@ struct DuplicateGroupCard: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(group.keep.lastPathComponent).font(.headline).lineLimit(1).truncationMode(.middle)
                     Text("\(group.files.count) identical copies · \(group.size.byteString) each")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Paper.muted)
                 }
                 Spacer()
                 Text("+\(group.wastedBytes.byteString)").font(.headline.monospacedDigit()).foregroundStyle(Paper.accent)
@@ -403,7 +403,7 @@ struct DuplicateGroupCard: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(file.url.lastPathComponent).lineLimit(1).truncationMode(.middle)
                         Text((file.url.deletingLastPathComponent().path as NSString).abbreviatingWithTildeInPath)
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
+                            .font(.caption).foregroundStyle(Paper.muted).lineLimit(1).truncationMode(.head)
                     }
                     Spacer()
                     Text(keep ? "Keep" : "To Trash")
@@ -482,11 +482,11 @@ struct BatchCard: View {
                         }
                     }
                     Text("\(batch.changes.count) file\(batch.changes.count == 1 ? "" : "s") · \(batch.date.formatted(date: .abbreviated, time: .shortened))")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(Paper.muted)
                 }
                 Spacer()
                 if batch.isFullyUndone {
-                    Text("Undone").foregroundStyle(.secondary)
+                    Text("Undone").foregroundStyle(Paper.muted)
                 } else {
                     Button {
                         tidy.undo(batch)
@@ -503,11 +503,11 @@ struct BatchCard: View {
                         .resizable().frame(width: 20, height: 20)
                     if change.kind == .trash {
                         Text(change.oldName).lineLimit(1)
-                        Image(systemName: "arrow.right").font(.caption).foregroundStyle(.tertiary)
-                        Text("Trash").foregroundStyle(.secondary)
+                        Image(systemName: "arrow.right").font(.caption).foregroundStyle(Paper.muted.opacity(0.75))
+                        Text("Trash").foregroundStyle(Paper.muted)
                     } else if change.oldName != change.newName {
-                        Text(change.oldName).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                        Image(systemName: "arrow.right").font(.caption).foregroundStyle(.tertiary)
+                        Text(change.oldName).foregroundStyle(Paper.muted).lineLimit(1).truncationMode(.middle)
+                        Image(systemName: "arrow.right").font(.caption).foregroundStyle(Paper.muted.opacity(0.75))
                         Text(change.newName).fontWeight(.medium).lineLimit(1).truncationMode(.middle)
                             .foregroundStyle(change.undone ? Color.secondary : Color.accentColor)
                     } else {
