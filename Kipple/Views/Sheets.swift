@@ -24,7 +24,7 @@ struct CulpritDetailView: View {
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Text(culprit.explanation)
+                    Text(inline: culprit.explanation)
                         .font(.body)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -179,7 +179,7 @@ struct InfoRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: symbol).foregroundStyle(tint)
-            Text(text).fixedSize(horizontal: false, vertical: true)
+            Text(inline: text).fixedSize(horizontal: false, vertical: true)
         }
         .font(.callout)
         .padding(12)

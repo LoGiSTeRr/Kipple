@@ -136,6 +136,18 @@ enum BundledFonts {
     static let hasSerif: Bool = NSFont(name: serifName, size: 12) != nil
 }
 
+extension Text {
+    /// Catalog text may carry inline Markdown, such as a command in `backticks`: show it styled, not as raw marks.
+    init(inline markdown: String) {
+        if let styled = try? AttributedString(markdown: markdown,
+                                              options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) {
+            self.init(styled)
+        } else {
+            self.init(verbatim: markdown)
+        }
+    }
+}
+
 extension Font {
     /// The heading serif: the site's Shippori Mincho (it has one weight, SemiBold), or New York as a fallback.
     static func serif(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {

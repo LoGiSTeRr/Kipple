@@ -314,7 +314,7 @@ window.KIPPLE_CATALOG = {
       "pathLabels": { "~/.ollama/models": "All Ollama models" },
       "guideSteps": [
         "To remove one model, open Terminal and type: ollama list",
-        "Then remove the one you don't need: ollama rm <name>"
+        "Then remove the one you don't need: `ollama rm <name>`"
       ],
       "minimumBytes": 100000000,
       "verification": "Default Ollama location; can be changed with OLLAMA_MODELS."

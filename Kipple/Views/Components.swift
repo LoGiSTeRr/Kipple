@@ -195,7 +195,7 @@ struct NumberedSteps: View {
                         .foregroundStyle(Paper.accent)
                         .frame(width: 24, height: 24)
                         .background(Paper.accent.opacity(0.14), in: Circle())
-                    Text(step)
+                    Text(inline: step)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
