@@ -299,6 +299,7 @@ struct MenuBarView: View {
                         checking = false
                     }
                 }
+                .buttonStyle(LineButtonStyle())
                 .disabled(checking)
                 Spacer()
                 Button {
@@ -306,6 +307,8 @@ struct MenuBarView: View {
                 } label: {
                     Image(systemName: "power")
                 }
+                .buttonStyle(.borderless)
+                .foregroundStyle(Paper.muted)
                 .help("Quit Kipple")
                 .accessibilityLabel("Quit Kipple")
             }
