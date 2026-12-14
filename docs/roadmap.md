@@ -49,4 +49,4 @@ The Mac app matches the landing-page demo and passes CI (unit, flow and screensh
 
 - A screen recording of the real app, for the hero and Product Hunt.
 - Claims check: done 14 Dec (29 space hogs, 24 kinds of file and 3 ways match the code; "never deletes for good" and "100% of changes undoable" corrected: Time Machine snapshots, old simulators and Docker leftovers can only go for good, behind their own amber confirmation).
-- A short privacy policy and terms.
+- Privacy page and terms: drafted (site/privacy.html, site/terms.html). Have a lawyer glance at the terms before launch.
