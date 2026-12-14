@@ -139,9 +139,12 @@ struct CulpritDetailView: View {
                 } label: {
                     Label("Show in Finder", systemImage: "folder")
                 }
+                .buttonStyle(.plain)
+                .foregroundStyle(Paper.accent)
             }
             Spacer()
             Button("Close") { dismiss() }
+                .buttonStyle(LineButtonStyle())
                 .keyboardShortcut(.cancelAction)
             if culprit.fix != .guide && result.status == .found {
                 Button {
@@ -322,9 +325,9 @@ struct FixConfirmationView: View {
                     Text("Working…").foregroundStyle(Paper.muted)
                 }
                 Button("Cancel") { dismiss() }
+                    .buttonStyle(LineButtonStyle())
                     .keyboardShortcut(.cancelAction)
                     .disabled(model.isFixing)
-                    .controlSize(.large)
                 Button(role: isPermanent ? .destructive : nil) {
                     Task { await model.perform(plans) }
                 } label: {
@@ -410,10 +413,12 @@ struct FixResultView: View {
 
             HStack(spacing: 10) {
                 Button("Removal Log") { openWindow(id: WindowID.log) }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Paper.accent)
                 Spacer()
                 if summary.movedToTrash, let plan = model.emptyTrashPlan {
                     Button("Empty Trash…") { model.sheet = .confirm([plan]) }
-                        .controlSize(.large)
+                        .buttonStyle(LineButtonStyle())
                 }
                 Button("Done") { dismiss() }
                     .buttonStyle(InkButtonStyle())
@@ -457,8 +462,8 @@ struct FullDiskAccessView: View {
                 point("eye.fill", Color(nsColor: Paper.hex(0x8475BD)), "What Kipple reads",
                       "Only the names and sizes of files in the places this app lists. It never opens your photos, messages, emails or documents.")
                 point("lock.fill", Paper.accent, "Nothing leaves your Mac",
-                      "Kipple has no account and sends nothing anywhere.")
-                point("checkmark.circle.fill", .orange, "Without it",
+                      "Nothing about your files is sent anywhere. Kipple goes online only to check its license and updates.")
+                point("checkmark.circle.fill", Paper.amber, "Without it",
                       "You still see app caches, Xcode files, old installers and more, just not the private folders.")
             }
             .card(padding: 16, radius: 12)
@@ -475,8 +480,8 @@ struct FullDiskAccessView: View {
             HStack {
                 Spacer()
                 Button("Not now") { dismiss() }
+                    .buttonStyle(LineButtonStyle())
                     .keyboardShortcut(.cancelAction)
-                    .controlSize(.large)
                 Button("Open System Settings") { model.openFullDiskAccessSettings() }
                     .buttonStyle(InkButtonStyle())
                     .keyboardShortcut(.defaultAction)
@@ -588,7 +593,9 @@ struct LicenseView: View {
 
             HStack {
                 Spacer()
-                Button(model.isPro ? "Close" : "Not now") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(model.isPro ? "Close" : "Not now") { dismiss() }
+                    .buttonStyle(LineButtonStyle())
+                    .keyboardShortcut(.cancelAction)
             }
         }
         .padding(28)

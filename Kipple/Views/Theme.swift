@@ -62,6 +62,35 @@ struct InkButtonStyle: ButtonStyle {
     }
 }
 
+/// The site's secondary button (btn-line): an ink outline on paper, the same size as the ink button beside it.
+struct LineButtonStyle: ButtonStyle {
+    init() {}
+
+    func makeBody(configuration: Configuration) -> some View {
+        LineButtonBody(configuration: configuration)
+    }
+}
+
+private struct LineButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var hovering = false
+
+    var body: some View {
+        configuration.label
+            .font(.system(size: 13.5, weight: .medium))
+            .foregroundStyle(Paper.ink)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+            .background(Paper.card.opacity(isEnabled && (hovering || configuration.isPressed) ? 1 : 0), in: Capsule())
+            .overlay(Capsule().strokeBorder(Paper.ink.opacity(0.78), lineWidth: 1.5))
+            .opacity(isEnabled ? 1 : 0.45)
+            .contentShape(Capsule())
+            .onHover { hovering = $0 }
+            .animation(.easeOut(duration: 0.12), value: hovering)
+    }
+}
+
 /// The width the page's content really has: measured on the scroll view itself (its size is the window's,
 /// whatever its content does), minus the page padding. Stages pick their layout and scale from it.
 private struct ContentWidthKey: EnvironmentKey {
