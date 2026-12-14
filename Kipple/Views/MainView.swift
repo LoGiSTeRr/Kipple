@@ -189,8 +189,7 @@ struct CulpritRow: View {
                     Label(actionLabel, systemImage: "lock.fill")
                 }
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
+            .buttonStyle(InkButtonStyle(compact: true))
         }
     }
 }
@@ -222,10 +221,7 @@ struct EmergencyBanner: View {
                 } label: {
                     Text("Free up space now").fontWeight(.semibold).padding(.horizontal, 6)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(.white)
-                .foregroundStyle(Paper.red)
-                .controlSize(.large)
+                .buttonStyle(InkButtonStyle(fill: .white, text: Paper.red))
             }
         }
         .foregroundStyle(.white)

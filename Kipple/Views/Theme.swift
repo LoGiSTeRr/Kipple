@@ -34,16 +34,21 @@ enum Paper {
 
 /// The site's main button: ink on paper. Drawn by hand so it looks the same whether or not the window is in front.
 struct InkButtonStyle: ButtonStyle {
+    /// Ink by default; amber for actions that can't be undone.
+    var fill: Color = Paper.ink
+    var text: Color = Paper.background
+    /// The small size, for buttons inside list rows.
+    var compact = false
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 13.5, weight: .semibold))
-            .foregroundStyle(Paper.background)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 10)
-            .background(Paper.ink.opacity(configuration.isPressed ? 0.82 : 1), in: Capsule())
-            .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
+            .font(.system(size: compact ? 11.5 : 13.5, weight: .semibold))
+            .foregroundStyle(text)
+            .padding(.horizontal, compact ? 11 : 18)
+            .padding(.vertical, compact ? 4 : 10)
+            .background(fill.opacity(configuration.isPressed ? 0.82 : 1), in: Capsule())
+            .shadow(color: .black.opacity(compact ? 0.08 : 0.12), radius: compact ? 3 : 6, y: compact ? 1 : 3)
             .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Capsule())
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)

@@ -153,8 +153,7 @@ struct CulpritDetailView: View {
                     }
                     .padding(.horizontal, 4)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(InkButtonStyle())
                 .keyboardShortcut(.defaultAction)
                 .disabled(chosenItems.isEmpty)
             }
@@ -248,7 +247,6 @@ struct FixConfirmationView: View {
     private var total: Int64 { plans.reduce(0) { $0 + $1.totalBytes } }
     private var isPermanent: Bool { plans.contains(where: \.isPermanent) }
     private var isEmptyTrash: Bool { plans.count == 1 && plans[0].culprit.action == .emptyTrash }
-    private var tint: Color { isPermanent ? .orange : .accentColor }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -331,15 +329,14 @@ struct FixConfirmationView: View {
                 } label: {
                     Text(actionTitle).padding(.horizontal, 6)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(tint)
-                .controlSize(.large)
+                .buttonStyle(InkButtonStyle(fill: isPermanent ? Paper.amber : Paper.ink))
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.isFixing)
             }
         }
         .padding(26)
         .frame(width: 580, height: 620)
+        .background(Paper.background)
     }
 
     private var title: String {
@@ -418,13 +415,13 @@ struct FixResultView: View {
                         .controlSize(.large)
                 }
                 Button("Done") { dismiss() }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(InkButtonStyle())
                     .keyboardShortcut(.defaultAction)
             }
         }
         .padding(28)
         .frame(width: 520)
+        .background(Paper.background)
         .onAppear { celebrate = true }
     }
 
@@ -480,13 +477,13 @@ struct FullDiskAccessView: View {
                     .keyboardShortcut(.cancelAction)
                     .controlSize(.large)
                 Button("Open System Settings") { model.openFullDiskAccessSettings() }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(InkButtonStyle())
                     .keyboardShortcut(.defaultAction)
             }
         }
         .padding(28)
         .frame(width: 580)
+        .background(Paper.background)
     }
 
     private func point(_ symbol: String, _ tint: Color, _ title: String, _ text: String) -> some View {
@@ -550,8 +547,7 @@ struct LicenseView: View {
                         } label: {
                             Text("Buy Kipple Pro").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
+                        .buttonStyle(InkButtonStyle(fill: Paper.accent))
                     }
                 }
                 .offset(y: lifted ? -8 : 0)
@@ -581,6 +577,7 @@ struct LicenseView: View {
         }
         .padding(28)
         .frame(width: 640)
+        .background(Paper.background)
         .onAppear {
             guard !lifted else { return }
             withAnimation(.spring(duration: 0.6, bounce: 0.3).delay(0.15)) { lifted = true }

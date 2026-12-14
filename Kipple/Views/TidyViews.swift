@@ -365,7 +365,7 @@ struct DuplicatesView: View {
             } label: {
                 Label(tidy.duplicatePhase == .idle ? "Find Duplicates" : "Look Again", systemImage: "plus.square.on.square")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(InkButtonStyle())
             .disabled(tidy.duplicateRoots.isEmpty || tidy.duplicatePhase == .reading)
         }
     }

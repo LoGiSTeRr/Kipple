@@ -1084,8 +1084,7 @@ struct JarInfoView: View {
                     act()
                     dismiss()
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Paper.accent)
+                .buttonStyle(InkButtonStyle(fill: Paper.accent))
             }
         }
         .font(.callout)
