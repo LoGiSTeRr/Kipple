@@ -6,7 +6,8 @@ import worker from "./worker.js";
 const MACHINE = "a".repeat(64);
 const OTHER = "b".repeat(64);
 const KEY = "K-ABCDE-12345";
-const env = { WHOP_API_KEY: "secret-key", WHOP_API_BASE: "https://whop.test/api/v1" };
+const PRODUCT = "prod_kipple";
+const env = { WHOP_API_KEY: "secret-key", WHOP_PRODUCT_ID: PRODUCT, WHOP_API_BASE: "https://whop.test/api/v1" };
 
 /// Fake Whop: one membership (or none), records every call.
 function fakeWhop({ membership = null, status = 200, patchStatus = 200 } = {}) {
@@ -27,7 +28,9 @@ function call(path, body, method = "POST") {
   }), env);
 }
 
-const member = (extra = {}) => ({ id: "mem_1", status: "completed", metadata: {}, license_key: KEY, ...extra });
+const member = (extra = {}) => ({
+  id: "mem_1", status: "completed", metadata: {}, license_key: KEY, product: { id: PRODUCT, title: "Kipple Pro" }, ...extra,
+});
 
 test("a new key binds to this Mac", async () => {
   const calls = fakeWhop({ membership: member() });
@@ -134,4 +137,28 @@ test("the license key is URL-encoded on the way to Whop", async () => {
   const calls = fakeWhop({ membership: member() });
   await call("/v1/activate", { key: "K_abc-123", machine: MACHINE });
   assert.ok(calls[0].url.endsWith("/memberships/K_abc-123"));
+});
+
+test("a key for another product in the same Whop business is unknown, and never gets bound", async () => {
+  const calls = fakeWhop({ membership: member({ product: { id: "prod_other" } }) });
+  const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+  assert.equal(res.status, 404);
+  assert.deepEqual(await res.json(), { ok: false, reason: "unknown_key" });
+  assert.equal(calls.length, 1, "no write to someone else's membership");
+});
+
+test("product_id is read when Whop sends it flat", async () => {
+  fakeWhop({ membership: member({ product: undefined, product_id: PRODUCT }) });
+  const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+  assert.equal(res.status, 200);
+});
+
+test("without the product ID the server refuses to guess", async () => {
+  const calls = fakeWhop({ membership: member() });
+  const res = await worker.fetch(new Request("https://license.test/v1/activate", {
+    method: "POST", body: JSON.stringify({ key: KEY, machine: MACHINE }),
+  }), { WHOP_API_KEY: "secret-key", WHOP_API_BASE: "https://whop.test/api/v1" });
+  assert.equal(res.status, 503);
+  assert.deepEqual(await res.json(), { ok: false, reason: "not_configured" });
+  assert.equal(calls.length, 0);
 });

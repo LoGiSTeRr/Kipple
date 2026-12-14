@@ -21,35 +21,37 @@ connection, so a trip without Wi-Fi never locks anyone out. A refund turns Pro o
 
 ## Set up (one time)
 
-1. **Whop product.** Create the product (Kipple Pro, $27 one-time). Add Whop's **Software** app to it
-   (license keys) and enter the download link. Whop only returns license keys for products with that app.
-2. **Whop API key.** Dashboard › Developer › API keys › create an account API key that can read and update
-   memberships. Use a key from `sandbox.whop.com` first (sandbox and production share nothing).
-3. **Deploy the Worker.**
+The step-by-step version, with what to click in Whop, is [docs/whop-setup.md](../../docs/whop-setup.md). In short:
+
+1. **Whop product** (sandbox first, then the real one): Kipple Pro, $27 one-time, with Whop's software
+   licensing turned on (license keys). Note its product ID, `prod_...`.
+2. **Whop API key** with the `member:basic:read` and `member:manage` permissions (read memberships, write
+   their metadata). Sandbox and production are separate accounts with separate keys and product IDs.
+3. **Configure and deploy.** Put the product IDs in `wrangler.toml` (`WHOP_PRODUCT_ID`, not secret), then:
    ```sh
    npm install -g wrangler
    wrangler login
    cd server/license
-   wrangler secret put WHOP_API_KEY          # paste the key; it's never in a file
-   wrangler deploy --env sandbox             # sandbox first; plain `wrangler deploy` for production
+   wrangler secret put WHOP_API_KEY --env sandbox   # paste the sandbox key; it's never in a file
+   npm run deploy:sandbox                           # prints https://kipple-license-sandbox.<you>.workers.dev
    ```
-   Wrangler prints the Worker's URL (for example `https://kipple-license.<you>.workers.dev`). A custom route
-   such as `https://license.kipple.app` works too.
-4. **Point the app at it.** Put the URL in `Kipple/Info.plist` › `KippleLicenseServer` (https only).
+   Production is the same without `--env sandbox` (`npm run deploy`). A custom route such as
+   `https://license.kipple.app` works too.
+4. **Check it end to end** with a license key from a test purchase:
+   `node check.mjs https://kipple-license-sandbox.<you>.workers.dev <key>`. It binds the key to a made-up Mac,
+   checks a second one is refused, and frees it again.
+5. **Point the app at it.** Put the URL in `Kipple/Info.plist` › `KippleLicenseServer` (https only).
    With it empty, debug builds use a stub and release builds stay Free: a release can never be unlocked by a
    made-up key.
 
-## Before launch: confirm against the sandbox
+The Worker refuses to answer (`not_configured`) until both `WHOP_API_KEY` and `WHOP_PRODUCT_ID` are set, and
+it only accepts memberships of that product: the API key can see everything sold in the Whop business.
 
-Whop's docs show license-key lookups as SDK calls (`memberships.retrieve({ id: licenseKey })`), not raw HTTP.
-The Worker uses the REST equivalent, `GET /api/v1/memberships/{license_key}`, plus the documented
-`PATCH /api/v1/memberships/{id}` for the machine binding. Buy a test copy in the sandbox and check:
+## Tools
 
-```sh
-curl -s -X POST https://<worker>/v1/activate -H 'Content-Type: application/json' \
-  -d '{"key":"<sandbox license key>","machine":"'"$(printf 'test' | shasum -a 256 | cut -c1-64)"'"}'
-# {"ok":true,"status":"completed",...}   then the same call with another machine hash: {"ok":false,"reason":"other_mac"}
-```
+- `node check.mjs <server URL> <license key>`: end-to-end check of a deployed server (leaves the key unbound).
+- `node release.mjs <license key> [--sandbox]` with `WHOP_API_KEY` set: support frees a key stuck on a Mac
+  the customer can't reach.
 
 ## Tests
 

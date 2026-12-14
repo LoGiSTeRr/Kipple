@@ -3,13 +3,17 @@ name = "kipple-license"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
-# Production Whop by default. For testing against Whop's sandbox:
-#   wrangler deploy --env sandbox
+# Production Whop by default (`wrangler deploy`). For Whop's sandbox: `wrangler deploy --env sandbox`.
+# Product IDs aren't secret; the Whop API key is, and never goes in this file:
+#   wrangler secret put WHOP_API_KEY                  (production)
+#   wrangler secret put WHOP_API_KEY --env sandbox    (sandbox)
 [vars]
 WHOP_API_BASE = "https://api.whop.com/api/v1"
+WHOP_PRODUCT_ID = ""   # Kipple Pro's product ID on whop.com, "prod_..."
+
+[env.sandbox]
+name = "kipple-license-sandbox"
 
 [env.sandbox.vars]
 WHOP_API_BASE = "https://sandbox-api.whop.com/api/v1"
-
-# The Whop API key is a secret, never in this file:
-#   wrangler secret put WHOP_API_KEY
+WHOP_PRODUCT_ID = ""   # Kipple Pro's product ID on sandbox.whop.com (a different "prod_...")

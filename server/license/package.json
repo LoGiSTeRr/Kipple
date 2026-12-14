@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "check": "node check.mjs",
+    "deploy:sandbox": "wrangler deploy --env sandbox"
   }
 }

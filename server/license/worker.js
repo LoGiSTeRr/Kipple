@@ -10,11 +10,14 @@
 // `machine` is a SHA-256 hash of the Mac's hardware UUID (the app hashes it; the UUID itself never
 // leaves the Mac). A key is bound to the first Mac that activates it, through the membership's
 // metadata, and can be freed again from that Mac (Deactivate) or by the customer from their Whop orders.
+//
+// Only memberships of Kipple's own product count (WHOP_PRODUCT_ID, "prod_..."): the API key sees every
+// membership in the Whop business, so a key for anything else sold there must not unlock Kipple.
 
 const VALID_STATUSES = new Set(["active", "trialing", "completed"]);
 const MACHINE_FIELD = "kipple_machine";
 const DEFAULT_BASE = "https://api.whop.com/api/v1";
-const DEFAULT_VERSION = "2026-12-09-3";
+const DEFAULT_VERSION = "2026-12-13"; // Whop's current API version when this was written; pins the response shape
 
 export default {
   async fetch(request, env) {
@@ -35,7 +38,7 @@ export default {
     if (!/^[A-Za-z0-9_-]{6,128}$/.test(key) || !/^[a-f0-9]{64}$/.test(machine)) {
       return reply({ ok: false, reason: "bad_request" }, 400);
     }
-    if (!env.WHOP_API_KEY) return reply({ ok: false, reason: "not_configured" }, 503);
+    if (!env.WHOP_API_KEY || !env.WHOP_PRODUCT_ID) return reply({ ok: false, reason: "not_configured" }, 503);
 
     try {
       return url.pathname === "/v1/activate"
@@ -80,12 +83,15 @@ async function deactivate(key, machine, env) {
   return reply({ ok: true }, 200);
 }
 
-/// Whop accepts a license key in place of a membership ID. An unknown key is a 404.
+/// Whop accepts a license key in place of a membership ID. An unknown key is a 404, and so is a key
+/// for another product in the same Whop business (it says nothing about what else is sold there).
 async function findMembership(key, env) {
   const res = await whop(env, `/memberships/${encodeURIComponent(key)}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`whop ${res.status}`);
-  return await res.json();
+  const membership = await res.json();
+  const product = membership?.product?.id ?? membership?.product_id ?? null;
+  return product === env.WHOP_PRODUCT_ID ? membership : null;
 }
 
 function whop(env, path, init = {}) {
