@@ -28,7 +28,7 @@ struct KippleApp: App {
             CommandGroup(after: .newItem) {
                 Button("Scan Again") { model.startScan() }
                     .keyboardShortcut("r")
-                    .disabled(model.phase == .scanning)
+                    .disabled(model.phase == .scanning || !model.hasSeenWelcome)
             }
             CommandGroup(after: .windowList) {
                 OpenLogButton()
