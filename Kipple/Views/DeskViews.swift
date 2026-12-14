@@ -954,7 +954,7 @@ struct TidyHeader: View {
             case .ready:
                 let n = tidy.plan(folder)?.changes.count ?? 0
                 Button("Read Again") { tidy.read(folder) }
-                    .controlSize(.large)
+                    .buttonStyle(LineButtonStyle())
                 Button { tidy.apply(folder) } label: {
                     Label("Sort \(n) file\(n == 1 ? "" : "s")", systemImage: app.isPro ? "tray.and.arrow.down" : "lock.fill")
                 }
@@ -965,7 +965,7 @@ struct TidyHeader: View {
             case .done:
                 if let batch = tidy.lastBatch {
                     Button { tidy.undo(batch) } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
-                        .controlSize(.large)
+                        .buttonStyle(LineButtonStyle())
                 }
                 Button { tidy.read(folder) } label: { Label("Read \(folder.name) Again", systemImage: "arrow.clockwise") }
                     .buttonStyle(InkButtonStyle())

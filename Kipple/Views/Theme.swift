@@ -64,26 +64,30 @@ struct InkButtonStyle: ButtonStyle {
 
 /// The site's secondary button (btn-line): an ink outline on paper, the same size as the ink button beside it.
 struct LineButtonStyle: ButtonStyle {
-    init() {}
+    /// The small size, for buttons inside list rows.
+    var compact = false
+
+    init(compact: Bool = false) { self.compact = compact }
 
     func makeBody(configuration: Configuration) -> some View {
-        LineButtonBody(configuration: configuration)
+        LineButtonBody(configuration: configuration, compact: compact)
     }
 }
 
 private struct LineButtonBody: View {
     let configuration: ButtonStyleConfiguration
+    let compact: Bool
     @Environment(\.isEnabled) private var isEnabled
     @State private var hovering = false
 
     var body: some View {
         configuration.label
-            .font(.system(size: 13.5, weight: .medium))
+            .font(.system(size: compact ? 11.5 : 13.5, weight: .medium))
             .foregroundStyle(Paper.ink)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 10)
+            .padding(.horizontal, compact ? 11 : 18)
+            .padding(.vertical, compact ? 4 : 10)
             .background(Paper.card.opacity(isEnabled && (hovering || configuration.isPressed) ? 1 : 0), in: Capsule())
-            .overlay(Capsule().strokeBorder(Paper.ink.opacity(0.78), lineWidth: 1.5))
+            .overlay(Capsule().strokeBorder(Paper.ink.opacity(compact ? 0.5 : 0.78), lineWidth: compact ? 1 : 1.5))
             .opacity(isEnabled ? 1 : 0.45)
             .contentShape(Capsule())
             .onHover { hovering = $0 }

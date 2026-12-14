@@ -175,10 +175,10 @@ struct CulpritRow: View {
         switch culprit.risk {
         case .guideOnly:
             Button("Show me how") { model.sheet = .detail(result.id) }
-                .controlSize(.small)
+                .buttonStyle(LineButtonStyle(compact: true))
         case .review:
             Button("Review…") { model.sheet = .detail(result.id) }
-                .controlSize(.small)
+                .buttonStyle(LineButtonStyle(compact: true))
         case .safe:
             Button {
                 model.fixTapped(result)
@@ -246,7 +246,7 @@ struct FullDiskAccessBanner: View {
             }
             Spacer()
             Button("Tell me more…") { model.sheet = .fullDiskAccess }
-                .controlSize(.large)
+                .buttonStyle(LineButtonStyle())
         }
         .card()
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Paper.accent.opacity(0.25), lineWidth: 1))

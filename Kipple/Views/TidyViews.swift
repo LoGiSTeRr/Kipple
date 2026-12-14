@@ -444,6 +444,7 @@ struct HistoryView: View {
                     }
                     Spacer()
                     Button("Storage Removal Log") { openWindow(id: WindowID.log) }
+                        .buttonStyle(LineButtonStyle())
                 }
                 if tidy.batches.isEmpty {
                     ContentUnavailableView("Nothing changed yet", systemImage: "clock.arrow.circlepath",
@@ -498,6 +499,7 @@ struct BatchCard: View {
                     } label: {
                         Label("Undo", systemImage: "arrow.uturn.backward")
                     }
+                    .buttonStyle(LineButtonStyle())
                 }
             }
             .padding(14)

@@ -920,7 +920,7 @@ struct TrashLabels: View {
                 .fixedSize(horizontal: false, vertical: true)
             if jar.trashBytes > 0 {
                 Button("Empty Trash…") { model.emptyTrashTapped() }
-                    .controlSize(.small)
+                    .buttonStyle(LineButtonStyle(compact: true))
                     .padding(.top, 4)
             }
         }
