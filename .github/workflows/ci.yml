@@ -20,7 +20,7 @@ jobs:
   build-and-test:
     name: Build & test
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
 
@@ -126,9 +126,11 @@ jobs:
           exit $status
 
       # The hero video, drawn from the real views on the pretend clock (Kipple/App/HeroVideo.swift).
+      # About 1.4 s per frame on a runner, ~10 minutes in all: only when asked (Run workflow, or "[video]" in the
+      # commit message), not on every push.
       - name: Hero video
         id: video
-        if: always() && steps.screenshots.outcome != 'skipped' && steps.build.outcome == 'success'
+        if: always() && steps.build.outcome == 'success' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[video]'))
         run: |
           set +e
           APP=build/DebugData/Build/Products/Debug/Kipple.app
@@ -137,7 +139,7 @@ jobs:
           KIPPLE_RENDER_VIDEO="$PWD/ci-out/video"             "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES > ci-out/video/video.log 2>&1 &
           pid=$!
           status=124
-          for i in $(seq 1 180); do   # up to 6 minutes
+          for i in $(seq 1 420); do   # up to 14 minutes
             if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; status=$?; break; fi
             sleep 2
           done
