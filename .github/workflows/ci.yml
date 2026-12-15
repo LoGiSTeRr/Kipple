@@ -19,7 +19,7 @@ permissions:
 jobs:
   build-and-test:
     name: Build & test
-    runs-on: macos-15-intel   # Intel: the arm64 pool was often full (Dec 2026); the app is universal either way
+    runs-on: macos-15   # Apple chip: Intel runners have no GPU, so SwiftUI (Metal) can't draw there and every app-running step crashes
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
