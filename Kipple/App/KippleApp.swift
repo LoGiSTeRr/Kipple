@@ -79,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ScreenshotRenderer.runIfRequested()
         ScreenshotRenderer.runBenchmarkIfRequested()
         FlowTests.runIfRequested()
+        HeroVideo.runIfRequested()
         #endif
     }
 

@@ -125,6 +125,27 @@ jobs:
           cat ci-out/screenshots.log
           exit $status
 
+      # The hero video, drawn from the real views on the pretend clock (Kipple/App/HeroVideo.swift).
+      - name: Hero video
+        id: video
+        if: always() && steps.screenshots.outcome != 'skipped' && steps.build.outcome == 'success'
+        run: |
+          set +e
+          APP=build/DebugData/Build/Products/Debug/Kipple.app
+          [ -x "$APP/Contents/MacOS/Kipple" ] || { echo "::error::Debug build missing"; exit 1; }
+          mkdir -p ci-out/video
+          KIPPLE_RENDER_VIDEO="$PWD/ci-out/video"             "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES > ci-out/video/video.log 2>&1 &
+          pid=$!
+          status=124
+          for i in $(seq 1 180); do   # up to 6 minutes
+            if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; status=$?; break; fi
+            sleep 2
+          done
+          kill "$pid" 2>/dev/null || true
+          tail -5 ci-out/video/video.log
+          [ "$status" -eq 0 ] && [ -s ci-out/video/hero.mp4 ] || exit 1
+          ls -l ci-out/video
+
       - name: Flow tests (real files in a throwaway folder - Tidy sort and Undo, clean to the Trash and Put Back)
         id: flow
         if: always() && steps.build.outcome == 'success'
@@ -185,6 +206,7 @@ jobs:
             echo "- Sparkle keys: ${{ steps.sparkle.outcome }}"
             echo "- Screenshots: ${{ steps.screenshots.outcome }}"
             echo "- Flow tests: ${{ steps.flow.outcome }}"
+            echo "- Hero video: ${{ steps.video.outcome }}"
             echo "- Launch smoke test: ${{ steps.smoke.outcome }}"
             echo "- Real-disk scan: ${{ steps.benchmark.outcome }}"
             echo
