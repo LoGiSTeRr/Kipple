@@ -211,8 +211,11 @@ struct ItemRow: View {
             ItemIcon(item: item, fallbackSymbol: symbol, tint: tint)
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
-                if let subtitle = item.subtitle, !subtitle.isEmpty {
-                    Text(subtitle).font(.caption).foregroundStyle(Paper.muted).lineLimit(1)
+                // What tells two backups or two installers apart: what the scan says, and when it last changed.
+                let details = [item.subtitle, item.modified.map { "changed \($0.formatted(date: .abbreviated, time: .omitted))" }]
+                    .compactMap { $0 }.filter { !$0.isEmpty }
+                if !details.isEmpty {
+                    Text(details.joined(separator: " · ")).font(.caption).foregroundStyle(Paper.muted).lineLimit(1)
                 }
             }
             Spacer(minLength: 12)
@@ -229,6 +232,15 @@ struct ItemRow: View {
         .hoverHighlight()
         .onTapGesture { if selectable { toggle() } }
         .help(item.url?.path ?? item.title)
+        .contextMenu {
+            if let url = item.url {
+                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                Button("Copy Path") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(url.path, forType: .string)
+                }
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(traits)
     }
