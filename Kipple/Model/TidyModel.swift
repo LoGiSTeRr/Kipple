@@ -456,10 +456,40 @@ final class TidyModel {
         panel.prompt = "Tidy This Folder"
         panel.message = "Kipple will read the files in this folder (not its subfolders) and suggest names and folders."
         if panel.runModal() == .OK, let url = panel.url {
+            if let reason = Self.refusal(forTidying: url) {
+                let alert = NSAlert()
+                alert.messageText = "Kipple won't tidy this folder"
+                alert.informativeText = reason
+                alert.runModal()
+                return
+            }
             let folder = TidyFolder(path: url.path)
             if !folders.contains(folder) { folders.append(folder) }
             app?.sidebarSelection = .tidy(folder.path)
         }
+    }
+
+    /// Folders whose top-level files belong to macOS or to apps, not to the user: renaming them breaks things.
+    static func refusal(forTidying url: URL) -> String? {
+        let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+        let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.resolvingSymlinksInPath().path
+        let system = ["/", "/System", "/Library", "/Applications", "/Users", "/usr", "/bin", "/sbin", "/private", "/Volumes"]
+        if system.contains(path) || path.hasPrefix("/System/") || path.hasPrefix("/Library/") || path.hasPrefix("/usr/") {
+            return "It belongs to macOS. Pick a folder of your own files, like Downloads, Desktop or a project folder."
+        }
+        if path == home {
+            return "Files at the top of your home folder are often used by apps and tools by their exact names. Pick a folder inside it instead."
+        }
+        if path == home + "/Library" || path.hasPrefix(home + "/Library/") {
+            return "Your Library folder holds app data. Kipple's Storage screen explains what's in it instead."
+        }
+        if path.hasPrefix("/Applications/") || path.hasPrefix(home + "/Applications") {
+            return "Apps need their own files where they are."
+        }
+        if PathGuard.isAlwaysProtected(path) {
+            return "Kipple never touches this location (Photos, Mail, Messages and similar)."
+        }
+        return nil
     }
 
     /// Takes a folder off the sidebar (its files stay as they are). If it was open, Storage shows instead.
