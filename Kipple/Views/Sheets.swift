@@ -431,6 +431,7 @@ struct FixResultView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(model.identity.displayName(for: failure.item)).font(.callout.weight(.medium))
                                     Text(failure.reason).font(.caption).foregroundStyle(Paper.muted)
+                                        .textSelection(.enabled)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
@@ -467,6 +468,7 @@ struct FixResultView: View {
         .padding(28)
         .frame(width: 520)
         .background(Paper.background)
+        .onExitCommand { dismiss() }   // Esc closes it like Done
         .onAppear { celebrate = true }
     }
 
@@ -664,6 +666,7 @@ struct LicenseView: View {
                     }
                     if let error {
                         Label(error, systemImage: "exclamationmark.circle.fill").foregroundStyle(Paper.red).font(.callout)
+                            .textSelection(.enabled)
                     }
                 }
             }

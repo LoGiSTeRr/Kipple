@@ -548,6 +548,22 @@ final class TidyModel {
         return nil
     }
 
+    /// Folders dropped on the sidebar. Returns whether any were added.
+    @discardableResult
+    func addFolders(_ urls: [URL]) -> Bool {
+        var added = false
+        for url in urls {
+            var isDir: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue,
+                  Self.refusal(forTidying: url) == nil else { continue }
+            let folder = TidyFolder(path: url.path)
+            if !folders.contains(folder) { folders.append(folder) }
+            app?.sidebarSelection = .tidy(folder.path)
+            added = true
+        }
+        return added
+    }
+
     /// Takes a folder off the sidebar (its files stay as they are). If it was open, Storage shows instead.
     func removeFolder(_ folder: TidyFolder) {
         // Not while its files are being moved: the History needs that sort to finish.

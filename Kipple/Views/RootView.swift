@@ -97,6 +97,8 @@ struct Sidebar: View {
             }
         }
         .listStyle(.sidebar)
+        // Drop a folder here to tidy it.
+        .dropDestination(for: URL.self) { urls, _ in tidy.addFolders(urls) }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 AutoTidyCard()

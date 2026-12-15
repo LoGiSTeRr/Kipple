@@ -131,6 +131,7 @@ struct CulpritRow: View {
                     if culprit.needsAdmin && culprit.fix != .guide {
                         Image(systemName: "key.fill").font(.caption).foregroundStyle(Paper.muted)
                             .help("macOS will ask for your password")
+                            .accessibilityLabel("Needs your password")
                     }
                     if result.status == .found && result.items.count > 1 {
                         Text("\(result.items.count) items").font(.caption).foregroundStyle(Paper.muted.opacity(0.75))
