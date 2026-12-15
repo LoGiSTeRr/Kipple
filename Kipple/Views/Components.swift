@@ -27,7 +27,7 @@ extension RiskLevel {
     var badgeText: String {
         switch self {
         case .safe: "Safe to remove"
-        case .review: "Have a look first"
+        case .review: "Yours to decide"
         case .guideOnly: "Use Apple's tools"
         }
     }

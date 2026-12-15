@@ -152,6 +152,7 @@ struct CulpritDetailView: View {
                 Image(systemName: "ellipsis.circle")
             }
             .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
             .fixedSize()
             .help("More")
             .accessibilityLabel("More")
