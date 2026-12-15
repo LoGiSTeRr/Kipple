@@ -382,6 +382,27 @@ struct DuplicatesView: View {
         .navigationTitle("Duplicates")
     }
 
+    private var extraRoots: [String] {
+        let known = Set(candidateRoots.map { TidyFolder.home($0).path })
+        return tidy.duplicateRoots.filter { !known.contains($0) }.sorted()
+    }
+
+    private func addRoot() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Look Here"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        if let reason = TidyModel.refusal(forTidying: url) {
+            let alert = NSAlert()
+            alert.messageText = "Kipple won't look for duplicates here"
+            alert.informativeText = reason
+            alert.runModal()
+            return
+        }
+        tidy.duplicateRoots.insert(url.path)
+    }
+
     private var roots: some View {
         @Bindable var tidy = tidy
         return HStack(spacing: 8) {
@@ -399,6 +420,22 @@ struct DuplicatesView: View {
                 }
                 .buttonStyle(.plain)
             }
+            // Folders the user added themselves: a click takes them off again.
+            ForEach(extraRoots, id: \.self) { path in
+                Button {
+                    tidy.duplicateRoots.remove(path)
+                } label: {
+                    Label((path as NSString).lastPathComponent, systemImage: "xmark")
+                        .labelStyle(.titleAndIcon)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Paper.accent.opacity(0.14), in: Capsule())
+                        .foregroundStyle(Paper.accent)
+                }
+                .buttonStyle(.plain)
+                .help(path)
+            }
+            Button("Add Folder…") { addRoot() }
+                .buttonStyle(.plain).foregroundStyle(Paper.accent)
             Spacer()
             Button {
                 tidy.findDuplicates()

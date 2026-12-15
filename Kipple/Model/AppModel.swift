@@ -295,6 +295,12 @@ final class AppModel {
     /// (the scan measured those items before they went to the Trash). Cleaning waits for the scan.
     var canClean: Bool { phase != .scanning && !isFixing }
 
+    /// From a notification or the menu bar: show that space hog.
+    func openCulprit(_ id: String) {
+        sidebarSelection = .storage
+        if result(id: id) != nil { sheet = .detail(id) }
+    }
+
     func requestFix(_ result: CulpritResult, items: [ScanItem]) {
         guard canClean else { return }
         guard isPro else { sheet = .license; return }

@@ -110,6 +110,10 @@ struct CulpritDetailView: View {
                     .padding(.horizontal, 6).padding(.vertical, 1)
                     .background(Paper.ink.opacity(0.07), in: Capsule())
                 Spacer()
+                if selectable, result.items.contains(where: \.isSuggested), result.items.contains(where: { !$0.isSuggested }) {
+                    Button("Select suggested") { selection = Set(result.items.filter(\.isSuggested).map(\.id)) }
+                        .buttonStyle(.plain).foregroundStyle(Paper.accent)
+                }
                 if selectable {
                     Button(selection.count == result.items.count ? "Select none" : "Select all") {
                         selection = selection.count == result.items.count ? [] : Set(result.items.map(\.id))

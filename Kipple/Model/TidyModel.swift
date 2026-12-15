@@ -422,6 +422,14 @@ final class TidyModel {
         }
     }
 
+    /// The Undo button on an Auto-tidy notification.
+    func undoBatch(id: String) {
+        Task {
+            await loadHistory()
+            if let batch = batches.first(where: { $0.id.uuidString == id }) { undo(batch) }
+        }
+    }
+
     func undo(_ change: FileChange) {
         Task {
             let report = await history.undo(change: change.id)
@@ -700,6 +708,8 @@ final class AutoTidyWatcher {
         content.title = "Tidied \(n) new file\(n == 1 ? "" : "s") in \(folder.lastPathComponent)"
         content.body = report.batch.changes.prefix(2).map(\.newName).joined(separator: ", ")
             + (n > 2 ? " and \(n - 2) more. Undo anytime in History." : ". Undo anytime in History.")
+        content.categoryIdentifier = KippleNotifications.autoTidyCategory
+        content.userInfo = ["batchID": report.batch.id.uuidString]
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "autotidy-\(UUID())", content: content, trigger: nil),
                                                withCompletionHandler: nil)
     }

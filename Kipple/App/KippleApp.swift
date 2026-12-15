@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import KippleCore
 
 @main
@@ -17,6 +18,8 @@ struct KippleApp: App {
                 .onAppear {
                     let model = model
                     AppDelegate.isBusy = { model.isFixing || model.tidy.isBusy }
+                    AppDelegate.openCulprit = { model.openCulprit($0) }
+                    AppDelegate.undoBatch = { model.tidy.undoBatch(id: $0) }
                 }
                 .environment(model)
                 .environment(model.tidy)
@@ -127,7 +130,47 @@ private struct OpenLogButton: View {
     }
 }
 
-final class AppDelegate: NSObject, NSApplicationDelegate {
+/// Notification categories and what their buttons do.
+enum KippleNotifications {
+    static let autoTidyCategory = "autotidy"
+    static let undoAction = "UNDO"
+
+    static func register() {
+        let undo = UNNotificationAction(identifier: undoAction, title: "Undo", options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: autoTidyCategory, actions: [undo], intentIdentifiers: []),
+        ])
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
+    /// Set by the app: what a notification (or its button) opens.
+    @MainActor static var openCulprit: (String) -> Void = { _ in }
+    @MainActor static var undoBatch: (String) -> Void = { _ in }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let info = response.notification.request.content.userInfo
+        let culprit = info["culpritID"] as? String
+        let batch = info["batchID"] as? String
+        let action = response.actionIdentifier
+        await MainActor.run {
+            if action == KippleNotifications.undoAction, let batch {
+                Self.undoBatch(batch)
+            } else if let culprit {
+                NSApp.activate()
+                Self.openCulprit(culprit)
+            } else {
+                NSApp.activate()
+            }
+        }
+    }
+
+    /// Show Kipple's notes even while Kipple is in front.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+
     /// Set by the app: true while files are being moved (a clean, a sort, duplicates).
     @MainActor static var isBusy: () -> Bool = { false }
 
@@ -142,6 +185,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        UNUserNotificationCenter.current().delegate = self
+        KippleNotifications.register()
         // One Kipple at a time: two copies (one in Downloads, one in Applications) would both auto-tidy Downloads
         // and write the same logs. The newer one hands over to the one already running.
         #if !DEBUG

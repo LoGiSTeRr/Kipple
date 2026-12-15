@@ -320,6 +320,11 @@ struct MenuBarView: View {
                         .foregroundStyle(Paper.accent)
                 } else {
                     ForEach(model.growthAlerts) { alert in
+                        Button {
+                            openWindow(id: WindowID.main)
+                            NSApp.activate()
+                            model.openCulprit(alert.culpritID)
+                        } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "arrow.up.right.circle.fill")
                                 .foregroundStyle(Paper.amber)
@@ -329,6 +334,10 @@ struct MenuBarView: View {
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Paper.amber.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help("Show what's inside")
                     }
                 }
             }
