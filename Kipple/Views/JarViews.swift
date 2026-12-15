@@ -69,6 +69,7 @@ struct JarHeader: View {
                         Label("Clean up \(model.safeCleanBytes.byteString)", systemImage: model.isPro ? "sparkles" : "lock.fill")
                     }
                     .buttonStyle(InkButtonStyle())
+                    .keyboardShortcut(.delete, modifiers: .command)
                     .disabled(!model.canClean)
                     .help("Moves everything that's safe to clean to the Trash, after you confirm the list")
                     let more = model.safeFoundBytes - model.safeCleanBytes

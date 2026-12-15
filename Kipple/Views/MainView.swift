@@ -217,7 +217,7 @@ struct EmergencyBanner: View {
                 Text("Your Mac is almost full").font(.headline)
                 Text(plans.isEmpty
                      ? "Only \(left) left. Apps may misbehave until some space is freed."
-                     : "Only \(left) left. Three quick, safe fixes can free about \(total.byteString) right now.")
+                     : "Only \(left) left. Three safe fixes (\(plans.map(\.culprit.name).joined(separator: ", "))) can free about \(total.byteString).")
                     .opacity(0.92)
             }
             Spacer()

@@ -14,6 +14,10 @@ struct KippleApp: App {
     var body: some Scene {
         Window("Kipple", id: WindowID.main) {
             RootView()
+                .onAppear {
+                    let model = model
+                    AppDelegate.isBusy = { model.isFixing || model.tidy.isBusy }
+                }
                 .environment(model)
                 .environment(model.tidy)
                 .environment(updater)
@@ -31,6 +35,7 @@ struct KippleApp: App {
             }
             CommandGroup(replacing: .help) {
                 Link("Kipple Help", destination: URL(string: "https://kipple.app/#faq")!)
+                Button("Show the Storage Tip Again") { UserDefaults.standard.set(false, forKey: "jarHintSeen") }
                 Link("Privacy", destination: URL(string: "https://kipple.app/privacy.html")!)
                 Divider()
                 Link("Contact Support", destination: URL(string: "mailto:hello@kipple.app")!)
@@ -123,6 +128,19 @@ private struct OpenLogButton: View {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Set by the app: true while files are being moved (a clean, a sort, duplicates).
+    @MainActor static var isBusy: () -> Bool = { false }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard MainActor.assumeIsolated({ Self.isBusy() }) else { return .terminateNow }
+        let alert = NSAlert()
+        alert.messageText = "Kipple is still moving files"
+        alert.informativeText = "If you quit now, what's already done stays done and can be undone later, but the rest won't happen."
+        alert.addButton(withTitle: "Keep Going")
+        alert.addButton(withTitle: "Quit Anyway")
+        return alert.runModal() == .alertSecondButtonReturn ? .terminateNow : .terminateCancel
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // One Kipple at a time: two copies (one in Downloads, one in Applications) would both auto-tidy Downloads
         // and write the same logs. The newer one hands over to the one already running.

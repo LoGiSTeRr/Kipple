@@ -88,6 +88,11 @@ struct RemovalLogView: View {
                     .foregroundStyle(Paper.muted)
             }
             Spacer()
+            if inTrash.count > 1 {
+                Button("Put Back All \(inTrash.count)") { putBackAll() }
+                    .buttonStyle(LineButtonStyle(compact: true))
+                    .help("Moves everything still in the Trash back where it was")
+            }
             Button {
                 NSWorkspace.shared.open(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash"))
             } label: {
@@ -113,6 +118,24 @@ struct RemovalLogView: View {
         entries = await model.removalLog.entries()
     }
 
+    private func putBackAll() {
+        let entries = inTrash
+        Task {
+            var back: [String] = []
+            var failed = 0
+            for e in entries {
+                do {
+                    try await model.removalLog.putBack(e.id)
+                    if let p = e.originalPath { back.append(p) }
+                } catch { failed += 1 }
+            }
+            model.didPutBack(paths: back)
+            message = failed == 0 ? "All \(back.count) are back where they were."
+                                  : "\(back.count) are back; \(failed) couldn't come back (see below)."
+            await reload()
+        }
+    }
+
     private func putBack(_ e: RemovalLogEntry) {
         Task {
             do {
@@ -134,6 +157,7 @@ struct SettingsView: View {
     @Environment(TidyModel.self) private var tidy
     @Environment(UpdaterModel.self) private var updater
     @Environment(\.openWindow) private var openWindow
+    @State private var confirmTidyReset = false
 
     /// Sheets belong to the main window: bring it forward first, or the sheet opens behind Settings
     /// (or nowhere, if the main window was closed) and the button seems to do nothing.
@@ -165,6 +189,14 @@ struct SettingsView: View {
                     .disabled(tidy.settings == nil)
                 Text("Kipple reads files only on this Mac. Every rename and move can be undone in History.")
                     .font(.caption).foregroundStyle(Paper.muted)
+                if tidy.settings != nil {
+                    Button("Start Over with Tidy…") { confirmTidyReset = true }
+                        .confirmationDialog("Start over with Tidy?", isPresented: $confirmTidyReset) {
+                            Button("Start Over") { tidy.resetSettings() }
+                        } message: {
+                            Text("Kipple asks again where sorted files go, and the sidebar goes back to Downloads and Desktop. Files and History stay as they are.")
+                        }
+                }
             } header: {
                 Text("Tidy")
             }

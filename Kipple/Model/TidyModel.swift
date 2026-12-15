@@ -283,6 +283,27 @@ final class TidyModel {
         }
     }
 
+    /// Tick or untick every file shown (the current filter), in one go.
+    func setIncluded(_ included: Bool, items: [TidyItem], in folder: TidyFolder) {
+        guard var plan = plans[folder.path] else { return }
+        let ids = Set(items.map(\.id))
+        for i in plan.items.indices where ids.contains(plan.items[i].id) { plan.items[i].isIncluded = included }
+        plans[folder.path] = plan
+    }
+
+    /// Something is moving files right now (Quit asks first).
+    var isBusy: Bool { phases.values.contains(.applying) || duplicatePhase == .applying }
+
+    /// Settings › Tidy › Start Over: the destination is asked again, folders go back to Downloads and Desktop.
+    func resetSettings() {
+        autoTidyEnabled = false
+        settings = nil
+        folders = [.home("Downloads"), .home("Desktop")]
+        plans = [:]
+        phases = [:]
+        app?.sidebarSelection = .storage
+    }
+
     func toggle(_ item: TidyItem, in folder: TidyFolder) {
         update(item, in: folder) { $0.isIncluded.toggle() }
     }

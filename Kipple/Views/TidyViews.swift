@@ -158,14 +158,24 @@ struct TidyChanges: View {
                         .help("Show every file")
                     }
                 }
-                Picker("Show", selection: $tidy.filter) {
-                    ForEach(TidyFilter.allCases) { f in Text(f.rawValue).tag(f) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(maxWidth: 440)
-
                 let items = tidy.items(folder).filter { !tidy.flown.contains($0.id) }
+                HStack {
+                    Picker("Show", selection: $tidy.filter) {
+                        ForEach(TidyFilter.allCases) { f in Text(f.rawValue).tag(f) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(maxWidth: 440)
+                    Spacer()
+                    if !items.isEmpty {
+                        let allIn = items.allSatisfy(\.isIncluded)
+                        Button(allIn ? "Leave these out" : "Include these") {
+                            tidy.setIncluded(!allIn, items: items, in: folder)
+                        }
+                        .buttonStyle(.plain).foregroundStyle(Paper.accent)
+                        .help("Applies to the files shown with this filter")
+                    }
+                }
                 if items.isEmpty {
                     Text("Nothing here.").foregroundStyle(Paper.muted).padding(.vertical, 20)
                 } else {

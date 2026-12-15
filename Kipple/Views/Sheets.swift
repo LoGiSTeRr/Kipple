@@ -288,6 +288,8 @@ struct FixConfirmationView: View {
                     InfoRow(symbol: "app.badge.checkmark", tint: Paper.accent,
                             text: "Quit the apps involved first, so they don't recreate files while Kipple works.")
                 }
+                InfoRow(symbol: "lock.shield.fill", tint: Paper.accent,
+                        text: "Kipple never touches your Photos library, Messages, Mail or passwords, whatever is on this list.")
             }
 
             ScrollView {
@@ -428,6 +430,15 @@ struct FixResultView: View {
                 .card(padding: 14, radius: 12)
             }
 
+            if summary.failures.contains(where: { $0.reason.contains("Automation") }) {
+                Button("Open Automation Settings") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+                .buttonStyle(LineButtonStyle())
+            }
+
             HStack(spacing: 10) {
                 Button("Removal Log") { openWindow(id: WindowID.log) }
                     .buttonStyle(.plain)
@@ -466,6 +477,7 @@ struct FixResultView: View {
 struct FullDiskAccessView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @State private var lookNote: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -500,9 +512,23 @@ struct FullDiskAccessView: View {
 
             HStack {
                 Spacer()
+                if let lookNote {
+                    Text(lookNote).font(.caption).foregroundStyle(Paper.amber)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Button("Not now") { dismiss() }
                     .buttonStyle(LineButtonStyle())
                     .keyboardShortcut(.cancelAction)
+                Button("Look Again") {
+                    model.refreshFullDiskAccess()
+                    if model.fullDiskAccess {
+                        dismiss()
+                        model.startScan()
+                    } else {
+                        lookNote = "macOS hasn't turned it on for Kipple yet. If it offered to Quit & Reopen, choose that."
+                    }
+                }
+                .buttonStyle(LineButtonStyle())
                 Button("Open System Settings") { model.openFullDiskAccessSettings() }
                     .buttonStyle(InkButtonStyle())
                     .keyboardShortcut(.defaultAction)
@@ -534,6 +560,7 @@ struct LicenseView: View {
     @State private var key = ""
     @State private var error: String?
     @State private var busy = false
+    @State private var activated = false
     @State private var lifted = Motion.isStatic
 
     var body: some View {
@@ -591,7 +618,17 @@ struct LicenseView: View {
                 .offset(y: lifted ? -8 : 0)
             }
 
+            if activated {
+                Label("Kipple Pro is on. Thank you for buying it!", systemImage: "checkmark.seal.fill")
+                    .font(.headline).foregroundStyle(Paper.accent)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .background(Paper.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
             if !model.isPro {
+                Text("Without Pro, Kipple keeps showing you everything filling your Mac and how to clean each thing yourself. It never removes anything.")
+                    .font(.callout).foregroundStyle(Paper.muted)
+                    .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Already bought it? Enter your license key").font(.headline)
                     Text("It's in your Whop receipt, and on your Whop orders page.")
@@ -636,7 +673,7 @@ struct LicenseView: View {
         Task {
             do {
                 try await model.activate(key: key)
-                dismiss()
+                activated = true   // the sheet now shows Pro as yours; it closes when the user is ready
             } catch {
                 self.error = error.localizedDescription
             }
