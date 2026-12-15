@@ -634,6 +634,10 @@ struct LicenseView: View {
                             .buttonStyle(InkButtonStyle(fill: Paper.accent))
                             Text("One Mac · No account · 14-day refund")
                                 .font(.caption2).foregroundStyle(Paper.muted)
+                            if let family = model.familyPurchaseURL {
+                                Button("Several Macs? Family: up to 3 for $39") { openURL(family) }
+                                    .buttonStyle(.plain).font(.caption2.weight(.semibold)).foregroundStyle(Paper.accent)
+                            }
                             Text("After paying, Whop emails your license key. Paste it below.")
                                 .font(.caption2).foregroundStyle(Paper.muted)
                                 .multilineTextAlignment(.center)

@@ -608,6 +608,13 @@ final class AppModel {
         (Bundle.main.object(forInfoDictionaryKey: "KipplePurchaseURL") as? String).flatMap(URL.init(string:))
     }
 
+    /// The Family checkout (up to 3 Macs): the same page with ?plan=family.
+    var familyPurchaseURL: URL? {
+        guard let base = purchaseURL, var parts = URLComponents(url: base, resolvingAgainstBaseURL: false) else { return nil }
+        parts.queryItems = (parts.queryItems ?? []) + [URLQueryItem(name: "plan", value: "family")]
+        return parts.url
+    }
+
     // MARK: Previews (CI screenshots)
 
     #if DEBUG

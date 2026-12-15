@@ -12,6 +12,7 @@
   const ease = "cubic-bezier(.22,.8,.24,1)";
 
   $$("[data-buy]").forEach((a) => CONFIG.buyURL !== "#pricing" && (a.href = CONFIG.buyURL));
+  $$("[data-buy-family]").forEach((a) => CONFIG.familyBuyURL && CONFIG.familyBuyURL !== "#pricing" && (a.href = CONFIG.familyBuyURL));
   $$("[data-download]").forEach((a) => CONFIG.downloadURL !== "#pricing" && (a.href = CONFIG.downloadURL));
 
   // ---------- Nav: plain at the top, floating pill once you scroll ----------
