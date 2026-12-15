@@ -104,7 +104,7 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .vpill:hover { box-shadow: var(--shadow-md, var(--shadow-sm)); }
 .vpill b { padding: 2px 10px; border-radius: 999px; font-size: 12.5px; background: var(--accent); color: #fff; }
 .vpill::after { content: "›"; font-size: 17px; opacity: 0.6; }
-.hero .mac { width: min(1100px, 100%); margin-top: 22px; }
+.hero .mac { width: min(1040px, 100%, 124vh); margin-top: 22px; }
 
 /* ---------- The demo: a MacBook with Kipple full screen ---------- */
 .mac { position: relative; width: min(1140px, 100%); margin: 60px auto 0; }
