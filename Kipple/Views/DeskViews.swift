@@ -956,6 +956,9 @@ struct TidyHeader: View {
     private func status(_ phase: TidyPhase) -> String {
         guard tidy.settings != nil else { return "First, choose where sorted files go. You can change it later in Settings." }
         if tidy.tidyIsOff { return "Renaming and sorting are both off in Settings › Tidy, so there's nothing to suggest." }
+        if !FileManager.default.fileExists(atPath: folder.path) {
+            return "This folder isn't there any more: it was moved or renamed, or its drive isn't connected."
+        }
         switch phase {
         case .idle:
             return "Kipple suggests a clear name and a folder for each file. Nothing moves until you say so."
@@ -974,7 +977,8 @@ struct TidyHeader: View {
             let line = tidy.sortLine(for: folder)
             return line.isEmpty ? "Putting files away…" : line
         case .done(let message):
-            let stayed = tidy.plan(folder).map { $0.items.count - $0.changes.count } ?? 0
+            let moved = tidy.lastBatch(for: folder)?.changes.count ?? tidy.plan(folder)?.changes.count ?? 0
+            let stayed = max(0, (tidy.plan(folder)?.items.count ?? 0) - moved)
             let extra = stayed > 0 ? " · \(stayed) stayed where \(stayed == 1 ? "it was" : "they were")" : ""
             let sentence = message.hasSuffix(".") ? String(message.dropLast()) : message
             return sentence + extra + " · undo anytime in History"

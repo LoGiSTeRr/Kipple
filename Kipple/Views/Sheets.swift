@@ -452,6 +452,10 @@ struct FixResultView: View {
         let count = summary.succeededCount
         if count == 0 { return "Nothing was removed" }
         let things = "\(count) item\(count == 1 ? "" : "s")"
+        let trashed = summary.reports.filter(\.movedToTrash).reduce(Int64(0)) { $0 + $1.bytes }
+        let gone = summary.bytes - trashed
+        // A clean can mix both: things moved to the Trash, and things only removable for good.
+        if trashed > 0 && gone > 0 { return "Moved \(trashed.byteString) to the Trash and freed \(gone.byteString)" }
         if summary.movedToTrash { return "Moved \(summary.bytes.byteString) to the Trash" + (count > 1 ? " (\(things))" : "") }
         return summary.bytes > 0 ? "Freed \(summary.bytes.byteString)" : "Done: \(things) removed"
     }

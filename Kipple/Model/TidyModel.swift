@@ -381,7 +381,7 @@ final class TidyModel {
     func undo(_ batch: ChangeBatch) {
         Task {
             let report = await history.undo(batch: batch.id)
-            lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" }
+            lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
             if let folder = lastAppliedFolder, lastBatch?.id == batch.id { lastFolderPath = folder.path }
             let wasLast = lastBatch?.id == batch.id
             if wasLast { lastBatch = nil }
@@ -403,23 +403,48 @@ final class TidyModel {
 
     func undo(_ change: FileChange) {
         Task {
-            _ = await history.undo(change: change.id)
+            let report = await history.undo(change: change.id)
+            let folder = URL(fileURLWithPath: (change.from as NSString).deletingLastPathComponent)
+            lastFolderPath = folder.path
+            lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
+            // The file is back in its folder: a plan shown there is out of date.
+            folderChanged(folder)
             await loadHistory()
         }
     }
 
     // MARK: Duplicates
 
+    @ObservationIgnored private var duplicateTask: Task<Void, Never>?
+    /// "Compared 120 of 400 sizes", while looking.
+    var duplicateProgress = ScanProgress.Snapshot()
+
     func findDuplicates() {
         duplicatePhase = .reading
+        duplicateFailures = []
+        duplicateProgress = .init()
         let roots = duplicateRoots.map { URL(fileURLWithPath: $0) }
         let tracker = ScanProgress()
-        Task {
+        duplicateTask = Task {
+            let poller = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    self?.duplicateProgress = tracker.snapshot
+                    try? await Task.sleep(for: .milliseconds(200))
+                }
+            }
+            defer { poller.cancel() }
             let groups = await DuplicateFinder.find(in: roots, progress: tracker)
+            guard !Task.isCancelled else { return }
             duplicateGroups = groups
             duplicateKeep = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0.keep) })
             duplicatePhase = .ready
         }
+    }
+
+    func stopFindingDuplicates() {
+        duplicateTask?.cancel()
+        duplicateTask = nil
+        duplicatePhase = .idle
     }
 
     var duplicateWaste: Int64 { duplicateGroups.reduce(0) { $0 + $1.wastedBytes } }

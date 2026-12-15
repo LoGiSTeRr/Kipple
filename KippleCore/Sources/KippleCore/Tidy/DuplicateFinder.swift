@@ -56,6 +56,7 @@ public enum DuplicateFinder {
         return await withTaskGroup(of: [DuplicateGroup].self, returning: [DuplicateGroup].self) { group in
             for (size, candidates) in sameSize {
                 group.addTask {
+                    if Task.isCancelled { return [] }
                     let groups = Self.groupByContent(candidates, size: size)
                     progress?.completeJob(name: candidates.first?.url.lastPathComponent ?? "")
                     return groups
@@ -136,6 +137,7 @@ public enum DuplicateFinder {
                                                      options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
         var out: [(size: Int64, file: DuplicateFile)] = []
         while let next = e.nextObject() {
+            if Task.isCancelled { return [] }
             guard let url = next as? URL, let v = try? url.resourceValues(forKeys: Set(keys)) else { continue }
             if v.isDirectory == true, toolFolders.contains(url.lastPathComponent.lowercased()) {
                 e.skipDescendants()

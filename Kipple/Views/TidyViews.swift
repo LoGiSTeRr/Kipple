@@ -307,7 +307,16 @@ struct DuplicatesView: View {
                 roots
                 switch tidy.duplicatePhase {
                 case .reading:
-                    HStack { ProgressView().controlSize(.small); Text("Comparing files…") }.card()
+                    HStack(spacing: 10) {
+                        ProgressView().controlSize(.small)
+                        let p = tidy.duplicateProgress
+                        Text(p.totalJobs > 0 ? "Comparing files · \(p.completedJobs) of \(p.totalJobs) sizes" : "Listing files…")
+                            .monospacedDigit()
+                        Spacer()
+                        Button("Stop") { tidy.stopFindingDuplicates() }
+                            .buttonStyle(LineButtonStyle(compact: true))
+                    }
+                    .card()
                 case .done(let message):
                     VStack(alignment: .leading, spacing: 8) {
                         Label(message, systemImage: "checkmark.circle.fill").foregroundStyle(Paper.accent)

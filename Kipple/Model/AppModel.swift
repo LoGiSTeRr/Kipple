@@ -32,7 +32,7 @@ enum ActiveSheet: Identifiable {
     var id: String {
         switch self {
         case .detail(let id): "detail-\(id)"
-        case .confirm: "confirm"
+        case .confirm(let plans): "confirm-" + plans.map(\.id.uuidString).joined(separator: ",")
         case .result(let s): "result-\(s.id)"
         case .fullDiskAccess: "fda"
         case .license: "license"

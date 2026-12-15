@@ -234,7 +234,7 @@ struct SettingsView: View {
                     Text("Updates aren't set up in this build.").foregroundStyle(Paper.muted)
                 }
                 LabeledContent("Known space hogs") {
-                    Text("version \(String(model.catalog.catalogVersion)) · \(model.catalogSource == .bundled ? "built in" : "downloaded")")
+                    Text("version \(String(model.catalog.catalogVersion)) · updated with Kipple")
                         .foregroundStyle(Paper.muted)
                 }
             } header: {
