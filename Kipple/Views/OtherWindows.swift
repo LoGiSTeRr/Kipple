@@ -1,5 +1,6 @@
 import SwiftUI
 import ServiceManagement
+import UniformTypeIdentifiers
 import KippleCore
 
 // MARK: - Removal log (safety rule 6)
@@ -94,6 +95,8 @@ struct RemovalLogView: View {
                     .buttonStyle(LineButtonStyle(compact: true))
                     .help("Moves everything still in the Trash back where it was")
             }
+            Button("Export…") { export() }
+                .help("Save the whole log as a spreadsheet (CSV)")
             Button {
                 NSWorkspace.shared.open(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash"))
             } label: {
@@ -117,6 +120,25 @@ struct RemovalLogView: View {
 
     private func reload() async {
         entries = await model.removalLog.entries()
+    }
+
+    /// The log as CSV, for your own records or for support.
+    private func export() {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "Kipple Removal Log.csv"
+        panel.allowedContentTypes = [.commaSeparatedText]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        func cell(_ s: String) -> String { "\"" + s.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        let rows = entries.map { e in
+            [e.date.ISO8601Format(), e.culpritName, e.itemTitle, e.originalPath ?? "", String(e.bytes), status(e).text]
+                .map(cell).joined(separator: ",")
+        }
+        let csv = (["When,What,Item,Original place,Bytes,Now"] + rows).joined(separator: "\n")
+        do {
+            try csv.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            message = "Couldn't save it: \(error.localizedDescription)"
+        }
     }
 
     private func putBackAll() {

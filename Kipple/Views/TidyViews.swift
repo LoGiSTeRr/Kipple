@@ -522,7 +522,10 @@ struct DuplicateGroupCard: View {
                 .padding(.vertical, 8)
                 .contentShape(Rectangle())
                 .onTapGesture { tidy.duplicateKeep[group.id] = file.url }
-                .contextMenu { Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file.url]) } }
+                .contextMenu {
+                    Button("Open") { NSWorkspace.shared.open(file.url) }
+                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([file.url]) }
+                }
             }
         }
         .card(padding: 0)
