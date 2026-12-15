@@ -58,7 +58,9 @@ final class AppModel {
 
     var phase: Phase = .idle
     var progress = ScanProgress.Snapshot()
-    private(set) var report: ScanReport? = nil
+    private(set) var report: ScanReport? = nil {
+        didSet { derive() }
+    }
     private(set) var disk: DiskInfo? = nil
     private(set) var fullDiskAccess: Bool
     private(set) var licenseState: LicenseState = .free {
@@ -169,14 +171,24 @@ final class AppModel {
     var isPro: Bool { licenseState.isPro }
     var isEmergency: Bool { disk?.isCriticallyLow ?? false }
 
-    var foundResults: [CulpritResult] { report?.found ?? [] }
-    var fixableResults: [CulpritResult] { foundResults.filter { $0.culprit.risk != .guideOnly } }
-    var guideResults: [CulpritResult] {
-        (report?.results ?? []).filter { $0.culprit.risk == .guideOnly && ($0.status == .found || $0.status == .unreadable) }
+    // Derived from the report once per change (views read these many times per frame).
+    private(set) var foundResults: [CulpritResult] = []
+    private(set) var fixableResults: [CulpritResult] = []
+    private(set) var guideResults: [CulpritResult] = []
+    private(set) var hiddenByFullDiskAccess: [CulpritResult] = []
+    private(set) var safeResults: [CulpritResult] = []
+    private(set) var reviewResults: [CulpritResult] = []
+
+    private func derive() {
+        foundResults = report?.found ?? []
+        fixableResults = foundResults.filter { $0.culprit.risk != .guideOnly }
+        guideResults = (report?.results ?? []).filter {
+            $0.culprit.risk == .guideOnly && ($0.status == .found || $0.status == .unreadable)
+        }
+        hiddenByFullDiskAccess = report?.hiddenByFullDiskAccess ?? []
+        safeResults = foundResults.filter { $0.culprit.risk == .safe }
+        reviewResults = foundResults.filter { $0.culprit.risk == .review }
     }
-    var hiddenByFullDiskAccess: [CulpritResult] { report?.hiddenByFullDiskAccess ?? [] }
-    var safeResults: [CulpritResult] { foundResults.filter { $0.culprit.risk == .safe } }
-    var reviewResults: [CulpritResult] { foundResults.filter { $0.culprit.risk == .review } }
 
     /// Everything Kipple could remove (safe + review), with known sizes.
     var freeableBytes: Int64 {
@@ -220,7 +232,8 @@ final class AppModel {
         scanTask = Task {
             let poller = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    self?.progress = tracker.snapshot
+                    let now = tracker.snapshot
+                    if self?.progress != now { self?.progress = now }   // no redraw when nothing moved
                     try? await Task.sleep(for: .milliseconds(150))
                 }
             }

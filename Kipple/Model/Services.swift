@@ -188,7 +188,8 @@ final class GrowthWatcher {
         let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(
             fullDiskAccess: FullDiskAccess.isGranted(), runCommands: false, measureContext: false
         ))
-        let sizes = await scanner.quickSizes()
+        // A background look: it must never compete with what the user is doing.
+        let sizes = await Task.detached(priority: .background) { await scanner.quickSizes() }.value
         let names = Dictionary(uniqueKeysWithValues: catalog.culprits.map { ($0.id, $0.name) })
         let alerts = await store.record(GrowthSnapshot(date: Date(), sizes: sizes), names: names)
         model.growthAlerts = alerts

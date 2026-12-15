@@ -233,7 +233,8 @@ final class TidyModel {
             deskPreview[folder.path] = await Task.detached(priority: .userInitiated) { Self.listFiles(in: url) }.value
             let poller = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    self?.progress = tracker.snapshot
+                    let now = tracker.snapshot
+                    if self?.progress != now { self?.progress = now }
                     try? await Task.sleep(for: .milliseconds(120))
                 }
             }
@@ -457,7 +458,8 @@ final class TidyModel {
         duplicateTask = Task {
             let poller = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
-                    self?.duplicateProgress = tracker.snapshot
+                    let now = tracker.snapshot
+                    if self?.duplicateProgress != now { self?.duplicateProgress = now }
                     try? await Task.sleep(for: .milliseconds(200))
                 }
             }

@@ -53,8 +53,14 @@ public enum DuplicateFinder {
         progress?.addJobs(sameSize.count)
 
         // 2 + 3. Fingerprint only the files that could match.
+        // A few at a time (one per core): thousands of size groups must not become thousands of tasks.
+        let work = Array(sameSize)
+        let width = max(2, ProcessInfo.processInfo.activeProcessorCount)
         return await withTaskGroup(of: [DuplicateGroup].self, returning: [DuplicateGroup].self) { group in
-            for (size, candidates) in sameSize {
+            var next = 0
+            func enqueue() {
+                let (size, candidates) = work[next]
+                next += 1
                 group.addTask {
                     if Task.isCancelled { return [] }
                     let groups = Self.groupByContent(candidates, size: size)
@@ -62,8 +68,12 @@ public enum DuplicateFinder {
                     return groups
                 }
             }
+            while next < min(width, work.count) { enqueue() }
             var all: [DuplicateGroup] = []
-            for await groups in group { all += groups }
+            for await groups in group {
+                all += groups
+                if next < work.count { enqueue() }
+            }
             return all.sorted { $0.wastedBytes > $1.wastedBytes }
         }
     }
@@ -76,8 +86,19 @@ public enum DuplicateFinder {
         }
         var groups: [DuplicateGroup] = []
         for (_, sameHead) in byHead where sameHead.count > 1 {
+            // Big files (videos, disk images) that start the same often end differently: compare the last
+            // 64 KB before reading gigabytes.
+            var candidates = sameHead
+            if size > 16 * 1024 * 1024 {
+                var byTail: [String: [DuplicateFile]] = [:]
+                for file in sameHead {
+                    guard let tail = tailFingerprint(file.url, size: size) else { continue }
+                    byTail[tail, default: []].append(file)
+                }
+                candidates = byTail.values.filter { $0.count > 1 }.flatMap { $0 }
+            }
             var byFull: [String: [DuplicateFile]] = [:]
-            for file in sameHead {
+            for file in candidates {
                 // Files up to 64 KB are already fully hashed.
                 let full = size <= 64 * 1024 ? fingerprint(file.url, limit: 64 * 1024) : fingerprint(file.url, limit: nil)
                 guard let full else { continue }
@@ -105,6 +126,17 @@ public enum DuplicateFinder {
         let lower = name.lowercased()
         return lower.range(of: #"(\(\d+\)|\scopy(\s\d+)?|\s[2-9])$"#, options: .regularExpression) != nil
             || lower.hasSuffix("-1") || lower.hasSuffix("_1")
+    }
+
+    static func tailFingerprint(_ url: URL, size: Int64) -> String? {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        let length = min(Int64(64 * 1024), size)
+        guard (try? handle.seek(toOffset: UInt64(size - length))) != nil,
+              let data = try? handle.read(upToCount: Int(length)) else { return nil }
+        var hasher = SHA256()
+        hasher.update(data: data)
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     static func fingerprint(_ url: URL, limit: Int?) -> String? {
