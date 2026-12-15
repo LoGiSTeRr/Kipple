@@ -304,6 +304,14 @@ struct TidyRow: View {
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.source]) }
             Button("Open") { NSWorkspace.shared.open(item.source) }
             Button("Change Name…") { startEditing() }
+            // Any folder this sort uses, or leave the file where it is.
+            Menu("Put in Folder") {
+                ForEach(tidy.destinations(folder), id: \.self) { dest in
+                    Button(dest.lastPathComponent) { tidy.move(item, to: dest, in: folder) }
+                }
+                Divider()
+                Button("Leave It Here") { tidy.move(item, to: item.source.deletingLastPathComponent(), in: folder) }
+            }
         }
     }
 
@@ -526,6 +534,17 @@ struct DuplicateGroupCard: View {
 struct HistoryView: View {
     @Environment(TidyModel.self) private var tidy
     @Environment(\.openWindow) private var openWindow
+    @State private var query = ""
+
+    /// Batches whose title or any file name (old or new) matches the search.
+    private var shown: [ChangeBatch] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return tidy.batches }
+        return tidy.batches.filter { b in
+            b.title.localizedCaseInsensitiveContains(q)
+                || b.changes.contains { $0.oldName.localizedCaseInsensitiveContains(q) || $0.newName.localizedCaseInsensitiveContains(q) }
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -546,7 +565,10 @@ struct HistoryView: View {
                                            description: Text("When Kipple renames or sorts files, or removes duplicate copies, it shows up here. Cleans are in the Removal Log."))
                         .padding(.top, 40)
                 }
-                ForEach(tidy.batches) { batch in
+                if !query.isEmpty && shown.isEmpty {
+                    Text("Nothing in History matches “\(query)”.").foregroundStyle(Paper.muted)
+                }
+                ForEach(shown) { batch in
                     BatchCard(batch: batch)
                 }
             }
@@ -557,6 +579,7 @@ struct HistoryView: View {
         }
         .background(Paper.background)
         .task { await tidy.loadHistory() }
+        .searchable(text: $query, placement: .toolbar, prompt: "Search file names")
         .navigationTitle("History")
     }
 }

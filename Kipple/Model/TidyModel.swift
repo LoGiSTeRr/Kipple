@@ -306,6 +306,26 @@ final class TidyModel {
         app?.sidebarSelection = .storage
     }
 
+    /// The folders this folder's plan sorts into (for "Put in Folder").
+    func destinations(_ folder: TidyFolder) -> [URL] {
+        guard let plan = plans[folder.path] else { return [] }
+        let source = folder.url.standardizedFileURL.path
+        var seen = Set<String>()
+        return plan.items.map(\.destinationFolder).filter { url in
+            let p = url.standardizedFileURL.path
+            return p != source && seen.insert(p).inserted
+        }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    /// The user picked another folder for a file (or chose to leave it where it is).
+    func move(_ item: TidyItem, to destination: URL, in folder: TidyFolder) {
+        update(item, in: folder) {
+            $0.destinationFolder = destination
+            $0.isIncluded = true
+            if $0.status == .notSure { $0.status = .ready }
+        }
+    }
+
     func toggle(_ item: TidyItem, in folder: TidyFolder) {
         update(item, in: folder) { $0.isIncluded.toggle() }
     }

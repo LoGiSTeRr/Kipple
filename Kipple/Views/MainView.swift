@@ -4,6 +4,17 @@ import KippleCore
 struct MainView: View {
     @Environment(AppModel.self) private var model
     @State private var viewport: CGFloat?
+    @State private var query = ""
+
+    /// The search field: a space hog's name, or anything inside it (an app's name, a folder).
+    private func matching(_ results: [CulpritResult]) -> [CulpritResult] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return results }
+        return results.filter { r in
+            r.culprit.name.localizedCaseInsensitiveContains(q)
+                || r.items.contains { model.identity.displayName(for: $0).localizedCaseInsensitiveContains(q) }
+        }
+    }
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -31,10 +42,10 @@ struct MainView: View {
                                     .foregroundStyle(Paper.ink)
                                     .padding(.top, 6)
                             }
-                            RiskSection(risk: .safe, results: model.safeResults.filter { $0.culprit.id != PebbleBuilder.trashCulpritID })
+                            RiskSection(risk: .safe, results: matching(model.safeResults.filter { $0.culprit.id != PebbleBuilder.trashCulpritID }))
                             .id("section-safe")
-                            RiskSection(risk: .review, results: model.reviewResults).id("section-review")
-                            RiskSection(risk: .guideOnly, results: model.guideResults).id("section-guide")
+                            RiskSection(risk: .review, results: matching(model.reviewResults)).id("section-review")
+                            RiskSection(risk: .guideOnly, results: matching(model.guideResults)).id("section-guide")
                             UnexplainedCard().id("section-system")
                             ScanFooter(report: report)
                         }
@@ -65,6 +76,7 @@ struct MainView: View {
             }
         }
         .background(Paper.background)
+        .searchable(text: $query, placement: .toolbar, prompt: "Search what Kipple found")
         .animation(.spring(duration: 0.45), value: model.isEmergency)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
