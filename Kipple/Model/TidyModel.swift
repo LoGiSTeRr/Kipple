@@ -160,6 +160,15 @@ final class TidyModel {
         set { settings = settings.map { var s = $0; s.sortFiles = newValue; return s }; plansAreStale() }
     }
 
+    /// Something else (Auto-tidy) moved files in a folder: a plan made before is out of date.
+    func folderChanged(_ url: URL) {
+        let path = url.standardizedFileURL.path
+        for f in folders where f.url.standardizedFileURL.path == path && phases[f.path] == .ready {
+            plans[f.path] = nil
+            phases[f.path] = .idle
+        }
+    }
+
     /// Both off: Tidy has nothing to suggest.
     var tidyIsOff: Bool { settings.map { !$0.renameFiles && !$0.sortFiles } ?? false }
 
@@ -610,6 +619,7 @@ final class AutoTidyWatcher {
         await model.loadHistory()
         let n = report.batch.changes.count
         guard n > 0 else { return }
+        model.folderChanged(folder)
         let content = UNMutableNotificationContent()
         content.title = "Tidied \(n) new file\(n == 1 ? "" : "s") in \(folder.lastPathComponent)"
         content.body = report.batch.changes.prefix(2).map(\.newName).joined(separator: ", ")

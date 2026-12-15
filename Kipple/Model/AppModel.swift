@@ -291,7 +291,12 @@ final class AppModel {
         }
     }
 
+    /// While a scan runs, its results will replace the list: a clean made now would be undone on screen
+    /// (the scan measured those items before they went to the Trash). Cleaning waits for the scan.
+    var canClean: Bool { phase != .scanning && !isFixing }
+
     func requestFix(_ result: CulpritResult, items: [ScanItem]) {
+        guard canClean else { return }
         guard isPro else { sheet = .license; return }
         guard !items.isEmpty else { return }
         sheet = .confirm([FixPlan(culprit: result.culprit, items: items)])
@@ -336,12 +341,14 @@ final class AppModel {
 
     /// The bin's Empty Trash button.
     func emptyTrashTapped() {
+        guard canClean else { return }
         guard isPro else { sheet = .license; return }
         guard let plan = emptyTrashPlan else { return }
         sheet = .confirm([plan])
     }
 
     func cleanAllSafe() {
+        guard canClean else { return }
         guard isPro else { sheet = .license; return }
         let plans = safeCleanPlans
         guard !plans.isEmpty else { return }
@@ -349,6 +356,7 @@ final class AppModel {
     }
 
     func startEmergencyFix() {
+        guard canClean else { return }
         guard isPro else { sheet = .license; return }
         let plans = emergencyPlans
         guard !plans.isEmpty else { return }

@@ -195,6 +195,7 @@ struct CulpritRow: View {
                 }
             }
             .buttonStyle(InkButtonStyle(compact: true))
+            .disabled(!model.canClean)
         }
     }
 }
