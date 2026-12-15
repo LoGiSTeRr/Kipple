@@ -25,6 +25,7 @@ struct RootView: View {
         .onAppear {
             if model.hasSeenWelcome && model.phase == .idle { model.startScan() }
         }
+        .onOpenURL { model.handle(url: $0) }
     }
 }
 

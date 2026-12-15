@@ -623,6 +623,9 @@ struct LicenseView: View {
                             .buttonStyle(InkButtonStyle(fill: Paper.accent))
                             Text("One Mac · No account · 14-day refund")
                                 .font(.caption2).foregroundStyle(Paper.muted)
+                            Text("After paying, Whop emails your license key. Paste it below.")
+                                .font(.caption2).foregroundStyle(Paper.muted)
+                                .multilineTextAlignment(.center)
                         }
                     }
                 }
@@ -630,8 +633,13 @@ struct LicenseView: View {
             }
 
             if activated {
-                Label("Kipple Pro is on. Thank you for buying it!", systemImage: "checkmark.seal.fill")
-                    .font(.headline).foregroundStyle(Paper.accent)
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Kipple Pro is on. Thank you for buying it!", systemImage: "checkmark.seal.fill")
+                        .font(.headline).foregroundStyle(Paper.accent)
+                    Text("Now unlocked: Clean up in one click, Sort in Tidy, removing duplicates, Auto-tidy for Downloads (in the sidebar) and the menu bar watcher (in Settings).")
+                        .font(.callout).foregroundStyle(Paper.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(14)
                     .background(Paper.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -671,6 +679,8 @@ struct LicenseView: View {
         .frame(width: 640)
         .background(Paper.background)
         .onAppear {
+            // Opened from a kipple://activate link: the key is already filled in.
+            if let pending = model.takePendingKey() { key = pending }
             guard !lifted else { return }
             withAnimation(.spring(duration: 0.6, bounce: 0.3).delay(0.15)) { lifted = true }
         }

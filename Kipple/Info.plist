@@ -39,6 +39,19 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 
+	<!-- kipple://activate?key=… fills in the license key (from the receipt or the site). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.kipple.activate</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>kipple</string>
+			</array>
+		</dict>
+	</array>
+
 	<!-- Kipple -->
 	<key>KipplePurchaseURL</key>
 	<string>https://kipple.app/buy</string>

@@ -291,7 +291,7 @@ struct MenuBarView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Label("Kipple", systemImage: "internaldrive.fill").font(.headline)
+                Label(model.isPro ? "Kipple Pro" : "Kipple", systemImage: "internaldrive.fill").font(.headline)
                 Spacer()
                 if let last = model.lastWatchCheck {
                     Text("checked \(last.formatted(.relative(presentation: .named)))")

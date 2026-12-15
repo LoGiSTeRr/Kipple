@@ -34,6 +34,22 @@ struct TidyView: View {
                         if phase == .ready || phase == .applying {
                             TidyChanges(folder: folder).id("changes")
                         }
+                        // Downloads just got sorted: the moment to offer keeping it that way.
+                        if phase.isDone, folder == TidyFolder.home("Downloads"), !tidy.autoTidyEnabled {
+                            HStack(spacing: 14) {
+                                Image(systemName: "bolt.fill").foregroundStyle(Paper.accent).font(.title3)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Keep Downloads tidy by itself?").font(.headline).foregroundStyle(Paper.ink)
+                                    Text("Auto-tidy sorts new downloads like this, ten minutes after they arrive. Every change shows in History.")
+                                        .font(.callout).foregroundStyle(Paper.muted)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer()
+                                Button("Turn On Auto-tidy") { tidy.autoTidySwitch = true }
+                                    .buttonStyle(InkButtonStyle(compact: true))
+                            }
+                            .card()
+                        }
                         let failures = tidy.lastFailures(for: folder)
                         if phase.isDone || phase == .ready, !failures.isEmpty {
                             Label("\(failures.count) file\(failures.count == 1 ? "" : "s") stayed put: \(failures.prefix(2).joined(separator: "; "))",

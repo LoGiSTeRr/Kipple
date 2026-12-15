@@ -295,6 +295,22 @@ final class AppModel {
     /// (the scan measured those items before they went to the Trash). Cleaning waits for the scan.
     var canClean: Bool { phase != .scanning && !isFixing }
 
+    /// A key from a kipple://activate?key=… link, waiting for the license sheet.
+    @ObservationIgnored private var pendingKey: String?
+
+    func handle(url: URL) {
+        guard url.scheme == "kipple", url.host == "activate",
+              let key = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "key" })?.value,
+              !key.isEmpty else { return }
+        pendingKey = key
+        sheet = .license
+    }
+
+    func takePendingKey() -> String? {
+        defer { pendingKey = nil }
+        return pendingKey
+    }
+
     /// From a notification or the menu bar: show that space hog.
     func openCulprit(_ id: String) {
         sidebarSelection = .storage

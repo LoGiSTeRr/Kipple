@@ -41,6 +41,9 @@ jobs:
           if [ "$PUB" = "REPLACE_WITH_SPARKLE_PUBLIC_KEY" ] || [ -z "$PUB" ]; then
             echo "::error::Kipple/Info.plist › SUPublicEDKey is still the placeholder (node scripts/sparkle-keys.mjs)"; missing=1
           fi
+          if grep -q 'buyURL: "#pricing"' site/config.js; then
+            echo "::error::site/config.js still has no checkout link: the site's Buy buttons and the app's Buy would go nowhere"; missing=1
+          fi
           SERVER=$(/usr/libexec/PlistBuddy -c "Print :KippleLicenseServer" Kipple/Info.plist 2>/dev/null || true)
           if [ -z "$SERVER" ]; then
             echo "::error::Kipple/Info.plist › KippleLicenseServer is empty: this release could never unlock Pro (docs/whop-setup.md)"; missing=1

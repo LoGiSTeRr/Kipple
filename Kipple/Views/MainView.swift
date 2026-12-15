@@ -215,8 +215,8 @@ struct EmergencyBanner: View {
                 .symbolRenderingMode(.hierarchical)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Your Mac is almost full").font(.headline)
-                Text(plans.isEmpty
-                     ? "Only \(left) left. Apps may misbehave until some space is freed."
+                Text(plans.isEmpty || !model.isPro
+                     ? "Only \(left) left. Apps may misbehave until some space is freed. Each item below shows how to clear it yourself."
                      : "Only \(left) left. Three safe fixes (\(plans.map(\.culprit.name).joined(separator: ", "))) make about \(total.byteString) of room once the Trash is emptied.")
                     .opacity(0.92)
             }
