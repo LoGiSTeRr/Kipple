@@ -33,7 +33,7 @@
 
 	<!-- Sparkle. The private half of this key is the SPARKLE_ED_PRIVATE_KEY secret (README › Releasing). -->
 	<key>SUFeedURL</key>
-	<string>https://kipple.app/appcast.xml</string>
+	<string>https://kippleclean.app/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>YRwG75xrOj9XVyWaH4Okkhix0JPmmPKfYtg3GfaC6lk=</string>
 	<key>SUEnableAutomaticChecks</key>
@@ -54,7 +54,7 @@
 
 	<!-- Kipple -->
 	<key>KipplePurchaseURL</key>
-	<string>https://kipple.app/buy</string>
+	<string>https://kippleclean.app/buy</string>
 	<!-- The license server (server/license, a Cloudflare Worker). Empty: debug builds use a stub, releases stay Free. -->
 	<key>KippleLicenseServer</key>
 	<string></string>

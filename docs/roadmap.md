@@ -41,7 +41,7 @@ The Mac app matches the landing-page demo and passes CI (unit, flow and screensh
 3. Site: done apart from the links. The Whop checkout and the DMG go in `site/config.js` (the home page and /buy,
    which the app opens, both read it); after the first release the DMG link is
    `https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg`. Privacy page, share card
-   (`assets/og.png`) and share tags: done. Help is the FAQ; Contact is hello@kipple.app (needs the domain).
+   (`assets/og.png`) and share tags: done. Help is the FAQ; Contact is hello@kippleclean.app (needs the domain).
 4. A signed, notarized DMG built in CI: done in code (`release.yml`; a preflight names any missing secret or setting).
    Remaining: the Apple Developer account and its secrets (README › Releasing).
 5. Safari/iPhone check of the site.

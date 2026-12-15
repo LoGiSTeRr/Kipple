@@ -197,7 +197,7 @@ git push origin v1.0.0
 `release.yml` first checks that every secret and setting is in place (and names what's missing), runs the tests, then `scripts/release.sh`: it archives a universal build, exports with Developer ID, notarizes and staples the app, builds a DMG, signs, notarizes and staples the DMG. Then it:
 
 - publishes a GitHub Release with `Kipple-<version>.dmg`, `Kipple.dmg` (the same file under a fixed name) and `appcast.xml`;
-- commits the new `site/appcast.xml` to main, which is the feed the app checks (`SUFeedURL`, `https://kipple.app/appcast.xml`) once the site is deployed.
+- commits the new `site/appcast.xml` to main, which is the feed the app checks (`SUFeedURL`, `https://kippleclean.app/appcast.xml`) once the site is deployed.
 
 The site's Download button can point at `https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg` (`site/config.js`), which is always the newest release. To serve DMGs from somewhere else, set the repository variable `DOWNLOAD_BASE_URL`.
 

@@ -125,7 +125,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" "build/Kipple-$VERSION.dmg" build/Kipple.dmg build/appcast.xml \
             --title "Kipple $VERSION" --notes-file "$NOTES"
 
-      # The app reads its feed from the site (Info.plist › SUFeedURL, https://kipple.app/appcast.xml), so the
+      # The app reads its feed from the site (Info.plist › SUFeedURL, https://kippleclean.app/appcast.xml), so the
       # new appcast goes into site/ on main. Pushes made with the workflow token don't start CI again.
       - name: Publish the appcast on the site
         run: |

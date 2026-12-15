@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /buy
-Sitemap: https://kipple.app/sitemap.xml
+Sitemap: https://kippleclean.app/sitemap.xml

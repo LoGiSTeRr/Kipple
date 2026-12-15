@@ -36,7 +36,7 @@ The step-by-step version, with what to click in Whop, is [docs/whop-setup.md](..
    npm run deploy:sandbox                           # prints https://kipple-license-sandbox.<you>.workers.dev
    ```
    Production is the same without `--env sandbox` (`npm run deploy`). A custom route such as
-   `https://license.kipple.app` works too.
+   `https://license.kippleclean.app` works too.
 4. **Check it end to end** with a license key from a test purchase:
    `node check.mjs https://kipple-license-sandbox.<you>.workers.dev <key>`. It binds the key to a made-up Mac,
    checks a second one is refused, and frees it again.

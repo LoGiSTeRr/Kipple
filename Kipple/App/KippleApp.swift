@@ -37,11 +37,11 @@ struct KippleApp: App {
                 GoButtons(model: model)
             }
             CommandGroup(replacing: .help) {
-                Link("Kipple Help", destination: URL(string: "https://kipple.app/#faq")!)
+                Link("Kipple Help", destination: URL(string: "https://kippleclean.app/#faq")!)
                 Button("Show the Storage Tip Again") { UserDefaults.standard.set(false, forKey: "jarHintSeen") }
-                Link("Privacy", destination: URL(string: "https://kipple.app/privacy.html")!)
+                Link("Privacy", destination: URL(string: "https://kippleclean.app/privacy.html")!)
                 Divider()
-                Link("Contact Support", destination: URL(string: "mailto:hello@kipple.app")!)
+                Link("Contact Support", destination: URL(string: "mailto:hello@kippleclean.app")!)
             }
             CommandGroup(after: .newItem) {
                 Button("Scan Again") { model.startScan() }

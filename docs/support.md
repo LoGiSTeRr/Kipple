@@ -1,6 +1,6 @@
 # Support runbook
 
-Short answers for the common cases. Customers write to hello@kipple.app.
+Short answers for the common cases. Customers write to hello@kippleclean.app.
 
 ## Sales and refunds
 
@@ -24,7 +24,7 @@ It's in their Whop receipt email and in their Whop account under Orders. Whop's 
 
 ## A bad update went out
 
-The app checks `https://kipple.app/appcast.xml`. To stop the bad version spreading, put the previous release's
+The app checks `https://kippleclean.app/appcast.xml`. To stop the bad version spreading, put the previous release's
 `appcast.xml` back (it's attached to every GitHub Release) as `site/appcast.xml` and deploy the site. To fix it
 properly, release a new version with a higher number: Sparkle never downgrades.
 
