@@ -31,11 +31,11 @@
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Kipple asks Finder to move items to the Trash and to empty the Trash, only after you confirm a fix.</string>
 
-	<!-- Sparkle. Updates stay off until SUPublicEDKey is set (see README › Releasing). -->
+	<!-- Sparkle. The private half of this key is the SPARKLE_ED_PRIVATE_KEY secret (README › Releasing). -->
 	<key>SUFeedURL</key>
 	<string>https://kipple.app/appcast.xml</string>
 	<key>SUPublicEDKey</key>
-	<string>REPLACE_WITH_SPARKLE_PUBLIC_KEY</string>
+	<string>YRwG75xrOj9XVyWaH4Okkhix0JPmmPKfYtg3GfaC6lk=</string>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 

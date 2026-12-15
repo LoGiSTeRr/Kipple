@@ -114,7 +114,13 @@ final class UpdaterModel {
         let info = Bundle.main.infoDictionary ?? [:]
         let key = (info["SUPublicEDKey"] as? String) ?? ""
         let feed = (info["SUFeedURL"] as? String) ?? ""
-        if !key.isEmpty, !key.hasPrefix("REPLACE"), feed.hasPrefix("https://") {
+        #if DEBUG
+        // Debug builds (screenshots, flow tests, development) never check for updates.
+        let enabled = false
+        #else
+        let enabled = true
+        #endif
+        if enabled, !key.isEmpty, !key.hasPrefix("REPLACE"), feed.hasPrefix("https://") {
             controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
         } else {
             controller = nil
