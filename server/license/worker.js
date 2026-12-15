@@ -19,9 +19,26 @@ const MACHINE_FIELD = "kipple_machine";
 const DEFAULT_BASE = "https://api.whop.com/api/v1";
 const DEFAULT_VERSION = "2026-12-13"; // Whop's current API version when this was written; pins the response shape
 
+// Best-effort rate limit per client address (per Worker instance): plenty for real use (a Mac checks about once
+// a week), and it stops a script from burning through Whop's API quota by guessing keys.
+const WINDOW_MS = 60_000;
+const MAX_PER_WINDOW = 20;
+const recent = new Map();
+
+function limited(request, now = Date.now()) {
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (!ip) return false; // always set on Cloudflare; missing only in local runs
+  const hits = (recent.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  hits.push(now);
+  recent.set(ip, hits);
+  if (recent.size > 10_000) recent.clear(); // never grows without bound
+  return hits.length > MAX_PER_WINDOW;
+}
+
 export default {
   async fetch(request, env) {
     if (request.method !== "POST") return reply({ ok: false, reason: "method" }, 405);
+    if (limited(request)) return reply({ ok: false, reason: "slow_down" }, 429);
     const url = new URL(request.url);
     if (url.pathname !== "/v1/activate" && url.pathname !== "/v1/deactivate") {
       return reply({ ok: false, reason: "not_found" }, 404);

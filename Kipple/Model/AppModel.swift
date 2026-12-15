@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import KippleCore
+import os
 
 /// A summary shown after a fix.
 struct FixSummary: Identifiable {
@@ -411,6 +412,8 @@ final class AppModel {
         logRevision += 1
         refreshDisk()
         let summary = FixSummary(reports: reports)
+        // For support: counts only, never paths or names.
+        Log.fixes.info("clean: \(summary.succeededCount, privacy: .public) done, \(summary.failures.count, privacy: .public) stayed, \(summary.bytes, privacy: .public) bytes")
         sheet = .result(summary)
         AccessibilityNotification.Announcement(summary.succeededCount == 0
             ? "Nothing was removed."
@@ -624,4 +627,10 @@ final class AppModel {
         UserDefaults.standard.set(active, forKey: DefaultsKey.menuBarActive)
         if active { watcher.start() } else { watcher.stop() }
     }
+}
+
+/// Kipple's log in Console.app (subsystem app.kipple): what happened, never which files.
+enum Log {
+    static let fixes = Logger(subsystem: "app.kipple", category: "clean")
+    static let tidy = Logger(subsystem: "app.kipple", category: "tidy")
 }

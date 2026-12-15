@@ -380,7 +380,7 @@ struct DuplicatesView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(extras) extra cop\(extras == 1 ? "y" : "ies") · \(tidy.duplicateWaste.byteString)")
                             .font(.headline).foregroundStyle(Paper.ink)
-                        Text("One copy of each file is always kept. The rest go to the Trash, so you can put them back.")
+                        Text("One copy of each file is always kept. The rest go to the Trash, so you can put them back. If Desktop and Documents sync with iCloud, a copy removed here goes from your other devices too.")
                             .font(.caption).foregroundStyle(Paper.muted)
                     }
                     Spacer()

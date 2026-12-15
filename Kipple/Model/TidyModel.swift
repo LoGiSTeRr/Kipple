@@ -3,6 +3,7 @@ import AppKit
 import UserNotifications
 import UniformTypeIdentifiers
 import KippleCore
+import os
 
 enum SidebarItem: Hashable {
     case storage
@@ -341,6 +342,7 @@ final class TidyModel {
         Task {
             let report = await applier.apply(items, title: "Tidied \(folder.name)")
             lastBatch = report.batch
+            Log.tidy.info("sort: \(report.batch.changes.count, privacy: .public) moved, \(report.failed.count, privacy: .public) stayed")
             lastFailures = report.failed.map { "\($0.item.oldName): \($0.reason)" } + [report.historyError].compactMap { $0 }
             let moved = report.batch.changes.count
             // The files are already moved. Now show it: off the top of the piles, each file gets its new name

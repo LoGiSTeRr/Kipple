@@ -162,3 +162,14 @@ test("without the product ID the server refuses to guess", async () => {
   assert.deepEqual(await res.json(), { ok: false, reason: "not_configured" });
   assert.equal(calls.length, 0);
 });
+
+test("one address hammering the server is slowed down, others aren't", async () => {
+  fakeWhop({ membership: member({ metadata: { kipple_machine: MACHINE } }) });
+  const ask = (ip) => worker.fetch(new Request("https://license.test/v1/activate", {
+    method: "POST", headers: { "CF-Connecting-IP": ip }, body: JSON.stringify({ key: KEY, machine: MACHINE }),
+  }), env);
+  let last;
+  for (let i = 0; i < 21; i++) last = await ask("203.0.113.9");
+  assert.equal(last.status, 429);
+  assert.equal((await ask("198.51.100.7")).status, 200);
+});

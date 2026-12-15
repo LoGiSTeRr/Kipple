@@ -1,4 +1,5 @@
 import SwiftUI
+import ServiceManagement
 import KippleCore
 
 // MARK: - Removal log (safety rule 6)
@@ -158,6 +159,7 @@ struct SettingsView: View {
     @Environment(UpdaterModel.self) private var updater
     @Environment(\.openWindow) private var openWindow
     @State private var confirmTidyReset = false
+    @State private var loginItemTick = 0
 
     /// Sheets belong to the main window: bring it forward first, or the sheet opens behind Settings
     /// (or nowhere, if the main window was closed) and the button seems to do nothing.
@@ -217,6 +219,15 @@ struct SettingsView: View {
                         Button("Learn more…") { show(.license) }
                     }
                 }
+                // The watcher and Auto-tidy only run while Kipple is open: this keeps them going after a restart.
+                Toggle(isOn: Binding(get: { LoginItem.isOn }, set: { LoginItem.set($0); loginItemTick += 1 })) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Open Kipple at login")
+                        Text("So the menu bar watcher and Auto-tidy keep working after you restart your Mac.")
+                            .font(.caption).foregroundStyle(Paper.muted)
+                    }
+                }
+                .id(loginItemTick)
             } header: {
                 Text("Watcher")
             }
@@ -376,5 +387,19 @@ struct MenuBarView: View {
         .frame(width: 320)
         .background(Paper.background)
         .tint(Paper.accent)
+    }
+}
+
+/// Settings › Open Kipple at login (the system's own login items list).
+enum LoginItem {
+    static var isOn: Bool { SMAppService.mainApp.status == .enabled }
+
+    static func set(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {
+            // macOS may ask the user to approve it in System Settings › General › Login Items.
+            if on { SMAppService.openSystemSettingsLoginItems() }
+        }
     }
 }

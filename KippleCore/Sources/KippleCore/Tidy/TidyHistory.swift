@@ -223,7 +223,23 @@ public struct TidyApplier: Sendable {
         guard allowedDestinations.contains(where: { Self.isInside(destination, $0) || Self.isSame(destination, $0) })
         else { return "That destination isn't one you chose." }
         guard FileManager.default.fileExists(atPath: source) else { return "It's no longer there." }
+        // Moving to another drive copies the file first: make sure it fits.
+        let keys: Set<URLResourceKey> = [.volumeIdentifierKey, .volumeAvailableCapacityForImportantUsageKey]
+        let from = try? item.source.resourceValues(forKeys: [.volumeIdentifierKey])
+        let dest = Self.nearestExisting(item.destinationFolder)
+        if let to = try? dest.resourceValues(forKeys: keys),
+           let a = from?.volumeIdentifier as? NSObject, let b = to.volumeIdentifier as? NSObject, !a.isEqual(b),
+           let free = to.volumeAvailableCapacityForImportantUsage, free < item.size + 50_000_000 {
+            return "There isn't enough room for it on the drive you chose."
+        }
         return nil
+    }
+
+    /// The destination folder, or the closest folder above it that exists (it may not have been made yet).
+    static func nearestExisting(_ url: URL) -> URL {
+        var u = url
+        while !FileManager.default.fileExists(atPath: u.path), u.path != "/" { u = u.deletingLastPathComponent() }
+        return u
     }
 
     /// Compares every spelling macOS uses for a path (/var vs /private/var, symlinks), case-insensitively.
