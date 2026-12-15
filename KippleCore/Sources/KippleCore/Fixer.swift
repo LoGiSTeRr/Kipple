@@ -208,9 +208,18 @@ public final class Fixer: Sendable {
         do {
             switch action {
             case .emptyTrash:
-                guard let privileged else { throw FixError.failed("Not available.") }
+                guard let privileged else { throw FixError.failed("Kipple couldn't ask Finder to empty the Trash.") }
                 try await privileged.emptyTrash()
-                report.succeeded = plan.items
+                // Finder skips things that are locked or still in use. If the Trash can be read, check.
+                let trash = home.appendingPathComponent(".Trash")
+                if let left = try? FileManager.default.contentsOfDirectory(atPath: trash.path)
+                    .filter({ $0 != ".DS_Store" && $0 != ".localized" }), !left.isEmpty {
+                    report.failed = plan.items.map {
+                        FixFailure(item: $0, reason: "\(left.count) item\(left.count == 1 ? "" : "s") stayed in the Trash (locked or still in use). Finder can empty them once they're free.")
+                    }
+                } else {
+                    report.succeeded = plan.items
+                }
 
             case .simctlDeleteUnavailable:
                 let simctl = try await requireSimctl()
@@ -302,6 +311,8 @@ public final class Fixer: Sendable {
                 return "macOS didn't allow this. Try moving it to the Trash in Finder."
             case NSFileNoSuchFileError, NSFileReadNoSuchFileError:
                 return "It's already gone."
+            case NSFeatureUnsupportedError:
+                return "This drive has no Trash, so Kipple won't remove things from it."
             default: break
             }
         }

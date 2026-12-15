@@ -124,6 +124,17 @@ private struct OpenLogButton: View {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // One Kipple at a time: two copies (one in Downloads, one in Applications) would both auto-tidy Downloads
+        // and write the same logs. The newer one hands over to the one already running.
+        #if !DEBUG
+        let me = NSRunningApplication.current
+        if let id = Bundle.main.bundleIdentifier,
+           let other = NSRunningApplication.runningApplications(withBundleIdentifier: id).first(where: { $0 != me }) {
+            _ = other.activate(options: [])
+            NSApp.terminate(nil)
+            return
+        }
+        #endif
         #if DEBUG
         ScreenshotRenderer.runIfRequested()
         ScreenshotRenderer.runBenchmarkIfRequested()

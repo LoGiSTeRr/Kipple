@@ -55,6 +55,8 @@ public struct ChangeBatch: Codable, Sendable, Identifiable, Hashable {
 public struct UndoReport: Sendable {
     public var restored: [FileChange] = []
     public var failed: [(change: FileChange, reason: String)] = []
+    /// The files are back, but History couldn't note it (it may offer Undo again).
+    public var saveError: String? = nil
 }
 
 /// History of every rename, move and removal, saved on this Mac.
@@ -70,10 +72,11 @@ public actor ChangeHistory {
         load().sorted { $0.date > $1.date }
     }
 
+    /// Saves a batch, or replaces the saved one with the same id (a long sort records itself as it goes).
     public func record(_ batch: ChangeBatch) throws {
         guard !batch.changes.isEmpty else { return }
         var all = load()
-        all.append(batch)
+        if let i = all.firstIndex(where: { $0.id == batch.id }) { all[i] = batch } else { all.append(batch) }
         try save(all)
     }
 
@@ -92,7 +95,7 @@ public actor ChangeHistory {
                 report.restored.append(change)
             }
         }
-        try? save(all)
+        do { try save(all) } catch { report.saveError = historyNotSavedMessage }
         return report
     }
 
@@ -112,15 +115,18 @@ public actor ChangeHistory {
                 }
             }
         }
-        try? save(all)
+        do { try save(all) } catch { report.saveError = historyNotSavedMessage }
         return report
     }
 
     /// Move a file back. Never overwrites: if something new sits at the old place, it refuses.
     static func restore(_ change: FileChange) -> String? {
         let fm = FileManager.default
+        guard !change.to.isEmpty else { return "Kipple doesn't know where it went. Look in the Trash, then use Finder's Put Back." }
         guard fm.fileExists(atPath: change.to) else { return "It's no longer at \((change.to as NSString).abbreviatingWithTildeInPath)." }
-        guard !fm.fileExists(atPath: change.from) else { return "Another file now has its old name." }
+        guard !fm.fileExists(atPath: change.from) else {
+            return "Another file is now at \((change.from as NSString).abbreviatingWithTildeInPath), so it stays where it is."
+        }
         do {
             try fm.createDirectory(at: URL(fileURLWithPath: change.from).deletingLastPathComponent(), withIntermediateDirectories: true)
             try fm.moveItem(atPath: change.to, toPath: change.from)
@@ -178,6 +184,8 @@ public struct TidyApplier: Sendable {
         let fm = FileManager.default
         var changes: [FileChange] = []
         var failed: [(item: TidyItem, reason: String)] = []
+        let batchID = UUID()
+        let started = Date()
 
         for item in items where item.isIncluded && item.changesSomething {
             if let reason = refusal(for: item) {
@@ -190,11 +198,15 @@ public struct TidyApplier: Sendable {
                 try fm.moveItem(at: item.source, to: target)
                 changes.append(FileChange(kind: item.isMoved ? .move : .rename, from: item.source.path, to: target.path,
                                           bytes: item.size, folderLabel: item.isMoved ? item.destinationFolder.lastPathComponent : nil))
+                // A long sort writes History as it goes: if Kipple quits halfway, what moved can still be undone.
+                if changes.count % 25 == 0 {
+                    try? await history.record(ChangeBatch(id: batchID, date: started, title: title, changes: changes, isAutomatic: automatic))
+                }
             } catch {
                 failed.append((item, (error as NSError).localizedDescription))
             }
         }
-        let batch = ChangeBatch(title: title, changes: changes, isAutomatic: automatic)
+        let batch = ChangeBatch(id: batchID, date: started, title: title, changes: changes, isAutomatic: automatic)
         var report = ApplyReport(batch: batch, failed: failed)
         do { try await history.record(batch) } catch { report.historyError = historyNotSavedMessage }
         return report
@@ -233,7 +245,9 @@ public struct TidyApplier: Sendable {
         let ext = (wanted as NSString).pathExtension
         var n = 2
         while fm.fileExists(atPath: url.path) {
-            url = folder.appendingPathComponent(ext.isEmpty ? "\(base) \(n)" : "\(base) \(n).\(ext)")
+            // Thousands of "name N" already: stop counting and make it unique another way.
+            let suffix = n > 9_999 ? String(UUID().uuidString.prefix(8)) : String(n)
+            url = folder.appendingPathComponent(ext.isEmpty ? "\(base) \(suffix)" : "\(base) \(suffix).\(ext)")
             n += 1
         }
         return url

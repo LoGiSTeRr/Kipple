@@ -46,6 +46,13 @@ struct RemovalLogView: View {
                             Label(state.text, systemImage: state.symbol)
                                 .foregroundStyle(state.color)
                             Spacer()
+                            if e.isStrandedInTrash, let trashed = e.trashedPath {
+                                Button("Show in Trash") {
+                                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: trashed)])
+                                }
+                                .buttonStyle(LineButtonStyle(compact: true))
+                                .help("Something new is at \(e.originalPath ?? "its old place"). Look at both before moving anything.")
+                            }
                             if canPutBack {
                                 Button("Put Back") { putBack(e) }
                                     .buttonStyle(LineButtonStyle(compact: true))
@@ -94,7 +101,9 @@ struct RemovalLogView: View {
         if e.restored { return ("Put back", "arrow.uturn.backward.circle.fill", Paper.accent) }
         switch e.method {
         case .trash:
-            return e.canPutBack ? ("In the Trash", "trash.fill", Paper.muted) : ("Trash emptied", "checkmark.circle", Paper.muted)
+            if e.canPutBack { return ("In the Trash", "trash.fill", Paper.muted) }
+            if e.isStrandedInTrash { return ("In the Trash; its old place is taken", "trash.fill", Paper.amber) }
+            return ("Trash emptied", "checkmark.circle", Paper.muted)
         case .trashWithFinder: return ("Moved to the Trash by Finder", "trash.fill", Paper.muted)
         case .permanent: return ("Removed for good", "xmark.circle", Paper.amber)
         }

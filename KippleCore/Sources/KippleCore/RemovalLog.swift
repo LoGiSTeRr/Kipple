@@ -45,6 +45,21 @@ public struct RemovalLogEntry: Codable, Sendable, Identifiable, Hashable {
         guard !restored, method == .trash, let trashedPath, let originalPath else { return false }
         return FileManager.default.fileExists(atPath: trashedPath) && !FileManager.default.fileExists(atPath: originalPath)
     }
+
+    /// Still in the Trash, but something new sits at its old place (an app made the folder again).
+    public var isStrandedInTrash: Bool {
+        guard !restored, method == .trash, let trashedPath, let originalPath else { return false }
+        return FileManager.default.fileExists(atPath: trashedPath) && FileManager.default.fileExists(atPath: originalPath)
+    }
+
+    /// Only things inside a Trash folder are moved back, and never through a symlink: a link planted in the
+    /// Trash must not make Put Back write somewhere else.
+    static func isSafeTrashCopy(_ path: String) -> Bool {
+        let url = URL(fileURLWithPath: path)
+        guard let values = try? url.resourceValues(forKeys: [.isSymbolicLinkKey]), values.isSymbolicLink != true else { return false }
+        let comps = url.standardizedFileURL.pathComponents
+        return comps.contains(".Trash") || comps.contains(".Trashes")
+    }
 }
 
 /// A local record of everything Kipple removed. Never leaves the Mac.
@@ -62,7 +77,9 @@ public actor RemovalLog {
 
     public func append(_ new: [RemovalLogEntry]) throws {
         guard !new.isEmpty else { return }
-        var all = load()
+        // Entries older than a year that can't be put back any more are only history: let them go.
+        let yearAgo = Date().addingTimeInterval(-365 * 86_400)
+        var all = load().filter { $0.date > yearAgo || $0.canPutBack }
         all.append(contentsOf: new)
         try save(all)
     }
@@ -73,6 +90,9 @@ public actor RemovalLog {
         guard let i = all.firstIndex(where: { $0.id == id }), all[i].canPutBack,
               let from = all[i].trashedPath, let to = all[i].originalPath else {
             throw FixError.failed("This item can't be put back anymore.")
+        }
+        guard RemovalLogEntry.isSafeTrashCopy(from) else {
+            throw FixError.failed("Kipple only puts back what it finds in the Trash. Use Finder's Put Back for this one.")
         }
         try FileManager.default.createDirectory(at: URL(fileURLWithPath: to).deletingLastPathComponent(),
                                                 withIntermediateDirectories: true)

@@ -361,7 +361,7 @@
         "Click the bug icon (Troubleshoot) or go to Settings › Resources.",
         "Use 'Clean / Purge data' to remove everything, or lower the disk image size limit."
       ],
-      "confirmation": "Kipple will run Docker's own cleanup (`docker system prune`). It deletes stopped containers, unused networks, dangling images and build cache. Running containers and images they use are kept. This can't be undone.",
+      "confirmation": "Kipple will run Docker's own cleanup (`docker system prune`). It deletes stopped containers, unused networks, dangling images and build cache. Running containers and images they use are kept. Anything saved inside a stopped container goes with it. This can't be undone.",
       "minimumBytes": 500000000,
       "verification": "Docker Desktop 4.x keeps Docker.raw under this folder. The file is sparse; measured size is real disk use."
     },

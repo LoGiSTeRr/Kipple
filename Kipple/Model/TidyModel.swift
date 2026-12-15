@@ -495,7 +495,7 @@ final class TidyModel {
     /// Takes a folder off the sidebar (its files stay as they are). If it was open, Storage shows instead.
     func removeFolder(_ folder: TidyFolder) {
         // Not while its files are being moved: the History needs that sort to finish.
-        guard folders.count > 1, phases[folder.path] != .applying else { return }
+        guard folders.count > 1, phases[folder.path] != .applying, phases[folder.path] != .reading else { return }
         folders.removeAll { $0 == folder }
         if app?.sidebarSelection == .tidy(folder.path) { app?.sidebarSelection = .storage }
     }

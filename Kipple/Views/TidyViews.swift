@@ -558,7 +558,10 @@ struct BatchCard: View {
                 .contextMenu {
                     if !change.undone { Button("Undo This File") { tidy.undo(change) } }
                     Button("Show in Finder") {
-                        NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: change.undone ? change.from : change.to)])
+                        let candidates = change.undone ? [change.from, change.to] : [change.to, change.from]
+                        if let path = candidates.first(where: { !$0.isEmpty && FileManager.default.fileExists(atPath: $0) }) {
+                            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                        }
                     }
                 }
             }

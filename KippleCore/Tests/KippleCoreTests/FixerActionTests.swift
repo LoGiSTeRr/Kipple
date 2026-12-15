@@ -152,6 +152,18 @@ final class FixerActionTests: XCTestCase {
         XCTAssertEqual(entries.first?.method, .permanent)
     }
 
+    func testEmptyTrashThatLeftThingsBehindIsNotASuccess() async throws {
+        let home = try TempHome()
+        try home.makeFile(".Trash/locked.pdf", bytes: 10)   // Finder couldn't remove it (the fake empties nothing)
+        let culprit = Culprit(id: "trash", name: "Trash", summary: "s", fix: .action, action: .emptyTrash,
+                              paths: ["~/.Trash"], confirmation: "c")
+        let fixer = Fixer(pathGuard: PathGuard(culprits: [culprit], home: home.url), privileged: FakePrivileged(),
+                          runner: RecordingRunner(), log: RemovalLog(fileURL: home.path("log.json")), home: home.url)
+        let report = await fixer.execute(FixPlan(culprit: culprit, items: [ScanItem(id: "t", title: "Trash", bytes: 42)]))
+        XCTAssertTrue(report.succeeded.isEmpty)
+        XCTAssertEqual(report.failed.count, 1)
+    }
+
     func testAdminTrashUsesFinderAndStillChecksTheGuard() async throws {
         let home = try TempHome()
         let video = try home.makeFile("Aerials/4KSDR240FPS/a.mov", bytes: 100)

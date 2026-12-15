@@ -28,8 +28,14 @@ enum MachineID {
     static let hashed: String = {
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPlatformExpertDevice"))
         defer { IOObjectRelease(service) }
+        // Without a hardware ID (rare: some virtual Macs), a random one kept on this Mac, never a shared fallback.
         let uuid = IORegistryEntryCreateCFProperty(service, "IOPlatformUUID" as CFString, kCFAllocatorDefault, 0)?
-            .takeRetainedValue() as? String ?? "unknown-mac"
+            .takeRetainedValue() as? String ?? {
+                if let kept = UserDefaults.standard.string(forKey: "kipple.machineFallback") { return kept }
+                let made = UUID().uuidString
+                UserDefaults.standard.set(made, forKey: "kipple.machineFallback")
+                return made
+            }()
         return SHA256.hash(data: Data("kipple:\(uuid)".utf8)).map { String(format: "%02x", $0) }.joined()
     }()
 }

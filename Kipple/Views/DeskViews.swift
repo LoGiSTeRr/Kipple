@@ -251,8 +251,10 @@ final class Thumbnails {
         guard !Motion.isStatic, !requested.contains(id), FileManager.default.fileExists(atPath: url.path) else { return }
         requested.insert(id)
         // Never for iCloud files that aren't on this Mac: making a preview would download them.
-        let cloud = try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]).ubiquitousItemDownloadingStatus
-        if cloud == .notDownloaded { return }
+        let values = try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey, .fileSizeKey])
+        if values?.ubiquitousItemDownloadingStatus == .notDownloaded { return }
+        // A multi-gigabyte video or disk image only needs its icon on the desk, not a decoded frame.
+        if (values?.fileSize ?? 0) > 500_000_000 { return }
         let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 124, height: 128), scale: 2,
                                                    representationTypes: .thumbnail)
         if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {

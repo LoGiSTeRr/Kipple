@@ -184,7 +184,11 @@ public struct DuplicateRemover: Sendable {
                     continue
                 }
                 do {
-                    let trashed = try trasher.trash(extra.url)
+                    let reported = try trasher.trash(extra.url)
+                    // If the Trash didn't say where it went, it's usually right at the top of ~/.Trash.
+                    let guess = FileManager.default.homeDirectoryForCurrentUser
+                        .appendingPathComponent(".Trash").appendingPathComponent(extra.url.lastPathComponent)
+                    let trashed = reported ?? (FileManager.default.fileExists(atPath: guess.path) ? guess : nil)
                     changes.append(FileChange(kind: .trash, from: extra.url.path, to: trashed?.path ?? "", bytes: group.size,
                                               folderLabel: "Trash"))
                 } catch {
