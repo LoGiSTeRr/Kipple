@@ -85,22 +85,26 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 @media (max-width: 760px) { .nav a.link { display: none; } }
 
 /* ---------- Hero ---------- */
-.hero { padding: 148px 0 40px; text-align: center; }
-.hero h1 { margin: 34px 0 24px; }
-.hero h1 .ln { display: block; overflow: hidden; padding: 0.02em 0 0.08em; }
+/* Roost-style: short text block, the live demo above the fold. Sizes follow the window's height too. */
+.hero { padding: 80px 0 40px; text-align: center; }
+.hero h1 { margin: 14px 0 8px; font-size: clamp(36px, min(4vw, 7.4vh), 62px); line-height: 1.05; letter-spacing: -0.03em; }
+.hero h1 .ln { display: inline-block; overflow: hidden; padding: 0.02em 0 0.08em; vertical-align: top; }
 .hero h1 .ln > span { display: inline-block; transform: translateY(108%); animation: up 1.2s var(--ease) forwards; }
 .hero h1 .ln:nth-child(2) > span { animation-delay: 0.1s; }
 @keyframes up { to { transform: none; } }
 .in-1, .in-2, .in-3, .in-4, .in-5 { opacity: 0; animation: rise 1s var(--ease) forwards; }
 .in-1 { animation-delay: 0.05s; } .in-2 { animation-delay: 0.35s; } .in-3 { animation-delay: 0.45s; } .in-4 { animation-delay: 0.55s; } .in-5 { animation-delay: 0.7s; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.hero .lede { margin: 0 auto 38px; max-width: 480px; }
+.hero .lede { margin: 0 auto 18px; max-width: 1000px; font-size: clamp(16px, min(1.25vw, 2.5vh), 19px); text-wrap: balance; }
 .hero .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.hero .free { margin: 18px auto 0; max-width: 430px; font-size: 15px; line-height: 1.6; color: var(--muted); }
-.hero .free a { color: var(--accent); text-underline-offset: 3px; }
-.ticks { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 24px; font-size: 14px; color: var(--muted); }
-.ticks span { display: inline-flex; align-items: center; gap: 8px; }
-.ticks span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2); }
+.hero .btn { height: 46px; padding: 0 20px; font-size: 15px; }
+.hero .micro { margin: 10px auto 0; font-size: 13.5px; color: var(--muted); }
+.vpill { display: inline-flex; align-items: center; gap: 10px; padding: 4px 13px 4px 4px; border-radius: 999px; font-size: 13.5px; font-weight: 550;
+  text-decoration: none; background: var(--white); color: var(--ink-2); box-shadow: var(--shadow-sm); transition: box-shadow 0.25s; }
+.vpill:hover { box-shadow: var(--shadow-md, var(--shadow-sm)); }
+.vpill b { padding: 2px 10px; border-radius: 999px; font-size: 12.5px; background: var(--accent); color: #fff; }
+.vpill::after { content: "›"; font-size: 17px; opacity: 0.6; }
+.hero .mac { width: min(1100px, 100%); margin-top: 22px; }
 
 /* ---------- The demo: a MacBook with Kipple full screen ---------- */
 .mac { position: relative; width: min(1140px, 100%); margin: 60px auto 0; }
