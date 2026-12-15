@@ -164,6 +164,8 @@ A culprit that needs code (a new detector or action) needs a new app version. Ol
 
 ## Releasing
 
+Step by step, including signing with someone else's Developer account and notarizing with an App Store Connect API key: **[docs/release-setup.md](docs/release-setup.md)**. The release accepts either an API key (`APPLE_API_KEY_P8_BASE64`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`) or the Apple ID secrets below.
+
 ### 1. One-time setup
 
 1. **Developer ID certificate.** In your Apple Developer account, create a *Developer ID Application* certificate. Install it in Keychain Access, then export it (certificate + private key) as a `.p12` with a password.

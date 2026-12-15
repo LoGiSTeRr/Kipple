@@ -27,12 +27,23 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
           SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
         run: |
           missing=0
-          for name in MACOS_CERTIFICATE_P12_BASE64 MACOS_CERTIFICATE_PASSWORD DEVELOPER_ID_APPLICATION APPLE_TEAM_ID APPLE_ID APPLE_APP_SPECIFIC_PASSWORD SPARKLE_ED_PRIVATE_KEY; do
-            if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name (README › Releasing)"; missing=1; fi
+          for name in MACOS_CERTIFICATE_P12_BASE64 MACOS_CERTIFICATE_PASSWORD DEVELOPER_ID_APPLICATION APPLE_TEAM_ID SPARKLE_ED_PRIVATE_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name (docs/release-setup.md)"; missing=1; fi
           done
+          # Notarization: an API key (all three secrets) or an Apple ID with an app-specific password.
+          if [ -z "$APPLE_API_KEY_P8_BASE64$APPLE_API_KEY_ID$APPLE_API_ISSUER_ID" ]; then
+            if [ -z "$APPLE_ID" ] || [ -z "$APPLE_APP_SPECIFIC_PASSWORD" ]; then
+              echo "::error::Notarization needs APPLE_API_KEY_P8_BASE64 + APPLE_API_KEY_ID + APPLE_API_ISSUER_ID (or APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD)"; missing=1
+            fi
+          elif [ -z "$APPLE_API_KEY_P8_BASE64" ] || [ -z "$APPLE_API_KEY_ID" ] || [ -z "$APPLE_API_ISSUER_ID" ]; then
+            echo "::error::The App Store Connect API key needs all three: APPLE_API_KEY_P8_BASE64, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID"; missing=1
+          fi
           VERSION="${GITHUB_REF_NAME#v}"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
             echo "::error::Tag $GITHUB_REF_NAME should look like v1.0.0"; missing=1
@@ -78,17 +89,31 @@ jobs:
           rm "$RUNNER_TEMP/cert.p12"
           security find-identity -v -p codesigning "$KEYCHAIN_PATH"
 
+      # Either an App Store Connect API key (preferred: no Apple ID password, revocable on its own) or an Apple ID
+      # with an app-specific password.
       - name: Store notarization credentials
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
-          xcrun notarytool store-credentials "$NOTARY_PROFILE" \
-            --apple-id "$APPLE_ID" \
-            --team-id "$APPLE_TEAM_ID" \
-            --password "$APPLE_APP_SPECIFIC_PASSWORD" \
-            --keychain "$KEYCHAIN_PATH"
+          if [ -n "$APPLE_API_KEY_P8_BASE64" ]; then
+            KEY="$RUNNER_TEMP/notary-key.p8"
+            echo "$APPLE_API_KEY_P8_BASE64" | base64 --decode > "$KEY"
+            xcrun notarytool store-credentials "$NOTARY_PROFILE" \
+              --key "$KEY" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER_ID" \
+              --keychain "$KEYCHAIN_PATH"
+            rm -f "$KEY"
+          else
+            xcrun notarytool store-credentials "$NOTARY_PROFILE" \
+              --apple-id "$APPLE_ID" \
+              --team-id "$APPLE_TEAM_ID" \
+              --password "$APPLE_APP_SPECIFIC_PASSWORD" \
+              --keychain "$KEYCHAIN_PATH"
+          fi
 
       - name: Build, sign, notarize, staple, package
         env:
