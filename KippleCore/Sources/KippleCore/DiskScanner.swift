@@ -104,6 +104,11 @@ public final class DiskScanner: Sendable {
             }
         }
         progress.addJobs(jobs.count)
+        // The context folders (apps above all: Xcode alone is hundreds of thousands of files) are the longest
+        // jobs. Started last, they kept the bar near 100% for a long time with most cores idle; started first,
+        // everything else fills in around them.
+        jobs = jobs.filter { if case .context = $0.target { true } else { false } }
+            + jobs.filter { if case .context = $0.target { false } else { true } }
 
         // 3. Measure with bounded concurrency.
         let width = max(4, ProcessInfo.processInfo.activeProcessorCount)
