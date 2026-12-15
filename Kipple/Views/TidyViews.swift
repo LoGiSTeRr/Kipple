@@ -58,8 +58,9 @@ struct TidyView: View {
         .navigationTitle(folder.name)
         // Reading changes nothing (files only move on Sort), so a folder opened for the first time reads itself,
         // like the site's demo, instead of waiting behind a button.
-        .task(id: folder.path) {
-            guard tidy.settings != nil, tidy.phase(folder) == .idle,
+        // Also when the folder becomes unread again (Settings changed, a sort was undone) while it's on screen.
+        .task(id: "\(folder.path)|\(tidy.phase(folder) == .idle)|\(tidy.settings != nil)") {
+            guard tidy.settings != nil, !tidy.tidyIsOff, tidy.phase(folder) == .idle,
                   FileManager.default.fileExists(atPath: folder.path) else { return }
             tidy.read(folder)
         }

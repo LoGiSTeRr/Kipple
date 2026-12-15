@@ -153,11 +153,23 @@ final class TidyModel {
     // Settings bindings
     var renameSetting: Bool {
         get { settings?.renameFiles ?? true }
-        set { settings = settings.map { var s = $0; s.renameFiles = newValue; return s } }
+        set { settings = settings.map { var s = $0; s.renameFiles = newValue; return s }; plansAreStale() }
     }
     var sortSetting: Bool {
         get { settings?.sortFiles ?? true }
-        set { settings = settings.map { var s = $0; s.sortFiles = newValue; return s } }
+        set { settings = settings.map { var s = $0; s.sortFiles = newValue; return s }; plansAreStale() }
+    }
+
+    /// Both off: Tidy has nothing to suggest.
+    var tidyIsOff: Bool { settings.map { !$0.renameFiles && !$0.sortFiles } ?? false }
+
+    /// The settings changed: plans made with the old ones would show renames or folders that no longer apply.
+    /// Folders read again when they're next opened.
+    private func plansAreStale() {
+        for f in folders where phases[f.path] == .ready {
+            plans[f.path] = nil
+            phases[f.path] = .idle
+        }
     }
 
     func setDestination(_ destination: TidyDestination) {

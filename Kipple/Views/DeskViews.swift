@@ -953,6 +953,7 @@ struct TidyHeader: View {
 
     private func status(_ phase: TidyPhase) -> String {
         guard tidy.settings != nil else { return "First, choose where sorted files go. You can change it later in Settings." }
+        if tidy.tidyIsOff { return "Renaming and sorting are both off in Settings › Tidy, so there's nothing to suggest." }
         switch phase {
         case .idle:
             return "Kipple suggests a clear name and a folder for each file. Nothing moves until you say so."
