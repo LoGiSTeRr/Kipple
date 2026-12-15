@@ -134,7 +134,7 @@ public actor ChangeHistory {
         if let cache { return cache }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        let loaded = (try? Data(contentsOf: fileURL)).flatMap { try? decoder.decode([ChangeBatch].self, from: $0) } ?? []
+        let loaded = LogFile.read([ChangeBatch].self, from: fileURL, decoder: decoder)
         cache = loaded
         return loaded
     }
@@ -152,7 +152,13 @@ public actor ChangeHistory {
 public struct ApplyReport: Sendable {
     public var batch: ChangeBatch
     public var failed: [(item: TidyItem, reason: String)]
+    /// History couldn't be saved: the files moved, but Undo won't know about them.
+    public var historyError: String? = nil
 }
+
+/// What to tell the user when History can't be written.
+public let historyNotSavedMessage =
+    "Kipple couldn't save its History, so these changes can't be undone from Kipple. The files themselves are fine."
 
 /// Renames and moves files exactly as planned. Never overwrites, never deletes.
 public struct TidyApplier: Sendable {
@@ -189,8 +195,9 @@ public struct TidyApplier: Sendable {
             }
         }
         let batch = ChangeBatch(title: title, changes: changes, isAutomatic: automatic)
-        try? await history.record(batch)
-        return ApplyReport(batch: batch, failed: failed)
+        var report = ApplyReport(batch: batch, failed: failed)
+        do { try await history.record(batch) } catch { report.historyError = historyNotSavedMessage }
+        return report
     }
 
     /// Safety checks: same rules as the cleaner's guard, plus "only inside the folders the user picked".

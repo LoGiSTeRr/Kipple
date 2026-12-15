@@ -146,7 +146,8 @@ final class WhopLicenseTests: XCTestCase {
         let store = store()
         let service = WhopLicenseService(endpoint: server, machine: machine, store: store, transport: fake)
         _ = try await service.activate(key: "K-ABCDE-12345")
-        await service.deactivate()
+        let freed = await service.deactivate()
+        XCTAssertTrue(freed)
         let requests = await fake.requests
         XCTAssertEqual(requests.last?.url.absoluteString, "https://license.test/v1/deactivate")
         XCTAssertNil(store.load())
@@ -154,14 +155,29 @@ final class WhopLicenseTests: XCTestCase {
         XCTAssertEqual(state, .free)
     }
 
-    func testDeactivateForgetsTheKeyEvenOffline() async throws {
+    func testDeactivateOfflineKeepsTheKeyAndSaysSo() async throws {
         let fake = FakeServer([ok])
         let store = store()
         let service = WhopLicenseService(endpoint: server, machine: machine, store: store, transport: fake)
         _ = try await service.activate(key: "K-ABCDE-12345")
         await fake.setUnreachable(true)
-        await service.deactivate()
-        XCTAssertNil(store.load())
+        let freed = await service.deactivate()
+        XCTAssertFalse(freed, "the server still binds the key to this Mac")
+        XCTAssertNotNil(store.load(), "so it stays here, and the user can try again online")
+    }
+
+    func testAKeyTheKeychainWontKeepIsAnErrorNotPro() async {
+        struct Refusing: LicenseStore {
+            func load() -> LicenseRecord? { nil }
+            func save(_ record: LicenseRecord?) -> Bool { false }
+        }
+        let service = WhopLicenseService(endpoint: server, machine: machine, store: Refusing(), transport: FakeServer([ok]))
+        do {
+            _ = try await service.activate(key: "K-ABCDE-12345")
+            XCTFail("activation must not look successful")
+        } catch {
+            XCTAssertEqual(error as? LicenseError, .couldNotSave)
+        }
     }
 
     func testAReleaseWithoutAServerNeverUnlocks() async {

@@ -211,7 +211,7 @@ struct WelcomeView: View {
             .buttonStyle(InkButtonStyle())
             .keyboardShortcut(.defaultAction)
 
-            Text("About a minute. Nothing changes while Kipple looks.")
+            Text("A minute or two. Nothing changes while Kipple looks.")
                 .font(.caption)
                 .foregroundStyle(Paper.muted)
             Spacer(minLength: 20)

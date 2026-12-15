@@ -147,7 +147,7 @@ public struct DuplicateRemover: Sendable {
         self.trasher = trasher
     }
 
-    public func trashExtras(of groups: [DuplicateGroup]) async -> (batch: ChangeBatch, failed: [(DuplicateFile, String)]) {
+    public func trashExtras(of groups: [DuplicateGroup]) async -> (batch: ChangeBatch, failed: [(DuplicateFile, String)], historyError: String?) {
         var changes: [FileChange] = []
         var failed: [(DuplicateFile, String)] = []
         for group in groups {
@@ -171,7 +171,8 @@ public struct DuplicateRemover: Sendable {
             }
         }
         let batch = ChangeBatch(title: "Removed duplicate copies", changes: changes)
-        try? await history.record(batch)
-        return (batch, failed)
+        var historyError: String?
+        do { try await history.record(batch) } catch { historyError = historyNotSavedMessage }
+        return (batch, failed, historyError)
     }
 }

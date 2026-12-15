@@ -11,6 +11,8 @@ struct FixSummary: Identifiable {
     var succeededCount: Int { reports.reduce(0) { $0 + $1.succeeded.count } }
     var failures: [FixFailure] { reports.flatMap(\.failed) }
     var movedToTrash: Bool { reports.contains { $0.movedToTrash && !$0.succeeded.isEmpty } }
+    /// Warnings that the Removal Log couldn't be written (each said once).
+    var logWarnings: [String] { Array(Set(reports.compactMap(\.logError))).sorted() }
 }
 
 /// The last clean that moved things to the Trash, offered for Put Back right on the Storage screen.
@@ -59,7 +61,18 @@ final class AppModel {
     private(set) var report: ScanReport? = nil
     private(set) var disk: DiskInfo? = nil
     private(set) var fullDiskAccess: Bool
-    private(set) var licenseState: LicenseState = .free
+    private(set) var licenseState: LicenseState = .free {
+        didSet {
+            if case .pro(let label) = licenseState {
+                UserDefaults.standard.set(label, forKey: DefaultsKey.lastLicensee)
+            } else {
+                UserDefaults.standard.removeObject(forKey: DefaultsKey.lastLicensee)
+            }
+        }
+    }
+    /// A note under the license in Settings (e.g. the server couldn't free the key).
+    var licenseNote: String? = nil
+    @ObservationIgnored private var licenseCheckedAt: Date?
     var sheet: ActiveSheet? = nil
     var sidebarSelection: SidebarItem? = .storage
     var isFixing = false
@@ -136,6 +149,10 @@ final class AppModel {
             catalogSource = .bundled
             catalogError = error.localizedDescription
         }
+        // Show what the last check confirmed right away; the real check runs next and corrects it. Without this,
+        // a Pro user sees locks and "Get Kipple Pro" at every launch until the check returns (seconds, offline).
+        // Faking the value only lasts until that check: the service itself decides.
+        if let label = defaults.string(forKey: DefaultsKey.lastLicensee) { licenseState = .pro(licensee: label) }
         tidy.app = self
         let identity = self.identity
         jar.iconFor = { identity.identity(for: $0)?.icon }
@@ -237,6 +254,10 @@ final class AppModel {
     }
 
     private func appBecameActive() {
+        // Kipple can stay open for weeks (the menu bar watcher): look at the license again about once a day.
+        if let checked = licenseCheckedAt, Date().timeIntervalSince(checked) > 86_400 {
+            Task { await loadLicense() }
+        }
         let had = fullDiskAccess
         let availableBefore = disk?.availableBytes
         refreshFullDiskAccess()
@@ -407,8 +428,15 @@ final class AppModel {
         guard let clean = lastClean else { return }
         lastClean = nil
         let wanted = Set(clean.paths)
+        // One entry per path, the newest: a cache that regrew and was cleaned again has older entries too,
+        // and putting those back after the newest would fail (the place is taken again).
+        var seen = Set<String>()
         let entries = await removalLog.entries().filter { e in
-            (e.originalPath.map { wanted.contains($0) } ?? false) && e.canPutBack
+            // Only this clean's entries (written just before it was recorded), never an older copy of the same folder.
+            guard e.date >= clean.date.addingTimeInterval(-3600), let path = e.originalPath, wanted.contains(path),
+                  !seen.contains(path), e.canPutBack else { return false }
+            seen.insert(path)
+            return true
         }
         var back: [String] = []
         var failed = 0
@@ -468,6 +496,7 @@ final class AppModel {
     // MARK: License
 
     func loadLicense() async {
+        licenseCheckedAt = Date()
         licenseState = await license.currentState()
         updateMenuBar()
         if licenseState.isPro && watcherEnabled { watcher.start() }
@@ -479,7 +508,11 @@ final class AppModel {
     }
 
     func deactivateLicense() async {
-        await license.deactivate()
+        guard await license.deactivate() else {
+            licenseNote = "Couldn't reach Kipple's license server, so the key is still on this Mac. Connect to the internet and try again."
+            return
+        }
+        licenseNote = nil
         licenseState = .free
         updateMenuBar()
     }

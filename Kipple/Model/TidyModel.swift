@@ -62,6 +62,10 @@ final class TidyModel {
         didSet {
             UserDefaults.standard.set(autoTidyEnabled, forKey: "autoTidy")
             autoTidy.update(enabled: autoTidyEnabled, folder: TidyFolder.home("Downloads").url)
+            // Its "Tidied 3 new files" notes need permission; the menu bar watcher may never have asked.
+            if autoTidyEnabled {
+                Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
+            }
         }
     }
 
@@ -113,6 +117,8 @@ final class TidyModel {
         autoTidyEnabled = UserDefaults.standard.bool(forKey: "autoTidy")
         duplicateRoots = Set(["Downloads", "Desktop", "Documents"].map { TidyFolder.home($0).path })
         Task { await loadHistory() }
+        // didSet doesn't run in init: start watching Downloads again if Auto-tidy was on when Kipple last quit.
+        if autoTidyEnabled { autoTidy.update(enabled: true, folder: TidyFolder.home("Downloads").url) }
     }
 
     var isPro: Bool { app?.isPro ?? false }
@@ -264,7 +270,7 @@ final class TidyModel {
         Task {
             let report = await applier.apply(items, title: "Tidied \(folder.name)")
             lastBatch = report.batch
-            lastFailures = report.failed.map { "\($0.item.oldName): \($0.reason)" }
+            lastFailures = report.failed.map { "\($0.item.oldName): \($0.reason)" } + [report.historyError].compactMap { $0 }
             let moved = report.batch.changes.count
             // The files are already moved. Now show it: off the top of the piles, each file gets its new name
             // as it lifts, flies to its folder, and lands (the folder counts it when it arrives).
@@ -375,7 +381,7 @@ final class TidyModel {
                 duplicateGroups = []
                 duplicatePhase = .done("Moved \(n) extra cop\(n == 1 ? "y" : "ies") to the Trash.")
             }
-            lastFailures = result.failed.map { "\($0.0.url.lastPathComponent): \($0.1)" }
+            lastFailures = result.failed.map { "\($0.0.url.lastPathComponent): \($0.1)" } + [result.historyError].compactMap { $0 }
             await loadHistory()
         }
     }
@@ -540,7 +546,10 @@ final class AutoTidyWatcher {
     }
 
     private func run(folder: URL) async {
-        guard let model, model.isPro, let settings = model.settings else { return }
+        guard let model, model.isPro, var settings = model.settings else { return }
+        // Leave new downloads alone for ten minutes: the browser's "show in folder" and the Downloads stack still
+        // point at them, and the user may be about to open one. The ten-minute sweep picks them up after that.
+        settings.minimumAge = max(settings.minimumAge, 600)
         let plan = await TidyPlanner(settings: settings).plan(folder: folder)
         let confident = plan.items.filter { $0.status != .notSure && $0.changesSomething }
         guard !confident.isEmpty else { return }

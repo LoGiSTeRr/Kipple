@@ -16,7 +16,8 @@ public struct LicenseRecord: Codable, Sendable, Equatable {
 
 public protocol LicenseStore: Sendable {
     func load() -> LicenseRecord?
-    func save(_ record: LicenseRecord?)
+    /// False if the record couldn't be stored.
+    @discardableResult func save(_ record: LicenseRecord?) -> Bool
 }
 
 /// The license in the Keychain (the app's own item; nothing else is read).
@@ -41,13 +42,14 @@ public struct KeychainLicenseStore: LicenseStore {
         return try? JSONDecoder().decode(LicenseRecord.self, from: data)
     }
 
-    public func save(_ record: LicenseRecord?) {
-        SecItemDelete(query as CFDictionary)
-        guard let record, let data = try? JSONEncoder().encode(record) else { return }
+    @discardableResult public func save(_ record: LicenseRecord?) -> Bool {
+        let deleted = SecItemDelete(query as CFDictionary)
+        guard let record else { return deleted == errSecSuccess || deleted == errSecItemNotFound }
+        guard let data = try? JSONEncoder().encode(record) else { return false }
         var q = query
         q[kSecValueData as String] = data
         q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        SecItemAdd(q as CFDictionary, nil)
+        return SecItemAdd(q as CFDictionary, nil) == errSecSuccess
     }
 }
 
@@ -65,12 +67,13 @@ public struct UserDefaultsLicenseStore: LicenseStore, @unchecked Sendable {
         defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(LicenseRecord.self, from: $0) }
     }
 
-    public func save(_ record: LicenseRecord?) {
+    @discardableResult public func save(_ record: LicenseRecord?) -> Bool {
         if let record, let data = try? JSONEncoder().encode(record) {
             defaults.set(data, forKey: key)
         } else {
             defaults.removeObject(forKey: key)
         }
+        return true
     }
 }
 
@@ -143,7 +146,7 @@ public actor WhopLicenseService: LicenseService {
         guard Self.isPlausible(key) else { throw LicenseError.invalidKey }
         switch await check(key) {
         case .valid:
-            store.save(LicenseRecord(key: key, lastConfirmed: now()))
+            guard store.save(LicenseRecord(key: key, lastConfirmed: now())) else { throw LicenseError.couldNotSave }
             return .pro(licensee: Self.label(key))
         case .refused(let error):
             throw error
@@ -152,12 +155,15 @@ public actor WhopLicenseService: LicenseService {
         }
     }
 
-    /// Frees the key on the server (so it can move to another Mac), then forgets it here either way.
-    public func deactivate() async {
-        if let record = store.load() {
-            _ = try? await transport.post(endpoint.appending(path: "v1/deactivate"), body: body(record.key))
-        }
+    /// Frees the key on the server (so it can move to another Mac), then forgets it here. If the server can't be
+    /// reached, the key stays: forgetting it here while the server still binds it to this Mac would leave the
+    /// user unable to use it anywhere until support steps in.
+    @discardableResult public func deactivate() async -> Bool {
+        guard let record = store.load() else { return true }
+        guard let (status, _) = try? await transport.post(endpoint.appending(path: "v1/deactivate"), body: body(record.key)),
+              status == 200 else { return false }
         store.save(nil)
+        return true
     }
 
     // MARK: Helpers
@@ -208,5 +214,5 @@ public struct UnconfiguredLicenseService: LicenseService {
     public init() {}
     public func currentState() async -> LicenseState { .free }
     public func activate(key: String) async throws -> LicenseState { throw LicenseError.notConfigured }
-    public func deactivate() async {}
+    @discardableResult public func deactivate() async -> Bool { true }
 }

@@ -85,7 +85,7 @@ public actor RemovalLog {
         if let cache { return cache }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        let loaded = (try? Data(contentsOf: fileURL)).flatMap { try? decoder.decode([RemovalLogEntry].self, from: $0) } ?? []
+        let loaded = LogFile.read([RemovalLogEntry].self, from: fileURL, decoder: decoder)
         cache = loaded
         return loaded
     }
@@ -97,5 +97,20 @@ public actor RemovalLog {
         try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         try encoder.encode(all).write(to: fileURL, options: .atomic)
         cache = all
+    }
+}
+
+/// Reading Kipple's own JSON logs. A file that exists but can't be read is set aside (renamed, never deleted)
+/// before Kipple starts a fresh one: otherwise the next save would overwrite every entry in it.
+enum LogFile {
+    static func read<T: Decodable & RangeReplaceableCollection>(_ type: T.Type, from url: URL, decoder: JSONDecoder) -> T {
+        guard FileManager.default.fileExists(atPath: url.path) else { return T() }
+        if let data = try? Data(contentsOf: url), let decoded = try? decoder.decode(T.self, from: data) {
+            return decoded
+        }
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let aside = url.deletingPathExtension().appendingPathExtension("unreadable-\(stamp).json")
+        try? FileManager.default.moveItem(at: url, to: aside)
+        return T()
     }
 }

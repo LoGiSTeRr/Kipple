@@ -32,6 +32,8 @@ public struct FixReport: Sendable {
     public var succeeded: [ScanItem] = []
     public var failed: [FixFailure] = []
     public var movedToTrash: Bool
+    /// The Removal Log couldn't be written: the items are in the Trash, but Kipple can't put them back.
+    public var logError: String? = nil
 
     public init(culprit: Culprit, succeeded: [ScanItem] = [], failed: [FixFailure] = [], movedToTrash: Bool) {
         self.culprit = culprit
@@ -166,7 +168,11 @@ public final class Fixer: Sendable {
                 }
             }
         }
-        try? await log.append(entries)
+        do {
+            try await log.append(entries)
+        } catch {
+            report.logError = "Kipple couldn't write its Removal Log, so it can't put these back for you. They're in the Trash: Finder's Put Back still works."
+        }
         return report
     }
 
@@ -242,7 +248,11 @@ public final class Fixer: Sendable {
             let done = Set(report.succeeded.map(\.id)) .union(report.failed.map(\.id))
             report.failed += plan.items.filter { !done.contains($0.id) }.map { FixFailure(item: $0, reason: reason) }
         }
-        try? await log.append(report.succeeded.map { RemovalLogEntry(plan.culprit, $0, trashedPath: nil, method: .permanent) })
+        do {
+            try await log.append(report.succeeded.map { RemovalLogEntry(plan.culprit, $0, trashedPath: nil, method: .permanent) })
+        } catch {
+            report.logError = "Kipple couldn't write its Removal Log, so this won't show there."
+        }
         return report
     }
 

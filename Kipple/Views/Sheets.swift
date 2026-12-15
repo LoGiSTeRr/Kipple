@@ -392,6 +392,10 @@ struct FixResultView: View {
                 }
             }
 
+            ForEach(summary.logWarnings, id: \.self) { warning in
+                InfoRow(symbol: "exclamationmark.triangle.fill", tint: Paper.amber, text: warning)
+            }
+
             if !summary.failures.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Some things stayed where they were").font(.headline)
@@ -473,7 +477,7 @@ struct FullDiskAccessView: View {
                 NumberedSteps(steps: [
                     "Click Open System Settings below.",
                     "Turn on Kipple in the list. If it isn't there, click +, then pick Kipple in Applications.",
-                    "Come back here. Kipple looks again by itself.",
+                    "If macOS offers to Quit & Reopen Kipple, choose it. Either way, Kipple looks again by itself.",
                 ])
             }
 

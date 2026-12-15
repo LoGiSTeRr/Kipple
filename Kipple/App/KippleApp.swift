@@ -95,4 +95,6 @@ enum DefaultsKey {
     static let menuBarActive = "menuBarActive"
     static let fdaExplained = "fullDiskAccessExplained"
     static let lastAlerted = "growthLastAlerted"
+    /// The licensee label the license check last confirmed, shown at launch while the check runs again.
+    static let lastLicensee = "lastLicensee"
 }

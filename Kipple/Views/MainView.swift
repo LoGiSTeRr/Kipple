@@ -39,9 +39,14 @@ struct MainView: View {
                             ScanFooter(report: report)
                         }
                         if case .failed(let message) = model.phase {
-                            Label(message, systemImage: "exclamationmark.triangle.fill")
-                                .foregroundStyle(Paper.red)
-                                .card()
+                            HStack(spacing: 12) {
+                                Label("Kipple couldn't finish looking: \(message)", systemImage: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(Paper.red)
+                                Spacer(minLength: 8)
+                                Button("Try Again") { model.startScan() }
+                                    .buttonStyle(LineButtonStyle(compact: true))
+                            }
+                            .card()
                         }
                     }
                     .padding(.horizontal, 24)

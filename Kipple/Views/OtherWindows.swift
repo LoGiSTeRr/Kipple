@@ -206,6 +206,10 @@ struct SettingsView: View {
                 } else {
                     Button("Get Kipple Pro…") { show(.license) }
                 }
+                if let note = model.licenseNote {
+                    Label(note, systemImage: "exclamationmark.circle.fill")
+                        .font(.caption).foregroundStyle(Paper.amber)
+                }
             } header: {
                 Text("License")
             }
