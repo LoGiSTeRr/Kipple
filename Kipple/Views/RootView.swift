@@ -105,7 +105,7 @@ struct Sidebar: View {
                     } label: {
                         HStack {
                             Image(systemName: "sparkles")
-                            Text("Get Kipple Pro · $27").fontWeight(.semibold)
+                            Text("Get Kipple Pro · $27 once").fontWeight(.semibold)
                             Spacer()
                         }
                         .padding(10)

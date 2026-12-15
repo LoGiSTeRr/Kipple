@@ -319,7 +319,7 @@ struct ScanFooter: View {
 
     var body: some View {
         HStack {
-            Text("Looked at everything in \(Int(report.duration.rounded())) seconds, \(report.finishedAt.formatted(date: .omitted, time: .shortened)). Nothing leaves your Mac.")
+            Text("\(report.fullDiskAccess ? "Looked at everything" : "Looked everywhere macOS allows") in \(Int(report.duration.rounded())) seconds, \(report.finishedAt.formatted(date: .omitted, time: .shortened)). Nothing leaves your Mac.")
             Spacer()
             Button("Removal Log") { openWindow(id: WindowID.log) }
                 .buttonStyle(.plain).foregroundStyle(Paper.accent)

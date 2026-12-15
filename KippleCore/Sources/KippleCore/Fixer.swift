@@ -111,7 +111,7 @@ public final class Fixer: Sendable {
         switch plan.culprit.fix {
         case .guide:
             return FixReport(culprit: plan.culprit,
-                             failed: plan.items.map { FixFailure(item: $0, reason: "Kipple only explains this one.") },
+                             failed: plan.items.map { FixFailure(item: $0, reason: "Kipple shows how to clean this one yourself; it doesn't remove it.") },
                              movedToTrash: false)
         case .trash:
             return await trash(plan)
@@ -127,7 +127,7 @@ public final class Fixer: Sendable {
         var approved: [ScanItem] = []
         for item in plan.items {
             guard let url = item.url else {
-                report.failed.append(FixFailure(item: item, reason: "This item has no file."))
+                report.failed.append(FixFailure(item: item, reason: "Kipple couldn't tell where this is on the disk."))
                 continue
             }
             if case .denied(let reason) = pathGuard.check(url, culprit: plan.culprit) {
@@ -150,7 +150,7 @@ public final class Fixer: Sendable {
         var entries: [RemovalLogEntry] = []
         if plan.culprit.needsAdmin {
             guard let privileged, !approved.isEmpty else {
-                report.failed += approved.map { FixFailure(item: $0, reason: "Needs your password; not available.") }
+                report.failed += approved.map { FixFailure(item: $0, reason: "This needs your password, and Kipple couldn't ask for it here.") }
                 return report
             }
             do {

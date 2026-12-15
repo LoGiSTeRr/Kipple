@@ -221,7 +221,7 @@ struct SettingsView: View {
                 } else {
                     Text("Updates aren't set up in this build.").foregroundStyle(Paper.muted)
                 }
-                LabeledContent("Space hog list") {
+                LabeledContent("Known space hogs") {
                     Text("version \(String(model.catalog.catalogVersion)) · \(model.catalogSource == .bundled ? "built in" : "downloaded")")
                         .foregroundStyle(Paper.muted)
                 }
@@ -270,7 +270,9 @@ struct MenuBarView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("This week").font(.subheadline.weight(.semibold)).foregroundStyle(Paper.muted)
                 if model.growthAlerts.isEmpty {
-                    Label("Nothing grew much. All calm.", systemImage: "checkmark.circle.fill")
+                    Label(model.lastWatchCheck == nil
+                          ? "Kipple looks every few hours. Anything growing fast shows up here."
+                          : "Nothing grew fast lately.", systemImage: "checkmark.circle.fill")
                         .foregroundStyle(Paper.accent)
                 } else {
                     ForEach(model.growthAlerts) { alert in
