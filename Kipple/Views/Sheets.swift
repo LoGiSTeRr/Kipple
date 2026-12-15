@@ -588,8 +588,9 @@ struct LicenseView: View {
     var body: some View {
         VStack(spacing: 22) {
             VStack(spacing: 6) {
-                (Text("Make room. ") + Text("Make order.").foregroundStyle(Paper.accent)).font(.serif(30)).foregroundStyle(Paper.ink)
-                Text("Looking and reading are free forever. Cleaning and tidying are a one-time $27. No subscription, no account.")
+                (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
+                    .font(.serif(30)).foregroundStyle(Paper.ink)
+                Text("Looking and reading are free forever. Cleaning and tidying are a one-time $27, with every update included. No subscription, no account.")
                     .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
             }
@@ -625,26 +626,29 @@ struct LicenseView: View {
                             .padding(.vertical, 6)
                             .background(Paper.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                     } else if let url = model.purchaseURL {
-                        VStack(spacing: 6) {
-                            Button {
-                                openURL(url)
-                            } label: {
-                                Text("Buy Kipple Pro").frame(maxWidth: .infinity)
-                            }
-                            .buttonStyle(InkButtonStyle(fill: Paper.accent))
-                            Text("One Mac · No account · 14-day refund")
-                                .font(.caption2).foregroundStyle(Paper.muted)
-                            if let family = model.familyPurchaseURL {
-                                Button("Several Macs? Family: up to 3 for $39") { openURL(family) }
-                                    .buttonStyle(.plain).font(.caption2.weight(.semibold)).foregroundStyle(Paper.accent)
-                            }
-                            Text("After paying, Whop emails your license key. Paste it below.")
-                                .font(.caption2).foregroundStyle(Paper.muted)
-                                .multilineTextAlignment(.center)
+                        Button {
+                            openURL(url)
+                        } label: {
+                            Text("Buy Kipple Pro").frame(maxWidth: .infinity)
                         }
+                        .buttonStyle(InkButtonStyle(fill: Paper.accent))
                     }
                 }
                 .offset(y: lifted ? -8 : 0)
+            }
+
+            // The small print sits under both cards, where it has room (inside the card it spilled out).
+            if !model.isPro, model.purchaseURL != nil {
+                VStack(spacing: 4) {
+                    Text("One Mac · No account · 14-day refund · After paying, Whop emails your key: paste it below.")
+                        .font(.caption).foregroundStyle(Paper.muted)
+                    if let family = model.familyPurchaseURL {
+                        Button("Several Macs at home? Kipple Pro Family: up to 3 Macs for $39") { openURL(family) }
+                            .buttonStyle(.plain).font(.caption.weight(.semibold)).foregroundStyle(Paper.accent)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
             }
 
             if activated {
