@@ -47,7 +47,7 @@ svg.i { width: 1em; height: 1em; flex: none; }
 /* ---------- Type ---------- */
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; }
 h1 { font-size: clamp(56px, 8.2vw, 116px); line-height: 0.98; letter-spacing: -0.035em; }
-h2 { font-size: clamp(42px, 5vw, 70px); line-height: 1.04; letter-spacing: -0.03em; }
+h2 { font-size: clamp(32px, 3.4vw, 50px); line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
 h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .ac { color: var(--accent); }
 .eyebrow { display: inline-flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--eyebrow); }

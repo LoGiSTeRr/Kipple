@@ -31,13 +31,13 @@
   $$(".rv").forEach((el) => io.observe(el));
   function countUp(el) {
     const to = +el.dataset.count, suf = el.dataset.suffix || "", t0 = performance.now();
-    const tick = (t) => { const p = Math.min(1, (t - t0) / (reduce ? 1 : 1400)); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suf; if (p < 1) requestAnimationFrame(tick); };
+    const tick = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / (reduce ? 1 : 1400))); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suf; if (p < 1) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }
   function tween(from, to, ms, fn) {
     const t0 = performance.now();
     return new Promise((res) => {
-      const tick = (t) => { const p = Math.min(1, (t - t0) / (reduce ? 1 : ms)); fn(from + (to - from) * (1 - Math.pow(1 - p, 3))); p < 1 ? requestAnimationFrame(tick) : res(); };
+      const tick = (t) => { const p = Math.max(0, Math.min(1, (t - t0) / (reduce ? 1 : ms))); fn(from + (to - from) * (1 - Math.pow(1 - p, 3))); p < 1 ? requestAnimationFrame(tick) : res(); };
       requestAnimationFrame(tick);
     });
   }
@@ -410,7 +410,7 @@
       }
     }
     function tick(now) {
-      const el = Math.min(1000, now - last); last = now;  // time-based: a slow frame rate never slows the story down
+      const el = Math.max(0, Math.min(1000, now - last)); last = now;  // time-based: a slow frame rate never slows the story down
       acc += el * 0.24 * speed;
       let n = 0;
       while (acc >= 1 && n < 600) { world.step(); acc -= 1; n++; }
@@ -1292,7 +1292,7 @@
       }).join("");
       const big = $(".big", svg), frs = $$(".fr", svg);
       // SVG moves use the transform attribute: CSS transforms on SVG misdraw inside a zoomed card (phones).
-      const frame = (ms, fn) => new Promise((res) => { const t0 = performance.now(); const f = (now) => { const p = reduce ? 1 : Math.min(1, (now - t0) / ms); fn(p); p < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+      const frame = (ms, fn) => new Promise((res) => { const t0 = performance.now(); const f = (now) => { const p = reduce ? 1 : Math.max(0, Math.min(1, (now - t0) / ms)); fn(p); p < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
       const back = (p) => 1 + 3.04 * Math.pow(p - 1, 3) + 2.04 * Math.pow(p - 1, 2);
       let gen = 0;
       return {
