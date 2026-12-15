@@ -1,0 +1,11 @@
+// Cloudflare deploys the website as a Worker that serves this folder's files (no code, no build step).
+// Build settings in Cloudflare: root directory /site, deploy command `npx wrangler deploy`.
+{
+  "name": "kipple",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    // Unknown addresses get site/404.html.
+    "not_found_handling": "404-page"
+  }
+}
