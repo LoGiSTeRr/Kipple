@@ -24,6 +24,16 @@ struct KippleApp: App {
             CommandGroup(after: .appInfo) {
                 Button("Check for Updates…") { updater.checkForUpdates() }
                     .disabled(!updater.isAvailable)
+                LicenseMenuButton(model: model)
+            }
+            CommandGroup(after: .sidebar) {
+                GoButtons(model: model)
+            }
+            CommandGroup(replacing: .help) {
+                Link("Kipple Help", destination: URL(string: "https://kipple.app/#faq")!)
+                Link("Privacy", destination: URL(string: "https://kipple.app/privacy.html")!)
+                Divider()
+                Link("Contact Support", destination: URL(string: "mailto:hello@kipple.app")!)
             }
             CommandGroup(after: .newItem) {
                 Button("Scan Again") { model.startScan() }
@@ -63,6 +73,45 @@ struct KippleApp: App {
 enum WindowID {
     static let main = "main"
     static let log = "log"
+}
+
+/// App menu › Enter License Key… (or the license, for Pro): opens the license sheet on the main window.
+private struct LicenseMenuButton: View {
+    let model: AppModel
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        Button(model.isPro ? "Kipple Pro…" : "Enter License Key…") {
+            openWindow(id: WindowID.main)
+            NSApp.activate()
+            model.sheet = .license
+        }
+        .disabled(!model.hasSeenWelcome)
+    }
+}
+
+/// View menu: ⌘1 Storage, ⌘2 the first Tidy folder, ⌘3 Duplicates, ⌘4 History.
+private struct GoButtons: View {
+    let model: AppModel
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        Group {
+            go("Storage", .storage, "1")
+            if let first = model.tidy.folders.first {
+                go(first.name, .tidy(first.path), "2")
+            }
+            go("Duplicates", .duplicates, "3")
+            go("History", .history, "4")
+        }
+        .disabled(!model.hasSeenWelcome)
+    }
+
+    private func go(_ title: String, _ item: SidebarItem, _ key: KeyEquivalent) -> some View {
+        Button(title) {
+            openWindow(id: WindowID.main)
+            model.sidebarSelection = item
+        }
+        .keyboardShortcut(key)
+    }
 }
 
 private struct OpenLogButton: View {
