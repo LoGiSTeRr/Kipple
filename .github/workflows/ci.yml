@@ -74,6 +74,34 @@ jobs:
           SIZE_KB=$(du -sk "$APP" | cut -f1)
           if [ "$SIZE_KB" -gt 20480 ]; then echo "::error::App bundle is over 20 MB"; exit 1; fi
 
+      # A test build for testers (until launch): the Release code, but Pro unlocks with the test key shown in the
+      # license sheet and it never checks for updates. Ad-hoc signed, not notarized, so the first open goes through
+      # System Settings › Privacy & Security › Open Anyway. Published as the pre-release "test-build" (never "latest").
+      - name: Test build for testers
+        id: testbuild
+        if: always() && steps.build.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build/TestData \
+            CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO \
+            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) KIPPLE_TESTBUILD' \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" build > ci-out/build-test.log 2>&1 \
+            || { grep -E 'error:' ci-out/build-test.log | sort -u | head -50; exit 1; }
+          APP=build/TestData/Build/Products/Release/Kipple.app
+          codesign --force --deep --sign - "$APP"
+          ditto -c -k --keepParent "$APP" build/Kipple-test.zip
+          NOTES="Test build from ${GITHUB_SHA::7} (CI run ${{ github.run_number }}), not for sale. Pro unlocks with the key KIPPLE-TEST-0000-0000-0000. First open: System Settings › Privacy & Security › Open Anyway."
+          if gh release view test-build >/dev/null 2>&1; then
+            gh release upload test-build build/Kipple-test.zip --clobber
+            gh release edit test-build --prerelease --notes "$NOTES"
+          else
+            gh release create test-build build/Kipple-test.zip --prerelease --title "Kipple test build" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi
+          echo "Test build: https://github.com/${GITHUB_REPOSITORY}/releases/download/test-build/Kipple-test.zip" | tee ci-out/test-build.txt
+
       # The real Sparkle keys are made on Windows (scripts/sparkle-keys.mjs). Prove Sparkle's own sign_update takes a
       # key in that format and that its signature checks out against the matching public key, plus the appcast script.
       - name: Sparkle keys from Windows
@@ -206,6 +234,7 @@ jobs:
             echo "- License server tests: ${{ steps.license.outcome }}"
             echo "- Build: ${{ steps.build.outcome }}"
             echo "- Sparkle keys: ${{ steps.sparkle.outcome }}"
+            echo "- Test build for testers: ${{ steps.testbuild.outcome }}"
             echo "- Screenshots: ${{ steps.screenshots.outcome }}"
             echo "- Flow tests: ${{ steps.flow.outcome }}"
             echo "- Hero video: ${{ steps.video.outcome }}"

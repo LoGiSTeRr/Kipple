@@ -663,6 +663,11 @@ struct LicenseView: View {
                     Text("Already bought it? Enter your license key").font(.headline)
                     Text("It's in your Whop receipt, and on your Whop orders page.")
                         .font(.caption).foregroundStyle(Paper.muted)
+                    #if KIPPLE_TESTBUILD
+                    Text("Test build: the key KIPPLE-TEST-0000-0000-0000 unlocks Pro.")
+                        .font(.caption.weight(.semibold)).foregroundStyle(Paper.amber)
+                        .textSelection(.enabled)
+                    #endif
                     HStack {
                         TextField("Your license key", text: $key)
                             .textFieldStyle(.roundedBorder)

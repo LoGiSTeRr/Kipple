@@ -11,6 +11,9 @@ import KippleCore
 /// Which license check this build uses.
 enum LicenseServices {
     static func make() -> any LicenseService {
+        #if KIPPLE_TESTBUILD
+        return StubLicenseService()        // testers' builds: the test key unlocks Pro, nothing is sold
+        #else
         if let raw = Bundle.main.object(forInfoDictionaryKey: "KippleLicenseServer") as? String,
            let url = URL(string: raw), url.scheme == "https" {
             return WhopLicenseService(endpoint: url, machine: MachineID.hashed, store: KeychainLicenseStore())
@@ -19,6 +22,7 @@ enum LicenseServices {
         return StubLicenseService()        // development and CI only
         #else
         return UnconfiguredLicenseService() // a release without a server can never be unlocked by a made-up key
+        #endif
         #endif
     }
 }
@@ -120,8 +124,8 @@ final class UpdaterModel {
         let info = Bundle.main.infoDictionary ?? [:]
         let key = (info["SUPublicEDKey"] as? String) ?? ""
         let feed = (info["SUFeedURL"] as? String) ?? ""
-        #if DEBUG
-        // Debug builds (screenshots, flow tests, development) never check for updates.
+        #if DEBUG || KIPPLE_TESTBUILD
+        // Debug and testers' builds never check for updates.
         let enabled = false
         #else
         let enabled = true
