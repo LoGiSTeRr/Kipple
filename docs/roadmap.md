@@ -1,7 +1,11 @@
 # Kipple roadmap
 
-Status as of 14 December 2026. The website is finished: demo, sections, phone/tablet layouts and QA.
-The Mac app matches the landing-page demo and passes CI (unit, flow and screenshot tests on a real Mac runner).
+Status as of 15 December 2026. Domain: **kippleclean.app**. Prices: $27 (one Mac), $39 Family (up to 3 Macs),
+updates forever, 14-day refund. The app matches the landing-page demo and passes CI (unit, flow and screenshot
+tests on a real Mac). A 500-point audit (docs/audit-2026-12.md): 278 fixed, the rest parked with reasons
+(mostly "needs a real Mac" or owner decisions, all now answered). A test DMG for testers is published by every
+CI run: https://github.com/LoGiSTeRr/Kipple/releases/download/test-build/Kipple-test.dmg (guide:
+docs/testing-guide.md).
 
 ## Phase 1: make the app match the landing-page demo (done)
 
@@ -20,12 +24,14 @@ The Mac app matches the landing-page demo and passes CI (unit, flow and screensh
    in light and dark, filmstrips of the motion, and flow tests that run the real clean, Put Back, sort and Undo on
    real files in a throwaway folder on every push.
 
-## Phase 2: things the owner sets up (these gate the release)
+## Phase 2: what's next (owner)
 
-1. Apple Developer Program ($99/year): Developer ID certificate and notarization credentials, added as GitHub secrets for release.yml.
-2. A real Mac session for hands-on testing: a borrowed Mac, a cloud Mac, or a few testers.
-3. Payments: **Whop**. It issues license keys; Kipple validates them and unlocks Pro.
-4. A domain, plus static hosting for site/ (Cloudflare Pages or Netlify).
+1. **Testing now:** a friend installs the test DMG and follows docs/testing-guide.md; findings come back as fixes.
+2. **Whop:** docs/whop-setup.md (two plans: $27 and $39 Family). Send the product IDs, the family plan ID and both
+   checkout links; then the license server is deployed and checked against the sandbox.
+3. **Apple:** a friend's Developer account: certificate and notarization API key (docs/release-setup.md §1-3).
+4. **Domain:** register kippleclean.app; site on Cloudflare Pages; hello@ forwarded (docs/release-setup.md §5).
+5. **Sparkle key:** back up `~/kipple-secrets/sparkle-private-key.txt`, add the `SPARKLE_ED_PRIVATE_KEY` secret.
 
 ## Phase 3: release wiring (built; each item waits only on the owner's accounts)
 
