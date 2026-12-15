@@ -92,15 +92,17 @@ jobs:
             || { grep -E 'error:' ci-out/build-test.log | sort -u | head -50; exit 1; }
           APP=build/TestData/Build/Products/Release/Kipple.app
           codesign --force --deep --sign - "$APP"
-          ditto -c -k --keepParent "$APP" build/Kipple-test.zip
+          # A disk image like the real release: the app and an Applications shortcut to drag it onto.
+          mkdir -p build/dmg && cp -R "$APP" build/dmg/ && ln -s /Applications build/dmg/Applications
+          hdiutil create -volname "Kipple (test build)" -srcfolder build/dmg -ov -format UDZO build/Kipple-test.dmg
           NOTES="Test build from ${GITHUB_SHA::7} (CI run ${{ github.run_number }}), not for sale. Pro unlocks with the key KIPPLE-TEST-0000-0000-0000. First open: System Settings › Privacy & Security › Open Anyway."
           if gh release view test-build >/dev/null 2>&1; then
-            gh release upload test-build build/Kipple-test.zip --clobber
+            gh release upload test-build build/Kipple-test.dmg --clobber
             gh release edit test-build --prerelease --notes "$NOTES"
           else
-            gh release create test-build build/Kipple-test.zip --prerelease --title "Kipple test build" --notes "$NOTES" --target "$GITHUB_SHA"
+            gh release create test-build build/Kipple-test.dmg --prerelease --title "Kipple test build" --notes "$NOTES" --target "$GITHUB_SHA"
           fi
-          echo "Test build: https://github.com/${GITHUB_REPOSITORY}/releases/download/test-build/Kipple-test.zip" | tee ci-out/test-build.txt
+          echo "Test build: https://github.com/${GITHUB_REPOSITORY}/releases/download/test-build/Kipple-test.dmg" | tee ci-out/test-build.txt
 
       # The real Sparkle keys are made on Windows (scripts/sparkle-keys.mjs). Prove Sparkle's own sign_update takes a
       # key in that format and that its signature checks out against the matching public key, plus the appcast script.
