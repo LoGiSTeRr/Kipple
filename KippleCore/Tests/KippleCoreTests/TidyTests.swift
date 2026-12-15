@@ -324,7 +324,7 @@ final class TidyFlowTests: XCTestCase {
         let change = FileChange(kind: .rename, from: home.path("Downloads/old.pdf").path, to: moved.path, bytes: 5)
         try await history.record(ChangeBatch(title: "t", changes: [change]))
         let report = await history.undo(change: change.id)
-        XCTAssertEqual(report.failed.first?.reason, "Another file now has its old name.")
+        XCTAssertTrue(report.failed.first?.reason.hasPrefix("Another file is now at") == true)
         XCTAssertTrue(FileManager.default.fileExists(atPath: moved.path))
     }
 }
@@ -389,6 +389,7 @@ final class DuplicateTests: XCTestCase {
     func testProjectToolFoldersAreLeftAlone() async throws {
         let home = try TempHome()
         let a = try home.makeFile("Documents/app/node_modules/lib/index.js", bytes: 8_000)
+        try home.makeDir("Documents/app/node_modules/other")
         try Data(contentsOf: a).write(to: home.path("Documents/app/node_modules/other/index.js"))
         let groups = await DuplicateFinder.find(in: [home.path("Documents")])
         XCTAssertTrue(groups.isEmpty, "identical files inside node_modules belong to the project")

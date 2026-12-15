@@ -211,7 +211,8 @@ public struct DuplicateRemover: Sendable {
                     continue
                 }
                 // It must still be the file Kipple compared: same size, not modified since.
-                let now = try? extra.url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+                // A fresh URL: Foundation caches resource values on a URL, and this one is from the search.
+                let now = try? URL(fileURLWithPath: extra.url.path).resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
                 guard let now, Int64(now.fileSize ?? -1) == group.size,
                       extra.modified == nil || now.contentModificationDate == extra.modified else {
                     failed.append((extra, "It changed since Kipple compared it. Look again first."))

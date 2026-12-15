@@ -80,7 +80,7 @@ final class WhopLicenseTests: XCTestCase {
     func testTyposAreCaughtWithoutAsking() async {
         let fake = FakeServer([ok])
         let service = WhopLicenseService(endpoint: server, machine: machine, store: store(), transport: fake)
-        for bad in ["", "abc", "has space inside", "x/../y"] {
+        for bad in ["", "abc", "x/../y", "kéy-with-accent"] {
             do {
                 _ = try await service.activate(key: bad)
                 XCTFail("accepted \(bad)")
@@ -90,6 +90,13 @@ final class WhopLicenseTests: XCTestCase {
         }
         let asked = await fake.requests.count
         XCTAssertEqual(asked, 0)
+    }
+
+    func testAKeyPastedWithALineBreakInsideStillWorks() async throws {
+        let fake = FakeServer([ok])
+        let service = WhopLicenseService(endpoint: server, machine: machine, store: store(), transport: fake)
+        let state = try await service.activate(key: "K-ABCDE-\n12345 ")
+        XCTAssertEqual(state, .pro(licensee: "key ending 2345"))
     }
 
     func testProWorksOfflineAndReconfirmsAboutWeekly() async throws {
