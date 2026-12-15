@@ -39,10 +39,13 @@ public struct DuplicateGroup: Sendable, Identifiable, Hashable {
 /// Reads file contents only to compare them; nothing is changed.
 public enum DuplicateFinder {
     public static func find(in roots: [URL], minimumSize: Int64 = 4_096, progress: ScanProgress? = nil) async -> [DuplicateGroup] {
-        // 1. Group by size (cheap).
+        // 1. Group by size (cheap). Hard links are one file under two names: removing one frees nothing,
+        // so each file on disk (device + inode) is counted once.
         var bySize: [Int64: [DuplicateFile]] = [:]
+        var seenInodes = Set<FileIdentity>()
         for root in roots {
             for file in files(in: root, minimumSize: minimumSize) {
+                if let id = FileIdentity(file.file.url), !seenInodes.insert(id).inserted { continue }
                 bySize[file.size, default: []].append(file.file)
             }
         }
@@ -117,15 +120,27 @@ public enum DuplicateFinder {
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Regular files under a folder, skipping hidden files, packages (apps, Photos library), symlinks and cloud-only files.
+    /// Folders that belong to a project's tools, not to the user: identical files there are normal, and
+    /// removing one breaks the project.
+    static let toolFolders: Set<String> = [
+        "node_modules", "bower_components", "vendor", "pods", "carthage", "deriveddata", "build", ".build",
+        "target", "dist", "venv", ".venv", "env", "site-packages", "__pycache__", ".gradle", ".tox", "elm-stuff",
+    ]
+
+    /// Regular files under a folder, skipping hidden files, packages (apps, Photos library), symlinks, cloud-only
+    /// files and project tool folders.
     static func files(in root: URL, minimumSize: Int64) -> [(size: Int64, file: DuplicateFile)] {
-        let keys: [URLResourceKey] = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .totalFileAllocatedSizeKey,
-                                      .creationDateKey, .contentModificationDateKey]
+        let keys: [URLResourceKey] = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey,
+                                      .totalFileAllocatedSizeKey, .creationDateKey, .contentModificationDateKey]
         guard let e = FileManager.default.enumerator(at: root, includingPropertiesForKeys: keys,
                                                      options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
         var out: [(size: Int64, file: DuplicateFile)] = []
         while let next = e.nextObject() {
             guard let url = next as? URL, let v = try? url.resourceValues(forKeys: Set(keys)) else { continue }
+            if v.isDirectory == true, toolFolders.contains(url.lastPathComponent.lowercased()) {
+                e.skipDescendants()
+                continue
+            }
             if v.isSymbolicLink == true || v.isRegularFile != true { continue }
             if PathGuard.isAlwaysProtected(url.path) { continue }
             let size = Int64(v.fileSize ?? 0)
@@ -161,6 +176,13 @@ public struct DuplicateRemover: Sendable {
                     failed.append((extra, "Kipple never touches this location."))
                     continue
                 }
+                // It must still be the file Kipple compared: same size, not modified since.
+                let now = try? extra.url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+                guard let now, Int64(now.fileSize ?? -1) == group.size,
+                      extra.modified == nil || now.contentModificationDate == extra.modified else {
+                    failed.append((extra, "It changed since Kipple compared it. Look again first."))
+                    continue
+                }
                 do {
                     let trashed = try trasher.trash(extra.url)
                     changes.append(FileChange(kind: .trash, from: extra.url.path, to: trashed?.path ?? "", bytes: group.size,
@@ -174,5 +196,18 @@ public struct DuplicateRemover: Sendable {
         var historyError: String?
         do { try await history.record(batch) } catch { historyError = historyNotSavedMessage }
         return (batch, failed, historyError)
+    }
+}
+
+/// One file on disk, whatever its name: hard links share it.
+struct FileIdentity: Hashable {
+    let device: UInt64
+    let inode: UInt64
+
+    init?(_ url: URL) {
+        var st = stat()
+        guard lstat(url.path, &st) == 0 else { return nil }
+        device = UInt64(bitPattern: Int64(st.st_dev))
+        inode = UInt64(st.st_ino)
     }
 }

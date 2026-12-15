@@ -377,4 +377,34 @@ final class DuplicateTests: XCTestCase {
         XCTAssertTrue(trasher.trashed.isEmpty)
         XCTAssertEqual(result.failed.count, 1)
     }
+
+    func testHardLinksAreOneFileNotDuplicates() async throws {
+        let home = try TempHome()
+        let original = try home.makeFile("Documents/big.bin", bytes: 20_000)
+        try FileManager.default.linkItem(at: original, to: home.path("Documents/big link.bin"))
+        let groups = await DuplicateFinder.find(in: [home.path("Documents")])
+        XCTAssertTrue(groups.isEmpty, "removing a hard link frees nothing, so it's not offered")
+    }
+
+    func testProjectToolFoldersAreLeftAlone() async throws {
+        let home = try TempHome()
+        let a = try home.makeFile("Documents/app/node_modules/lib/index.js", bytes: 8_000)
+        try Data(contentsOf: a).write(to: home.path("Documents/app/node_modules/other/index.js"))
+        let groups = await DuplicateFinder.find(in: [home.path("Documents")])
+        XCTAssertTrue(groups.isEmpty, "identical files inside node_modules belong to the project")
+    }
+
+    func testACopyThatChangedSinceTheSearchStays() async throws {
+        let home = try TempHome()
+        let original = try home.makeFile("Documents/a.bin", bytes: 10_000)
+        let copy = home.path("Documents/a copy.bin")
+        try Data(contentsOf: original).write(to: copy)
+        let groups = await DuplicateFinder.find(in: [home.path("Documents")])
+        try Data(repeating: 7, count: 12_000).write(to: copy)   // edited after the search
+        let trasher = FakeTrasher()
+        let result = await DuplicateRemover(history: ChangeHistory(fileURL: home.path("h.json")), trasher: trasher)
+            .trashExtras(of: groups)
+        XCTAssertTrue(trasher.trashed.isEmpty)
+        XCTAssertEqual(result.failed.count, 1)
+    }
 }
