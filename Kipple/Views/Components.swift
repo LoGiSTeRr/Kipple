@@ -35,7 +35,7 @@ extension RiskLevel {
     var sectionTitle: String {
         switch self {
         case .safe: "Safe to remove"
-        case .review: "Have a look first"
+        case .review: "Yours to decide"
         case .guideOnly: "Tidy up with Apple's own tools"
         }
     }

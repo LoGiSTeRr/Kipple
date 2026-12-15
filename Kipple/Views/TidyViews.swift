@@ -256,7 +256,7 @@ struct TidyRow: View {
                     }
                     switch item.status {
                     case .notSure:
-                        Label("Not sure what this is, so it stays as it is", systemImage: "questionmark.circle")
+                        Label("Not sure what this is, so it stays as it is. Name it yourself with the pencil.", systemImage: "questionmark.circle")
                             .foregroundStyle(Paper.amber)
                     case .ready, .nameKept:
                         Text(item.isRenamed ? "· \(item.insight.summary)" : item.insight.summary).foregroundStyle(Paper.muted.opacity(0.75))
@@ -312,7 +312,7 @@ struct DuplicatesView: View {
                     (Text("Find ") + Text("duplicates").foregroundStyle(Paper.accent))
                         .font(.serif(34))
                         .foregroundStyle(Paper.ink)
-                    Text("Files with exactly the same content, even under different names. Kipple keeps one and moves the extra copies to the Trash, so you can put them back.")
+                    Text("Files with exactly the same content, even under different names. You choose which copy stays; the extra copies go to the Trash, so you can put them back.")
                         .foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -527,7 +527,7 @@ struct HistoryView: View {
                 }
                 if tidy.batches.isEmpty {
                     ContentUnavailableView("Nothing changed yet", systemImage: "clock.arrow.circlepath",
-                                           description: Text("When Kipple renames, sorts or removes something, it shows up here."))
+                                           description: Text("When Kipple renames or sorts files, or removes duplicate copies, it shows up here. Cleans are in the Removal Log."))
                         .padding(.top, 40)
                 }
                 ForEach(tidy.batches) { batch in

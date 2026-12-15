@@ -41,7 +41,7 @@ final class WhopLicenseTests: XCTestCase {
         let store = store()
         let service = WhopLicenseService(endpoint: server, machine: machine, store: store, transport: fake)
         let state = try await service.activate(key: "  K-ABCDE-12345 \n")
-        XCTAssertEqual(state, .pro(licensee: "License …2345"))
+        XCTAssertEqual(state, .pro(licensee: "key ending 2345"))
         XCTAssertEqual(store.load()?.key, "K-ABCDE-12345", "trimmed before it's stored")
         let requests = await fake.requests
         XCTAssertEqual(requests.first?.url.absoluteString, "https://license.test/v1/activate")
@@ -193,6 +193,6 @@ final class WhopLicenseTests: XCTestCase {
     }
 
     func testSettingsNeverShowsTheWholeKey() {
-        XCTAssertEqual(WhopLicenseService.label("K-ABCDE-12345"), "License …2345")
+        XCTAssertEqual(WhopLicenseService.label("K-ABCDE-12345"), "key ending 2345")
     }
 }

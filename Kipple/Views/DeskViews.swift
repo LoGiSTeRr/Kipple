@@ -961,6 +961,9 @@ struct TidyHeader: View {
         if !FileManager.default.fileExists(atPath: folder.path) {
             return "This folder isn't there any more: it was moved or renamed, or its drive isn't connected."
         }
+        if !FileManager.default.isReadableFile(atPath: folder.path) {
+            return "macOS isn't letting Kipple read this folder. Turn on Full Disk Access in Settings, or pick another folder."
+        }
         switch phase {
         case .idle:
             return "Kipple suggests a clear name and a folder for each file. Nothing moves until you say so."

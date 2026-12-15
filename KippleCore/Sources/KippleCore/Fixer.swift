@@ -316,6 +316,6 @@ public final class Fixer: Sendable {
             default: break
             }
         }
-        return ns.localizedDescription
+        return "macOS couldn't move it: \(ns.localizedDescription)"
     }
 }

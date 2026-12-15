@@ -204,7 +204,7 @@ final class GrowthWatcher {
             if let previous = lastAlerted[alert.culpritID], Date().timeIntervalSince(previous) < 7 * 86_400 { continue }
             let content = UNMutableNotificationContent()
             content.title = alert.message
-            content.body = "Open Kipple to see what's inside and whether it's safe to remove."
+            content.body = "See what's inside, and whether it's safe to remove."
             content.userInfo = ["culpritID": alert.culpritID]
             let request = UNNotificationRequest(identifier: "growth-\(alert.culpritID)", content: content, trigger: nil)
             center.add(request, withCompletionHandler: nil)

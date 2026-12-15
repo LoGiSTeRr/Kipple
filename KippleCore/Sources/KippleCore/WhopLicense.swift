@@ -207,7 +207,7 @@ public actor WhopLicenseService: LicenseService {
     }
 
     /// What Settings shows: never the whole key.
-    public static func label(_ key: String) -> String { "License …\(key.suffix(4))" }
+    public static func label(_ key: String) -> String { "key ending \(key.suffix(4))" }
 }
 
 /// For a release build without a license server: Pro can't be unlocked by any key.

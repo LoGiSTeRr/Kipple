@@ -705,7 +705,7 @@ final class AutoTidyWatcher {
         guard n > 0 else { return }
         model.folderChanged(folder)
         let content = UNMutableNotificationContent()
-        content.title = "Tidied \(n) new file\(n == 1 ? "" : "s") in \(folder.lastPathComponent)"
+        content.title = "Tidied \(n) file\(n == 1 ? "" : "s") in \(folder.lastPathComponent)"
         content.body = report.batch.changes.prefix(2).map(\.newName).joined(separator: ", ")
             + (n > 2 ? " and \(n - 2) more. Undo anytime in History." : ". Undo anytime in History.")
         content.categoryIdentifier = KippleNotifications.autoTidyCategory

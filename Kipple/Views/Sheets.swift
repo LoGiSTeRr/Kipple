@@ -33,7 +33,7 @@ struct CulpritDetailView: View {
 
                     if !culprit.guideSteps.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text(culprit.fix == .guide ? "How to fix it" : "Prefer to do it yourself?")
+                            Text(culprit.fix == .guide ? "How to free this space" : "Prefer to do it yourself?")
                                 .font(.headline)
                             NumberedSteps(steps: culprit.guideSteps)
                         }
@@ -266,6 +266,12 @@ struct FixConfirmationView: View {
     private var total: Int64 { plans.reduce(0) { $0 + $1.totalBytes } }
     private var isPermanent: Bool { plans.contains(where: \.isPermanent) }
     private var isEmptyTrash: Bool { plans.count == 1 && plans[0].culprit.action == .emptyTrash }
+    /// Apps whose files are on the list and that are running right now.
+    private var runningApps: [String] {
+        Set(allItems.compactMap(\.bundleID)).compactMap { id in
+            NSRunningApplication.runningApplications(withBundleIdentifier: id).first?.localizedName
+        }.sorted()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -288,9 +294,9 @@ struct FixConfirmationView: View {
                     InfoRow(symbol: "key.fill", tint: Paper.amber,
                             text: plan.culprit.adminReason ?? "macOS will ask for your password.")
                 }
-                if !isPermanent {
-                    InfoRow(symbol: "app.badge.checkmark", tint: Paper.accent,
-                            text: "Quit the apps involved first, so they don't recreate files while Kipple works.")
+                if !isPermanent, !runningApps.isEmpty {
+                    InfoRow(symbol: "app.badge.checkmark", tint: Paper.amber,
+                            text: "\(ListFormatter.localizedString(byJoining: runningApps)) \(runningApps.count == 1 ? "is" : "are") open. Quit \(runningApps.count == 1 ? "it" : "them") first, so they don't make these files again while Kipple works.")
                 }
                 InfoRow(symbol: "lock.shield.fill", tint: Paper.accent,
                         text: "Kipple never touches your Photos library, Messages, Mail or passwords, whatever is on this list.")

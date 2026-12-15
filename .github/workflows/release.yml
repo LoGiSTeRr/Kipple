@@ -107,7 +107,7 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           BASE="${DOWNLOAD_BASE_URL:-https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}}"
           node scripts/make-appcast.mjs "$VERSION" "${{ github.run_number }}" "${BASE%/}/Kipple-$VERSION.dmg" \
-            "build/Kipple-$VERSION.dmg.sparkle.txt" build/appcast.xml
+            "build/Kipple-$VERSION.dmg.sparkle.txt" build/appcast.xml "docs/release-notes/$VERSION.md"
           # The same file under a fixed name, so the site's Download button can always link to the newest:
           # https://github.com/<owner>/<repo>/releases/latest/download/Kipple.dmg
           cp "build/Kipple-$VERSION.dmg" build/Kipple.dmg
@@ -117,8 +117,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
+          NOTES="docs/release-notes/$VERSION.md"
+          if [ ! -f "$NOTES" ]; then NOTES=build/notes.md; echo "Improvements and fixes." > "$NOTES"; fi
           gh release create "$GITHUB_REF_NAME" "build/Kipple-$VERSION.dmg" build/Kipple.dmg build/appcast.xml \
-            --title "Kipple $VERSION" --generate-notes
+            --title "Kipple $VERSION" --notes-file "$NOTES"
 
       # The app reads its feed from the site (Info.plist › SUFeedURL, https://kipple.app/appcast.xml), so the
       # new appcast goes into site/ on main. Pushes made with the workflow token don't start CI again.

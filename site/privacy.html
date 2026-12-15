@@ -49,13 +49,15 @@
 
   <h2>What goes online, and why</h2>
   <ul>
-    <li><b>License checks.</b> When you enter your license key, and about once a week after that, Kipple sends your
+    <li><b>License checks.</b> When you enter or remove your license key, and about once a week after that, Kipple sends your
       key and an anonymous ID for your Mac to Kipple's license server. The ID is a one-way hash of your Mac's
       hardware ID: it can't be turned back into the hardware ID, and it isn't used for anything else. The server asks
       Whop whether the key is valid and records which Mac it's active on, so one purchase works on one Mac at a time.
+      The license server runs on Cloudflare and keeps nothing.
       Nothing about your files is sent. Kipple keeps working offline for a month between checks.</li>
-    <li><b>Update checks.</b> Kipple asks its update feed whether a newer version exists, and downloads it if you
-      choose to update. Only Kipple's version number is sent with these checks: nothing about your Mac or your files.</li>
+    <li><b>Update checks.</b> Kipple asks its update feed on this site whether a newer version exists, and downloads it
+      from GitHub (where releases are hosted) if you choose to update. Only Kipple's version number is sent with these
+      checks: nothing about your Mac or your files.</li>
   </ul>
   <p>That's all. Kipple has no analytics, no crash reporting service and no advertising.</p>
 
