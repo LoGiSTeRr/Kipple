@@ -344,6 +344,22 @@ final class TidyModel {
     private func update(_ item: TidyItem, in folder: TidyFolder, _ change: (inout TidyItem) -> Void) {
         guard var plan = plans[folder.path], let i = plan.items.firstIndex(where: { $0.id == item.id }) else { return }
         change(&plan.items[i])
+        // A rename or a new folder can clash with another file headed to the same place: number it now, so the
+        // list shows the name it will really get ("Invoice 2.pdf"), like Finder would.
+        let me = plan.items[i]
+        let taken = Set(plan.items.indices.filter { $0 != i && plan.items[$0].isIncluded
+            && plan.items[$0].destinationFolder.standardizedFileURL == me.destinationFolder.standardizedFileURL }
+            .map { plan.items[$0].newName.lowercased() })
+        if taken.contains(me.newName.lowercased()) {
+            let base = (me.newName as NSString).deletingPathExtension, ext = (me.newName as NSString).pathExtension
+            var n = 2
+            var candidate = me.newName
+            repeat {
+                candidate = ext.isEmpty ? "\(base) \(n)" : "\(base) \(n).\(ext)"
+                n += 1
+            } while taken.contains(candidate.lowercased())
+            plan.items[i].newName = candidate
+        }
         plans[folder.path] = plan
     }
 
