@@ -129,6 +129,9 @@ final class TidyModel {
 
     var isPro: Bool { app?.isPro ?? false }
 
+    /// Screenshots and filmstrips show a pretend folder that doesn't exist on the machine drawing them.
+    @ObservationIgnored var isPreview = false
+
     /// The sidebar switch: Pro only, and only once the user chose where sorted files go.
     var autoTidySwitch: Bool {
         get { autoTidyEnabled }
@@ -636,6 +639,7 @@ final class TidyModel {
     #if DEBUG
     func loadPreview(settings: TidySettings?, folder: TidyFolder, plan: TidyPlan?, phase: TidyPhase,
                      duplicates: [DuplicateGroup] = [], batches: [ChangeBatch] = []) {
+        isPreview = true
         self.settings = settings
         // The pretend folder stands in for the real one of the same name (no second "Downloads" in the sidebar).
         folders.removeAll { $0 != folder && $0.name == folder.name }

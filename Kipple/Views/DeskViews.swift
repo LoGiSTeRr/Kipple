@@ -958,11 +958,14 @@ struct TidyHeader: View {
     private func status(_ phase: TidyPhase) -> String {
         guard tidy.settings != nil else { return "First, choose where sorted files go. You can change it later in Settings." }
         if tidy.tidyIsOff { return "Renaming and sorting are both off in Settings › Tidy, so there's nothing to suggest." }
-        if !FileManager.default.fileExists(atPath: folder.path) {
-            return "This folder isn't there any more: it was moved or renamed, or its drive isn't connected."
-        }
-        if !FileManager.default.isReadableFile(atPath: folder.path) {
-            return "macOS isn't letting Kipple read this folder. Turn on Full Disk Access in Settings, or pick another folder."
+        // Only before reading: once there's a plan or a finished sort, its own status says more.
+        if phase == .idle, !tidy.isPreview {
+            if !FileManager.default.fileExists(atPath: folder.path) {
+                return "This folder isn't there any more: it was moved or renamed, or its drive isn't connected."
+            }
+            if !FileManager.default.isReadableFile(atPath: folder.path) {
+                return "macOS isn't letting Kipple read this folder. Turn on Full Disk Access in Settings, or pick another folder."
+            }
         }
         switch phase {
         case .idle:
