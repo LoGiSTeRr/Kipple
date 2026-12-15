@@ -240,7 +240,7 @@ final class AppModel {
             }
             defer { poller.cancel() }
             do {
-                let report = try await scanner.scan(progress: tracker)
+                let report = self.withoutHidden(try await scanner.scan(progress: tracker))
                 self.report = report
                 self.disk = report.disk ?? DiskInfo.current()
                 self.phase = .finished
@@ -323,6 +323,31 @@ final class AppModel {
     func takePendingKey() -> String? {
         defer { pendingKey = nil }
         return pendingKey
+    }
+
+    // MARK: Hidden space hogs
+
+    /// Space hogs the user asked Kipple never to suggest again (Settings can bring them back).
+    private(set) var hiddenCulprits: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "hiddenCulprits") ?? [])
+
+    func hide(_ culpritID: String) {
+        hiddenCulprits.insert(culpritID)
+        UserDefaults.standard.set(Array(hiddenCulprits), forKey: "hiddenCulprits")
+        if let report { self.report = withoutHidden(report); jar.load(report: self.report!, disk: disk, animated: false) }
+        sheet = nil
+    }
+
+    func unhideAll() {
+        hiddenCulprits = []
+        UserDefaults.standard.removeObject(forKey: "hiddenCulprits")
+        startScan()
+    }
+
+    private func withoutHidden(_ report: ScanReport) -> ScanReport {
+        guard !hiddenCulprits.isEmpty else { return report }
+        var r = report
+        r.results.removeAll { hiddenCulprits.contains($0.culprit.id) }
+        return r
     }
 
     /// From a notification or the menu bar: show that space hog.

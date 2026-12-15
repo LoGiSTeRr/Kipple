@@ -302,6 +302,11 @@ struct SettingsView: View {
                     Text("version \(String(model.catalog.catalogVersion)) · updated with Kipple")
                         .foregroundStyle(Paper.muted)
                 }
+                if !model.hiddenCulprits.isEmpty {
+                    LabeledContent("Hidden by you") {
+                        Button("Show \(model.hiddenCulprits.count) Again") { model.unhideAll() }
+                    }
+                }
             } header: {
                 Text("Updates")
             }

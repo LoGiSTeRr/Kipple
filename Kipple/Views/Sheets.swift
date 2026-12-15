@@ -146,6 +146,15 @@ struct CulpritDetailView: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(Paper.accent)
             }
+            Menu {
+                Button("Don't Suggest This Again") { model.hide(culprit.id) }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .help("More")
+            .accessibilityLabel("More")
             Spacer()
             Button("Close") { dismiss() }
                 .buttonStyle(LineButtonStyle())
