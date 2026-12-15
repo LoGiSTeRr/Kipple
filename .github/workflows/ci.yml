@@ -19,7 +19,7 @@ permissions:
 jobs:
   build-and-test:
     name: Build & test
-    runs-on: macos-15
+    runs-on: macos-15-intel   # Intel: the arm64 pool was often full (Dec 2026); the app is universal either way
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
