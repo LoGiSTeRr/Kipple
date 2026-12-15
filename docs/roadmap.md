@@ -31,7 +31,8 @@ The Mac app matches the landing-page demo and passes CI (unit, flow and screensh
 
 1. Updates (Sparkle): done in code. `node scripts/sparkle-keys.mjs` makes the keys on Windows (CI proves Sparkle's
    `sign_update` accepts them). Each release writes the appcast itself and commits it to `site/appcast.xml`.
-   Remaining: run the script once, put the public key in Info.plist and the private key in the GitHub secrets.
+   Keys made 15 Dec: the public key is in Info.plist; the private key is on the owner's PC
+   (`~/kipple-secrets/sparkle-private-key.txt`). Remaining: back it up, and add it as the `SPARKLE_ED_PRIVATE_KEY` secret.
 2. Whop license check: done in code. `WhopLicenseService` (app) talks to Kipple's own license server, a
    Cloudflare Worker in `server/license` that holds the Whop API key (Whop: never ship it in the app). Keys bind to
    one Mac; weekly re-check, 30 days offline grace; releases without a server stay Free; only Kipple Pro's own

@@ -168,7 +168,7 @@ A culprit that needs code (a new detector or action) needs a new app version. Ol
 
 1. **Developer ID certificate.** In your Apple Developer account, create a *Developer ID Application* certificate. Install it in Keychain Access, then export it (certificate + private key) as a `.p12` with a password.
 2. **App-specific password.** At [account.apple.com](https://account.apple.com) › Sign-In and Security › App-Specific Passwords, create one for notarization.
-3. **Sparkle keys** (no Mac needed): `node scripts/sparkle-keys.mjs`. It writes the **private** key to `~/kipple-secrets/sparkle-private-key.txt` (outside the repo; back it up: a lost key means existing copies can't update) and prints the **public** key for `Kipple/Info.plist` › `SUPublicEDKey`. CI checks on every push that Sparkle's own `sign_update` accepts keys made this way. Updates stay off until the public key is set.
+3. **Sparkle keys** (done 15 Dec 2026: the public key is in Info.plist; don't make new ones, or existing copies can't update). They were made with `node scripts/sparkle-keys.mjs`. It writes the **private** key to `~/kipple-secrets/sparkle-private-key.txt` (outside the repo; back it up: a lost key means existing copies can't update) and prints the **public** key for `Kipple/Info.plist` › `SUPublicEDKey`. CI checks on every push that Sparkle's own `sign_update` accepts keys made this way. Updates stay off until the public key is set.
 4. **License server and checkout**: [docs/whop-setup.md](docs/whop-setup.md). A release refuses to build while `KippleLicenseServer` is empty, since it could never unlock Pro.
 
 ### 2. GitHub secrets
