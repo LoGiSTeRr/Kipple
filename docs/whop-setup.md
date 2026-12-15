@@ -6,13 +6,15 @@ on whop.com for the real thing. The two are completely separate: different accou
 ## 1. The product (in Whop)
 
 1. Create a product: **Kipple Pro**.
-2. Add a pricing plan: **$27, one-time payment** (not a subscription).
+2. Add two pricing plans, both **one-time payments** (not subscriptions):
+   - **Kipple Pro**: $27, one Mac;
+   - **Kipple Pro Family**: $39 (or your price), up to 3 Macs.
 3. Turn on **software licensing / license keys** for it. Whop calls this the Software app or license key
    experience; without it Whop issues no keys.
 4. Add the download link (until the DMG is live, the site's address is fine).
 5. Refund policy: the site promises a **14-day refund**. A refund ends the membership, and Kipple turns Pro off
    at its next weekly check.
-6. Copy the **product ID** (`prod_...`) and the **checkout link** for the $27 plan.
+6. Copy the **product ID** (`prod_...`), the **family plan's ID** (`plan_...`) and the **checkout links** of both plans.
 
 ## 2. The API key (in Whop)
 
@@ -45,6 +47,7 @@ whop.com key.
 | Sandbox product ID | `prod_abc123` | no |
 | Real product ID (when it exists) | `prod_xyz789` | no |
 | Real checkout link for the $27 plan | `https://whop.com/checkout/plan_...` | no |
+| Family plan ID and its checkout link (sandbox and real) | `plan_...` | no |
 | "Secret is set" for sandbox / production | | |
 
 Then I:

@@ -27,7 +27,7 @@ public enum LicenseError: LocalizedError, Sendable, Equatable {
         case .invalidKey: "That license key doesn't look right. Check for typos and try again."
         case .network: "Couldn't reach Kipple's license server. Check that you're online, then try again."
         case .inactive: "This license is no longer active (the purchase was refunded or has ended)."
-        case .inUseElsewhere: "This key is already active on another Mac. On that Mac, choose Remove License from This Mac in Settings, or reset the key from your Whop orders page. Stuck? Email hello@kippleclean.app and we'll free it."
+        case .inUseElsewhere: "This key is already in use on every Mac it covers (one Mac, or three with a family license). On a Mac that no longer needs it, choose Remove License from This Mac in Settings. Stuck? Email hello@kippleclean.app and we'll free it."
         case .notConfigured: "License checks aren't set up in this build of Kipple."
         case .couldNotSave: "Your key is valid, but macOS wouldn't let Kipple save it in the Keychain. Try again, or restart your Mac if it keeps happening."
         }

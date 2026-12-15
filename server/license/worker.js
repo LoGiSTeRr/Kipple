@@ -8,8 +8,8 @@
 // POST /v1/deactivate { key, machine }  -> { ok }
 //
 // `machine` is a SHA-256 hash of the Mac's hardware UUID (the app hashes it; the UUID itself never
-// leaves the Mac). A key is bound to the first Mac that activates it, through the membership's
-// metadata, and can be freed again from that Mac (Deactivate) or by the customer from their Whop orders.
+// leaves the Mac). A key is bound to the first Mac that activates it (the first three on the family plan),
+// through the membership's metadata, and each Mac can free its own seat again (Deactivate).
 //
 // Only memberships of Kipple's own product count (WHOP_PRODUCT_ID, "prod_..."): the API key sees every
 // membership in the Whop business, so a key for anything else sold there must not unlock Kipple.
@@ -67,35 +67,53 @@ export default {
   },
 };
 
-/// Check the key with Whop, bind it to this Mac if it isn't bound yet.
+/// The Macs a key is on: one hash, or several separated by commas (family plan).
+function machinesOf(membership) {
+  return String(membership.metadata?.[MACHINE_FIELD] ?? "").split(",").filter(Boolean);
+}
+
+/// How many Macs this purchase covers: the family plan(s) in FAMILY_PLAN_IDS cover FAMILY_SEATS (3),
+/// everything else one.
+function seatsFor(membership, env) {
+  const family = String(env.FAMILY_PLAN_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const plan = membership.variant_id ?? membership.plan?.id ?? membership.plan_id ?? null;
+  return plan && family.includes(plan) ? Number(env.FAMILY_SEATS ?? 3) : 1;
+}
+
+function bind(membership, machines, env) {
+  // An empty metadata object clears it (Kipple stores nothing else there).
+  const metadata = machines.length ? { [MACHINE_FIELD]: machines.join(",") } : {};
+  return whop(env, `/memberships/${encodeURIComponent(membership.id)}`, { method: "PATCH", body: JSON.stringify({ metadata }) });
+}
+
+/// Check the key with Whop, and bind it to this Mac if there's a free seat (one Mac, or three on a family plan).
 async function activate(key, machine, env) {
   const membership = await findMembership(key, env);
   if (!membership) return reply({ ok: false, reason: "unknown_key" }, 404);
   if (!VALID_STATUSES.has(membership.status)) {
     return reply({ ok: false, reason: "inactive", status: membership.status ?? null }, 403);
   }
-  const bound = membership.metadata?.[MACHINE_FIELD];
-  if (bound && bound !== machine) return reply({ ok: false, reason: "other_mac" }, 409);
-  if (!bound) {
-    const res = await whop(env, `/memberships/${encodeURIComponent(membership.id)}`, {
-      method: "PATCH",
-      body: JSON.stringify({ metadata: { [MACHINE_FIELD]: machine } }),
-    });
+  const bound = machinesOf(membership);
+  const seats = seatsFor(membership, env);
+  if (!bound.includes(machine)) {
+    if (bound.length >= seats) {
+      return reply({ ok: false, reason: "other_mac", ...(seats > 1 ? { seats } : {}) }, 409);
+    }
+    const res = await bind(membership, [...bound, machine], env);
     if (!res.ok) throw new Error(`whop ${res.status}`);
   }
-  return reply({ ok: true, status: membership.status, expiresAt: membership.expires_at ?? null }, 200);
+  return reply({ ok: true, status: membership.status, expiresAt: membership.expires_at ?? null, ...(seats > 1 ? { seats } : {}) }, 200);
 }
 
-/// Free the key, but only from the Mac it's bound to.
+/// Free this Mac's seat, and only this Mac's.
 async function deactivate(key, machine, env) {
   const membership = await findMembership(key, env);
-  if (membership && membership.metadata?.[MACHINE_FIELD] === machine) {
-    // An empty metadata object clears it (Kipple stores nothing else there).
-    const res = await whop(env, `/memberships/${encodeURIComponent(membership.id)}`, {
-      method: "PATCH",
-      body: JSON.stringify({ metadata: {} }),
-    });
-    if (!res.ok) throw new Error(`whop ${res.status}`);
+  if (membership) {
+    const bound = machinesOf(membership);
+    if (bound.includes(machine)) {
+      const res = await bind(membership, bound.filter((m) => m !== machine), env);
+      if (!res.ok) throw new Error(`whop ${res.status}`);
+    }
   }
   return reply({ ok: true }, 200);
 }

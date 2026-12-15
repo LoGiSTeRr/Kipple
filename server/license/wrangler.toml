@@ -10,6 +10,8 @@ compatibility_date = "2026-11-01"
 [vars]
 WHOP_API_BASE = "https://api.whop.com/api/v1"
 WHOP_PRODUCT_ID = ""   # Kipple Pro's product ID on whop.com, "prod_..."
+FAMILY_PLAN_IDS = ""   # the family plan's ID ("plan_..."): keys from it cover FAMILY_SEATS Macs
+FAMILY_SEATS = "3"
 
 [env.sandbox]
 name = "kipple-license-sandbox"
@@ -17,3 +19,5 @@ name = "kipple-license-sandbox"
 [env.sandbox.vars]
 WHOP_API_BASE = "https://sandbox-api.whop.com/api/v1"
 WHOP_PRODUCT_ID = ""   # Kipple Pro's product ID on sandbox.whop.com (a different "prod_...")
+FAMILY_PLAN_IDS = ""   # the sandbox family plan's ID
+FAMILY_SEATS = "3"

@@ -173,3 +173,37 @@ test("one address hammering the server is slowed down, others aren't", async () 
   assert.equal(last.status, 429);
   assert.equal((await ask("198.51.100.7")).status, 200);
 });
+
+test("a family key covers three Macs, then says it's full", async () => {
+  const C = "c".repeat(64), D = "d".repeat(64);
+  const family = { ...env, FAMILY_PLAN_IDS: "plan_family" };
+  const ask = (machine) => worker.fetch(new Request("https://license.test/v1/activate", {
+    method: "POST", body: JSON.stringify({ key: KEY, machine }),
+  }), family);
+  let calls = fakeWhop({ membership: member({ variant_id: "plan_family", metadata: { kipple_machine: `${MACHINE},${OTHER}` } }) });
+  let res = await ask(C);
+  assert.equal(res.status, 200);
+  assert.deepEqual(calls[1].body, { metadata: { kipple_machine: `${MACHINE},${OTHER},${C}` } });
+  fakeWhop({ membership: member({ variant_id: "plan_family", metadata: { kipple_machine: `${MACHINE},${OTHER},${C}` } }) });
+  res = await ask(D);
+  assert.equal(res.status, 409);
+  assert.deepEqual(await res.json(), { ok: false, reason: "other_mac", seats: 3 });
+});
+
+test("a single key on a family-enabled server still covers one Mac", async () => {
+  fakeWhop({ membership: member({ variant_id: "plan_single", metadata: { kipple_machine: OTHER } }) });
+  const res = await worker.fetch(new Request("https://license.test/v1/activate", {
+    method: "POST", body: JSON.stringify({ key: KEY, machine: MACHINE }),
+  }), { ...env, FAMILY_PLAN_IDS: "plan_family" });
+  assert.equal(res.status, 409);
+});
+
+test("removing one Mac from a family key frees only that seat", async () => {
+  const C = "c".repeat(64);
+  const calls = fakeWhop({ membership: member({ variant_id: "plan_family", metadata: { kipple_machine: `${MACHINE},${OTHER},${C}` } }) });
+  const res = await worker.fetch(new Request("https://license.test/v1/deactivate", {
+    method: "POST", body: JSON.stringify({ key: KEY, machine: OTHER }),
+  }), { ...env, FAMILY_PLAN_IDS: "plan_family" });
+  assert.equal(res.status, 200);
+  assert.deepEqual(calls[1].body, { metadata: { kipple_machine: `${MACHINE},${C}` } });
+});
