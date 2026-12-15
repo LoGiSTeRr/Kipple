@@ -367,7 +367,11 @@ final class AppModel {
         apply(reports)
         logRevision += 1
         refreshDisk()
-        sheet = .result(FixSummary(reports: reports))
+        let summary = FixSummary(reports: reports)
+        sheet = .result(summary)
+        AccessibilityNotification.Announcement(summary.succeededCount == 0
+            ? "Nothing was removed."
+            : "Done. \(summary.bytes.byteString) \(summary.movedToTrash ? "moved to the Trash" : "removed").").post()
     }
 
     /// The plan for "Empty Trash", offered after moving things to the Trash.

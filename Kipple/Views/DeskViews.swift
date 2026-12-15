@@ -925,6 +925,7 @@ struct TidyHeader: View {
         HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 title(phase).font(.serif(34)).foregroundStyle(Paper.ink).contentTransition(.opacity)
+                    .accessibilityAddTraits(.isHeader)
                 HStack(spacing: 7) {
                     Circle().fill(phase == .reading || phase == .applying ? Paper.amber : Paper.accent).frame(width: 6, height: 6)
                     Text(status(phase)).foregroundStyle(Paper.muted).lineLimit(2).contentTransition(.opacity)

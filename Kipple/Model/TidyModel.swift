@@ -336,6 +336,9 @@ final class TidyModel {
                 // Nothing moved (every file failed): stay ready, with the reasons, so it can be tried again.
                 phases[folder.path] = moved == 0 ? .ready : .done("Tidied \(moved) file\(moved == 1 ? "" : "s").")
             }
+            AccessibilityNotification.Announcement(moved == 0
+                ? "Nothing was moved."
+                : "Tidied \(moved) file\(moved == 1 ? "" : "s") in \(folder.name).").post()
             await loadHistory()
         }
     }

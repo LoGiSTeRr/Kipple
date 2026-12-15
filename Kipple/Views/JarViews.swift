@@ -45,6 +45,7 @@ struct JarHeader: View {
                 title.font(.serif(34))
                     .foregroundStyle(Paper.ink)
                     .contentTransition(.opacity)
+                    .accessibilityAddTraits(.isHeader)
                 HStack(spacing: 7) {
                     Circle().fill(dotColor).frame(width: 6, height: 6)
                     Text(status).foregroundStyle(Paper.muted).contentTransition(.numericText())

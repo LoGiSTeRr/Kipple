@@ -207,7 +207,7 @@ struct SectionHeader: View {
     let title: String
     var subtitle: String?
     var trailing: String?
-    var tint: Color = .primary
+    var tint: Color = Paper.ink
     var symbol: String?
 
     var body: some View {
@@ -217,7 +217,7 @@ struct SectionHeader: View {
                     if let symbol {
                         Image(systemName: symbol).foregroundStyle(tint)
                     }
-                    Text(title).font(.serif(19))
+                    Text(title).font(.serif(19)).accessibilityAddTraits(.isHeader)
                 }
                 if let subtitle {
                     Text(subtitle).font(.callout).foregroundStyle(Paper.muted)

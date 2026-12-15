@@ -257,7 +257,7 @@ struct FixConfirmationView: View {
                 SymbolTile(name: isPermanent ? "exclamationmark.triangle.fill" : "trash.fill", size: 52,
                            tint: isPermanent ? Paper.amber : Paper.accent)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.serif(24)).foregroundStyle(Paper.ink)
+                    Text(title).font(.serif(24)).foregroundStyle(Paper.ink).accessibilityAddTraits(.isHeader)
                     Text(subtitle).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -334,7 +334,8 @@ struct FixConfirmationView: View {
                     Text(actionTitle).padding(.horizontal, 6)
                 }
                 .buttonStyle(InkButtonStyle(fill: isPermanent ? Paper.amber : Paper.ink))
-                .keyboardShortcut(.defaultAction)
+                // Return confirms what can be put back; something that's gone for good takes ⌘Return.
+                .keyboardShortcut(isPermanent ? KeyboardShortcut(.return, modifiers: .command) : .defaultAction)
                 .disabled(model.isFixing)
             }
         }

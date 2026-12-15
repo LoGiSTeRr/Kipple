@@ -142,7 +142,8 @@ public actor WhopLicenseService: LicenseService {
     }
 
     public func activate(key raw: String) async throws -> LicenseState {
-        let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Keys pasted from an email can carry spaces or line breaks; none belong in a key.
+        let key = raw.components(separatedBy: .whitespacesAndNewlines).joined()
         guard Self.isPlausible(key) else { throw LicenseError.invalidKey }
         switch await check(key) {
         case .valid:
