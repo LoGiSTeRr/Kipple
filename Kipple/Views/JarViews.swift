@@ -76,7 +76,7 @@ struct JarHeader: View {
                     .help("Moves everything that's safe to clean to the Trash, after you confirm the list")
                     let more = model.safeFoundBytes - model.safeCleanBytes
                     if more >= 100_000_000 {
-                        Text("\(more.byteString) more is safe but needs your password: click those pebbles")
+                        Text("\(more.byteString) more is safe, with a step of its own: click those pebbles")
                             .font(.caption).foregroundStyle(Paper.muted)
                     }
                 }
