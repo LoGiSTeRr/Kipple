@@ -523,7 +523,7 @@ struct BatchCard: View {
             Divider()
             ForEach(batch.changes.prefix(expanded ? batch.changes.count : 6)) { change in
                 HStack(spacing: 8) {
-                    Image(nsImage: NSWorkspace.shared.icon(for: UTType(filenameExtension: (change.newName as NSString).pathExtension) ?? .data))
+                    Image(nsImage: TidyModel.icon(forExtension: (change.newName as NSString).pathExtension))
                         .resizable().frame(width: 20, height: 20)
                     if change.kind == .trash {
                         Text(change.oldName).lineLimit(1)

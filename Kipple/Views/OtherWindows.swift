@@ -39,11 +39,14 @@ struct RemovalLogView: View {
                     }
                     .width(min: 70, ideal: 80)
                     TableColumn("Where it is now") { e in
+                        // canPutBack looks at the disk: once per row.
+                        let state = status(e)
+                        let canPutBack = e.canPutBack
                         HStack {
-                            Label(status(e).text, systemImage: status(e).symbol)
-                                .foregroundStyle(status(e).color)
+                            Label(state.text, systemImage: state.symbol)
+                                .foregroundStyle(state.color)
                             Spacer()
-                            if e.canPutBack {
+                            if canPutBack {
                                 Button("Put Back") { putBack(e) }
                                     .buttonStyle(LineButtonStyle(compact: true))
                                     .help("Move it back to \(e.originalPath ?? "where it was")")

@@ -485,8 +485,13 @@ final class AppModel {
 
     /// Measure the Trash again: the user may have emptied it in Finder (or put things back) while away.
     /// Without Full Disk Access the Trash can't be read; then a jump in free space that matches it says it was emptied.
+    @ObservationIgnored private var trashMeasuredAt: Date?
+
     private func refreshTrash(availableBefore: Int64?) {
         guard report != nil, !jar.hasQueuedChanges else { return }
+        // A big Trash takes a moment to measure: not on every ⌘-Tab, at most once a minute.
+        if let last = trashMeasuredAt, Date().timeIntervalSince(last) < 60 { return }
+        trashMeasuredAt = Date()
         let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
         Task {
             let m = await Task.detached(priority: .utility) { SizeMeasurer.measure(url) }.value

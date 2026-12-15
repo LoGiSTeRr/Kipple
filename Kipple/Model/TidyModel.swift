@@ -168,9 +168,25 @@ final class TidyModel {
         for f in folders where phases[f.path] != .reading { phases[f.path] = .idle }
     }
 
+    /// Icons are drawn in list rows on every update: look each one up once.
+    private static let icons = NSCache<NSString, NSImage>()
+
     static func icon(for url: URL) -> NSImage {
-        if FileManager.default.fileExists(atPath: url.path) { return NSWorkspace.shared.icon(forFile: url.path) }
-        return NSWorkspace.shared.icon(for: UTType(filenameExtension: url.pathExtension) ?? .data)
+        let key = url.path as NSString
+        if let hit = icons.object(forKey: key) { return hit }
+        let image = FileManager.default.fileExists(atPath: url.path)
+            ? NSWorkspace.shared.icon(forFile: url.path)
+            : icon(forExtension: url.pathExtension)
+        icons.setObject(image, forKey: key)
+        return image
+    }
+
+    static func icon(forExtension ext: String) -> NSImage {
+        let key = "ext:\(ext.lowercased())" as NSString
+        if let hit = icons.object(forKey: key) { return hit }
+        let image = NSWorkspace.shared.icon(for: UTType(filenameExtension: ext) ?? .data)
+        icons.setObject(image, forKey: key)
+        return image
     }
 
     // MARK: Reading
