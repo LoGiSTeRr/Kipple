@@ -589,7 +589,7 @@ struct LicenseView: View {
         VStack(spacing: 22) {
             VStack(spacing: 6) {
                 (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
-                    .font(.serif(30)).foregroundStyle(Paper.ink)
+                    .font(.serif(28)).foregroundStyle(Paper.ink)
                 Text("Looking and reading are free forever. Cleaning and tidying are a one-time $27, with every update included. No subscription, no account.")
                     .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
@@ -766,8 +766,9 @@ struct PlanCard<Footer: View>: View {
             Spacer(minLength: 0)
             footer
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, minHeight: 260, alignment: .topLeading)
+        .padding(18)
+        .frame(maxWidth: .infinity, minHeight: 240, alignment: .topLeading)
+        .fixedSize(horizontal: false, vertical: true)   // never squeezed shorter than its content
         .background(Paper.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
