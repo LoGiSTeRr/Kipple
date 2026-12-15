@@ -161,6 +161,22 @@ final class PathGuardTests: XCTestCase {
         XCTAssertEqual(entries.first?.method, .trash)
     }
 
+    func testAFolderAndSomethingInsideItAreTrashedOnceAndBothCountAsDone() async throws {
+        let inner = try home.makeFile("Library/Caches/com.example.app/blob", bytes: 100)
+        let folder = inner.deletingLastPathComponent()
+        let trasher = FakeTrasher()
+        let fixer = Fixer(pathGuard: pathGuard, trasher: trasher, privileged: nil, runner: NoCommands(),
+                          log: RemovalLog(fileURL: home.path("log.json")), home: home.url)
+        let culprit = try XCTUnwrap(culprits.first { $0.id == "caches" })
+        let report = await fixer.execute(FixPlan(culprit: culprit, items: [
+            ScanItem(id: "inner", title: "blob", url: inner, bytes: 100),
+            ScanItem(id: "folder", title: "app", url: folder, bytes: 100),
+        ]))
+        XCTAssertEqual(trasher.trashed.map(\.path), [folder.path], "only the folder is moved")
+        XCTAssertEqual(Set(report.succeeded.map(\.id)), ["inner", "folder"])
+        XCTAssertTrue(report.failed.isEmpty, "the inner item is not reported as 'already gone'")
+    }
+
     func testFixerNeverTrashesGuideOnlyCulprits() async throws {
         let lib = try home.makeDir("Pictures/Photos Library.photoslibrary")
         let trasher = FakeTrasher()

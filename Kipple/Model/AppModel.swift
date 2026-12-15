@@ -371,14 +371,15 @@ final class AppModel {
     }
 
     /// The plan for "Empty Trash", offered after moving things to the Trash.
+    /// The Trash as it is now (the bin's measurement), not the list the scan saw: emptying it removes everything
+    /// in it, including what was just cleaned and things the user put there themselves.
     var emptyTrashPlan: FixPlan? {
         guard let culprit = catalog.culprit(id: "trash") else { return nil }
-        let existing = result(id: "trash")?.items ?? []
-        let items = existing.isEmpty
-            ? [ScanItem(id: "trash", title: "Everything in the Trash",
-                        url: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash"))]
-            : existing
-        return FixPlan(culprit: culprit, items: items)
+        let bytes = jar.trashBytes > 0 ? jar.trashBytes : (result(id: "trash")?.totalBytes ?? 0)
+        let item = ScanItem(id: "trash", title: "Everything in the Trash, including things you put there yourself",
+                            url: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash"),
+                            bytes: bytes)
+        return FixPlan(culprit: culprit, items: [item])
     }
 
     /// Flow tests only (debug builds): culprits for their throwaway folder, so the real Fixer and its path guard
@@ -411,8 +412,14 @@ final class AppModel {
         }
         guard var report else { return }
         for fix in reports where !fix.succeeded.isEmpty {
-            for item in fix.succeeded { removedItems[item.id] = (fix.culprit.id, item) }
             guard let i = report.results.firstIndex(where: { $0.id == fix.culprit.id }) else { continue }
+            // The Trash was emptied: everything the scan listed in it is gone, and none of it can come back.
+            if fix.culprit.id == PebbleBuilder.trashCulpritID {
+                report.results[i].items = []
+                report.results[i].status = .empty
+                continue
+            }
+            for item in fix.succeeded { removedItems[item.id] = (fix.culprit.id, item) }
             let done = Set(fix.succeeded.map(\.id))
             report.results[i].items.removeAll { done.contains($0.id) }
             if report.results[i].items.isEmpty { report.results[i].status = .empty }

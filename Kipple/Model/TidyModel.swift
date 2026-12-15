@@ -76,6 +76,9 @@ final class TidyModel {
     var filter: TidyFilter = .all
     var folderFilter: String? = nil
     var lastBatch: ChangeBatch? = nil
+    /// Which folder `lastBatch`, `lastFailures` and `sortLine` belong to, so Desktop never shows (or undoes)
+    /// what happened in Downloads.
+    var lastFolderPath: String? = nil
     /// Visual playback after applying: files that have "left" the list, and how many landed in each folder.
     /// Files that have left the desk (item IDs are full paths, so they never clash between folders).
     var flown: Set<String> = []
@@ -97,6 +100,8 @@ final class TidyModel {
     var duplicateGroups: [DuplicateGroup] = []
     var duplicatePhase: TidyPhase = .idle
     var duplicateKeep: [String: URL] = [:]
+    /// Copies that couldn't be moved to the Trash last time (and why).
+    var duplicateFailures: [String] = []
 
     // History
     var batches: [ChangeBatch] = []
@@ -134,6 +139,9 @@ final class TidyModel {
     }
 
     func phase(_ folder: TidyFolder) -> TidyPhase { phases[folder.path] ?? .idle }
+    func lastBatch(for folder: TidyFolder) -> ChangeBatch? { lastFolderPath == folder.path ? lastBatch : nil }
+    func lastFailures(for folder: TidyFolder) -> [String] { lastFolderPath == folder.path ? lastFailures : [] }
+    func sortLine(for folder: TidyFolder) -> String { lastFolderPath == folder.path ? sortLine : "" }
     func plan(_ folder: TidyFolder) -> TidyPlan? { plans[folder.path] }
 
     /// Files waiting to be tidied (for the sidebar badge).
@@ -175,8 +183,10 @@ final class TidyModel {
         flown = flown.filter { !$0.hasPrefix(prefix) }
         landed[folder.path] = nil
         landedItems[folder.path] = nil
-        lastFailures = []
-        sortLine = ""
+        if lastFolderPath == folder.path {
+            lastFailures = []
+            sortLine = ""
+        }
         let tracker = ScanProgress()
         progress = .init()
         let planner = TidyPlanner(settings: settings)
@@ -267,6 +277,8 @@ final class TidyModel {
         let applier = TidyApplier(history: history, allowedSources: [folder.url], allowedDestinations: [root, folder.url])
         let items = plan.changes
         lastAppliedFolder = folder
+        lastFolderPath = folder.path
+        lastFailures = []
         Task {
             let report = await applier.apply(items, title: "Tidied \(folder.name)")
             lastBatch = report.batch
@@ -330,13 +342,19 @@ final class TidyModel {
         Task {
             let report = await history.undo(batch: batch.id)
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" }
+            if let folder = lastAppliedFolder, lastBatch?.id == batch.id { lastFolderPath = folder.path }
             let wasLast = lastBatch?.id == batch.id
             if wasLast { lastBatch = nil }
-            for f in folders where phases[f.path] != .reading {
+            // Only the folders this batch took files from: the others keep their plans, ticks and renames.
+            let touched = Set(batch.changes.map { ($0.from as NSString).deletingLastPathComponent })
+            for f in folders where phases[f.path] != .reading && touched.contains(f.path) {
                 phases[f.path] = .idle
                 plans[f.path] = nil
+                let prefix = f.path.hasSuffix("/") ? f.path : f.path + "/"
+                flown = flown.filter { !$0.hasPrefix(prefix) }
+                landed[f.path] = nil
+                landedItems[f.path] = nil
             }
-            flown = []; landed = [:]; landedItems = [:]
             await loadHistory()
             // The files are back where they were: read the folder again, so the desk shows them.
             if wasLast, let folder = lastAppliedFolder { read(folder) }
@@ -377,11 +395,13 @@ final class TidyModel {
         Task {
             let result = await DuplicateRemover(history: history).trashExtras(of: groups)
             let n = result.batch.changes.count
+            // Groups whose copies all went to the Trash disappear; any with a copy that stayed remain, to try again.
+            let stayed = Set(result.failed.map { $0.0.url.path })
             withAnimation(.spring(duration: 0.5)) {
-                duplicateGroups = []
+                duplicateGroups = groups.filter { g in g.extras.contains { stayed.contains($0.url.path) } }
                 duplicatePhase = .done("Moved \(n) extra cop\(n == 1 ? "y" : "ies") to the Trash.")
             }
-            lastFailures = result.failed.map { "\($0.0.url.lastPathComponent): \($0.1)" } + [result.historyError].compactMap { $0 }
+            duplicateFailures = result.failed.map { "\($0.0.url.lastPathComponent): \($0.1)" } + [result.historyError].compactMap { $0 }
             await loadHistory()
         }
     }

@@ -136,6 +136,16 @@ public final class Fixer: Sendable {
             }
             approved.append(item)
         }
+        // A folder and something inside it in one plan: trashing the folder takes the inner item along, so the
+        // inner one isn't moved again (that would fail as "already gone"). It counts as done with its folder.
+        let folders = approved.compactMap { $0.url?.standardizedFileURL.path }
+        var nested: [ScanItem] = []
+        approved.removeAll { item in
+            guard let p = item.url?.standardizedFileURL.path else { return false }
+            let inside = folders.contains { $0 != p && p.hasPrefix($0.hasSuffix("/") ? $0 : $0 + "/") }
+            if inside { nested.append(item) }
+            return inside
+        }
 
         var entries: [RemovalLogEntry] = []
         if plan.culprit.needsAdmin {
@@ -166,6 +176,17 @@ public final class Fixer: Sendable {
                 } catch {
                     report.failed.append(FixFailure(item: item, reason: Self.friendly(error)))
                 }
+            }
+        }
+        // Inner items went to the Trash with their folder (only if the folder made it).
+        for item in nested {
+            let p = item.url?.standardizedFileURL.path ?? ""
+            let parentDone = report.succeeded.contains { s in
+                guard let sp = s.url?.standardizedFileURL.path else { return false }
+                return p.hasPrefix(sp.hasSuffix("/") ? sp : sp + "/")
+            }
+            if parentDone { report.succeeded.append(item) } else {
+                report.failed.append(FixFailure(item: item, reason: "Its folder couldn't be moved to the Trash."))
             }
         }
         do {
@@ -239,7 +260,11 @@ public final class Fixer: Sendable {
                 }
                 let out = try await runner.run(docker, ["system", "prune", "--force"])
                 guard out.succeeded else {
-                    throw FixError.failed("Docker needs to be running. Open Docker, wait until it has started, then try again.")
+                    let notRunning = out.stderr.localizedCaseInsensitiveContains("cannot connect")
+                        || out.stderr.localizedCaseInsensitiveContains("daemon running")
+                    throw FixError.failed(notRunning
+                        ? "Docker needs to be running. Open Docker, wait until it has started, then try again."
+                        : Self.trimmed(out.stderr, "Docker couldn't clean up."))
                 }
                 report.succeeded = plan.items
             }

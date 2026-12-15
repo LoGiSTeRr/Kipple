@@ -967,11 +967,13 @@ struct TidyHeader: View {
             let like = examples.isEmpty ? "" : " with names like \(examples.joined(separator: " and "))"
             return "\(n) file\(n == 1 ? "" : "s")\(like) · sorted into \(destinationPhrase)"
         case .applying:
-            return tidy.sortLine.isEmpty ? "Putting files away…" : tidy.sortLine
+            let line = tidy.sortLine(for: folder)
+            return line.isEmpty ? "Putting files away…" : line
         case .done(let message):
             let stayed = tidy.plan(folder).map { $0.items.count - $0.changes.count } ?? 0
             let extra = stayed > 0 ? " · \(stayed) stayed where \(stayed == 1 ? "it was" : "they were")" : ""
-            return message.replacingOccurrences(of: ".", with: "") + extra + " · undo anytime in History"
+            let sentence = message.hasSuffix(".") ? String(message.dropLast()) : message
+            return sentence + extra + " · undo anytime in History"
         }
     }
 
@@ -1005,7 +1007,7 @@ struct TidyHeader: View {
                 .disabled(n == 0)
                 .help("Renames and files them. Every change can be undone from History.")
             case .done:
-                if let batch = tidy.lastBatch {
+                if let batch = tidy.lastBatch(for: folder) {
                     Button { tidy.undo(batch) } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
                         .buttonStyle(LineButtonStyle())
                 }

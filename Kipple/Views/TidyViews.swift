@@ -34,8 +34,9 @@ struct TidyView: View {
                         if phase == .ready || phase == .applying {
                             TidyChanges(folder: folder).id("changes")
                         }
-                        if phase.isDone || phase == .ready, !tidy.lastFailures.isEmpty {
-                            Label("\(tidy.lastFailures.count) file\(tidy.lastFailures.count == 1 ? "" : "s") stayed put: \(tidy.lastFailures.prefix(2).joined(separator: "; "))",
+                        let failures = tidy.lastFailures(for: folder)
+                        if phase.isDone || phase == .ready, !failures.isEmpty {
+                            Label("\(failures.count) file\(failures.count == 1 ? "" : "s") stayed put: \(failures.prefix(2).joined(separator: "; "))",
                                   systemImage: "exclamationmark.circle.fill")
                                 .font(.callout).foregroundStyle(Paper.amber)
                         }
@@ -307,7 +308,16 @@ struct DuplicatesView: View {
                 case .reading:
                     HStack { ProgressView().controlSize(.small); Text("Comparing files…") }.card()
                 case .done(let message):
-                    Label(message, systemImage: "checkmark.circle.fill").foregroundStyle(Paper.accent).card()
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label(message, systemImage: "checkmark.circle.fill").foregroundStyle(Paper.accent)
+                        let failures = tidy.duplicateFailures
+                        if !failures.isEmpty {
+                            Label("\(failures.count) cop\(failures.count == 1 ? "y" : "ies") stayed: \(failures.prefix(2).joined(separator: "; "))",
+                                  systemImage: "exclamationmark.circle.fill")
+                                .font(.callout).foregroundStyle(Paper.amber)
+                        }
+                    }
+                    .card()
                 default:
                     EmptyView()
                 }
