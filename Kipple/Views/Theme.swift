@@ -10,9 +10,16 @@ enum Paper {
         NSColor(srgbRed: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
                 blue: CGFloat(v & 0xFF) / 255, alpha: alpha)
     }
-    static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
+    static func dynamic(_ light: UInt32, _ dark: UInt32, increased: (light: UInt32, dark: UInt32)? = nil) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? hex(dark) : hex(light)
+            // Accessibility › Display › Increase contrast switches to the high-contrast appearances:
+            // quiet greys and hairlines get firmer there.
+            let match = appearance.bestMatch(from: [.darkAqua, .aqua, .accessibilityHighContrastDarkAqua,
+                                                    .accessibilityHighContrastAqua])
+            let isDark = match == .darkAqua || match == .accessibilityHighContrastDarkAqua
+            let isHigh = match == .accessibilityHighContrastAqua || match == .accessibilityHighContrastDarkAqua
+            if let increased, isHigh { return hex(isDark ? increased.dark : increased.light) }
+            return isDark ? hex(dark) : hex(light)
         })
     }
 
@@ -20,8 +27,9 @@ enum Paper {
     static let backgroundDeep = dynamic(0xEFE6D6, 0x191612)
     static let card = dynamic(0xFCFAF6, 0x2A2621)
     static let ink = dynamic(0x2B2721, 0xEFE8DC)
-    static let muted = dynamic(0x8B8377, 0xA39A8C)
-    static let line = dynamic(0xE6DDCC, 0x3A342C)
+    /// The site's muted ink (#6B6458): 4.9:1 on the paper, readable at caption size.
+    static let muted = dynamic(0x6B6458, 0xA39A8C, increased: (0x4F4A41, 0xC4BCAF))
+    static let line = dynamic(0xE6DDCC, 0x3A342C, increased: (0xB9AE9A, 0x6A6054))
     static let accent = dynamic(0x0E7468, 0x4FB3A4)
     static let red = dynamic(0xC8473F, 0xE0756C)
     static let amber = dynamic(0xA26A2C, 0xE0A45A)
@@ -182,7 +190,7 @@ enum StoneColors {
             case .appData: return look(0x7FD3A0, 0x45A872)
             case .backups: return look(0xA69BDA, 0x7A6EB6)
             case .aiModels: return look(0xE097B4, 0xBB6A8C)
-            case .games: return look(0x9C8FE0, 0x6E61C0)
+            case .games: return look(0x6CC4C0, 0x3E9A96)
             case .cloud: return look(0x73B9E6, 0x4590C2)
             case .leftovers: return look(0xC4B098, 0x9A8468)
             case .photosAndMessages: return look(0xE8A387, 0xC4785D)

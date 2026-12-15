@@ -273,6 +273,8 @@ struct TidyRow: View {
                 startEditing()
             } label: {
                 Image(systemName: "pencil")
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .help("Change the name")
@@ -473,7 +475,10 @@ struct DuplicateGroupCard: View {
                         tidy.duplicateKeep[group.id] = file.url
                     } label: {
                         Image(systemName: keep ? "largecircle.fill.circle" : "circle")
+                            .font(.title3)
                             .foregroundStyle(keep ? Paper.accent : Paper.muted)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .help("Keep this copy")

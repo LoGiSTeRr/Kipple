@@ -44,6 +44,8 @@ struct JarHeader: View {
             VStack(alignment: .leading, spacing: 6) {
                 title.font(.serif(34))
                     .foregroundStyle(Paper.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .contentTransition(.opacity)
                     .accessibilityAddTraits(.isHeader)
                 HStack(spacing: 7) {

@@ -128,7 +128,7 @@ struct AutoTidyCard: View {
         @Bindable var tidy = tidy
         HStack(spacing: 10) {
             Image(systemName: "bolt.fill")
-                .foregroundStyle(tidy.autoTidyEnabled ? Paper.amber : Paper.muted)
+                .foregroundStyle(tidy.autoTidyEnabled ? Paper.accent : Paper.muted)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Auto-tidy Downloads").font(.callout.weight(.medium))
                 Text(tidy.autoTidyEnabled ? "New files get sorted" : (model.isPro ? "Off" : "Pro"))
@@ -184,7 +184,7 @@ struct WelcomeView: View {
                 .opacity(appeared ? 1 : 0)
 
             VStack(spacing: 10) {
-                (Text("Make room. ") + Text("Make order.").foregroundStyle(Paper.accent))
+                (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
                     .font(.serif(38))
                     .foregroundStyle(Paper.ink)
                     .multilineTextAlignment(.center)
@@ -230,7 +230,7 @@ struct WelcomeView: View {
             SymbolTile(name: symbol, size: 44, tint: tint)
             Text(title).font(.callout.weight(.semibold)).foregroundStyle(Paper.ink).lineLimit(1)
         }
-        .frame(width: 132)
+        .frame(width: 140)
         .padding(.vertical, 16)
         .background(Paper.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Paper.line))

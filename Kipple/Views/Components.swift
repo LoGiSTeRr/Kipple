@@ -14,7 +14,7 @@ extension CulpritCategory {
         case .appData: Paper.dynamic(0x45A872, 0x7FD3A0)
         case .backups: Paper.dynamic(0x7A6EB6, 0xA69BDA)
         case .aiModels: Paper.dynamic(0xBB6A8C, 0xE097B4)
-        case .games: Paper.dynamic(0x6E61C0, 0x9C8FE0)
+        case .games: Paper.dynamic(0x3E9A96, 0x6CC4C0)
         case .cloud: Paper.dynamic(0x4590C2, 0x73B9E6)
         case .leftovers: Paper.dynamic(0x9A8468, 0xC4B098)
         case .photosAndMessages: Paper.dynamic(0xC4785D, 0xE8A387)

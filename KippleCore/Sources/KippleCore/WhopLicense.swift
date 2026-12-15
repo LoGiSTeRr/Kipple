@@ -161,8 +161,8 @@ public actor WhopLicenseService: LicenseService {
     /// user unable to use it anywhere until support steps in.
     @discardableResult public func deactivate() async -> Bool {
         guard let record = store.load() else { return true }
-        guard let (status, _) = try? await transport.post(endpoint.appending(path: "v1/deactivate"), body: body(record.key)),
-              status == 200 else { return false }
+        let reply = try? await transport.post(endpoint.appending(path: "v1/deactivate"), body: body(record.key))
+        guard let reply, reply.status == 200 else { return false }
         store.save(nil)
         return true
     }

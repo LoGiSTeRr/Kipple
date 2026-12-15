@@ -76,7 +76,7 @@ struct CulpritDetailView: View {
             Spacer()
             if result.status == .found {
                 VStack(alignment: .trailing, spacing: 2) {
-                    SizeText(result: result, font: .title)
+                    SizeText(result: result, font: .serif(28))
                     if result.placeholderBytes > 0 {
                         Text("+ \(result.placeholderBytes.byteString) only in the cloud")
                             .font(.caption).foregroundStyle(Paper.muted)
@@ -328,6 +328,7 @@ struct FixConfirmationView: View {
                     }
                 }
             }
+            .scrollIndicators(.visible)
             .frame(minHeight: 160)
 
             HStack(spacing: 10) {
