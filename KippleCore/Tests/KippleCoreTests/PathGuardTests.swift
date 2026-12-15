@@ -126,6 +126,20 @@ final class PathGuardTests: XCTestCase {
         XCTAssertFalse(pathGuard.check(URL(fileURLWithPath: "/system/library/x"), culpritID: "evil").isAllowed)
     }
 
+    func testUnicodeSpellingsOfTheSameNameMatch() {
+        // "Café" typed as one character (NFC) or as e + accent (NFD): the same folder to macOS and to the guard.
+        XCTAssertEqual(check("Library/Caches/Caf\u{E9}.app", "caches"), .allowed)
+        XCTAssertEqual(check("Library/Caches/Cafe\u{301}.app", "caches"), .allowed)
+    }
+
+    func testPrivateLibraryFoldersAreProtectedEvenIfACulpritReachesThem() {
+        let wide = Culprit(id: "wide", name: "Wide", summary: "s", itemize: .children, paths: ["~/Library"])
+        let guarded = PathGuard(culprits: [wide], home: home.url)
+        for name in ["Cookies", "Accounts", "IdentityServices", "Sharing", "Suggestions", "Biome"] {
+            XCTAssertFalse(guarded.check(home.path("Library/\(name)"), culpritID: "wide").isAllowed, name)
+        }
+    }
+
     func testRefusesNonFileURLs() {
         XCTAssertFalse(pathGuard.check(URL(string: "https://example.com/x")!, culpritID: "caches").isAllowed)
     }
