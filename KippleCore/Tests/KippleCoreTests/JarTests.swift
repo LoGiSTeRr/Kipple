@@ -74,7 +74,7 @@ final class JarTests: XCTestCase {
         XCTAssertEqual(mac.reduce(0) { $0 + $1.bytes }, 14 * gb)
         XCTAssertEqual(rest.reduce(0) { $0 + $1.bytes }, r.privateBytes)
         XCTAssertTrue(mac.allSatisfy { $0.title == "macOS itself" })
-        XCTAssertTrue(rest.allSatisfy { $0.title == "Other app data" }, "with Full Disk Access the rest is app data")
+        XCTAssertTrue(rest.allSatisfy { $0.title == "Everything else" }, "with Full Disk Access the rest is everything else")
         XCTAssertEqual(pebbles.filter { $0.shortName == "macOS" }.count, 1, "only one stone is painted \"macOS\"")
 
         r.fullDiskAccess = false

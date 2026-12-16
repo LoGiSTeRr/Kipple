@@ -62,7 +62,8 @@ struct FlowLayout: Layout {
         var x: CGFloat = 0
         for (i, s) in subviews.enumerated() {
             let size = s.sizeThatFits(.unspecified)
-            if x > 0 && x + size.width > width {
+            // A pixel of slack: the width we reported comes back rounded, and an exact fit must not wrap.
+            if x > 0 && x + size.width > width + 1 {
                 out.append([])
                 x = 0
             }
@@ -77,7 +78,7 @@ struct FlowLayout: Layout {
         let rows = lines(subviews, width: width)
         let widest = rows.map { row in row.reduce(0) { $0 + $1.size.width } + spacing * CGFloat(max(0, row.count - 1)) }.max() ?? 0
         let height = rows.reduce(0) { $0 + ($1.map(\.size.height).max() ?? 0) } + lineSpacing * CGFloat(max(0, rows.count - 1))
-        return CGSize(width: proposal.width.map { min($0, widest) } ?? widest, height: height)
+        return CGSize(width: (proposal.width.map { min($0, widest) } ?? widest).rounded(.up), height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -188,14 +189,11 @@ struct AccessPicture: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("System Settings, Privacy and Security, Full Disk Access: turn on Kipple.")
         .task {
-            guard !Motion.isStatic else { return }
-            // Off, then on: the one thing to do, shown once (and again every few seconds, gently).
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1.1))
-                withAnimation(.spring(duration: 0.45, bounce: 0.3)) { on = true }
-                try? await Task.sleep(for: .seconds(3.2))
-                withAnimation(.easeInOut(duration: 0.3)) { on = false }
-            }
+            guard !on else { return }
+            if Motion.reduced { on = true; return }   // Reduce Motion: just the end state
+            // Off, then on, once: the one thing to do. It stays on, so it never looks like it switched itself off.
+            try? await Task.sleep(for: .seconds(1.1))
+            withAnimation(.spring(duration: 0.45, bounce: 0.3)) { on = true }
         }
     }
 

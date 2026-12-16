@@ -133,13 +133,13 @@ public struct ScanReport: Sendable {
     public var privateBytes: Int64 { unexplainedBytes - macOSBytes }
 
     /// What the jar and the list call that rest.
-    public var privateTitle: String { fullDiskAccess ? "Other app data" : "Private folders" }
+    public var privateTitle: String { fullDiskAccess ? "Everything else" : "Private folders" }
 
     /// The honest explanation of the gap.
     public var unexplainedMessage: String {
         let system = macOSBytes.byteString
         if fullDiskAccess {
-            return "\(system) is macOS itself. The other \(privateBytes.byteString) is app settings and data spread across your Library that Kipple doesn't list one by one."
+            return "\(system) is macOS itself. The other \(privateBytes.byteString) is app data, developer tools and shared system files that Kipple doesn't list one by one."
         }
         return "\(system) is macOS itself. Kipple can't see inside the other \(privateBytes.byteString) yet: Desktop, Documents, Mail, Messages, backups and more are folders macOS keeps private until you allow Full Disk Access."
     }
@@ -152,7 +152,7 @@ public struct ScanReport: Sendable {
     /// What a click on the private pebble says.
     public var privateMessage: String {
         if fullDiskAccess {
-            return "Settings and data apps keep across your Library. Small one by one, and not for removing by hand."
+            return "App data across your Library, developer tools, and shared system files. Small one by one, and not for removing by hand."
         }
         return "Desktop, Documents, Mail, Messages, backups and more. macOS hides them until you allow Full Disk Access."
     }

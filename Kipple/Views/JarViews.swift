@@ -1054,7 +1054,7 @@ struct PebbleTip: View {
         case .safe?: chip("Safe to clean", 0x8FE0D2, Color(nsColor: Paper.hex(0x2FA08F, 0.25)))
         case .review?: chip("Yours to decide", 0xF2C58C, Color(nsColor: Paper.hex(0xC8802A, 0.25)))
         case .guideOnly?: chip("Use Apple's tools", 0xD8CFC0, .white.opacity(0.12))
-        case nil: chip(stone.pebble.kind == .system ? (stone.pebble.isPrivate ? (model.fullDiskAccess ? "App data" : "Private") : "macOS")
+        case nil: chip(stone.pebble.kind == .system ? (stone.pebble.isPrivate ? (model.fullDiskAccess ? "Other" : "Private") : "macOS")
                                                       : "Yours", 0xD8CFC0, .white.opacity(0.12))
         }
     }

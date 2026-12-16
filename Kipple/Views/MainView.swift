@@ -309,11 +309,11 @@ struct UnexplainedCard: View {
             HStack(alignment: .top, spacing: 16) {
                 SymbolTile(name: report.fullDiskAccess ? "square.stack.3d.up.fill" : "lock.fill", size: 46, tint: .gray)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(report.fullDiskAccess ? "macOS and app data" : "macOS and private folders").font(.headline)
+                    Text(report.fullDiskAccess ? "macOS and everything else" : "macOS and private folders").font(.headline)
                     VStack(spacing: 6) {
                         part("gearshape.fill", "macOS itself", report.macOSBytes, note: "locked, nothing to clean")
                         part(report.fullDiskAccess ? "square.stack.3d.up.fill" : "lock.fill", report.privateTitle, report.privateBytes,
-                             note: report.fullDiskAccess ? "spread across your Library" : "hidden until you allow access")
+                             note: report.fullDiskAccess ? "app data and system files" : "hidden until you allow access")
                     }
                     if !report.fullDiskAccess {
                         Button("Let Kipple Look…") { model.sheet = .fullDiskAccess }

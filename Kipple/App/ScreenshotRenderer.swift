@@ -33,6 +33,7 @@ enum ScreenshotRenderer {
                     "- Full Disk Access: \(fda)",
                     "- Disk: \(report.disk.map { "\($0.usedBytes.byteString) used of \($0.totalBytes.byteString), \($0.availableBytes.byteString) free" } ?? "unknown")",
                     "- Found by culprits: \(report.culpritBytes.byteString); context: \(report.contextBytes.byteString); unexplained: \(report.unexplainedBytes.byteString)",
+                    "- Of that, macOS itself: \(report.macOSBytes.byteString) (\(report.systemBytes == nil ? "estimated, the system volume couldn't be measured" : "measured from the system volume")); \(report.privateTitle.lowercased()): \(report.privateBytes.byteString)",
                     "",
                     "| Culprit | Status | Size | Items | Biggest item |",
                     "|---|---|---|---|---|",
