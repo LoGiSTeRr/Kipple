@@ -10,12 +10,16 @@ struct RootView: View {
             if !model.hasSeenWelcome {
                 WelcomeView()
                     .transition(.opacity)
+            } else if model.needsAccessStep {
+                AccessStepView()
+                    .transition(.opacity)
             } else {
                 AppShell()
                     .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.3), value: model.hasSeenWelcome)
+        .animation(.easeInOut(duration: 0.3), value: model.needsAccessStep)
         .sheet(item: $model.sheet) { sheet in
             SheetContent(sheet: sheet)
                 .background(Paper.background)
@@ -23,7 +27,8 @@ struct RootView: View {
         }
         .tint(Paper.accent)
         .onAppear {
-            if model.hasSeenWelcome && model.phase == .idle { model.startScan() }
+            // Without Full Disk Access the access step comes first; it starts the scan itself.
+            if model.hasSeenWelcome && model.phase == .idle && !model.needsAccessStep { model.startScan() }
         }
         .onOpenURL { model.handle(url: $0) }
     }

@@ -63,6 +63,28 @@ final class JarTests: XCTestCase {
         XCTAssertTrue(pebbles.contains { $0.kind == .context(bucketID: "apps") })
     }
 
+    func testTheUnexplainedSpaceIsSplitIntoMacOSAndTheRest() {
+        var r = report()
+        r.systemBytes = 14 * gb
+        XCTAssertEqual(r.macOSBytes, 14 * gb)
+        XCTAssertEqual(r.macOSBytes + r.privateBytes, r.unexplainedBytes)
+        let pebbles = PebbleBuilder.pebbles(from: r)
+        let mac = pebbles.filter { $0.kind == .system && !$0.isPrivate }
+        let rest = pebbles.filter(\.isPrivate)
+        XCTAssertEqual(mac.reduce(0) { $0 + $1.bytes }, 14 * gb)
+        XCTAssertEqual(rest.reduce(0) { $0 + $1.bytes }, r.privateBytes)
+        XCTAssertTrue(mac.allSatisfy { $0.title == "macOS itself" })
+        XCTAssertTrue(rest.allSatisfy { $0.title == "Other app data" }, "with Full Disk Access the rest is app data")
+        XCTAssertEqual(pebbles.filter { $0.shortName == "macOS" }.count, 1, "only one stone is painted \"macOS\"")
+
+        r.fullDiskAccess = false
+        XCTAssertTrue(PebbleBuilder.pebbles(from: r).filter(\.isPrivate).allSatisfy { $0.title == "Private folders" })
+        // A tiny gap is all macOS: the split never goes negative.
+        r.systemBytes = 900 * gb
+        XCTAssertEqual(r.macOSBytes, r.unexplainedBytes)
+        XCTAssertEqual(r.privateBytes, 0)
+    }
+
     func testChunksAreBoundedAndAddUp() {
         for total: Int64 in [1, 3 * gb, 44 * gb, 900 * gb] {
             let parts = PebbleBuilder.chunks(total)

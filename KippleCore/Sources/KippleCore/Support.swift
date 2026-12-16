@@ -1,5 +1,6 @@
 import Foundation
 import Darwin
+import CoreServices
 
 // MARK: - Disk
 
@@ -28,6 +29,19 @@ public struct DiskInfo: Sendable, Equatable {
 
     public static let emergencyThreshold: Int64 = 10 * 1_000_000_000
     public var isCriticallyLow: Bool { availableBytes < Self.emergencyThreshold }
+
+    /// What macOS itself takes: the sealed, read-only system volume mounted at "/". APFS reports each volume's own
+    /// used blocks (the free blocks are the shared container's), so this is the system's size, not the whole disk.
+    /// Nil when the number isn't plausible (another layout, a test machine): callers fall back to an estimate.
+    public static func systemVolumeUsedBytes() -> Int64? {
+        var s = statfs()
+        guard statfs("/", &s) == 0 else { return nil }
+        let used = (Int64(s.f_blocks) - Int64(s.f_bfree)) * Int64(s.f_bsize)
+        return (4_000_000_000...80_000_000_000).contains(used) ? used : nil
+    }
+
+    /// When the system volume can't be measured: the usual size of macOS 14 and 15.
+    public static let typicalSystemBytes: Int64 = 15_000_000_000
 }
 
 // MARK: - Full Disk Access
@@ -143,11 +157,14 @@ public enum DeveloperTools {
 public struct InstalledAppIndex: Sendable {
     public let bundleIDs: Set<String>
     private let vendorProduct: Set<String>
+    /// Also ask Launch Services before calling something a leftover (the real index; tests use a fixed list).
+    public let asksSystem: Bool
 
-    public init(bundleIDs: Set<String>) {
+    public init(bundleIDs: Set<String>, asksSystem: Bool = false) {
         let lowered = Set(bundleIDs.map { $0.lowercased() })
         self.bundleIDs = lowered
         vendorProduct = Set(lowered.map { Self.firstComponents($0, 3) })
+        self.asksSystem = asksSystem
     }
 
     public static func build(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> InstalledAppIndex {
@@ -160,7 +177,7 @@ public struct InstalledAppIndex: Sendable {
         ]
         var ids = Set<String>()
         for (root, depth) in roots { collect(in: root, depth: depth, into: &ids) }
-        return InstalledAppIndex(bundleIDs: ids)
+        return InstalledAppIndex(bundleIDs: ids, asksSystem: true)
     }
 
     private static func collect(in dir: String, depth: Int, into ids: inout Set<String>) {
@@ -196,6 +213,16 @@ public struct InstalledAppIndex: Sendable {
             }
         }
         return bundleIDs.contains { $0.hasPrefix(c + ".") }
+    }
+
+    /// Asks macOS itself (Launch Services) whether an app with this bundle ID exists anywhere: in a folder Kipple
+    /// doesn't look in, on another drive, inside a Setapp-style folder. A second opinion before calling data a leftover.
+    public static func knownToSystem(_ bundleID: String) -> Bool {
+        let id = stripTeamPrefix(bundleID)
+        guard let found = LSCopyApplicationURLsForBundleIdentifier(id as CFString, nil)?.takeRetainedValue() else {
+            return false
+        }
+        return CFArrayGetCount(found) > 0
     }
 
     public static func looksLikeBundleID(_ name: String) -> Bool {

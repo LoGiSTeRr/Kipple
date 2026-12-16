@@ -507,20 +507,20 @@ struct FullDiskAccessView: View {
             HStack(spacing: 16) {
                 SymbolTile(name: "lock.shield.fill", size: 58, tint: Paper.accent)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Let Kipple look in a few more places").font(.serif(24)).foregroundStyle(Paper.ink)
-                    Text("Optional. Kipple works without it.").foregroundStyle(Paper.muted)
+                    Text("Let Kipple see your whole Mac").font(.serif(24)).foregroundStyle(Paper.ink)
+                    Text("Without it, most of your disk stays hidden from Kipple.").foregroundStyle(Paper.muted)
                 }
             }
 
             VStack(alignment: .leading, spacing: 14) {
                 point("questionmark.circle.fill", Paper.accent, "Why",
-                      "Some of the biggest space hogs, like iPhone backups, Mail and WhatsApp attachments and the Trash, are in folders macOS keeps private.")
+                      "Desktop, Documents, Mail, Messages, iPhone backups, WhatsApp and the Trash are folders macOS keeps private from every app. Often they're most of the disk.")
                 point("eye.fill", Color(nsColor: Paper.hex(0x8475BD)), "What Kipple reads",
                       "Only the names and sizes of files in the places this app lists. It never opens your photos, messages, emails or documents.")
                 point("lock.fill", Paper.accent, "Nothing leaves your Mac",
                       "Nothing about your files is sent anywhere. Kipple goes online only to check its license and updates.")
                 point("checkmark.circle.fill", Paper.amber, "Without it",
-                      "You still see app caches, Xcode files, old installers and more, just not the private folders.")
+                      "Kipple still finds app caches, Xcode files and old installers, but the private folders stay one grey stone it can't explain.")
             }
             .card(padding: 16, radius: 12)
 
@@ -587,16 +587,56 @@ struct LicenseView: View {
     @State private var lifted = Motion.isStatic
 
     var body: some View {
-        VStack(spacing: 22) {
-            VStack(spacing: 6) {
+        // The sheet scrolls if a window is too short for it, and the ✕ stays in its corner either way:
+        // a tester's 800 pt window once left "Not now" in a strip that took no clicks.
+        SheetScroller {
+            content
+        }
+        .overlay(alignment: .topTrailing) {
+            Button(action: close) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Paper.muted)
+                    .frame(width: 28, height: 28)
+                    .background(Paper.ink.opacity(0.06), in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .help("Close")
+            .accessibilityLabel("Close")
+            .padding(14)
+        }
+        .frame(width: 640)
+        .background(Paper.background)
+        .onExitCommand(perform: close)   // Esc
+        .onAppear {
+            // Opened from a kipple://activate link: the key is already filled in.
+            if let pending = model.takePendingKey() { key = pending }
+            guard !lifted else { return }
+            withAnimation(.spring(duration: 0.6, bounce: 0.3).delay(0.15)) { lifted = true }
+        }
+    }
+
+    /// Closes the sheet through the model (the same state that opened it), not only the environment's dismiss.
+    private func close() {
+        model.sheet = nil
+        dismiss()
+    }
+
+    private var content: some View {
+        VStack(spacing: 16) {
+            VStack(spacing: 5) {
                 (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
-                    .font(.serif(28)).foregroundStyle(Paper.ink)
+                    .font(.serif(26)).foregroundStyle(Paper.ink)
                 Text("Looking and reading are free forever. Cleaning and tidying are a one-time $27, with every update included. No subscription, no account.")
+                    .font(.callout)
                     .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, 26)
 
-            HStack(alignment: .bottom, spacing: 16) {
+            HStack(alignment: .bottom, spacing: 14) {
                 PlanCard(name: "Free", price: "$0", note: "forever", highlighted: false, features: [
                     ("magnifyingglass", "See everything filling your Mac"),
                     ("text.bubble", "Plain-English explanations"),
@@ -635,12 +675,12 @@ struct LicenseView: View {
                         .buttonStyle(InkButtonStyle(fill: Paper.accent))
                     }
                 }
-                .offset(y: lifted ? -8 : 0)
+                .offset(y: lifted ? -6 : 0)
             }
 
             // The small print sits under both cards, where it has room (inside the card it spilled out).
             if !model.isPro, model.purchaseURL != nil {
-                VStack(spacing: 4) {
+                VStack(spacing: 3) {
                     Text("One Mac · No account · 14-day refund · After paying, Whop emails your key: paste it below.")
                         .font(.caption).foregroundStyle(Paper.muted)
                     if let family = model.familyPurchaseURL {
@@ -660,25 +700,15 @@ struct LicenseView: View {
                         .font(.callout).foregroundStyle(Paper.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .background(Paper.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .background(Paper.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
+
             if !model.isPro {
-                Text("Without Pro, Kipple keeps showing you everything filling your Mac and how to clean each thing yourself. It never removes anything.")
-                    .font(.callout).foregroundStyle(Paper.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Already bought it? Enter your license key").font(.headline)
-                    Text("It's in your Whop receipt, and on your Whop orders page.")
-                        .font(.caption).foregroundStyle(Paper.muted)
-                    #if KIPPLE_TESTBUILD
-                    Text("Test build: the key KIPPLE-TEST-0000-0000-0000 unlocks Pro.")
-                        .font(.caption.weight(.semibold)).foregroundStyle(Paper.amber)
-                        .textSelection(.enabled)
-                    #endif
+                VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        TextField("Your license key", text: $key)
+                        TextField("Already bought it? Paste your license key", text: $key)
                             .textFieldStyle(.roundedBorder)
                             .font(.body.monospaced())
                             .onSubmit(activate)
@@ -687,6 +717,14 @@ struct LicenseView: View {
                         }
                         .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty || busy)
                     }
+                    #if KIPPLE_TESTBUILD
+                    Text("Test build: the key KIPPLE-TEST-0000-0000-0000 unlocks Pro.")
+                        .font(.caption.weight(.semibold)).foregroundStyle(Paper.amber)
+                        .textSelection(.enabled)
+                    #else
+                    Text("It's in your Whop receipt, and on your Whop orders page.")
+                        .font(.caption).foregroundStyle(Paper.muted)
+                    #endif
                     if let error {
                         Label(error, systemImage: "exclamationmark.circle.fill").foregroundStyle(Paper.red).font(.callout)
                             .textSelection(.enabled)
@@ -694,22 +732,21 @@ struct LicenseView: View {
                 }
             }
 
-            HStack {
-                Spacer()
-                Button(model.isPro ? "Close" : "Not now") { dismiss() }
+            HStack(alignment: .center, spacing: 12) {
+                if !model.isPro {
+                    Text("Without Pro, Kipple still shows everything filling your Mac, and how to clean each thing yourself.")
+                        .font(.caption).foregroundStyle(Paper.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Button(model.isPro ? "Close" : "Not now", action: close)
                     .buttonStyle(LineButtonStyle())
                     .keyboardShortcut(.cancelAction)
             }
         }
-        .padding(28)
-        .frame(width: 640)
-        .background(Paper.background)
-        .onAppear {
-            // Opened from a kipple://activate link: the key is already filled in.
-            if let pending = model.takePendingKey() { key = pending }
-            guard !lifted else { return }
-            withAnimation(.spring(duration: 0.6, bounce: 0.3).delay(0.15)) { lifted = true }
-        }
+        .padding(.horizontal, 24)
+        .padding(.top, 22)
+        .padding(.bottom, 20)
     }
 
     private func activate() {
@@ -754,7 +791,7 @@ struct PlanCard<Footer: View>: View {
                 Text(price).font(.serif(36))
                 Text(note).font(.caption).foregroundStyle(Paper.muted)
             }
-            VStack(alignment: .leading, spacing: 9) {
+            VStack(alignment: .leading, spacing: 7) {
                 ForEach(features, id: \.1) { feature in
                     Label {
                         Text(feature.1).fixedSize(horizontal: false, vertical: true)
@@ -767,8 +804,8 @@ struct PlanCard<Footer: View>: View {
             Spacer(minLength: 0)
             footer
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, minHeight: 240, alignment: .topLeading)
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
         .fixedSize(horizontal: false, vertical: true)   // never squeezed shorter than its content
         .background(Paper.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
@@ -782,5 +819,29 @@ struct PlanCard<Footer: View>: View {
 extension PlanCard where Footer == EmptyView {
     init(name: String, price: String, note: String, highlighted: Bool, features: [(String, String)]) {
         self.init(name: name, price: price, note: note, highlighted: highlighted, features: features) { EmptyView() }
+    }
+}
+
+// MARK: - Sheets that always fit
+
+/// A sheet's content at its natural height, scrolling only when the window is too short for it. macOS gives a sheet
+/// no more room than its window: past that, the bottom of a taller sheet is drawn but takes no clicks.
+struct SheetScroller<Content: View>: View {
+    @ViewBuilder var content: Content
+    @State private var height: CGFloat = 0
+
+    var body: some View {
+        ScrollView(.vertical) {
+            content
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: height > 0 ? min(height, Self.limit) : nil)
+    }
+
+    /// The room under the main window's title bar, less a margin.
+    @MainActor static var limit: CGFloat {
+        let window = NSApp.mainWindow ?? NSApp.windows.first { $0.isVisible && $0.sheetParent == nil && $0.canBecomeMain }
+        return max(380, (window?.contentLayoutRect.height ?? 760) - 24)
     }
 }

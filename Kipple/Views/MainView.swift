@@ -30,7 +30,7 @@ struct MainView: View {
                             .zIndex(1)   // hover tips may reach over the list below
 
                         if let report = model.report {
-                            if !model.fullDiskAccess && !model.hiddenByFullDiskAccess.isEmpty {
+                            if !model.fullDiskAccess && !model.hiddenByFullDiskAccess.isEmpty && !model.accessBannerClosed {
                                 FullDiskAccessBanner()
                             }
                             if model.fixableResults.isEmpty && model.phase == .finished {
@@ -266,6 +266,15 @@ struct FullDiskAccessBanner: View {
             Spacer()
             Button("Tell me more…") { model.sheet = .fullDiskAccess }
                 .buttonStyle(LineButtonStyle())
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { model.accessBannerClosed = true }
+            } label: {
+                Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).foregroundStyle(Paper.muted)
+                    .frame(width: 24, height: 24).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Hide until next launch")
+            .accessibilityLabel("Close")
         }
         .card()
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Paper.accent.opacity(0.25), lineWidth: 1))
@@ -301,7 +310,7 @@ struct UnexplainedCard: View {
                 SymbolTile(name: "questionmark.circle.fill", size: 46, tint: .gray)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("What we can't explain").font(.headline)
+                        Text(report.fullDiskAccess ? "macOS and app data" : "macOS and private folders").font(.headline)
                         Spacer()
                         Text("about \(report.unexplainedBytes.byteString)")
                             .font(.headline.monospacedDigit())

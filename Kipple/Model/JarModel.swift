@@ -37,7 +37,8 @@ struct StageLayout: Equatable {
 
 /// What a click on Apps, Your files or macOS explains (they aren't Kipple's to clean).
 struct JarInfo: Identifiable, Equatable {
-    enum Kind: Equatable { case apps, files, system }
+    /// `system` is macOS itself; `hidden` is the rest nothing explains (private folders, or app data).
+    enum Kind: Equatable { case apps, files, system, hidden }
     let id: String
     let kind: Kind
     let bytes: Int64
@@ -134,7 +135,7 @@ final class JarModel {
         static let duration: TimeInterval = 0.32
     }
 
-    enum Focus: Equatable { case safe, review, guide, apps, files, system }
+    enum Focus: Equatable { case safe, review, guide, apps, files, system, hidden }
 
     private enum Change {
         case removal(removed: Set<String>, inTrash: Set<String>)
@@ -501,7 +502,7 @@ final class JarModel {
     func infoKind(of pebble: Pebble) -> JarInfo.Kind? {
         switch pebble.kind {
         case .context(let id): return id == "apps" ? JarInfo.Kind.apps : JarInfo.Kind.files
-        case .system: return .system
+        case .system: return pebble.isPrivate ? JarInfo.Kind.hidden : JarInfo.Kind.system
         case .found: return nil
         }
     }
@@ -533,7 +534,8 @@ final class JarModel {
         case (.guide, .found): return stone.pebble.risk == .guideOnly
         case (.apps, .context(let id)): return id == "apps"
         case (.files, .context(let id)): return id != "apps"
-        case (.system, .system): return true
+        case (.system, .system): return !stone.pebble.isPrivate
+        case (.hidden, .system): return stone.pebble.isPrivate
         default: return false
         }
     }

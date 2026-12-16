@@ -105,7 +105,10 @@ struct JarHeader: View {
         }
         guard let disk = model.disk else { return Text("Your Mac") }
         if model.jar.cleanedBytes > 0 {
-            let roomy = room >= 20_000_000_000 || Double(room) >= Double(disk.totalBytes) * 0.1
+            // Only a clean that mattered earns it: 126 MB on a 93% full disk is "a little more room".
+            let stillTight = Double(disk.totalBytes - room) / Double(max(1, disk.totalBytes)) > 0.9
+            let roomy = model.jar.cleanedBytes >= 5_000_000_000 && !stillTight
+                && (room >= 20_000_000_000 || Double(room) >= Double(disk.totalBytes) * 0.1)
             return roomy
                 ? Text("Room to ") + Text("breathe").foregroundStyle(Paper.accent) + Text(" again")
                 : Text("A little more ") + Text("room").foregroundStyle(Paper.accent)
@@ -329,7 +332,7 @@ struct JarStage: View {
         case .safe?: "safe to clean"
         case .review?: "yours to decide"
         case .guideOnly?: "clean it with Apple's tools"
-        case nil: p.kind == .system ? "macOS and other" : "yours, Kipple doesn't touch it"
+        case nil: p.kind == .system ? (p.isPrivate ? "not visible to Kipple yet" : "macOS itself") : "yours, Kipple doesn't touch it"
         }
     }
 
@@ -550,7 +553,7 @@ struct JarPainter {
         switch stone.pebble.kind {
         case .found(let id): id
         case .context(let id): "ctx-\(id)"
-        case .system: "system"
+        case .system: stone.pebble.isPrivate ? "private" : "system"
         }
     }
 
@@ -810,7 +813,8 @@ struct JarSummary: View {
             Row(title: "Apple's own tools", bytes: sum(.guideOnly), color: Paper.guide, focus: .guide, style: .guide),
             Row(title: "Apps", bytes: apps, color: Color(nsColor: Paper.hex(0x9AABC6)), focus: .apps, style: .dot),
             Row(title: "Your files", bytes: files, color: Color(nsColor: Paper.hex(0xDCC08C)), focus: .files, style: .dot),
-            Row(title: "macOS & other", bytes: report.unexplainedBytes, color: Color(nsColor: Paper.hex(0xC9C3B8)), focus: .system, style: .dot),
+            Row(title: report.privateTitle, bytes: report.privateBytes, color: Color(nsColor: Paper.hex(0xB5AE9F)), focus: .hidden, style: .dot),
+            Row(title: "macOS itself", bytes: report.macOSBytes, color: Color(nsColor: Paper.hex(0xC9C3B8)), focus: .system, style: .dot),
         ].filter { $0.bytes > 0 }
     }
 }
@@ -859,7 +863,7 @@ struct LegendRow: View {
     private var helpText: String {
         switch row.focus {
         case .safe, .review, .guide: "Show these in the list below"
-        case .apps, .files, .system: "What is this?"
+        case .apps, .files, .system, .hidden: "What is this?"
         }
     }
 
@@ -872,6 +876,7 @@ struct LegendRow: View {
         case .apps: jar.showInfo(kind: .apps)
         case .files: jar.showInfo(kind: .files)
         case .system: jar.showInfo(kind: .system)
+        case .hidden: jar.showInfo(kind: .hidden)
         }
     }
 
@@ -1049,7 +1054,8 @@ struct PebbleTip: View {
         case .safe?: chip("Safe to clean", 0x8FE0D2, Color(nsColor: Paper.hex(0x2FA08F, 0.25)))
         case .review?: chip("Yours to decide", 0xF2C58C, Color(nsColor: Paper.hex(0xC8802A, 0.25)))
         case .guideOnly?: chip("Use Apple's tools", 0xD8CFC0, .white.opacity(0.12))
-        case nil: chip(stone.pebble.kind == .system ? "macOS" : "Yours", 0xD8CFC0, .white.opacity(0.12))
+        case nil: chip(stone.pebble.kind == .system ? (stone.pebble.isPrivate ? (model.fullDiskAccess ? "App data" : "Private") : "macOS")
+                                                      : "Yours", 0xD8CFC0, .white.opacity(0.12))
         }
     }
 
@@ -1087,11 +1093,18 @@ struct JarInfoView: View {
             Text(message).foregroundStyle(Paper.ink).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
-                Button(actionTitle) {
-                    act()
-                    dismiss()
+                if let actionTitle {
+                    Button(actionTitle) {
+                        act()
+                        dismiss()
+                    }
+                    .buttonStyle(InkButtonStyle(fill: Paper.accent))
+                } else {
+                    // Nothing useful to send you to: just close it.
+                    Button("OK") { dismiss() }
+                        .buttonStyle(LineButtonStyle())
+                        .keyboardShortcut(.defaultAction)
                 }
-                .buttonStyle(InkButtonStyle(fill: Paper.accent))
             }
         }
         .font(.callout)
@@ -1103,7 +1116,8 @@ struct JarInfoView: View {
         switch info.kind {
         case .apps: "Apps"
         case .files: "Your files"
-        case .system: "macOS & other"
+        case .system: "macOS itself"
+        case .hidden: model.report?.privateTitle ?? "Private folders"
         }
     }
 
@@ -1114,15 +1128,19 @@ struct JarInfoView: View {
         case .files:
             "Your documents, desktop, downloads and pictures. Kipple never touches them. Tidy can sort your Downloads and Desktop into folders."
         case .system:
-            model.report?.unexplainedMessage ?? "macOS itself, and space macOS keeps private."
+            model.report?.macOSMessage ?? "The system itself. It lives on its own locked volume, so there's nothing here to clean."
+        case .hidden:
+            model.report?.privateMessage ?? "Folders macOS keeps private until you allow Full Disk Access."
         }
     }
 
-    private var actionTitle: String {
+    /// Nil when there's nowhere useful to go (macOS itself can't be cleaned; app data isn't for removing by hand).
+    private var actionTitle: String? {
         switch info.kind {
         case .apps: "Open Applications"
         case .files: "Tidy Downloads"
-        case .system: "Open Storage Settings"
+        case .system: nil
+        case .hidden: model.fullDiskAccess ? nil : "Let Kipple Look"
         }
     }
 
@@ -1133,9 +1151,10 @@ struct JarInfoView: View {
         case .files:
             model.sidebarSelection = .tidy(TidyFolder.home("Downloads").path)
         case .system:
-            if let url = URL(string: "x-apple.systempreferences:com.apple.settings.Storage") {
-                NSWorkspace.shared.open(url)
-            }
+            break
+        case .hidden:
+            // Kipple looks again by itself once access is on (it checks when you come back).
+            model.openFullDiskAccessSettings()
         }
     }
 }

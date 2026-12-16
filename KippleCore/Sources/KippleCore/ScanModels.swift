@@ -93,10 +93,12 @@ public struct ScanReport: Sendable {
     public var fullDiskAccess: Bool
     public var duration: TimeInterval
     public var finishedAt: Date
+    /// The size of the macOS system volume, when the scan could measure it.
+    public var systemBytes: Int64?
 
     public init(
         results: [CulpritResult], context: [ContextBucket], disk: DiskInfo?, fullDiskAccess: Bool,
-        duration: TimeInterval, finishedAt: Date = Date()
+        duration: TimeInterval, finishedAt: Date = Date(), systemBytes: Int64? = nil
     ) {
         self.results = results
         self.context = context
@@ -104,6 +106,7 @@ public struct ScanReport: Sendable {
         self.fullDiskAccess = fullDiskAccess
         self.duration = duration
         self.finishedAt = finishedAt
+        self.systemBytes = systemBytes
     }
 
     public var found: [CulpritResult] { results.filter { $0.status == .found } }
@@ -120,12 +123,37 @@ public struct ScanReport: Sendable {
         return max(0, disk.usedBytes - culpritBytes - contextBytes)
     }
 
+    /// The part of the gap that is macOS itself: the system volume (measured), never more than the gap.
+    public var macOSBytes: Int64 {
+        min(unexplainedBytes, systemBytes ?? DiskInfo.typicalSystemBytes)
+    }
+
+    /// The rest of the gap. Without Full Disk Access it is mostly folders macOS keeps private
+    /// (Desktop, Documents, Mail, Messages, backups); with it, app data spread across the Library.
+    public var privateBytes: Int64 { unexplainedBytes - macOSBytes }
+
+    /// What the jar and the list call that rest.
+    public var privateTitle: String { fullDiskAccess ? "Other app data" : "Private folders" }
+
     /// The honest explanation of the gap.
     public var unexplainedMessage: String {
-        let gap = unexplainedBytes.byteString
+        let system = macOSBytes.byteString
         if fullDiskAccess {
-            return "About \(gap) is macOS itself (usually 12 to 20 GB), plus app settings and data spread across your Library that we don't list one by one."
+            return "\(system) is macOS itself. The other \(privateBytes.byteString) is app settings and data spread across your Library that Kipple doesn't list one by one."
         }
-        return "About \(gap) is either macOS itself (usually 12 to 20 GB) or in places macOS keeps private. Turn on Full Disk Access to see more of it."
+        return "\(system) is macOS itself. Kipple can't see inside the other \(privateBytes.byteString) yet: Desktop, Documents, Mail, Messages, backups and more are folders macOS keeps private until you allow Full Disk Access."
+    }
+
+    /// What a click on the "macOS itself" pebble says.
+    public var macOSMessage: String {
+        "The system itself: macOS, its apps and the files it needs to start. It lives on its own locked volume that no app can change, so there's nothing here to clean."
+    }
+
+    /// What a click on the private pebble says.
+    public var privateMessage: String {
+        if fullDiskAccess {
+            return "Settings, databases and data that apps keep across your Library. They're small one by one, so Kipple doesn't list them, and they're not safe to remove by hand."
+        }
+        return "Desktop, Documents, Downloads, Mail, Messages, iPhone backups and more. macOS keeps these folders private until you allow Full Disk Access, so Kipple can't tell what fills them yet."
     }
 }

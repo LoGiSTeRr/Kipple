@@ -93,7 +93,8 @@ public final class DiskScanner: Sendable {
         if env.measureContext {
             for (bi, bucket) in buckets.enumerated() {
                 for root in bucket.roots {
-                    for child in PathPattern.children(of: root).urls where !claimed.contains(child.path) {
+                    for child in PathPattern.children(of: root).urls
+                    where !claimed.contains(child.path) && !Self.asksForPermission(child, env: env) {
                         jobs.append(Job(
                             target: .context(bucket: bi), url: child,
                             excluding: Self.nested(in: child.path, from: claimed),
@@ -157,7 +158,8 @@ public final class DiskScanner: Sendable {
             context: buckets.map(\.bucket),
             disk: DiskInfo.current(for: env.home),
             fullDiskAccess: env.fullDiskAccess,
-            duration: Date().timeIntervalSince(started)
+            duration: Date().timeIntervalSince(started),
+            systemBytes: DiskInfo.systemVolumeUsedBytes()
         )
     }
 
@@ -303,7 +305,8 @@ public final class DiskScanner: Sendable {
     static func resolveLeftovers(
         _ culprit: Culprit, env: ScanEnvironment, installed: InstalledAppIndex, claimed: Set<String>
     ) -> Resolved {
-        let cutoff = Date().addingTimeInterval(-30 * 24 * 3600)
+        // Three months untouched: an app used now and then (a tax app, a camera tool) still looks alive.
+        let cutoff = Date().addingTimeInterval(-90 * 24 * 3600)
         var items: [ScanItem] = []
         for pattern in culprit.paths {
             // Other apps' containers can trigger a macOS prompt without Full Disk Access.
@@ -319,10 +322,10 @@ public final class DiskScanner: Sendable {
                     let modified = modificationDate(kid)
                     // Recently used folders are probably still used by something (a helper, a CLI).
                     if let modified, modified > cutoff { continue }
-                    let subtitle = modified.map {
-                        "Last changed \($0.formatted(date: .abbreviated, time: .omitted))"
-                    }
-                    items.append(ScanItem(id: kid.path, title: name, subtitle: subtitle, url: kid,
+                    // Second opinion: macOS knows the app somewhere Kipple didn't look (another drive, a custom folder).
+                    if installed.asksSystem && InstalledAppIndex.knownToSystem(name) { continue }
+                    // The row shows the date once, from `modified` ("changed 29 Jul 2022").
+                    items.append(ScanItem(id: kid.path, title: name, url: kid,
                                           bundleID: name, modified: modified, isSuggested: false))
                 }
             }
@@ -419,6 +422,22 @@ public final class DiskScanner: Sendable {
     struct BucketJob: Sendable {
         var bucket: ContextBucket
         var roots: [URL]
+    }
+
+    /// Media libraries that make macOS ask "Kipple would like to access your Photos / Apple Music library" the moment
+    /// they're read. Without Full Disk Access they're left alone: a cleaner shouldn't ask for your photos.
+    static func asksForPermission(_ url: URL, env: ScanEnvironment) -> Bool {
+        guard !env.fullDiskAccess else { return false }
+        let name = url.lastPathComponent.lowercased()
+        let parent = url.deletingLastPathComponent().lastPathComponent.lowercased()
+        if [".photoslibrary", ".photolibrary", ".musiclibrary", ".tvlibrary", ".migratedphotolibrary"].contains(where: { name.hasSuffix($0) }) {
+            return true
+        }
+        if name == "photo booth library" { return true }
+        // ~/Music/Music and ~/Music/iTunes hold the Music app's library; ~/Movies/TV holds the TV app's.
+        if parent == "music" && (name == "music" || name == "itunes") { return true }
+        if parent == "movies" && name == "tv" { return true }
+        return false
     }
 
     static func contextBuckets(env: ScanEnvironment) -> [BucketJob] {

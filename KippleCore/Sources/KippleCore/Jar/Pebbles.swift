@@ -34,6 +34,8 @@ public struct Pebble: Sendable, Identifiable, Hashable {
     public var isSafe: Bool { risk == .safe }
     public var isReview: Bool { risk == .review }
     public var isMovable: Bool { risk == .safe || risk == .review }
+    /// A system stone that isn't macOS itself: private folders, or app data spread across the Library.
+    public var isPrivate: Bool { kind == .system && id.hasPrefix(PebbleBuilder.privatePrefix) }
 
     /// The same pebble without these items (some of it was cleaned).
     public func removing(_ ids: Set<String>) -> Pebble {
@@ -80,6 +82,9 @@ public enum PebbleBuilder {
     public static let maxChunks = 6
     /// The Trash is shown as the bin beside the jar, never as a pebble inside it.
     public static let trashCulpritID = "trash"
+    /// Ids of the "macOS itself" stones, and of the private / other-app-data stones.
+    public static let systemPrefix = "system#"
+    public static let privatePrefix = "private#"
 
     public static func pebbles(from report: ScanReport) -> [Pebble] {
         var out: [Pebble] = []
@@ -121,10 +126,20 @@ public enum PebbleBuilder {
                 ))
             }
         }
-        for (n, bytes) in chunks(report.unexplainedBytes).enumerated() {
+        // The space nothing else explains, in two honest parts: macOS itself, and the rest (private folders
+        // without Full Disk Access, app data spread across the Library with it). Each stone carries its own name.
+        for (n, bytes) in chunks(report.macOSBytes).enumerated() {
             out.append(Pebble(
-                id: "system#\(n)", kind: .system, title: "macOS & other", shortName: n == 0 ? "macOS" : "", bytes: bytes,
+                id: "\(systemPrefix)\(n)", kind: .system, title: "macOS itself", shortName: n == 0 ? "macOS" : "", bytes: bytes,
                 risk: nil, category: .system, symbol: "gearshape", bundleID: nil, itemIDs: [], itemBytes: []
+            ))
+        }
+        for (n, bytes) in chunks(report.privateBytes).enumerated() {
+            out.append(Pebble(
+                id: "\(privatePrefix)\(n)", kind: .system, title: report.privateTitle,
+                shortName: n == 0 ? (report.fullDiskAccess ? "Other" : "Private") : "", bytes: bytes,
+                risk: nil, category: .system, symbol: report.fullDiskAccess ? "square.stack.3d.up" : "lock.fill",
+                bundleID: nil, itemIDs: [], itemBytes: []
             ))
         }
         return out

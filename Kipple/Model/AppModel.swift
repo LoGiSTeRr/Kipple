@@ -215,7 +215,32 @@ final class AppModel {
 
     func finishWelcome() {
         hasSeenWelcome = true
-        startScan()
+        refreshFullDiskAccess()
+        // Without Full Disk Access the access step comes first (RootView shows it); the scan starts from there.
+        if !needsAccessStep { startScan() }
+    }
+
+    /// Set by "Continue without it" on the access step, only for this launch: next time Kipple asks again,
+    /// because without access most of the disk stays a grey "private" stone.
+    var accessStepDismissed = false
+    /// A CI screenshot's model: views don't check the real disk or permissions.
+    @ObservationIgnored var isPreview = false
+    /// The "Kipple can check N more places" banner, closed with its ✕ (until next launch).
+    var accessBannerClosed = false
+
+    /// The full-window access step, before the scan: Kipple can't explain a Mac it can't see.
+    var needsAccessStep: Bool { hasSeenWelcome && !fullDiskAccess && !accessStepDismissed }
+
+    func continueWithoutAccess() {
+        accessStepDismissed = true
+        if phase == .idle { startScan() }
+    }
+
+    /// The access step noticed access turned on (it checks every second while it's up).
+    func accessGranted() {
+        guard fullDiskAccess else { return }
+        accessStepDismissed = true
+        if phase != .scanning { startScan() }
     }
 
     func startScan() {
@@ -280,6 +305,7 @@ final class AppModel {
         // The user just came back from System Settings with access turned on.
         if !had && fullDiskAccess && hasSeenWelcome {
             if case .fullDiskAccess = sheet { sheet = nil }
+            accessStepDismissed = true
             startScan()
         }
     }
@@ -627,6 +653,7 @@ final class AppModel {
         self.progress = progress
         self.fullDiskAccess = fullDiskAccess
         self.hasSeenWelcome = !welcome
+        isPreview = true
         if let report {
             jar.load(report: report, disk: disk, animated: false)
         } else if phase == .scanning {

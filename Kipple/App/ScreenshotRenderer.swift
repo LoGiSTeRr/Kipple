@@ -102,6 +102,10 @@ enum ScreenshotRenderer {
             Shot(name: "01-welcome", size: CGSize(width: 920, height: 780),
                   setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: true) },
                   view: { AnyView(RootView()) }),
+            // Right after Start, before the scan: Full Disk Access, asked for properly.
+            Shot(name: "01b-access", size: CGSize(width: 1000, height: 860),
+                  setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: false) },
+                  view: { AnyView(AccessStepView()) }),
             Shot(name: "02-scanning", size: CGSize(width: 980, height: 760),
                   setup: {
                       var p = ScanProgress.Snapshot()
@@ -175,11 +179,12 @@ enum ScreenshotRenderer {
             Shot(name: "11-full-disk-access", size: CGSize(width: 580, height: 740),
                   setup: sample.loaded,
                   view: { AnyView(FullDiskAccessView()) }),
-            Shot(name: "12-license", size: CGSize(width: 680, height: 800),
+            // 640 tall: the sheet must fit the smallest window (it once didn't, and "Not now" took no clicks).
+            Shot(name: "12-license", size: CGSize(width: 640, height: 640),
                   setup: { $0.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
                                           phase: .finished, fullDiskAccess: false, welcome: false) },
                   view: { AnyView(LicenseView()) }),
-            Shot(name: "12b-license-pro", size: CGSize(width: 680, height: 800),
+            Shot(name: "12b-license-pro", size: CGSize(width: 640, height: 640),
                   setup: sample.loaded,
                   view: { AnyView(LicenseView()) }),
             Shot(name: "13b-settings-free", size: CGSize(width: 520, height: 560),
@@ -447,7 +452,7 @@ struct SampleData {
             context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 41 * gb),
                       ContextBucket(id: "personal", name: "Your files", symbol: "person", bytes: 62 * gb,
                                     note: fda ? nil : "Desktop, Documents and Downloads are counted once Full Disk Access is on.")],
-            disk: disk, fullDiskAccess: fda, duration: 38
+            disk: disk, fullDiskAccess: fda, duration: 38, systemBytes: 14 * gb
         )
     }
 

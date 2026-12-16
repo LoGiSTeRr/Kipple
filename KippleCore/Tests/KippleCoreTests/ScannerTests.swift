@@ -71,7 +71,7 @@ final class ScannerTests: XCTestCase {
 
     func testLeftoversFindOnlyOldFoldersOfUninstalledApps() throws {
         let home = try TempHome()
-        let old = Date().addingTimeInterval(-90 * 86_400)
+        let old = Date().addingTimeInterval(-120 * 86_400)
         for name in ["com.gone.app", "com.installed.app", "com.apple.something", "Plain Folder", "com.gone.recent"] {
             try home.makeFile("Library/Application Support/\(name)/data.bin", bytes: 1_000)
         }
@@ -86,6 +86,36 @@ final class ScannerTests: XCTestCase {
                                                     claimed: [])
         XCTAssertEqual(resolved.result.items.map(\.title), ["com.gone.app"])
         XCTAssertFalse(resolved.result.items.first?.isSuggested ?? true)
+        XCTAssertNil(resolved.result.items.first?.subtitle, "the row shows the date once, from `modified`")
+        XCTAssertNotNil(resolved.result.items.first?.modified)
+    }
+
+    func testLeftoversNeedThreeMonthsOfSilence() throws {
+        let home = try TempHome()
+        for (name, days) in [("com.gone.twomonths", 60.0), ("com.gone.fourmonths", 120.0)] {
+            try home.makeFile("Library/Application Support/\(name)/data.bin", bytes: 1_000)
+            try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-days * 86_400)],
+                                                  ofItemAtPath: home.path("Library/Application Support/\(name)").path)
+        }
+        let culprit = Culprit(id: "l", name: "L", summary: "s", risk: .review, detector: .leftovers,
+                              paths: ["~/Library/Application Support"])
+        let resolved = DiskScanner.resolveLeftovers(culprit, env: env(home, fda: false),
+                                                    installed: InstalledAppIndex(bundleIDs: []), claimed: [])
+        XCTAssertEqual(resolved.result.items.map(\.title), ["com.gone.fourmonths"])
+    }
+
+    func testMediaLibrariesAreLeftAloneWithoutFullDiskAccess() throws {
+        let home = try TempHome()
+        let without = env(home, fda: false), with = env(home, fda: true)
+        let photos = home.path("Pictures/Photos Library.photoslibrary")
+        let music = home.path("Music/Music")
+        let tv = home.path("Movies/TV")
+        let plain = home.path("Pictures/Wallpapers")
+        XCTAssertTrue(DiskScanner.asksForPermission(photos, env: without), "reading it would show the Photos prompt")
+        XCTAssertTrue(DiskScanner.asksForPermission(music, env: without), "reading it would show the Apple Music prompt")
+        XCTAssertTrue(DiskScanner.asksForPermission(tv, env: without))
+        XCTAssertFalse(DiskScanner.asksForPermission(plain, env: without))
+        XCTAssertFalse(DiskScanner.asksForPermission(photos, env: with), "with Full Disk Access there's no prompt")
     }
 
     func testExcludePathsAreRespected() async throws {
