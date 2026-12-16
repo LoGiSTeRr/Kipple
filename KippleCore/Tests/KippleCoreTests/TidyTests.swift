@@ -395,6 +395,17 @@ final class DuplicateTests: XCTestCase {
         XCTAssertTrue(groups.isEmpty, "identical files inside node_modules belong to the project")
     }
 
+    func testTheMusicLibraryIsLeftAlone() async throws {
+        let home = try TempHome()
+        let song = try home.makeFile("Music/Music/Media.localized/Music/Artist/Album/song.m4a", bytes: 9_000)
+        try Data(contentsOf: song).write(to: home.path("Music/song copy.m4a"))
+        let groups = await DuplicateFinder.find(in: [home.path("Music")])
+        XCTAssertTrue(groups.isEmpty, "the Music app manages its own library: a copy inside it isn't Kipple's to remove")
+        XCTAssertTrue(MediaLibrary.isAppManaged(home.path("Music/Music")))
+        XCTAssertTrue(MediaLibrary.isAppManaged(home.path("Pictures/Photos Library.photoslibrary")))
+        XCTAssertFalse(MediaLibrary.isAppManaged(home.path("Music/Podcasts I made")))
+    }
+
     func testACopyThatChangedSinceTheSearchStays() async throws {
         let home = try TempHome()
         let original = try home.makeFile("Documents/a.bin", bytes: 10_000)

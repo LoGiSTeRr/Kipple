@@ -427,17 +427,7 @@ public final class DiskScanner: Sendable {
     /// Media libraries that make macOS ask "Kipple would like to access your Photos / Apple Music library" the moment
     /// they're read. Without Full Disk Access they're left alone: a cleaner shouldn't ask for your photos.
     static func asksForPermission(_ url: URL, env: ScanEnvironment) -> Bool {
-        guard !env.fullDiskAccess else { return false }
-        let name = url.lastPathComponent.lowercased()
-        let parent = url.deletingLastPathComponent().lastPathComponent.lowercased()
-        if [".photoslibrary", ".photolibrary", ".musiclibrary", ".tvlibrary", ".migratedphotolibrary"].contains(where: { name.hasSuffix($0) }) {
-            return true
-        }
-        if name == "photo booth library" { return true }
-        // ~/Music/Music and ~/Music/iTunes hold the Music app's library; ~/Movies/TV holds the TV app's.
-        if parent == "music" && (name == "music" || name == "itunes") { return true }
-        if parent == "movies" && name == "tv" { return true }
-        return false
+        !env.fullDiskAccess && MediaLibrary.isAppManaged(url)
     }
 
     static func contextBuckets(env: ScanEnvironment) -> [BucketJob] {

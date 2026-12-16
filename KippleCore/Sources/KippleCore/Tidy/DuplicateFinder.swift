@@ -171,7 +171,9 @@ public enum DuplicateFinder {
         while let next = e.nextObject() {
             if Task.isCancelled { return [] }
             guard let url = next as? URL, let v = try? url.resourceValues(forKeys: Set(keys)) else { continue }
-            if v.isDirectory == true, toolFolders.contains(url.lastPathComponent.lowercased()) {
+            // Project tool folders, and libraries apps manage (Music, TV): a "duplicate" there is the app's business,
+            // and removing one breaks its library.
+            if v.isDirectory == true, toolFolders.contains(url.lastPathComponent.lowercased()) || MediaLibrary.isAppManaged(url) {
                 e.skipDescendants()
                 continue
             }

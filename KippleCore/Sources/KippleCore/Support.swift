@@ -44,6 +44,26 @@ public struct DiskInfo: Sendable, Equatable {
     public static let typicalSystemBytes: Int64 = 15_000_000_000
 }
 
+// MARK: - Media libraries
+
+/// Libraries that apps manage themselves (Photos, Music, TV, Photo Booth). Kipple never reaches inside them:
+/// files there aren't the user's to move one by one, and without Full Disk Access merely reading them makes macOS
+/// ask "Kipple would like to access your Photos / Apple Music library".
+public enum MediaLibrary {
+    public static func isAppManaged(_ url: URL) -> Bool {
+        let name = url.lastPathComponent.lowercased()
+        let parent = url.deletingLastPathComponent().lastPathComponent.lowercased()
+        if [".photoslibrary", ".photolibrary", ".musiclibrary", ".tvlibrary", ".migratedphotolibrary"].contains(where: { name.hasSuffix($0) }) {
+            return true
+        }
+        if name == "photo booth library" { return true }
+        // ~/Music/Music and ~/Music/iTunes hold the Music app's library; ~/Movies/TV holds the TV app's.
+        if parent == "music" && (name == "music" || name == "itunes") { return true }
+        if parent == "movies" && name == "tv" { return true }
+        return false
+    }
+}
+
 // MARK: - Full Disk Access
 
 public enum FullDiskAccess {

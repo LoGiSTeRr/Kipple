@@ -329,7 +329,7 @@ struct FixConfirmationView: View {
                     InfoRow(symbol: "app.badge.checkmark", tint: Paper.amber,
                             text: "\(ListFormatter.localizedString(byJoining: runningApps)) \(runningApps.count == 1 ? "is" : "are") open. Quit \(runningApps.count == 1 ? "it" : "them") first, so they don't make these files again while Kipple works.")
                 }
-                FactRow(facts: (isPermanent ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
+                FactRow(facts: (isPermanent || isEmptyTrash ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
                         + [Fact("lock.shield.fill", "Never Photos, Messages, Mail or passwords")])
             }
 

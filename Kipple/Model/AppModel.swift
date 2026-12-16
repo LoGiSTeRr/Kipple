@@ -289,7 +289,9 @@ final class AppModel {
     }
 
     func refreshFullDiskAccess() {
-        fullDiskAccess = FullDiskAccess.isGranted()
+        // The access step asks every second: an @Observable write redraws even when the value is the same.
+        let now = FullDiskAccess.isGranted()
+        if now != fullDiskAccess { fullDiskAccess = now }
     }
 
     private func appBecameActive() {
