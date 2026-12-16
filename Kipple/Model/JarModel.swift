@@ -205,6 +205,18 @@ final class JarModel {
 
     func icon(for pebble: Pebble) -> NSImage? { pebble.bundleID.flatMap { iconFor?($0) } }
 
+    /// Apps, your files, macOS and private folders are split into several stones of the same name. For one of
+    /// those, the size of all of them together, so a tooltip can say "70 GB of 405 GB" instead of leaving three
+    /// identically named stones with three different sizes. Nil for a stone that stands alone.
+    func wholeBytes(of pebble: Pebble) -> Int64? {
+        if case .found = pebble.kind { return nil }
+        guard let cut = pebble.id.lastIndex(of: "#") else { return nil }
+        let prefix = pebble.id[...cut]
+        let siblings = stones.filter { $0.pebble.id.hasPrefix(prefix) }
+        guard siblings.count > 1 else { return nil }
+        return siblings.reduce(0) { $0 + $1.pebble.bytes }
+    }
+
     func look(for pebble: Pebble) -> StoneColors.Look {
         let tint = pebble.bundleID.flatMap { id in icon(for: pebble).flatMap { IconTint.tint(for: $0, key: id) } }
         return StoneColors.look(for: pebble, iconTint: tint)
@@ -666,6 +678,11 @@ final class JarModel {
     }
 
     func previewHover() { hoverID = biggestSafe.map { stones[$0].id } }
+
+    /// Screenshots: hovering the biggest of the grey "private" stones (one of several with the same name).
+    func previewHoverPrivate() {
+        hoverID = stones.filter(\.pebble.isPrivate).max { $0.pebble.bytes < $1.pebble.bytes }?.id
+    }
 
     func previewDrag() {
         guard let i = biggestSafe else { return }

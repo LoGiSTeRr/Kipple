@@ -270,6 +270,29 @@ enum ScreenshotRenderer {
                       m.sidebarSelection = .history
                   },
                   view: { AnyView(AppShell()) }),
+            // Hovering one of the grey stones without Full Disk Access: its part, and the whole.
+            Shot(name: "04h-storage-hover-private", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      m.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
+                                    phase: .finished, fullDiskAccess: false, welcome: false)
+                      m.jar.previewHoverPrivate()
+                  },
+                  view: { AnyView(MainView()) }),
+            // The leftovers of an app that's gone (what the first tester cleaned).
+            Shot(name: "06b-detail-leftovers", size: CGSize(width: 660, height: 680),
+                  setup: sample.loaded,
+                  view: { AnyView(DetailHost(id: "leftovers")) }),
+            // A click on a grey stone (a popover in the app): what it is, and what to do.
+            Shot(name: "22-jar-info-private", size: CGSize(width: 380, height: 300),
+                  setup: { $0.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
+                                          phase: .finished, fullDiskAccess: false, welcome: false) },
+                  view: { AnyView(JarInfoView(info: JarInfo(id: "private#0", kind: .hidden, bytes: 162 * sample.gb, anchor: .center))) }),
+            Shot(name: "22b-jar-info-macos", size: CGSize(width: 380, height: 300),
+                  setup: sample.loaded,
+                  view: { AnyView(JarInfoView(info: JarInfo(id: "system#0", kind: .system, bytes: 14 * sample.gb, anchor: .center))) }),
+            Shot(name: "22c-jar-info-apps", size: CGSize(width: 380, height: 300),
+                  setup: sample.loaded,
+                  view: { AnyView(JarInfoView(info: JarInfo(id: "apps#0", kind: .apps, bytes: 41 * sample.gb, anchor: .center))) }),
             // "Continue without it": are you sure?
             Shot(name: "01c-access-skip", size: CGSize(width: 560, height: 560),
                   setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: false) },
@@ -424,10 +447,10 @@ struct SampleData {
     }
 
     private func item(_ title: String, _ gbSize: Double, subtitle: String? = nil, bundleID: String? = nil,
-                      suggested: Bool = true, path: String? = nil) -> ScanItem {
+                      suggested: Bool = true, path: String? = nil, modified: Date? = nil) -> ScanItem {
         ScanItem(id: path ?? title, title: title, subtitle: subtitle,
                  url: URL(fileURLWithPath: path ?? "/tmp/\(title)"), bundleID: bundleID,
-                 bytes: Int64(gbSize * Double(gb)), isSuggested: suggested)
+                 bytes: Int64(gbSize * Double(gb)), modified: modified, isSuggested: suggested)
     }
 
     func report(fda: Bool) -> ScanReport {
@@ -451,7 +474,7 @@ struct SampleData {
             result("simulator-runtimes", [item("iOS 17.2", 7.1, subtitle: "No simulators use this", suggested: true),
                                           item("iOS 18.4", 8.3, subtitle: "Used by 4 simulators", suggested: false)]),
             result("docker-disk", [item("Docker disk", 31.4)]),
-            result("leftovers", [item("com.oldvendor.photoeditor", 3.8, subtitle: "Last changed 2 Feb 2024", suggested: false)]),
+            result("leftovers", [item("com.oldvendor.photoeditor", 3.8, suggested: false, modified: date(2024, 2, 2))]),
             result("tm-snapshots", [
                 ScanItem(id: "2026-12-08-101010", title: "Snapshot from 8 Dec 2026 at 10:10", token: "2026-12-08-101010"),
                 ScanItem(id: "2026-12-09-091500", title: "Snapshot from 9 Dec 2026 at 09:15", token: "2026-12-09-091500"),

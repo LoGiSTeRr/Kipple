@@ -126,11 +126,8 @@ struct JarHeader: View {
             return "\(model.progress.filesVisited.formatted()) files looked at · \(model.progress.bytesMeasured.byteString)\(now)"
         }
         guard let disk = model.disk else { return "" }
-        let trash = model.jar.trashBytes
-        if model.jar.cleanedBytes > 0 && trash > 0 {
-            return "\(disk.availableBytes.byteString) free now · \(trash.byteString) more once you empty the Trash"
-        }
-        if model.safeFoundBytes > 0 {
+        // After a clean, the Trash side of things is said once, under the big number and by the bin.
+        if model.safeFoundBytes > 0 && model.jar.cleanedBytes == 0 {
             return "\(disk.availableBytes.byteString) free · \(model.safeFoundBytes.byteString) is safe to clean"
         }
         return "\(disk.availableBytes.byteString) free of \(disk.totalBytes.byteString)"
@@ -471,12 +468,12 @@ struct JarPainter {
                                                   startPoint: CGPoint(x: 0, y: y - 36), endPoint: CGPoint(x: 0, y: y + 36)))
                 inside.fill(Path(CGRect(x: 20, y: y - 0.75, width: 340, height: 1.5)), with: .color(Color(nsColor: glow)))
             }
-            // Room again, written on the glass. Space in the Trash only comes back once it's emptied.
+            // What the user cleaned, written on the glass. Not the room it makes: that sat a hair away from the
+            // free-space number beside the jar (33.9 GB next to 33.8 GB) and read as a mistake.
             if jar.cleanedBytes > 0 && !jar.isEmpty {
-                let room = (model.disk?.availableBytes ?? 0) + jar.trashBytes
-                let caption = jar.trashBytes > 0 ? "OF ROOM ONCE THE TRASH IS EMPTIED" : "OF ROOM"
+                let caption = "CLEANED"
                 let y = max(150, jar.pileTop - 40)
-                inside.draw(Text(room.byteString).font(.serif(30)).foregroundStyle(Paper.accent), at: CGPoint(x: 190, y: y), anchor: .bottom)
+                inside.draw(Text(jar.cleanedBytes.byteString).font(.serif(30)).foregroundStyle(Paper.accent), at: CGPoint(x: 190, y: y), anchor: .bottom)
                 inside.draw(Text(caption).font(.system(size: 9.5, weight: .semibold)).kerning(1.2).foregroundStyle(Paper.accent.opacity(0.85)),
                             at: CGPoint(x: 190, y: y + 6), anchor: .top)
             }
@@ -1029,7 +1026,8 @@ struct PebbleTip: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(revealed ? p.title : "Something Kipple hasn't named yet").font(.system(size: 13, weight: .semibold))
                     .lineLimit(2)
-                Text(p.bytes.byteString).font(.system(size: 12)).foregroundStyle(.white.opacity(0.75)).monospacedDigit()
+                Text(model.jar.wholeBytes(of: p).map { "\(p.bytes.byteString) of \($0.byteString) in all" } ?? p.bytes.byteString)
+                    .font(.system(size: 12)).foregroundStyle(.white.opacity(0.75)).monospacedDigit()
                 if revealed { riskChip }
                 if revealed, let culprit, !culprit.summary.isEmpty {
                     Text(culprit.summary).font(.system(size: 12)).foregroundStyle(.white.opacity(0.88))
