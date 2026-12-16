@@ -470,6 +470,13 @@ struct FixResultView: View {
                         }
                     }
                     .frame(maxHeight: 160)
+                    Button("Tell Daniel about it") {
+                        let lines = summary.failures.prefix(8).map { "- \(model.identity.displayName(for: $0.item)): \($0.reason)" }
+                        model.support.start(with: "Some things stayed where they were:\n" + lines.joined(separator: "\n") + "\n\n")
+                        model.sheet = nil
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Paper.accent)
                 }
                 .card(padding: 14, radius: 12)
             }

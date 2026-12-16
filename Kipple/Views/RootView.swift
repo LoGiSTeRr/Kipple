@@ -55,6 +55,8 @@ struct AppShell: View {
                 DuplicatesView()
             case .history:
                 HistoryView()
+            case .support:
+                SupportView()
             }
         }
     }
@@ -99,6 +101,11 @@ struct Sidebar: View {
                     .tag(SidebarItem.duplicates)
                 Label("History", systemImage: "clock.arrow.circlepath")
                     .tag(SidebarItem.history)
+            }
+            Section("Help") {
+                Label("Talk to Daniel", systemImage: "bubble.left.and.text.bubble.right")
+                    .badge(model.support.unread)
+                    .tag(SidebarItem.support)
             }
         }
         .listStyle(.sidebar)

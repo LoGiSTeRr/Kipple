@@ -41,7 +41,7 @@ struct KippleApp: App {
                 Button("Show the Storage Tip Again") { UserDefaults.standard.set(false, forKey: "jarHintSeen") }
                 Link("Privacy", destination: URL(string: "https://kippleclean.app/privacy.html")!)
                 Divider()
-                Link("Contact Support", destination: URL(string: "mailto:hello@kippleclean.app")!)
+                TalkButton(model: model)
             }
             CommandGroup(after: .newItem) {
                 Button("Scan Again") { model.startScan() }
@@ -109,6 +109,7 @@ private struct GoButtons: View {
             }
             go("Duplicates", .duplicates, "3")
             go("History", .history, "4")
+            go("Talk to Daniel", .support, "5")
         }
         .disabled(!model.hasSeenWelcome)
     }
@@ -119,6 +120,19 @@ private struct GoButtons: View {
             model.sidebarSelection = item
         }
         .keyboardShortcut(key)
+    }
+}
+
+/// Help › Talk to Daniel…: the support tab, from anywhere.
+private struct TalkButton: View {
+    let model: AppModel
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        Button("Talk to Daniel…") {
+            openWindow(id: WindowID.main)
+            model.sidebarSelection = .support
+        }
+        .disabled(!model.hasSeenWelcome)
     }
 }
 

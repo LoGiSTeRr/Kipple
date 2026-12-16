@@ -265,7 +265,7 @@ struct SettingsView: View {
                 if !model.fullDiskAccess {
                     Button("Turn on Full Disk Access…") { show(.fullDiskAccess) }
                 }
-                Text("Your files never leave this Mac. Kipple goes online only to check its license and updates. No analytics, no account.")
+                Text("Your files never leave this Mac. Kipple goes online only for its license, updates, and messages you send Daniel. No analytics, no account.")
                     .font(.caption).foregroundStyle(Paper.muted)
             } header: {
                 Text("Privacy")

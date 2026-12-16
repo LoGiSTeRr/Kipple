@@ -58,5 +58,8 @@
 	<!-- The license server (server/license, a Cloudflare Worker). Empty: debug builds use a stub, releases stay Free. -->
 	<key>KippleLicenseServer</key>
 	<string></string>
+	<!-- "Talk to Daniel" (server/support, a Cloudflare Worker). Empty: the tab opens a pre-filled email instead. -->
+	<key>KippleSupportServer</key>
+	<string></string>
 </dict>
 </plist>

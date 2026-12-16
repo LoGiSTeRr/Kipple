@@ -10,6 +10,7 @@ enum SidebarItem: Hashable {
     case tidy(String)
     case duplicates
     case history
+    case support
 }
 
 /// A folder Kipple can tidy.

@@ -1,0 +1,16 @@
+# Kipple "Talk to Daniel" (Cloudflare Worker). See README.md.
+name = "kipple-support"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Not secret. The Resend API key is, and never goes in this file:
+#   npx wrangler secret put RESEND_API_KEY
+[vars]
+FOUNDER_EMAIL = ""   # where messages go, and the only address whose replies count as the founder's (verified in Email Routing)
+FOUNDER_NAME = "Daniel"
+MAIL_DOMAIN = "kippleclean.app"
+
+# Conversations. Create once with `npx wrangler kv namespace create THREADS` and paste the id here.
+[[kv_namespaces]]
+binding = "THREADS"
+id = ""

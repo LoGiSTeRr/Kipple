@@ -8,6 +8,7 @@ struct AccessStepView: View {
     @Environment(AppModel.self) private var model
     @State private var opened = false
     @State private var appeared = Motion.isStatic
+    @State private var askingToSkip = false
 
     var body: some View {
         ScrollView {
@@ -45,7 +46,7 @@ struct AccessStepView: View {
                         .transition(.opacity)
                     }
 
-                    Button("Continue without it") { model.continueWithoutAccess() }
+                    Button("Continue without it") { askingToSkip = true }
                         .buttonStyle(.plain)
                         .font(.callout)
                         .foregroundStyle(Paper.muted)
@@ -58,6 +59,18 @@ struct AccessStepView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Paper.background)
+        .sheet(isPresented: $askingToSkip) {
+            SkipAccessView(
+                turnOn: {
+                    askingToSkip = false
+                    opened = true
+                    model.openFullDiskAccessSettings()
+                },
+                skip: {
+                    askingToSkip = false
+                    model.continueWithoutAccess()
+                })
+        }
         .animation(.easeInOut(duration: 0.25), value: opened)
         .onAppear {
             guard !appeared else { return }
@@ -75,5 +88,67 @@ struct AccessStepView: View {
                 try? await Task.sleep(for: .seconds(1))
             }
         }
+    }
+}
+
+/// "Continue without it": are you sure? Two jars side by side say why Kipple really needs it.
+struct SkipAccessView: View {
+    let turnOn: () -> Void
+    let skip: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 22) {
+            VStack(spacing: 6) {
+                Text("Continue without it?").font(.serif(26)).foregroundStyle(Paper.ink)
+                Text("Kipple would see only a small part of your Mac.").foregroundStyle(Paper.muted)
+            }
+            .multilineTextAlignment(.center)
+
+            HStack(alignment: .top, spacing: 18) {
+                side(title: "Without it", hidden: true, tint: Paper.muted, facts: [
+                    Fact("eye.slash.fill", "Desktop, Documents hidden", tint: Paper.muted),
+                    Fact("eye.slash.fill", "Backups, Mail, Messages hidden", tint: Paper.muted),
+                    Fact("questionmark.circle.fill", "Most of the disk: grey", tint: Paper.muted),
+                ])
+                side(title: "With it", hidden: false, tint: Paper.accent, facts: [
+                    Fact("checkmark.circle.fill", "Every big thing named"),
+                    Fact("sparkles", "The biggest space hogs found"),
+                    Fact("eye.fill", "Still names and sizes only"),
+                ])
+            }
+
+            HStack(spacing: 10) {
+                Button("Continue Anyway", action: skip)
+                    .buttonStyle(LineButtonStyle())
+                Spacer()
+                Button(action: turnOn) {
+                    Text("Turn It On").frame(minWidth: 140)
+                }
+                .buttonStyle(InkButtonStyle(fill: Paper.accent))
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(28)
+        .frame(width: 560)
+        .background(Paper.background)
+        .onExitCommand { dismiss() }   // Esc: back to the access step
+    }
+
+    private func side(title: String, hidden: Bool, tint: Color, facts: [Fact]) -> some View {
+        VStack(spacing: 12) {
+            Text(title).font(.headline).foregroundStyle(tint)
+            MiniJar(hidden: hidden)
+                .frame(width: 110, height: 150)
+                .opacity(hidden ? 0.9 : 1)
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(facts, id: \.text) { FactChip(fact: $0) }
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity)
+        .background(Paper.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(hidden ? Paper.ink.opacity(0.1) : Paper.accent.opacity(0.5), lineWidth: hidden ? 1 : 1.5))
     }
 }

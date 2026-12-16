@@ -34,10 +34,36 @@ public struct DiskInfo: Sendable, Equatable {
     /// used blocks (the free blocks are the shared container's), so this is the system's size, not the whole disk.
     /// Nil when the number isn't plausible (another layout, a test machine): callers fall back to an estimate.
     public static func systemVolumeUsedBytes() -> Int64? {
+        for used in [volumeSpaceUsed("/"), statfsUsed("/")].compactMap({ $0 }) where plausibleSystem.contains(used) {
+            return used
+        }
+        return nil
+    }
+
+    static let plausibleSystem: ClosedRange<Int64> = 4_000_000_000...80_000_000_000
+
+    /// APFS's own per-volume number (ATTR_VOL_SPACEUSED): what this one volume uses, not the shared container.
+    static func volumeSpaceUsed(_ path: String) -> Int64? {
+        var request = attrlist()
+        request.bitmapcount = 5                                   // ATTR_BIT_MAP_COUNT
+        request.volattr = attrgroup_t(0x8000_0000 | 0x0080_0000)  // ATTR_VOL_INFO | ATTR_VOL_SPACEUSED
+        var buffer = [UInt8](repeating: 0, count: 32)
+        let ok = buffer.withUnsafeMutableBytes { raw in getattrlist(path, &request, raw.baseAddress, raw.count, 0) } == 0
+        guard ok else { return nil }
+        // The reply: a UInt32 length, then the off_t.
+        let used = buffer.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 4, as: Int64.self) }
+        return used > 0 ? used : nil
+    }
+
+    static func statfsUsed(_ path: String) -> Int64? {
         var s = statfs()
-        guard statfs("/", &s) == 0 else { return nil }
-        let used = (Int64(s.f_blocks) - Int64(s.f_bfree)) * Int64(s.f_bsize)
-        return (4_000_000_000...80_000_000_000).contains(used) ? used : nil
+        guard statfs(path, &s) == 0 else { return nil }
+        return (Int64(s.f_blocks) - Int64(s.f_bfree)) * Int64(s.f_bsize)
+    }
+
+    /// For the CI benchmark: what each way of measuring the system volume says.
+    public static func systemVolumeProbe() -> String {
+        "getattrlist \(volumeSpaceUsed("/").map { $0.byteString } ?? "none"), statfs \(statfsUsed("/").map { $0.byteString } ?? "none")"
     }
 
     /// When the system volume can't be measured: the usual size of macOS 14 and 15.

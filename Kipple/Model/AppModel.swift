@@ -124,6 +124,8 @@ final class AppModel {
     @ObservationIgnored let removalLog = RemovalLog()
     @ObservationIgnored let identity = AppIdentityProvider()
     @ObservationIgnored let tidy = TidyModel()
+    /// "Talk to Daniel": messages to the founder and his replies.
+    @ObservationIgnored let support = SupportModel()
     /// The Storage jar. It only shows what the scan found and what the user cleaned.
     @ObservationIgnored let jar = JarModel()
     @ObservationIgnored private var scanTask: Task<Void, Never>?
@@ -157,6 +159,8 @@ final class AppModel {
         // Faking the value only lasts until that check: the service itself decides.
         if let label = defaults.string(forKey: DefaultsKey.lastLicensee) { licenseState = .pro(licensee: label) }
         tidy.app = self
+        support.app = self
+        if support.hasConversation { Task { await self.support.refresh() } }
         let identity = self.identity
         jar.iconFor = { identity.identity(for: $0)?.icon }
         Task { await self.loadLicense() }
@@ -301,6 +305,8 @@ final class AppModel {
         }
         let had = fullDiskAccess
         let availableBefore = disk?.availableBytes
+        // A reply from Daniel may have come in while Kipple was in the background.
+        if support.hasConversation { Task { await support.refresh() } }
         refreshFullDiskAccess()
         refreshDisk()
         refreshTrash(availableBefore: availableBefore)

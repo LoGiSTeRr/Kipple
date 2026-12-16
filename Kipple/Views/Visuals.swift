@@ -74,7 +74,11 @@ struct MiniJar: View {
         return world.bodies.enumerated().map { (x: $1.x, y: $1.y, r: $1.radius, color: colors[$0 % colors.count]) }
     }()
 
+    /// Most of the jar unknown: the big stones grey, as Kipple sees a Mac without Full Disk Access.
+    var hidden = false
     @Environment(\.colorScheme) private var scheme
+
+    init(hidden: Bool = false) { self.hidden = hidden }
 
     var body: some View {
         let dark = scheme == .dark
@@ -84,8 +88,8 @@ struct MiniJar: View {
             ctx.fill(JarShape.outer, with: .color(.white.opacity(dark ? 0.05 : 0.34)))
             ctx.drawLayer { inside in
                 inside.clip(to: JarShape.inner)
-                for p in Self.pebbles {
-                    let base = Paper.hex(p.color)
+                for (i, p) in Self.pebbles.enumerated() {
+                    let base = Paper.hex(hidden && i < 12 ? 0xB3AC9F : p.color)
                     let rect = CGRect(x: p.x - p.r, y: p.y - p.r, width: p.r * 2, height: p.r * 2)
                     inside.fill(Path(ellipseIn: rect), with: .radialGradient(
                         Gradient(colors: [Color(nsColor: base.blended(withFraction: 0.42, of: .white) ?? base), Color(nsColor: base),

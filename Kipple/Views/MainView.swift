@@ -54,6 +54,8 @@ struct MainView: View {
                                 Label("Kipple couldn't finish looking: \(message)", systemImage: "exclamationmark.triangle.fill")
                                     .foregroundStyle(Paper.red)
                                 Spacer(minLength: 8)
+                                Button("Tell Daniel") { model.support.start(with: "The scan stopped with: \(message)\n\n") }
+                                    .buttonStyle(.plain).foregroundStyle(Paper.accent)
                                 Button("Try Again") { model.startScan() }
                                     .buttonStyle(LineButtonStyle(compact: true))
                             }

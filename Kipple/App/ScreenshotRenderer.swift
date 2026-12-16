@@ -34,6 +34,7 @@ enum ScreenshotRenderer {
                     "- Disk: \(report.disk.map { "\($0.usedBytes.byteString) used of \($0.totalBytes.byteString), \($0.availableBytes.byteString) free" } ?? "unknown")",
                     "- Found by culprits: \(report.culpritBytes.byteString); context: \(report.contextBytes.byteString); unexplained: \(report.unexplainedBytes.byteString)",
                     "- Of that, macOS itself: \(report.macOSBytes.byteString) (\(report.systemBytes == nil ? "estimated, the system volume couldn't be measured" : "measured from the system volume")); \(report.privateTitle.lowercased()): \(report.privateBytes.byteString)",
+                    "- System volume probe: \(DiskInfo.systemVolumeProbe())",
                     "",
                     "| Culprit | Status | Size | Items | Biggest item |",
                     "|---|---|---|---|---|",
@@ -267,6 +268,29 @@ enum ScreenshotRenderer {
                       m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: nil, phase: .idle,
                                          batches: sample.batches())
                       m.sidebarSelection = .history
+                  },
+                  view: { AnyView(AppShell()) }),
+            // "Continue without it": are you sure?
+            Shot(name: "01c-access-skip", size: CGSize(width: 560, height: 560),
+                  setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: false) },
+                  view: { AnyView(SkipAccessView(turnOn: {}, skip: {})) }),
+            // Talk to Daniel: the first visit, then a conversation.
+            Shot(name: "21-support-new", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.support.loadPreview([])
+                      m.sidebarSelection = .support
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "21b-support-chat", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.support.loadPreview([
+                          SupportMessage(id: "1", from: "you", text: "Love the jar! Where do sorted files go by default?", at: "2026-12-16T21:04:00Z"),
+                          SupportMessage(id: "2", from: "daniel", text: "Thank you! Into Documents, one folder per kind (Invoices, Receipts, Travel…). You can change it in Settings › Tidy.", at: "2026-12-16T21:31:00Z"),
+                          SupportMessage(id: "3", from: "you", text: "Perfect, found it. Thanks!", at: "2026-12-16T21:33:00Z"),
+                      ], email: "anna@example.com")
+                      m.sidebarSelection = .support
                   },
                   view: { AnyView(AppShell()) }),
         ]

@@ -1,0 +1,192 @@
+import SwiftUI
+import AppKit
+import KippleCore
+
+/// One message in the "Talk to Daniel" conversation.
+struct SupportMessage: Identifiable, Codable, Equatable, Sendable {
+    let id: String
+    /// "you" or "daniel".
+    let from: String
+    let text: String
+    let at: String
+
+    var isMine: Bool { from == "you" }
+    var date: Date? { ISO8601DateFormatter.withFractions.date(from: at) ?? ISO8601DateFormatter().date(from: at) }
+}
+
+private extension ISO8601DateFormatter {
+    nonisolated(unsafe) static let withFractions: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+}
+
+private struct ThreadResponse: Decodable {
+    var ok: Bool
+    var messages: [SupportMessage]?
+    var email: String?
+}
+
+/// "Talk to Daniel": write to the founder from inside the app, no account, nothing to fill in but the message.
+/// Replies come back into this tab (and by email, when the person left one). See server/support.
+@MainActor
+@Observable
+final class SupportModel {
+    var messages: [SupportMessage] = []
+    var draft = ""
+    var email: String = UserDefaults.standard.string(forKey: Keys.email) ?? "" {
+        didSet { UserDefaults.standard.set(email, forKey: Keys.email) }
+    }
+    /// Kipple's version, macOS, Free/Pro, Full Disk Access: helps answer, shown to the person before sending.
+    var attachDetails = true
+    private(set) var sending = false
+    var error: String?
+    /// Replies the person hasn't seen yet (the sidebar badge).
+    private(set) var unread = 0
+
+    @ObservationIgnored weak var app: AppModel?
+    @ObservationIgnored private var lastSeenID: String? = UserDefaults.standard.string(forKey: Keys.seen)
+
+    private enum Keys {
+        static let thread = "supportThread", email = "supportEmail", seen = "supportSeen"
+    }
+
+    /// The support server (server/support). Empty in Info.plist: sending opens a pre-filled email instead.
+    let endpoint: URL? = {
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: "KippleSupportServer") as? String,
+              let url = URL(string: raw), url.scheme == "https" else { return nil }
+        return url
+    }()
+
+    var isLive: Bool { endpoint != nil }
+    var hasConversation: Bool { UserDefaults.standard.string(forKey: Keys.thread) != nil }
+
+    /// The conversation's id: 32 random hex characters, made once. Knowing it is what lets you read it.
+    private var threadID: String {
+        if let id = UserDefaults.standard.string(forKey: Keys.thread) { return id }
+        let id = (UUID().uuidString + UUID().uuidString).replacingOccurrences(of: "-", with: "").lowercased().prefix(32)
+        UserDefaults.standard.set(String(id), forKey: Keys.thread)
+        return String(id)
+    }
+
+    var emailLooksValid: Bool {
+        let e = email.trimmingCharacters(in: .whitespaces)
+        return e.isEmpty || e.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$"#, options: .regularExpression) != nil
+    }
+
+    var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !sending && emailLooksValid }
+
+    /// What "Mac details" sends, so the person can see it.
+    var details: [(String, String)] {
+        let info = Bundle.main.infoDictionary ?? [:]
+        let version = "\(info["CFBundleShortVersionString"] as? String ?? "?") (\(info["CFBundleVersion"] as? String ?? "?"))"
+        var out: [(String, String)] = [
+            ("Kipple", version),
+            ("macOS", ProcessInfo.processInfo.operatingSystemVersionString),
+            ("Mac", Self.model),
+        ]
+        if let app {
+            out.append(("Plan", app.isPro ? "Pro" : "Free"))
+            out.append(("Full Disk Access", app.fullDiskAccess ? "on" : "off"))
+            if let disk = app.disk { out.append(("Disk", "\(disk.availableBytes.byteString) free of \(disk.totalBytes.byteString)")) }
+        }
+        return out
+    }
+
+    private static let model: String = {
+        var size = 0
+        sysctlbyname("hw.model", nil, &size, nil, 0)
+        guard size > 0 else { return "Mac" }
+        var chars = [CChar](repeating: 0, count: size)
+        sysctlbyname("hw.model", &chars, &size, nil, 0)
+        return String(cString: chars)
+    }()
+
+    // MARK: Talking to the server
+
+    func refresh() async {
+        guard let endpoint, hasConversation else { return }
+        var request = URLRequest(url: endpoint.appendingPathComponent("v1/threads/\(threadID)"))
+        request.timeoutInterval = 15
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let thread = try? JSONDecoder().decode(ThreadResponse.self, from: data), thread.ok else { return }
+        apply(thread)
+    }
+
+    func send() async {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard canSend, !text.isEmpty else { return }
+        guard let endpoint else {
+            openMail(text)
+            return
+        }
+        sending = true
+        error = nil
+        defer { sending = false }
+        var request = URLRequest(url: endpoint.appendingPathComponent("v1/threads/\(threadID)/messages"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = 20
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        var body: [String: Any] = ["text": text]
+        let mail = email.trimmingCharacters(in: .whitespaces)
+        if !mail.isEmpty { body["email"] = mail }
+        if attachDetails { body["info"] = Dictionary(details, uniquingKeysWith: { a, _ in a }) }
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200,
+                  let thread = try? JSONDecoder().decode(ThreadResponse.self, from: data), thread.ok else {
+                error = "Couldn't send it. Your message is still here: try again in a moment."
+                return
+            }
+            draft = ""
+            apply(thread)
+            markSeen()
+        } catch {
+            self.error = "You seem to be offline. Your message is still here: try again when you're back online."
+        }
+    }
+
+    /// No server yet (or by choice): the same message, ready to send from the Mail app.
+    private func openMail(_ text: String) {
+        var body = text
+        if attachDetails { body += "\n\n—\n" + details.map { "\($0.0): \($0.1)" }.joined(separator: "\n") }
+        var parts = URLComponents()
+        parts.scheme = "mailto"
+        parts.path = "hello@kippleclean.app"
+        parts.queryItems = [URLQueryItem(name: "subject", value: "Kipple: a message for Daniel"), URLQueryItem(name: "body", value: body)]
+        if let url = parts.url, NSWorkspace.shared.open(url) { draft = "" }
+    }
+
+    private func apply(_ thread: ThreadResponse) {
+        let incoming = thread.messages ?? []
+        if incoming != messages { messages = incoming }
+        if email.isEmpty, let saved = thread.email { email = saved }
+        let after = lastSeenID.flatMap { id in messages.firstIndex { $0.id == id } }.map { messages.index(after: $0) } ?? 0
+        unread = messages[min(after, messages.count)...].filter { !$0.isMine }.count
+    }
+
+    /// The tab is open: everything in it has been seen.
+    func markSeen() {
+        lastSeenID = messages.last?.id
+        UserDefaults.standard.set(lastSeenID, forKey: Keys.seen)
+        unread = 0
+    }
+
+    /// From anywhere in the app ("Tell Daniel" next to an error): open the tab with a message started.
+    func start(with text: String) {
+        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = text }
+        app?.sidebarSelection = .support
+    }
+
+    #if DEBUG
+    /// CI screenshots: a conversation, no network.
+    func loadPreview(_ preview: [SupportMessage], email: String = "") {
+        messages = preview
+        self.email = email
+        unread = 0
+    }
+    #endif
+}
