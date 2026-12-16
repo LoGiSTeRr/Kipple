@@ -18,7 +18,7 @@ struct RemovalLogView: View {
                 ContentUnavailableView {
                     Label("Nothing removed yet", systemImage: "clock.arrow.circlepath")
                 } description: {
-                    Text("Everything Kipple moves to the Trash shows up here, with the date, size and where it came from, so you can always find it again.")
+                    Text("Whatever Kipple moves to the Trash lands here, ready to Put Back.")
                 }
             } else {
                 header

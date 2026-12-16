@@ -619,7 +619,7 @@ struct LicenseView: View {
             VStack(spacing: 5) {
                 (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
                     .font(.serif(26)).foregroundStyle(Paper.ink)
-                Text("Looking and reading are free forever. Cleaning and tidying are a one-time $27, with every update included. No subscription, no account.")
+                Text("Looking is free. Cleaning and tidying: $27 once, every update included.")
                     .font(.callout)
                     .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
@@ -684,12 +684,14 @@ struct LicenseView: View {
             }
 
             if activated {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label("Kipple Pro is on. Thank you for buying it!", systemImage: "checkmark.seal.fill")
+                VStack(alignment: .leading, spacing: 10) {
+                    Label("Kipple Pro is on. Thank you!", systemImage: "checkmark.seal.fill")
                         .font(.headline).foregroundStyle(Paper.accent)
-                    Text("Now unlocked: Clean up in one click, Sort in Tidy, removing duplicates, Auto-tidy for Downloads (in the sidebar) and the menu bar watcher (in Settings).")
-                        .font(.callout).foregroundStyle(Paper.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    FactRow(facts: [
+                        Fact("sparkles", "One-click clean up"), Fact("folder.fill", "Sort in Tidy"),
+                        Fact("plus.square.on.square", "Remove duplicates"), Fact("bolt.fill", "Auto-tidy (sidebar)"),
+                        Fact("menubar.rectangle", "Menu bar watcher (Settings)"),
+                    ])
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)

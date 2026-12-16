@@ -229,8 +229,8 @@ struct EmergencyBanner: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Your Mac is almost full").font(.headline)
                 Text(plans.isEmpty || !model.isPro
-                     ? "Only \(left) left. Apps may misbehave until some space is freed. Each item below shows how to clear it yourself."
-                     : "Only \(left) left. Three safe fixes (\(plans.map(\.culprit.name).joined(separator: ", "))) make about \(total.byteString) of room once the Trash is emptied.")
+                     ? "Only \(left) left. Apps may misbehave until you free some."
+                     : "Only \(left) left. \(plans.count) safe fixes make about \(total.byteString) of room.")
                     .opacity(0.92)
             }
             Spacer()
@@ -259,7 +259,7 @@ struct FullDiskAccessBanner: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Kipple can check \(model.hiddenByFullDiskAccess.count) more places")
                     .font(.headline)
-                Text(names + ". macOS keeps these folders private until you say it's OK.")
+                Text(names + ": private until you allow Full Disk Access.")
                     .foregroundStyle(Paper.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }

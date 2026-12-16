@@ -146,14 +146,14 @@ public struct ScanReport: Sendable {
 
     /// What a click on the "macOS itself" pebble says.
     public var macOSMessage: String {
-        "The system itself: macOS, its apps and the files it needs to start. It lives on its own locked volume that no app can change, so there's nothing here to clean."
+        "macOS and what it needs to start. It sits on a locked volume, so there's nothing to clean here."
     }
 
     /// What a click on the private pebble says.
     public var privateMessage: String {
         if fullDiskAccess {
-            return "Settings, databases and data that apps keep across your Library. They're small one by one, so Kipple doesn't list them, and they're not safe to remove by hand."
+            return "Settings and data apps keep across your Library. Small one by one, and not for removing by hand."
         }
-        return "Desktop, Documents, Downloads, Mail, Messages, iPhone backups and more. macOS keeps these folders private until you allow Full Disk Access, so Kipple can't tell what fills them yet."
+        return "Desktop, Documents, Mail, Messages, backups and more. macOS hides them until you allow Full Disk Access."
     }
 }

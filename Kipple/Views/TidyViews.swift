@@ -566,7 +566,7 @@ struct HistoryView: View {
                 }
                 if tidy.batches.isEmpty {
                     ContentUnavailableView("Nothing changed yet", systemImage: "clock.arrow.circlepath",
-                                           description: Text("When Kipple renames or sorts files, or removes duplicate copies, it shows up here. Cleans are in the Removal Log."))
+                                           description: Text("Renames, sorts and removed copies show up here, ready to Undo."))
                         .padding(.top, 40)
                 }
                 if !query.isEmpty && shown.isEmpty {
