@@ -23,11 +23,18 @@ struct CulpritDetailView: View {
                 .padding(.bottom, 18)
             Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    Text(inline: culprit.explanation)
-                        .font(.body)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 20) {
+                    // One line, the facts as chips, and the long version only if you ask for it.
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(inline: culprit.summary.isEmpty ? culprit.explanation : culprit.summary)
+                            .font(.title3)
+                            .foregroundStyle(Paper.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !facts.isEmpty { FactRow(facts: facts) }
+                        if !culprit.summary.isEmpty && !culprit.explanation.isEmpty {
+                            WhyToggle(label: "More about it", text: culprit.explanation)
+                        }
+                    }
 
                     notes
 
@@ -96,10 +103,24 @@ struct CulpritDetailView: View {
         if culprit.needsAdmin, let reason = culprit.adminReason, culprit.fix != .guide {
             InfoRow(symbol: "key.fill", tint: Paper.amber, text: reason)
         }
+    }
+
+    /// What matters about this, at a glance.
+    private var facts: [Fact] {
+        var out: [Fact] = []
+        if culprit.risk == .review && culprit.fix != .guide { out.append(Fact("hand.point.up.left.fill", "You pick what goes", tint: Paper.amber)) }
         if culprit.fix == .trash && culprit.risk != .guideOnly {
-            InfoRow(symbol: "arrow.uturn.backward.circle.fill", tint: Paper.accent,
-                    text: "Everything goes to the Trash first, so you can put it back if you change your mind.")
+            out.append(Fact("trash.fill", "Goes to the Trash first"))
+            out.append(Fact("arrow.uturn.backward", "Put Back any time"))
         }
+        if culprit.risk == .safe && culprit.category == .caches { out.append(Fact("arrow.triangle.2.circlepath", "Rebuilt when needed")) }
+        if culprit.fix == .guide {
+            out.append(Fact("hand.raised.fill", "Kipple doesn't touch it", tint: Paper.guide))
+            out.append(Fact("wrench.and.screwdriver.fill", "Apple's own tool does it", tint: Paper.guide))
+        }
+        if culprit.needsAdmin && culprit.fix != .guide { out.append(Fact("key.fill", "Asks for your password", tint: Paper.amber)) }
+        if result.placeholderBytes > 0 { out.append(Fact("icloud", "Some of it only in iCloud", tint: Paper.muted)) }
+        return out
     }
 
     private var itemsList: some View {
@@ -308,8 +329,8 @@ struct FixConfirmationView: View {
                     InfoRow(symbol: "app.badge.checkmark", tint: Paper.amber,
                             text: "\(ListFormatter.localizedString(byJoining: runningApps)) \(runningApps.count == 1 ? "is" : "are") open. Quit \(runningApps.count == 1 ? "it" : "them") first, so they don't make these files again while Kipple works.")
                 }
-                InfoRow(symbol: "lock.shield.fill", tint: Paper.accent,
-                        text: "Kipple never touches your Photos library, Messages, Mail or passwords, whatever is on this list.")
+                FactRow(facts: (isPermanent ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
+                        + [Fact("lock.shield.fill", "Never Photos, Messages, Mail or passwords")])
             }
 
             ScrollView {
@@ -387,9 +408,9 @@ struct FixConfirmationView: View {
     }
 
     private var subtitle: String {
-        if isEmptyTrash { return "Everything in the Trash is deleted for good. This is the step that gives the space back." }
-        if isPermanent { return "This can't be undone. Here's exactly what will happen." }
-        return "You can put anything back from the Trash until you empty it. Every item is listed below."
+        if isEmptyTrash { return "Deleted for good. This gives the space back." }
+        if isPermanent { return "This can't be undone." }
+        return "Every item is listed below."
     }
 
     private var actionTitle: String {
@@ -421,10 +442,11 @@ struct FixResultView: View {
             VStack(spacing: 6) {
                 Text(headline).font(.serif(26)).foregroundStyle(Paper.ink).multilineTextAlignment(.center)
                 if summary.movedToTrash {
-                    Text("The space comes back when the Trash is emptied. Changed your mind? Put Back is right under the jar, and in the Removal Log.")
-                        .foregroundStyle(Paper.muted)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                    FactRow(facts: [
+                        Fact("trash.fill", "Space returns when you empty the Trash"),
+                        Fact("arrow.uturn.backward", "Put Back under the jar"),
+                    ], centered: true)
+                    .padding(.top, 4)
                 }
             }
 
@@ -503,43 +525,22 @@ struct FullDiskAccessView: View {
     @State private var lookNote: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 16) {
-                SymbolTile(name: "lock.shield.fill", size: 58, tint: Paper.accent)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Let Kipple see your whole Mac").font(.serif(24)).foregroundStyle(Paper.ink)
-                    Text("Without it, most of your disk stays hidden from Kipple.").foregroundStyle(Paper.muted)
-                }
+        VStack(spacing: 22) {
+            VStack(spacing: 6) {
+                Text("Let Kipple see your whole Mac").font(.serif(26)).foregroundStyle(Paper.ink)
+                Text("Without it, most of your disk stays hidden from Kipple.").foregroundStyle(Paper.muted)
             }
+            .multilineTextAlignment(.center)
 
-            VStack(alignment: .leading, spacing: 14) {
-                point("questionmark.circle.fill", Paper.accent, "Why",
-                      "Desktop, Documents, Mail, Messages, iPhone backups, WhatsApp and the Trash are folders macOS keeps private from every app. Often they're most of the disk.")
-                point("eye.fill", Color(nsColor: Paper.hex(0x8475BD)), "What Kipple reads",
-                      "Only the names and sizes of files in the places this app lists. It never opens your photos, messages, emails or documents.")
-                point("lock.fill", Paper.accent, "Nothing leaves your Mac",
-                      "Nothing about your files is sent anywhere. Kipple goes online only to check its license and updates.")
-                point("checkmark.circle.fill", Paper.amber, "Without it",
-                      "Kipple still finds app caches, Xcode files and old installers, but the private folders stay one grey stone it can't explain.")
-            }
-            .card(padding: 16, radius: 12)
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text("How to turn it on").font(.headline)
-                NumberedSteps(steps: [
-                    "Click Open System Settings below.",
-                    "Turn on Kipple in the list. If it isn't there, click +, then pick Kipple in Applications.",
-                    "If macOS offers to Quit & Reopen Kipple, choose it. Either way, Kipple looks again by itself.",
-                ])
-            }
+            AccessExplainer()
 
             HStack {
-                Spacer()
                 if let lookNote {
                     Text(lookNote).font(.caption).foregroundStyle(Paper.amber)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Button("Not now") { dismiss() }
+                Spacer()
+                Button("Not now") { model.sheet = nil; dismiss() }
                     .buttonStyle(LineButtonStyle())
                     .keyboardShortcut(.cancelAction)
                 Button("Look Again") {
@@ -548,7 +549,7 @@ struct FullDiskAccessView: View {
                         dismiss()
                         model.startScan()
                     } else {
-                        lookNote = "macOS hasn't turned it on for Kipple yet. If it offered to Quit & Reopen, choose that."
+                        lookNote = "Not on yet. If macOS offered Quit & Reopen, choose it."
                     }
                 }
                 .buttonStyle(LineButtonStyle())
@@ -560,17 +561,7 @@ struct FullDiskAccessView: View {
         .padding(28)
         .frame(width: 580)
         .background(Paper.background)
-    }
-
-    private func point(_ symbol: String, _ tint: Color, _ title: String, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Image(systemName: symbol).foregroundStyle(tint).font(.title3).frame(width: 22)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(text).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        .onExitCommand { model.sheet = nil; dismiss() }
     }
 }
 

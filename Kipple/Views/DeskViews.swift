@@ -436,12 +436,13 @@ struct DeskPrompt: View {
                 }
             }
             .frame(width: 110, height: 90)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 10) {
                 Text("Ready to read \(folder.name)").font(.serif(22)).foregroundStyle(Paper.ink)
-                Text("Kipple looks inside PDFs, scans and screenshots for dates, totals and who sent them. It all happens on this Mac; nothing is uploaded, and nothing moves yet.")
-                    .font(.callout).foregroundStyle(Paper.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text("macOS may ask whether Kipple can see your \(folder.name) folder. Click OK.")
+                FactRow(facts: [
+                    Fact("calendar", "Dates"), Fact("dollarsign.circle", "Totals"), Fact("person.crop.circle", "Who sent it"),
+                    Fact("lock.fill", "On this Mac"), Fact("hand.raised.fill", "Nothing moves yet", tint: Paper.amber),
+                ])
+                Text("macOS may ask to let Kipple see this folder: click OK.")
                     .font(.caption).foregroundStyle(Paper.muted.opacity(0.8))
             }
             .frame(maxWidth: 420, alignment: .leading)

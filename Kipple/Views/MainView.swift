@@ -307,32 +307,33 @@ struct UnexplainedCard: View {
     var body: some View {
         if let report = model.report, report.unexplainedBytes > 0 {
             HStack(alignment: .top, spacing: 16) {
-                SymbolTile(name: "questionmark.circle.fill", size: 46, tint: .gray)
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(report.fullDiskAccess ? "macOS and app data" : "macOS and private folders").font(.headline)
-                        Spacer()
-                        Text("about \(report.unexplainedBytes.byteString)")
-                            .font(.headline.monospacedDigit())
-                            .foregroundStyle(Paper.muted)
-                    }
-                    Text(report.unexplainedMessage)
-                        .foregroundStyle(Paper.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ForEach(report.context) { bucket in
-                        if let note = bucket.note {
-                            Text(note).font(.caption).foregroundStyle(Paper.muted.opacity(0.75))
-                        }
+                SymbolTile(name: report.fullDiskAccess ? "square.stack.3d.up.fill" : "lock.fill", size: 46, tint: .gray)
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(report.fullDiskAccess ? "macOS and app data" : "macOS and private folders").font(.headline)
+                    VStack(spacing: 6) {
+                        part("gearshape.fill", "macOS itself", report.macOSBytes, note: "locked, nothing to clean")
+                        part(report.fullDiskAccess ? "square.stack.3d.up.fill" : "lock.fill", report.privateTitle, report.privateBytes,
+                             note: report.fullDiskAccess ? "spread across your Library" : "hidden until you allow access")
                     }
                     if !report.fullDiskAccess {
-                        Button("Turn on Full Disk Access…") { model.sheet = .fullDiskAccess }
+                        Button("Let Kipple Look…") { model.sheet = .fullDiskAccess }
                             .buttonStyle(LineButtonStyle(compact: true))
-                            .padding(.top, 2)
                     }
                 }
             }
             .card()
         }
+    }
+
+    private func part(_ symbol: String, _ name: String, _ bytes: Int64, note: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(Paper.muted).frame(width: 18)
+            Text(name).foregroundStyle(Paper.ink)
+            Text(note).font(.caption).foregroundStyle(Paper.muted)
+            Spacer(minLength: 8)
+            Text(bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted)
+        }
+        .font(.callout)
     }
 }
 

@@ -336,9 +336,10 @@ struct DuplicatesView: View {
                     (Text("Find ") + Text("duplicates").foregroundStyle(Paper.accent))
                         .font(.serif(34))
                         .foregroundStyle(Paper.ink)
-                    Text("Files with exactly the same content, even under different names. You choose which copy stays; the extra copies go to the Trash, so you can put them back.")
-                        .foregroundStyle(Paper.muted)
-                        .fixedSize(horizontal: false, vertical: true)
+                    FactRow(facts: [
+                        Fact("doc.on.doc.fill", "Same content, any name"), Fact("hand.point.up.left.fill", "You pick the keeper"),
+                        Fact("trash.fill", "Extras go to the Trash"), Fact("arrow.uturn.backward", "Put Back any time"),
+                    ])
                 }
                 roots
                 switch tidy.duplicatePhase {
@@ -388,7 +389,7 @@ struct DuplicatesView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(extras) extra cop\(extras == 1 ? "y" : "ies") · \(tidy.duplicateWaste.byteString)")
                             .font(.headline).foregroundStyle(Paper.ink)
-                        Text("One copy of each file is always kept. The rest go to the Trash, so you can put them back. If Desktop and Documents sync with iCloud, a copy removed here goes from your other devices too.")
+                        Text("One copy of each always stays. Synced with iCloud? Removals reach your other devices too.")
                             .font(.caption).foregroundStyle(Paper.muted)
                     }
                     Spacer()

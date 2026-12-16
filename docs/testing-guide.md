@@ -21,10 +21,12 @@ ask for Full Disk Access again after each new test build.
 ## What to try (about 30 minutes)
 
 **Storage (the jar)**
-1. First launch: read the welcome, click Start. Note how long the scan takes and what your Mac is.
-2. Look at the jar: do the pebbles make sense? Click a few. Drag one onto the Trash.
+1. First launch: read the welcome, click Start. Kipple then asks for Full Disk Access before it looks: follow its
+   three steps. Did it notice by itself and start looking? Did macOS show any other permission prompt (it shouldn't)?
+2. Note how long the scan takes and what your Mac is. Look at the jar: do the pebbles make sense? Is anything still
+   a big grey stone? Click a few. Drag one onto the Trash.
 3. Open a few things in the list below. Are the explanations clear? Anything wrong or scary?
-4. Turn on Full Disk Access when Kipple suggests it (the steps are in Kipple). Did it notice by itself?
+4. Open **Get Kipple Pro** in the sidebar, then close it three ways: **Not now**, the **✕** in its corner, and Esc.
 5. **Clean up** something small and safe (app caches are fine). Then click **Put Back**. Did everything come back?
 6. Empty the Trash from the bin, if you're comfortable with that.
 
