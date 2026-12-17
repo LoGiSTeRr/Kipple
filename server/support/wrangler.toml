@@ -3,14 +3,17 @@ name = "kipple-support"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
+# The app talks to https://support.kippleclean.app (Cloudflare makes the DNS record and certificate).
+routes = [{ pattern = "support.kippleclean.app", custom_domain = true }]
+
 # Not secret. The Resend API key is, and never goes in this file:
 #   npx wrangler secret put RESEND_API_KEY
 [vars]
-FOUNDER_EMAIL = ""   # where messages go, and the only address whose replies count as the founder's (verified in Email Routing)
+FOUNDER_EMAIL = "borodinplum@gmail.com"   # where messages go, and the only address whose replies count as the founder's (verified in Email Routing)
 FOUNDER_NAME = "Daniel"
 MAIL_DOMAIN = "kippleclean.app"
 
-# Conversations. Create once with `npx wrangler kv namespace create THREADS` and paste the id here.
+# Conversations (namespace "kipple-support-threads").
 [[kv_namespaces]]
 binding = "THREADS"
-id = ""
+id = "fe45421f346b45458161e0ebb02e2cda"

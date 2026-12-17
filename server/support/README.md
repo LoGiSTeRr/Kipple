@@ -20,9 +20,9 @@ The app's **Talk to Daniel** tab writes here; you answer from your own inbox.
    `support.kippleclean.app`.
 5. **Email in**: Email › Email Routing: verify your own address as a destination, then Routing rules › Catch-all ›
    Send to a Worker › `kipple-support`.
-6. Tell me the address (`https://support.kippleclean.app`): it goes into the app's Info.plist (`KippleSupportServer`).
+6. The app's Info.plist (`KippleSupportServer`) points at `https://support.kippleclean.app`.
 
-Until then the app's tab opens a pre-filled email to hello@kippleclean.app instead.
+Without that key (or when the server can't be reached) the app's tab opens a pre-filled email to hello@kippleclean.app instead.
 
 ## Test
 

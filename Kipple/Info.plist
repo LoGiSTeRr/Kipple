@@ -60,6 +60,6 @@
 	<string></string>
 	<!-- "Talk to Daniel" (server/support, a Cloudflare Worker). Empty: the tab opens a pre-filled email instead. -->
 	<key>KippleSupportServer</key>
-	<string></string>
+	<string>https://support.kippleclean.app</string>
 </dict>
 </plist>
