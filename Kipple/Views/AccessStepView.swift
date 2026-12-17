@@ -108,12 +108,12 @@ struct SkipAccessView: View {
             HStack(alignment: .top, spacing: 18) {
                 side(title: "Without it", hidden: true, tint: Paper.muted, facts: [
                     Fact("eye.slash.fill", "Desktop, Documents hidden", tint: Paper.muted),
-                    Fact("eye.slash.fill", "Backups, Mail, Messages hidden", tint: Paper.muted),
+                    Fact("eye.slash.fill", "Backups and Mail hidden", tint: Paper.muted),
                     Fact("questionmark.circle.fill", "Most of the disk: grey", tint: Paper.muted),
                 ])
                 side(title: "With it", hidden: false, tint: Paper.accent, facts: [
                     Fact("checkmark.circle.fill", "Every big thing named"),
-                    Fact("sparkles", "The biggest space hogs found"),
+                    Fact("sparkles", "Biggest hogs found"),
                     Fact("eye.fill", "Still names and sizes only"),
                 ])
             }

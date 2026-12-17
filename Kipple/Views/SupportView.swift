@@ -117,7 +117,8 @@ struct SupportView: View {
     }
 
     private func bubble(_ m: SupportMessage) -> some View {
-        HStack(alignment: .bottom, spacing: 10) {
+        // Daniel's face sits beside his words, not beside the time under them.
+        HStack(alignment: .top, spacing: 10) {
             if m.isMine { Spacer(minLength: 80) } else { FounderAvatar(size: 30) }
             VStack(alignment: m.isMine ? .trailing : .leading, spacing: 4) {
                 Text(m.text)
