@@ -69,7 +69,7 @@ final class AppModel {
             }
         }
     }
-    @ObservationIgnored private var pendingCulprit: String?
+    @ObservationIgnored private var pendingCulprit: String? = nil
     private(set) var disk: DiskInfo? = nil
     private(set) var fullDiskAccess: Bool
     private(set) var licenseState: LicenseState = .free {

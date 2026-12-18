@@ -58,7 +58,7 @@ struct CulpritDetailView: View {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 14)
         }
-        .frame(width: 660, height: min(680, SheetScroller.limit)) // never taller than the window: the footer must stay clickable
+        .frame(width: 660, height: min(680, SheetScroller<EmptyView>.limit)) // never taller than the window: the footer must stay clickable
         .background(Paper.background)
         .onAppear {
             // Dragged from the jar: exactly what was in that pebble. Otherwise what Kipple suggests.
@@ -396,7 +396,7 @@ struct FixConfirmationView: View {
             }
         }
         .padding(26)
-        .frame(width: 580, height: min(620, SheetScroller.limit))
+        .frame(width: 580, height: min(620, SheetScroller<EmptyView>.limit))
         .background(Paper.background)
     }
 
