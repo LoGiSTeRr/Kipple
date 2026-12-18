@@ -42,12 +42,20 @@ function sameText(a, b) {
 export async function handleWebhook(request, env, ctx, whop, now = Date.now()) {
   const body = await request.text();
   if (!(await verifyWebhook(env.WHOP_WEBHOOK_SECRET, request.headers, body, now))) {
+    log("webhook: bad signature", {
+      secretSet: Boolean(env.WHOP_WEBHOOK_SECRET), secretPrefix: String(env.WHOP_WEBHOOK_SECRET ?? "").slice(0, 3),
+      id: request.headers.get("webhook-id"), ts: request.headers.get("webhook-timestamp"),
+      sigVersions: (request.headers.get("webhook-signature") ?? "").split(" ").map((p) => p.split(",")[0]),
+    });
     return json({ ok: false, reason: "bad_signature" }, 401);
   }
   let event;
   try { event = JSON.parse(body); } catch { return json({ ok: false, reason: "bad_request" }, 400); }
+  log("webhook", { type: event?.type, id: event?.data?.id, product: event?.data?.product?.id ?? event?.data?.product_id ?? null });
   if ((event?.type === "refund.created" || event?.type === "refund.updated") && event.data?.status === "succeeded") {
-    const work = revokeRefunded(event.data, env, whop);
+    const work = revokeRefunded(event.data, env, whop)
+      .then((outcome) => log("refund", { refund: event.data.id, outcome }))
+      .catch((error) => { log("refund failed", { refund: event.data.id, error: String(error?.message ?? error) }); throw error; });
     if (ctx?.waitUntil) ctx.waitUntil(work.catch(() => {}));
     else await work;
     return json({ ok: true }, 200);
@@ -56,9 +64,14 @@ export async function handleWebhook(request, env, ctx, whop, now = Date.now()) {
 
   const membership = event.data ?? {};
   const product = membership.product?.id ?? membership.product_id ?? null;
-  if (!membership.id || product !== env.WHOP_PRODUCT_ID) return json({ ok: true, ignored: "other_product" }, 200);
+  if (!membership.id || product !== env.WHOP_PRODUCT_ID) {
+    log("webhook: not Kipple's product", { product, expected: env.WHOP_PRODUCT_ID });
+    return json({ ok: true, ignored: "other_product" }, 200);
+  }
 
-  const work = sendKeyEmail(membership, env, whop);
+  const work = sendKeyEmail(membership, env, whop)
+    .then((outcome) => log("key email", { membership: membership.id, outcome }))
+    .catch((error) => { log("key email failed", { membership: membership.id, error: String(error?.message ?? error) }); throw error; });
   if (ctx?.waitUntil) ctx.waitUntil(work.catch(() => {}));
   else await work;
   return json({ ok: true }, 200);
@@ -68,14 +81,24 @@ export async function handleWebhook(request, env, ctx, whop, now = Date.now()) {
 export async function sendKeyEmail(membership, env, whop) {
   if (env.SENT && (await env.SENT.get(membership.id))) return "already_sent";
 
+  // Whop can attach the key a moment after the purchase: look again, a few seconds apart, before giving up.
   let key = membership.license_key ?? null;
-  if (!key) {
+  let memberId = membership.member_id ?? null;
+  for (const wait of key && memberId ? [] : [0, 4000, 8000]) {
+    if (wait) await sleep(wait);
     const res = await whop(`/memberships/${encodeURIComponent(membership.id)}`);
-    if (res.ok) key = (await res.json())?.license_key ?? null;
+    log("lookup membership", { status: res.status, wait });
+    if (res.ok) {
+      const fresh = await res.json();
+      key = key ?? fresh?.license_key ?? null;
+      memberId = memberId ?? fresh?.member_id ?? null;
+    }
+    if (key && memberId) break;
   }
   let email = null, name = "";
-  if (membership.member_id) {
-    const res = await whop(`/members/${encodeURIComponent(membership.member_id)}`);
+  if (memberId) {
+    const res = await whop(`/members/${encodeURIComponent(memberId)}`);
+    log("lookup member", { status: res.status });
     if (res.ok) {
       const member = await res.json();
       email = member?.email ?? null;
@@ -83,16 +106,19 @@ export async function sendKeyEmail(membership, env, whop) {
     }
   }
 
+  log("found", { key: Boolean(key), email: Boolean(email), memberId: Boolean(memberId) });
   if (!key || !email) {
     // Don't leave a buyer waiting in silence: tell Daniel, who can send the key by hand.
     await resend(env, {
       to: env.FOUNDER_EMAIL,
       subject: `Kipple: a purchase needs its key sent by hand (${membership.id})`,
       text: `Someone bought Kipple Pro, but the key email couldn't go out automatically.\n\n` +
-        `Membership: ${membership.id}\nMember: ${membership.member_id ?? "unknown"}\n` +
+        `Membership: ${membership.id}\nMember: ${memberId ?? "unknown"}\n` +
         `License key found: ${key ? "yes" : "no (is Whop's Software app on the product?)"}\n` +
         `Buyer email found: ${email ? "yes" : "no (does the Whop API key have member:email:read?)"}\n\n` +
-        `Find the buyer in Whop › Users, then send them their key and https://kippleclean.app/thank-you.`,
+        `Fix what's missing, then send the email again from your PC (server/license):\n` +
+        `  node resend-key.mjs ${membership.id}\n` +
+        `Or find the buyer in Whop › Users and send them their key and https://kippleclean.app/thank-you yourself.`,
     });
     return "founder_alerted";
   }
@@ -140,6 +166,8 @@ export async function revokeRefunded(refund, env, whop) {
   return ids.length ? "revoked" : "no_membership";
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 function firstName(full) {
   const first = String(full).trim().split(/\s+/)[0] ?? "";
   return /^[\p{L}'’-]{1,40}$/u.test(first) ? first : "";
@@ -156,7 +184,13 @@ async function resend(env, { to, subject, text, html }) {
       subject, text, ...(html ? { html } : {}),
     }),
   });
+  if (!res.ok) log("resend refused", { status: res.status, body: (await res.text()).slice(0, 300) });
   return res.ok;
+}
+
+/// One line per step in Cloudflare's Workers logs (never a key, an email address or a name).
+function log(message, fields = {}) {
+  console.log(JSON.stringify({ message, ...fields }));
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

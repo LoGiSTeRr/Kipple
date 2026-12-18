@@ -6,6 +6,10 @@ compatibility_date = "2026-11-01"
 # The app talks to https://license.kippleclean.app; Whop's webhook calls .../v1/whop-webhook.
 routes = [{ pattern = "license.kippleclean.app", custom_domain = true }]
 
+# Logs in the Cloudflare dashboard (Workers › kipple-license › Logs), kept a few days.
+[observability]
+enabled = true
+
 # Production Whop by default (`wrangler deploy`). For Whop's sandbox: `wrangler deploy --env sandbox`.
 # Product IDs aren't secret; the Whop API key is, and never goes in this file:
 #   wrangler secret put WHOP_API_KEY                  (production)
