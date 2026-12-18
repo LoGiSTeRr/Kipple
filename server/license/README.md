@@ -13,6 +13,10 @@ Kipple.app  --POST {key, machine}-->  this Worker  --Bearer WHOP_API_KEY-->  api
   metadata (`kipple_machine`); a second Mac gets `other_mac`.
 - `POST /v1/deactivate` frees the key, but only from the Mac it's bound to (Settings › Remove License from This Mac). Customers can also reset it from
   their Whop orders page.
+- `POST /v1/whop-webhook` is Whop's `membership.activated` webhook (signed, `WHOP_WEBHOOK_SECRET`): it emails
+  the buyer their key, the download and how to paste it in, through Resend (`RESEND_API_KEY`), once per
+  purchase (KV `SENT`). If the key or the buyer's email can't be found, `FOUNDER_EMAIL` is told instead
+  (see `keymail.js`).
 - `machine` is a SHA-256 hash of the Mac's hardware UUID. The UUID itself never leaves the Mac, and the Worker
   stores nothing.
 
@@ -55,5 +59,6 @@ it only accepts memberships of that product: the API key can see everything sold
 
 ## Tests
 
-`node --test` (Node 18+) runs `worker.test.mjs` with Whop faked: binding, a second Mac, unknown and refunded
+`node --test` (Node 18+) runs `worker.test.mjs` and `keymail.test.mjs` (the key email, with Whop's published
+signature example) with Whop faked: binding, a second Mac, unknown and refunded
 keys, bad input, Whop outages (never reported as a bad key) and deactivation. CI runs them on every push.

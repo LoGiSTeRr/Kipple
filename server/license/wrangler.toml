@@ -3,15 +3,28 @@ name = "kipple-license"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
+# The app talks to https://license.kippleclean.app; Whop's webhook calls .../v1/whop-webhook.
+routes = [{ pattern = "license.kippleclean.app", custom_domain = true }]
+
 # Production Whop by default (`wrangler deploy`). For Whop's sandbox: `wrangler deploy --env sandbox`.
 # Product IDs aren't secret; the Whop API key is, and never goes in this file:
 #   wrangler secret put WHOP_API_KEY                  (production)
+#   wrangler secret put WHOP_WEBHOOK_SECRET           (the webhook's ws_... signing secret)
+#   wrangler secret put RESEND_API_KEY                (sends the key email)
 #   wrangler secret put WHOP_API_KEY --env sandbox    (sandbox)
 [vars]
 WHOP_API_BASE = "https://api.whop.com/api/v1"
 WHOP_PRODUCT_ID = ""   # Kipple Pro's product ID on whop.com, "prod_..."
 FAMILY_PLAN_IDS = ""   # the family plan's ID ("plan_..."): keys from it cover FAMILY_SEATS Macs
 FAMILY_SEATS = "3"
+FOUNDER_EMAIL = "borodinplum@gmail.com"   # hears about any purchase whose key email couldn't go out
+MAIL_DOMAIN = "kippleclean.app"
+DOWNLOAD_URL = "https://kippleclean.app/thank-you"   # the key email's Download link (the page has the button)
+
+# Remembers which purchases already got their key email (Whop can deliver a webhook twice).
+[[kv_namespaces]]
+binding = "SENT"
+id = "b9aa2a32d4fb4f998503aa606acc1420"
 
 [env.sandbox]
 name = "kipple-license-sandbox"

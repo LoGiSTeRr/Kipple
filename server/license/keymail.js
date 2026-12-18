@@ -1,0 +1,166 @@
+// The license key email: right after someone buys Kipple Pro, they get their key from Daniel, with the
+// download and the two clicks that unlock Pro. Whop's own receipt isn't guaranteed to carry the key.
+//
+// POST /v1/whop-webhook   Whop calls this (a webhook on `membership.activated`), signed with
+//                         WHOP_WEBHOOK_SECRET per Standard Webhooks. We answer within Whop's 5 seconds and
+//                         send the email in the background.
+//
+// Needs, besides WHOP_API_KEY and WHOP_PRODUCT_ID: WHOP_WEBHOOK_SECRET and RESEND_API_KEY (secrets); the
+// Whop key needs `member:email:read` to see the buyer's email. KV binding SENT (optional) stops a retried
+// webhook from sending the same email twice. FOUNDER_EMAIL hears about any purchase that couldn't be emailed.
+
+const TOLERANCE_S = 5 * 60;
+const SENT_TTL_S = 60 * 60 * 24 * 60;
+
+/// Standard Webhooks, as Whop does it: HMAC-SHA256 over "id.timestamp.body", keyed with the UTF-8 bytes of
+/// the whole ws_ secret; the header holds one or more "v1,<base64>".
+export async function verifyWebhook(secret, headers, body, now = Date.now()) {
+  const id = headers.get("webhook-id"), ts = headers.get("webhook-timestamp"), sig = headers.get("webhook-signature");
+  if (!secret || !id || !ts || !sig) return false;
+  const seconds = Number(ts);
+  if (!Number.isFinite(seconds) || Math.abs(now / 1000 - seconds) > TOLERANCE_S) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}.${ts}.${body}`)));
+  const expected = btoa(String.fromCharCode(...mac));
+  return sig.split(" ").some((part) => {
+    const [version, value] = part.split(",");
+    return version === "v1" && value && sameText(value, expected);
+  });
+}
+
+function sameText(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+/// The webhook. `whop(path)` is the license server's Whop client; `ctx.waitUntil` keeps the email going after
+/// we've answered.
+export async function handleWebhook(request, env, ctx, whop, now = Date.now()) {
+  const body = await request.text();
+  if (!(await verifyWebhook(env.WHOP_WEBHOOK_SECRET, request.headers, body, now))) {
+    return json({ ok: false, reason: "bad_signature" }, 401);
+  }
+  let event;
+  try { event = JSON.parse(body); } catch { return json({ ok: false, reason: "bad_request" }, 400); }
+  if (event?.type !== "membership.activated") return json({ ok: true, ignored: event?.type ?? null }, 200);
+
+  const membership = event.data ?? {};
+  const product = membership.product?.id ?? membership.product_id ?? null;
+  if (!membership.id || product !== env.WHOP_PRODUCT_ID) return json({ ok: true, ignored: "other_product" }, 200);
+
+  const work = sendKeyEmail(membership, env, whop);
+  if (ctx?.waitUntil) ctx.waitUntil(work.catch(() => {}));
+  else await work;
+  return json({ ok: true }, 200);
+}
+
+/// Look up what the webhook may lack (the key, the buyer's email and name), then send the email once.
+export async function sendKeyEmail(membership, env, whop) {
+  if (env.SENT && (await env.SENT.get(membership.id))) return "already_sent";
+
+  let key = membership.license_key ?? null;
+  if (!key) {
+    const res = await whop(`/memberships/${encodeURIComponent(membership.id)}`);
+    if (res.ok) key = (await res.json())?.license_key ?? null;
+  }
+  let email = null, name = "";
+  if (membership.member_id) {
+    const res = await whop(`/members/${encodeURIComponent(membership.member_id)}`);
+    if (res.ok) {
+      const member = await res.json();
+      email = member?.email ?? null;
+      name = firstName(member?.user?.name ?? member?.display_name ?? "");
+    }
+  }
+
+  if (!key || !email) {
+    // Don't leave a buyer waiting in silence: tell Daniel, who can send the key by hand.
+    await resend(env, {
+      to: env.FOUNDER_EMAIL,
+      subject: `Kipple: a purchase needs its key sent by hand (${membership.id})`,
+      text: `Someone bought Kipple Pro, but the key email couldn't go out automatically.\n\n` +
+        `Membership: ${membership.id}\nMember: ${membership.member_id ?? "unknown"}\n` +
+        `License key found: ${key ? "yes" : "no (is Whop's Software app on the product?)"}\n` +
+        `Buyer email found: ${email ? "yes" : "no (does the Whop API key have member:email:read?)"}\n\n` +
+        `Find the buyer in Whop › Users, then send them their key and https://kippleclean.app/thank-you.`,
+    });
+    return "founder_alerted";
+  }
+
+  const family = String(env.FAMILY_PLAN_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean)
+    .includes(membership.variant_id ?? membership.plan?.id ?? "");
+  const mail = keyEmail({ key, name, family, downloadURL: env.DOWNLOAD_URL || "https://kippleclean.app/thank-you" });
+  const sent = await resend(env, { to: email, ...mail });
+  if (!sent) throw new Error("resend failed");
+  if (env.SENT) await env.SENT.put(membership.id, "1", { expirationTtl: SENT_TTL_S });
+  return "sent";
+}
+
+function firstName(full) {
+  const first = String(full).trim().split(/\s+/)[0] ?? "";
+  return /^[\p{L}'’-]{1,40}$/u.test(first) ? first : "";
+}
+
+async function resend(env, { to, subject, text, html }) {
+  if (!env.RESEND_API_KEY || !to) return false;
+  const domain = env.MAIL_DOMAIN || "kippleclean.app";
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      from: `Daniel from Kipple <daniel@${domain}>`, to: [to], reply_to: `hello@${domain}`,
+      subject, text, ...(html ? { html } : {}),
+    }),
+  });
+  return res.ok;
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/// The email itself: the key first, big and easy to copy; then download, paste, done.
+export function keyEmail({ key, name, family, downloadURL }) {
+  const hi = name ? `Hi ${name},` : "Hi,";
+  const seats = family ? "This key works on up to 3 Macs." : "This key works on one Mac at a time.";
+  const text = [
+    hi,
+    "",
+    "Thank you for buying Kipple Pro! Here is your license key:",
+    "",
+    `    ${key}`,
+    "",
+    `1. Download Kipple: ${downloadURL}`,
+    "2. Open Kipple, click Get Kipple Pro in the sidebar (or Kipple › Enter License Key…), paste the key, click Activate.",
+    "",
+    `${seats} Moving to a new Mac? In Kipple's Settings, choose Remove License from This Mac, then paste the key on the new one.`,
+    "Not happy within 14 days? Reply and you get your money back.",
+    "",
+    "Anything at all, just reply to this email. I read every one.",
+    "",
+    "Daniel",
+    "Kipple · https://kippleclean.app",
+  ].join("\n");
+
+  const html = `<!DOCTYPE html><html><body style="margin:0;background:#f5efe4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#2b2721">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5efe4"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fcfaf6;border:1px solid #e6dccb;border-radius:18px">
+<tr><td style="padding:28px 28px 8px"><img src="https://kippleclean.app/icon-192.png" width="48" height="48" alt="Kipple" style="display:block;border-radius:12px"></td></tr>
+<tr><td style="padding:8px 28px 0;font-size:16px;line-height:1.6">${esc(hi)}<br>Thank you for buying <b>Kipple Pro</b>! Here is your license key:</td></tr>
+<tr><td style="padding:16px 28px"><div style="background:#f5efe4;border:1px dashed #c9b994;border-radius:12px;padding:16px;text-align:center;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:18px;font-weight:600;letter-spacing:.04em;word-break:break-all">${esc(key)}</div></td></tr>
+<tr><td style="padding:0 28px;font-size:15px;line-height:1.6">
+<p style="margin:8px 0"><b>1.</b> <a href="${esc(downloadURL)}" style="color:#0e7468;font-weight:600">Download Kipple</a>, drag it to Applications and open it.</p>
+<p style="margin:8px 0"><b>2.</b> Click <b>Get Kipple Pro</b> in the sidebar (or <b>Kipple › Enter License Key…</b>), paste the key and click <b>Activate</b>.</p>
+</td></tr>
+<tr><td style="padding:12px 28px 0;font-size:13.5px;line-height:1.6;color:#6b6458">${esc(seats)} Moving to a new Mac? In Kipple's Settings, choose <i>Remove License from This Mac</i>, then paste the key on the new one. Not happy within 14 days? Reply and you get your money back.</td></tr>
+<tr><td style="padding:20px 28px 28px;font-size:15px;line-height:1.6">Anything at all, just reply to this email. I read every one.<br><br>Daniel</td></tr>
+</table>
+<p style="font-size:12px;color:#8b8377;margin:16px 0 0"><a href="https://kippleclean.app" style="color:#8b8377">kippleclean.app</a></p>
+</td></tr></table></body></html>`;
+
+  return { subject: "Your Kipple Pro license key", text, html };
+}
+
+function json(body, status) {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}

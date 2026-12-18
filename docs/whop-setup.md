@@ -23,42 +23,53 @@ Dashboard › Developer › API keys › create a key with these permissions:
 
 - `member:basic:read`: look up a license key.
 - `member:manage`: remember which Mac a key is on (the membership's metadata).
+- `member:email:read`: the buyer's email, so the license server can send them their key.
 
-Nothing else is needed. **Don't send this key to anyone, me included**: you'll paste it straight into
-Cloudflare in step 3, and it never appears in a file or in the repo.
+Nothing else is needed. **Don't send this key to anyone, me included**: you paste it straight into
+Cloudflare in step 4, and it never appears in a file or in the repo.
 
-## 3. The license server (on your PC, about 5 minutes)
+## 3. The webhook: the key email (in Whop)
 
-A free Cloudflare account is enough. In a terminal:
+Right after a purchase, the license server emails the buyer their key, the download and how to paste it in,
+from daniel@kippleclean.app (Whop's own receipt isn't guaranteed to include the key).
+
+Dashboard › Developer › Webhooks › **Create webhook**:
+
+- URL: `https://license.kippleclean.app/v1/whop-webhook`
+- Event: **membership.activated**
+
+Then copy the webhook's signing secret (`ws_...`, in the Secret column). Don't send it to me either.
+
+And one more Resend key for this server: resend.com › API keys › Create, name "kipple-license worker",
+**Sending access**.
+
+## 4. The secrets (on your PC, about 2 minutes)
 
 ```sh
-npm install -g wrangler
-wrangler login                                   # opens the browser once
 cd server/license
-wrangler secret put WHOP_API_KEY --env sandbox   # paste the sandbox API key when asked
+npx wrangler secret put WHOP_API_KEY          # the Whop API key from step 2
+npx wrangler secret put WHOP_WEBHOOK_SECRET   # the ws_... secret from step 3
+npx wrangler secret put RESEND_API_KEY        # the Resend key from step 3
 ```
 
-For the real store later: the same `wrangler secret put WHOP_API_KEY` without `--env sandbox`, with the
-whop.com key.
+`npx wrangler secret list` shows the three names (never the values) once they're in.
 
-## 4. Send me
+## 5. Send me
 
 | What | Example | Secret? |
 |---|---|---|
-| Sandbox product ID | `prod_abc123` | no |
-| Real product ID (when it exists) | `prod_xyz789` | no |
-| Real checkout link for the $27 plan | `https://whop.com/checkout/plan_...` | no |
-| Family plan ID and its checkout link (sandbox and real) | `plan_...` | no |
-| "Secret is set" for sandbox / production | | |
+| Product ID | `prod_abc123` | no |
+| Family plan ID | `plan_...` | no |
+| Checkout links for both plans | `https://whop.com/checkout/...` | no (done: in `site/config.js`) |
 
-Then I:
+Then I put the IDs in `server/license/wrangler.toml`, deploy the server at license.kippleclean.app and put its
+address in the app (`KippleLicenseServer`). You make one real purchase (and refund it): the key email should
+arrive within a minute, and `node check.mjs https://license.kippleclean.app <key>` in `server/license` binds
+the key to a made-up Mac, checks a second one is refused, frees it again and prints "All good". Then
+activate it in Kipple for real.
 
-1. put the product IDs in `server/license/wrangler.toml`, deploy the sandbox server and give you its address;
-2. you make one test purchase in the sandbox and run
-   `node check.mjs <server address> <your test license key>` in `server/license` (it binds the key to a
-   made-up Mac, checks a second one is refused, frees it again, and prints "All good");
-3. I deploy the production server, put its address in the app (`KippleLicenseServer`) and the checkout link
-   in `site/config.js` (the site's Buy buttons and the app's "Buy Kipple Pro" both use it).
+The sandbox (`--env sandbox` on every command, keys from sandbox.whop.com) works the same way if you'd
+rather test without money.
 
 ## How it behaves for customers
 

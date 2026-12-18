@@ -1,0 +1,109 @@
+// Tests for the key email (Whop and Resend faked). Run: node --test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import worker from "./worker.js";
+import { verifyWebhook, keyEmail } from "./keymail.js";
+
+const SECRET = "ws_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+const PRODUCT = "prod_kipple";
+
+test("Whop's published signature example verifies", async () => {
+  const headers = new Headers({
+    "webhook-id": "msg_bQPHmO2eBnHYtWWuxAN9K3Xd",
+    "webhook-timestamp": "1786381404",
+    "webhook-signature": "v1,046B11XXOpx7zrQSTM+XYW8FwYZ+NqHCuvMDAF5Wr/A=",
+  });
+  const body = '{"id":"msg_bQPHmO2eBnHYtWWuxAN9K3Xd","type":"payment.succeeded","api_version":"v1"}';
+  assert.equal(await verifyWebhook(SECRET, headers, body, 1786381404 * 1000), true);
+  assert.equal(await verifyWebhook(SECRET, headers, body + " ", 1786381404 * 1000), false, "a changed body fails");
+  assert.equal(await verifyWebhook(SECRET, headers, body, (1786381404 + 600) * 1000), false, "an old delivery fails");
+  assert.equal(await verifyWebhook("ws_other", headers, body, 1786381404 * 1000), false, "another secret fails");
+});
+
+async function signed(event, secret = SECRET, now = Date.now()) {
+  const body = JSON.stringify(event);
+  const id = "msg_test", ts = String(Math.floor(now / 1000));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}.${ts}.${body}`)));
+  return new Request("https://license.test/v1/whop-webhook", {
+    method: "POST", body,
+    headers: { "webhook-id": id, "webhook-timestamp": ts, "webhook-signature": `v1,${btoa(String.fromCharCode(...mac))}` },
+  });
+}
+
+/// Fake Whop (a member with an email) and Resend (records emails). A tiny in-memory KV.
+function fakes({ memberEmail = "anna@example.com", resendOk = true } = {}) {
+  const emails = [];
+  globalThis.fetch = async (url, init = {}) => {
+    if (String(url).startsWith("https://api.resend.com")) {
+      emails.push(JSON.parse(init.body));
+      return new Response("{}", { status: resendOk ? 200 : 500 });
+    }
+    if (String(url).includes("/members/")) {
+      return new Response(JSON.stringify({ id: "mber_1", email: memberEmail, user: { name: "Anna Svensson" } }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ id: "mem_1", license_key: "K-LATE-KEY" }), { status: 200 });
+  };
+  const store = new Map();
+  const kv = { get: async (k) => store.get(k) ?? null, put: async (k, v) => void store.set(k, v) };
+  return { emails, kv };
+}
+
+const env = (kv) => ({
+  WHOP_API_KEY: "k", WHOP_PRODUCT_ID: PRODUCT, WHOP_WEBHOOK_SECRET: SECRET, WHOP_API_BASE: "https://whop.test/api/v1",
+  RESEND_API_KEY: "re", FOUNDER_EMAIL: "founder@example.com", FAMILY_PLAN_IDS: "plan_family", SENT: kv,
+});
+const activated = (extra = {}) => ({
+  type: "membership.activated",
+  data: { id: "mem_1", product: { id: PRODUCT }, member_id: "mber_1", variant_id: "plan_single", license_key: "K-ABCDE-12345", ...extra },
+});
+
+test("a purchase emails the buyer their key, once", async () => {
+  const { emails, kv } = fakes();
+  const res = await worker.fetch(await signed(activated()), env(kv));
+  assert.equal(res.status, 200);
+  assert.equal(emails.length, 1);
+  assert.deepEqual(emails[0].to, ["anna@example.com"]);
+  assert.equal(emails[0].from, "Daniel from Kipple <daniel@kippleclean.app>");
+  assert.equal(emails[0].reply_to, "hello@kippleclean.app");
+  assert.match(emails[0].text, /Hi Anna,/);
+  assert.match(emails[0].text, /K-ABCDE-12345/);
+  assert.match(emails[0].html, /K-ABCDE-12345/);
+  assert.match(emails[0].text, /one Mac at a time/);
+
+  // Whop retries: no second email.
+  await worker.fetch(await signed(activated()), env(kv));
+  assert.equal(emails.length, 1);
+});
+
+test("the family plan says three Macs; a key missing from the webhook is looked up", async () => {
+  const { emails, kv } = fakes();
+  await worker.fetch(await signed(activated({ variant_id: "plan_family", license_key: null })), env(kv));
+  assert.match(emails[0].text, /up to 3 Macs/);
+  assert.match(emails[0].text, /K-LATE-KEY/);
+});
+
+test("no buyer email: Daniel is told instead of silence", async () => {
+  const { emails, kv } = fakes({ memberEmail: null });
+  await worker.fetch(await signed(activated()), env(kv));
+  assert.equal(emails.length, 1);
+  assert.deepEqual(emails[0].to, ["founder@example.com"]);
+  assert.match(emails[0].text, /member:email:read/);
+});
+
+test("unsigned, badly signed, other events and other products send nothing", async () => {
+  const { emails, kv } = fakes();
+  const unsigned = new Request("https://license.test/v1/whop-webhook", { method: "POST", body: JSON.stringify(activated()) });
+  assert.equal((await worker.fetch(unsigned, env(kv))).status, 401);
+  assert.equal((await worker.fetch(await signed(activated(), "ws_wrong"), env(kv))).status, 401);
+  assert.equal((await worker.fetch(await signed({ type: "payment.succeeded", data: {} }), env(kv))).status, 200);
+  assert.equal((await worker.fetch(await signed(activated({ product: { id: "prod_other" } })), env(kv))).status, 200);
+  assert.equal(emails.length, 0);
+});
+
+test("the email escapes what it shows, and has no name when there isn't a plain one", () => {
+  const mail = keyEmail({ key: "<b>K</b>", name: "", family: false, downloadURL: "https://kippleclean.app/thank-you" });
+  assert.match(mail.text, /^Hi,/);
+  assert.ok(!mail.html.includes("<b>K</b>"));
+  assert.ok(mail.html.includes("&lt;b&gt;K&lt;/b&gt;"));
+});

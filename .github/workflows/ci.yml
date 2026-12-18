@@ -37,7 +37,7 @@ jobs:
 
       - name: Server tests (license and support Workers, Whop and email faked)
         id: license
-        run: node --test server/license/worker.test.mjs server/support/worker.test.mjs 2>&1 | tee ci-out/license.log
+        run: node --test server/license/worker.test.mjs server/license/keymail.test.mjs server/support/worker.test.mjs 2>&1 | tee ci-out/license.log
 
       - name: Unit tests (KippleCore)
         id: tests
