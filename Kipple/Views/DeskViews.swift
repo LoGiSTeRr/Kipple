@@ -258,6 +258,7 @@ final class Thumbnails {
         let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 124, height: 128), scale: 2,
                                                    representationTypes: .thumbnail)
         if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {
+            if images.count >= 600 { images.removeAll(); requested = [id] } // made again when they show up
             images[id] = rep.nsImage
         }
     }

@@ -556,7 +556,7 @@ struct FullDiskAccessView: View {
                         dismiss()
                         model.startScan()
                     } else {
-                        lookNote = "Not on yet. If macOS offered Quit & Reopen, choose it."
+                        lookNote = "Not on yet. If Kipple's switch is already on, turn it off and on again (a new version of Kipple needs a fresh yes). If macOS offered Quit & Reopen, choose it."
                     }
                 }
                 .buttonStyle(LineButtonStyle())

@@ -39,9 +39,15 @@ struct AccessStepView: View {
                     .keyboardShortcut(.defaultAction)
 
                     if opened {
-                        HStack(spacing: 8) {
-                            ProgressView().controlSize(.small)
-                            Text("Waiting for the switch…").font(.callout).foregroundStyle(Paper.muted)
+                        VStack(spacing: 4) {
+                            HStack(spacing: 8) {
+                                ProgressView().controlSize(.small)
+                                Text("Waiting for the switch…").font(.callout).foregroundStyle(Paper.muted)
+                            }
+                            // macOS ties the switch to this exact copy of Kipple: after an update or a reinstall an
+                            // old "on" can be stale, and only flipping it again counts.
+                            Text("Kipple already switched on? Turn it off and on again.")
+                                .font(.caption).foregroundStyle(Paper.muted)
                         }
                         .transition(.opacity)
                     }

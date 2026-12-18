@@ -52,6 +52,19 @@ jobs:
           if [ "$PUB" = "REPLACE_WITH_SPARKLE_PUBLIC_KEY" ] || [ -z "$PUB" ]; then
             echo "::error::Kipple/Info.plist › SUPublicEDKey is still the placeholder (node scripts/sparkle-keys.mjs)"; missing=1
           fi
+          if [ ! -s "docs/release-notes/$VERSION.md" ]; then
+            echo "::error::Write docs/release-notes/$VERSION.md first: it's what the update window and GitHub show"; missing=1
+          fi
+          # Build numbers come from the version (1.2.3 -> 10203) and must go up, or Sparkle never offers the update.
+          IFS=. read -r MA MI PA <<< "$VERSION"
+          BUILD=$(( ${MA:-0} * 10000 + ${MI:-0} * 100 + ${PA:-0} ))
+          if [ -f site/appcast.xml ]; then
+            LAST=$(grep -oE 'sparkle:version="?[0-9]+' site/appcast.xml | grep -oE '[0-9]+' | sort -n | tail -1)
+            if [ -n "$LAST" ] && [ "$BUILD" -le "$LAST" ]; then
+              echo "::error::Build $BUILD isn't newer than the published $LAST: use a higher version"; missing=1
+            fi
+          fi
+          echo "BUILD_NUMBER=$BUILD" >> "$GITHUB_ENV"
           if grep -q 'buyURL: "#pricing"' site/config.js; then
             echo "::error::site/config.js still has no checkout link: the site's Buy buttons and the app's Buy would go nowhere"; missing=1
           fi
@@ -124,7 +137,7 @@ jobs:
           SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
         run: |
           chmod +x scripts/release.sh
-          scripts/release.sh "${GITHUB_REF_NAME#v}" "${{ github.run_number }}"
+          scripts/release.sh "${GITHUB_REF_NAME#v}" "$BUILD_NUMBER"
 
       # The update feed. The DMG is served from this release; set the repository variable DOWNLOAD_BASE_URL to
       # serve it from elsewhere (it must then hold Kipple-<version>.dmg).
@@ -134,7 +147,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           BASE="${DOWNLOAD_BASE_URL:-https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}}"
-          node scripts/make-appcast.mjs "$VERSION" "${{ github.run_number }}" "${BASE%/}/Kipple-$VERSION.dmg" \
+          node scripts/make-appcast.mjs "$VERSION" "$BUILD_NUMBER" "${BASE%/}/Kipple-$VERSION.dmg" \
             "build/Kipple-$VERSION.dmg.sparkle.txt" build/appcast.xml "docs/release-notes/$VERSION.md"
           # The same file under a fixed name, so the site's Download button can always link to the newest:
           # https://github.com/<owner>/<repo>/releases/latest/download/Kipple.dmg
@@ -147,8 +160,13 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           NOTES="docs/release-notes/$VERSION.md"
           if [ ! -f "$NOTES" ]; then NOTES=build/notes.md; echo "Improvements and fixes." > "$NOTES"; fi
-          gh release create "$GITHUB_REF_NAME" "build/Kipple-$VERSION.dmg" build/Kipple.dmg build/appcast.xml \
-            --title "Kipple $VERSION" --notes-file "$NOTES"
+          # Re-runnable: a release left half-made by an earlier attempt gets its files replaced.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "build/Kipple-$VERSION.dmg" build/Kipple.dmg build/appcast.xml --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "build/Kipple-$VERSION.dmg" build/Kipple.dmg build/appcast.xml \
+              --title "Kipple $VERSION" --notes-file "$NOTES"
+          fi
 
       # The app reads its feed from the site (Info.plist › SUFeedURL, https://kippleclean.app/appcast.xml), so the
       # new appcast goes into site/ on main. Pushes made with the workflow token don't start CI again.
@@ -157,11 +175,21 @@ jobs:
           git fetch -q origin main
           git checkout -q -B main origin/main
           cp build/appcast.xml site/appcast.xml
+          # Launch: the site leaves "Coming soon" and its Download buttons serve the newest signed release.
+          sed -i '' -E 's/launched: false,/launched: true,/' site/config.js
+          sed -i '' -E "s#downloadURL: \"[^\"]*\"#downloadURL: \"https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Kipple.dmg\"#" site/config.js
+          grep -q 'launched: true' site/config.js && grep -q 'releases/latest/download/Kipple.dmg' site/config.js
           git config user.name "Kipple release"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/appcast.xml
-          git commit -q -m "Appcast for Kipple ${GITHUB_REF_NAME#v}"
+          git add site/appcast.xml site/config.js
+          git commit -q -m "Kipple ${GITHUB_REF_NAME#v} is out: appcast, and the site's Download serves it"
           git push -q origin main
+
+      # The testers' build unlocks Pro with a published key: once a real release exists, it goes.
+      - name: Retire the public test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete test-build --yes --cleanup-tag || true
 
       - name: Clean up keychain
         if: always()

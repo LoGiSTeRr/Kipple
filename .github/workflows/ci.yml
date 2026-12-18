@@ -84,6 +84,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # After launch (site/config.js › launched: true) there's a real release: no more public test builds.
+          if grep -q 'launched: true' site/config.js; then echo "Launched: no test build." | tee ci-out/test-build.txt; exit 0; fi
           xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Release \
             -destination 'generic/platform=macOS' -derivedDataPath build/TestData \
             CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO \

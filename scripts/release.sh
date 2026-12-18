@@ -16,7 +16,10 @@
 set -euo pipefail
 
 VERSION="${1:?Usage: scripts/release.sh <version> [build-number]}"
-BUILD_NUMBER="${2:-$(date +%Y%m%d%H%M)}"
+# The build number comes from the version (1.2.3 -> 10203), so it only ever goes up with the version, wherever
+# the release is built. Sparkle compares it: a bigger number from a one-off build would block every later update.
+IFS=. read -r V_MAJOR V_MINOR V_PATCH <<< "$VERSION"
+BUILD_NUMBER="${2:-$(( ${V_MAJOR:-0} * 10000 + ${V_MINOR:-0} * 100 + ${V_PATCH:-0} ))}"
 : "${DEVELOPER_ID_APPLICATION:?Set DEVELOPER_ID_APPLICATION}"
 : "${APPLE_TEAM_ID:?Set APPLE_TEAM_ID}"
 if [ "${SKIP_NOTARIZE:-0}" != "1" ]; then
@@ -95,6 +98,8 @@ step "Verifying signature"
 codesign --verify --deep --strict --verbose=2 "$APP"
 codesign -dv --verbose=4 "$APP" 2>&1 | grep -E "Authority|TeamIdentifier|flags|Runtime" || true
 lipo -info "$APP/Contents/MacOS/Kipple"
+ARCHS=$(lipo -archs "$APP/Contents/MacOS/Kipple")
+case "$ARCHS" in *arm64*x86_64*|*x86_64*arm64*) ;; *) echo "error: Kipple must run on Apple silicon and Intel, got: $ARCHS"; exit 1 ;; esac
 du -sh "$APP"
 
 if [ "${SKIP_NOTARIZE:-0}" != "1" ]; then
@@ -127,6 +132,11 @@ if [ -n "${SPARKLE_ED_PRIVATE_KEY:-}" ]; then
   trap 'rm -f "$KEYFILE"' EXIT
   printf '%s' "$SPARKLE_ED_PRIVATE_KEY" > "$KEYFILE"
   "$SIGN_UPDATE" --ed-key-file "$KEYFILE" "$DMG" | tee "$DMG.sparkle.txt"
+  # The update must verify with the public key built into the app, or every installed copy would refuse it.
+  PUB=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" Kipple/Info.plist)
+  SIG=$(sed -E 's/.*edSignature="([^"]+)".*/\1/' "$DMG.sparkle.txt")
+  node scripts/sparkle-keys.mjs --verify "$PUB" "$DMG" "$SIG" | grep -q "verifies" \
+    || { echo "error: SPARKLE_ED_PRIVATE_KEY doesn't match Info.plist › SUPublicEDKey: installed apps would reject this update"; exit 1; }
 fi
 
 step "Done: $DMG"

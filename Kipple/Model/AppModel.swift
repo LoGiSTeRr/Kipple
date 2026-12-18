@@ -368,7 +368,7 @@ final class AppModel {
     func hide(_ culpritID: String) {
         hiddenCulprits.insert(culpritID)
         UserDefaults.standard.set(Array(hiddenCulprits), forKey: "hiddenCulprits")
-        if let report { self.report = withoutHidden(report); jar.load(report: self.report!, disk: disk, animated: false) }
+        if let report { self.report = withoutHidden(report); jar.load(report: self.report!, disk: disk, animated: false, force: true) }
         sheet = nil
     }
 

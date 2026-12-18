@@ -248,8 +248,8 @@ final class JarModel {
 
     /// Fill the jar from a finished scan. First scan: pour, then reveal. Rescan: the pebbles stay where they were
     /// and only new ones drop in. Static (screenshots, Reduce Motion): settled and revealed at once.
-    func load(report: ScanReport, disk: DiskInfo?, animated: Bool) {
-        guard loadedReport != report.finishedAt else { return }
+    func load(report: ScanReport, disk: DiskInfo?, animated: Bool, force: Bool = false) {
+        guard force || loadedReport != report.finishedAt else { return }
         loadedReport = report.finishedAt
         var previous: [String: CGPoint] = [:]
         for i in stones.indices where world.bodies.indices.contains(i) && isPresent(i) {

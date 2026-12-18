@@ -71,7 +71,6 @@ struct JarHeader: View {
                         Label("Clean up \(model.safeCleanBytes.byteString)", systemImage: model.isPro ? "sparkles" : "lock.fill")
                     }
                     .buttonStyle(InkButtonStyle())
-                    .keyboardShortcut(.delete, modifiers: .command)
                     .disabled(!model.canClean)
                     .help("Moves everything that's safe to clean to the Trash, after you confirm the list")
                     let more = model.safeFoundBytes - model.safeCleanBytes
@@ -172,15 +171,8 @@ struct JarFooter: View {
                 .font(.callout)
                 .card(padding: 12, radius: 12)
             } else if model.report != nil && model.phase != .scanning && !hintSeen && !model.jar.isEmpty {
-                HStack(spacing: 8) {
-                    Image(systemName: "hand.draw").foregroundStyle(Paper.accent)
-                    Text("Drag a pebble into the Trash, or click one to see what's inside. Arrow keys work too.")
-                        .foregroundStyle(Paper.muted)
-                    Spacer(minLength: 8)
-                    Button("Got it") { hintSeen = true }.buttonStyle(.borderless)
-                }
-                .font(.callout)
-                .padding(.horizontal, 4)
+                JarGuide { withAnimation(.spring(duration: 0.4)) { hintSeen = true } }
+                    .transition(.opacity)
             }
         }
         .animation(.spring(duration: 0.4), value: model.lastClean)
@@ -1164,4 +1156,111 @@ private extension NSColor {
     }
 
     var swiftUI: Color { Color(nsColor: self) }
+}
+
+// MARK: - First look
+
+/// Shown once, under the jar after the first scan: how to read it, in four pictures anyone gets at a glance.
+/// Each picture is drawn like the pebbles in the jar, so the guide and the jar speak the same language.
+struct JarGuide: View {
+    let done: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text("How to read your jar").font(.headline).foregroundStyle(Paper.ink)
+                Spacer()
+                Button("Got It", action: done).buttonStyle(InkButtonStyle(compact: true))
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 16) { steps }
+                VStack(alignment: .leading, spacing: 12) { steps }
+            }
+        }
+        .card(padding: 16, radius: 16)
+        .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private var steps: some View {
+        GuideStep(picture: AnyView(GuidePebble(style: .plain)),
+                  title: "Each pebble is something on your Mac",
+                  line: "The bigger the pebble, the more space it takes. Click one to see what it is.")
+        GuideStep(picture: AnyView(GuidePebble(style: .safe)),
+                  title: "Green tick: safe to clean",
+                  line: "Caches and leftovers your Mac rebuilds by itself when needed.")
+        GuideStep(picture: AnyView(GuidePebble(style: .decide)),
+                  title: "Dashed ring: you decide",
+                  line: "Old backups and downloads. Kipple shows you what's inside first.")
+        GuideStep(picture: AnyView(GuideTrash()),
+                  title: "Nothing is lost by mistake",
+                  line: "Cleaning moves things to the Trash. Put Back brings them back.")
+    }
+}
+
+private struct GuideStep: View {
+    let picture: AnyView
+    let title: String
+    let line: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            picture.frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.callout.weight(.semibold)).foregroundStyle(Paper.ink)
+                Text(line).font(.caption).foregroundStyle(Paper.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: 230, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A pebble as the jar draws them: plain, safe (green tick), or yours to decide (dashed amber ring).
+private struct GuidePebble: View {
+    enum Style { case plain, safe, decide }
+    let style: Style
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(LinearGradient(colors: [fill.opacity(0.75), fill], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 32, height: 32)
+                .overlay(alignment: .topLeading) {
+                    Ellipse().fill(.white.opacity(0.7)).frame(width: 9, height: 5).offset(x: 8, y: 7)
+                }
+            if style == .decide {
+                Circle().strokeBorder(Paper.amber, style: StrokeStyle(lineWidth: 1.6, dash: [3, 3])).frame(width: 40, height: 40)
+            }
+            if style == .safe {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white, Paper.accent)
+                    .offset(x: 13, y: -13)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var fill: Color {
+        switch style {
+        case .plain: Color(nsColor: Paper.hex(0xB9B2A6))
+        case .safe: Color(nsColor: Paper.hex(0x7FCFA0))
+        case .decide: Color(nsColor: Paper.hex(0x8EA9DA))
+        }
+    }
+}
+
+/// The Trash with a curved arrow back out: removals can be put back.
+private struct GuideTrash: View {
+    var body: some View {
+        ZStack {
+            Image(systemName: "trash").font(.system(size: 24, weight: .regular)).foregroundStyle(Paper.muted)
+            Image(systemName: "arrow.uturn.backward.circle.fill")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(.white, Paper.accent)
+                .offset(x: 13, y: -13)
+        }
+        .accessibilityHidden(true)
+    }
 }

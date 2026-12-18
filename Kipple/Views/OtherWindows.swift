@@ -333,6 +333,10 @@ struct MenuBarView: View {
     @State private var checking = false
 
     var body: some View {
+        menu.onAppear { model.refreshDisk() }
+    }
+
+    @ViewBuilder private var menu: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Label(model.isPro ? "Kipple Pro" : "Kipple", systemImage: "internaldrive.fill").font(.headline)

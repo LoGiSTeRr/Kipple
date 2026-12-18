@@ -34,7 +34,9 @@ private struct ThreadResponse: Decodable {
 @Observable
 final class SupportModel {
     var messages: [SupportMessage] = []
-    var draft = ""
+    var draft: String = UserDefaults.standard.string(forKey: "supportDraft") ?? "" {
+        didSet { UserDefaults.standard.set(draft, forKey: "supportDraft") }
+    }
     var email: String = UserDefaults.standard.string(forKey: Keys.email) ?? "" {
         didSet { UserDefaults.standard.set(email, forKey: Keys.email) }
     }

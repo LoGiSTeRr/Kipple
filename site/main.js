@@ -3,6 +3,7 @@
   "use strict";
   const CONFIG = window.KIPPLE_CONFIG || { buyURL: "#pricing", downloadURL: "#pricing" }; // set in config.js
 
+  document.documentElement.classList.add("js"); // reveal animations only when this script runs
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -11,6 +12,25 @@
   const gb = (n) => (n >= 100 ? Math.round(n) : +(Math.round(n * 10) / 10).toFixed(1)) + " GB";
   const ease = "cubic-bezier(.22,.8,.24,1)";
 
+  // Before launch there's nothing to download or unlock yet: say so plainly, instead of selling a key
+  // that only works in a release or handing out the testers' build.
+  if (CONFIG.launched === false) {
+    const soon = (cls) => {
+      const s = document.createElement("span");
+      s.className = `btn ${cls} soon`;
+      s.setAttribute("aria-disabled", "true");
+      s.textContent = "Coming soon";
+      return s;
+    };
+    $$("[data-download]").forEach((a) => a.replaceWith(soon("btn-line")));
+    $$("[data-buy]").forEach((a) => {
+      if (a.closest(".nav") || a.parentElement.querySelector(".soon")) a.replaceWith(document.createTextNode(""));
+      else a.replaceWith(soon("btn-ink"));
+    });
+    $$("[data-buy-family]").forEach((a) => a.replaceWith(document.createTextNode(a.textContent)));
+    const micro = $(".hero .micro");
+    if (micro) micro.textContent = "Kipple 1.0 is almost ready. Free to look around, $27 once for Pro, macOS 14 or later.";
+  }
   $$("[data-buy]").forEach((a) => CONFIG.buyURL !== "#pricing" && (a.href = CONFIG.buyURL));
   $$("[data-buy-family]").forEach((a) => CONFIG.familyBuyURL && CONFIG.familyBuyURL !== "#pricing" && (a.href = CONFIG.familyBuyURL));
   $$("[data-download]").forEach((a) => CONFIG.downloadURL !== "#pricing" && (a.href = CONFIG.downloadURL));
@@ -1172,8 +1192,11 @@
     $("#undoChip").addEventListener("click", undoNow);
     [sbStorage, sbDown].forEach((el) => el.addEventListener("click", () => run(async (t) => { setAct(el.dataset.act); if (el.dataset.act === "clean") await scan(t); })));
     $("#playChip").addEventListener("click", () => { if (!auto) play(); });
+    // The demo's keys (S, C, ⌘Z) only while it's on screen, never while reading the rest of the page.
+    let demoVisible = false;
+    new IntersectionObserver((es) => { demoVisible = es[0].isIntersecting; }, { threshold: 0.5 }).observe(clip);
     addEventListener("keydown", (e) => {
-      if (e.target.closest("input,textarea") || e.altKey) return;
+      if (!demoVisible || e.target.closest("input,textarea,a,button,summary") || e.altKey) return;
       if (!e.metaKey && !e.ctrlKey && (e.key === "s" || e.key === "S")) sortNow();
       if (!e.metaKey && !e.ctrlKey && (e.key === "c" || e.key === "C")) cleanNow();
       if (e.key === "z" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoNow(); }
@@ -1185,6 +1208,8 @@
       r.addEventListener("mouseleave", () => focus(null));
     });
     let started = false;
+    // Reduced motion: no self-playing loop. The demo waits, finished, until someone presses a chip.
+    if (reduce) { auto = false; setChips(); }
     new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; if (auto) play(); } }, { threshold: 0.2 }).observe(clip);
   }
 
