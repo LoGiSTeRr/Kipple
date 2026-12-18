@@ -43,7 +43,7 @@ export default {
     if (request.method !== "POST") return reply({ ok: false, reason: "method" }, 405);
     const url = new URL(request.url);
     // Whop's webhook is signed, and Whop may send bursts: it skips the per-address limit.
-    if (url.pathname === "/v1/whop-webhook") return handleWebhook(request, env, ctx, (path) => whop(env, path));
+    if (url.pathname === "/v1/whop-webhook") return handleWebhook(request, env, ctx, (path, init) => whop(env, path, init));
     if (limited(request)) return reply({ ok: false, reason: "slow_down" }, 429);
     if (url.pathname !== "/v1/activate" && url.pathname !== "/v1/deactivate") {
       return reply({ ok: false, reason: "not_found" }, 404);

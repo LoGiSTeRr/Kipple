@@ -57,7 +57,7 @@
 	<string>https://kippleclean.app/buy</string>
 	<!-- The license server (server/license, a Cloudflare Worker). Empty: debug builds use a stub, releases stay Free. -->
 	<key>KippleLicenseServer</key>
-	<string></string>
+	<string>https://license.kippleclean.app</string>
 	<!-- "Talk to Daniel" (server/support, a Cloudflare Worker). Empty: the tab opens a pre-filled email instead. -->
 	<key>KippleSupportServer</key>
 	<string>https://support.kippleclean.app</string>

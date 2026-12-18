@@ -1,12 +1,14 @@
 // The license key email: right after someone buys Kipple Pro, they get their key from Daniel, with the
 // download and the two clicks that unlock Pro. Whop's own receipt isn't guaranteed to carry the key.
 //
-// POST /v1/whop-webhook   Whop calls this (a webhook on `membership.activated`), signed with
+// POST /v1/whop-webhook   Whop calls this (webhooks on `membership.activated`, and `refund.created` /
+//                         `refund.updated`: a full refund cancels the membership, so Pro turns off), signed with
 //                         WHOP_WEBHOOK_SECRET per Standard Webhooks. We answer within Whop's 5 seconds and
 //                         send the email in the background.
 //
 // Needs, besides WHOP_API_KEY and WHOP_PRODUCT_ID: WHOP_WEBHOOK_SECRET and RESEND_API_KEY (secrets); the
-// Whop key needs `member:email:read` to see the buyer's email. KV binding SENT (optional) stops a retried
+// Whop key needs `member:email:read` to see the buyer's email, and `payment:basic:read` to follow a refund to
+// its purchase. KV binding SENT (optional) stops a retried
 // webhook from sending the same email twice. FOUNDER_EMAIL hears about any purchase that couldn't be emailed.
 
 const TOLERANCE_S = 5 * 60;
@@ -44,6 +46,12 @@ export async function handleWebhook(request, env, ctx, whop, now = Date.now()) {
   }
   let event;
   try { event = JSON.parse(body); } catch { return json({ ok: false, reason: "bad_request" }, 400); }
+  if ((event?.type === "refund.created" || event?.type === "refund.updated") && event.data?.status === "succeeded") {
+    const work = revokeRefunded(event.data, env, whop);
+    if (ctx?.waitUntil) ctx.waitUntil(work.catch(() => {}));
+    else await work;
+    return json({ ok: true }, 200);
+  }
   if (event?.type !== "membership.activated") return json({ ok: true, ignored: event?.type ?? null }, 200);
 
   const membership = event.data ?? {};
@@ -96,6 +104,40 @@ export async function sendKeyEmail(membership, env, whop) {
   if (!sent) throw new Error("resend failed");
   if (env.SENT) await env.SENT.put(membership.id, "1", { expirationTtl: SENT_TTL_S });
   return "sent";
+}
+
+/// A full refund takes Pro away: the membership is canceled (Whop revokes access), so the app's next check
+/// (about weekly) finds it inactive and turns Pro off. A partial refund, a goodwill discount, changes nothing.
+export async function revokeRefunded(refund, env, whop) {
+  if (!refund?.payment_id) return "no_payment";
+  if (env.SENT && (await env.SENT.get(`refund:${refund.id}`))) return "already_done";
+  const res = await whop(`/payments/${encodeURIComponent(refund.payment_id)}`);
+  if (!res.ok) throw new Error(`whop ${res.status}`);
+  const payment = await res.json();
+  if ((payment.product_id ?? payment.product?.id) !== env.WHOP_PRODUCT_ID) return "other_product";
+
+  const money = (m) => Number(m?.amount ?? m ?? NaN);
+  const total = money(payment.total), refunded = money(payment.refunded_amount);
+  const full = Number.isFinite(total) && Number.isFinite(refunded) ? refunded >= total : payment.refundable === false;
+  if (!full) return "partial";
+
+  let ids = payment.membership_id ? [payment.membership_id] : [];
+  if (!ids.length && payment.member_id) {
+    const list = await whop(`/memberships?member_id=${encodeURIComponent(payment.member_id)}&product_id=${encodeURIComponent(env.WHOP_PRODUCT_ID)}`);
+    if (list.ok) {
+      ids = ((await list.json())?.data ?? [])
+        .filter((m) => ["active", "trialing", "completed", "past_due"].includes(m.status))
+        .map((m) => m.id);
+    }
+  }
+  for (const id of ids) {
+    const cancel = await whop(`/memberships/${encodeURIComponent(id)}/cancel`, {
+      method: "POST", body: JSON.stringify({ reason: "Refunded" }),
+    });
+    if (!cancel.ok && cancel.status !== 404 && cancel.status !== 422) throw new Error(`whop ${cancel.status}`);
+  }
+  if (env.SENT) await env.SENT.put(`refund:${refund.id}`, "1", { expirationTtl: SENT_TTL_S });
+  return ids.length ? "revoked" : "no_membership";
 }
 
 function firstName(full) {

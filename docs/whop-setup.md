@@ -24,6 +24,7 @@ Dashboard › Developer › API keys › create a key with these permissions:
 - `member:basic:read`: look up a license key.
 - `member:manage`: remember which Mac a key is on (the membership's metadata).
 - `member:email:read`: the buyer's email, so the license server can send them their key.
+- `payment:basic:read`: follow a refund back to its purchase, so a full refund turns Pro off.
 
 Nothing else is needed. **Don't send this key to anyone, me included**: you paste it straight into
 Cloudflare in step 4, and it never appears in a file or in the repo.
@@ -36,7 +37,8 @@ from daniel@kippleclean.app (Whop's own receipt isn't guaranteed to include the 
 Dashboard › Developer › Webhooks › **Create webhook**:
 
 - URL: `https://license.kippleclean.app/v1/whop-webhook`
-- Event: **membership.activated**
+- Events: **membership.activated** (the key email), **refund.created** and **refund.updated** (a full refund
+  cancels the membership; Kipple turns Pro off at its next check, about weekly; a partial refund changes nothing)
 
 Then copy the webhook's signing secret (`ws_...`, in the Secret column). Don't send it to me either.
 

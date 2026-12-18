@@ -14,8 +14,8 @@ routes = [{ pattern = "license.kippleclean.app", custom_domain = true }]
 #   wrangler secret put WHOP_API_KEY --env sandbox    (sandbox)
 [vars]
 WHOP_API_BASE = "https://api.whop.com/api/v1"
-WHOP_PRODUCT_ID = ""   # Kipple Pro's product ID on whop.com, "prod_..."
-FAMILY_PLAN_IDS = ""   # the family plan's ID ("plan_..."): keys from it cover FAMILY_SEATS Macs
+WHOP_PRODUCT_ID = "prod_t9T7kJfMkQkKU"   # Kipple Pro on whop.com (plans: plan_dQajM8jwVQ5Cp $27, plan_PSHGZZq6DLuAS Family $39)
+FAMILY_PLAN_IDS = "plan_PSHGZZq6DLuAS"   # Kipple Pro Family: its keys cover FAMILY_SEATS Macs
 FAMILY_SEATS = "3"
 FOUNDER_EMAIL = "borodinplum@gmail.com"   # hears about any purchase whose key email couldn't go out
 MAIL_DOMAIN = "kippleclean.app"

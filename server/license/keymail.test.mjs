@@ -107,3 +107,45 @@ test("the email escapes what it shows, and has no name when there isn't a plain 
   assert.ok(!mail.html.includes("<b>K</b>"));
   assert.ok(mail.html.includes("&lt;b&gt;K&lt;/b&gt;"));
 });
+
+/// Fake Whop for refunds: one payment, membership lookups, and recorded cancels.
+function fakeRefundWhop(payment) {
+  const cancels = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    if (u.includes("/payments/")) return new Response(JSON.stringify(payment), { status: 200 });
+    if (u.endsWith("/cancel")) { cancels.push(u.split("/memberships/")[1].split("/")[0]); return new Response("{}", { status: 200 }); }
+    if (u.includes("/memberships?")) return new Response(JSON.stringify({ data: [{ id: "mem_found", status: "completed" }, { id: "mem_old", status: "canceled" }] }), { status: 200 });
+    return new Response("{}", { status: 404 });
+  };
+  const store = new Map();
+  return { cancels, kv: { get: async (k) => store.get(k) ?? null, put: async (k, v) => void store.set(k, v) } };
+}
+const refunded = (extra = {}) => ({ type: "refund.created", data: { id: "rf_1", payment_id: "pay_1", status: "succeeded", ...extra } });
+const usd = (amount) => ({ amount, currency: "usd", decimals: 2 });
+
+test("a full refund cancels the purchase, once", async () => {
+  const { cancels, kv } = fakeRefundWhop({ id: "pay_1", product_id: PRODUCT, membership_id: "mem_1", total: usd("27.00"), refunded_amount: usd("27.00") });
+  assert.equal((await worker.fetch(await signed(refunded()), env(kv))).status, 200);
+  assert.deepEqual(cancels, ["mem_1"]);
+  await worker.fetch(await signed(refunded({ status: "succeeded" })), env(kv));
+  assert.deepEqual(cancels, ["mem_1"], "a repeated notice cancels nothing more");
+});
+
+test("a one-off payment without a membership id finds the buyer's Kipple membership", async () => {
+  const { cancels, kv } = fakeRefundWhop({ id: "pay_1", product_id: PRODUCT, membership_id: null, member_id: "mber_1", total: usd("39.00"), refunded_amount: usd("39.00") });
+  await worker.fetch(await signed(refunded()), env(kv));
+  assert.deepEqual(cancels, ["mem_found"]);
+});
+
+test("partial refunds, pending refunds and other products keep Pro", async () => {
+  let f = fakeRefundWhop({ id: "pay_1", product_id: PRODUCT, membership_id: "mem_1", total: usd("27.00"), refunded_amount: usd("10.00") });
+  await worker.fetch(await signed(refunded()), env(f.kv));
+  assert.deepEqual(f.cancels, []);
+  f = fakeRefundWhop({ id: "pay_1", product_id: PRODUCT, membership_id: "mem_1", total: usd("27.00"), refunded_amount: usd("27.00") });
+  await worker.fetch(await signed(refunded({ status: "pending" })), env(f.kv));
+  assert.deepEqual(f.cancels, []);
+  f = fakeRefundWhop({ id: "pay_1", product_id: "prod_other", membership_id: "mem_1", total: usd("27.00"), refunded_amount: usd("27.00") });
+  await worker.fetch(await signed(refunded()), env(f.kv));
+  assert.deepEqual(f.cancels, []);
+});
