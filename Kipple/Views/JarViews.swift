@@ -1172,10 +1172,9 @@ struct JarGuide: View {
                 Spacer()
                 Button("Got It", action: done).buttonStyle(InkButtonStyle(compact: true))
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 16) { steps }
-                VStack(alignment: .leading, spacing: 12) { steps }
-            }
+            // Four across in a wide window, two by two in a usual one, one column when narrow.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 18, alignment: .topLeading)],
+                      alignment: .leading, spacing: 14) { steps }
         }
         .card(padding: 16, radius: 16)
         .accessibilityElement(children: .contain)
@@ -1211,7 +1210,7 @@ private struct GuideStep: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: 230, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }
@@ -1245,7 +1244,7 @@ private struct GuidePebble: View {
     private var fill: Color {
         switch style {
         case .plain: Color(nsColor: Paper.hex(0xB9B2A6))
-        case .safe: Color(nsColor: Paper.hex(0x7FCFA0))
+        case .safe: Color(nsColor: Paper.hex(0xE0A86A)) // a pebble's own colour: in the jar, the tick is what says "safe"
         case .decide: Color(nsColor: Paper.hex(0x8EA9DA))
         }
     }
