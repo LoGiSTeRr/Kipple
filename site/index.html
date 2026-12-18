@@ -17,6 +17,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kippleclean.app/">
   <meta property="og:image" content="https://kippleclean.app/assets/og.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kipple: your Mac's storage as a jar of pebbles. Room to breathe. Files in their place.">
@@ -36,8 +37,9 @@
   <link rel="preload" href="fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <!-- seo:jsonld -->
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Kipple", "url": "https://kippleclean.app/", "image": "https://kippleclean.app/assets/og.png", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later (Apple Silicon and Intel)", "description": "Kipple shows what's filling your Mac, even System Data, cleans it safely (everything goes to the Trash first, with Put Back) and gives messy files clear names and folders. Everything stays on your Mac.", "author": {"@type": "Person", "name": "Daniel Borodin", "url": "https://x.com/danielborodin_"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Kipple Pro (one Mac)", "price": "27", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Kipple Pro Family (up to 3 Macs)", "price": "39", "priceCurrency": "USD"}]}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Kipple", "url": "https://kippleclean.app/"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Kipple", "url": "https://kippleclean.app/", "image": "https://kippleclean.app/assets/og.png", "screenshot": "https://kippleclean.app/assets/og.png", "softwareVersion": "1.0", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS 14 or later (Apple Silicon and Intel)", "description": "Kipple shows what's filling your Mac, even System Data, cleans it safely (everything goes to the Trash first, with Put Back) and gives messy files clear names and folders. Everything stays on your Mac.", "author": {"@type": "Person", "name": "Daniel Borodin", "url": "https://x.com/danielborodin_"}, "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": "https://kippleclean.app/#pricing"}, {"@type": "Offer", "name": "Kipple Pro (one Mac)", "price": "27", "priceCurrency": "USD", "url": "https://kippleclean.app/#pricing"}, {"@type": "Offer", "name": "Kipple Pro Family (up to 3 Macs)", "price": "39", "priceCurrency": "USD", "url": "https://kippleclean.app/#pricing"}], "publisher": {"@id": "https://kippleclean.app/#org"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://kippleclean.app/#org", "name": "Kipple", "url": "https://kippleclean.app/", "logo": "https://kippleclean.app/icon-512.png", "email": "hello@kippleclean.app", "founder": {"@type": "Person", "name": "Daniel Borodin", "url": "https://x.com/danielborodin_"}, "sameAs": ["https://x.com/danielborodin_"]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Kipple", "url": "https://kippleclean.app/", "publisher": {"@id": "https://kippleclean.app/#org"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can Kipple delete something important?", "acceptedAnswer": {"@type": "Answer", "text": "No. Removals go to the Trash, renames and moves can be undone, and your Photos library, Messages, Mail and passwords are never touched. The few things macOS can only delete for good (Time Machine snapshots, old simulators, Docker leftovers) are marked in amber and need their own confirmation."}}, {"@type": "Question", "name": "What is “System Data”, really?", "acceptedAnswer": {"@type": "Answer", "text": "Everything macOS can't neatly label: app caches, iPhone backups, Xcode and Docker files, Time Machine copies, AI models and more. Kipple names each piece."}}, {"@type": "Question", "name": "Does it upload my files?", "acceptedAnswer": {"@type": "Answer", "text": "Never. Files are read on your Mac with Apple's own on-device tools."}}, {"@type": "Question", "name": "Which Macs does it run on?", "acceptedAnswer": {"@type": "Answer", "text": "macOS 14 Sonoma or later, Apple Silicon or Intel. No Apple Intelligence needed."}}, {"@type": "Question", "name": "Is Kipple on the Mac App Store?", "acceptedAnswer": {"@type": "Answer", "text": "No. App Store apps can only look inside their own folder, so they can't see what fills the rest of your Mac. Kipple is signed and checked by Apple (notarized), and you buy it here, once."}}, {"@type": "Question", "name": "How do I uninstall it?", "acceptedAnswer": {"@type": "Answer", "text": "Quit Kipple and drag it from Applications to the Trash. Your files stay exactly as they are. To also remove its logs and history, delete the folder ~/Library/Application Support/Kipple."}}, {"@type": "Question", "name": "Is it a subscription?", "acceptedAnswer": {"@type": "Answer", "text": "No. $27 once. Looking around is free forever."}}, {"@type": "Question", "name": "Are updates included?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, forever. Every future version of Kipple is included in the one payment."}}, {"@type": "Question", "name": "Who makes Kipple?", "acceptedAnswer": {"@type": "Answer", "text": "I do: Daniel Borodin, an independent developer. Write to hello@kippleclean.app with anything at all; I reply within a day."}}, {"@type": "Question", "name": "How do I move my license to a new Mac?", "acceptedAnswer": {"@type": "Answer", "text": "On the old Mac, choose Remove License from This Mac in Kipple's Settings, then enter the key on the new Mac. Old Mac gone? Email us and we'll free the key."}}]}</script>
   <!-- /seo:jsonld -->
 </head>
@@ -95,7 +97,7 @@
 </svg>
 
 <nav class="nav" aria-label="Main">
-  <a class="brand" href="#top"><img src="assets/icon.png" alt="">Kipple</a>
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="28" height="28">Kipple</a>
   <a class="link" href="#steps">How it works</a>
   <a class="link" href="#features">Features</a>
   <a class="link" href="#top">Try it</a>
@@ -125,13 +127,13 @@
           <aside class="sidebar">
             <div class="sbtop"><div class="lights"><i></i><i></i><i></i></div><span class="tb"><svg><use href="#i-sidebar"/></svg></span></div>
             <div class="search"><svg class="i"><use href="#i-search"/></svg>Find a file by what's in it</div>
-            <h6>Space</h6>
+            <div class="sh">Space</div>
             <div class="sb on" id="sbStorage" data-act="clean"><svg><use href="#i-drive"/></svg>Storage<span class="n" id="sbFree">6.4 GB</span></div>
-            <h6>Tidy</h6>
+            <div class="sh">Tidy</div>
             <div class="sb" id="sbDown" data-act="sort"><svg><use href="#i-down"/></svg>Downloads<span class="n" id="sbCount">234</span></div>
             <div class="sb"><svg><use href="#i-desk"/></svg>Desktop<span class="n">38</span></div>
             <div class="sb"><svg><use href="#i-docs"/></svg>Documents</div>
-            <h6>Clean up</h6>
+            <div class="sh">Clean up</div>
             <div class="sb"><svg><use href="#i-copy"/></svg>Duplicates</div>
             <div class="sb"><svg><use href="#i-clock"/></svg>History</div>
             <div class="autosort"><svg class="i" style="color:#c8802a;width:15px;height:15px"><use href="#i-bolt"/></svg><div><b>Auto-tidy</b><small>Off</small></div><span class="switch"></span></div>
@@ -147,7 +149,7 @@
             <svg class="enso" id="enso" viewBox="0 0 132 116" aria-hidden="true"></svg>
             <div class="mhead">
               <div class="app-k"><img src="assets/icon.png" alt="">Kipple</div>
-              <h4 id="h4">Your Mac is <span class="ac">almost full</span></h4>
+              <div class="h4" id="h4">Your Mac is <span class="ac">almost full</span></div>
               <div class="status"><span class="dot" id="dot"></span><span id="status">6.4 GB free of 256 GB</span></div>
             </div>
             <div class="cboard" id="cboard">
@@ -443,13 +445,13 @@
         <div class="nm">Free</div>
         <div class="price">$0 <small>forever</small></div>
         <ul><li>See what's filling your Mac</li><li>Plain-English explanations</li><li>Preview new names and folders</li><li>Find duplicates</li></ul>
-        <a class="btn btn-line" data-download href="#"><svg><use href="#i-down"/></svg>Download for Mac</a>
+        <a class="btn btn-line" data-download href="#pricing"><svg><use href="#i-down"/></svg>Download for Mac</a>
       </div>
       <div class="plan pro rv d2" id="proPlan">
         <div class="nm">Kipple Pro <span class="badge">Recommended</span></div>
         <div class="price">$27 <small>once</small></div>
         <ul><li>One-click clean up</li><li>Rename and sort by what's inside</li><li>Auto-tidy Downloads</li><li>Remove duplicates</li><li>Emergency mode and menu bar</li></ul>
-        <a class="btn btn-ink" data-buy href="#"><img class="logo" src="assets/icon.png" alt="" width="20" height="20">Buy Kipple Pro</a>
+        <a class="btn btn-ink" data-buy href="#pricing"><img class="logo" src="assets/icon.png" alt="" width="20" height="20">Buy Kipple Pro</a>
       </div>
     </div>
     <p class="fine rv">One Mac · No account · 14-day refund · Updates forever<br>
@@ -492,7 +494,7 @@
   <div class="wrap">
     <span class="brand"><img src="assets/icon.png" alt="">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
-    <nav><a href="#faq">Help</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 

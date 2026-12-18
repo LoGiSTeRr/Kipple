@@ -135,7 +135,7 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .tb svg { width: 15px; height: 15px; }
 .search { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 9px; border-radius: 7px; background: rgba(66, 48, 20, 0.07); color: #8b8377; font-size: 12px; }
 .search svg { width: 12px; height: 12px; }
-.sidebar h6 { margin: 16px 8px 4px; font-size: 10.5px; font-weight: 600; color: #a19887; }
+.sidebar .sh { text-align: left; margin: 16px 8px 4px; font-size: 10.5px; font-weight: 600; color: #a19887; }
 .sb { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 7px; color: #3a352d; font-size: 12.5px; }
 .sb svg { width: 15px; height: 15px; color: #6f6759; }
 .sb.on { background: rgba(66, 48, 20, 0.09); font-weight: 600; }
@@ -159,7 +159,7 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .mhead { position: relative; text-align: center; margin-top: 4px; }
 .app-k { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #8e8576; }
 .app-k img { width: 13px; height: 13px; border-radius: 3px; }
-.mhead h4 { margin: 6px 0 4px; font-family: var(--serif); font-weight: 600; font-size: 33px; letter-spacing: -0.02em; color: #26221c; }
+.mhead .h4 { margin: 6px 0 4px; font-family: var(--serif); font-weight: 600; font-size: 33px; letter-spacing: -0.02em; color: #26221c; }
 .status { color: #7a7266; font-size: 12px; display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 18px; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: #3f9b6b; }
 .dot.busy { animation: blink 0.9s ease-in-out infinite; }
@@ -465,7 +465,7 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .mac.compact .main { padding: 16px 18px 18px; }
 .mac.compact .mtop::before { content: ""; width: 52px; height: 12px; flex: none;
   background: radial-gradient(circle, #ff5f57 0 5.5px, transparent 6px) 0 50% / 12px 12px no-repeat, radial-gradient(circle, #febc2e 0 5.5px, transparent 6px) 20px 50% / 12px 12px no-repeat, radial-gradient(circle, #28c840 0 5.5px, transparent 6px) 40px 50% / 12px 12px no-repeat; }
-.mac.compact .mhead h4 { font-size: 30px; }
+.mac.compact .mhead .h4 { font-size: 30px; }
 .mac.compact .cboard, .mac.compact .board { left: 16px; right: 16px; top: 150px; }
 .mac.compact .jar { left: 34px; margin-left: 0; }
 .mac.compact .jl { left: auto; right: 0; top: 34px; width: 180px; text-align: center; }

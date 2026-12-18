@@ -22,7 +22,7 @@ The app's **Talk to Daniel** tab writes here; you answer from your own inbox.
    Send to a Worker › `kipple-support`.
 6. The app's Info.plist (`KippleSupportServer`) points at `https://support.kippleclean.app`.
 
-Without that key (or when the server can't be reached) the app's tab opens a pre-filled email to hello@kippleclean.app instead.
+Without that key the app's tab opens a pre-filled email to hello@kippleclean.app instead.
 
 ## Test
 

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /buy
+Disallow: /buy.html
+Disallow: /thank-you
 Sitemap: https://kippleclean.app/sitemap.xml

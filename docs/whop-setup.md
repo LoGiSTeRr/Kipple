@@ -14,7 +14,8 @@ on whop.com for the real thing. The two are completely separate: different accou
 4. Add the download link (until the DMG is live, the site's address is fine).
 5. Refund policy: the site promises a **14-day refund**. A refund ends the membership, and Kipple turns Pro off
    at its next weekly check.
-6. Copy the **product ID** (`prod_...`), the **family plan's ID** (`plan_...`) and the **checkout links** of both plans.
+6. After checkout, send buyers to **https://kippleclean.app/thank-you** (download, where the key is, how to paste it).
+7. Copy the **product ID** (`prod_...`), the **family plan's ID** (`plan_...`) and the **checkout links** of both plans.
 
 ## 2. The API key (in Whop)
 

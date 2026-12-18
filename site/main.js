@@ -329,7 +329,7 @@
           <g id="fx"></g>
           <g id="scanG" opacity="0"><rect x="20" y="-44" width="340" height="88" fill="url(#scanFill)"/><rect x="20" y="-.8" width="340" height="1.6" fill="#8fdccd"/></g>
           <g class="glint" opacity=".45"><rect x="-110" y="-20" width="64" height="540" fill="url(#glint)"/></g>
-          <g id="room"><text class="r1" x="190" y="0">47.4 GB</text><text class="r2" x="190" y="19">of room again</text></g>
+          <g id="room"><text class="r1" x="190" y="0">41 GB</text><text class="r2" x="190" y="19">cleaned</text></g>
         </g>
         <path d="${OUTER}" fill="url(#glassBody)" stroke="rgba(70,58,40,.34)" stroke-width="2" pointer-events="none"/>
         <path d="${INNER}" fill="none" stroke="rgba(70,58,40,.13)" stroke-width="1.2" pointer-events="none"/>
@@ -471,7 +471,7 @@
     function room(top, on) {
       const r = $("#room", jarSvg);
       if (on) r.setAttribute("transform", `translate(0 ${Math.max(122, top - 34).toFixed(1)})`);
-      $(".r1", r).textContent = gb(START_FREE + freed());
+      $(".r1", r).textContent = gb(freed()); // what was cleaned, as the app writes it (the free number sits beside the jar)
       r.classList.toggle("on", on);
       lvl.classList.toggle("quiet", on);
     }

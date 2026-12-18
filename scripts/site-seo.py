@@ -29,6 +29,8 @@ app = {
     "name": "Kipple",
     "url": SITE,
     "image": SITE + "assets/og.png",
+    "screenshot": SITE + "assets/og.png",
+    "softwareVersion": "1.0",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "macOS 14 or later (Apple Silicon and Intel)",
     "description": (
@@ -37,21 +39,35 @@ app = {
     ),
     "author": AUTHOR,
     "offers": [
-        {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"},
-        {"@type": "Offer", "name": "Kipple Pro (one Mac)", "price": "27", "priceCurrency": "USD"},
-        {"@type": "Offer", "name": "Kipple Pro Family (up to 3 Macs)", "price": "39", "priceCurrency": "USD"},
+        {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": SITE + "#pricing"},
+        {"@type": "Offer", "name": "Kipple Pro (one Mac)", "price": "27", "priceCurrency": "USD", "url": SITE + "#pricing"},
+        {"@type": "Offer", "name": "Kipple Pro Family (up to 3 Macs)", "price": "39", "priceCurrency": "USD", "url": SITE + "#pricing"},
     ],
 }
-site = {"@context": "https://schema.org", "@type": "WebSite", "name": "Kipple", "url": SITE}
+# Who publishes Kipple, with the jar as its logo (what search engines show beside the site's name).
+org = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": SITE + "#org",
+    "name": "Kipple",
+    "url": SITE,
+    "logo": SITE + "icon-512.png",
+    "email": "hello@kippleclean.app",
+    "founder": AUTHOR,
+    "sameAs": [AUTHOR["url"]],
+}
+app["publisher"] = {"@id": SITE + "#org"}
+site = {"@context": "https://schema.org", "@type": "WebSite", "name": "Kipple", "url": SITE,
+        "publisher": {"@id": SITE + "#org"}}
 faq_page = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": faq}
 
 block = "\n".join(
     '  <script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
-    for data in (app, site, faq_page)
+    for data in (app, org, site, faq_page)
 )
 start, end = "<!-- seo:jsonld -->", "<!-- /seo:jsonld -->"
 if start not in page:
     page = page.replace("</head>", f"  {start}\n  {end}\n</head>", 1)
 page = re.sub(re.escape(start) + r".*?" + re.escape(end), lambda _: f"{start}\n{block}\n  {end}", page, flags=re.S)
 open(PAGE, "w", encoding="utf-8", newline="\n").write(page)
-print(f"Structured data written: the app, the site, and {len(faq)} FAQ answers.")
+print(f"Structured data written: the app, its publisher, the site, and {len(faq)} FAQ answers.")
