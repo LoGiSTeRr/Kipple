@@ -3,6 +3,7 @@ import KippleCore
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         @Bindable var model = model
@@ -27,6 +28,9 @@ struct RootView: View {
         }
         .tint(Paper.accent)
         .onAppear {
+            // A notification can bring the window back after it was closed (Kipple kept running in the menu bar).
+            let open = openWindow
+            AppDelegate.openMainWindow = { open(id: WindowID.main) }
             // Without Full Disk Access the access step comes first; it starts the scan itself.
             if model.hasSeenWelcome && model.phase == .idle && !model.needsAccessStep { model.startScan() }
         }

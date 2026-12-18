@@ -160,8 +160,21 @@ public enum DuplicateFinder {
         "target", "dist", "venv", ".venv", "env", "site-packages", "__pycache__", ".gradle", ".tox", "elm-stuff",
     ]
 
+    /// Folders photo, music and video apps keep their own media in. Their catalogs point at these exact files: a
+    /// "duplicate" removed there shows up as missing in Lightroom, Capture One, Logic or Ableton.
+    static let creativeFolders: Set<String> = ["audio music apps", "ableton", "garageband", "logic", "lightroom", "capture one"]
+    static let catalogExtensions: Set<String> = ["lrcat", "lrdata", "cocatalog", "cosessiondb", "als", "logicx", "band",
+                                                 "fcpbundle", "drp", "aep", "prproj"]
+
+    /// A folder an app's catalog or project lives in (or a known media folder of such an app).
+    static func isCreativeLibrary(_ folder: URL) -> Bool {
+        if creativeFolders.contains(folder.lastPathComponent.lowercased()) { return true }
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.contains { catalogExtensions.contains(($0 as NSString).pathExtension.lowercased()) }
+    }
+
     /// Regular files under a folder, skipping hidden files, packages (apps, Photos library), symlinks, cloud-only
-    /// files and project tool folders.
+    /// files, project tool folders and the folders of photo, music and video apps' catalogs.
     static func files(in root: URL, minimumSize: Int64) -> [(size: Int64, file: DuplicateFile)] {
         let keys: [URLResourceKey] = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey,
                                       .totalFileAllocatedSizeKey, .creationDateKey, .contentModificationDateKey]
@@ -173,7 +186,8 @@ public enum DuplicateFinder {
             guard let url = next as? URL, let v = try? url.resourceValues(forKeys: Set(keys)) else { continue }
             // Project tool folders, and libraries apps manage (Music, TV): a "duplicate" there is the app's business,
             // and removing one breaks its library.
-            if v.isDirectory == true, toolFolders.contains(url.lastPathComponent.lowercased()) || MediaLibrary.isAppManaged(url) {
+            if v.isDirectory == true, toolFolders.contains(url.lastPathComponent.lowercased()) || MediaLibrary.isAppManaged(url)
+                || isCreativeLibrary(url) {
                 e.skipDescendants()
                 continue
             }
@@ -236,7 +250,8 @@ public struct DuplicateRemover: Sendable {
                         .appendingPathComponent(".Trash").appendingPathComponent(extra.url.lastPathComponent)
                     let trashed = reported ?? (FileManager.default.fileExists(atPath: guess.path) ? guess : nil)
                     changes.append(FileChange(kind: .trash, from: extra.url.path, to: trashed?.path ?? "", bytes: group.size,
-                                              folderLabel: "Trash"))
+                                              folderLabel: "Trash",
+                                              fileNumber: trashed.flatMap { FileChange.fileNumber(at: $0.path) }))
                 } catch {
                     failed.append((extra, (error as NSError).localizedDescription))
                 }

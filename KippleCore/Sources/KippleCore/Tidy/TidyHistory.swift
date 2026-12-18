@@ -17,8 +17,12 @@ public struct FileChange: Codable, Sendable, Identifiable, Hashable {
     /// Short label for the History list: "Invoices".
     public var folderLabel: String?
     public var undone: Bool
+    /// Which file this is (its file number where it landed): Undo moves only that file back, never a different
+    /// one that took the same name since.
+    public var fileNumber: UInt64?
 
-    public init(id: UUID = UUID(), kind: Kind, from: String, to: String, bytes: Int64, folderLabel: String? = nil, undone: Bool = false) {
+    public init(id: UUID = UUID(), kind: Kind, from: String, to: String, bytes: Int64, folderLabel: String? = nil,
+                undone: Bool = false, fileNumber: UInt64? = nil) {
         self.id = id
         self.kind = kind
         self.from = from
@@ -26,6 +30,13 @@ public struct FileChange: Codable, Sendable, Identifiable, Hashable {
         self.bytes = bytes
         self.folderLabel = folderLabel
         self.undone = undone
+        self.fileNumber = fileNumber
+    }
+
+    /// The file number of whatever is at `path` now (nil if nothing is, or it can't be read).
+    public static func fileNumber(at path: String) -> UInt64? {
+        guard !path.isEmpty, let attrs = try? FileManager.default.attributesOfItem(atPath: path) else { return nil }
+        return (attrs[.systemFileNumber] as? NSNumber)?.uint64Value
     }
 
     public var oldName: String { (from as NSString).lastPathComponent }
@@ -124,6 +135,9 @@ public actor ChangeHistory {
         let fm = FileManager.default
         guard !change.to.isEmpty else { return "Kipple doesn't know where it went. Look in the Trash, then use Finder's Put Back." }
         guard fm.fileExists(atPath: change.to) else { return "It's no longer at \((change.to as NSString).abbreviatingWithTildeInPath)." }
+        if let expected = change.fileNumber, let now = FileChange.fileNumber(at: change.to), now != expected {
+            return "A different file has that name now, so Kipple leaves it where it is."
+        }
         guard !fm.fileExists(atPath: change.from) else {
             return "Another file is now at \((change.from as NSString).abbreviatingWithTildeInPath), so it stays where it is."
         }
@@ -197,7 +211,8 @@ public struct TidyApplier: Sendable {
                 let target = Self.freeName(in: item.destinationFolder, wanted: item.newName)
                 try fm.moveItem(at: item.source, to: target)
                 changes.append(FileChange(kind: item.isMoved ? .move : .rename, from: item.source.path, to: target.path,
-                                          bytes: item.size, folderLabel: item.isMoved ? item.destinationFolder.lastPathComponent : nil))
+                                          bytes: item.size, folderLabel: item.isMoved ? item.destinationFolder.lastPathComponent : nil,
+                                          fileNumber: FileChange.fileNumber(at: target.path)))
                 // A long sort writes History as it goes: if Kipple quits halfway, what moved can still be undone.
                 if changes.count % 25 == 0 {
                     try? await history.record(ChangeBatch(id: batchID, date: started, title: title, changes: changes, isAutomatic: automatic))
@@ -223,6 +238,12 @@ public struct TidyApplier: Sendable {
         guard allowedDestinations.contains(where: { Self.isInside(destination, $0) || Self.isSame(destination, $0) })
         else { return "That destination isn't one you chose." }
         guard FileManager.default.fileExists(atPath: source) else { return "It's no longer there." }
+        // Still the file Kipple read? A browser may have saved a new download under the same name since: that one
+        // must not get the old one's suggested name.
+        if let now = try? URL(fileURLWithPath: source).resourceValues(forKeys: [.fileSizeKey]).fileSize,
+           item.size > 0, Int64(now) != item.size {
+            return "It changed since Kipple read it. Read the folder again."
+        }
         // Moving to another drive copies the file first: make sure it fits.
         let keys: Set<URLResourceKey> = [.volumeIdentifierKey, .volumeAvailableCapacityForImportantUsageKey]
         let from = try? item.source.resourceValues(forKeys: [.volumeIdentifierKey])

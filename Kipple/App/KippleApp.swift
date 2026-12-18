@@ -160,6 +160,8 @@ enum KippleNotifications {
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     /// Set by the app: what a notification (or its button) opens.
     @MainActor static var openCulprit: (String) -> Void = { _ in }
+    /// Brings Kipple's main window back (it may have been closed while Kipple kept running in the menu bar).
+    @MainActor static var openMainWindow: () -> Void = {}
     @MainActor static var undoBatch: (String) -> Void = { _ in }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
@@ -171,9 +173,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             if action == KippleNotifications.undoAction, let batch {
                 Self.undoBatch(batch)
             } else if let culprit {
+                Self.openMainWindow()
                 NSApp.activate()
                 Self.openCulprit(culprit)
             } else {
+                Self.openMainWindow()
                 NSApp.activate()
             }
         }

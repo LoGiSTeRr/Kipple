@@ -60,8 +60,16 @@ final class AppModel {
     var phase: Phase = .idle
     var progress = ScanProgress.Snapshot()
     private(set) var report: ScanReport? = nil {
-        didSet { derive() }
+        didSet {
+            derive()
+            // A notification clicked before the scan had results: show that space hog once they're in.
+            if let id = pendingCulprit, result(id: id) != nil {
+                pendingCulprit = nil
+                sheet = .detail(id)
+            }
+        }
     }
+    @ObservationIgnored private var pendingCulprit: String?
     private(set) var disk: DiskInfo? = nil
     private(set) var fullDiskAccess: Bool
     private(set) var licenseState: LicenseState = .free {
@@ -388,7 +396,7 @@ final class AppModel {
     /// From a notification or the menu bar: show that space hog.
     func openCulprit(_ id: String) {
         sidebarSelection = .storage
-        if result(id: id) != nil { sheet = .detail(id) }
+        if result(id: id) != nil { sheet = .detail(id) } else { pendingCulprit = id }
     }
 
     func requestFix(_ result: CulpritResult, items: [ScanItem]) {
@@ -462,6 +470,15 @@ final class AppModel {
     /// Run confirmed plans.
     func perform(_ plans: [FixPlan]) async {
         guard !isFixing else { return } // a double click must not run the same plan twice
+        // Results from long ago may no longer be true (an app reinstalled since: its "leftovers" are live data
+        // again). Look again first; the user cleans from fresh results.
+        if let report, Date().timeIntervalSince(report.finishedAt) > 12 * 3600 {
+            let when = report.finishedAt.formatted(date: .abbreviated, time: .shortened)
+            sheet = nil
+            startScan()
+            cleanNote = "These results were from \(when), so Kipple is looking again first. Clean up from the fresh results in a moment."
+            return
+        }
         isFixing = true
         defer { isFixing = false }
         let fixer = makeFixer()

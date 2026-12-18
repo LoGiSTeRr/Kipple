@@ -419,4 +419,55 @@ final class DuplicateTests: XCTestCase {
         XCTAssertTrue(trasher.trashed.isEmpty)
         XCTAssertEqual(result.failed.count, 1)
     }
+
+    func testUndoNeverMovesADifferentFileThatTookTheName() async throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        let a = try home.makeFile("Downloads/a.pdf", bytes: 10)
+        let history = ChangeHistory(fileURL: home.path("History.json"))
+        let applier = TidyApplier(history: history, allowedSources: [downloads], allowedDestinations: [home.path("Documents")])
+        let item = TidyItem(source: a, insight: Insight(kind: .invoice, confidence: 1), status: .ready, newName: "Invoice.pdf",
+                            destinationFolder: home.path("Documents/Invoices"), size: 10, isIncluded: true)
+        let report = await applier.apply([item], title: "t")
+        let moved = try XCTUnwrap(report.batch.changes.first)
+        XCTAssertNotNil(moved.fileNumber)
+        // The user deletes the sorted file, and a different one arrives under the same name.
+        try FileManager.default.removeItem(atPath: moved.to)
+        try Data(count: 99).write(to: URL(fileURLWithPath: moved.to))
+        let undo = await history.undo(batch: report.batch.id)
+        XCTAssertEqual(undo.restored.count, 0)
+        XCTAssertEqual(undo.failed.count, 1)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: moved.to), "the newcomer stays where it is")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: a.path))
+    }
+
+    func testAFileThatChangedSinceItWasReadIsNotRenamed() async throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        let doc = try home.makeFile("Downloads/document.pdf", bytes: 10)
+        let history = ChangeHistory(fileURL: home.path("History.json"))
+        let applier = TidyApplier(history: history, allowedSources: [downloads], allowedDestinations: [home.path("Documents")])
+        let item = TidyItem(source: doc, insight: Insight(kind: .invoice, confidence: 1), status: .ready,
+                            newName: "Amazon invoice.pdf", destinationFolder: home.path("Documents/Invoices"), size: 10, isIncluded: true)
+        // A new download replaces it under the same name before the user presses Sort.
+        try Data(count: 500).write(to: doc)
+        let report = await applier.apply([item], title: "t")
+        XCTAssertTrue(report.batch.changes.isEmpty)
+        XCTAssertEqual(report.failed.count, 1)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: doc.path))
+    }
+
+    func testDuplicatesNeverReachIntoAPhotoOrMusicAppsCatalogFolder() async throws {
+        let home = try TempHome()
+        let pictures = try home.makeDir("Pictures")
+        let original = try home.makeFile("Pictures/Shoot/IMG_1.CR3", bytes: 2_000_000)
+        try FileManager.default.createDirectory(at: home.path("Pictures/Lightroom Photos"), withIntermediateDirectories: true)
+        try Data().write(to: home.path("Pictures/Lightroom Photos/Catalog.lrcat"))
+        let copy = home.path("Pictures/Lightroom Photos/IMG_1.CR3")
+        try FileManager.default.copyItem(at: original, to: copy)
+        let found = DuplicateFinder.files(in: pictures, minimumSize: 1)
+        XCTAssertTrue(found.contains { $0.file.url.path == original.path })
+        XCTAssertFalse(found.contains { $0.file.url.lastPathComponent == "IMG_1.CR3" && $0.file.url.path.contains("Lightroom") },
+                       "a file Lightroom's catalog points at is never offered as a duplicate")
+    }
 }
