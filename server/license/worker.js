@@ -131,6 +131,8 @@ async function findMembership(key, env) {
   if (!res.ok) throw new Error(`whop ${res.status}`);
   const membership = await res.json();
   const product = membership?.product?.id ?? membership?.product_id ?? null;
+  // No product at all means Whop's answer changed shape, not that the key is bad: never tell the app "unknown key".
+  if (!product) throw new Error("whop answer without a product");
   return product === env.WHOP_PRODUCT_ID ? membership : null;
 }
 

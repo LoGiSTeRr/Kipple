@@ -58,7 +58,7 @@ struct CulpritDetailView: View {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 14)
         }
-        .frame(width: 660, height: 680)
+        .frame(width: 660, height: min(680, SheetScroller.limit)) // never taller than the window: the footer must stay clickable
         .background(Paper.background)
         .onAppear {
             // Dragged from the jar: exactly what was in that pebble. Otherwise what Kipple suggests.
@@ -330,7 +330,7 @@ struct FixConfirmationView: View {
                             text: "\(ListFormatter.localizedString(byJoining: runningApps)) \(runningApps.count == 1 ? "is" : "are") open. Quit \(runningApps.count == 1 ? "it" : "them") first, so they don't make these files again while Kipple works.")
                 }
                 FactRow(facts: (isPermanent || isEmptyTrash ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
-                        + [Fact("lock.shield.fill", "Never Photos, Messages, Mail or passwords")])
+                        + [Fact("lock.shield.fill", "Never Photos, Messages, mailboxes or passwords")])
             }
 
             ScrollView {
@@ -396,7 +396,7 @@ struct FixConfirmationView: View {
             }
         }
         .padding(26)
-        .frame(width: 580, height: 620)
+        .frame(width: 580, height: min(620, SheetScroller.limit))
         .background(Paper.background)
     }
 
@@ -679,7 +679,7 @@ struct LicenseView: View {
             // The small print sits under both cards, where it has room (inside the card it spilled out).
             if !model.isPro, model.purchaseURL != nil {
                 VStack(spacing: 3) {
-                    Text("One Mac · No account · 14-day refund · After paying, Whop emails your key: paste it below.")
+                    Text("One Mac · No account · 14-day refund · Your key arrives by email from Daniel within a minute: paste it below.")
                         .font(.caption).foregroundStyle(Paper.muted)
                     if let family = model.familyPurchaseURL {
                         Button("Several Macs at home? Kipple Pro Family: up to 3 Macs for $39") { openURL(family) }
@@ -722,8 +722,12 @@ struct LicenseView: View {
                         .font(.caption.weight(.semibold)).foregroundStyle(Paper.amber)
                         .textSelection(.enabled)
                     #else
-                    Text("It's in your Whop receipt, and on your Whop orders page.")
+                    Text("It's in the email from Daniel from Kipple (check Spam if it isn't there).")
                         .font(.caption).foregroundStyle(Paper.muted)
+                    if let note = model.licenseNote {
+                        Label(note, systemImage: "exclamationmark.circle.fill")
+                            .font(.callout).foregroundStyle(Paper.amber)
+                    }
                     #endif
                     if let error {
                         Label(error, systemImage: "exclamationmark.circle.fill").foregroundStyle(Paper.red).font(.callout)

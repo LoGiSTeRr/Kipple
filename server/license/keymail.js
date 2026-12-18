@@ -55,7 +55,33 @@ export async function handleWebhook(request, env, ctx, whop, now = Date.now()) {
   if ((event?.type === "refund.created" || event?.type === "refund.updated") && event.data?.status === "succeeded") {
     const work = revokeRefunded(event.data, env, whop)
       .then((outcome) => log("refund", { refund: event.data.id, outcome }))
-      .catch((error) => { log("refund failed", { refund: event.data.id, error: String(error?.message ?? error) }); throw error; });
+      .catch(async (error) => {
+        log("refund failed", { refund: event.data.id, error: String(error?.message ?? error) });
+        await alertFounder(env, `Kipple: a refund didn't turn Pro off (${event.data.id})`,
+          `A refund came in, but Kipple's license server couldn't cancel the purchase in Whop (${String(error?.message ?? error)}).
+
+` +
+          `Refund: ${event.data.id}
+Payment: ${event.data.payment_id ?? "unknown"}
+
+Cancel the membership in Whop › Users by hand.`);
+        throw error;
+      });
+    if (ctx?.waitUntil) ctx.waitUntil(work.catch(() => {}));
+    else await work;
+    return json({ ok: true }, 200);
+  }
+  if (event?.type === "dispute.created") {
+    // A chargeback: Daniel decides (answer it in Whop, or cancel the membership there to turn Pro off).
+    const work = alertFounder(env, `Kipple: a chargeback was opened (${event.data?.id ?? "dispute"})`,
+      `A buyer opened a dispute (chargeback) on a payment.
+
+Dispute: ${event.data?.id ?? "unknown"}
+` +
+      `Payment: ${event.data?.payment_id ?? event.data?.payment?.id ?? "unknown"}
+
+` +
+      `Answer it in Whop's Resolution Center. To turn their Pro off, cancel the membership in Whop › Users.`);
     if (ctx?.waitUntil) ctx.waitUntil(work.catch(() => {}));
     else await work;
     return json({ ok: true }, 200);
@@ -71,7 +97,19 @@ export async function handleWebhook(request, env, ctx, whop, now = Date.now()) {
 
   const work = sendKeyEmail(membership, env, whop)
     .then((outcome) => log("key email", { membership: membership.id, outcome }))
-    .catch((error) => { log("key email failed", { membership: membership.id, error: String(error?.message ?? error) }); throw error; });
+    .catch(async (error) => {
+      log("key email failed", { membership: membership.id, error: String(error?.message ?? error) });
+      await alertFounder(env, `Kipple: a purchase needs its key sent by hand (${membership.id})`,
+        `Someone bought Kipple Pro, but the key email failed (${String(error?.message ?? error)}).
+
+` +
+        `Membership: ${membership.id}
+
+Once Resend and Whop look fine, send it again from your PC (server/license):
+` +
+        `  node resend-key.mjs ${membership.id}`);
+      throw error;
+    });
   if (ctx?.waitUntil) ctx.waitUntil(work.catch(() => {}));
   else await work;
   return json({ ok: true }, 200);
@@ -157,16 +195,27 @@ export async function revokeRefunded(refund, env, whop) {
     }
   }
   for (const id of ids) {
+    // Without cancel_at_period_end, Whop ends access now. Then make sure it did: a membership still counted as
+    // valid would keep Pro on for the refunded buyer.
     const cancel = await whop(`/memberships/${encodeURIComponent(id)}/cancel`, {
       method: "POST", body: JSON.stringify({ reason: "Refunded" }),
     });
     if (!cancel.ok && cancel.status !== 404 && cancel.status !== 422) throw new Error(`whop ${cancel.status}`);
+    if (cancel.status === 404) continue;
+    const after = await whop(`/memberships/${encodeURIComponent(id)}`);
+    const status = after.ok ? (await after.json())?.status : null;
+    if (["active", "trialing", "completed", "past_due"].includes(status)) throw new Error(`still ${status} after cancel`);
   }
   if (env.SENT) await env.SENT.put(`refund:${refund.id}`, "1", { expirationTtl: SENT_TTL_S });
   return ids.length ? "revoked" : "no_membership";
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/// Best effort: tell Daniel something needs his hands. Never throws.
+async function alertFounder(env, subject, text) {
+  try { await resend(env, { to: env.FOUNDER_EMAIL, subject, text }); } catch {}
+}
 
 function firstName(full) {
   const first = String(full).trim().split(/\s+/)[0] ?? "";

@@ -63,6 +63,8 @@ final class TidyModel {
     var autoTidyEnabled: Bool {
         didSet {
             UserDefaults.standard.set(autoTidyEnabled, forKey: "autoTidy")
+            // Auto-tidy only takes files that arrive after it's switched on: the backlog is the user's to review.
+            if autoTidyEnabled && !oldValue { UserDefaults.standard.set(Date(), forKey: AutoTidyWatcher.sinceKey) }
             autoTidy.update(enabled: autoTidyEnabled, folder: TidyFolder.home("Downloads").url)
             // Its "Tidied 3 new files" notes need permission; the menu bar watcher may never have asked.
             if autoTidyEnabled {
@@ -445,6 +447,7 @@ final class TidyModel {
     func undo(_ batch: ChangeBatch) {
         Task {
             let report = await history.undo(batch: batch.id)
+            AutoTidyWatcher.leaveAlone(batch.changes.map(\.from))
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
             if let folder = lastAppliedFolder, lastBatch?.id == batch.id { lastFolderPath = folder.path }
             let wasLast = lastBatch?.id == batch.id
@@ -476,6 +479,7 @@ final class TidyModel {
     func undo(_ change: FileChange) {
         Task {
             let report = await history.undo(change: change.id)
+            AutoTidyWatcher.leaveAlone([change.from])
             let folder = URL(fileURLWithPath: (change.from as NSString).deletingLastPathComponent)
             lastFolderPath = folder.path
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
@@ -522,9 +526,18 @@ final class TidyModel {
 
     var duplicateWaste: Int64 { duplicateGroups.reduce(0) { $0 + $1.wastedBytes } }
 
+    /// How many groups the Duplicates screen shows (and acts on) at a time.
+    static let shownDuplicateGroups = 200
+
+    /// The groups on screen: removal acts on these only, never on copies the user hasn't seen.
+    var shownDuplicates: [DuplicateGroup] { Array(duplicateGroups.prefix(Self.shownDuplicateGroups)) }
+
     func removeDuplicates() {
         guard isPro else { app?.sheet = .license; return }
-        let groups = duplicateGroups.map { g -> DuplicateGroup in
+        // Never twice at once, and never while a search is replacing the groups.
+        guard duplicatePhase != .applying, duplicatePhase != .reading else { return }
+        let hidden = Array(duplicateGroups.dropFirst(Self.shownDuplicateGroups))
+        let groups = shownDuplicates.map { g -> DuplicateGroup in
             var g = g
             g.keep = duplicateKeep[g.id] ?? g.keep
             return g
@@ -536,7 +549,7 @@ final class TidyModel {
             // Groups whose copies all went to the Trash disappear; any with a copy that stayed remain, to try again.
             let stayed = Set(result.failed.map { $0.0.url.path })
             withAnimation(.spring(duration: 0.5)) {
-                duplicateGroups = groups.filter { g in g.extras.contains { stayed.contains($0.url.path) } }
+                duplicateGroups = groups.filter { g in g.extras.contains { stayed.contains($0.url.path) } } + hidden
                 duplicatePhase = .done("Moved \(n) extra cop\(n == 1 ? "y" : "ies") to the Trash.")
             }
             duplicateFailures = result.failed.map { "\($0.0.url.lastPathComponent): \($0.1)" } + [result.historyError].compactMap { $0 }
@@ -701,13 +714,39 @@ final class TidyModel {
     #endif
 }
 
-/// Pro: watches Downloads and tidies new files a minute after they arrive.
+/// Pro: watches Downloads and tidies new files about ten minutes after they arrive. Only files that arrived after
+/// it was switched on, never a file the user put back with Undo, never one still downloading.
 @MainActor
 final class AutoTidyWatcher {
     private weak var model: TidyModel?
     private var source: DispatchSourceFileSystemObject?
     private var debounce: Task<Void, Never>?
     private var sweep: Task<Void, Never>?
+    private var running = false
+    /// True while a run is moving files (Quit waits for it).
+    static var isBusy = false
+
+    static let sinceKey = "autoTidySince"
+    private static let leaveAloneKey = "autoTidyLeaveAlone"
+
+    /// Paths Undo put back: Auto-tidy never moves them again (the user just said no).
+    static func leaveAlone(_ paths: [String]) {
+        let old = UserDefaults.standard.stringArray(forKey: leaveAloneKey) ?? []
+        UserDefaults.standard.set(Array((old + paths).suffix(1000)), forKey: leaveAloneKey)
+    }
+
+    /// When a file landed in the folder: the later of "added to folder" and "created". The modified date can be
+    /// years old for files unzipped, copied or moved in, which must still wait their ten minutes.
+    private static func arrival(of url: URL) -> Date? {
+        let v = try? url.resourceValues(forKeys: [.addedToDirectoryDateKey, .creationDateKey])
+        return [v?.addedToDirectoryDate, v?.creationDate].compactMap { $0 }.max()
+    }
+
+    /// A browser still downloading under this name (Chrome, Safari, Firefox, Edge leave a partner file).
+    private static func stillDownloading(_ url: URL) -> Bool {
+        let fm = FileManager.default
+        return ["crdownload", "download", "part", "partial"].contains { fm.fileExists(atPath: url.path + "." + $0) }
+    }
 
     init(model: TidyModel) {
         self.model = model
@@ -751,13 +790,24 @@ final class AutoTidyWatcher {
     }
 
     private func run(folder: URL) async {
-        guard let model, model.isPro, var settings = model.settings else { return }
+        guard !running, let model, model.isPro, var settings = model.settings else { return }
+        running = true
+        defer { running = false; Self.isBusy = false }
         // Leave new downloads alone for ten minutes: the browser's "show in folder" and the Downloads stack still
         // point at them, and the user may be about to open one. The ten-minute sweep picks them up after that.
         settings.minimumAge = max(settings.minimumAge, 600)
+        let since = UserDefaults.standard.object(forKey: Self.sinceKey) as? Date ?? Date()
+        if UserDefaults.standard.object(forKey: Self.sinceKey) == nil { UserDefaults.standard.set(since, forKey: Self.sinceKey) }
+        let leftAlone = Set(UserDefaults.standard.stringArray(forKey: Self.leaveAloneKey) ?? [])
+        let now = Date()
         let plan = await TidyPlanner(settings: settings).plan(folder: folder)
-        let confident = plan.items.filter { $0.status != .notSure && $0.changesSomething }
+        let confident = plan.items.filter { item in
+            guard item.status != .notSure, item.changesSomething, !leftAlone.contains(item.source.path),
+                  !Self.stillDownloading(item.source), let arrived = Self.arrival(of: item.source) else { return false }
+            return arrived > since && now.timeIntervalSince(arrived) >= 600
+        }
         guard !confident.isEmpty else { return }
+        Self.isBusy = true
         let root = settings.destination.root(for: folder, home: FileManager.default.homeDirectoryForCurrentUser)
         let report = await TidyApplier(history: model.history, allowedSources: [folder], allowedDestinations: [root, folder])
             .apply(confident, title: "Auto-tidied \(folder.lastPathComponent)", automatic: true)

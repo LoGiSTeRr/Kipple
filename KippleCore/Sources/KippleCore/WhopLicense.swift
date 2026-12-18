@@ -3,14 +3,24 @@ import Security
 
 // MARK: - Storage
 
-/// The key Kipple remembers, and when the license server last confirmed it.
+/// The key Kipple remembers, when the license server last confirmed it, and (if it last said no) why.
+/// A refusal never deletes the key: a server hiccup heals at the next daily check, and the user can see why.
 public struct LicenseRecord: Codable, Sendable, Equatable {
     public var key: String
     public var lastConfirmed: Date
+    /// The Mac it was confirmed on (a copy restored onto another Mac checks again right away).
+    public var machine: String?
+    /// "invalid", "inactive" or "other_mac" when the server's last answer was no.
+    public var refused: String?
+    /// When that answer came (refused keys are asked about again about daily).
+    public var lastAttempt: Date?
 
-    public init(key: String, lastConfirmed: Date) {
+    public init(key: String, lastConfirmed: Date, machine: String? = nil, refused: String? = nil, lastAttempt: Date? = nil) {
         self.key = key
         self.lastConfirmed = lastConfirmed
+        self.machine = machine
+        self.refused = refused
+        self.lastAttempt = lastAttempt
     }
 }
 
@@ -42,10 +52,16 @@ public struct KeychainLicenseStore: LicenseStore {
         return try? JSONDecoder().decode(LicenseRecord.self, from: data)
     }
 
+    /// Updates the item in place (never delete-then-add, which could lose the key in between).
     @discardableResult public func save(_ record: LicenseRecord?) -> Bool {
-        let deleted = SecItemDelete(query as CFDictionary)
-        guard let record else { return deleted == errSecSuccess || deleted == errSecItemNotFound }
+        guard let record else {
+            let deleted = SecItemDelete(query as CFDictionary)
+            return deleted == errSecSuccess || deleted == errSecItemNotFound
+        }
         guard let data = try? JSONEncoder().encode(record) else { return false }
+        let updated = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        if updated == errSecSuccess { return true }
+        guard updated == errSecItemNotFound else { return false }
         var q = query
         q[kSecValueData as String] = data
         q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
@@ -125,19 +141,65 @@ public actor WhopLicenseService: LicenseService {
         self.now = now
     }
 
+    public static let refusedRecheck: TimeInterval = 86_400
+
     public func currentState() async -> LicenseState {
         guard let record = store.load() else { return .free }
-        let age = now().timeIntervalSince(record.lastConfirmed)
-        if age < Self.recheckAfter { return .pro(licensee: Self.label(record.key)) }
+        let current = now()
+        let age = current.timeIntervalSince(record.lastConfirmed)
+        // A clock set back makes the age negative: that's overdue, not fresh.
+        let fresh = age >= 0 && age < Self.recheckAfter
+        let otherMac = record.machine != nil && record.machine != machine
+        if let _ = record.refused {
+            let since = current.timeIntervalSince(record.lastAttempt ?? record.lastConfirmed)
+            if since >= 0 && since < Self.refusedRecheck && !otherMac { return .free }
+        } else if fresh && !otherMac {
+            return .pro(licensee: Self.label(record.key))
+        }
         switch await check(record.key) {
         case .valid:
-            store.save(LicenseRecord(key: record.key, lastConfirmed: now()))
+            keep(record, as: LicenseRecord(key: record.key, lastConfirmed: current, machine: machine))
             return .pro(licensee: Self.label(record.key))
-        case .refused:
-            store.save(nil)
+        case .refused(let error):
+            var refused = record
+            refused.refused = Self.code(error)
+            refused.lastAttempt = current
+            keep(record, as: refused)
             return .free
         case .unreachable:
-            return age < Self.offlineGrace ? .pro(licensee: Self.label(record.key)) : .free
+            guard record.refused == nil, !otherMac else { return .free }
+            return age >= 0 && age < Self.offlineGrace ? .pro(licensee: Self.label(record.key)) : .free
+        }
+    }
+
+    /// Why the remembered key isn't Pro right now, for Settings and the license sheet. Nil when it is, or
+    /// when there's no key.
+    public func problem() async -> LicenseError? {
+        guard let record = store.load() else { return nil }
+        if let refused = record.refused { return Self.error(refused) }
+        let age = now().timeIntervalSince(record.lastConfirmed)
+        return age >= Self.offlineGrace ? .network("not confirmed for a month") : nil
+    }
+
+    /// Saves `new` only if the stored key is still the one this check was about (a key activated meanwhile wins).
+    private func keep(_ old: LicenseRecord, as new: LicenseRecord) {
+        guard store.load()?.key == old.key else { return }
+        store.save(new)
+    }
+
+    static func code(_ error: LicenseError) -> String {
+        switch error {
+        case .inactive: "inactive"
+        case .inUseElsewhere: "other_mac"
+        default: "invalid"
+        }
+    }
+
+    static func error(_ code: String) -> LicenseError {
+        switch code {
+        case "inactive": .inactive
+        case "other_mac": .inUseElsewhere
+        default: .invalidKey
         }
     }
 
@@ -147,7 +209,7 @@ public actor WhopLicenseService: LicenseService {
         guard Self.isPlausible(key) else { throw LicenseError.invalidKey }
         switch await check(key) {
         case .valid:
-            guard store.save(LicenseRecord(key: key, lastConfirmed: now())) else { throw LicenseError.couldNotSave }
+            guard store.save(LicenseRecord(key: key, lastConfirmed: now(), machine: machine)) else { throw LicenseError.couldNotSave }
             return .pro(licensee: Self.label(key))
         case .refused(let error):
             throw error

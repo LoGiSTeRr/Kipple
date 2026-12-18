@@ -145,7 +145,58 @@ final class WhopLicenseTests: XCTestCase {
         clock.advance(days: 8)
         let state = await service.currentState()
         XCTAssertEqual(state, .free)
-        XCTAssertNil(store.load(), "the dead key is forgotten")
+        XCTAssertEqual(store.load()?.refused, "inactive", "the key is kept, with the reason")
+        let problem = await service.problem()
+        XCTAssertEqual(problem, .inactive)
+    }
+
+    func testARefusalFromAServerHiccupHealsTheNextDay() async throws {
+        let fake = FakeServer([ok, (404, #"{"ok":false,"reason":"unknown_key"}"#), ok])
+        let clock = Clock()
+        let store = store()
+        let service = WhopLicenseService(endpoint: server, machine: machine, store: store, transport: fake, now: { clock.now })
+        _ = try await service.activate(key: "K-ABCDE-12345")
+        clock.advance(days: 8)
+        let refused = await service.currentState()
+        XCTAssertEqual(refused, .free)
+        XCTAssertEqual(store.load()?.key, "K-ABCDE-12345", "a refusal never deletes the key")
+
+        clock.advance(days: 0.5)
+        let sameDay = await service.currentState()
+        XCTAssertEqual(sameDay, .free)
+        let asked = await fake.requests.count
+        XCTAssertEqual(asked, 2, "not asked again within the day")
+
+        clock.advance(days: 1)
+        let healed = await service.currentState()
+        XCTAssertTrue(healed.isPro)
+        XCTAssertNil(store.load()?.refused)
+        let noProblem = await service.problem()
+        XCTAssertNil(noProblem)
+    }
+
+    func testAClockSetBackDoesNotSkipTheWeeklyCheck() async throws {
+        let fake = FakeServer([ok, (403, #"{"ok":false,"reason":"inactive"}"#)])
+        let clock = Clock()
+        let service = WhopLicenseService(endpoint: server, machine: machine, store: store(), transport: fake, now: { clock.now })
+        _ = try await service.activate(key: "K-ABCDE-12345")
+        clock.advance(days: -400)
+        let state = await service.currentState()
+        XCTAssertEqual(state, .free, "a negative age is overdue: the server was asked")
+    }
+
+    func testAKeyRestoredOntoAnotherMacIsCheckedRightAway() async throws {
+        let fake = FakeServer([ok, (409, #"{"ok":false,"reason":"other_mac"}"#)])
+        let clock = Clock()
+        let store = store()
+        let first = WhopLicenseService(endpoint: server, machine: machine, store: store, transport: fake, now: { clock.now })
+        _ = try await first.activate(key: "K-ABCDE-12345")
+        let clone = WhopLicenseService(endpoint: server, machine: String(repeating: "b", count: 64), store: store, transport: fake, now: { clock.now })
+        clock.advance(days: 1)
+        let state = await clone.currentState()
+        XCTAssertEqual(state, .free, "no free week on a copied Mac")
+        let problem = await clone.problem()
+        XCTAssertEqual(problem, .inUseElsewhere)
     }
 
     func testDeactivateFreesTheKeyAndForgetsIt() async throws {

@@ -17,7 +17,7 @@ struct KippleApp: App {
             RootView()
                 .onAppear {
                     let model = model
-                    AppDelegate.isBusy = { model.isFixing || model.tidy.isBusy }
+                    AppDelegate.isBusy = { model.isFixing || model.tidy.isBusy || AutoTidyWatcher.isBusy }
                     AppDelegate.openCulprit = { model.openCulprit($0) }
                     AppDelegate.undoBatch = { model.tidy.undoBatch(id: $0) }
                 }
@@ -46,7 +46,7 @@ struct KippleApp: App {
             CommandGroup(after: .newItem) {
                 Button("Scan Again") { model.startScan() }
                     .keyboardShortcut("r")
-                    .disabled(model.phase == .scanning || !model.hasSeenWelcome)
+                    .disabled(model.phase == .scanning || !model.hasSeenWelcome || model.isFixing || model.tidy.isBusy)
             }
             CommandGroup(after: .windowList) {
                 OpenLogButton()
@@ -221,8 +221,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        // Keep running in the menu bar when the watcher is on.
-        !UserDefaults.standard.bool(forKey: DefaultsKey.menuBarActive)
+        // Keep running when the menu bar watcher or Auto-tidy is on: closing the window mustn't stop them.
+        !(UserDefaults.standard.bool(forKey: DefaultsKey.menuBarActive) || UserDefaults.standard.bool(forKey: "autoTidy"))
     }
 }
 

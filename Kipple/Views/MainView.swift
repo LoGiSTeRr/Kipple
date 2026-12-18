@@ -232,7 +232,7 @@ struct EmergencyBanner: View {
                 Text("Your Mac is almost full").font(.headline)
                 Text(plans.isEmpty || !model.isPro
                      ? "Only \(left) left. Apps may misbehave until you free some."
-                     : "Only \(left) left. \(plans.count) safe fixes make about \(total.byteString) of room.")
+                     : "Only \(left) left. \(plans.count) safe fix\(plans.count == 1 ? "" : "es") make\(plans.count == 1 ? "s" : "") about \(total.byteString) of room.")
                     .opacity(0.92)
             }
             Spacer()
@@ -259,7 +259,7 @@ struct FullDiskAccessBanner: View {
         HStack(alignment: .center, spacing: 16) {
             SymbolTile(name: "lock.shield.fill", size: 46, tint: Paper.accent)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Kipple can check \(model.hiddenByFullDiskAccess.count) more places")
+                Text("Kipple can check \(model.hiddenByFullDiskAccess.count) more place\(model.hiddenByFullDiskAccess.count == 1 ? "" : "s")")
                     .font(.headline)
                 Text(names + ": private until you allow Full Disk Access.")
                     .foregroundStyle(Paper.muted)
@@ -345,7 +345,7 @@ struct ScanFooter: View {
 
     var body: some View {
         HStack {
-            Text("\(report.fullDiskAccess ? "Looked at everything" : "Looked everywhere macOS allows") in \(Int(report.duration.rounded())) seconds, \(report.finishedAt.formatted(date: .omitted, time: .shortened)). Nothing leaves your Mac.")
+            Text("\(report.fullDiskAccess ? "Looked at everything" : "Looked everywhere macOS allows") in \(max(1, Int(report.duration.rounded()))) second\(max(1, Int(report.duration.rounded())) == 1 ? "" : "s"), \(report.finishedAt.formatted(date: .omitted, time: .shortened)). Nothing leaves your Mac.")
             Spacer()
             Button("Removal Log") { openWindow(id: WindowID.log) }
                 .buttonStyle(.plain).foregroundStyle(Paper.accent)

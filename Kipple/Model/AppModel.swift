@@ -248,7 +248,8 @@ final class AppModel {
     }
 
     func startScan() {
-        guard phase != .scanning else { return }
+        // Not while files are moving: the scan would measure them mid-move and bring cleaned items back.
+        guard phase != .scanning, !isFixing, !tidy.isBusy, !AutoTidyWatcher.isBusy else { return }
         scanTask?.cancel()
         refreshFullDiskAccess()
         phase = .scanning
@@ -460,6 +461,7 @@ final class AppModel {
 
     /// Run confirmed plans.
     func perform(_ plans: [FixPlan]) async {
+        guard !isFixing else { return } // a double click must not run the same plan twice
         isFixing = true
         defer { isFixing = false }
         let fixer = makeFixer()
@@ -619,12 +621,19 @@ final class AppModel {
     func loadLicense() async {
         licenseCheckedAt = Date()
         licenseState = await license.currentState()
+        // A key Kipple still remembers but that isn't Pro right now says why, instead of a silent "Free".
+        if !licenseState.isPro, let problem = await license.problem() {
+            licenseNote = problem.errorDescription
+        } else if licenseState.isPro {
+            licenseNote = nil
+        }
         updateMenuBar()
         if licenseState.isPro && watcherEnabled { watcher.start() }
     }
 
     func activate(key: String) async throws {
         licenseState = try await license.activate(key: key)
+        licenseNote = nil
         updateMenuBar()
     }
 

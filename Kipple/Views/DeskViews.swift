@@ -1020,9 +1020,10 @@ struct TidyHeader: View {
                     Label("Sort \(n) file\(n == 1 ? "" : "s")", systemImage: app.isPro ? "tray.and.arrow.down" : "lock.fill")
                 }
                 .buttonStyle(InkButtonStyle())
-                .keyboardShortcut(.defaultAction)
+                // ⌘Return, not Return: Return belongs to the rename field, and must never sort the whole folder.
+                .keyboardShortcut(.return, modifiers: .command)
                 .disabled(n == 0)
-                .help("Renames and files them. Every change can be undone from History.")
+                .help("Renames and files them (⌘Return). Every change can be undone from History.")
             case .done:
                 if let batch = tidy.lastBatch(for: folder) {
                     Button { tidy.undo(batch) } label: { Label("Undo", systemImage: "arrow.uturn.backward") }

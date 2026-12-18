@@ -153,8 +153,8 @@ struct RemovalLogView: View {
                 } catch { failed += 1 }
             }
             model.didPutBack(paths: back)
-            message = failed == 0 ? "All \(back.count) are back where they were."
-                                  : "\(back.count) are back; \(failed) couldn't come back (see below)."
+            message = failed == 0 ? (back.count == 1 ? "It's back where it was." : "All \(back.count) are back where they were.")
+                                  : "\(back.count) \(back.count == 1 ? "is" : "are") back; \(failed) couldn't come back (see below)."
             await reload()
         }
     }
@@ -182,6 +182,7 @@ struct SettingsView: View {
     @Environment(\.openWindow) private var openWindow
     @State private var confirmTidyReset = false
     @State private var loginItemTick = 0
+    @State private var confirmingRemove = false
 
     /// Sheets belong to the main window: bring it forward first, or the sheet opens behind Settings
     /// (or nowhere, if the main window was closed) and the button seems to do nothing.
@@ -279,7 +280,12 @@ struct SettingsView: View {
                     }
                 }
                 if model.isPro {
-                    Button("Remove License from This Mac") { Task { await model.deactivateLicense() } }
+                    Button("Remove License from This Mac…") { confirmingRemove = true }
+                        .confirmationDialog("Remove the license from this Mac?", isPresented: $confirmingRemove) {
+                            Button("Remove License", role: .destructive) { Task { await model.deactivateLicense() } }
+                        } message: {
+                            Text("Pro turns off here, and the key is free to use on another Mac. You'll need the key from your email to turn Pro back on.")
+                        }
                 } else {
                     Button("Get Kipple Pro…") { show(.license) }
                 }

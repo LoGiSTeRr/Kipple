@@ -68,7 +68,12 @@ final class MiscTests: XCTestCase {
             _ = try await service.activate(key: "nope")
             XCTFail("should reject")
         } catch {}
-        let state = try await service.activate(key: "kipple-ab12-cd34-ef56-gh78")
+        do {
+            _ = try await service.activate(key: "KIPPLE-AB12-CD34-EF56-GH78")
+            XCTFail("only the published test key unlocks a test build")
+        } catch {}
+        let state = try await service.activate(key: " kipple-test-0000-0000-0000
+")
         XCTAssertTrue(state.isPro)
         await service.deactivate()
         let after = await service.currentState()

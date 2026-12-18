@@ -207,6 +207,15 @@ public struct DuplicateRemover: Sendable {
                 failed += group.extras.map { ($0, "The copy to keep is missing, so nothing was removed.") }
                 continue
             }
+            // The copy that stays must still be the same file: if it was edited or replaced since the search, the
+            // extras may be the only copies of the original left.
+            let kept = group.files.first { $0.url.path == group.keep.path }
+            let keptNow = try? URL(fileURLWithPath: group.keep.path).resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+            guard let keptNow, Int64(keptNow.fileSize ?? -1) == group.size,
+                  kept?.modified == nil || keptNow.contentModificationDate == kept?.modified else {
+                failed += group.extras.map { ($0, "The copy to keep changed since Kipple compared it, so nothing was removed. Look again first.") }
+                continue
+            }
             for extra in group.extras {
                 if PathGuard.isAlwaysProtected(extra.url.path) {
                     failed.append((extra, "Kipple never touches this location."))

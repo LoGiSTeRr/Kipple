@@ -390,7 +390,7 @@
       "category": "leftovers",
       "symbol": "questionmark.folder",
       "summary": "Data from apps that are no longer on this Mac. Probably safe, but have a look.",
-      "explanation": "When you drag an app to the Trash, its settings and data stay behind. These folders are named after apps Kipple can't find on this Mac and haven't changed in over a month. They're probably safe to remove, but check the names first: a few might belong to a helper tool you still use.",
+      "explanation": "When you drag an app to the Trash, its settings and data stay behind. These folders are named after apps Kipple can't find on this Mac and haven't changed in three months. They're probably safe to remove, but check the names first: a few might belong to a helper tool you still use.",
       "risk": "review",
       "fix": "trash",
       "detector": "leftovers",

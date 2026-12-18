@@ -36,7 +36,24 @@ function reply(body, status = 200) {
 
 const founderName = (env) => env.FOUNDER_NAME || "Daniel";
 const domain = (env) => env.MAIL_DOMAIN || "kippleclean.app";
-const replyAddress = (id, env) => `reply+${id}@${domain(env)}`;
+const KEEP_SECONDS = 365 * 86_400; // a conversation is deleted a year after its last message
+
+/// The address replies go to. With REPLY_SECRET set, it carries a tag saying who it was sent to (the founder's
+/// copy and the user's copy differ), so a forged sender can't post as Daniel: only his inbox ever sees his tag.
+export async function replyAddress(id, env, role) {
+  if (!env.REPLY_SECRET || !role) return `reply+${id}@${domain(env)}`;
+  return `reply+${id}-${await tagFor(env, id, role)}@${domain(env)}`;
+}
+
+async function tagFor(env, id, role) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.REPLY_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}:${role}`)));
+  return [...mac.slice(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function log(message, fields = {}) {
+  console.log(JSON.stringify({ message, ...fields }));
+}
 
 export function validEmail(s) {
   return typeof s === "string" && s.length <= 200 && /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]{2,}$/.test(s);
@@ -59,7 +76,7 @@ async function load(env, id) {
 async function save(env, thread) {
   thread.messages = thread.messages.slice(-MAX_MESSAGES);
   thread.updated = Date.now();
-  await env.THREADS.put(thread.id, JSON.stringify(thread));
+  await env.THREADS.put(thread.id, JSON.stringify(thread), { expirationTtl: KEEP_SECONDS });
 }
 
 function view(thread) {
@@ -84,7 +101,7 @@ export async function sendMail(env, { to, fromName, replyTo, subject, text }, fe
   return res.ok;
 }
 
-function founderEmailFor(thread, message, info, env) {
+async function founderEmailFor(thread, message, info, env) {
   const who = thread.email || "someone using Kipple";
   const earlier = thread.messages.slice(-6, -1)
     .map((m) => `${m.from === "daniel" ? founderName(env) : "They"}: ${m.text}`).join("\n\n");
@@ -92,7 +109,7 @@ function founderEmailFor(thread, message, info, env) {
   return {
     to: env.FOUNDER_EMAIL,
     fromName: "Kipple",
-    replyTo: replyAddress(thread.id, env),
+    replyTo: await replyAddress(thread.id, env, "daniel"),
     subject: `Kipple · ${who}: ${message.text.replace(/\s+/g, " ").slice(0, 60)}`,
     text: [
       message.text,
@@ -104,11 +121,11 @@ function founderEmailFor(thread, message, info, env) {
   };
 }
 
-function userEmailFor(thread, message, env) {
+async function userEmailFor(thread, message, env) {
   return {
     to: thread.email,
     fromName: `${founderName(env)} from Kipple`,
-    replyTo: replyAddress(thread.id, env),
+    replyTo: await replyAddress(thread.id, env, "you"),
     subject: `${founderName(env)} replied to your message`,
     text: `${message.text}\n\n— ${founderName(env)}\n\nYou can reply to this email, or in Kipple › Talk to ${founderName(env)}.`,
   };
@@ -230,7 +247,7 @@ export default {
     await save(env, thread);
     // The founder hears about it right away; a failed email never loses the message (it's saved already).
     try {
-      await sendMail(env, founderEmailFor(thread, message, cleanInfo(body.info), env));
+      if (!(await sendMail(env, await founderEmailFor(thread, message, cleanInfo(body.info), env)))) log("founder email not sent", { thread: id });
     } catch {}
     return reply(view(thread));
   },
@@ -238,7 +255,8 @@ export default {
   /// Email Routing sends every address of the domain here.
   async email(message, env) {
     const to = String(message.to || "").toLowerCase();
-    const id = /^reply\+([a-f0-9]{32})@/.exec(to)?.[1];
+    const match = /^reply\+([a-f0-9]{32})(?:-([a-f0-9]{16}))?@/.exec(to);
+    const id = match?.[1];
     if (!id) {
       // hello@ and anything else: straight to the founder.
       if (env.FOUNDER_EMAIL) await message.forward(env.FOUNDER_EMAIL);
@@ -248,8 +266,26 @@ export default {
     if (!thread) return message.setReject("Unknown conversation");
     const from = String(message.from || "").toLowerCase();
     const founder = String(env.FOUNDER_EMAIL || "").toLowerCase();
-    const role = from && from === founder ? "daniel" : thread.email && from === thread.email ? "you" : null;
-    if (!role) return message.setReject("This address only takes replies from the conversation");
+    let role = null;
+    if (env.REPLY_SECRET) {
+      // Who the address was sent to decides who is speaking; the sender must match that person too.
+      const tag = match[2] ?? "";
+      if (tag && tag === (await tagFor(env, id, "daniel")) && from === founder) role = "daniel";
+      else if (tag && tag === (await tagFor(env, id, "you"))) {
+        if (thread.email && from === thread.email) role = "you";
+        else if (env.FOUNDER_EMAIL) {
+          // The user replied from another address (an alias, a forward): don't lose it, hand it to Daniel.
+          log("reply from another address, forwarded", { thread: id });
+          return message.forward(env.FOUNDER_EMAIL);
+        }
+      }
+    } else {
+      role = from && from === founder ? "daniel" : thread.email && from === thread.email ? "you" : null;
+    }
+    if (!role) {
+      log("reply refused", { thread: id, tagged: Boolean(match[2]) });
+      return message.setReject("This address only takes replies from the conversation");
+    }
 
     const raw = await new Response(message.raw).text();
     const text = stripQuoted(textOfEmail(raw)).slice(0, MAX_TEXT);
@@ -257,8 +293,10 @@ export default {
     const added = append(thread, role, text);
     await save(env, thread);
     try {
-      if (role === "daniel") await sendMail(env, userEmailFor(thread, added, env));
-      else await sendMail(env, founderEmailFor(thread, added, null, env));
+      const sent = role === "daniel"
+        ? await sendMail(env, await userEmailFor(thread, added, env))
+        : await sendMail(env, await founderEmailFor(thread, added, null, env));
+      if (!sent && (role === "you" || thread.email)) log("reply email not sent", { thread: id, role });
     } catch {}
   },
 };

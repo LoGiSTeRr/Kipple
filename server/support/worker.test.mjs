@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { stripQuoted, textOfEmail, validEmail } from "./worker.js";
+import worker, { stripQuoted, textOfEmail, validEmail, replyAddress } from "./worker.js";
 
 const ID = "0123456789abcdef0123456789abcdef";
 
@@ -168,4 +168,36 @@ test("a burst from one address is slowed down", async () => {
   let last;
   for (let i = 0; i < 35; i++) last = await post(e, ID, { text: `m${i}` }, "9.9.9.9");
   assert.equal(last.status, 429);
+});
+
+test("with REPLY_SECRET, who the address was sent to decides who speaks: a forged founder can't post as Daniel", async () => {
+  const e = env({ REPLY_SECRET: "test-secret" });
+  const sent = mailbox();
+  await post(e, ID, { text: "Hi", email: "victim@example.com" });
+  const founderAddress = await replyAddress(ID, e, "daniel");
+  const userAddress = await replyAddress(ID, e, "you");
+  assert.equal(sent.at(-1).reply_to, founderAddress, "the founder's copy carries the founder's tag");
+  assert.notEqual(founderAddress, userAddress);
+
+  // Forged From: daniel@, sent to the user's address (the one the attacker sees): refused/forwarded, never posted.
+  const forged = inbound({ from: "daniel@example.com", to: userAddress, raw: "\r\n\r\nClick this link" });
+  await worker.email(forged.message, e);
+  // Forged From: daniel@, to the bare old-style address: refused.
+  const bare = inbound({ from: "daniel@example.com", to: `reply+${ID}@kippleclean.app`, raw: "\r\n\r\nClick this link" });
+  await worker.email(bare.message, e);
+  assert.ok(bare.out.rejected);
+  let msgs = (await (await get(e, ID)).json()).messages;
+  assert.ok(!msgs.some((m) => m.from === "daniel"), "nothing was posted as Daniel");
+
+  // The real founder, replying to his own copy: posted, and the user's copy carries the user's tag.
+  const real = inbound({ from: "Daniel@Example.com", to: founderAddress, raw: "Content-Type: text/plain\r\n\r\nInto Documents" });
+  await worker.email(real.message, e);
+  msgs = (await (await get(e, ID)).json()).messages;
+  assert.equal(msgs.at(-1).from, "daniel");
+  assert.equal(sent.at(-1).reply_to, userAddress);
+
+  // The user replying from another address: handed to the founder, not lost.
+  const alias = inbound({ from: "victim.alias@example.com", to: userAddress, raw: "\r\n\r\nThanks" });
+  await worker.email(alias.message, e);
+  assert.equal(alias.out.forwarded, "daniel@example.com");
 });

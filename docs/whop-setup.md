@@ -38,7 +38,8 @@ Dashboard › Developer › Webhooks › **Create webhook**:
 
 - URL: `https://license.kippleclean.app/v1/whop-webhook`
 - Events: **membership.activated** (the key email), **refund.created** and **refund.updated** (a full refund
-  cancels the membership; Kipple turns Pro off at its next check, about weekly; a partial refund changes nothing)
+  cancels the membership; Kipple turns Pro off at its next check, about weekly; a partial refund changes nothing),
+  and **dispute.created** (a chargeback: you get an email, and decide in Whop)
 
 Then copy the webhook's signing secret (`ws_...`, in the Secret column). Don't send it to me either.
 

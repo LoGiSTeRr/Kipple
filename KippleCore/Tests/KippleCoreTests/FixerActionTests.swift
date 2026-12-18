@@ -216,6 +216,7 @@ final class FixerActionTests: XCTestCase {
     func testFinderScriptQuotesPaths() {
         let script = AppleScriptSource.trashWithFinder(["/Library/a \"b\".mov"])
         XCTAssertTrue(script.contains(#"POSIX file "/Library/a \"b\".mov" as alias"#))
-        XCTAssertTrue(script.hasSuffix(#"tell application "Finder" to delete itemsToTrash"#))
+        XCTAssertTrue(script.contains(#"tell application "Finder" to delete itemsToTrash"#))
+        XCTAssertTrue(script.hasPrefix("set itemsToTrash") && script.hasSuffix("end timeout"), "a long Finder job isn't cut off at two minutes")
     }
 }

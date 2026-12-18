@@ -6,6 +6,10 @@ compatibility_date = "2026-11-01"
 # The app talks to https://support.kippleclean.app (Cloudflare makes the DNS record and certificate).
 routes = [{ pattern = "support.kippleclean.app", custom_domain = true }]
 
+# Logs in the Cloudflare dashboard (Workers › kipple-support › Logs), kept a few days. No message text in them.
+[observability]
+enabled = true
+
 # Not secret. The Resend API key is, and never goes in this file:
 #   npx wrangler secret put RESEND_API_KEY
 [vars]

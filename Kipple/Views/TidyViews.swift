@@ -326,6 +326,7 @@ struct TidyRow: View {
 struct DuplicatesView: View {
     @Environment(TidyModel.self) private var tidy
     @Environment(AppModel.self) private var app
+    @State private var confirmingDuplicates = false
 
     private let candidateRoots = ["Downloads", "Desktop", "Documents", "Pictures", "Movies", "Music"]
 
@@ -369,8 +370,13 @@ struct DuplicatesView: View {
                     EmptyView()
                 }
                 if !tidy.duplicateGroups.isEmpty {
-                    ForEach(tidy.duplicateGroups.prefix(200)) { group in
+                    ForEach(tidy.shownDuplicates) { group in
                         DuplicateGroupCard(group: group)
+                    }
+                    if tidy.duplicateGroups.count > TidyModel.shownDuplicateGroups {
+                        Label("\(tidy.duplicateGroups.count - TidyModel.shownDuplicateGroups) more groups appear after these are done.",
+                              systemImage: "ellipsis.circle")
+                            .font(.callout).foregroundStyle(Paper.muted).card()
                     }
                 } else if tidy.duplicatePhase == .ready {
                     Label("No duplicates found. Nice and tidy.", systemImage: "sparkles").card()
@@ -384,21 +390,30 @@ struct DuplicatesView: View {
         .background(Paper.background)
         .safeAreaInset(edge: .bottom) {
             if !tidy.duplicateGroups.isEmpty {
-                let extras = tidy.duplicateGroups.reduce(0) { $0 + $1.files.count - 1 }
+                let shown = tidy.shownDuplicates
+                let extras = shown.reduce(0) { $0 + $1.files.count - 1 }
+                let waste = shown.reduce(Int64(0)) { $0 + $1.wastedBytes }
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(extras) extra cop\(extras == 1 ? "y" : "ies") · \(tidy.duplicateWaste.byteString)")
+                        Text("\(extras) extra cop\(extras == 1 ? "y" : "ies") · \(waste.byteString)")
                             .font(.headline).foregroundStyle(Paper.ink)
                         Text("One copy of each always stays. Synced with iCloud? Removals reach your other devices too.")
                             .font(.caption).foregroundStyle(Paper.muted)
                     }
                     Spacer()
                     Button {
-                        tidy.removeDuplicates()
+                        if app.isPro { confirmingDuplicates = true } else { tidy.removeDuplicates() }
                     } label: {
                         Label("Move \(extras) to the Trash", systemImage: app.isPro ? "trash" : "lock.fill")
                     }
                     .buttonStyle(InkButtonStyle())
+                    .disabled(tidy.duplicatePhase == .applying || tidy.duplicatePhase == .reading)
+                    .confirmationDialog("Move \(extras) extra cop\(extras == 1 ? "y" : "ies") to the Trash?",
+                                        isPresented: $confirmingDuplicates) {
+                        Button("Move to Trash") { tidy.removeDuplicates() }
+                    } message: {
+                        Text("One copy of each file stays, the one marked Keep. \(waste.byteString) goes to the Trash, where you can put it back until you empty it. History can undo it too.")
+                    }
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)

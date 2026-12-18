@@ -152,6 +152,7 @@ struct AutoTidyCard: View {
             Spacer()
             Toggle("", isOn: $tidy.autoTidySwitch)
             .labelsHidden()
+            .accessibilityLabel("Auto-tidy Downloads")
             .toggleStyle(.switch)
             .controlSize(.mini)
         }

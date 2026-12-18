@@ -48,7 +48,9 @@ public enum GrowthTracker {
         }) else { return [] }
 
         return current.sizes.compactMap { id, bytes -> GrowthAlert? in
-            let before = baseline.sizes[id] ?? 0
+            // Something the baseline never measured (new in the catalog, readable only since Full Disk Access
+            // was turned on) didn't grow: it was always there.
+            guard let before = baseline.sizes[id] else { return nil }
             let grown = bytes - before
             guard grown >= threshold else { return nil }
             return GrowthAlert(culpritID: id, name: names[id] ?? id, grownBytes: grown, since: baseline.date)

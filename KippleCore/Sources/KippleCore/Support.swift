@@ -306,7 +306,7 @@ public extension Int64 {
             v.formatted(.number.precision(.fractionLength(0...maxFraction))) + " " + unit
         }
         switch value {
-        case ..<1_000: return "\(Int(value)) bytes"
+        case ..<1_000: return Int(value) == 1 ? "1 byte" : "\(Int(value)) bytes"
         case ..<1_000_000: return fmt(value / 1_000, "KB", maxFraction: 0)
         case ..<1_000_000_000: return fmt(value / 1_000_000, "MB", maxFraction: 0)
         case ..<100_000_000_000: return fmt(value / 1_000_000_000, "GB", maxFraction: 1)

@@ -14,11 +14,15 @@ public enum AppleScriptSource {
         for path in paths {
             lines.append("set end of itemsToTrash to (POSIX file \(quote(path)) as alias)")
         }
+        // A big Trash or a password prompt can take longer than AppleScript's default two minutes: without a
+        // longer timeout Kipple would report "nothing was removed" while Finder is still working.
+        lines.append("with timeout of 3600 seconds")
         lines.append("tell application \"Finder\" to delete itemsToTrash")
+        lines.append("end timeout")
         return lines.joined(separator: "\n")
     }
 
-    public static let emptyTrash = "tell application \"Finder\" to empty trash"
+    public static let emptyTrash = "with timeout of 3600 seconds\ntell application \"Finder\" to empty trash\nend timeout"
 
     /// `do shell script … with administrator privileges`. Every argument is passed through
     /// AppleScript's own `quoted form of`, so no argument can inject shell syntax.
