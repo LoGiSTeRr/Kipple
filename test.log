@@ -1,0 +1,406 @@
+Building for debugging...
+[0/8] /Users/runner/work/Kipple/Kipple/KippleCore/.build/arm64-apple-macosx/debug/KippleCorePackageTests.derived/runner.swift
+[1/8] Write sources
+[1/8] Copying Culprits.json
+[1/8] Write sources
+[5/8] Write swift-version--79AA4F9932D1E87A.txt
+[7/25] Emitting module KippleCore
+[8/32] Compiling KippleCore AppleScriptSource.swift
+[9/32] Compiling KippleCore Catalog.swift
+[10/32] Compiling KippleCore CommandDetectors.swift
+[11/32] Compiling KippleCore Culprit.swift
+[12/32] Compiling KippleCore DiskScanner.swift
+[13/32] Compiling KippleCore Fixer.swift
+[14/32] Compiling KippleCore Growth.swift
+[15/32] Compiling KippleCore JarWorld.swift
+[16/32] Compiling KippleCore Pebbles.swift
+[17/32] Compiling KippleCore License.swift
+[18/32] Compiling KippleCore PathGuard.swift
+[19/32] Compiling KippleCore PathPattern.swift
+[20/32] Compiling KippleCore RemovalLog.swift
+[21/32] Compiling KippleCore ScanModels.swift
+[22/32] Compiling KippleCore SizeMeasurer.swift
+[23/32] Compiling KippleCore Support.swift
+[24/32] Compiling KippleCore Classifier.swift
+[25/32] Compiling KippleCore DuplicateFinder.swift
+[26/32] Compiling KippleCore FileReader.swift
+[27/32] Compiling KippleCore TidyHistory.swift
+[28/32] Compiling KippleCore TidyPlanner.swift
+[29/32] Compiling KippleCore WhopLicense.swift
+[30/32] Compiling KippleCore resource_bundle_accessor.swift
+[31/41] Emitting module KippleCoreTests
+[32/44] Compiling KippleCoreTests MiscTests.swift
+[33/44] Compiling KippleCoreTests PathGuardTests.swift
+[34/44] Compiling KippleCoreTests ScannerTests.swift
+[35/44] Compiling KippleCoreTests SizeMeasurerTests.swift
+[36/44] Compiling KippleCoreTests CatalogTests.swift
+[37/44] Compiling KippleCoreTests FixerActionTests.swift
+[38/44] Compiling KippleCoreTests JarTests.swift
+[39/44] Compiling KippleCoreTests LogSafetyTests.swift
+[40/44] Compiling KippleCoreTests TestSupport.swift
+[41/44] Compiling KippleCoreTests TidyTests.swift
+[42/44] Compiling KippleCoreTests WhopLicenseTests.swift
+[43/46] Emitting module KippleCorePackageTests
+[44/46] Compiling KippleCorePackageTests runner.swift
+[44/46] Write Objects.LinkFileList
+[45/46] Linking KippleCorePackageTests
+Build complete! (21.88s)
+Test Suite 'All tests' started at 2026-12-19 07:43:16.629.
+Test Suite 'KippleCorePackageTests.xctest' started at 2026-12-19 07:43:16.631.
+Test Suite 'CatalogCopyTests' started at 2026-12-19 07:43:16.631.
+Test Case '-[KippleCoreTests.CatalogCopyTests testBundledTrashPathsAreAllAllowedByTheGuard]' started.
+Test Case '-[KippleCoreTests.CatalogCopyTests testBundledTrashPathsAreAllAllowedByTheGuard]' passed (0.044 seconds).
+Test Case '-[KippleCoreTests.CatalogCopyTests testCopyIsShortAndPlain]' started.
+Test Case '-[KippleCoreTests.CatalogCopyTests testCopyIsShortAndPlain]' passed (0.022 seconds).
+Test Case '-[KippleCoreTests.CatalogCopyTests testEveryCulpritHasAKnownSymbolName]' started.
+Test Case '-[KippleCoreTests.CatalogCopyTests testEveryCulpritHasAKnownSymbolName]' passed (0.019 seconds).
+Test Case '-[KippleCoreTests.CatalogCopyTests testEveryReviewOrActionCulpritExplainsWhatHappens]' started.
+Test Case '-[KippleCoreTests.CatalogCopyTests testEveryReviewOrActionCulpritExplainsWhatHappens]' passed (0.019 seconds).
+Test Suite 'CatalogCopyTests' passed at 2026-12-19 07:43:16.736.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.104 (0.105) seconds
+Test Suite 'CatalogTests' started at 2026-12-19 07:43:16.736.
+Test Case '-[KippleCoreTests.CatalogTests testBundledCatalogDecodesEveryEntry]' started.
+Test Case '-[KippleCoreTests.CatalogTests testBundledCatalogDecodesEveryEntry]' passed (0.019 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testBundledCatalogLoadsAndValidates]' started.
+Test Case '-[KippleCoreTests.CatalogTests testBundledCatalogLoadsAndValidates]' passed (0.020 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testDownloadedCatalogPreferredWhenNewer]' started.
+Test Case '-[KippleCoreTests.CatalogTests testDownloadedCatalogPreferredWhenNewer]' passed (0.058 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testFallsBackWhenDownloadedIsCorrupt]' started.
+Test Case '-[KippleCoreTests.CatalogTests testFallsBackWhenDownloadedIsCorrupt]' passed (0.020 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testFallsBackWhenDownloadedIsMissing]' started.
+Test Case '-[KippleCoreTests.CatalogTests testFallsBackWhenDownloadedIsMissing]' passed (0.020 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testFallsBackWhenDownloadedIsOlder]' started.
+Test Case '-[KippleCoreTests.CatalogTests testFallsBackWhenDownloadedIsOlder]' passed (0.058 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testGlobOnlyInLastComponent]' started.
+Test Case '-[KippleCoreTests.CatalogTests testGlobOnlyInLastComponent]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testPhotosAndMessagesAreGuideOnly]' started.
+Test Case '-[KippleCoreTests.CatalogTests testPhotosAndMessagesAreGuideOnly]' passed (0.019 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testRejectsDuplicateIDs]' started.
+Test Case '-[KippleCoreTests.CatalogTests testRejectsDuplicateIDs]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testRejectsGuideOnlyThatTrashes]' started.
+Test Case '-[KippleCoreTests.CatalogTests testRejectsGuideOnlyThatTrashes]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testRejectsTrashFixIntoProtectedArea]' started.
+Test Case '-[KippleCoreTests.CatalogTests testRejectsTrashFixIntoProtectedArea]' passed (0.003 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testRejectsUnsupportedSchema]' started.
+Test Case '-[KippleCoreTests.CatalogTests testRejectsUnsupportedSchema]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.CatalogTests testUnknownDetectorIsSkippedNotFatal]' started.
+Test Case '-[KippleCoreTests.CatalogTests testUnknownDetectorIsSkippedNotFatal]' passed (0.001 seconds).
+Test Suite 'CatalogTests' passed at 2026-12-19 07:43:16.955.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.218 (0.219) seconds
+Test Suite 'ClassifierTests' started at 2026-12-19 07:43:16.955.
+Test Case '-[KippleCoreTests.ClassifierTests testADocumentsHeadingIsNeverTheSender]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testADocumentsHeadingIsNeverTheSender]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testAmountsInManyFormats]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testAmountsInManyFormats]' passed (0.003 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testBoardingPassNeedsTwoSignals]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testBoardingPassNeedsTwoSignals]' passed (0.144 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testFileTypesWithoutReading]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testFileTypesWithoutReading]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testIgnoresFutureAndAncientDates]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testIgnoresFutureAndAncientDates]' passed (0.005 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testInvoiceWithTotalDateAndSender]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testInvoiceWithTotalDateAndSender]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testReceiptInEuropeanFormat]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testReceiptInEuropeanFormat]' passed (0.161 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testSenderFromDownloadSite]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testSenderFromDownloadSite]' passed (0.000 seconds).
+Test Suite 'ClassifierTests' passed at 2026-12-19 07:43:17.273.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.318 (0.318) seconds
+Test Suite 'DuplicateTests' started at 2026-12-19 07:43:17.273.
+Test Case '-[KippleCoreTests.DuplicateTests testACopyThatChangedSinceTheSearchStays]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testACopyThatChangedSinceTheSearchStays]' passed (0.005 seconds).
+Test Case '-[KippleCoreTests.DuplicateTests testAFileThatChangedSinceItWasReadIsNotRenamed]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testAFileThatChangedSinceItWasReadIsNotRenamed]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.DuplicateTests testDuplicatesNeverReachIntoAPhotoOrMusicAppsCatalogFolder]' started.
+/Users/runner/work/Kipple/Kipple/KippleCore/Tests/KippleCoreTests/TidyTests.swift:469: error: -[KippleCoreTests.DuplicateTests testDuplicatesNeverReachIntoAPhotoOrMusicAppsCatalogFolder] : XCTAssertTrue failed
+Test Case '-[KippleCoreTests.DuplicateTests testDuplicatesNeverReachIntoAPhotoOrMusicAppsCatalogFolder]' failed (0.135 seconds).
+Test Case '-[KippleCoreTests.DuplicateTests testFindsExactCopiesOnly]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testFindsExactCopiesOnly]' passed (0.007 seconds).
+Test Case '-[KippleCoreTests.DuplicateTests testHardLinksAreOneFileNotDuplicates]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testHardLinksAreOneFileNotDuplicates]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.DuplicateTests testNeverRemovesTheLastCopy]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testNeverRemovesTheLastCopy]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.DuplicateTests testProjectToolFoldersAreLeftAlone]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testProjectToolFoldersAreLeftAlone]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.DuplicateTests testTheMusicLibraryIsLeftAlone]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testTheMusicLibraryIsLeftAlone]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.DuplicateTests testTrashingExtrasIsRecordedAndUndoable]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testTrashingExtrasIsRecordedAndUndoable]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.DuplicateTests testUndoNeverMovesADifferentFileThatTookTheName]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testUndoNeverMovesADifferentFileThatTookTheName]' passed (0.043 seconds).
+Test Suite 'DuplicateTests' failed at 2026-12-19 07:43:17.476.
+	 Executed 10 tests, with 1 failure (0 unexpected) in 0.203 (0.204) seconds
+Test Suite 'FileReaderTests' started at 2026-12-19 07:43:17.476.
+Test Case '-[KippleCoreTests.FileReaderTests testReadsDownloadSource]' started.
+Test Case '-[KippleCoreTests.FileReaderTests testReadsDownloadSource]' passed (0.005 seconds).
+Test Case '-[KippleCoreTests.FileReaderTests testReadsPDFText]' started.
+Test Case '-[KippleCoreTests.FileReaderTests testReadsPDFText]' passed (0.089 seconds).
+Test Case '-[KippleCoreTests.FileReaderTests testReadsTextInImagesOnDevice]' started.
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+Test Case '-[KippleCoreTests.FileReaderTests testReadsTextInImagesOnDevice]' passed (1.675 seconds).
+Test Case '-[KippleCoreTests.FileReaderTests testRecognisesScreenshotsByName]' started.
+Test Case '-[KippleCoreTests.FileReaderTests testRecognisesScreenshotsByName]' passed (0.000 seconds).
+Test Suite 'FileReaderTests' passed at 2026-12-19 07:43:19.246.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 1.770 (1.770) seconds
+Test Suite 'FixerActionTests' started at 2026-12-19 07:43:19.246.
+Test Case '-[KippleCoreTests.FixerActionTests testAdminShellQuotesEveryArgument]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testAdminShellQuotesEveryArgument]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testAdminTrashUsesFinderAndStillChecksTheGuard]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testAdminTrashUsesFinderAndStillChecksTheGuard]' passed (0.005 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testAppleScriptQuotingCannotBreakOut]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testAppleScriptQuotingCannotBreakOut]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testCancelledPasswordPromptChangesNothing]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testCancelledPasswordPromptChangesNothing]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testEmptyTrashGoesThroughFinderAndIsLoggedAsPermanent]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testEmptyTrashGoesThroughFinderAndIsLoggedAsPermanent]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testEmptyTrashThatLeftThingsBehindIsNotASuccess]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testEmptyTrashThatLeftThingsBehindIsNotASuccess]' passed (0.006 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testFinderScriptQuotesPaths]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testFinderScriptQuotesPaths]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testNoXcodeMeansNothingRuns]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testNoXcodeMeansNothingRuns]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testRuntimeDeletionOnlyAcceptsUUIDs]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testRuntimeDeletionOnlyAcceptsUUIDs]' passed (0.115 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testSnapshotDeletionValidatesDatesAndUsesAdmin]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testSnapshotDeletionValidatesDatesAndUsesAdmin]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testSnapshotStillPresentIsReportedAsFailure]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testSnapshotStillPresentIsReportedAsFailure]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testTrashErrorsBecomeFriendlyFailures]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testTrashErrorsBecomeFriendlyFailures]' passed (0.004 seconds).
+Test Suite 'FixerActionTests' passed at 2026-12-19 07:43:19.397.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 0.151 (0.152) seconds
+Test Suite 'JarTests' started at 2026-12-19 07:43:19.397.
+Test Case '-[KippleCoreTests.JarTests testAFolderListedByTwoCulpritsIsShownOnce]' started.
+Test Case '-[KippleCoreTests.JarTests testAFolderListedByTwoCulpritsIsShownOnce]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.JarTests testBigCulpritsAreSplitButNeverIntoMoreThanThreePebbles]' started.
+Test Case '-[KippleCoreTests.JarTests testBigCulpritsAreSplitButNeverIntoMoreThanThreePebbles]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.JarTests testChunksAreBoundedAndAddUp]' started.
+Test Case '-[KippleCoreTests.JarTests testChunksAreBoundedAndAddUp]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.JarTests testEveryByteAndItemIsAccountedForExactlyOnce]' started.
+Test Case '-[KippleCoreTests.JarTests testEveryByteAndItemIsAccountedForExactlyOnce]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.JarTests testFullerDisksMakeBiggerStones]' started.
+Test Case '-[KippleCoreTests.JarTests testFullerDisksMakeBiggerStones]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.JarTests testOnlyTheBiggestContextStoneIsNamed]' started.
+Test Case '-[KippleCoreTests.JarTests testOnlyTheBiggestContextStoneIsNamed]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.JarTests testPhysicsIsDeterministic]' started.
+Test Case '-[KippleCoreTests.JarTests testPhysicsIsDeterministic]' passed (1.291 seconds).
+Test Case '-[KippleCoreTests.JarTests testPouredStonesRestInsideTheJar]' started.
+Test Case '-[KippleCoreTests.JarTests testPouredStonesRestInsideTheJar]' passed (0.403 seconds).
+Test Case '-[KippleCoreTests.JarTests testRemovalAccountsForEveryItem]' started.
+Test Case '-[KippleCoreTests.JarTests testRemovalAccountsForEveryItem]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.JarTests testRemovingAndRestoringItemsRoundTrips]' started.
+Test Case '-[KippleCoreTests.JarTests testRemovingAndRestoringItemsRoundTrips]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.JarTests testRemovingStonesLetsTheRestSettleLower]' started.
+Test Case '-[KippleCoreTests.JarTests testRemovingStonesLetsTheRestSettleLower]' passed (0.542 seconds).
+Test Case '-[KippleCoreTests.JarTests testResizedStonesStayInsideTheJar]' started.
+Test Case '-[KippleCoreTests.JarTests testResizedStonesStayInsideTheJar]' passed (0.892 seconds).
+Test Case '-[KippleCoreTests.JarTests testRisksAndKindsComeFromTheCatalog]' started.
+Test Case '-[KippleCoreTests.JarTests testRisksAndKindsComeFromTheCatalog]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.JarTests testSeededRandomRepeats]' started.
+Test Case '-[KippleCoreTests.JarTests testSeededRandomRepeats]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.JarTests testTheJarIsAsFullAsTheDisk]' started.
+Test Case '-[KippleCoreTests.JarTests testTheJarIsAsFullAsTheDisk]' passed (0.752 seconds).
+Test Case '-[KippleCoreTests.JarTests testTheTrashIsTheBinNotAPebble]' started.
+Test Case '-[KippleCoreTests.JarTests testTheTrashIsTheBinNotAPebble]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.JarTests testTheUnexplainedSpaceIsSplitIntoMacOSAndTheRest]' started.
+Test Case '-[KippleCoreTests.JarTests testTheUnexplainedSpaceIsSplitIntoMacOSAndTheRest]' passed (0.000 seconds).
+Test Suite 'JarTests' passed at 2026-12-19 07:43:23.283.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 3.884 (3.885) seconds
+Test Suite 'LogSafetyTests' started at 2026-12-19 07:43:23.283.
+Test Case '-[KippleCoreTests.LogSafetyTests testAMissingLogIsSimplyEmpty]' started.
+Test Case '-[KippleCoreTests.LogSafetyTests testAMissingLogIsSimplyEmpty]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.LogSafetyTests testAnUnreadableHistoryIsSetAsideNotOverwritten]' started.
+Test Case '-[KippleCoreTests.LogSafetyTests testAnUnreadableHistoryIsSetAsideNotOverwritten]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.LogSafetyTests testAnUnreadableRemovalLogIsSetAsideNotOverwritten]' started.
+Test Case '-[KippleCoreTests.LogSafetyTests testAnUnreadableRemovalLogIsSetAsideNotOverwritten]' passed (0.002 seconds).
+Test Suite 'LogSafetyTests' passed at 2026-12-19 07:43:23.288.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.005 (0.006) seconds
+Test Suite 'MiscTests' started at 2026-12-19 07:43:23.288.
+Test Case '-[KippleCoreTests.MiscTests testBundleIDHeuristics]' started.
+Test Case '-[KippleCoreTests.MiscTests testBundleIDHeuristics]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.MiscTests testGrowthAlertComparesWithLastWeek]' started.
+Test Case '-[KippleCoreTests.MiscTests testGrowthAlertComparesWithLastWeek]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.MiscTests testNoAlertWithoutHistory]' started.
+Test Case '-[KippleCoreTests.MiscTests testNoAlertWithoutHistory]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.MiscTests testRuntimeParsing]' started.
+Test Case '-[KippleCoreTests.MiscTests testRuntimeParsing]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.MiscTests testSizesReadLikePeopleSayThem]' started.
+Test Case '-[KippleCoreTests.MiscTests testSizesReadLikePeopleSayThem]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.MiscTests testSnapshotParsing]' started.
+Test Case '-[KippleCoreTests.MiscTests testSnapshotParsing]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.MiscTests testStubLicense]' started.
+Test Case '-[KippleCoreTests.MiscTests testStubLicense]' passed (0.003 seconds).
+Test Case '-[KippleCoreTests.MiscTests testUnexplainedGapIsNeverNegative]' started.
+Test Case '-[KippleCoreTests.MiscTests testUnexplainedGapIsNeverNegative]' passed (0.000 seconds).
+Test Suite 'MiscTests' passed at 2026-12-19 07:43:23.294.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.005 (0.005) seconds
+Test Suite 'NamerTests' started at 2026-12-19 07:43:23.294.
+Test Case '-[KippleCoreTests.NamerTests testANameWithoutASenderStartsWithACapital]' started.
+Test Case '-[KippleCoreTests.NamerTests testANameWithoutASenderStartsWithACapital]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.NamerTests testGenericNames]' started.
+Test Case '-[KippleCoreTests.NamerTests testGenericNames]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.NamerTests testKeepsGoodNamesAndUnsureFiles]' started.
+Test Case '-[KippleCoreTests.NamerTests testKeepsGoodNamesAndUnsureFiles]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.NamerTests testPaperworkNameReadsLikeASentence]' started.
+Test Case '-[KippleCoreTests.NamerTests testPaperworkNameReadsLikeASentence]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.NamerTests testSanitize]' started.
+Test Case '-[KippleCoreTests.NamerTests testSanitize]' passed (0.000 seconds).
+Test Suite 'NamerTests' passed at 2026-12-19 07:43:23.297.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'PathGuardTests' started at 2026-12-19 07:43:23.297.
+Test Case '-[KippleCoreTests.PathGuardTests testAFolderAndSomethingInsideItAreTrashedOnceAndBothCountAsDone]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testAFolderAndSomethingInsideItAreTrashedOnceAndBothCountAsDone]' passed (0.012 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testAllowsKnownCulpritItems]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testAllowsKnownCulpritItems]' passed (0.010 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testBundledCatalogItemsAreAllowedAndProtectedOnesAreNot]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testBundledCatalogItemsAreAllowedAndProtectedOnesAreNot]' passed (0.035 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testFixerNeverTrashesGuideOnlyCulprits]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testFixerNeverTrashesGuideOnlyCulprits]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testFixerRefusesPathsOutsideAllowListAndLeavesThemAlone]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testFixerRefusesPathsOutsideAllowListAndLeavesThemAlone]' passed (0.006 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testIsCaseInsensitive]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testIsCaseInsensitive]' passed (0.005 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testNeverTouchesAppleDataInsideAllowedAreas]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testNeverTouchesAppleDataInsideAllowedAreas]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testNeverTouchesMailDatabaseButAllowsMailDownloads]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testNeverTouchesMailDatabaseButAllowsMailDownloads]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testNeverTouchesPhotosLibraryAnywhere]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testNeverTouchesPhotosLibraryAnywhere]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testNeverTouchesProtectedAreasEvenIfCatalogAllowsThem]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testNeverTouchesProtectedAreasEvenIfCatalogAllowsThem]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testPrivateLibraryFoldersAreProtectedEvenIfACulpritReachesThem]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testPrivateLibraryFoldersAreProtectedEvenIfACulpritReachesThem]' passed (0.006 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesNonFileURLs]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesNonFileURLs]' passed (0.005 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesOtherCulpritsPaths]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesOtherCulpritsPaths]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesPathsOutsideTheAllowList]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesPathsOutsideTheAllowList]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesRelativePathTricks]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesRelativePathTricks]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesTheContainerFoldersThemselves]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesTheContainerFoldersThemselves]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesUnknownAndGuideOnlyCulprits]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testRefusesUnknownAndGuideOnlyCulprits]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testResolvesSymlinkedParentFolders]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testResolvesSymlinkedParentFolders]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.PathGuardTests testUnicodeSpellingsOfTheSameNameMatch]' started.
+Test Case '-[KippleCoreTests.PathGuardTests testUnicodeSpellingsOfTheSameNameMatch]' passed (0.004 seconds).
+Test Suite 'PathGuardTests' passed at 2026-12-19 07:43:23.424.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.126 (0.127) seconds
+Test Suite 'ScannerTests' started at 2026-12-19 07:43:23.424.
+Test Case '-[KippleCoreTests.ScannerTests testCancellationStopsTheScan]' started.
+Test Case '-[KippleCoreTests.ScannerTests testCancellationStopsTheScan]' passed (0.199 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testCloudNames]' started.
+Test Case '-[KippleCoreTests.ScannerTests testCloudNames]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testExcludePathsAreRespected]' started.
+Test Case '-[KippleCoreTests.ScannerTests testExcludePathsAreRespected]' passed (0.032 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testFullDiskAccessCulpritsAreNotTouchedWithoutAccess]' started.
+Test Case '-[KippleCoreTests.ScannerTests testFullDiskAccessCulpritsAreNotTouchedWithoutAccess]' passed (0.034 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testGlobExpansion]' started.
+Test Case '-[KippleCoreTests.ScannerTests testGlobExpansion]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testGlobIsCaseInsensitive]' started.
+Test Case '-[KippleCoreTests.ScannerTests testGlobIsCaseInsensitive]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testIOSBackupsAreLabelledFromInfoPlist]' started.
+Test Case '-[KippleCoreTests.ScannerTests testIOSBackupsAreLabelledFromInfoPlist]' passed (0.034 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testLeftoversFindOnlyOldFoldersOfUninstalledApps]' started.
+Test Case '-[KippleCoreTests.ScannerTests testLeftoversFindOnlyOldFoldersOfUninstalledApps]' passed (0.003 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testLeftoversNeedThreeMonthsOfSilence]' started.
+Test Case '-[KippleCoreTests.ScannerTests testLeftoversNeedThreeMonthsOfSilence]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testMediaLibrariesAreLeftAloneWithoutFullDiskAccess]' started.
+Test Case '-[KippleCoreTests.ScannerTests testMediaLibrariesAreLeftAloneWithoutFullDiskAccess]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testMinimumBytesHidesTinyCulprits]' started.
+Test Case '-[KippleCoreTests.ScannerTests testMinimumBytesHidesTinyCulprits]' passed (0.028 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testMissingPathsAreEmptyNotErrors]' started.
+Test Case '-[KippleCoreTests.ScannerTests testMissingPathsAreEmptyNotErrors]' passed (0.028 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testPrivateFoldersAreReportedAsUnreadableNotEmpty]' started.
+Test Case '-[KippleCoreTests.ScannerTests testPrivateFoldersAreReportedAsUnreadableNotEmpty]' passed (0.029 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testRemovalLogPersists]' started.
+Test Case '-[KippleCoreTests.ScannerTests testRemovalLogPersists]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testRemovalLogPutBack]' started.
+Test Case '-[KippleCoreTests.ScannerTests testRemovalLogPutBack]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testRuntimeNames]' started.
+Test Case '-[KippleCoreTests.ScannerTests testRuntimeNames]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.ScannerTests testTildeExpansion]' started.
+Test Case '-[KippleCoreTests.ScannerTests testTildeExpansion]' passed (0.000 seconds).
+Test Suite 'ScannerTests' passed at 2026-12-19 07:43:23.818.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.393 (0.394) seconds
+Test Suite 'SizeMeasurerTests' started at 2026-12-19 07:43:23.818.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testEmptyFolder]' started.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testEmptyFolder]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.SizeMeasurerTests testExcludedFoldersAreSkipped]' started.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testExcludedFoldersAreSkipped]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.SizeMeasurerTests testMeasuresRealAllocatedSize]' started.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testMeasuresRealAllocatedSize]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.SizeMeasurerTests testMissingPath]' started.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testMissingPath]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.SizeMeasurerTests testNeverFollowsSymlinks]' started.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testNeverFollowsSymlinks]' passed (0.003 seconds).
+Test Case '-[KippleCoreTests.SizeMeasurerTests testReportsProgress]' started.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testReportsProgress]' passed (0.005 seconds).
+Test Case '-[KippleCoreTests.SizeMeasurerTests testScannerFindsAndMeasuresCulprit]' started.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testScannerFindsAndMeasuresCulprit]' passed (0.031 seconds).
+Test Case '-[KippleCoreTests.SizeMeasurerTests testSingleFile]' started.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testSingleFile]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.SizeMeasurerTests testSymlinkRootCountsAsZero]' started.
+Test Case '-[KippleCoreTests.SizeMeasurerTests testSymlinkRootCountsAsZero]' passed (0.001 seconds).
+Test Suite 'SizeMeasurerTests' passed at 2026-12-19 07:43:23.863.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.045 (0.045) seconds
+Test Suite 'TidyFlowTests' started at 2026-12-19 07:43:23.863.
+Test Case '-[KippleCoreTests.TidyFlowTests testCollidingNewNamesAreNumbered]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testCollidingNewNamesAreNumbered]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testNeverOverwritesAndRefusesOutsideFolders]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testNeverOverwritesAndRefusesOutsideFolders]' passed (0.008 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testPlanApplyAndUndo]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testPlanApplyAndUndo]' passed (0.042 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testRefusesProtectedLocations]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testRefusesProtectedLocations]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testSameFolderDestination]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testSameFolderDestination]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testUndoRefusesToOverwrite]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testUndoRefusesToOverwrite]' passed (0.002 seconds).
+Test Suite 'TidyFlowTests' passed at 2026-12-19 07:43:23.919.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.055 (0.056) seconds
+Test Suite 'WhopLicenseTests' started at 2026-12-19 07:43:23.919.
+Test Case '-[KippleCoreTests.WhopLicenseTests testAClockSetBackDoesNotSkipTheWeeklyCheck]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testAClockSetBackDoesNotSkipTheWeeklyCheck]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testActivatingAGoodKeyUnlocksProAndRemembersIt]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testActivatingAGoodKeyUnlocksProAndRemembersIt]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testAKeyPastedWithALineBreakInsideStillWorks]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testAKeyPastedWithALineBreakInsideStillWorks]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testAKeyRestoredOntoAnotherMacIsCheckedRightAway]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testAKeyRestoredOntoAnotherMacIsCheckedRightAway]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testAKeyTheKeychainWontKeepIsAnErrorNotPro]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testAKeyTheKeychainWontKeepIsAnErrorNotPro]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testARefundTurnsProOffAtTheNextCheck]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testARefundTurnsProOffAtTheNextCheck]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testARefusalFromAServerHiccupHealsTheNextDay]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testARefusalFromAServerHiccupHealsTheNextDay]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testAReleaseWithoutAServerNeverUnlocks]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testAReleaseWithoutAServerNeverUnlocks]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testDeactivateFreesTheKeyAndForgetsIt]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testDeactivateFreesTheKeyAndForgetsIt]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testDeactivateOfflineKeepsTheKeyAndSaysSo]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testDeactivateOfflineKeepsTheKeyAndSaysSo]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testOfflineGraceLastsAMonth]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testOfflineGraceLastsAMonth]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testProWorksOfflineAndReconfirmsAboutWeekly]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testProWorksOfflineAndReconfirmsAboutWeekly]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testServerTroubleIsNeverReportedAsABadKey]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testServerTroubleIsNeverReportedAsABadKey]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testSettingsNeverShowsTheWholeKey]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testSettingsNeverShowsTheWholeKey]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testTheServersRefusalsBecomeClearErrors]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testTheServersRefusalsBecomeClearErrors]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.WhopLicenseTests testTyposAreCaughtWithoutAsking]' started.
+Test Case '-[KippleCoreTests.WhopLicenseTests testTyposAreCaughtWithoutAsking]' passed (0.000 seconds).
+Test Suite 'WhopLicenseTests' passed at 2026-12-19 07:43:23.940.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.021 (0.022) seconds
+Test Suite 'KippleCorePackageTests.xctest' failed at 2026-12-19 07:43:23.940.
+	 Executed 151 tests, with 1 failure (0 unexpected) in 7.303 (7.309) seconds
+Test Suite 'All tests' failed at 2026-12-19 07:43:23.941.
+	 Executed 151 tests, with 1 failure (0 unexpected) in 7.303 (7.312) seconds
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.

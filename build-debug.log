@@ -1,0 +1,728 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Debug -destination platform=macOS -derivedDataPath build/DebugData CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO build
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = -
+    ENABLE_HARDENED_RUNTIME = NO
+
+Resolve Package Graph
+
+Fetching from https://github.com/sparkle-project/Sparkle (cached)
+
+Creating working copy of package ‘Sparkle’
+
+Checking out 2.11.0 of package ‘Sparkle’
+
+
+Resolved source packages:
+  KippleCore: /Users/runner/work/Kipple/Kipple/KippleCore
+  Sparkle: https://github.com/sparkle-project/Sparkle @ 2.11.0
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:fb03665b9f086b327f75586ad35ab522cd7e25cd, name:My Mac }
+{ platform:macOS, arch:x86_64, id:fb03665b9f086b327f75586ad35ab522cd7e25cd, name:My Mac }
+note: Using codesigning identity override: -
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (5 targets)
+    Target 'Kipple' in project 'Kipple'
+        ➜ Explicit dependency on target 'KippleCore' in project 'KippleCore'
+        ➜ Explicit dependency on target 'Sparkle' in project 'Sparkle'
+    Target 'Sparkle' in project 'Sparkle' (no dependencies)
+    Target 'KippleCore' in project 'KippleCore'
+        ➜ Explicit dependency on target 'KippleCore' in project 'KippleCore'
+        ➜ Explicit dependency on target 'KippleCore_KippleCore' in project 'KippleCore'
+    Target 'KippleCore' in project 'KippleCore'
+        ➜ Explicit dependency on target 'KippleCore_KippleCore' in project 'KippleCore'
+    Target 'KippleCore_KippleCore' in project 'KippleCore' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: bca493dd7d515bcf14bab71fa3e19b1f
+Build description path: /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/XCBuildData/bca493dd7d515bcf14bab71fa3e19b1f.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk /Users/runner/work/Kipple/Kipple/build/DebugData/SDKStatCaches.noindex/macosx15.5-24F74-a403186ba963133a54a0e0cacd566b0b.sdkstatcache
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -o /Users/runner/work/Kipple/Kipple/build/DebugData/SDKStatCaches.noindex/macosx15.5-24F74-a403186ba963133a54a0e0cacd566b0b.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products
+
+CreateBuildDirectory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple-6066fbd8cd512af3151aeb0fda1e9443-VFS/all-product-headers.yaml
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple-6066fbd8cd512af3151aeb0fda1e9443-VFS/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug
+
+CreateBuildDirectory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug
+
+CreateBuildDirectory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    builtin-create-build-directory /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore_KippleCore.build/empty-KippleCore_KippleCore.plist (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore_KippleCore.build/empty-KippleCore_KippleCore.plist
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore_KippleCore.build/KippleCore_KippleCore.DependencyStaticMetadataFileList (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore_KippleCore.build/KippleCore_KippleCore.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore_KippleCore.build/KippleCore_KippleCore.DependencyMetadataFileList (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore_KippleCore.build/KippleCore_KippleCore.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore_const_extract_protocols.json (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.SwiftFileList (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.SwiftConstValuesFileList (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.LinkFileList (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-OutputFileMap.json (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.modulemap (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.modulemap
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.DependencyStaticMetadataFileList (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.DependencyMetadataFileList (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources/resource_bundle_accessor.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources/resource_bundle_accessor.swift
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle/Contents/Resources (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle/Contents/Resources
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle/Contents (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle/Contents
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/GeneratedModuleMaps/KippleCore.modulemap /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.modulemap (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.modulemap /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/GeneratedModuleMaps
+
+ProcessInfoPlistFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle/Contents/Info.plist /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore_KippleCore.build/empty-KippleCore_KippleCore.plist (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-infoPlistUtility /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore_KippleCore.build/empty-KippleCore_KippleCore.plist -producttype com.apple.product-type.bundle -expandbuildsettings -platform macosx -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle/Contents/Info.plist
+
+CpResource /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle/Contents/Resources/Culprits.json /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Resources/Culprits.json (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Resources/Culprits.json /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle/Contents/Resources
+
+ProcessXCFramework /Users/runner/work/Kipple/Kipple/build/DebugData/SourcePackages/artifacts/sparkle/Sparkle/Sparkle.xcframework /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Sparkle.framework macos
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    builtin-process-xcframework --xcframework /Users/runner/work/Kipple/Kipple/build/DebugData/SourcePackages/artifacts/sparkle/Sparkle/Sparkle.xcframework --platform macos --target-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug
+
+CodeSign /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle
+
+RegisterExecutionPolicyException /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle
+
+Touch /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle (in target 'KippleCore_KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    /usr/bin/touch -c /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple_const_extract_protocols.json (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.SwiftFileList (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.SwiftConstValuesFileList (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.LinkFileList (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-OutputFileMap.json (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.hmap (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.DependencyStaticMetadataFileList (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.DependencyMetadataFileList (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-project-headers.hmap (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-own-target-headers.hmap (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-generated-files.hmap (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-all-target-headers.hmap (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-all-non-framework-target-headers.hmap (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-DebugDylibPath-normal-arm64.txt (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-DebugDylibInstallName-normal-arm64.txt (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/Entitlements.plist (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    write-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/Entitlements.plist
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents
+
+SwiftDriver KippleCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KippleCore -Onone -enforce-exclusivity\=checked @/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Kipple/Kipple/build/DebugData/Index.noindex/DataStore -swift-version 6 -I /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/SDKStatCaches.noindex/macosx15.5-24F74-a403186ba963133a54a0e0cacd566b0b.sdkstatcache -output-file-map /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex/Session.modulevalidation -package-name kipplecore -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore_const_extract_protocols.json -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/include -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-Swift.h -working-directory /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ KippleCore (in target 'KippleCore' from project 'KippleCore')
+
+EmitSwiftModule normal arm64 (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ JarWorld.swift,\ Pebbles.swift,\ License.swift,\ PathGuard.swift,\ PathPattern.swift,\ RemovalLog.swift,\ ScanModels.swift,\ SizeMeasurer.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Jar/JarWorld.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Jar/Pebbles.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/License.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/PathGuard.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/PathPattern.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/RemovalLog.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/ScanModels.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/SizeMeasurer.swift (in target 'KippleCore' from project 'KippleCore')
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Jar/JarWorld.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Jar/Pebbles.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/License.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/PathGuard.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/PathPattern.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/RemovalLog.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/ScanModels.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/SizeMeasurer.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ Support.swift,\ Classifier.swift,\ DuplicateFinder.swift,\ FileReader.swift,\ TidyHistory.swift,\ TidyPlanner.swift,\ WhopLicense.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Support.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/Classifier.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/DuplicateFinder.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/FileReader.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/TidyHistory.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/TidyPlanner.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/WhopLicense.swift (in target 'KippleCore' from project 'KippleCore')
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Support.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/Classifier.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/DuplicateFinder.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/FileReader.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/TidyHistory.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Tidy/TidyPlanner.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/WhopLicense.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ resource_bundle_accessor.swift,\ AppleScriptSource.swift,\ Catalog.swift,\ CommandDetectors.swift,\ Culprit.swift,\ DiskScanner.swift,\ Fixer.swift,\ Growth.swift /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources/resource_bundle_accessor.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/AppleScriptSource.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Catalog.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/CommandDetectors.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Culprit.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/DiskScanner.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Fixer.swift /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Growth.swift (in target 'KippleCore' from project 'KippleCore')
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources/resource_bundle_accessor.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/AppleScriptSource.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Catalog.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/CommandDetectors.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Culprit.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/DiskScanner.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Fixer.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/KippleCore/Sources/KippleCore/Growth.swift (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for KippleCore (in target 'KippleCore' from project 'KippleCore')
+
+SwiftDriver\ Compilation\ Requirements KippleCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KippleCore -Onone -enforce-exclusivity\=checked @/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Kipple/Kipple/build/DebugData/Index.noindex/DataStore -swift-version 6 -I /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/SDKStatCaches.noindex/macosx15.5-24F74-a403186ba963133a54a0e0cacd566b0b.sdkstatcache -output-file-map /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex/Session.modulevalidation -package-name kipplecore -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore_const_extract_protocols.json -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/include -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-Swift.h -working-directory /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling resource_bundle_accessor.swift, AppleScriptSource.swift, Catalog.swift, CommandDetectors.swift, Culprit.swift, DiskScanner.swift, Fixer.swift, Growth.swift (in target 'KippleCore' from project 'KippleCore')
+
+SwiftMergeGeneratedHeaders /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/GeneratedModuleMaps/KippleCore-Swift.h /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-Swift.h (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-Swift.h -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/GeneratedModuleMaps/KippleCore-Swift.h
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.swiftmodule/arm64-apple-macos.swiftmodule /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftmodule (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftmodule /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.swiftmodule/arm64-apple-macos.swiftmodule
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.swiftmodule/arm64-apple-macos.swiftdoc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftdoc (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftdoc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.swiftmodule/arm64-apple-macos.swiftdoc
+
+SwiftDriverJobDiscovery normal arm64 Compiling JarWorld.swift, Pebbles.swift, License.swift, PathGuard.swift, PathPattern.swift, RemovalLog.swift, ScanModels.swift, SizeMeasurer.swift (in target 'KippleCore' from project 'KippleCore')
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.swiftmodule/arm64-apple-macos.abi.json /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.abi.json (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.abi.json /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.swiftmodule/arm64-apple-macos.abi.json
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftsourceinfo (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftsourceinfo /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+ProcessProductPackaging /Users/runner/work/Kipple/Kipple/Kipple/Kipple.entitlements /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.app.xcent (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+    Entitlements:
+    
+    {
+    "com.apple.security.automation.apple-events" = 1;
+    "com.apple.security.get-task-allow" = 1;
+}
+    
+    builtin-productPackagingUtility /Users/runner/work/Kipple/Kipple/Kipple/Kipple.entitlements -entitlements -format xml -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.app.xcent
+
+ProcessProductPackagingDER /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.app.xcent /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.app.xcent.der (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /usr/bin/derq query -f xml -i /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.app.xcent -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.app.xcent.der --raw
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_output/unthinned (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_output/thinned (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /bin/mkdir -p /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/Kipple/Kipple/Kipple/Assets.xcassets (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/Kipple/Kipple/Kipple/Assets.xcassets --compile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_generated_info.plist --app-icon AppIcon --accent-color AccentColor --enable-on-demand-resources NO --development-region en --target-device mac --minimum-deployment-target 14.0 --platform macosx --bundle-identifier app.kipple.Kipple --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources /Users/runner/work/Kipple/Kipple/Kipple/Assets.xcassets (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/Kipple/Kipple/Kipple/Assets.xcassets --compile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --accent-color AccentColor --enable-on-demand-resources NO --development-region en --target-device mac --minimum-deployment-target 14.0 --platform macosx
+2026-12-19 07:49:12.480 ibtoold[11050:35560] NSFileCoordinator is doing nothing.
+/* com.apple.actool.compilation-results */
+/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_output/thinned/AppIcon.icns
+/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver Kipple normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Kipple -Onone -enforce-exclusivity\=checked @/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.SwiftFileList -DDEBUG -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Kipple/Kipple/build/DebugData/Index.noindex/DataStore -swift-version 6 -I /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -F /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks -F /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/SDKStatCaches.noindex/macosx15.5-24F74-a403186ba963133a54a0e0cacd566b0b.sdkstatcache -output-file-map /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-generated-files.hmap -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-own-target-headers.hmap -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple-6066fbd8cd512af3151aeb0fda1e9443-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-project-headers.hmap -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/include -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-Swift.h -working-directory /Users/runner/work/Kipple/Kipple -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Kipple (in target 'Kipple' from project 'Kipple')
+EmitSwiftModule normal arm64 (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+/Users/runner/work/Kipple/Kipple/Kipple/Model/SupportModel.swift:105:16: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination.
+        return String(cString: chars)
+               ^
+
+SwiftCompile normal arm64 Compiling\ SupportModel.swift,\ SupportView.swift,\ Theme.swift,\ TidyModel.swift,\ TidyViews.swift,\ Visuals.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/Kipple/Kipple/Kipple/Model/SupportModel.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/SupportView.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/Theme.swift /Users/runner/work/Kipple/Kipple/Kipple/Model/TidyModel.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/TidyViews.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/Visuals.swift /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Kipple' from project 'Kipple')
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Model/SupportModel.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+/Users/runner/work/Kipple/Kipple/Kipple/Model/SupportModel.swift:105:16: warning: 'init(cString:)' is deprecated: Use String(decoding: array, as: UTF8.self) instead, after truncating the null termination.
+        return String(cString: chars)
+               ^
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/SupportView.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/Theme.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Model/TidyModel.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+/Users/runner/work/Kipple/Kipple/Kipple/Model/TidyModel.swift:824:44: warning: consider using asynchronous alternative function
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "autotidy-\(UUID())", content: content, trigger: nil),
+                                           ^
+UserNotifications.UNUserNotificationCenter.add:2:11: note: 'add' declared here
+open func add(_ request: UNNotificationRequest) async throws}
+          ^
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/TidyViews.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/Visuals.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling Support.swift, Classifier.swift, DuplicateFinder.swift, FileReader.swift, TidyHistory.swift, TidyPlanner.swift, WhopLicense.swift (in target 'KippleCore' from project 'KippleCore')
+
+SwiftDriver\ Compilation KippleCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name KippleCore -Onone -enforce-exclusivity\=checked @/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Kipple/Kipple/build/DebugData/Index.noindex/DataStore -swift-version 6 -I /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/SDKStatCaches.noindex/macosx15.5-24F74-a403186ba963133a54a0e0cacd566b0b.sdkstatcache -output-file-map /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex/Session.modulevalidation -package-name kipplecore -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore_const_extract_protocols.json -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/include -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore-Swift.h -working-directory /Users/runner/work/Kipple/Kipple/Kipple.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ AccessStepView.swift,\ AppModel.swift,\ Components.swift,\ DeskViews.swift,\ FlowTests.swift,\ Glance.swift,\ HeroVideo.swift,\ JarModel.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/AccessStepView.swift /Users/runner/work/Kipple/Kipple/Kipple/Model/AppModel.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/Components.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/DeskViews.swift /Users/runner/work/Kipple/Kipple/Kipple/App/FlowTests.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/Glance.swift /Users/runner/work/Kipple/Kipple/Kipple/App/HeroVideo.swift /Users/runner/work/Kipple/Kipple/Kipple/Model/JarModel.swift (in target 'Kipple' from project 'Kipple')
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/AccessStepView.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Model/AppModel.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/Components.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/DeskViews.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/App/FlowTests.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/Glance.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/App/HeroVideo.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Model/JarModel.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+Ld /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.o normal (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos14.0 -r -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -O0 -L/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -L/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -F/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -filelist /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.LinkFileList -nostdlib -Xlinker -object_path_lto -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftmodule -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.o
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Kipple (in target 'Kipple' from project 'Kipple')
+
+SwiftDriver\ Compilation\ Requirements Kipple normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Kipple -Onone -enforce-exclusivity\=checked @/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.SwiftFileList -DDEBUG -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Kipple/Kipple/build/DebugData/Index.noindex/DataStore -swift-version 6 -I /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -F /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks -F /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/SDKStatCaches.noindex/macosx15.5-24F74-a403186ba963133a54a0e0cacd566b0b.sdkstatcache -output-file-map /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-generated-files.hmap -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-own-target-headers.hmap -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple-6066fbd8cd512af3151aeb0fda1e9443-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-project-headers.hmap -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/include -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-Swift.h -working-directory /Users/runner/work/Kipple/Kipple -experimental-emit-module-separately -disable-cmo
+
+LinkAssetCatalog /Users/runner/work/Kipple/Kipple/Kipple/Assets.xcassets (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-linkAssetCatalog --thinned /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources --plist-output /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources/Assets.car (in target 'Kipple' from project 'Kipple')
+note: Emplaced /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources/AppIcon.icns (in target 'Kipple' from project 'Kipple')
+
+SwiftMergeGeneratedHeaders /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/Kipple-Swift.h /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-Swift.h (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-Swift.h -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/Kipple-Swift.h
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.swiftmodule/arm64-apple-macos.swiftmodule /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftmodule (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftmodule /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.swiftmodule/arm64-apple-macos.swiftmodule
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.swiftmodule/arm64-apple-macos.swiftdoc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftdoc (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftdoc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.swiftmodule/arm64-apple-macos.swiftdoc
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.swiftmodule/arm64-apple-macos.abi.json /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.abi.json (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.abi.json /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.swiftmodule/arm64-apple-macos.abi.json
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftsourceinfo (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftsourceinfo /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+SwiftCompile normal arm64 Compiling\ JarViews.swift,\ KippleApp.swift,\ MainView.swift,\ OtherWindows.swift,\ RootView.swift,\ ScreenshotRenderer.swift,\ Services.swift,\ Sheets.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/JarViews.swift /Users/runner/work/Kipple/Kipple/Kipple/App/KippleApp.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/MainView.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/OtherWindows.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/RootView.swift /Users/runner/work/Kipple/Kipple/Kipple/App/ScreenshotRenderer.swift /Users/runner/work/Kipple/Kipple/Kipple/Model/Services.swift /Users/runner/work/Kipple/Kipple/Kipple/Views/Sheets.swift (in target 'Kipple' from project 'Kipple')
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/JarViews.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/App/KippleApp.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/MainView.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/OtherWindows.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/RootView.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/App/ScreenshotRenderer.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Model/Services.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+/Users/runner/work/Kipple/Kipple/Kipple/Model/Services.swift:215:20: warning: consider using asynchronous alternative function
+            center.add(request, withCompletionHandler: nil)
+                   ^
+UserNotifications.UNUserNotificationCenter.add:2:11: note: 'add' declared here
+open func add(_ request: UNNotificationRequest) async throws}
+          ^
+/Users/runner/work/Kipple/Kipple/Kipple/Model/Services.swift:133:26: warning: will never be executed
+        if enabled, !key.isEmpty, !key.hasPrefix("REPLACE"), feed.hasPrefix("https://") {
+                         ^
+/Users/runner/work/Kipple/Kipple/Kipple/Model/Services.swift:133:12: note: condition always evaluates to false
+        if enabled, !key.isEmpty, !key.hasPrefix("REPLACE"), feed.hasPrefix("https://") {
+           ^
+
+SwiftCompile normal arm64 /Users/runner/work/Kipple/Kipple/Kipple/Views/Sheets.swift (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling SupportModel.swift, SupportView.swift, Theme.swift, TidyModel.swift, TidyViews.swift, Visuals.swift, GeneratedAssetSymbols.swift (in target 'Kipple' from project 'Kipple')
+
+ExtractAppIntentsMetadata (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name KippleCore --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk --xcode-version 16F6 --platform-family macOS --deployment-target 14.0 --bundle-identifier kipplecore.KippleCore --output /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.appintents --target-triple arm64-apple-macos14.0 --binary-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.o --dependency-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore_dependency_info.dat --stringsdata-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.SwiftFileList --metadata-file-list /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/KippleCore.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-19 07:49:32.043 appintentsmetadataprocessor[11926:37905] Starting appintentsmetadataprocessor export
+2026-12-19 07:49:32.128 appintentsmetadataprocessor[11926:37905] Extracted no relevant App Intents symbols, skipping writing output
+
+RegisterExecutionPolicyException /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.o (in target 'KippleCore' from project 'KippleCore')
+    cd /Users/runner/work/Kipple/Kipple/KippleCore
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore.o
+
+Ld /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/__preview.dylib normal (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos14.0 -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -O0 -L/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -F/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks -F/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -install_name @rpath/Kipple.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple_dependency_info.dat -Xlinker -no_adhoc_codesign -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/__preview.dylib
+
+CpResource /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources/ShipporiMincho-SemiBold.ttf /Users/runner/work/Kipple/Kipple/Kipple/Resources/Fonts/ShipporiMincho-SemiBold.ttf (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Kipple/Kipple/Kipple/Resources/Fonts/ShipporiMincho-SemiBold.ttf /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources
+
+CpResource /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources/OFL-ShipporiMincho.txt /Users/runner/work/Kipple/Kipple/Kipple/Resources/Fonts/OFL-ShipporiMincho.txt (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Kipple/Kipple/Kipple/Resources/Fonts/OFL-ShipporiMincho.txt /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources/KippleCore_KippleCore.bundle /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/KippleCore_KippleCore.bundle /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources
+
+Copy /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks/Sparkle.framework /Users/runner/work/Kipple/Kipple/build/DebugData/SourcePackages/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks -remove-static-executable /Users/runner/work/Kipple/Kipple/build/DebugData/SourcePackages/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks
+
+ProcessInfoPlistFile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Info.plist /Users/runner/work/Kipple/Kipple/Kipple/Info.plist (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-infoPlistUtility /Users/runner/work/Kipple/Kipple/Kipple/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/PkgInfo -expandbuildsettings -platform macosx -additionalcontentfile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/assetcatalog_generated_info.plist -scanforprivacyfile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks/Sparkle.framework -scanforprivacyfile /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources/KippleCore_KippleCore.bundle -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Info.plist
+
+CodeSign /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks/Sparkle.framework/Versions/B (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --preserve-metadata\=identifier,entitlements,flags --generate-entitlement-der /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks/Sparkle.framework/Versions/B
+/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks/Sparkle.framework/Versions/B: replacing existing signature
+
+SwiftDriverJobDiscovery normal arm64 Compiling AccessStepView.swift, AppModel.swift, Components.swift, DeskViews.swift, FlowTests.swift, Glance.swift, HeroVideo.swift, JarModel.swift (in target 'Kipple' from project 'Kipple')
+
+SwiftDriverJobDiscovery normal arm64 Compiling JarViews.swift, KippleApp.swift, MainView.swift, OtherWindows.swift, RootView.swift, ScreenshotRenderer.swift, Services.swift, Sheets.swift (in target 'Kipple' from project 'Kipple')
+
+SwiftDriver\ Compilation Kipple normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Kipple -Onone -enforce-exclusivity\=checked @/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.SwiftFileList -DDEBUG -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/Kipple/Kipple/build/DebugData/Index.noindex/DataStore -swift-version 6 -I /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -F /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks -F /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/SDKStatCaches.noindex/macosx15.5-24F74-a403186ba963133a54a0e0cacd566b0b.sdkstatcache -output-file-map /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Kipple/Kipple/build/DebugData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-generated-files.hmap -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-own-target-headers.hmap -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple-6066fbd8cd512af3151aeb0fda1e9443-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-project-headers.hmap -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/include -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple-Swift.h -working-directory /Users/runner/work/Kipple/Kipple -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple.debug.dylib normal (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos14.0 -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -O0 -L/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -L/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -F/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -F/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks -F/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -filelist /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.LinkFileList -install_name @rpath/Kipple.debug.dylib -Xlinker -rpath -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/../Frameworks -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.swiftmodule -Wl,-no_warn_duplicate_libraries -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -framework Sparkle -Xlinker -no_adhoc_codesign -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple.debug.dylib -Xlinker -add_ast_path -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/KippleCore.build/Debug/KippleCore.build/Objects-normal/arm64/KippleCore.swiftmodule
+
+ConstructStubExecutorLinkFileList /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-ExecutorLinkFileList-normal-arm64.txt (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    construct-stub-executor-link-file-list /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple.debug.dylib /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Kipple' from project 'Kipple')
+
+Ld /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple normal (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos14.0 -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk -O0 -L/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -F/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks -F/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/../Frameworks -rdynamic -Xlinker -no_deduplicate -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple-ExecutorLinkFileList-normal-arm64.txt /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple
+
+CopySwiftLibs /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple.debug.dylib --scan-folder /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks --scan-folder /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/PlugIns --scan-folder /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Library/SystemExtensions --scan-folder /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Extensions --platform macosx --toolchain /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name Kipple --sdk-root /Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.5.sdk --xcode-version 16F6 --platform-family macOS --deployment-target 14.0 --bundle-identifier app.kipple.Kipple --output /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/Resources --target-triple arm64-apple-macos14.0 --binary-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple --dependency-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple_dependency_info.dat --stringsdata-file /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.SwiftFileList --metadata-file-list /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Objects-normal/arm64/Kipple.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-19 07:49:38.231 appintentsmetadataprocessor[11966:38061] Starting appintentsmetadataprocessor export
+2026-12-19 07:49:38.248 appintentsmetadataprocessor[11966:38061] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CodeSign /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple.debug.dylib (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple.debug.dylib
+
+CodeSign /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/__preview.dylib (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/__preview.dylib
+
+CodeSign /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --entitlements /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Intermediates.noindex/Kipple.build/Debug/Kipple.build/Kipple.app.xcent --timestamp\=none --generate-entitlement-der /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app
+
+RegisterExecutionPolicyException /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app
+
+Validate /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    builtin-validationUtility /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app -no-validate-extension -infoplist-subpath Contents/Info.plist
+
+RegisterWithLaunchServices /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister -f -R -trusted /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app
+
+Touch /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app (in target 'Kipple' from project 'Kipple')
+    cd /Users/runner/work/Kipple/Kipple
+    /usr/bin/touch -c /Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app
+
+** BUILD SUCCEEDED **
+

@@ -1,0 +1,280 @@
+TAP version 13
+# Subtest: Whop's published signature example verifies
+ok 1 - Whop's published signature example verifies
+  ---
+  duration_ms: 38.819916
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_kipple"}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":true,"memberId":true}
+# {"message":"key email","membership":"mem_1","outcome":"sent"}
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_kipple"}
+# {"message":"key email","membership":"mem_1","outcome":"already_sent"}
+# Subtest: a purchase emails the buyer their key, once
+ok 2 - a purchase emails the buyer their key, once
+  ---
+  duration_ms: 6.060375
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_kipple"}
+# {"message":"lookup membership","status":200,"wait":0}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":true,"memberId":true}
+# {"message":"key email","membership":"mem_1","outcome":"sent"}
+# Subtest: the family plan says three Macs; a key missing from the webhook is looked up
+ok 3 - the family plan says three Macs; a key missing from the webhook is looked up
+  ---
+  duration_ms: 1.76475
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_kipple"}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":false,"memberId":true}
+# {"message":"key email","membership":"mem_1","outcome":"founder_alerted"}
+# {"message":"webhook: bad signature","secretSet":true,"secretPrefix":"ws_","id":null,"ts":null,"sigVersions":[""]}
+# Subtest: no buyer email: Daniel is told instead of silence
+ok 4 - no buyer email: Daniel is told instead of silence
+  ---
+  duration_ms: 1.150792
+  type: 'test'
+  ...
+# {"message":"webhook: bad signature","secretSet":true,"secretPrefix":"ws_","id":"msg_test","ts":"1797666171","sigVersions":["v1"]}
+# {"message":"webhook","type":"payment.succeeded","product":null}
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_other"}
+# {"message":"webhook: not Kipple's product","product":"prod_other","expected":"prod_kipple"}
+# Subtest: unsigned, badly signed, other events and other products send nothing
+ok 5 - unsigned, badly signed, other events and other products send nothing
+  ---
+  duration_ms: 2.790166
+  type: 'test'
+  ...
+# Subtest: the email escapes what it shows, and has no name when there isn't a plain one
+ok 6 - the email escapes what it shows, and has no name when there isn't a plain one
+  ---
+  duration_ms: 0.141958
+  type: 'test'
+  ...
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"revoked"}
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"already_done"}
+# Subtest: a full refund cancels the purchase, once
+ok 7 - a full refund cancels the purchase, once
+  ---
+  duration_ms: 3.753208
+  type: 'test'
+  ...
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"revoked"}
+# Subtest: a one-off payment without a membership id finds the buyer's Kipple membership
+ok 8 - a one-off payment without a membership id finds the buyer's Kipple membership
+  ---
+  duration_ms: 1.9015
+  type: 'test'
+  ...
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"partial"}
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"other_product"}
+# Subtest: partial refunds, pending refunds and other products keep Pro
+ok 9 - partial refunds, pending refunds and other products keep Pro
+  ---
+  duration_ms: 7.614292
+  type: 'test'
+  ...
+# Subtest: a new key binds to this Mac
+ok 10 - a new key binds to this Mac
+  ---
+  duration_ms: 37.462458
+  type: 'test'
+  ...
+# Subtest: the same Mac again is fine and changes nothing
+ok 11 - the same Mac again is fine and changes nothing
+  ---
+  duration_ms: 0.704042
+  type: 'test'
+  ...
+# Subtest: a key bound to another Mac is refused
+ok 12 - a key bound to another Mac is refused
+  ---
+  duration_ms: 0.907875
+  type: 'test'
+  ...
+# Subtest: an unknown key is a 404
+ok 13 - an unknown key is a 404
+  ---
+  duration_ms: 0.509958
+  type: 'test'
+  ...
+# Subtest: refunded or ended purchases are inactive
+ok 14 - refunded or ended purchases are inactive
+  ---
+  duration_ms: 1.671625
+  type: 'test'
+  ...
+# Subtest: active and trialing count as valid too
+ok 15 - active and trialing count as valid too
+  ---
+  duration_ms: 0.880167
+  type: 'test'
+  ...
+# Subtest: bad input never reaches Whop
+ok 16 - bad input never reaches Whop
+  ---
+  duration_ms: 0.477916
+  type: 'test'
+  ...
+# Subtest: only POST to the two routes
+ok 17 - only POST to the two routes
+  ---
+  duration_ms: 0.128583
+  type: 'test'
+  ...
+# Subtest: without the Whop key the server says so
+ok 18 - without the Whop key the server says so
+  ---
+  duration_ms: 5.231833
+  type: 'test'
+  ...
+# Subtest: Whop trouble is a 502, never a false 'invalid key'
+ok 19 - Whop trouble is a 502, never a false 'invalid key'
+  ---
+  duration_ms: 0.933125
+  type: 'test'
+  ...
+# Subtest: deactivate frees the key only from its own Mac
+ok 20 - deactivate frees the key only from its own Mac
+  ---
+  duration_ms: 0.523084
+  type: 'test'
+  ...
+# Subtest: the license key is URL-encoded on the way to Whop
+ok 21 - the license key is URL-encoded on the way to Whop
+  ---
+  duration_ms: 0.233333
+  type: 'test'
+  ...
+# Subtest: a key for another product in the same Whop business is unknown, and never gets bound
+ok 22 - a key for another product in the same Whop business is unknown, and never gets bound
+  ---
+  duration_ms: 0.194208
+  type: 'test'
+  ...
+# Subtest: product_id is read when Whop sends it flat
+ok 23 - product_id is read when Whop sends it flat
+  ---
+  duration_ms: 0.178375
+  type: 'test'
+  ...
+# Subtest: without the product ID the server refuses to guess
+ok 24 - without the product ID the server refuses to guess
+  ---
+  duration_ms: 0.145584
+  type: 'test'
+  ...
+# Subtest: one address hammering the server is slowed down, others aren't
+ok 25 - one address hammering the server is slowed down, others aren't
+  ---
+  duration_ms: 5.082917
+  type: 'test'
+  ...
+# Subtest: a family key covers three Macs, then says it's full
+ok 26 - a family key covers three Macs, then says it's full
+  ---
+  duration_ms: 0.695666
+  type: 'test'
+  ...
+# Subtest: a single key on a family-enabled server still covers one Mac
+ok 27 - a single key on a family-enabled server still covers one Mac
+  ---
+  duration_ms: 0.299208
+  type: 'test'
+  ...
+# Subtest: removing one Mac from a family key frees only that seat
+ok 28 - removing one Mac from a family key frees only that seat
+  ---
+  duration_ms: 0.357375
+  type: 'test'
+  ...
+# {"message":"founder email not sent","thread":"0123456789abcdef0123456789abcdef"}
+# {"message":"reply refused","thread":"0123456789abcdef0123456789abcdef","tagged":false}
+# Subtest: a message is saved, the founder gets it by email with a reply address for this conversation
+ok 29 - a message is saved, the founder gets it by email with a reply address for this conversation
+  ---
+  duration_ms: 35.029208
+  type: 'test'
+  ...
+# Subtest: no email needed, no account: a message with just text works
+ok 30 - no email needed, no account: a message with just text works
+  ---
+  duration_ms: 0.472125
+  type: 'test'
+  ...
+# Subtest: bad input is refused
+ok 31 - bad input is refused
+  ---
+  duration_ms: 1.5015
+  type: 'test'
+  ...
+# Subtest: without the email key the message is still saved
+ok 32 - without the email key the message is still saved
+  ---
+  duration_ms: 1.218125
+  type: 'test'
+  ...
+# Subtest: the founder's reply from Gmail shows in the app and is copied to their inbox
+ok 33 - the founder's reply from Gmail shows in the app and is copied to their inbox
+  ---
+  duration_ms: 1.366583
+  type: 'test'
+  ...
+# Subtest: their answer by email joins the conversation and reaches the founder
+ok 34 - their answer by email joins the conversation and reaches the founder
+  ---
+  duration_ms: 0.766875
+  type: 'test'
+  ...
+# Subtest: strangers can't write into a conversation; unknown conversations are refused
+ok 35 - strangers can't write into a conversation; unknown conversations are refused
+  ---
+  duration_ms: 0.378875
+  type: 'test'
+  ...
+# Subtest: other mail to the domain (hello@) goes straight to the founder
+ok 36 - other mail to the domain (hello@) goes straight to the founder
+  ---
+  duration_ms: 0.087917
+  type: 'test'
+  ...
+# Subtest: quotes, signatures and base64 bodies
+ok 37 - quotes, signatures and base64 bodies
+  ---
+  duration_ms: 0.527375
+  type: 'test'
+  ...
+# Subtest: a burst from one address is slowed down
+ok 38 - a burst from one address is slowed down
+  ---
+  duration_ms: 4.1635
+  type: 'test'
+  ...
+# {"message":"reply from another address, forwarded","thread":"0123456789abcdef0123456789abcdef"}
+# {"message":"reply refused","thread":"0123456789abcdef0123456789abcdef","tagged":false}
+# {"message":"reply from another address, forwarded","thread":"0123456789abcdef0123456789abcdef"}
+# Subtest: with REPLY_SECRET, who the address was sent to decides who speaks: a forged founder can't post as Daniel
+ok 39 - with REPLY_SECRET, who the address was sent to decides who speaks: a forged founder can't post as Daniel
+  ---
+  duration_ms: 8.513792
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 285.285834

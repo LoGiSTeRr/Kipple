@@ -1,0 +1,2 @@
+Architectures in the fat file: build/DerivedData/Build/Products/Release/Kipple.app/Contents/MacOS/Kipple are: x86_64 arm64 
+App bundle:  18M
