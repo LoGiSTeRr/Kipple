@@ -2,22 +2,32 @@
 
 Everything that has to be true before kippleclean.app goes from "Coming soon" to selling. Tick in order.
 
-## Signing: the friend's Apple Developer account (decided: it signs every version, for good)
+## Signing: Daniel's own Apple Developer account (decided: it signs every version, for good)
 
-macOS ties Full Disk Access to the signer. Changing accounts later would make every user turn it on again, so
-Kipple stays on this one account. Fill these in when the certificate exists (never the secrets themselves):
+macOS ties Full Disk Access to the signer, so Kipple stays on this one account for life. No Mac is needed:
+enrollment, the certificate and the notarization key are made on Apple's websites; the certificate request is
+made on the PC with openssl (the private key never leaves it); GitHub's Macs sign and notarize every release.
 
 | What | Value |
 |---|---|
-| Apple Developer account holder | _the friend's name: TBD_ |
-| Team ID | `TBD__________` (10 characters) |
-| Certificate | `Developer ID Application: TBD (TBD__________)` |
-| Notarization key ID | `TBD_______` |
+| Account holder | Daniel Borodin (Individual, $99/year) |
+| Team ID | `TBD__________` (10 characters, after Apple approves the enrollment) |
+| Certificate | `Developer ID Application: Daniel Borodin (TBD__________)` |
+| Notarization key ID | `TBD_______` (App Store Connect › Users and Access › Integrations › Team Keys, access "Developer") |
 | Certificate expires | _TBD (5 years after it's made)_ |
 
-Steps: [release-setup.md](release-setup.md) sections 1 to 3 (the friend makes the certificate and the
-notarization key; you add them as GitHub secrets). The release refuses to run, naming every missing secret,
-until they're all there.
+1. Enroll: developer.apple.com/programs/enroll, as an Individual, legal name, own card (1 to 2 days).
+2. With Claude: certificate request (openssl on the PC) › upload on developer.apple.com › Certificates ›
+   Developer ID Application › download › Claude packages it as a .p12 macOS accepts.
+3. App Store Connect API key (Team key, Developer access): download the .p8 (once only), note Key ID and Issuer ID.
+4. GitHub secrets (release-setup.md section 3). The release refuses to run, naming every missing one, until they're in.
+
+## Hands-on Mac checks without owning a Mac
+
+Grok Build (formerly Cursor) Premium, $30/month: a macOS cloud agent you can take over by remote desktop.
+Download Kipple there like a customer and go through the checks below by hand. Never put the certificate,
+keys or other secrets on it. If Full Disk Access can't be switched on in its virtual Mac, that one check needs
+any real Mac for ten minutes.
 
 ## Before tagging
 
