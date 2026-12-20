@@ -291,11 +291,22 @@ struct JarStage: View {
         .onChange(of: model.sheet == nil) { _, noSheet in
             if noSheet { jar.playQueued() }
         }
+        // The stage keeps its own children for VoiceOver (free space, legend, the Trash and its Empty Trash
+        // button); the pebbles are one more group laid over it, rather than replacing everything.
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Your Mac as a jar of pebbles")
-        .accessibilityHint("Each pebble is something on the disk; bigger pebbles use more space. The Trash is beside the jar.")
-        .accessibilityChildren {
-            ForEach(accessibleStones, id: \.self) { i in
+        .overlay {
+            Color.clear
+                .allowsHitTesting(false)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Your Mac as a jar of pebbles")
+                .accessibilityHint("Each pebble is something on the disk; bigger pebbles use more space. The Trash is beside the jar.")
+                .accessibilityChildren { pebbleElements }
+        }
+    }
+
+    @ViewBuilder private var pebbleElements: some View {
+        let jar = model.jar
+        ForEach(accessibleStones, id: \.self) { i in
                 let stone = jar.stones[i]
                 Rectangle()
                     .accessibilityLabel(stone.pebble.title)
@@ -306,7 +317,6 @@ struct JarStage: View {
                         if jar.canPickUp(i) { model.droppedInTrash(stone.pebble) }
                     }
             }
-        }
     }
 
     private var accessibleStones: [Int] {
@@ -1192,7 +1202,7 @@ struct JarGuide: View {
                   line: "Old backups and downloads. Kipple shows you what's inside first.")
         GuideStep(picture: AnyView(GuideTrash()),
                   title: "Nothing is lost by mistake",
-                  line: "Cleaning moves things to the Trash. Put Back brings them back.")
+                  line: "Most things go to the Trash, and Put Back brings them back. The few that can't are marked in amber and ask first.")
     }
 }
 

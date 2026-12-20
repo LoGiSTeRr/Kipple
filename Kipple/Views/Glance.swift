@@ -257,16 +257,16 @@ struct AccessExplainer: View {
                 step(3, "Kipple carries on")
             }
             FactRow(facts: [
-                Fact("eye.fill", "Names and sizes only"),
+                Fact("eye.fill", "Looks, never uploads"),
                 Fact("lock.fill", "Never leaves your Mac"),
-                Fact("trash.fill", "Trash first, always"),
+                Fact("trash.fill", "Asks before removing anything"),
             ], centered: true)
         }
     }
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(spacing: 6) {
-            Text("\(n)").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+            Text("\(n)").font(.system(size: 11, weight: .bold)).foregroundStyle(Paper.onAccent)
                 .frame(width: 18, height: 18).background(Paper.accent, in: Circle())
             Text(text).font(.callout.weight(.medium)).foregroundStyle(Paper.ink)
         }

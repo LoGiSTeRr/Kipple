@@ -219,36 +219,50 @@ struct CulpritRow: View {
 
 struct EmergencyBanner: View {
     @Environment(AppModel.self) private var model
+    static let deepRed = Color(nsColor: Paper.hex(0xAE3A31))
 
     var body: some View {
         let plans = model.emergencyPlans
         let total = plans.reduce(Int64(0)) { $0 + $1.totalBytes }
         let left = model.disk?.availableBytes.byteString ?? "very little"
+        // What's already in the Trash is the fastest room there is: after a clean (or before), say so first.
+        let inTrash = model.jar.trashBytes
+        let trashFirst = inTrash >= 1_000_000_000 && model.emptyTrashPlan != nil
         HStack(spacing: 14) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.title)
                 .symbolRenderingMode(.hierarchical)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Your Mac is almost full").font(.headline)
-                Text(plans.isEmpty || !model.isPro
+                Text(trashFirst
+                     ? "Only \(left) left. \(inTrash.byteString) is waiting in the Trash: empty it to get that room back now."
+                     : plans.isEmpty || !model.isPro
                      ? "Only \(left) left. Apps may misbehave until you free some."
                      : "Only \(left) left. \(plans.count) safe fix\(plans.count == 1 ? "" : "es") make\(plans.count == 1 ? "s" : "") about \(total.byteString) of room.")
                     .opacity(0.92)
             }
             Spacer()
-            if !plans.isEmpty && model.report != nil {
+            if trashFirst {
+                Button {
+                    model.emptyTrashTapped()
+                } label: {
+                    Text("Empty Trash…").fontWeight(.semibold).padding(.horizontal, 6)
+                }
+                .buttonStyle(InkButtonStyle(fill: .white, text: Self.deepRed))
+            } else if !plans.isEmpty && model.report != nil {
                 Button {
                     model.startEmergencyFix()
                 } label: {
                     Text("Free up space now").fontWeight(.semibold).padding(.horizontal, 6)
                 }
-                .buttonStyle(InkButtonStyle(fill: .white, text: Paper.red))
+                .buttonStyle(InkButtonStyle(fill: .white, text: Self.deepRed))
             }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
-        .background(LinearGradient(colors: [Paper.red, Paper.red.opacity(0.82)], startPoint: .leading, endPoint: .trailing))
+        // A deep red in both modes: white on dark mode's lighter red measured only 3:1.
+        .background(LinearGradient(colors: [Self.deepRed, Self.deepRed.opacity(0.88)], startPoint: .leading, endPoint: .trailing))
     }
 }
 

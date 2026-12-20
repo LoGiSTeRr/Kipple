@@ -104,6 +104,8 @@ final class TidyModel {
     var duplicateGroups: [DuplicateGroup] = []
     var duplicatePhase: TidyPhase = .idle
     var duplicateKeep: [String: URL] = [:]
+    /// Groups the user said to leave alone: all their copies stay, this time.
+    var duplicateSkipped: Set<String> = []
     /// Copies that couldn't be moved to the Trash last time (and why).
     var duplicateFailures: [String] = []
 
@@ -514,6 +516,7 @@ final class TidyModel {
             guard !Task.isCancelled else { return }
             duplicateGroups = groups
             duplicateKeep = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0.keep) })
+            duplicateSkipped = []
             duplicatePhase = .ready
         }
     }
@@ -532,16 +535,21 @@ final class TidyModel {
     /// The groups on screen: removal acts on these only, never on copies the user hasn't seen.
     var shownDuplicates: [DuplicateGroup] { Array(duplicateGroups.prefix(Self.shownDuplicateGroups)) }
 
+    /// The groups on screen that will be acted on: not the ones the user is leaving alone.
+    var chosenDuplicates: [DuplicateGroup] { shownDuplicates.filter { !duplicateSkipped.contains($0.id) } }
+
     func removeDuplicates() {
         guard isPro else { app?.sheet = .license; return }
         // Never twice at once, and never while a search is replacing the groups.
         guard duplicatePhase != .applying, duplicatePhase != .reading else { return }
         let hidden = Array(duplicateGroups.dropFirst(Self.shownDuplicateGroups))
-        let groups = shownDuplicates.map { g -> DuplicateGroup in
+        let skipped = shownDuplicates.filter { duplicateSkipped.contains($0.id) }
+        let groups = chosenDuplicates.map { g -> DuplicateGroup in
             var g = g
             g.keep = duplicateKeep[g.id] ?? g.keep
             return g
         }
+        guard !groups.isEmpty else { return }
         duplicatePhase = .applying
         Task {
             let result = await DuplicateRemover(history: history).trashExtras(of: groups)
@@ -549,7 +557,7 @@ final class TidyModel {
             // Groups whose copies all went to the Trash disappear; any with a copy that stayed remain, to try again.
             let stayed = Set(result.failed.map { $0.0.url.path })
             withAnimation(.spring(duration: 0.5)) {
-                duplicateGroups = groups.filter { g in g.extras.contains { stayed.contains($0.url.path) } } + hidden
+                duplicateGroups = groups.filter { g in g.extras.contains { stayed.contains($0.url.path) } } + skipped + hidden
                 duplicatePhase = .done("Moved \(n) extra cop\(n == 1 ? "y" : "ies") to the Trash.")
             }
             duplicateFailures = result.failed.map { "\($0.0.url.lastPathComponent): \($0.1)" } + [result.historyError].compactMap { $0 }
@@ -737,13 +745,13 @@ final class AutoTidyWatcher {
 
     /// When a file landed in the folder: the later of "added to folder" and "created". The modified date can be
     /// years old for files unzipped, copied or moved in, which must still wait their ten minutes.
-    private static func arrival(of url: URL) -> Date? {
+    nonisolated private static func arrival(of url: URL) -> Date? {
         let v = try? url.resourceValues(forKeys: [.addedToDirectoryDateKey, .creationDateKey])
         return [v?.addedToDirectoryDate, v?.creationDate].compactMap { $0 }.max()
     }
 
     /// A browser still downloading under this name (Chrome, Safari, Firefox, Edge leave a partner file).
-    private static func stillDownloading(_ url: URL) -> Bool {
+    nonisolated private static func stillDownloading(_ url: URL) -> Bool {
         let fm = FileManager.default
         return ["crdownload", "download", "part", "partial"].contains { fm.fileExists(atPath: url.path + "." + $0) }
     }
@@ -800,7 +808,12 @@ final class AutoTidyWatcher {
         if UserDefaults.standard.object(forKey: Self.sinceKey) == nil { UserDefaults.standard.set(since, forKey: Self.sinceKey) }
         let leftAlone = Set(UserDefaults.standard.stringArray(forKey: Self.leaveAloneKey) ?? [])
         let now = Date()
-        let plan = await TidyPlanner(settings: settings).plan(folder: folder)
+        // Only files that are new since Auto-tidy was turned on, settled, and not left alone are even read:
+        // a Downloads folder with 5,000 old files must not be OCR'd every ten minutes to find none to move.
+        let plan = await TidyPlanner(settings: settings).plan(folder: folder) { url in
+            guard !leftAlone.contains(url.path), !Self.stillDownloading(url), let arrived = Self.arrival(of: url) else { return false }
+            return arrived > since && now.timeIntervalSince(arrived) >= 600
+        }
         let confident = plan.items.filter { item in
             guard item.status != .notSure, item.changesSomething, !leftAlone.contains(item.source.path),
                   !Self.stillDownloading(item.source), let arrived = Self.arrival(of: item.source) else { return false }

@@ -195,6 +195,7 @@ struct SheetContent: View {
 struct WelcomeView: View {
     @Environment(AppModel.self) private var model
     @State private var appeared = Motion.isStatic
+    @State private var askingForHelp = false
 
     var body: some View {
         VStack(spacing: 30) {
@@ -231,10 +232,24 @@ struct WelcomeView: View {
             .buttonStyle(InkButtonStyle())
             .keyboardShortcut(.defaultAction)
 
-            Text("A minute or two. Nothing changes while Kipple looks.")
-                .font(.caption)
-                .foregroundStyle(Paper.muted)
+            VStack(spacing: 6) {
+                Text("A minute or two. Nothing changes while Kipple looks.")
+                    .font(.caption)
+                    .foregroundStyle(Paper.muted)
+                // A real person, one click away, before anything else happens.
+                Button {
+                    askingForHelp = true
+                } label: {
+                    Label("Questions first? Ask Daniel, who made Kipple", systemImage: "bubble.left.fill")
+                        .font(.caption.weight(.medium))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Paper.accent)
+            }
             Spacer(minLength: 20)
+        }
+        .sheet(isPresented: $askingForHelp) {
+            HelpSheet()
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

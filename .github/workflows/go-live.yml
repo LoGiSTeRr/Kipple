@@ -1,0 +1,52 @@
+name: Go live
+
+# Run by hand (Actions › Go live › Run workflow) once the launch-day checks pass: the site leaves "Coming soon",
+# Buy opens the checkout, Download serves the newest signed release, and the public test build is retired.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "live" to switch kippleclean.app to selling'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  go-live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirmation
+        run: |
+          [ "${{ inputs.confirm }}" = "live" ] || { echo "::error::Type live to confirm"; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: A signed release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release view --json tagName -q .tagName) || { echo "::error::No release yet: tag v1.0.0 first"; exit 1; }
+          echo "Newest release: $TAG"
+          gh release view "$TAG" --json assets -q '.assets[].name' | grep -qx 'Kipple.dmg' \
+            || { echo "::error::$TAG has no Kipple.dmg"; exit 1; }
+          [ -f site/appcast.xml ] || { echo "::error::site/appcast.xml is missing: the release didn't publish its update feed"; exit 1; }
+
+      - name: Switch the site to live
+        run: |
+          sed -i -E 's/launched: false,/launched: true,/' site/config.js
+          sed -i -E "s#downloadURL: \"[^\"]*\"#downloadURL: \"https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Kipple.dmg\"#" site/config.js
+          grep -q 'launched: true' site/config.js && grep -q 'releases/latest/download/Kipple.dmg' site/config.js
+          git config user.name "Kipple release"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/config.js
+          git commit -q -m "Kipple is live: Buy opens the checkout, Download serves the signed release"
+          git push -q origin main
+
+      # The testers' build unlocks Pro with a published key: once Kipple is live, it goes.
+      - name: Retire the public test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete test-build --yes --cleanup-tag || true

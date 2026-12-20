@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import KippleCore
 
 /// Before the first scan (and at every launch while it's off): Full Disk Access. Without it macOS hides most of the
@@ -9,6 +10,7 @@ struct AccessStepView: View {
     @State private var opened = false
     @State private var appeared = Motion.isStatic
     @State private var askingToSkip = false
+    @State private var askingForHelp = false
 
     var body: some View {
         ScrollView {
@@ -48,6 +50,15 @@ struct AccessStepView: View {
                             // old "on" can be stale, and only flipping it again counts.
                             Text("Kipple already switched on? Turn it off and on again.")
                                 .font(.caption).foregroundStyle(Paper.muted)
+                            // Not in the list at all (it happens after moving or reinstalling): add it by hand.
+                            HStack(spacing: 4) {
+                                Text("Kipple not in the list? Click + under it and choose Kipple in Applications,")
+                                    .font(.caption).foregroundStyle(Paper.muted)
+                                Button("or drag it in from here") {
+                                    NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                                }
+                                .buttonStyle(.plain).font(.caption.weight(.semibold)).foregroundStyle(Paper.accent)
+                            }
                         }
                         .transition(.opacity)
                     }
@@ -58,6 +69,16 @@ struct AccessStepView: View {
                         .foregroundStyle(Paper.muted)
                         .padding(.top, 2)
                         .help("Kipple will only see part of your Mac, and asks again next time.")
+
+                    // Stuck here is exactly when someone needs a person: Daniel is one click away.
+                    Button {
+                        askingForHelp = true
+                    } label: {
+                        Label("Stuck? Write to Daniel", systemImage: "bubble.left.and.text.bubble.right")
+                    }
+                    .buttonStyle(.plain)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(Paper.accent)
                 }
             }
             .padding(.horizontal, 40)
@@ -65,6 +86,9 @@ struct AccessStepView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Paper.background)
+        .sheet(isPresented: $askingForHelp) {
+            HelpSheet()
+        }
         .sheet(isPresented: $askingToSkip) {
             SkipAccessView(
                 turnOn: {
@@ -120,7 +144,7 @@ struct SkipAccessView: View {
                 side(title: "With it", hidden: false, tint: Paper.accent, facts: [
                     Fact("checkmark.circle.fill", "Every big thing named"),
                     Fact("sparkles", "Biggest hogs found"),
-                    Fact("eye.fill", "Still names and sizes only"),
+                    Fact("eye.fill", "Still nothing leaves your Mac"),
                 ])
             }
 
@@ -156,5 +180,25 @@ struct SkipAccessView: View {
         .background(Paper.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
             .strokeBorder(hidden ? Paper.ink.opacity(0.1) : Paper.accent.opacity(0.5), lineWidth: hidden ? 1 : 1.5))
+    }
+}
+
+/// Talk to Daniel in a sheet, for screens that cover the whole window (the welcome and Full Disk Access steps),
+/// where the sidebar's Talk to Daniel can't be reached.
+struct HelpSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        SupportView()
+            .frame(width: 640, height: min(620, SheetScroller<EmptyView>.limit))
+            .overlay(alignment: .topTrailing) {
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Paper.muted)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close")
+                .keyboardShortcut(.cancelAction)
+                .padding(14)
+            }
     }
 }

@@ -390,7 +390,7 @@ struct DuplicatesView: View {
         .background(Paper.background)
         .safeAreaInset(edge: .bottom) {
             if !tidy.duplicateGroups.isEmpty {
-                let shown = tidy.shownDuplicates
+                let shown = tidy.chosenDuplicates
                 let extras = shown.reduce(0) { $0 + $1.files.count - 1 }
                 let waste = shown.reduce(Int64(0)) { $0 + $1.wastedBytes }
                 HStack {
@@ -407,7 +407,7 @@ struct DuplicatesView: View {
                         Label("Move \(extras) to the Trash", systemImage: app.isPro ? "trash" : "lock.fill")
                     }
                     .buttonStyle(InkButtonStyle())
-                    .disabled(tidy.duplicatePhase == .applying || tidy.duplicatePhase == .reading)
+                    .disabled(extras == 0 || tidy.duplicatePhase == .applying || tidy.duplicatePhase == .reading)
                     .confirmationDialog("Move \(extras) extra cop\(extras == 1 ? "y" : "ies") to the Trash?",
                                         isPresented: $confirmingDuplicates) {
                         Button("Move to Trash") { tidy.removeDuplicates() }
@@ -494,22 +494,35 @@ struct DuplicateGroupCard: View {
     let group: DuplicateGroup
     @Environment(TidyModel.self) private var tidy
 
+    private var skipped: Bool { tidy.duplicateSkipped.contains(group.id) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 CopiesStack(url: group.keep, count: group.files.count)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(group.keep.lastPathComponent).font(.headline).lineLimit(1).truncationMode(.middle)
-                    Text("\(group.files.count) identical copies · \(group.size.byteString) each")
+                    Text(skipped ? "\(group.files.count) identical copies · all of them stay"
+                                 : "\(group.files.count) identical copies · \(group.size.byteString) each")
                         .font(.caption).foregroundStyle(Paper.muted)
                 }
                 Spacer()
-                Text("+\(group.wastedBytes.byteString)").font(.headline.monospacedDigit()).foregroundStyle(Paper.accent)
+                if !skipped {
+                    Text("+\(group.wastedBytes.byteString)").font(.headline.monospacedDigit()).foregroundStyle(Paper.accent)
+                }
+                // Some copies are on purpose (a backup, a file two projects need): one click leaves the whole group alone.
+                Button(skipped ? "Include" : "Leave All") {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        if skipped { tidy.duplicateSkipped.remove(group.id) } else { tidy.duplicateSkipped.insert(group.id) }
+                    }
+                }
+                .buttonStyle(LineButtonStyle(compact: true))
+                .help(skipped ? "Remove the extra copies of this file too" : "Keep every copy of this file")
             }
             .padding(14)
             Divider()
             ForEach(group.files) { file in
-                let keep = (tidy.duplicateKeep[group.id] ?? group.keep) == file.url
+                let keep = skipped || (tidy.duplicateKeep[group.id] ?? group.keep) == file.url
                 HStack(spacing: 10) {
                     Button {
                         tidy.duplicateKeep[group.id] = file.url

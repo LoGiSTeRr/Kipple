@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import UserNotifications
 import KippleCore
 
 /// One message in the "Talk to Daniel" conversation.
@@ -26,6 +27,9 @@ private struct ThreadResponse: Decodable {
     var ok: Bool
     var messages: [SupportMessage]?
     var email: String?
+    /// Why the server said no: too_long, bad_email, slow_down, full, bad_request…
+    var reason: String?
+    var retryAfter: Int?
 }
 
 /// "Talk to Daniel": write to the founder from inside the app, no account, nothing to fill in but the message.
@@ -74,10 +78,18 @@ final class SupportModel {
 
     var emailLooksValid: Bool {
         let e = email.trimmingCharacters(in: .whitespaces)
-        return e.isEmpty || e.range(of: #"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$"#, options: .regularExpression) != nil
+        // The same rule as the server: no spaces, and none of <>(),;:" which only ever come from pasting "Name <a@b.c>".
+        return e.isEmpty || e.range(of: #"^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]{2,}$"#, options: .regularExpression) != nil
     }
 
-    var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !sending && emailLooksValid }
+    /// The server takes up to 5,000 characters, counted the way it counts them.
+    static let maxLength = 5000
+    var draftLength: Int { draft.trimmingCharacters(in: .whitespacesAndNewlines).unicodeScalars.count }
+    var tooLong: Bool { draftLength > Self.maxLength }
+
+    var canSend: Bool {
+        !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !sending && emailLooksValid && !tooLong
+    }
 
     /// What "Mac details" sends, so the person can see it.
     var details: [(String, String)] {
@@ -114,8 +126,27 @@ final class SupportModel {
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let thread = try? JSONDecoder().decode(ThreadResponse.self, from: data), thread.ok else { return }
+        let before = Set(messages.map(\.id))
         apply(thread)
+        // A reply while the person is elsewhere (another app, or Kipple's window closed): tell them.
+        let new = messages.filter { !$0.isMine && !before.contains($0.id) }
+        if !before.isEmpty, let reply = new.last, unread > 0, !NSApp.isActive || app?.sidebarSelection != .support {
+            Self.notify(reply)
+        }
     }
+
+    private static func notify(_ reply: SupportMessage) {
+        let content = UNMutableNotificationContent()
+        content.title = "Daniel replied"
+        content.body = String(reply.text.prefix(180))
+        content.sound = .default
+        content.userInfo = ["support": true]
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "support-\(reply.id)", content: content, trigger: nil),
+                                               withCompletionHandler: nil)
+    }
+
+    /// Waiting for an answer: is the last message the person's own?
+    var waitingForReply: Bool { messages.last?.isMine == true }
 
     func send() async {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -131,24 +162,49 @@ final class SupportModel {
         request.httpMethod = "POST"
         request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        var body: [String: Any] = ["text": text]
-        let mail = email.trimmingCharacters(in: .whitespaces)
-        if !mail.isEmpty { body["email"] = mail }
+        // Always sent: an empty one tells the server to stop emailing copies (the person cleared the field).
+        var body: [String: Any] = ["text": text, "email": email.trimmingCharacters(in: .whitespaces)]
         if attachDetails { body["info"] = Dictionary(details, uniquingKeysWith: { a, _ in a }) }
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            guard (response as? HTTPURLResponse)?.statusCode == 200,
-                  let thread = try? JSONDecoder().decode(ThreadResponse.self, from: data), thread.ok else {
-                error = "Couldn't send it. Your message is still here: try again in a moment."
+            let thread = try? JSONDecoder().decode(ThreadResponse.self, from: data)
+            guard (response as? HTTPURLResponse)?.statusCode == 200, let thread, thread.ok else {
+                error = Self.explain(thread?.reason)
                 return
             }
             draft = ""
             apply(thread)
             markSeen()
+        } catch let failure as URLError where failure.code == .timedOut {
+            self.error = "Kipple's message server didn't answer in time. Your message is still here: try again in a moment, or send it by email."
         } catch {
             self.error = "You seem to be offline. Your message is still here: try again when you're back online."
         }
+    }
+
+    /// The server's reason, in words. The message itself always stays in the box.
+    static func explain(_ reason: String?) -> String {
+        switch reason {
+        case "too_long":
+            return "That's too long to send: please keep it under 5,000 characters. Pasting a log? Send the part with the error."
+        case "bad_email":
+            return "That email address doesn't look right. Fix it, or leave it empty: Daniel's reply will still appear here."
+        case "slow_down":
+            return "That's a lot of messages at once. Wait a minute, then send again. Your message is still here."
+        case "full":
+            return "This conversation is full. Please write to hello@kippleclean.app instead."
+        default:
+            return "Couldn't send it. Your message is still here: try again in a moment, or send it by email."
+        }
+    }
+
+    /// The same message in the Mail app, when the server can't take it.
+    func sendByEmail() {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        openMail(text)
+        error = nil
     }
 
     /// No server yet (or by choice): the same message, ready to send from the Mail app.
@@ -165,7 +221,6 @@ final class SupportModel {
     private func apply(_ thread: ThreadResponse) {
         let incoming = thread.messages ?? []
         if incoming != messages { messages = incoming }
-        if email.isEmpty, let saved = thread.email { email = saved }
         let after = lastSeenID.flatMap { id in messages.firstIndex { $0.id == id } }.map { messages.index(after: $0) } ?? 0
         unread = messages[min(after, messages.count)...].filter { !$0.isMine }.count
     }

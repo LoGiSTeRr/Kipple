@@ -137,16 +137,30 @@ public protocol CommandRunning: Sendable {
 }
 
 public struct ProcessRunner: CommandRunning {
-    public init() {}
+    /// How long a tool may run before Kipple stops it. A hung `simctl`, `tmutil` or `docker` must never leave a
+    /// scan at "Looking around…" or a clean at "Working…" forever.
+    public let timeout: TimeInterval
 
-    public func run(_ executable: String, _ arguments: [String]) async throws -> CommandResult {
-        try await Task.detached(priority: .utility) {
-            try Self.runSync(executable, arguments)
-        }.value
+    public init(timeout: TimeInterval = 900) {
+        self.timeout = timeout
     }
 
-    static func runSync(_ executable: String, _ arguments: [String]) throws -> CommandResult {
-        let process = Process()
+    public func run(_ executable: String, _ arguments: [String]) async throws -> CommandResult {
+        let box = RunningProcess()
+        let timeout = timeout
+        // Cancelling the task (Stop, Scan Again, quitting) stops the tool too.
+        return try await withTaskCancellationHandler {
+            try await Task.detached(priority: .utility) {
+                try Self.runSync(box, executable, arguments, timeout: timeout)
+            }.value
+        } onCancel: {
+            box.stop()
+        }
+    }
+
+    static func runSync(_ box: RunningProcess, _ executable: String, _ arguments: [String],
+                        timeout: TimeInterval) throws -> CommandResult {
+        let process = box.process
         process.executableURL = URL(fileURLWithPath: executable)
         process.arguments = arguments
         process.standardInput = FileHandle.nullDevice
@@ -162,14 +176,36 @@ public struct ProcessRunner: CommandRunning {
         process.standardOutput = outPipe
         process.standardError = errHandle
         try process.run()
+        let watchdog = DispatchWorkItem { box.stop(timedOut: true) }
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + timeout, execute: watchdog)
+        defer { watchdog.cancel() }
         let out = outPipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        let err = (try? Data(contentsOf: errURL)) ?? Data()
+        var err = String(decoding: (try? Data(contentsOf: errURL)) ?? Data(), as: UTF8.self)
+        if box.timedOut {
+            let minutes = Int(timeout / 60)
+            let span = minutes > 0 ? "\(minutes) minutes" : "\(Int(timeout)) seconds"
+            err = "It didn't answer for \(span), so Kipple stopped it. " + err
+        }
         return CommandResult(
             status: process.terminationStatus,
             stdout: String(decoding: out, as: UTF8.self),
-            stderr: String(decoding: err, as: UTF8.self)
+            stderr: err
         )
+    }
+}
+
+/// The process behind one `ProcessRunner.run`, shared with its watchdog and its cancellation handler.
+final class RunningProcess: @unchecked Sendable {
+    let process = Process()
+    private let lock = NSLock()
+    private var _timedOut = false
+
+    var timedOut: Bool { lock.withLock { _timedOut } }
+
+    func stop(timedOut: Bool = false) {
+        lock.withLock { if timedOut { _timedOut = true } }
+        if process.isRunning { process.terminate() }
     }
 }
 

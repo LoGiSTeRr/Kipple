@@ -125,7 +125,7 @@ struct SupportView: View {
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 14).padding(.vertical, 10)
-                    .foregroundStyle(m.isMine ? .white : Paper.ink)
+                    .foregroundStyle(m.isMine ? Paper.onAccent : Paper.ink)
                     .background(m.isMine ? AnyShapeStyle(Paper.accent) : AnyShapeStyle(Paper.card),
                                 in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay {
@@ -189,8 +189,20 @@ struct SupportView: View {
             }
             .font(.callout)
 
+            if support.tooLong {
+                Label("\(support.draftLength) of \(SupportModel.maxLength) characters: a little shorter, please.",
+                      systemImage: "exclamationmark.circle.fill")
+                    .font(.callout).foregroundStyle(Paper.amber)
+            }
             if let error = support.error {
-                Label(error, systemImage: "exclamationmark.circle.fill").font(.callout).foregroundStyle(Paper.red)
+                HStack(spacing: 10) {
+                    Label(error, systemImage: "exclamationmark.circle.fill").font(.callout).foregroundStyle(Paper.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if support.isLive && !support.tooLong {
+                        Button("Send by Email Instead") { support.sendByEmail() }
+                            .buttonStyle(LineButtonStyle(compact: true))
+                    }
+                }
             }
         }
     }

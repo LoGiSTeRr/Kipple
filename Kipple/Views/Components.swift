@@ -43,7 +43,7 @@ extension RiskLevel {
     var sectionSubtitle: String {
         switch self {
         case .safe: "Rebuilt automatically. Goes to the Trash first."
-        case .review: "You pick what goes. Trash first, always."
+        case .review: "You pick what goes. Most of it goes to the Trash first; what can't is marked in amber."
         case .guideOnly: "Kipple never touches these. It shows you Apple's safe way."
         }
     }

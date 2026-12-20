@@ -176,6 +176,9 @@ public final class Fixer: Sendable {
                 } catch {
                     report.failed.append(FixFailure(item: item, reason: Self.friendly(error)))
                 }
+                // The log is written as it goes: if Kipple is quit or crashes halfway, what already went
+                // to the Trash can still be put back.
+                if entries.count >= 25 { await flush(&entries, into: &report) }
             }
         }
         // Inner items went to the Trash with their folder (only if the folder made it).
@@ -189,12 +192,18 @@ public final class Fixer: Sendable {
                 report.failed.append(FixFailure(item: item, reason: "Its folder couldn't be moved to the Trash."))
             }
         }
+        await flush(&entries, into: &report)
+        return report
+    }
+
+    private func flush(_ entries: inout [RemovalLogEntry], into report: inout FixReport) async {
+        guard !entries.isEmpty else { return }
         do {
             try await log.append(entries)
         } catch {
             report.logError = "Kipple couldn't write its Removal Log, so it can't put these back for you. They're in the Trash: Finder's Put Back still works."
         }
-        return report
+        entries.removeAll()
     }
 
     // MARK: Actions
@@ -208,17 +217,22 @@ public final class Fixer: Sendable {
         do {
             switch action {
             case .emptyTrash:
-                guard let privileged else { throw FixError.failed("Kipple couldn't ask Finder to empty the Trash.") }
-                try await privileged.emptyTrash()
-                // Finder skips things that are locked or still in use. If the Trash can be read, check.
+                // Kipple empties its user's own Trash itself, item by item: exactly what the confirmation showed
+                // (Finder's "empty trash" would also clear other drives' Trash), without holding up the window.
                 let trash = home.appendingPathComponent(".Trash")
-                if let left = try? FileManager.default.contentsOfDirectory(atPath: trash.path)
-                    .filter({ $0 != ".DS_Store" && $0 != ".localized" }), !left.isEmpty {
+                let (before, left) = Self.emptyFolder(trash)
+                if before > 0 && left == before {
                     report.failed = plan.items.map {
-                        FixFailure(item: $0, reason: "\(left.count) item\(left.count == 1 ? "" : "s") stayed in the Trash (locked or still in use). Finder can empty them once they're free.")
+                        FixFailure(item: $0, reason: "Nothing could be removed: \(left) item\(left == 1 ? " is" : "s are") locked or still in use. Quit the app using \(left == 1 ? "it" : "them") and try again.")
                     }
                 } else {
                     report.succeeded = plan.items
+                    if left > 0 {
+                        // Most of it went; say plainly what stayed, without calling the whole job a failure.
+                        report.failed = [FixFailure(
+                            item: ScanItem(id: "trash-left", title: "\(left) item\(left == 1 ? "" : "s") still in the Trash", bytes: 0),
+                            reason: "Locked or still in use. Quit the app using \(left == 1 ? "it" : "them"), then empty the Trash again.")]
+                    }
                 }
 
             case .simctlDeleteUnavailable:
@@ -267,8 +281,13 @@ public final class Fixer: Sendable {
                 guard let docker = DeveloperTools.dockerPath(home: home) else {
                     throw FixError.failed("Docker isn't installed in a place Kipple knows.")
                 }
-                let out = try await runner.run(docker, ["system", "prune", "--force"])
+                // Kipple measured Docker Desktop's disk, so it cleans Docker Desktop's engine: never whatever
+                // context happens to be current (Colima, OrbStack, a remote server).
+                let out = try await runner.run(docker, ["--context", "desktop-linux", "system", "prune", "--force"])
                 guard out.succeeded else {
+                    if out.stderr.localizedCaseInsensitiveContains("context") && out.stderr.localizedCaseInsensitiveContains("not found") {
+                        throw FixError.failed("Docker Desktop's engine wasn't found on this Mac, so Kipple left Docker alone.")
+                    }
                     let notRunning = out.stderr.localizedCaseInsensitiveContains("cannot connect")
                         || out.stderr.localizedCaseInsensitiveContains("daemon running")
                     throw FixError.failed(notRunning
@@ -295,6 +314,19 @@ public final class Fixer: Sendable {
             throw FixError.failed("Xcode isn't installed or selected.")
         }
         return path
+    }
+
+    /// Removes everything inside `folder` (not the folder). Returns how many items were there and how many stayed
+    /// (locked, or still in use). Finder's bookkeeping files don't count.
+    static func emptyFolder(_ folder: URL) -> (before: Int, left: Int) {
+        let fm = FileManager.default
+        let skip: Set<String> = [".DS_Store", ".localized"]
+        let names = ((try? fm.contentsOfDirectory(atPath: folder.path)) ?? []).filter { !skip.contains($0) }
+        var left = 0
+        for name in names {
+            do { try fm.removeItem(at: folder.appendingPathComponent(name)) } catch { left += 1 }
+        }
+        return (names.count, left)
     }
 
     static func trimmed(_ s: String, _ fallback: String) -> String {

@@ -31,6 +31,9 @@ enum Paper {
     static let muted = dynamic(0x6B6458, 0xA39A8C, increased: (0x4F4A41, 0xC4BCAF))
     static let line = dynamic(0xE6DDCC, 0x3A342C, increased: (0xB9AE9A, 0x6A6054))
     static let accent = dynamic(0x0E7468, 0x4FB3A4)
+    /// Text on an accent fill: white on the deep light-mode teal, near-black on the brighter dark-mode teal
+    /// (white there measured 2.5:1).
+    static let onAccent = dynamic(0xFFFFFF, 0x0F1F1C)
     static let red = dynamic(0xC8473F, 0xE0756C)
     static let amber = dynamic(0xA26A2C, 0xE0A45A)
     /// "Clean it with Apple's own tools": a calm, neutral marker.

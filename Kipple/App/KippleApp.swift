@@ -19,6 +19,7 @@ struct KippleApp: App {
                     let model = model
                     AppDelegate.isBusy = { model.isFixing || model.tidy.isBusy || AutoTidyWatcher.isBusy }
                     AppDelegate.openCulprit = { model.openCulprit($0) }
+                    AppDelegate.openSupport = { model.sidebarSelection = .support }
                     AppDelegate.undoBatch = { model.tidy.undoBatch(id: $0) }
                 }
                 .environment(model)
@@ -163,15 +164,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     /// Brings Kipple's main window back (it may have been closed while Kipple kept running in the menu bar).
     @MainActor static var openMainWindow: () -> Void = {}
     @MainActor static var undoBatch: (String) -> Void = { _ in }
+    @MainActor static var openSupport: () -> Void = {}
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
         let culprit = info["culpritID"] as? String
         let batch = info["batchID"] as? String
+        let support = info["support"] as? Bool ?? false
         let action = response.actionIdentifier
         await MainActor.run {
             if action == KippleNotifications.undoAction, let batch {
                 Self.undoBatch(batch)
+            } else if support {
+                Self.openMainWindow()
+                NSApp.activate()
+                Self.openSupport()
             } else if let culprit {
                 Self.openMainWindow()
                 NSApp.activate()
@@ -215,6 +222,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             NSApp.terminate(nil)
             return
         }
+        AppMover.offerIfNeeded()
         #endif
         #if DEBUG
         ScreenshotRenderer.runIfRequested()
@@ -238,4 +246,51 @@ enum DefaultsKey {
     static let lastAlerted = "growthLastAlerted"
     /// The licensee label the license check last confirmed, shown at launch while the check runs again.
     static let lastLicensee = "lastLicensee"
+}
+
+/// Run from the disk image or from Downloads, Kipple can't update itself (Sparkle needs a stable place), and macOS
+/// forgets its Full Disk Access when the disk image is ejected. So on such a launch Kipple offers, once per launch,
+/// to move itself to Applications and reopen from there.
+@MainActor
+enum AppMover {
+    static func offerIfNeeded() {
+        // CI launches builds from its build folder (smoke test, real-disk scan): never block those on a question.
+        guard ProcessInfo.processInfo.environment["CI"] == nil else { return }
+        let here = Bundle.main.bundleURL.standardizedFileURL.resolvingSymlinksInPath()
+        let path = here.path
+        let applications = ["/Applications/", FileManager.default.homeDirectoryForCurrentUser.path + "/Applications/"]
+        guard !applications.contains(where: { path.hasPrefix($0) }) else { return }
+
+        let alert = NSAlert()
+        alert.messageText = "Move Kipple to your Applications folder?"
+        let fromImage = path.contains("/AppTranslocation/") || path.hasPrefix("/Volumes/")
+        alert.informativeText = "Kipple is running from " + (fromImage ? "the downloaded disk image" : "outside Applications")
+            + ". From Applications it can update itself, and macOS remembers that you let it see your Mac."
+        alert.addButton(withTitle: "Move to Applications")
+        alert.addButton(withTitle: "Not Now")
+        NSApp.activate()
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        let target = URL(fileURLWithPath: "/Applications").appendingPathComponent(here.lastPathComponent)
+        let fm = FileManager.default
+        do {
+            // An older Kipple already there goes to the Trash (recoverable), never deleted.
+            if fm.fileExists(atPath: target.path) { try fm.trashItem(at: target, resultingItemURL: nil) }
+            try fm.copyItem(at: here, to: target)
+        } catch {
+            let failed = NSAlert()
+            failed.messageText = "Kipple couldn't move itself"
+            failed.informativeText = "Drag Kipple into the Applications folder in Finder, then open it from there. (\(error.localizedDescription))"
+            failed.runModal()
+            NSWorkspace.shared.activateFileViewerSelecting([here])
+            return
+        }
+        // Quit this one, then open the copy in Applications a moment later (Kipple allows one running copy: the
+        // new one would otherwise find this one still running and step aside).
+        let reopen = Process()
+        reopen.executableURL = URL(fileURLWithPath: "/bin/sh")
+        reopen.arguments = ["-c", "sleep 1.5; /usr/bin/open \"$0\"", target.path]
+        try? reopen.run()
+        NSApp.terminate(nil)
+    }
 }

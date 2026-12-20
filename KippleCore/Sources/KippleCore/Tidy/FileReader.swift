@@ -147,18 +147,52 @@ public enum FileReader {
     }
 
     /// On-device text recognition (Vision). Works offline on every Mac running macOS 14.
+    /// Reads in the person's own languages first, then English, and lets Vision detect the language too,
+    /// so a German, French or Japanese receipt isn't read as garbled English.
     public static func recognizeText(in image: CGImage) -> String {
+        let languages = recognitionLanguages
+        if let text = try? recognize(image, languages: languages) { return text }
+        // If Vision refuses that language list, read the way it does by default rather than not at all.
+        if !languages.isEmpty, let text = try? recognize(image, languages: []) { return text }
+        return ""
+    }
+
+    static func recognize(_ image: CGImage, languages: [String]) throws -> String {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
+        request.automaticallyDetectsLanguage = true   // macOS 13+; Kipple needs macOS 14
+        if !languages.isEmpty { request.recognitionLanguages = languages }
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
-        do {
-            try handler.perform([request])
-        } catch {
-            return ""
-        }
+        try handler.perform([request])
         let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
         return lines.joined(separator: "\n")
+    }
+
+    /// The languages Vision reads in, worked out once: the Mac's preferred languages Vision supports, then English.
+    static let recognitionLanguages: [String] = {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        let supported = (try? request.supportedRecognitionLanguages()) ?? []
+        return chooseLanguages(preferred: Locale.preferredLanguages, supported: supported)
+    }()
+
+    /// ["de-CH", "zh-Hant-TW"] with Vision's ["en-US", "de-DE", "zh-Hans", "zh-Hant"] → ["de-DE", "zh-Hant", "en-US"].
+    /// Only languages Vision lists are returned: an unsupported one would make the whole request fail.
+    static func chooseLanguages(preferred: [String], supported: [String]) -> [String] {
+        func code(_ identifier: String) -> String {
+            String(identifier.split(whereSeparator: { $0 == "-" || $0 == "_" }).first ?? "").lowercased()
+        }
+        var out: [String] = []
+        for wanted in preferred + ["en-US"] {
+            let sameLanguage = supported.filter { code($0) == code(wanted) }
+            guard let fallback = sameLanguage.first else { continue }
+            let wantedLower = wanted.lowercased().replacingOccurrences(of: "_", with: "-")
+            // "zh-Hant-TW" picks "zh-Hant", not the first Chinese listed.
+            let pick = sameLanguage.first { wantedLower.hasPrefix($0.lowercased()) } ?? fallback
+            if !out.contains(pick) { out.append(pick) }
+        }
+        return out
     }
 
     static func plainText(_ url: URL) -> String {

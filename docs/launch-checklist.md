@@ -37,15 +37,24 @@ key KIPPLE-TEST-0000-0000-0000), the signed 1.0.0 on launch day.
 - [ ] First open, Welcome, the Full Disk Access step: does it notice the switch by itself and start looking?
 - [ ] The jar fills, "How to read your jar" appears under it; Got It hides it for good.
 - [ ] Click a pebble, drag one to the Trash, Clean up, Put Back: everything comes back.
-- [ ] Empty Trash on a full Trash: the window keeps responding while Finder empties it, and Kipple asked once
-      for permission to use Finder (System Settings › Privacy & Security › Automation lists Kipple › Finder).
+- [ ] Empty Trash on a full Trash (Kipple empties it itself now, no Finder permission asked): the window keeps
+      responding, and a locked file left behind is named ("1 item still in the Trash"), not a silent failure.
+- [ ] A clean that needs the password: macOS's dialog says "Kipple wants to make changes".
+- [ ] Kipple opened from Downloads offers to move itself to Applications, then reopens from there.
 - [ ] Tidy › Downloads: rename a file and press Return: only the name changes. ⌘Return sorts.
 - [ ] Undo in History brings every file back under its old name.
 - [ ] Duplicates: the confirmation lists the count and size before anything moves.
-- [ ] Talk to Daniel: send a message; the reply you send from Gmail shows up in the app.
+- [ ] Talk to Daniel: send a message; the reply you send from Gmail shows up in the app, and a "Daniel replied"
+      notification arrives when Kipple is in the background.
+- [ ] Talk to Daniel from the Welcome screen ("Questions first?") and from the Full Disk Access step ("Stuck?").
+- [ ] Duplicates: "Leave All" on a group keeps every copy of it; the count at the bottom drops.
 - [ ] Get Kipple Pro: closes with ✕, Esc and Not now; the key activates.
 
 ## Before tagging
+
+- [ ] The support server is deployed with its retry and daily-digest schedule:
+      `cd server/support && npx wrangler deploy` (the output lists two cron triggers), and `REPLY_SECRET` is set
+      (`npx wrangler secret list` shows it next to RESEND_API_KEY).
 
 - [ ] The secrets above are on GitHub (Settings › Secrets and variables › Actions).
 - [ ] `docs/release-notes/1.0.0.md` reads right (it's what the update window and GitHub show).
@@ -60,14 +69,18 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The Release workflow builds, signs, notarizes and staples the app and the DMG, publishes them on GitHub,
-writes the update feed (site/appcast.xml), switches the site to launched (Download serves the signed DMG,
-Buy is back), and deletes the public test build.
+The Release workflow builds, signs, notarizes and staples the app and the DMG, publishes them on GitHub and
+writes the update feed (site/appcast.xml). The site stays on "Coming soon": nobody can buy yet.
 
 - [ ] On a Mac that never had Kipple: download from kippleclean.app, open it. No "unidentified developer"
       warning, no "Open Anyway".
 - [ ] Full Disk Access step, scan, jar, clean, Put Back, Tidy, Undo: a quick pass.
 - [ ] Buy on the site: checkout, key email, Activate in the app.
+
+## Go live (after every box above is ticked)
+
+GitHub › Actions › **Go live** › Run workflow › type `live`. The site leaves "Coming soon", Buy opens the
+checkout, Download serves the signed DMG, and the public test build is deleted.
 
 ## Prove updates work (before telling anyone)
 

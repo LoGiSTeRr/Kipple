@@ -175,21 +175,14 @@ jobs:
           git fetch -q origin main
           git checkout -q -B main origin/main
           cp build/appcast.xml site/appcast.xml
-          # Launch: the site leaves "Coming soon" and its Download buttons serve the newest signed release.
-          sed -i '' -E 's/launched: false,/launched: true,/' site/config.js
-          sed -i '' -E "s#downloadURL: \"[^\"]*\"#downloadURL: \"https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/Kipple.dmg\"#" site/config.js
-          grep -q 'launched: true' site/config.js && grep -q 'releases/latest/download/Kipple.dmg' site/config.js
           git config user.name "Kipple release"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/appcast.xml site/config.js
-          git commit -q -m "Kipple ${GITHUB_REF_NAME#v} is out: appcast, and the site's Download serves it"
+          git add site/appcast.xml
+          git commit -q -m "Appcast for Kipple ${GITHUB_REF_NAME#v}"
           git push -q origin main
 
-      # The testers' build unlocks Pro with a published key: once a real release exists, it goes.
-      - name: Retire the public test build
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release delete test-build --yes --cleanup-tag || true
+      # The site stays on "Coming soon" here: going live is its own step (Actions › Go live), run after the
+      # launch-day checks in docs/launch-checklist.md pass.
 
       - name: Clean up keychain
         if: always()

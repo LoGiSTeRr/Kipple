@@ -487,13 +487,14 @@ struct DeskCard: View {
                 .offset(y: lifted || isHovered ? -4 : 0)
                 .scaleEffect(lifted ? 1.05 : 1, anchor: .bottom)
             nameLabel(lifted: lifted)
-                .opacity(t > 0.05 ? 0 : 1)
+                .modifier(FlightOpacity(t: t, hideAfter: 0.05, active: true))
         }
         .frame(width: DeskLayout.card.width, height: DeskLayout.card.height, alignment: .top)
         .opacity(file.included || flying ? 1 : 0.6)
         .modifier(DeskFlight(t: t, from: start, to: end, control: control, startAngle: spot.r,
                              endScale: target == nil ? 1 : 0.42))
-        .opacity(target != nil && t > 0.97 ? 0 : 1)
+        // Follows the flight frame by frame: fully visible in the air, gone only as it lands in the folder.
+        .modifier(FlightOpacity(t: t, hideAfter: 0.97, active: target != nil))
         .contentShape(Rectangle())
         // Once it has flown into its folder it's gone from the desk: no hover, no menu where it used to lie.
         .allowsHitTesting(!(target != nil && flying))
@@ -563,6 +564,23 @@ struct DeskCard: View {
     private func finish() {
         lifted = false
         t = target == nil ? 0 : 1
+    }
+}
+
+/// Hides a flying file (or its label) only once the animated flight passes a point. A plain `.opacity(t > x ? 0 : 1)`
+/// would read `t`'s final value and fade over the whole flight instead.
+struct FlightOpacity: ViewModifier, Animatable {
+    var t: CGFloat
+    let hideAfter: CGFloat
+    let active: Bool
+
+    var animatableData: CGFloat {
+        get { t }
+        set { t = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.opacity(active && t > hideAfter ? 0 : 1)
     }
 }
 

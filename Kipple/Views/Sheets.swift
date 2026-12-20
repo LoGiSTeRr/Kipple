@@ -621,7 +621,58 @@ struct LicenseView: View {
         dismiss()
     }
 
-    private var content: some View {
+    /// A Pro user who opens this (Kipple › Kipple Pro…) sees their license, not the sales pitch.
+    @ViewBuilder private var content: some View {
+        if model.isPro && !activated {
+            proContent
+        } else {
+            salesContent
+        }
+    }
+
+    @State private var confirmingRemove = false
+
+    private var proContent: some View {
+        VStack(spacing: 18) {
+            SymbolTile(name: "checkmark.seal.fill", size: 56, tint: Paper.accent)
+            VStack(spacing: 6) {
+                Text("Kipple Pro is on").font(.serif(28)).foregroundStyle(Paper.ink)
+                if case .pro(let licensee) = model.licenseState {
+                    Text("This Mac · \(licensee)").font(.callout).foregroundStyle(Paper.muted)
+                }
+            }
+            FactRow(facts: [
+                Fact("sparkles", "Clean up"), Fact("folder.fill", "Sort in Tidy"),
+                Fact("plus.square.on.square", "Remove duplicates"), Fact("bolt.fill", "Auto-tidy"),
+                Fact("arrow.down.circle", "Every update included"),
+            ], centered: true)
+            Text("Moving to a new Mac? Remove the license here first, then paste your key on the new one. The key is in the email from Daniel from Kipple.")
+                .font(.callout).foregroundStyle(Paper.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 460)
+            HStack(spacing: 12) {
+                Button("Remove License from This Mac…") { confirmingRemove = true }
+                    .buttonStyle(LineButtonStyle())
+                    .confirmationDialog("Remove the license from this Mac?", isPresented: $confirmingRemove) {
+                        Button("Remove License", role: .destructive) { Task { await model.deactivateLicense() } }
+                    } message: {
+                        Text("Pro turns off here, and the key is free to use on another Mac.")
+                    }
+                Button("Done", action: close)
+                    .buttonStyle(InkButtonStyle())
+                    .keyboardShortcut(.defaultAction)
+            }
+            if let note = model.licenseNote {
+                Label(note, systemImage: "exclamationmark.circle.fill").font(.callout).foregroundStyle(Paper.amber)
+            }
+        }
+        .padding(.horizontal, 30)
+        .padding(.vertical, 34)
+        .frame(maxWidth: .infinity)
+    }
+
+    private var salesContent: some View {
         VStack(spacing: 16) {
             VStack(spacing: 5) {
                 (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
@@ -787,7 +838,7 @@ struct PlanCard<Footer: View>: View {
                     Text("Recommended")
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 8).padding(.vertical, 3)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Paper.onAccent)
                         .background(Paper.accent, in: Capsule())
                 }
             }

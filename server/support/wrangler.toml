@@ -10,8 +10,14 @@ routes = [{ pattern = "support.kippleclean.app", custom_domain = true }]
 [observability]
 enabled = true
 
-# Not secret. The Resend API key is, and never goes in this file:
+# Every 10 minutes: retry founder emails that failed. Once a day (07:00 UTC): a digest of conversations waiting
+# more than a day for an answer. The daily entry must match DIGEST_CRON in worker.js.
+[triggers]
+crons = ["*/10 * * * *", "0 7 * * *"]
+
+# Not secret. The Resend API key and the reply-address secret are, and never go in this file:
 #   npx wrangler secret put RESEND_API_KEY
+#   npx wrangler secret put REPLY_SECRET      (any long random string, e.g. `openssl rand -hex 32`)
 [vars]
 FOUNDER_EMAIL = "borodinplum@gmail.com"   # where messages go, and the only address whose replies count as the founder's (verified in Email Routing)
 FOUNDER_NAME = "Daniel"

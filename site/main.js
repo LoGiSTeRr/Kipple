@@ -28,8 +28,24 @@
       else a.replaceWith(soon("btn-ink"));
     });
     $$("[data-buy-family]").forEach((a) => a.replaceWith(document.createTextNode(a.textContent)));
+    // Something to do while it's not out: a one-click "tell me" email (the address shown too) and the maker on X.
+    const notify = () => {
+      const p = document.createElement("p");
+      p.className = "micro notify";
+      p.append("Kipple 1.0 is almost ready. ");
+      const mail = document.createElement("a");
+      mail.href = "mailto:hello@kippleclean.app?subject=Tell%20me%20when%20Kipple%20is%20out&body=Hi%20Daniel%2C%20please%20let%20me%20know%20the%20day%20Kipple%20comes%20out.";
+      mail.textContent = "Email hello@kippleclean.app";
+      p.append(mail, " and you'll hear the day it's out, or follow ");
+      const x = document.createElement("a");
+      x.href = "https://x.com/danielborodin_";
+      x.textContent = "@danielborodin_";
+      p.append(x, ".");
+      return p;
+    };
     const micro = $(".hero .micro");
-    if (micro) micro.textContent = "Kipple 1.0 is almost ready. Free to look around, $27 once for Pro, macOS 14 or later.";
+    if (micro) micro.replaceWith(notify());
+    $$(".plans").forEach((plans) => plans.after(notify()));
   }
   $$("[data-buy]").forEach((a) => CONFIG.buyURL !== "#pricing" && (a.href = CONFIG.buyURL));
   $$("[data-buy-family]").forEach((a) => CONFIG.familyBuyURL && CONFIG.familyBuyURL !== "#pricing" && (a.href = CONFIG.familyBuyURL));

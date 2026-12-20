@@ -94,6 +94,18 @@ final class FileReaderTests: XCTestCase {
         XCTAssertTrue(FileReader.isScreenshot(URL(fileURLWithPath: "/x/Screenshot 2026-03-14 at 10.22.01.png")))
         XCTAssertFalse(FileReader.isScreenshot(URL(fileURLWithPath: "/x/holiday.png")))
     }
+
+    /// Review finding: Vision read everything as English, so foreign scans came out garbled.
+    func testOCRReadsInThePersonsLanguagesThenEnglish() {
+        let supported = ["en-US", "fr-FR", "de-DE", "zh-Hans", "zh-Hant", "ja-JP"]
+        XCTAssertEqual(FileReader.chooseLanguages(preferred: ["de-CH", "zh-Hant-TW"], supported: supported),
+                       ["de-DE", "zh-Hant", "en-US"])
+        XCTAssertEqual(FileReader.chooseLanguages(preferred: ["en-GB"], supported: supported), ["en-US"])
+        XCTAssertEqual(FileReader.chooseLanguages(preferred: ["xx-YY"], supported: supported), ["en-US"],
+                       "a language Vision doesn't list is left out: it would make the whole request fail")
+        XCTAssertEqual(FileReader.chooseLanguages(preferred: ["fr"], supported: []), [])
+        XCTAssertFalse(FileReader.recognitionLanguages.isEmpty)
+    }
 }
 
 // MARK: - Understanding
@@ -152,10 +164,100 @@ final class ClassifierTests: XCTestCase {
 
     func testSenderFromDownloadSite() {
         XCTAssertEqual(Classifier.siteName("https://www.amazon.co.uk/gp/your-account"), "Amazon")
-        XCTAssertEqual(Classifier.siteName("https://pay.stripe.com/receipts/123"), "Stripe")
-        XCTAssertEqual(Classifier.siteName("https://www.paypal.com/x"), "PayPal")
+        XCTAssertEqual(Classifier.siteName("https://www.linkedin.com/x"), "LinkedIn")
+        // Changed after review: this used to expect "Stripe" and "PayPal". Payment processors take the money for
+        // thousands of different sellers, so Invoices filled up with look-alike "Stripe invoice …" files. Their sites
+        // now name no one; the sender comes from the document's text, or is left out.
+        XCTAssertNil(Classifier.siteName("https://pay.stripe.com/receipts/123"), "Stripe is the processor, not the seller")
+        XCTAssertNil(Classifier.siteName("https://www.paypal.com/x"), "PayPal is the processor, not the seller")
         XCTAssertNil(Classifier.siteName("https://mail.google.com/mail/u/0"), "mail sites say nothing about the sender")
         XCTAssertNil(Classifier.siteName("https://www.dropbox.com/s/abc/file.pdf"))
+    }
+
+    func testPaymentProcessorsAreNeverTheSender() {
+        for name in ["Stripe", "Stripe, Inc.", "PayPal (Europe) S.à r.l. et Cie, S.C.A.", "Shopify", "Whop", "Gumroad",
+                     "Paddle.com Market Ltd", "Lemon Squeezy, LLC", "FastSpring", "Square, Inc.", "Apple Inc.", "Google Play",
+                     "Wise Payments Ltd", "Revolut Ltd"] {
+            XCTAssertTrue(Classifier.isPaymentProcessor(name), name)
+        }
+        for name in ["Kitepost Hosting", "Apple Store Covent Garden", "Wise Owl Books", "Google", "Square Enix", "Amazon"] {
+            XCTAssertFalse(Classifier.isPaymentProcessor(name), name)
+        }
+        XCTAssertNil(Classifier.siteName("https://checkout.stripe.com/c/pay/cs_live_1"))
+        XCTAssertNil(Classifier.siteName("https://app.lemonsqueezy.com/my-orders"))
+        XCTAssertNil(Classifier.siteName("https://whop.com/orders"))
+        XCTAssertNil(Classifier.siteName("https://play.google.com/store/account"))
+        XCTAssertEqual(Classifier.siteName("https://store.google.com/order"), "Google")
+        // Only the processor is known: no sender at all, rather than "Stripe".
+        let receipt = facts("receipt-2384-1923.pdf", text: "Stripe\nReceipt\nAmount paid $96.00",
+                            from: ["https://pay.stripe.com/receipts/acct_1/rcpt_2"])
+        XCTAssertNil(Classifier.organization(facts: receipt, text: receipt.text))
+    }
+
+    /// Review finding: unknown files kept 0.9 confidence and were filed into Documents › Other, Auto-tidy included.
+    func testUnknownFileTypesAreNotSure() {
+        for name in ["x7f2a9.bin", "setup.exe", "ubuntu.iso.torrent", "dinner.ics", "mystery.qqq"] {
+            let insight = Classifier.insight(for: facts(name, text: ""))
+            XCTAssertEqual(insight.kind, .other, name)
+            XCTAssertLessThan(insight.confidence, 0.5, name)
+        }
+        let invite = Classifier.insight(for: facts("invite.ics", text: "Hotel reservation\nCheck-in 3 March 2026\nYour stay"))
+        XCTAssertEqual(invite.kind, .other, "a calendar invite isn't filed as paperwork")
+        XCTAssertLessThan(invite.confidence, 0.5)
+    }
+
+    /// Review finding: "navigate" matched "gate" and "education" made a newsletter a CV.
+    func testKeywordsMatchWholeWordsOnly() {
+        XCTAssertTrue(Classifier.containsWord("gate", in: "meet me at the gate."))
+        XCTAssertFalse(Classifier.containsWord("gate", in: "how to navigate the app"))
+        XCTAssertFalse(Classifier.containsWord("rechnung", in: "rechnungsnummer 42"))
+        XCTAssertTrue(Classifier.containsWord("reçu", in: "voici votre reçu, merci"))
+        XCTAssertTrue(Classifier.containsWord("Invoice Number", in: "invoice number: 7"))
+        XCTAssertTrue(Classifier.containsWord("w-2", in: "form w-2 wage statement"))
+        XCTAssertTrue(Classifier.containsWord("invoice number", in: Classifier.collapsingWhitespace("invoice\n  number 7")))
+    }
+
+    func testOrdinaryTextIsNotPaperwork() {
+        let newsletter = "Our training platform helps you navigate new skills.\nEducation for everyone: take a seat and start learning.\nResume where you left off."
+        XCTAssertNil(Classifier.paperworkKind(newsletter.lowercased()))
+        let manual = "Chapter 4\nYou can download an invoice from your account page at any time."
+        XCTAssertNil(Classifier.paperworkKind(manual.lowercased()), "one passing mention is not enough")
+        XCTAssertEqual(Classifier.insight(for: facts("Guide.pdf", text: manual)).kind, .document)
+    }
+
+    func testOneKeywordNeedsSomethingBackingIt() {
+        XCTAssertEqual(Classifier.paperworkKind("quittung\nvielen dank")?.0, .receipt, "the document's heading")
+        let order = "thank you for your order, we hope you enjoy it."
+        XCTAssertEqual(Classifier.paperworkKind(order, name: "receipt-2384")?.0, .receipt, "the file's name")
+        XCTAssertNil(Classifier.paperworkKind(order, name: "notes"))
+        XCTAssertEqual(Classifier.paperworkKind("please pay this invoice within 30 days.", hasTotal: true)?.0, .invoice, "a stated total")
+        XCTAssertEqual(Classifier.paperworkKind("your boarding pass is attached to this message.")?.0, .ticket,
+                       "a phrase only that kind uses")
+    }
+
+    /// Review finding: a statement got its largest number (a balance) in its name, a payslip the salary.
+    func testStatementsAndPayslipsGetNoAmount() {
+        let statement = Classifier.insight(for: facts("statement_2026_10.pdf", text: """
+            Bank statement
+            Statement period 1-31 October 2026
+            Opening balance €12,400.00
+            Closing balance €9,870.15
+            """))
+        XCTAssertEqual(statement.kind, .bankStatement)
+        XCTAssertNil(statement.amount)
+        let payslip = Classifier.insight(for: facts("payslip.pdf", text: "Payslip October 2026\nGross pay €5,200.00\nNet pay €3,410.22"))
+        XCTAssertEqual(payslip.kind, .payslip)
+        XCTAssertNil(payslip.amount)
+    }
+
+    /// Review finding: with no date in the document, the download day was shown and named as the invoice's date.
+    func testASavedDateIsNotTheDocumentsDate() {
+        let insight = Classifier.insight(for: facts("document (3).pdf", text: "INVOICE\nInvoice number 77\nTotal due $96.00"),
+                                         now: Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertEqual(insight.kind, .invoice)
+        XCTAssertTrue(insight.dateIsGuess)
+        XCTAssertEqual(insight.date, Date(timeIntervalSince1970: 1_700_000_000))
+        XCTAssertTrue(insight.summary.contains("saved "), insight.summary)
     }
 
     /// Found on a real Mac by the CI flow test: an invoice was named "Invoice invoice $96.00 …".
@@ -209,6 +311,53 @@ final class NamerTests: XCTestCase {
         XCTAssertNil(Namer.newName(for: good, insight: Insight(kind: .contract, confidence: 0.9)))
         let unsure = FileFacts(url: URL(fileURLWithPath: "/tmp/document.pdf"))
         XCTAssertNil(Namer.newName(for: unsure, insight: Insight(kind: .invoice, confidence: 0.3, organization: "X")))
+    }
+
+    /// Review finding: "Mortgage offer final signed.pdf" became "Barclays contract ….pdf" once a sender was found.
+    func testNamesAPersonChoseAreKept() {
+        let date = DateComponents(calendar: .init(identifier: .gregorian), year: 2026, month: 3, day: 14, hour: 12).date!
+        let contract = Insight(kind: .contract, confidence: 0.9, date: date, organization: "Barclays")
+        XCTAssertNil(Namer.newName(for: FileFacts(url: URL(fileURLWithPath: "/tmp/Mortgage offer final signed.pdf")), insight: contract))
+        let tickets = Insight(kind: .ticket, confidence: 0.9, date: date, organization: "Eventim")
+        XCTAssertNil(Namer.newName(for: FileFacts(url: URL(fileURLWithPath: "/tmp/Mum's birthday tickets.pdf")), insight: tickets))
+        // Names a machine made are still replaced.
+        let receipt = Insight(kind: .receipt, confidence: 0.9, date: date, organization: "Northwind",
+                              amount: Money(amount: 12, currency: "€"))
+        XCTAssertEqual(Namer.newName(for: FileFacts(url: URL(fileURLWithPath: "/tmp/receipt-2384-1923.pdf")), insight: receipt),
+                       "Northwind receipt €12.00 2026-03-14.pdf")
+        for name in ["INV-2026-0042", "Rechnung_12345", "receipt-2384-1923", "document (3)", "x7f2a9"] {
+            XCTAssertTrue(Namer.isMachineMade(name), name)
+        }
+        for name in ["Mortgage offer final signed", "Mum's birthday tickets", "Kitepost invoice March"] {
+            XCTAssertFalse(Namer.isMachineMade(name), name)
+        }
+    }
+
+    /// Review finding: statements and payslips carried a balance or salary in their names.
+    func testOnlyInvoicesAndReceiptsCarryAnAmount() {
+        let date = DateComponents(calendar: .init(identifier: .gregorian), year: 2026, month: 10, day: 31, hour: 12).date!
+        let statement = Insight(kind: .bankStatement, confidence: 0.9, date: date, organization: "Northbank",
+                                amount: Money(amount: Decimal(string: "9870.15")!, currency: "€"))
+        XCTAssertEqual(Namer.newName(for: FileFacts(url: URL(fileURLWithPath: "/tmp/statement_2026_10.pdf")), insight: statement),
+                       "Northbank bank statement 2026-10-31.pdf")
+    }
+
+    /// With only a payment processor to go on there's no sender: "Invoice 2026-11-04", never "Stripe invoice …".
+    func testNoSenderGivesAPlainName() {
+        let date = DateComponents(calendar: .init(identifier: .gregorian), year: 2026, month: 11, day: 4, hour: 12).date!
+        let insight = Insight(kind: .invoice, confidence: 0.9, date: date)
+        XCTAssertEqual(Namer.newName(for: FileFacts(url: URL(fileURLWithPath: "/tmp/document (3).pdf")), insight: insight),
+                       "Invoice 2026-11-04.pdf")
+    }
+
+    func testASavedDateNeverGoesIntoTheName() {
+        let saved = DateComponents(calendar: .init(identifier: .gregorian), year: 2026, month: 12, day: 20, hour: 12).date!
+        let facts = FileFacts(url: URL(fileURLWithPath: "/tmp/document (3).pdf"))
+        let withTotal = Insight(kind: .invoice, confidence: 0.8, date: saved,
+                                amount: Money(amount: 96, currency: "$"), dateIsGuess: true)
+        XCTAssertEqual(Namer.newName(for: facts, insight: withTotal), "Invoice $96.00.pdf")
+        let nothingElse = Insight(kind: .invoice, confidence: 0.8, date: saved, dateIsGuess: true)
+        XCTAssertNil(Namer.newName(for: facts, insight: nothingElse), "\"Invoice.pdf\" says no more than the old name")
     }
 
     func testSanitize() {
@@ -273,6 +422,42 @@ final class TidyFlowTests: XCTestCase {
         try Fixture.age(zip)
         let plan = await TidyPlanner(settings: TidySettings(destination: .sameFolder), home: home.url).plan(folder: desktop)
         XCTAssertEqual(plan.items.first?.destinationFolder.path, desktop.appendingPathComponent("Archives").path)
+    }
+
+    /// Review finding: a file Kipple can't identify was moved to Documents › Other without anyone looking.
+    func testUnknownFilesStayPutUnderTheirOwnName() throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        let bin = try home.makeFile("Downloads/x7f2a9.bin", bytes: 500)
+        let item = TidyPlanner.makeItem(for: bin, folder: downloads, settings: TidySettings(), home: home.url, now: Date())
+        XCTAssertEqual(item.status, .notSure)
+        XCTAssertFalse(item.isIncluded)
+        XCTAssertFalse(item.changesSomething, "it keeps its name and stays where it is")
+    }
+
+    /// Review finding: plain documents went to ~/Documents/Documents.
+    func testPlainDocumentsDontLandInDocumentsDocuments() throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        let notes = downloads.appendingPathComponent("meeting notes.txt")
+        try "Agenda for Thursday\nTalk about the garden and the new shelves.".write(to: notes, atomically: true, encoding: .utf8)
+        let item = TidyPlanner.makeItem(for: notes, folder: downloads, settings: TidySettings(destination: .documents),
+                                        home: home.url, now: Date())
+        XCTAssertEqual(item.insight.kind, .document)
+        XCTAssertEqual(item.destinationFolder.lastPathComponent, "Papers")
+        XCTAssertEqual(TidyPlanner.folderName(for: .document, root: downloads), "Documents")
+        XCTAssertEqual(TidyPlanner.folderName(for: .invoice, root: home.path("Documents")), "Invoices")
+    }
+
+    func testPlanCanLeaveFilesOutBeforeReadingThem() async throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        let zip = try home.makeFile("Downloads/a.zip", bytes: 10)
+        let dmg = try home.makeFile("Downloads/b.dmg", bytes: 10)
+        for url in [zip, dmg] { try Fixture.age(url) }
+        let plan = await TidyPlanner(settings: TidySettings(), home: home.url)
+            .plan(folder: downloads, include: { $0.pathExtension == "zip" })
+        XCTAssertEqual(plan.items.map(\.oldName), ["a.zip"])
     }
 
     func testNeverOverwritesAndRefusesOutsideFolders() async throws {

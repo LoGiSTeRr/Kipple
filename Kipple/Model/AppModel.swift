@@ -169,6 +169,15 @@ final class AppModel {
         tidy.app = self
         support.app = self
         if support.hasConversation { Task { await self.support.refresh() } }
+        // Kipple often runs in the menu bar with its window closed: while a question waits for Daniel, look for his
+        // answer now and then, so the "Daniel replied" note arrives without opening anything.
+        Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(15 * 60))
+                guard let self else { return }
+                if self.support.hasConversation && self.support.waitingForReply { await self.support.refresh() }
+            }
+        }
         let identity = self.identity
         jar.iconFor = { identity.identity(for: $0)?.icon }
         Task { await self.loadLicense() }
@@ -252,6 +261,8 @@ final class AppModel {
     func accessGranted() {
         guard fullDiskAccess else { return }
         accessStepDismissed = true
+        // The user is in System Settings: bring Kipple back to the front, so they see it carry on.
+        NSApp.activate()
         if phase != .scanning { startScan() }
     }
 
@@ -525,6 +536,9 @@ final class AppModel {
 
     /// Remove fixed items from the results so the list matches reality without a rescan.
     /// The jar plays it once no sheet covers it.
+    /// Items a clean moved to the Trash are counted in the Trash's result under this prefix.
+    static let inTrashPrefix = "in-trash:"
+
     private func apply(_ reports: [FixReport]) {
         let trashed = reports.filter(\.movedToTrash)
         jar.enqueueRemoval(removed: Set(reports.flatMap { $0.succeeded.map(\.id) }),
@@ -551,6 +565,17 @@ final class AppModel {
             let done = Set(fix.succeeded.map(\.id))
             report.results[i].items.removeAll { done.contains($0.id) }
             if report.results[i].items.isEmpty { report.results[i].status = .empty }
+            // Moved to the Trash, the bytes are still on the disk: count them there, or the space nothing
+            // explains ("Everything else") would grow by exactly what was just cleaned.
+            if fix.movedToTrash, let t = report.results.firstIndex(where: { $0.id == PebbleBuilder.trashCulpritID }),
+               report.results[t].status == .found || report.results[t].status == .empty {
+                report.results[t].items += fix.succeeded.map { item in
+                    var moved = item
+                    moved.id = Self.inTrashPrefix + item.id
+                    return moved
+                }
+                report.results[t].status = .found
+            }
         }
         report.results.sort { $0.totalBytes > $1.totalBytes }
         self.report = report
@@ -601,6 +626,10 @@ final class AppModel {
                       let i = report.results.firstIndex(where: { $0.id == removed.culpritID }) else { continue }
                 report.results[i].items.append(removed.item)
                 report.results[i].status = .found
+                // Back out of the Trash: no longer counted there.
+                if let t = report.results.firstIndex(where: { $0.id == PebbleBuilder.trashCulpritID }) {
+                    report.results[t].items.removeAll { $0.id == Self.inTrashPrefix + id }
+                }
             }
             report.results.sort { $0.totalBytes > $1.totalBytes }
             self.report = report

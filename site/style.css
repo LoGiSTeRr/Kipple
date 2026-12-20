@@ -758,3 +758,7 @@ footer nav { display: flex; gap: 22px; } footer a { text-decoration: none; } foo
   .rv, .in-1, .in-2, .in-3, .in-4, .in-5 { opacity: 1 !important; transform: none !important; }
   .hero h1 .ln > span { transform: none !important; }
 }
+
+/* Coming soon: the "tell me when it is out" line, in the hero and under the plans. */
+.micro.notify { text-align: center; font-size: 13.5px; color: var(--muted); margin: 14px auto 0; max-width: 560px; }
+.micro.notify a { color: var(--accent); font-weight: 600; }

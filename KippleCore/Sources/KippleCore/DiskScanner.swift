@@ -13,7 +13,7 @@ public struct ScanEnvironment: Sendable {
         home: URL = FileManager.default.homeDirectoryForCurrentUser,
         fullDiskAccess: Bool,
         runCommands: Bool = true,
-        commandRunner: any CommandRunning = ProcessRunner(),
+        commandRunner: any CommandRunning = ProcessRunner(timeout: 90), // looking never waits on a hung tool
         measureContext: Bool = true
     ) {
         self.home = home

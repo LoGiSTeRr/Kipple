@@ -108,18 +108,24 @@ public enum Namer {
     public static func newName(for facts: FileFacts, insight: Insight) -> String? {
         let ext = facts.url.pathExtension
         let base = facts.baseName
-        let date = insight.date.map(dayString)
+        // A date that is only when the file was saved never goes into the name: it would look like the document's date.
+        let date = insight.dateIsGuess ? nil : insight.date.map(dayString)
 
         var parts: [String] = []
         switch insight.kind {
         case let kind where kind.isPaperwork:
             guard insight.confidence >= 0.5 else { return nil }
+            // A name a person chose ("Mortgage offer final signed") says more than one Kipple can make: keep it.
+            guard isMachineMade(base) else { return nil }
+            // Totals only for invoices and receipts: a statement's or payslip's largest number is a balance or a salary.
+            let shownAmount = kind.namesAmount ? insight.amount : nil
             if let org = insight.organization { parts.append(org) }
             parts.append(kind.label)
-            if let amount = insight.amount { parts.append(amount.formatted) }
+            if let shownAmount { parts.append(shownAmount.formatted) }
             if let date { parts.append(date) }
-            // "invoice 2026-03-14" alone is barely better than the original; only rename if we know more.
-            if insight.organization == nil && insight.amount == nil && !isGeneric(base) { return nil }
+            // "Invoice" alone says nothing, and "Invoice 2026-03-14" alone is barely better than a name with a
+            // reference number in it: without a sender or total, only replace names that say nothing at all.
+            if insight.organization == nil && shownAmount == nil && (date == nil || !isGeneric(base)) { return nil }
         case .photo:
             guard isGeneric(base), let photoDate = insight.date else { return nil }
             parts = ["Photo", dayAndTime(photoDate)]
@@ -149,6 +155,26 @@ public enum Namer {
             #"^[0-9a-f\-]{32,36}$"#,
         ]
         return patterns.contains { lower.range(of: $0, options: .regularExpression) != nil }
+    }
+
+    /// Words a machine puts in file names, which say nothing a new name wouldn't.
+    static let machineWords: Set<String> = [
+        "invoice", "invoices", "inv", "receipt", "receipts", "order", "orders", "statement", "statements", "bill", "bills",
+        "payment", "document", "documents", "doc", "docs", "file", "files", "scan", "scanned", "download", "copy", "pdf",
+        "img", "image", "export", "print", "attachment", "untitled", "unnamed", "page", "pages", "number", "ref", "tax",
+        "vat", "rechnung", "facture", "factura", "fattura", "quittung", "beleg", "kontoauszug", "ticket", "eticket",
+        "booking", "confirmation", "payslip", "the", "and", "for", "from",
+    ]
+
+    /// Names no person chose: generic ones, and ones made only of numbers, codes and document words
+    /// ("receipt-2384-1923", "INV-2026-0042", "Rechnung_12345"). Paperwork with any other name keeps it.
+    public static func isMachineMade(_ base: String) -> Bool {
+        if isGeneric(base) { return true }
+        let words = base.lowercased().split(whereSeparator: { !($0.isLetter || $0.isNumber) }).map(String.init)
+        let meaningful = words.filter { word in
+            word.count >= 3 && word.allSatisfy { $0.isLetter } && !machineWords.contains(word)
+        }
+        return meaningful.isEmpty
     }
 
     /// Remove characters macOS or Finder dislike; keep it readable.
@@ -185,8 +211,12 @@ public struct TidyPlanner: Sendable {
         self.home = home
     }
 
-    public func plan(folder: URL, progress: ScanProgress? = nil, now: Date = Date()) async -> TidyPlan {
-        let (files, skipped) = candidates(in: folder, now: now)
+    /// - Parameter include: optional filter on the candidate files, applied before any file is read, so files the
+    ///   caller doesn't want cost no PDF text extraction or OCR. Files it rejects are left out of the plan entirely.
+    public func plan(folder: URL, progress: ScanProgress? = nil, now: Date = Date(),
+                     include: (@Sendable (URL) -> Bool)? = nil) async -> TidyPlan {
+        let (allFiles, skipped) = candidates(in: folder, now: now)
+        let files = include.map { keep in allFiles.filter { keep($0) } } ?? allFiles
         progress?.addJobs(files.count)
         let settings = self.settings
         let home = self.home
@@ -227,10 +257,21 @@ public struct TidyPlanner: Sendable {
         }
         let root = settings.destination.root(for: folder, home: home)
         let destinationFolder = settings.sortFiles && status != .notSure
-            ? root.appendingPathComponent(insight.kind.folderName, isDirectory: true)
+            ? root.appendingPathComponent(folderName(for: insight.kind, root: root), isDirectory: true)
             : url.deletingLastPathComponent()
         return TidyItem(source: url, insight: insight, status: status, newName: suggested ?? url.lastPathComponent,
                         destinationFolder: destinationFolder, size: facts.size, isIncluded: status != .notSure)
+    }
+
+    /// The folder a kind goes into under `root`. Plain documents and letters sorted into Documents go to
+    /// "Papers", never to a confusing Documents › Documents.
+    static func folderName(for kind: FileKind, root: URL) -> String {
+        let name = kind.folderName
+        if kind == .document || kind == .letter,
+           name.caseInsensitiveCompare(root.lastPathComponent) == .orderedSame {
+            return "Papers"
+        }
+        return name
     }
 
     /// Top-level files only. Folders, apps, packages, hidden files and files still downloading are left alone.

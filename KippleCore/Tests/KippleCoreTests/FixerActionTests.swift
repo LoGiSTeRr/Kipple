@@ -137,8 +137,10 @@ final class FixerActionTests: XCTestCase {
 
     // MARK: Trash & Finder
 
-    func testEmptyTrashGoesThroughFinderAndIsLoggedAsPermanent() async throws {
+    func testEmptyTrashEmptiesTheUsersTrashItselfAndIsLoggedAsPermanent() async throws {
         let home = try TempHome()
+        try home.makeFile(".Trash/old.pdf", bytes: 10)
+        try home.makeFile(".Trash/Folder/inside.txt", bytes: 10)
         let culprit = Culprit(id: "trash", name: "Trash", summary: "s", fix: .action, action: .emptyTrash,
                               paths: ["~/.Trash"], confirmation: "c")
         let privileged = FakePrivileged()
@@ -146,15 +148,37 @@ final class FixerActionTests: XCTestCase {
         let fixer = Fixer(pathGuard: PathGuard(culprits: [culprit], home: home.url), privileged: privileged,
                           runner: RecordingRunner(), log: log, home: home.url)
         let report = await fixer.execute(FixPlan(culprit: culprit, items: [ScanItem(id: "t", title: "Trash", bytes: 42)]))
-        XCTAssertEqual(privileged.emptied, 1)
+        XCTAssertEqual(privileged.emptied, 0, "no Finder: other drives' Trash is left alone")
         XCTAssertEqual(report.succeeded.count, 1)
+        XCTAssertTrue(report.failed.isEmpty)
+        let left = try FileManager.default.contentsOfDirectory(atPath: home.path(".Trash").path)
+        XCTAssertTrue(left.isEmpty)
         let entries = await log.entries()
         XCTAssertEqual(entries.first?.method, .permanent)
     }
 
-    func testEmptyTrashThatLeftThingsBehindIsNotASuccess() async throws {
+    func testALockedFileInTheTrashIsNamedWithoutFailingTheWholeJob() async throws {
         let home = try TempHome()
-        try home.makeFile(".Trash/locked.pdf", bytes: 10)   // Finder couldn't remove it (the fake empties nothing)
+        try home.makeFile(".Trash/big.mov", bytes: 100)
+        let locked = try home.makeFile(".Trash/locked.pdf", bytes: 10)
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: locked.path) }
+        let culprit = Culprit(id: "trash", name: "Trash", summary: "s", fix: .action, action: .emptyTrash,
+                              paths: ["~/.Trash"], confirmation: "c")
+        let fixer = Fixer(pathGuard: PathGuard(culprits: [culprit], home: home.url), privileged: FakePrivileged(),
+                          runner: RecordingRunner(), log: RemovalLog(fileURL: home.path("log.json")), home: home.url)
+        let report = await fixer.execute(FixPlan(culprit: culprit, items: [ScanItem(id: "t", title: "Trash", bytes: 42)]))
+        XCTAssertEqual(report.succeeded.count, 1, "most of it went: that's a success")
+        XCTAssertEqual(report.failed.count, 1)
+        XCTAssertTrue(report.failed.first?.reason.contains("Locked") ?? false)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: home.path(".Trash/big.mov").path))
+    }
+
+    func testATrashWhereNothingCouldGoIsNotASuccess() async throws {
+        let home = try TempHome()
+        let locked = try home.makeFile(".Trash/locked.pdf", bytes: 10)
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: locked.path) }
         let culprit = Culprit(id: "trash", name: "Trash", summary: "s", fix: .action, action: .emptyTrash,
                               paths: ["~/.Trash"], confirmation: "c")
         let fixer = Fixer(pathGuard: PathGuard(culprits: [culprit], home: home.url), privileged: FakePrivileged(),
