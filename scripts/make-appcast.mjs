@@ -38,12 +38,22 @@ function notesHTML(md) {
   if (list) out.push("</ul>");
   return out.join("\n");
 }
+// A release that fixes something serious: put a line "<!-- critical -->" in its notes. Sparkle then shows the
+// update without "Skip This Version", so nobody stays on the broken version by accident.
 let description = "";
+let critical = "";
 try {
-  if (notesFile) description = `
+  if (notesFile) {
+    let md = readFileSync(notesFile, "utf8");
+    if (/<!--\s*critical\s*-->/i.test(md)) {
+      critical = "\n      <sparkle:criticalUpdate></sparkle:criticalUpdate>";
+      md = md.replace(/<!--\s*critical\s*-->\s*/gi, "");
+    }
+    description = `
       <description><![CDATA[
-${notesHTML(readFileSync(notesFile, "utf8"))}
+${notesHTML(md)}
       ]]></description>`;
+  }
 } catch { /* no notes for this version */ }
 
 writeFileSync(out, `<?xml version="1.0" encoding="utf-8"?>
@@ -56,7 +66,7 @@ writeFileSync(out, `<?xml version="1.0" encoding="utf-8"?>
       <pubDate>${new Date().toUTCString()}</pubDate>
       <sparkle:version>${xml(build)}</sparkle:version>
       <sparkle:shortVersionString>${xml(version)}</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>${description}
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>${critical}${description}
       <enclosure url="${xml(url)}" type="application/octet-stream"
                  sparkle:edSignature="${xml(edSignature)}" length="${xml(length)}"/>
     </item>

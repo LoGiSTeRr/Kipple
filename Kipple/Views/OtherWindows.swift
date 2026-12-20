@@ -300,6 +300,14 @@ struct SettingsView: View {
             Section {
                 if updater.isAvailable {
                     Toggle("Check for updates automatically", isOn: $updater.automaticallyChecks)
+                    Toggle(isOn: $updater.automaticallyInstalls) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Install updates by themselves")
+                            Text("Downloads in the background and installs the next time you quit Kipple. Your license, settings and History stay.")
+                                .font(.caption).foregroundStyle(Paper.muted)
+                        }
+                    }
+                    .disabled(!updater.automaticallyChecks)
                     Button("Check Now") { updater.checkForUpdates() }
                 } else {
                     Text("Updates aren't set up in this build.").foregroundStyle(Paper.muted)

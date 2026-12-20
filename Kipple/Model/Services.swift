@@ -144,6 +144,12 @@ final class UpdaterModel {
         set { controller?.updater.automaticallyChecksForUpdates = newValue }
     }
 
+    /// Downloads updates in the background and installs them when Kipple quits (no window to click).
+    var automaticallyInstalls: Bool {
+        get { controller?.updater.automaticallyDownloadsUpdates ?? false }
+        set { controller?.updater.automaticallyDownloadsUpdates = newValue }
+    }
+
     func checkForUpdates() {
         controller?.checkForUpdates(nil)
     }
