@@ -93,22 +93,46 @@ struct AppleScriptPrivileged: PrivilegedOperations {
         try await Self.run(AppleScriptSource.administratorShell(commands, prompt: prompt))
     }
 
+    /// Runs the script in macOS's own `osascript`, in its own process: emptying a big Trash or a password prompt
+    /// can take minutes, and Kipple's window must keep drawing meanwhile (NSAppleScript would hold the main
+    /// thread). The Finder and password dialogs are macOS's, and the Automation permission is still Kipple's
+    /// (Kipple is the responsible app for the processes it starts).
     static func run(_ source: String) async throws {
-        try await MainActor.run {
-            var error: NSDictionary?
-            guard let script = NSAppleScript(source: source) else {
-                throw FixError.failed("Couldn't prepare the request.")
+        let (status, errorText) = try await withCheckedThrowingContinuation { (done: CheckedContinuation<(Int32, String), Error>) in
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+            process.arguments = ["-"] // the script comes on standard input: no quoting, no length limit
+            let input = Pipe(), errors = Pipe()
+            process.standardInput = input
+            process.standardOutput = FileHandle.nullDevice
+            process.standardError = errors
+            let reader = errors.fileHandleForReading
+            process.terminationHandler = { finished in
+                let text = String(data: reader.readDataToEndOfFile(), encoding: .utf8) ?? ""
+                done.resume(returning: (finished.terminationStatus, text))
             }
-            _ = script.executeAndReturnError(&error)
-            if let error {
-                let code = error[NSAppleScript.errorNumber] as? Int ?? 0
-                if code == -128 { throw FixError.cancelled }
-                if code == -1743 {
-                    throw FixError.failed("Kipple isn't allowed to ask Finder. Turn it on in System Settings › Privacy & Security › Automation.")
-                }
-                throw FixError.failed(error[NSAppleScript.errorMessage] as? String ?? "Something went wrong (\(code)).")
+            do {
+                try process.run()
+            } catch {
+                done.resume(throwing: FixError.failed("Couldn't prepare the request."))
+                return
             }
+            input.fileHandleForWriting.write(Data(source.utf8))
+            try? input.fileHandleForWriting.close()
         }
+        guard status != 0 else { return }
+        // osascript ends its message with the AppleScript error number: "… User canceled. (-128)".
+        let code = errorText.range(of: #"\((-?\d+)\)\s*$"#, options: .regularExpression)
+            .flatMap { Int(errorText[$0].trimmingCharacters(in: CharacterSet(charactersIn: "() \n"))) } ?? 0
+        if code == -128 { throw FixError.cancelled }
+        if code == -1743 {
+            throw FixError.failed("Kipple isn't allowed to ask Finder. Turn it on in System Settings › Privacy & Security › Automation.")
+        }
+        let message = errorText
+            .replacingOccurrences(of: #"^\d+:\d+: execution error: "#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"\s*\(-?\d+\)\s*$"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        throw FixError.failed(message.isEmpty ? "Something went wrong (\(code))." : message)
     }
 }
 

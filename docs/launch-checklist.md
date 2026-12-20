@@ -37,8 +37,8 @@ key KIPPLE-TEST-0000-0000-0000), the signed 1.0.0 on launch day.
 - [ ] First open, Welcome, the Full Disk Access step: does it notice the switch by itself and start looking?
 - [ ] The jar fills, "How to read your jar" appears under it; Got It hides it for good.
 - [ ] Click a pebble, drag one to the Trash, Clean up, Put Back: everything comes back.
-- [ ] Empty Trash on a full Trash: does the window keep responding while Finder empties it? (If it freezes
-      with a spinning ball, tell Claude: known risk, fix ready to make.)
+- [ ] Empty Trash on a full Trash: the window keeps responding while Finder empties it, and Kipple asked once
+      for permission to use Finder (System Settings › Privacy & Security › Automation lists Kipple › Finder).
 - [ ] Tidy › Downloads: rename a file and press Return: only the name changes. ⌘Return sorts.
 - [ ] Undo in History brings every file back under its old name.
 - [ ] Duplicates: the confirmation lists the count and size before anything moves.
