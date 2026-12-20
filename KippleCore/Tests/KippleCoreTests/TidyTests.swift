@@ -466,7 +466,9 @@ final class DuplicateTests: XCTestCase {
         let copy = home.path("Pictures/Lightroom Photos/IMG_1.CR3")
         try FileManager.default.copyItem(at: original, to: copy)
         let found = DuplicateFinder.files(in: pictures, minimumSize: 1)
-        XCTAssertTrue(found.contains { $0.file.url.path == original.path })
+        // Compared by folder and name: macOS may spell the temporary folder /private/var or /var.
+        XCTAssertTrue(found.contains { $0.file.url.lastPathComponent == original.lastPathComponent
+            && $0.file.url.deletingLastPathComponent().lastPathComponent == "Shoot" })
         XCTAssertFalse(found.contains { $0.file.url.lastPathComponent == "IMG_1.CR3" && $0.file.url.path.contains("Lightroom") },
                        "a file Lightroom's catalog points at is never offered as a duplicate")
     }
