@@ -1173,7 +1173,7 @@ struct JarGuide: View {
                 Button("Got It", action: done).buttonStyle(InkButtonStyle(compact: true))
             }
             // Four across in a wide window, two by two in a usual one, one column when narrow.
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: 18, alignment: .topLeading)],
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 18, alignment: .topLeading)],
                       alignment: .leading, spacing: 14) { steps }
         }
         .card(padding: 16, radius: 16)
