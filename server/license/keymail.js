@@ -115,7 +115,8 @@ Once Resend and Whop look fine, send it again from your PC (server/license):
   return json({ ok: true }, 200);
 }
 
-/// Look up what the webhook may lack (the key, the buyer's email and name), then send the email once.
+/// Look up what the webhook may lack (the key, the buyer's email), then send the email once. No names: Whop's
+/// buyer name can be anything (a placeholder like "John"), and a wrong name is worse than none.
 export async function sendKeyEmail(membership, env, whop) {
   if (env.SENT && (await env.SENT.get(membership.id))) return "already_sent";
 
@@ -133,14 +134,13 @@ export async function sendKeyEmail(membership, env, whop) {
     }
     if (key && memberId) break;
   }
-  let email = null, name = "";
+  let email = null;
   if (memberId) {
     const res = await whop(`/members/${encodeURIComponent(memberId)}`);
     log("lookup member", { status: res.status });
     if (res.ok) {
       const member = await res.json();
       email = member?.email ?? null;
-      name = firstName(member?.user?.name ?? member?.display_name ?? "");
     }
   }
 
@@ -163,7 +163,7 @@ export async function sendKeyEmail(membership, env, whop) {
 
   const family = String(env.FAMILY_PLAN_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean)
     .includes(membership.variant_id ?? membership.plan?.id ?? "");
-  const mail = keyEmail({ key, name, family, downloadURL: env.DOWNLOAD_URL || "https://kippleclean.app/thank-you" });
+  const mail = keyEmail({ key, family, downloadURL: env.DOWNLOAD_URL || "https://kippleclean.app/thank-you" });
   const sent = await resend(env, { to: email, ...mail });
   if (!sent) throw new Error("resend failed");
   if (env.SENT) await env.SENT.put(membership.id, "1", { expirationTtl: SENT_TTL_S });
@@ -217,11 +217,6 @@ async function alertFounder(env, subject, text) {
   try { await resend(env, { to: env.FOUNDER_EMAIL, subject, text }); } catch {}
 }
 
-function firstName(full) {
-  const first = String(full).trim().split(/\s+/)[0] ?? "";
-  return /^[\p{L}'’-]{1,40}$/u.test(first) ? first : "";
-}
-
 async function resend(env, { to, subject, text, html }) {
   if (!env.RESEND_API_KEY || !to) return false;
   const domain = env.MAIL_DOMAIN || "kippleclean.app";
@@ -245,8 +240,8 @@ function log(message, fields = {}) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /// The email itself: the key first, big and easy to copy; then download, paste, done.
-export function keyEmail({ key, name, family, downloadURL }) {
-  const hi = name ? `Hi ${name},` : "Hi,";
+export function keyEmail({ key, family, downloadURL }) {
+  const hi = "Hi,";
   const seats = family ? "This key works on up to 3 Macs." : "This key works on one Mac at a time.";
   const text = [
     hi,

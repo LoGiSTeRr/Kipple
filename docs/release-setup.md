@@ -6,31 +6,38 @@ secret**. Never paste them into chat, email or the repo.
 
 ---
 
-## 1. Your friend: Developer ID certificate (about 15 minutes, on his Mac)
+## 1. Developer ID certificate (about 15 minutes, on this Windows PC, no Mac)
 
-Only the **Account Holder** of an Apple Developer account can make a Developer ID certificate.
+Daniel's own Apple Developer account (Individual, $99/year) signs Kipple, for good. Only the **Account
+Holder** can make a Developer ID certificate. Claude runs the openssl steps; the private key never leaves the PC.
 
-1. **Make a request file.** Open *Keychain Access* › menu *Keychain Access* › *Certificate Assistant* ›
-   *Request a Certificate From a Certificate Authority…*. His email, common name "Kipple", choose
-   *Saved to disk*. This also creates the private key in his keychain.
+1. **Make the request** (Git Bash, in a folder outside the repo, e.g. `C:\Users\UM3402YA\kipple-secrets`):
+   ```bash
+   openssl genrsa -out developer-id.key 2048
+   MSYS_NO_PATHCONV=1 openssl req -new -key developer-id.key -out developer-id.csr -subj "/emailAddress=borodinplum@gmail.com/CN=Daniel Borodin/C=AZ"
+   ```
 2. **Make the certificate.** [developer.apple.com/account](https://developer.apple.com/account) ›
    *Certificates, IDs & Profiles* › *Certificates* › **+** › **Developer ID Application** › Continue ›
-   *Profile type: G2 Sub-CA* › upload the request file › Download. Double-click the `.cer` to install it.
-3. **Export it with its key.** Keychain Access › *login* › *My Certificates* › find
-   "Developer ID Application: *His Name* (*TEAMID*)" › right-click › **Export…** › format `.p12` ›
-   set a strong password. This file plus its password can sign apps as him: share it only through a
-   password manager's secure share (1Password, Bitwarden) or in person, never over chat or email.
+   *Profile type: G2 Sub-CA* › upload `developer-id.csr` › Download (`developerID_application.cer`).
+3. **Package it with its key** as a `.p12` macOS accepts (`-legacy`: macOS 14 refuses newer encryption):
+   ```bash
+   openssl x509 -inform DER -in developerID_application.cer -out developer-id.pem
+   openssl pkcs12 -export -legacy -inkey developer-id.key -in developer-id.pem -out Certificates.p12 \
+     -name "Developer ID Application"
+   ```
+   Choose a strong export password. The `.p12` plus that password can sign apps as Daniel: keep both in a
+   password manager, never in chat, email or the repo.
 4. **Note two things:**
-   - the full name exactly as shown, e.g. `Developer ID Application: John Smith (AB12CD34EF)`;
+   - the full name exactly as Apple shows it, e.g. `Developer ID Application: Daniel Borodin (AB12CD34EF)`;
    - the **Team ID** (the 10 characters in brackets; also at developer.apple.com › *Membership details*).
 
-## 2. Your friend: notarization key (about 5 minutes)
+## 2. Notarization key (about 5 minutes, on the web)
 
-Notarization is Apple scanning each release so Macs open it without warnings. Use an API key, not his Apple
-ID password: it can do nothing else, and he can revoke it any time without touching his account.
+Notarization is Apple scanning each release so Macs open it without warnings. Use an API key, not the Apple ID
+password: it can do nothing else, and it can be revoked any time without touching the account.
 
 1. [appstoreconnect.apple.com](https://appstoreconnect.apple.com) › *Users and Access* › *Integrations* ›
-   *App Store Connect API* › *Team Keys* › **+** (if asked, request access first; needs Admin).
+   *App Store Connect API* › *Team Keys* › **+** (if asked, request access first).
 2. Name "Kipple notarization", access **Developer** › Generate.
 3. **Download API Key** (a `.p8` file; Apple lets you download it only once). Note the **Key ID** (next to
    the key) and the **Issuer ID** (top of the page).
@@ -57,11 +64,9 @@ On Windows, turn the two files into text with PowerShell (this copies it to the 
 
 Then delete the base64 text from your clipboard history and keep the original files in your password manager.
 
-**Good to know about using a friend's account**
-- Kipple is signed as his team. Users don't see his name when they open it, but it's visible in the app's
-  signature, and he's the one vouching for it to Apple.
-- Moving to your own account later works, but macOS treats it as a different developer: users would be asked
-  for Full Disk Access again once. Easiest is to stay on one account for the life of Kipple 1.
+**Good to know**
+- Kipple is signed by Daniel's own account for its whole life: macOS ties Full Disk Access to the signer, so
+  switching accounts later would make every user turn it on again.
 - The certificate lasts 5 years. If it's ever revoked, Kipple keeps working on Macs that already have it,
   but new downloads won't open until a release is signed with a new one.
 

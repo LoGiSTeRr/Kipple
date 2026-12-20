@@ -66,7 +66,8 @@ test("a purchase emails the buyer their key, once", async () => {
   assert.deepEqual(emails[0].to, ["anna@example.com"]);
   assert.equal(emails[0].from, "Daniel from Kipple <daniel@kippleclean.app>");
   assert.equal(emails[0].reply_to, "hello@kippleclean.app");
-  assert.match(emails[0].text, /Hi Anna,/);
+  assert.match(emails[0].text, /^Hi,/);
+  assert.doesNotMatch(emails[0].text + emails[0].html, /Anna|Svensson/, "never a name from Whop: it can be a placeholder");
   assert.match(emails[0].text, /K-ABCDE-12345/);
   assert.match(emails[0].html, /K-ABCDE-12345/);
   assert.match(emails[0].text, /one Mac at a time/);
@@ -101,8 +102,8 @@ test("unsigned, badly signed, other events and other products send nothing", asy
   assert.equal(emails.length, 0);
 });
 
-test("the email escapes what it shows, and has no name when there isn't a plain one", () => {
-  const mail = keyEmail({ key: "<b>K</b>", name: "", family: false, downloadURL: "https://kippleclean.app/thank-you" });
+test("the email escapes what it shows", () => {
+  const mail = keyEmail({ key: "<b>K</b>", family: false, downloadURL: "https://kippleclean.app/thank-you" });
   assert.match(mail.text, /^Hi,/);
   assert.ok(!mail.html.includes("<b>K</b>"));
   assert.ok(mail.html.includes("&lt;b&gt;K&lt;/b&gt;"));

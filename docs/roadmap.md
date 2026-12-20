@@ -26,10 +26,10 @@ docs/testing-guide.md).
 
 ## Phase 2: what's next (owner)
 
-1. **Testing now:** a friend installs the test DMG and follows docs/testing-guide.md; findings come back as fixes.
+1. **Testing:** done with a friend's first pass; hands-on Mac checks from here on run on a cloud Mac (docs/launch-checklist.md).
 2. **Whop:** docs/whop-setup.md (two plans: $27 and $39 Family). Send the product IDs, the family plan ID and both
    checkout links; then the license server is deployed and checked against the sandbox.
-3. **Apple:** a friend's Developer account: certificate and notarization API key (docs/release-setup.md §1-3).
+3. **Apple:** Daniel's own Developer account: certificate and notarization API key (docs/release-setup.md §1-3).
 4. **Domain:** register kippleclean.app; site on Cloudflare Pages; hello@ forwarded (docs/release-setup.md §5).
 5. **Sparkle key:** back up `~/kipple-secrets/sparkle-private-key.txt`, add the `SPARKLE_ED_PRIVATE_KEY` secret.
 

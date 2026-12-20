@@ -29,6 +29,22 @@ Download Kipple there like a customer and go through the checks below by hand. N
 keys or other secrets on it. If Full Disk Access can't be switched on in its virtual Mac, that one check needs
 any real Mac for ten minutes.
 
+### What to check by hand there (CI can't)
+
+Use the test build now (https://github.com/LoGiSTeRr/Kipple/releases/download/test-build/Kipple-test.dmg; Pro
+key KIPPLE-TEST-0000-0000-0000), the signed 1.0.0 on launch day.
+
+- [ ] First open, Welcome, the Full Disk Access step: does it notice the switch by itself and start looking?
+- [ ] The jar fills, "How to read your jar" appears under it; Got It hides it for good.
+- [ ] Click a pebble, drag one to the Trash, Clean up, Put Back: everything comes back.
+- [ ] Empty Trash on a full Trash: does the window keep responding while Finder empties it? (If it freezes
+      with a spinning ball, tell Claude: known risk, fix ready to make.)
+- [ ] Tidy › Downloads: rename a file and press Return: only the name changes. ⌘Return sorts.
+- [ ] Undo in History brings every file back under its old name.
+- [ ] Duplicates: the confirmation lists the count and size before anything moves.
+- [ ] Talk to Daniel: send a message; the reply you send from Gmail shows up in the app.
+- [ ] Get Kipple Pro: closes with ✕, Esc and Not now; the key activates.
+
 ## Before tagging
 
 - [ ] The secrets above are on GitHub (Settings › Secrets and variables › Actions).

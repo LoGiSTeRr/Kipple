@@ -20,7 +20,17 @@ Short answers for the common cases. Customers write to hello@kippleclean.app.
 
 ## "I lost my key"
 
-It's in their Whop receipt email and in their Whop account under Orders. Whop's dashboard can resend it.
+Kipple's license server emailed it right after the purchase, from daniel@kippleclean.app, subject "Your Kipple
+Pro license key": ask them to search for that (and to look in Spam). To send it again, find their membership in
+Whop › Users (it starts with `mem_`), then in `server/license`:
+
+```powershell
+$s = Read-Host -AsSecureString "Whop webhook secret (ws_...)"
+$env:WHOP_WEBHOOK_SECRET = [Net.NetworkCredential]::new("", $s).Password
+node resend-key.mjs mem_XXXXXXXX
+```
+
+If the server can't find the key or their email, you get a "sent by hand" email saying which.
 
 ## A bad update went out
 
