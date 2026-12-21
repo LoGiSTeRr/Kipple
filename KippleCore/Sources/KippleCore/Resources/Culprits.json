@@ -75,6 +75,10 @@
       "summary": "Simulators for iOS versions you no longer have installed. They can't run anymore.",
       "explanation": "When Xcode updates, simulators for removed iOS versions stay behind with their apps and data, but they can never start again. Xcode's own tool removes them.",
       "risk": "safe",
+      "guideSteps": [
+        "Open Xcode › Window › Devices and Simulators.",
+        "Click Simulators. Control-click each one marked unavailable and choose Delete."
+      ],
       "fix": "action",
       "action": "simctlDeleteUnavailable",
       "detector": "unavailableSimulators",
@@ -91,6 +95,10 @@
       "summary": "Whole iOS, watchOS or visionOS versions downloaded for the simulator.",
       "explanation": "Each simulator version is a full copy of that operating system, often 5 to 10 GB. If you no longer test on an old version, you can remove it. You can download it again any time from Xcode › Settings › Components.",
       "risk": "review",
+      "guideSteps": [
+        "Open Xcode › Settings › Components.",
+        "Select a simulator runtime you no longer test on and click the minus button."
+      ],
       "fix": "action",
       "action": "simctlDeleteRuntimes",
       "detector": "simulatorRuntimes",
@@ -114,10 +122,14 @@
         "~/Library/Caches/CloudKit",
         "~/Library/Caches/FamilyCircle",
         "~/Library/Caches/com.kipple.*",
-        "~/Library/Caches/Kipple"
+        "~/Library/Caches/Kipple",
+        "~/Library/Caches/JetBrains",
+        "~/Library/Caches/pypoetry",
+        "~/Library/Caches/ms-playwright",
+        "~/Library/Caches/Cypress"
       ],
       "minimumBytes": 100000000,
-      "verification": "Apple's own caches are excluded on purpose: some belong to running system services."
+      "verification": "Apple's own caches are excluded on purpose: some belong to running system services. So are caches that don't come back by themselves: JetBrains (IDE Local History), Poetry (its virtual environments), Playwright and Cypress (downloaded test browsers)."
     },
     {
       "id": "logs",
@@ -171,9 +183,7 @@
         "~/Library/Caches/Homebrew",
         "~/.npm/_cacache",
         "~/Library/Caches/pnpm",
-        "~/Library/pnpm/store",
         "~/Library/Caches/Yarn",
-        "~/.yarn/berry/cache",
         "~/Library/Caches/pip",
         "~/.gradle/caches",
         "~/Library/Caches/CocoaPods"
@@ -182,9 +192,7 @@
         "~/Library/Caches/Homebrew": "Homebrew",
         "~/.npm/_cacache": "npm",
         "~/Library/Caches/pnpm": "pnpm cache",
-        "~/Library/pnpm/store": "pnpm store",
         "~/Library/Caches/Yarn": "Yarn",
-        "~/.yarn/berry/cache": "Yarn (Berry)",
         "~/Library/Caches/pip": "pip",
         "~/.gradle/caches": "Gradle",
         "~/Library/Caches/CocoaPods": "CocoaPods"
@@ -200,6 +208,11 @@
       "summary": "Installers for macOS versions you already installed (or never did).",
       "explanation": "These 'Install macOS' apps are 12 to 15 GB each. They're only needed to install that version of macOS. You can download them again from the App Store if you ever need one.",
       "risk": "safe",
+      "guideSteps": [
+        "Open Finder › Applications.",
+        "Drag “Install macOS …” to the Trash. It's only the installer: the macOS you're using stays.",
+        "Empty the Trash."
+      ],
       "fix": "trash",
       "detector": "paths",
       "itemize": "whole",
@@ -215,6 +228,10 @@
       "summary": "Downloaded videos for the moving Aerial wallpapers and screen savers.",
       "explanation": "macOS downloads 4K videos for its moving landscape wallpapers and screen savers, and keeps every one you ever previewed. Together they can reach 50 GB or more. Removing them is safe; if you use an Aerial wallpaper, macOS downloads just that one again.",
       "risk": "safe",
+      "guideSteps": [
+        "Open System Settings › Wallpaper.",
+        "Control-click a moving wallpaper you've downloaded and choose Delete. macOS downloads it again if you pick it later."
+      ],
       "fix": "trash",
       "detector": "paths",
       "itemize": "children",
@@ -235,6 +252,11 @@
       "summary": "Things you already threw away still take up space until the Trash is emptied.",
       "explanation": "Moving something to the Trash doesn't free any space. The space comes back only when the Trash is emptied.",
       "risk": "safe",
+      "guideSteps": [
+        "Control-click the Trash at the end of the Dock.",
+        "Choose Empty Trash, then Empty Trash again to confirm.",
+        "Something won't go? Restart the Mac and empty it again."
+      ],
       "fix": "action",
       "action": "emptyTrash",
       "detector": "paths",
@@ -254,6 +276,11 @@
       "summary": "Full backups of your phones and tablets, including ones you no longer own.",
       "explanation": "Each time you back up an iPhone or iPad to this Mac, a full copy is kept here. Backups of devices you sold or replaced are often forgotten. Only remove a backup if you don't need it, or if the device also backs up to iCloud.",
       "risk": "review",
+      "guideSteps": [
+        "Open System Settings › General › Storage.",
+        "Click the ⓘ next to iOS Files.",
+        "Select the old backups (keep the newest one) and click Delete."
+      ],
       "fix": "trash",
       "detector": "iosBackups",
       "paths": ["~/Library/Application Support/MobileSync/Backup"],
@@ -359,7 +386,7 @@
       "guideSteps": [
         "Open Docker Desktop.",
         "Click the bug icon (Troubleshoot) or go to Settings › Resources.",
-        "Use 'Clean / Purge data' to remove everything, or lower the disk image size limit."
+        "Start with Images: remove the ones you don't use. 'Clean / Purge data' deletes everything, including containers' databases and volumes, so only use it if nothing in Docker matters to you."
       ],
       "confirmation": "Kipple will run Docker's own cleanup (`docker system prune`). It deletes stopped containers, unused networks, dangling images and build cache. Running containers and images they use are kept. Anything saved inside a stopped container goes with it. This can't be undone.",
       "minimumBytes": 500000000,
@@ -390,8 +417,13 @@
       "category": "leftovers",
       "symbol": "questionmark.folder",
       "summary": "Data from apps that are no longer on this Mac. Probably safe, but have a look.",
-      "explanation": "When you drag an app to the Trash, its settings and data stay behind. These folders are named after apps Kipple can't find on this Mac and haven't changed in three months. They're probably safe to remove, but check the names first: a few might belong to a helper tool you still use.",
+      "explanation": "When you drag an app to the Trash, its settings and data stay behind. These folders are named after apps Kipple can't find on this Mac, and nothing inside them has changed in three months. Check the names first: a few might belong to a helper tool you still use, and some hold notes, game saves or documents that only that app could open. If you might reinstall the app, keep its folder.",
       "risk": "review",
+      "guideSteps": [
+        "Click Show in Finder below.",
+        "Check that each folder is named after an app you've deleted. Not sure? Leave it.",
+        "Drag only the ones you're sure about to the Trash, then empty it."
+      ],
       "fix": "trash",
       "detector": "leftovers",
       "paths": [
@@ -409,6 +441,10 @@
       "summary": "Copies macOS keeps while your backup drive is unplugged.",
       "explanation": "When your Time Machine drive isn't connected, macOS keeps hourly copies of changes on this Mac instead. macOS removes them by itself when space runs low, but Settings often counts them as used space. Removing them is safe if your backup drive has a recent backup.",
       "risk": "review",
+      "guideSteps": [
+        "Connect your Time Machine backup disk and let a backup finish.",
+        "macOS removes these copies on this Mac by itself when space runs low, oldest first."
+      ],
       "fix": "action",
       "action": "tmutilDeleteSnapshots",
       "detector": "timeMachineSnapshots",
@@ -453,8 +489,8 @@
       "paths": ["~/Pictures/*.photoslibrary"],
       "guideSteps": [
         "If you use iCloud Photos: open Photos › Settings › iCloud and choose 'Optimise Mac Storage'. Full-size originals stay in iCloud.",
-        "To clean up preview files: quit Photos, then hold Option and Command while you open Photos. Choose Repair. This can take a while for big libraries.",
-        "In Photos, check the 'Recently Deleted' album and empty it."
+        "Delete photos and videos you don't want in Photos itself (never in Finder). With iCloud Photos on, that removes them from your iPhone too.",
+        "Then open the Recently Deleted album and empty it: only then is the space free. This can't be undone."
       ],
       "needsFullDiskAccess": true,
       "minimumBytes": 0,
@@ -474,8 +510,8 @@
       "paths": ["~/Library/Messages/Attachments"],
       "guideSteps": [
         "Open System Settings › General › Storage, and click the ⓘ next to Messages.",
-        "Remove big attachments and conversations you don't need.",
-        "In Messages › Settings › General, set 'Keep messages' to 1 Year."
+        "Remove big attachments you don't need. What you remove here is gone from Messages on every device that syncs with iCloud.",
+        "Careful with Messages › Settings › Keep messages: \"1 Year\" deletes every older conversation for good, and with Messages in iCloud on, on your iPhone too."
       ],
       "needsFullDiskAccess": true,
       "minimumBytes": 0,
@@ -555,7 +591,7 @@
       "itemize": "whole",
       "paths": ["/Library/Caches/com.apple.iconservices.store"],
       "guideSteps": [
-        "Restart your Mac in Safe Mode, then restart normally. macOS clears several system caches, including this one."
+        "Usually not worth it: this is small and macOS manages it. If you want to anyway, start your Mac in Safe Mode once, then restart normally; macOS clears several system caches, this one included."
       ],
       "minimumBytes": 0,
       "verification": "Root-only; expected to show as 'macOS keeps this private'."

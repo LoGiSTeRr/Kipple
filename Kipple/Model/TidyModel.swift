@@ -93,6 +93,8 @@ final class TidyModel {
     /// "old name → new name" while sorting.
     var sortLine: String = ""
     var lastFailures: [String] = []
+    /// Files History's Undo couldn't put back, per batch, shown on that batch's card ("name: reason").
+    var undoFailures: [UUID: [String]] = [:]
     /// The files lying on the desk while Kipple reads them (before there's a plan).
     var deskPreview: [String: [URL]] = [:]
     /// The order the files lay on the desk while reading, so they stay put when the plan arrives.
@@ -451,6 +453,7 @@ final class TidyModel {
             let report = await history.undo(batch: batch.id)
             AutoTidyWatcher.leaveAlone(batch.changes.map(\.from))
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
+            undoFailures[batch.id] = lastFailures.isEmpty ? nil : lastFailures
             if let folder = lastAppliedFolder, lastBatch?.id == batch.id { lastFolderPath = folder.path }
             let wasLast = lastBatch?.id == batch.id
             if wasLast { lastBatch = nil }
@@ -485,6 +488,9 @@ final class TidyModel {
             let folder = URL(fileURLWithPath: (change.from as NSString).deletingLastPathComponent)
             lastFolderPath = folder.path
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
+            if let batch = batches.first(where: { $0.changes.contains { $0.id == change.id } }) {
+                undoFailures[batch.id] = lastFailures.isEmpty ? nil : lastFailures
+            }
             // The file is back in its folder: a plan shown there is out of date.
             folderChanged(folder)
             await loadHistory()

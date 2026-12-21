@@ -16,6 +16,8 @@ public struct SizeMeasurement: Sendable, Equatable {
     /// The root itself couldn't be read.
     public var rootUnreadable = false
     public var cancelled = false
+    /// The latest change to any file inside (seconds since 1970), for "unchanged in three months".
+    public var newestModification: TimeInterval = 0
 
     public init() {}
 
@@ -106,14 +108,15 @@ public enum SizeMeasurer {
 
     /// The walk itself, with fts: one lstat per entry gives size, allocation and the dataless flag at once
     /// (about 3x faster than FileManager's enumerator with resource keys, which builds a URL per file).
-    /// Physical walk: symlinks are reported, never followed.
+    /// Physical walk: symlinks are reported, never followed. It stays on the folder's own drive (FTS_XDEV): a network
+    /// share or a mounted disk image inside a measured folder is not this Mac's space, and walking it can take ages.
     private static func walk(_ path: String, excluding: Set<String>, trackPlaceholders: Bool,
                              progress: ScanProgress?, into m: inout SizeMeasurement) {
         let opened: UnsafeMutablePointer<FTS>? = path.withCString { cPath in
             let copy = strdup(cPath)
             defer { free(copy) }   // fts copies the name into its own entry
             var argv: [UnsafeMutablePointer<CChar>?] = [copy, nil]
-            return fts_open(&argv, FTS_PHYSICAL | FTS_NOCHDIR, nil)
+            return fts_open(&argv, FTS_PHYSICAL | FTS_NOCHDIR | FTS_XDEV, nil)
         }
         guard let fts = opened else {
             m.rootUnreadable = true
@@ -162,6 +165,7 @@ public enum SizeMeasurer {
                 m.allocatedBytes += allocated
                 m.logicalBytes += logical
                 m.fileCount += 1
+                m.newestModification = max(m.newestModification, TimeInterval(st.pointee.st_mtimespec.tv_sec))
                 pendingFiles += 1
                 pendingBytes += allocated
             case FTS_DNR, FTS_ERR, FTS_NS:

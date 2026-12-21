@@ -87,6 +87,8 @@ struct TidyView: View {
 struct DestinationChooser: View {
     @Environment(TidyModel.self) private var tidy
     @State private var hovered: Int?
+    private let documentsInICloud = TidyPlanner.syncsToICloud(FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Documents", isDirectory: true))
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -95,7 +97,10 @@ struct DestinationChooser: View {
                 .foregroundStyle(Paper.muted)
             HStack(alignment: .top, spacing: 14) {
                 option(0, folders: ["Invoices", "Receipts"], title: "Folders in Documents",
-                       example: "Documents › Invoices\nDocuments › Receipts", note: "Downloads and Desktop stay clean.") {
+                       example: "Documents › Invoices\nDocuments › Receipts",
+                       note: documentsInICloud
+                           ? "Your Documents sync with iCloud, so papers upload there. Videos, installers and archives stay on this Mac."
+                           : "Downloads and Desktop stay clean.") {
                     tidy.setDestination(.documents)
                 }
                 option(1, folders: ["Travel", "Screenshots"], title: "Folders in the same place",
@@ -455,12 +460,16 @@ struct DuplicatesView: View {
                 Button {
                     if on { tidy.duplicateRoots.remove(path) } else { tidy.duplicateRoots.insert(path) }
                 } label: {
-                    Text(name)
+                    // A tick as well as the color: on and off must read without color.
+                    Label(name, systemImage: on ? "checkmark" : "plus")
+                        .labelStyle(.titleAndIcon)
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(on ? Paper.accent.opacity(0.14) : Paper.ink.opacity(0.05), in: Capsule())
                         .foregroundStyle(on ? Paper.accent : Paper.muted)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityValue(on ? "Included" : "Not included")
             }
             // Folders the user added themselves: a click takes them off again.
             ForEach(extraRoots, id: \.self) { path in
@@ -621,6 +630,8 @@ struct BatchCard: View {
     @Environment(TidyModel.self) private var tidy
     @State private var expanded = false
 
+    private var failures: [String] { tidy.undoFailures[batch.id] ?? [] }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
@@ -647,12 +658,28 @@ struct BatchCard: View {
                     Button {
                         tidy.undo(batch)
                     } label: {
-                        Label("Undo", systemImage: "arrow.uturn.backward")
+                        Label(failures.isEmpty ? "Undo" : "Try Again", systemImage: "arrow.uturn.backward")
                     }
                     .buttonStyle(LineButtonStyle())
                 }
             }
             .padding(14)
+            // What Undo couldn't put back, and why, right where the button was pressed.
+            if !failures.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("\(failures.count) file\(failures.count == 1 ? "" : "s") couldn't go back:", systemImage: "exclamationmark.circle.fill")
+                        .font(.callout.weight(.medium))
+                    ForEach(failures.prefix(4), id: \.self) { line in
+                        Text(line).font(.caption).lineLimit(2)
+                    }
+                    if failures.count > 4 {
+                        Text("and \(failures.count - 4) more").font(.caption)
+                    }
+                }
+                .foregroundStyle(Paper.amber)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
+            }
             Divider()
             ForEach(batch.changes.prefix(expanded ? batch.changes.count : 6)) { change in
                 HStack(spacing: 8) {

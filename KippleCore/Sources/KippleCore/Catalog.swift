@@ -94,9 +94,11 @@ public enum CatalogLoader {
         return LoadedCatalog(catalog: bundled, source: .bundled)
     }
 
-    /// Bundled + ~/Library/Application Support/Kipple/Culprits.json.
+    /// The catalog inside the signed app, and nothing else. A Culprits.json lying in Application Support used to
+    /// win over it: nothing legitimate writes that file, and an unsigned list of what's "safe to clean" (with the
+    /// user's password for admin items) is exactly what an attacker would plant. Catalog updates ship as app updates.
     public static func loadDefault() throws -> LoadedCatalog {
-        try load(bundledData: bundledData(), downloadedFile: AppPaths.downloadedCatalog)
+        try load(bundledData: bundledData(), downloadedFile: nil)
     }
 
     public static func validate(_ catalog: CulpritCatalog) throws {

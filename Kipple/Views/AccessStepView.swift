@@ -11,6 +11,7 @@ struct AccessStepView: View {
     @State private var appeared = Motion.isStatic
     @State private var askingToSkip = false
     @State private var askingForHelp = false
+    @State private var waitedLong = false
 
     var body: some View {
         ScrollView {
@@ -40,6 +41,12 @@ struct AccessStepView: View {
                     .buttonStyle(InkButtonStyle(fill: Paper.accent))
                     .keyboardShortcut(.defaultAction)
 
+                    // What macOS does next, so a password prompt from "some app" doesn't scare anyone off.
+                    Label("macOS asks for your Mac's password: that's normal. If it offers Quit & Reopen, click it.",
+                          systemImage: "lock.shield")
+                        .font(.callout).foregroundStyle(Paper.muted)
+                        .multilineTextAlignment(.center)
+
                     if opened {
                         VStack(spacing: 4) {
                             HStack(spacing: 8) {
@@ -59,8 +66,18 @@ struct AccessStepView: View {
                                 }
                                 .buttonStyle(.plain).font(.caption.weight(.semibold)).foregroundStyle(Paper.accent)
                             }
+                            // Sometimes the switch only counts after Kipple starts again (Later on Quit & Reopen).
+                            if waitedLong {
+                                Button("Switched it on? Restart Kipple") { AppMover.relaunch() }
+                                    .buttonStyle(LineButtonStyle(compact: true))
+                                    .padding(.top, 6)
+                            }
                         }
                         .transition(.opacity)
+                        .task {
+                            try? await Task.sleep(for: .seconds(20))
+                            withAnimation { waitedLong = true }
+                        }
                     }
 
                     Button("Continue without it") { askingToSkip = true }

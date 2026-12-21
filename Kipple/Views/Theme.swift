@@ -65,10 +65,10 @@ struct InkButtonStyle: ButtonStyle {
             .foregroundStyle(text)
             .padding(.horizontal, compact ? 11 : 18)
             .padding(.vertical, compact ? 4 : 10)
-            .background(fill.opacity(configuration.isPressed ? 0.82 : 1), in: Capsule())
+            .background(fill.opacity(configuration.isPressed ? 0.82 : 1), in: Capsule(style: .circular))
             .shadow(color: .black.opacity(compact ? 0.08 : 0.12), radius: compact ? 3 : 6, y: compact ? 1 : 3)
             .opacity(isEnabled ? 1 : 0.45)
-            .contentShape(Capsule())
+            .contentShape(Capsule(style: .circular))
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
@@ -97,10 +97,10 @@ private struct LineButtonBody: View {
             .foregroundStyle(Paper.ink)
             .padding(.horizontal, compact ? 11 : 18)
             .padding(.vertical, compact ? 4 : 10)
-            .background(Paper.card.opacity(isEnabled && (hovering || configuration.isPressed) ? 1 : 0), in: Capsule())
-            .overlay(Capsule().strokeBorder(Paper.ink.opacity(compact ? 0.5 : 0.78), lineWidth: compact ? 1 : 1.5))
+            .background(Paper.card.opacity(isEnabled && (hovering || configuration.isPressed) ? 1 : 0), in: Capsule(style: .circular))
+            .overlay(Capsule(style: .circular).strokeBorder(Paper.ink.opacity(compact ? 0.5 : 0.78), lineWidth: compact ? 1 : 1.5))
             .opacity(isEnabled ? 1 : 0.45)
-            .contentShape(Capsule())
+            .contentShape(Capsule(style: .circular))
             .onHover { hovering = $0 }
             .animation(.easeOut(duration: 0.12), value: hovering)
     }
@@ -238,4 +238,19 @@ enum IconTint {
         cache[key] = muted
         return muted
     }
+}
+
+/// How full the disk is, said the same way everywhere (headline, big number, level line, Settings).
+/// Red only when it really is almost full; "getting full" is amber. Red on every 90%-used Mac is how
+/// scare-cleaners talk.
+extension DiskInfo {
+    var isTight: Bool {
+        isCriticallyLow || availableBytes < 15_000_000_000 || Double(availableBytes) < Double(totalBytes) * 0.05
+    }
+
+    var isGettingFull: Bool {
+        !isTight && Double(usedBytes) / Double(max(1, totalBytes)) > 0.9
+    }
+
+    var fillColor: Color { isTight ? Paper.red : isGettingFull ? Paper.amber : Paper.accent }
 }

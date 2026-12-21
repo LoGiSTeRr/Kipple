@@ -65,7 +65,8 @@ struct JarHeader: View {
                 }
                 .frame(width: 180)
                 .padding(.top, 14)
-            } else if model.safeCleanBytes > 0 {
+            } else if model.safeCleanBytes > 0 && !(model.isEmergency && !model.emergencyPlans.isEmpty) {
+                // In an emergency the red banner above has the one button to press; two would compete.
                 VStack(alignment: .trailing, spacing: 5) {
                     Button { model.cleanAllSafe() } label: {
                         Label("Clean up \(model.safeCleanBytes.byteString)", systemImage: model.isPro ? "sparkles" : "lock.fill")
@@ -73,10 +74,17 @@ struct JarHeader: View {
                     .buttonStyle(InkButtonStyle())
                     .disabled(!model.canClean)
                     .help("Moves everything that's safe to clean to the Trash, after you confirm the list")
-                    let more = model.safeFoundBytes - model.safeCleanBytes
-                    if more >= 100_000_000 {
-                        Text("\(more.byteString) more is safe, with a step of its own: click those pebbles")
+                    let more = model.safeOneByOne.filter { $0.totalBytes >= 100_000_000 }
+                    if let first = more.first {
+                        // Name it: "+ 2.8 GB: Wallpaper videos asks for your password. Click it in the list."
+                        let total = more.reduce(Int64(0)) { $0 + $1.totalBytes }
+                        let what = more.count == 1
+                            ? "\(first.culprit.name) \(first.culprit.needsAdmin ? "asks for your password" : "has a step of its own"): click it in the list."
+                            : "\(first.culprit.name) and \(more.count - 1) more each take their own click in the list."
+                        Text("+ \(total.byteString) more is safe. \(what)")
                             .font(.caption).foregroundStyle(Paper.muted)
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: 300, alignment: .trailing)
                     }
                 }
                 .padding(.top, 4)
@@ -86,14 +94,15 @@ struct JarHeader: View {
 
     private var room: Int64 { (model.disk?.availableBytes ?? 0) + model.jar.trashBytes }
 
-    private var isTight: Bool {
-        guard let disk = model.disk else { return false }
-        return disk.isCriticallyLow || Double(disk.usedBytes) / Double(max(1, disk.totalBytes)) > 0.9
-    }
+    /// Red "almost full" only when it really is: very little left in absolute terms. 38 GB free on a big disk is
+    /// "getting full" in amber; red on every 90%-used Mac is how scare-cleaners talk, and Kipple doesn't.
+    private var isTight: Bool { model.disk?.isTight ?? false }
+    private var isGettingFull: Bool { model.disk?.isGettingFull ?? false }
 
     private var dotColor: Color {
         if model.phase == .scanning { return Paper.amber }
-        return isTight && model.jar.cleanedBytes == 0 ? Paper.red : Paper.accent
+        if model.jar.cleanedBytes > 0 { return Paper.accent }
+        return isTight ? Paper.red : isGettingFull ? Paper.amber : Paper.accent
     }
 
     private var title: Text {
@@ -114,6 +123,9 @@ struct JarHeader: View {
         }
         if isTight {
             return Text("Your Mac is ") + Text("almost full").foregroundStyle(Paper.red)
+        }
+        if isGettingFull {
+            return Text("Your Mac is ") + Text("getting full").foregroundStyle(Paper.amber)
         }
         return Text("What's on ") + Text("your Mac").foregroundStyle(Paper.accent)
     }
@@ -476,7 +488,7 @@ struct JarPainter {
                 let caption = "CLEANED"
                 let y = max(150, jar.pileTop - 40)
                 inside.draw(Text(jar.cleanedBytes.byteString).font(.serif(30)).foregroundStyle(Paper.accent), at: CGPoint(x: 190, y: y), anchor: .bottom)
-                inside.draw(Text(caption).font(.system(size: 9.5, weight: .semibold)).kerning(1.2).foregroundStyle(Paper.accent.opacity(0.85)),
+                inside.draw(Text(caption).font(.system(size: 11, weight: .semibold)).kerning(1.2).foregroundStyle(Paper.accent.opacity(0.85)),
                             at: CGPoint(x: 190, y: y + 6), anchor: .top)
             }
         }
@@ -500,8 +512,8 @@ struct JarPainter {
         if !jar.isEmpty {
             let y = jar.pileTop - 3
             var line = Path(); line.move(to: CGPoint(x: 34, y: y)); line.addLine(to: CGPoint(x: 346, y: y))
-            let low = (model.disk?.isCriticallyLow ?? false) && jar.cleanedBytes == 0
-            ctx.stroke(line, with: .color((low ? Paper.red : Paper.accent).opacity(0.6)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+            let tint = jar.cleanedBytes == 0 ? (model.disk?.fillColor ?? Paper.accent) : Paper.accent
+            ctx.stroke(line, with: .color(tint.opacity(0.6)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
         }
 
         // Neck rim, then the cork: it lifts and tilts (about its own middle) while Kipple looks or something leaves.
@@ -535,7 +547,7 @@ struct JarPainter {
         let name = full.count > 16 ? String(full.prefix(15)) + "…" : full
         tag.draw(Text(name).font(.serif(name.count > 13 ? 10.5 : 12.5)).foregroundStyle(Color(nsColor: Paper.hex(0x4A3A26))),
                  at: CGPoint(x: 7, y: 171), anchor: .center)
-        tag.draw(Text(model.disk?.totalBytes.byteString ?? "").font(.system(size: 10)).foregroundStyle(Color(nsColor: Paper.hex(0x7A6446))),
+        tag.draw(Text(model.disk?.totalBytes.byteString ?? "").font(.system(size: 11)).foregroundStyle(Color(nsColor: Paper.hex(0x7A6446))),
                  at: CGPoint(x: 7, y: 186), anchor: .center)
     }
 
@@ -590,7 +602,7 @@ struct JarPainter {
         // Light stones get dark names, so every name stays readable.
         let lightStone = l.base.luminance > 0.7
         let name = stone.pebble.shortName
-        let fs = max(8.5, min(12.5, r * 0.25))
+        let fs = max(10, min(13, r * 0.26)) // never below 10 pt: a name too small to read is left off (the icon and the click still say it)
         let showName = !name.isEmpty && r >= 20 && Double(name.count) * fs * 0.6 <= r * 1.78
         let side = showName ? max(14, min(30, r * 0.62)) : max(12, min(26, r * 1.0))
         let ty = showName ? -r * 0.18 : 0
@@ -682,7 +694,6 @@ struct LevelLabel: View {
     var body: some View {
         let jar = model.jar
         if !jar.isEmpty && jar.cleanedBytes == 0, let disk = model.disk {
-            let low = disk.isCriticallyLow
             HStack(alignment: .top, spacing: 5) {
                 Rectangle().fill(.clear).frame(width: 12, height: 1)
                     .overlay(Rectangle().stroke(style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
@@ -692,7 +703,7 @@ struct LevelLabel: View {
                     Text("free").font(.system(size: 11))
                 }
             }
-            .foregroundStyle(low ? Paper.red : Paper.accent)
+            .foregroundStyle(disk.fillColor)
             .fixedSize()
             .offset(x: jar.layout.jarOrigin.x + 358, y: jar.layout.jarOrigin.y + jar.pileTop - 11)
         }
@@ -735,11 +746,11 @@ struct JarSummary: View {
 
     var body: some View {
         let disk = model.disk
-        let low = (disk?.isCriticallyLow ?? false) && model.jar.cleanedBytes == 0
+        let tint = model.jar.cleanedBytes == 0 ? (disk?.fillColor ?? Paper.accent) : Paper.accent
         let numbers = VStack(alignment: .leading, spacing: 2) {
             Text((disk?.availableBytes ?? 0).byteString)
                 .font(.serif(compact ? 40 : 54))
-                .foregroundStyle(low ? Paper.red : Paper.accent)
+                .foregroundStyle(tint)
                 .contentTransition(.numericText())
                 .lineLimit(1).minimumScaleFactor(0.6)
             Text("free of \((disk?.totalBytes ?? 0).byteString)")
@@ -1060,7 +1071,7 @@ struct PebbleTip: View {
     }
 
     private func chip(_ text: String, _ fg: UInt32, _ bg: Color) -> some View {
-        Text(text).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(Color(nsColor: Paper.hex(fg)))
+        Text(text).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(nsColor: Paper.hex(fg)))
             .padding(.horizontal, 8).padding(.vertical, 2).background(bg, in: Capsule()).padding(.top, 3)
     }
 

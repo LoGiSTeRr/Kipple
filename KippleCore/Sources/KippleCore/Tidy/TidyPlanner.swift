@@ -255,12 +255,26 @@ public struct TidyPlanner: Sendable {
         } else {
             status = .nameKept
         }
-        let root = settings.destination.root(for: folder, home: home)
+        var root = settings.destination.root(for: folder, home: home)
+        // Documents that sync to iCloud would upload every installer, video and archive sorted into them, and can
+        // fill a 5 GB plan: those stay in folders next to where they were.
+        if TidyPlanner.bulkyKinds.contains(insight.kind), root != folder, TidyPlanner.syncsToICloud(root) {
+            root = folder
+        }
         let destinationFolder = settings.sortFiles && status != .notSure
             ? root.appendingPathComponent(folderName(for: insight.kind, root: root), isDirectory: true)
             : url.deletingLastPathComponent()
         return TidyItem(source: url, insight: insight, status: status, newName: suggested ?? url.lastPathComponent,
                         destinationFolder: destinationFolder, size: facts.size, isIncluded: status != .notSure)
+    }
+
+    /// Big files that are easy to get again: never uploaded to iCloud by sorting.
+    public static let bulkyKinds: Set<FileKind> = [.video, .installer, .archive]
+
+    /// Is this folder synced with iCloud (Desktop & Documents in iCloud, or inside iCloud Drive)?
+    public static func syncsToICloud(_ folder: URL) -> Bool {
+        if folder.path.contains("/Library/Mobile Documents/") { return true }
+        return (try? folder.resourceValues(forKeys: [.isUbiquitousItemKey]))?.isUbiquitousItem == true
     }
 
     /// The folder a kind goes into under `root`. Plain documents and letters sorted into Documents go to

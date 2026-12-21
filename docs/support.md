@@ -40,7 +40,9 @@ properly, release a new version with a higher number: Sparkle never downgrades.
 
 ## Rotating the Whop API key
 
-Create a new key in Whop (permissions: `member:basic:read`, `member:manage`), then in `server/license`:
+Create a new key in Whop with all four permissions (`member:basic:read`, `member:manage`, `member:email:read`,
+`payment:basic:read`: whop-setup.md section 2 says what each is for; without the last two, key emails and
+refunds stop working silently), then in `server/license`:
 `wrangler secret put WHOP_API_KEY` (and `--env sandbox` for the sandbox), then delete the old key in Whop.
 Nothing in the app changes.
 

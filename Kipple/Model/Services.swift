@@ -143,15 +143,19 @@ final class UpdaterModel {
 
     var isAvailable: Bool { controller != nil }
 
+    /// Sparkle keeps these settings itself, out of SwiftUI's sight: reading this stored number makes the switches
+    /// observe it, and every change bumps it, so a click redraws them.
+    private var revision = 0
+
     var automaticallyChecks: Bool {
-        get { controller?.updater.automaticallyChecksForUpdates ?? false }
-        set { controller?.updater.automaticallyChecksForUpdates = newValue }
+        get { _ = revision; return controller?.updater.automaticallyChecksForUpdates ?? false }
+        set { controller?.updater.automaticallyChecksForUpdates = newValue; revision += 1 }
     }
 
     /// Downloads updates in the background and installs them when Kipple quits (no window to click).
     var automaticallyInstalls: Bool {
-        get { controller?.updater.automaticallyDownloadsUpdates ?? false }
-        set { controller?.updater.automaticallyDownloadsUpdates = newValue }
+        get { _ = revision; return controller?.updater.automaticallyDownloadsUpdates ?? false }
+        set { controller?.updater.automaticallyDownloadsUpdates = newValue; revision += 1 }
     }
 
     func checkForUpdates() {

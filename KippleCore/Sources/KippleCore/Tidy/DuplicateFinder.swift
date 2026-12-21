@@ -166,18 +166,30 @@ public enum DuplicateFinder {
     static let catalogExtensions: Set<String> = ["lrcat", "lrdata", "cocatalog", "cosessiondb", "als", "logicx", "band",
                                                  "fcpbundle", "drp", "aep", "prproj"]
 
-    /// A folder an app's catalog or project lives in (or a known media folder of such an app).
+    /// Files that mark a folder as a code project: its copies are the project's (fixtures, assets, vendored code).
+    static let projectMarkers: Set<String> = [".git", "package.json", "Package.swift", "Cargo.toml", "go.mod",
+                                              "pyproject.toml", "Gemfile", "pom.xml", "build.gradle", "Podfile"]
+    static let projectExtensions: Set<String> = ["xcodeproj", "xcworkspace"]
+
+    /// A folder an app's catalog or project lives in (or a known media folder of such an app), or a code project.
     static func isCreativeLibrary(_ folder: URL) -> Bool {
         if creativeFolders.contains(folder.lastPathComponent.lowercased()) { return true }
+        // Hidden names too: .git is how most projects are recognized.
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-        return names.contains { catalogExtensions.contains(($0 as NSString).pathExtension.lowercased()) }
+        return names.contains { name in
+            let ext = (name as NSString).pathExtension.lowercased()
+            return catalogExtensions.contains(ext) || projectExtensions.contains(ext) || projectMarkers.contains(name)
+        }
     }
 
     /// Regular files under a folder, skipping hidden files, packages (apps, Photos library), symlinks, cloud-only
     /// files, project tool folders and the folders of photo, music and video apps' catalogs.
     static func files(in root: URL, minimumSize: Int64) -> [(size: Int64, file: DuplicateFile)] {
         let keys: [URLResourceKey] = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey,
-                                      .totalFileAllocatedSizeKey, .creationDateKey, .contentModificationDateKey]
+                                      .totalFileAllocatedSizeKey, .creationDateKey, .contentModificationDateKey,
+                                      .volumeIdentifierKey, .ubiquitousItemDownloadingStatusKey]
+        // Stay on the drive the folder is on: a network share or a mounted disk image inside it is not looked through.
+        let home = try? root.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier as? NSObject
         guard let e = FileManager.default.enumerator(at: root, includingPropertiesForKeys: keys,
                                                      options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return [] }
         var out: [(size: Int64, file: DuplicateFile)] = []
@@ -190,6 +202,15 @@ public enum DuplicateFinder {
                 || isCreativeLibrary(url) {
                 e.skipDescendants()
                 continue
+            }
+            if v.isDirectory == true {
+                // Another drive mounted inside, or an iCloud folder whose contents aren't on this Mac (listing it
+                // would fetch it from the network): skip it.
+                let elsewhere = home != nil && (v.volumeIdentifier as? NSObject).map { !$0.isEqual(home) } == true
+                if elsewhere || v.ubiquitousItemDownloadingStatus == .notDownloaded {
+                    e.skipDescendants()
+                    continue
+                }
             }
             if v.isSymbolicLink == true || v.isRegularFile != true { continue }
             if PathGuard.isAlwaysProtected(url.path) { continue }

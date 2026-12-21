@@ -38,11 +38,11 @@ struct CulpritDetailView: View {
 
                     notes
 
-                    if !culprit.guideSteps.isEmpty {
+                    if !culprit.doItYourselfSteps.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             Text(culprit.fix == .guide ? "How to free this space" : "Prefer to do it yourself?")
                                 .font(.headline)
-                            NumberedSteps(steps: culprit.guideSteps)
+                            NumberedSteps(steps: culprit.doItYourselfSteps)
                         }
                         .card(padding: 16, radius: 12)
                     }
@@ -597,6 +597,8 @@ struct LicenseView: View {
     @State private var error: String?
     @State private var busy = false
     @State private var activated = false
+    /// The field holds the key this Mac already remembers.
+    @State private var recheck = false
     @State private var lifted = Motion.isStatic
 
     var body: some View {
@@ -622,6 +624,12 @@ struct LicenseView: View {
         .frame(width: 640)
         .background(Paper.background)
         .onExitCommand(perform: close)   // Esc
+        .task {
+            // A key this Mac remembers but that isn't Pro right now (refused, offline too long): it's already in
+            // the field, and the button says Check Again.
+            guard !model.isPro, key.isEmpty, let remembered = await model.rememberedKey() else { return }
+            if key.isEmpty { key = remembered; recheck = true }
+        }
         .onAppear {
             // Opened from a kipple://activate link: the key is already filled in.
             if let pending = model.takePendingKey() { key = pending }
@@ -721,7 +729,7 @@ struct LicenseView: View {
                     ("bolt.fill", "Auto-tidy Downloads"),
                     ("plus.square.on.square", "Remove duplicate copies"),
                     ("exclamationmark.triangle", "Emergency mode and menu bar watcher"),
-                    ("arrow.uturn.backward", "Every change undoable"),
+                    ("arrow.uturn.backward", "Trash first, Put Back built in"),
                 ]) {
                     if model.isPro {
                         Label("Yours. Thank you!", systemImage: "checkmark.seal.fill")
@@ -745,7 +753,7 @@ struct LicenseView: View {
             // The small print sits under both cards, where it has room (inside the card it spilled out).
             if !model.isPro, model.purchaseURL != nil {
                 VStack(spacing: 3) {
-                    Text("One Mac · No account · 14-day refund · Your key arrives by email from Daniel within a minute: paste it below.")
+                    Text("One Mac · Secure checkout by Whop · 14-day refund · Your key arrives by email from Daniel within a minute: paste it below.")
                         .font(.caption).foregroundStyle(Paper.muted)
                     if let family = model.familyPurchaseURL {
                         Button("Several Macs at home? Kipple Pro Family: up to 3 Macs for $39") { openURL(family) }
@@ -779,7 +787,7 @@ struct LicenseView: View {
                             .font(.body.monospaced())
                             .onSubmit(activate)
                         Button(action: activate) {
-                            if busy { ProgressView().controlSize(.small).padding(.horizontal, 14) } else { Text("Activate") }
+                            if busy { ProgressView().controlSize(.small).padding(.horizontal, 14) } else { Text(recheck ? "Check Again" : "Activate") }
                         }
                         .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty || busy)
                     }

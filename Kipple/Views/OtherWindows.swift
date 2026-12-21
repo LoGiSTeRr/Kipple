@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import ServiceManagement
 import UniformTypeIdentifiers
 import KippleCore
@@ -183,6 +184,7 @@ struct SettingsView: View {
     @State private var confirmTidyReset = false
     @State private var loginItemTick = 0
     @State private var confirmingRemove = false
+    @State private var copiedKey = false
 
     /// Sheets belong to the main window: bring it forward first, or the sheet opens behind Settings
     /// (or nowhere, if the main window was closed) and the button seems to do nothing.
@@ -280,11 +282,22 @@ struct SettingsView: View {
                     }
                 }
                 if model.isPro {
+                    // The key lives in this Mac's Keychain: no need to dig out the email for a new Mac.
+                    Button(copiedKey ? "Copied" : "Copy License Key") {
+                        Task {
+                            guard let key = await model.rememberedKey() else { return }
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(key, forType: .string)
+                            copiedKey = true
+                            try? await Task.sleep(for: .seconds(2))
+                            copiedKey = false
+                        }
+                    }
                     Button("Remove License from This Mac…") { confirmingRemove = true }
                         .confirmationDialog("Remove the license from this Mac?", isPresented: $confirmingRemove) {
                             Button("Remove License", role: .destructive) { Task { await model.deactivateLicense() } }
                         } message: {
-                            Text("Pro turns off here, and the key is free to use on another Mac. You'll need the key from your email to turn Pro back on.")
+                            Text("Pro turns off here, and the key is free to use on another Mac. Copy the key first (Copy License Key) if you don't have the email.")
                         }
                 } else {
                     Button("Get Kipple Pro…") { show(.license) }
@@ -329,7 +342,8 @@ struct SettingsView: View {
         .scrollContentBackground(.hidden)
         .background(Paper.background)
         .tint(Paper.accent)
-        .frame(width: 540, height: 680)
+        // Never taller than the screen: at "Larger Text" a 13-inch Mac has about 616 points; the form scrolls.
+        .frame(width: 540, height: min(680, (NSScreen.main?.visibleFrame.height ?? 800) - 40))
     }
 }
 
@@ -359,9 +373,9 @@ struct MenuBarView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("\(disk.availableBytes.byteString) free")
                         .font(.serif(30))
-                        .foregroundStyle(disk.isCriticallyLow ? Paper.red : Paper.accent)
+                        .foregroundStyle(disk.fillColor)
                     ShareBar(fraction: Double(disk.usedBytes) / Double(max(disk.totalBytes, 1)),
-                             color: disk.isCriticallyLow ? Paper.red : Paper.accent, height: 7)
+                             color: disk.fillColor, height: 7)
                     Text("\(disk.usedBytes.byteString) used of \(disk.totalBytes.byteString)")
                         .font(.caption).foregroundStyle(Paper.muted)
                 }

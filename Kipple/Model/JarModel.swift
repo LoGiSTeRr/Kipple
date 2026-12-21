@@ -154,6 +154,15 @@ final class JarModel {
     private(set) var trashKnown = false
     /// Cleaned since the scan (moved to the Trash or deleted).
     private(set) var cleanedBytes: Int64 = 0
+    /// Bytes of a clean still on their way: the numbers rise as the dust lands in the Trash, not before it leaves.
+    /// Runs on the jar's clock (the display, or the pretend clock of filmstrips), stepped by `tick`.
+    @ObservationIgnored private var counting: Count?
+
+    private struct Count {
+        var from: Date, to: Date
+        var cleaned: Int64, trash: Int64
+        var addedCleaned: Int64 = 0, addedTrash: Int64 = 0
+    }
     private(set) var isScanningBand = false
     private(set) var lidOpen = false
     private(set) var returning: Returning?
@@ -228,7 +237,7 @@ final class JarModel {
     func setVisible(_ visible: Bool) {
         guard isVisible != visible else { return }
         isVisible = visible
-        if visible { run() } else { ticker.stop() }
+        if visible { run() } else { ticker.stop(); settleCount() }
     }
 
     // MARK: Scanning and loading
@@ -248,8 +257,12 @@ final class JarModel {
 
     /// Fill the jar from a finished scan. First scan: pour, then reveal. Rescan: the pebbles stay where they were
     /// and only new ones drop in. Static (screenshots, Reduce Motion): settled and revealed at once.
-    func load(report: ScanReport, disk: DiskInfo?, animated: Bool, force: Bool = false) {
+    /// `keepCleaned`: the same results again with something left out (Don't Suggest This Again): what was cleaned
+    /// this session stays shown (the "cleaned" glass, Put Back).
+    func load(report: ScanReport, disk: DiskInfo?, animated: Bool, force: Bool = false, keepCleaned: Bool = false) {
         guard force || loadedReport != report.finishedAt else { return }
+        settleCount()
+        let cleanedBefore = cleanedBytes, trashBefore = trashBytes
         loadedReport = report.finishedAt
         var previous: [String: CGPoint] = [:]
         for i in stones.indices where world.bodies.indices.contains(i) && isPresent(i) {
@@ -257,10 +270,12 @@ final class JarModel {
         }
         isScanningBand = false
         dissolved = []; dust = []; queue = []; held = nil; returning = nil; hoverID = nil; revealStart = nil
-        cleanedBytes = 0
+        cleanedBytes = keepCleaned ? cleanedBefore : 0
         let trash = PebbleBuilder.trashBytes(in: report)
-        trashKnown = trash != nil
-        trashBytes = trash ?? 0
+        // Without Full Disk Access a scan can't measure the Trash: what was known a moment ago (what Kipple just
+        // moved there, say) stays, rather than the bin going blank and Empty Trash disappearing.
+        trashKnown = trash != nil || trashBefore > 0
+        trashBytes = trash ?? trashBefore
 
         let pebbles = PebbleBuilder.pebbles(from: report)
         // The Trash sits in the bin, so the jar holds the rest of what's used.
@@ -298,6 +313,7 @@ final class JarModel {
                 revealed = all
             } else {
                 revealed = Set(stones.filter { $0.pebble.culpritID == nil }.map(\.id))
+                lidOpen = true   // the cork is out while pebbles pour in; tick puts it back once they've landed
                 speed = 2.1
                 run()
             }
@@ -324,6 +340,7 @@ final class JarModel {
 
     /// The Trash was measured again (the user may have emptied it in Finder).
     func setTrash(bytes: Int64) {
+        settleCount()
         trashBytes = max(0, bytes)
         trashKnown = true
     }
@@ -337,7 +354,7 @@ final class JarModel {
             switch change {
             case .removal(let removed, let inTrash): playRemoval(removed: removed, inTrash: inTrash)
             case .restore(let ids): playRestore(ids)
-            case .trashEmptied: trashBytes = 0; trashKnown = true
+            case .trashEmptied: settleCount(); trashBytes = 0; trashKnown = true
             }
         }
     }
@@ -346,10 +363,17 @@ final class JarModel {
         let skipping = Set(stones.indices.filter { dissolved.contains(stones[$0].id) })
         let r = PebbleBuilder.removal(of: stones.map(\.pebble), removed: removed, inTrash: inTrash, skipping: skipping)
         guard r.cleanedBytes > 0 || !r.gone.isEmpty else { return }
-        cleanedBytes += r.cleanedBytes
-        trashBytes += r.trashBytes
         let instant = instantMotion
         let now = clock
+        settleCount()
+        if instant {
+            cleanedBytes += r.cleanedBytes
+            trashBytes += r.trashBytes
+        } else {
+            // The first specks reach the Trash after about 1.3 s, the last about 2 s after the last pebble starts.
+            let last = r.gone.isEmpty ? 0 : min(0.12, 1.1 / Double(r.gone.count)) * Double(r.gone.count - 1)
+            countUp(cleaned: r.cleanedBytes, trash: r.trashBytes, from: 1.3, to: last + 2.1)
+        }
 
         // Partly cleaned: the pebble shrinks and sheds a little dust.
         for i in r.shrunk {
@@ -383,7 +407,38 @@ final class JarModel {
         run()
     }
 
+    /// Adds a clean to the counters bit by bit while its dust lands.
+    private func countUp(cleaned: Int64, trash: Int64, from: Double, to: Double) {
+        let now = clock
+        counting = Count(from: now.addingTimeInterval(from), to: now.addingTimeInterval(max(from + 0.2, to)),
+                         cleaned: cleaned, trash: trash)
+    }
+
+    /// One frame of a count: the counters follow the share of the dust window that has passed.
+    private func stepCount(_ now: Date) {
+        guard var c = counting else { return }
+        let f = min(1, max(0, now.timeIntervalSince(c.from) / c.to.timeIntervalSince(c.from)))
+        let eased = 1 - (1 - f) * (1 - f)
+        let wantCleaned = Int64(Double(c.cleaned) * eased), wantTrash = Int64(Double(c.trash) * eased)
+        if f >= 1 {
+            settleCount()
+            return
+        }
+        if wantCleaned != c.addedCleaned { cleanedBytes += wantCleaned - c.addedCleaned; c.addedCleaned = wantCleaned }
+        if wantTrash != c.addedTrash { trashBytes += wantTrash - c.addedTrash; c.addedTrash = wantTrash }
+        counting = c
+    }
+
+    /// Finishes a count in progress at once (a new clean, a Put Back, a fresh scan, the Trash measured again).
+    private func settleCount() {
+        guard let c = counting else { return }
+        counting = nil
+        cleanedBytes += c.cleaned - c.addedCleaned
+        trashBytes += c.trash - c.addedTrash
+    }
+
     private func playRestore(_ ids: Set<String>) {
+        settleCount()
         var drops = 0
         for i in stones.indices {
             let original = stones[i].original
@@ -563,7 +618,10 @@ final class JarModel {
 
     /// Advance by real time (a slow frame never slows the story). Returns false when there's nothing left to animate.
     private func tick(_ now: Date) -> Bool {
-        guard isVisible || filming else { return false }
+        guard isVisible || filming else {
+            settleCount() // off screen: the numbers elsewhere (banner, Trash) must not wait for an animation
+            return false
+        }
         // After a stall, skip ahead instead of running hundreds of steps in one frame.
         let elapsed = min(0.1, now.timeIntervalSince(lastTick ?? now))
         lastTick = now
@@ -587,11 +645,12 @@ final class JarModel {
         if let revealStart {
             revealBand(progress: now.timeIntervalSince(revealStart) / 1.6)
         }
+        stepCount(now)
         if dust.contains(where: { $0.end < now }) { dust.removeAll { $0.end < now } }
         if let r = returning, now.timeIntervalSince(r.start) > Returning.duration { returning = nil }
         if lidOpen && dust.isEmpty && !world.hasPendingEvents { lidOpen = false }
         let moving = !world.isSettled && (idle < 8 || world.hasPendingEvents)
-        return moving || !dust.isEmpty || returning != nil || revealStart != nil
+        return moving || !dust.isEmpty || returning != nil || revealStart != nil || counting != nil
     }
 
     /// The scan band rises through the jar and each stone it passes shows what it really is.

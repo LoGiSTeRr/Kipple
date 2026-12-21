@@ -319,9 +319,17 @@ public final class DiskScanner: Sendable {
                           !claimed.contains(kid.path),
                           !isExcluded(kid, culprit: culprit, home: env.home),
                           !installed.isInstalled(name) else { continue }
-                    let modified = modificationDate(kid)
+                    var modified = modificationDate(kid)
                     // Recently used folders are probably still used by something (a helper, a CLI).
                     if let modified, modified > cutoff { continue }
+                    // A folder's own date only changes when its direct contents do: an app writing to a database
+                    // deeper inside every day would still look abandoned. The newest file anywhere inside decides.
+                    let newest = SizeMeasurer.measure(kid).newestModification
+                    if newest > 0 {
+                        let deep = Date(timeIntervalSince1970: newest)
+                        if deep > cutoff { continue }
+                        modified = max(modified ?? deep, deep)
+                    }
                     // Second opinion: macOS knows the app somewhere Kipple didn't look (another drive, a custom folder).
                     if installed.asksSystem && InstalledAppIndex.knownToSystem(name) { continue }
                     // The row shows the date once, from `modified` ("changed 29 Jul 2022").

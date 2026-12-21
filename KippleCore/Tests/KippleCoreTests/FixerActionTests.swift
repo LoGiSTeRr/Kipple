@@ -206,6 +206,26 @@ final class FixerActionTests: XCTestCase {
         XCTAssertTrue(trasher.trashed.isEmpty, "admin items never go through the normal trasher")
     }
 
+    func testAdminTrashNeverHandsFinderALink() async throws {
+        let home = try TempHome()
+        let video = try home.makeFile("Aerials/4KSDR240FPS/a.mov", bytes: 100)
+        let precious = try home.makeFile("Documents/precious.txt", bytes: 10)
+        let link = home.path("Aerials/4KLINK")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: precious)
+        let culprit = Culprit(id: "aerial", name: "Aerial", summary: "s", itemize: .children,
+                              paths: [home.url.path + "/Aerials/4K*"], needsAdmin: true, adminReason: "r")
+        let privileged = FakePrivileged()
+        let report = await makeFixer(home: home, culprits: [culprit], privileged: privileged, trasher: FakeTrasher())
+            .execute(FixPlan(culprit: culprit, items: [
+                ScanItem(id: "ok", title: "a.mov", url: video),
+                ScanItem(id: "lnk", title: "4KLINK", url: link),
+            ]))
+        XCTAssertEqual(report.succeeded.map(\.id), ["ok"])
+        XCTAssertEqual(report.failed.map(\.item.id), ["lnk"])
+        XCTAssertEqual(privileged.finderTrashed.map(\.lastPathComponent), ["a.mov"], "Finder never sees the link")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: precious.path), "the link's target is untouched")
+    }
+
     func testTrashErrorsBecomeFriendlyFailures() async throws {
         struct Failing: Trashing {
             func trash(_ url: URL) throws -> URL? { throw CocoaError(.fileWriteNoPermission) }

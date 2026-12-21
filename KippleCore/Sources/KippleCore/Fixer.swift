@@ -153,18 +153,35 @@ public final class Fixer: Sendable {
                 report.failed += approved.map { FixFailure(item: $0, reason: "This needs your password, and Kipple couldn't ask for it here.") }
                 return report
             }
-            do {
-                try await privileged.trashWithFinder(approved.compactMap(\.url))
-                for item in approved {
-                    if let url = item.url, FileManager.default.fileExists(atPath: url.path) {
-                        report.failed.append(FixFailure(item: item, reason: "Finder didn't move it."))
-                    } else {
-                        report.succeeded.append(item)
-                        entries.append(RemovalLogEntry(plan.culprit, item, trashedPath: nil, method: .trashWithFinder))
-                    }
+            // Finder resolves a link to its target ("as alias"), and with the password it would trash the target:
+            // links are refused. Items already gone since the scan are left out (one would abort the whole script).
+            var sendable: [ScanItem] = []
+            for item in approved {
+                guard let url = item.url else { continue }
+                var info = stat()
+                if lstat(url.path, &info) != 0 {
+                    report.failed.append(FixFailure(item: item, reason: "It's no longer there."))
+                } else if (info.st_mode & S_IFMT) == S_IFLNK {
+                    report.failed.append(FixFailure(item: item, reason: "It's a link to somewhere else, so Kipple leaves it alone."))
+                } else {
+                    sendable.append(item)
                 }
-            } catch {
-                report.failed += approved.map { FixFailure(item: $0, reason: error.localizedDescription) }
+            }
+            var finderError: Error?
+            if !sendable.isEmpty {
+                do { try await privileged.trashWithFinder(sendable.compactMap(\.url)) } catch { finderError = error }
+            }
+            // Success or not, what is really gone is logged: a failure halfway still moved the first ones.
+            for item in sendable {
+                if let url = item.url, FileManager.default.fileExists(atPath: url.path) {
+                    let cancelled: Bool = { if case .cancelled? = finderError as? FixError { true } else { false } }()
+                    let reason = cancelled ? "The password prompt was cancelled."
+                        : finderError == nil ? "Finder didn't move it." : "Finder stopped before moving it."
+                    report.failed.append(FixFailure(item: item, reason: reason))
+                } else {
+                    report.succeeded.append(item)
+                    entries.append(RemovalLogEntry(plan.culprit, item, trashedPath: nil, method: .trashWithFinder))
+                }
             }
         } else {
             for item in approved {

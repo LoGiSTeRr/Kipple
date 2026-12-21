@@ -236,13 +236,23 @@ struct EmergencyBanner: View {
                 Text("Your Mac is almost full").font(.headline)
                 Text(trashFirst
                      ? "Only \(left) left. \(inTrash.byteString) is waiting in the Trash: empty it to get that room back now."
-                     : plans.isEmpty || !model.isPro
+                     : !plans.isEmpty && !model.isPro
+                     ? "Only \(left) left. \(plans[0].culprit.name) is the biggest safe thing to remove: Kipple shows you how."
+                     : plans.isEmpty
                      ? "Only \(left) left. Apps may misbehave until you free some."
-                     : "Only \(left) left. \(plans.count) safe fix\(plans.count == 1 ? "" : "es") make\(plans.count == 1 ? "s" : "") about \(total.byteString) of room.")
+                     : "Only \(left) left. Clearing \(ListFormatter.localizedString(byJoining: plans.map(\.culprit.name))) makes about \(total.byteString) of room.")
                     .opacity(0.92)
             }
             Spacer()
-            if trashFirst {
+            if !model.isPro && (trashFirst || !plans.isEmpty) {
+                // Free: the steps to do it by hand, for the biggest thing first. Pro does it in one click.
+                Button {
+                    model.openCulprit(trashFirst ? "trash" : plans[0].culprit.id)
+                } label: {
+                    Text("Show Me How").fontWeight(.semibold).padding(.horizontal, 6)
+                }
+                .buttonStyle(InkButtonStyle(fill: .white, text: Self.deepRed))
+            } else if trashFirst {
                 Button {
                     model.emptyTrashTapped()
                 } label: {

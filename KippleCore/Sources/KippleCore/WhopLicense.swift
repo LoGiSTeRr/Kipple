@@ -174,6 +174,8 @@ public actor WhopLicenseService: LicenseService {
 
     /// Why the remembered key isn't Pro right now, for Settings and the license sheet. Nil when it is, or
     /// when there's no key.
+    public func rememberedKey() async -> String? { store.load()?.key }
+
     public func problem() async -> LicenseError? {
         guard let record = store.load() else { return nil }
         if let refused = record.refused { return Self.error(refused) }

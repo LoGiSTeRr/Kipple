@@ -288,7 +288,7 @@ struct DeskBoard: View {
             DeskSurface()
                 .frame(width: width, height: DeskLayout.deskHeight)
             Label(folder.name.uppercased(), systemImage: folder.symbol)
-                .font(.system(size: 10.5, weight: .semibold))
+                .font(.system(size: 11.5, weight: .semibold))
                 .kerning(1.4)
                 .foregroundStyle(Paper.muted)
                 .offset(x: 16, y: 12)
@@ -533,7 +533,7 @@ struct DeskCard: View {
     private func nameLabel(lifted: Bool) -> some View {
         let showNew = (lifted || flying) && file.isRenamed
         return Text(showNew ? file.newName : file.oldName)
-            .font(.system(size: 9.5, weight: showNew ? .semibold : .regular))
+            .font(.system(size: 11, weight: showNew ? .semibold : .regular))
             .foregroundStyle(lifted && file.isRenamed ? Paper.accent : Paper.ink)
             .lineLimit(1)
             .truncationMode(.middle)
@@ -908,7 +908,7 @@ struct DeskTip: View {
             if known, let summary = file.summary, !summary.isEmpty {
                 Text(summary).font(.system(size: 11.5)).foregroundStyle(.white.opacity(0.8)).lineLimit(2)
             }
-            Text(chip).font(.system(size: 10.5, weight: .semibold))
+            Text(chip).font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(Paper.hex(file.folder == nil ? 0xF2C58C : 0x8FE0D2).swiftUIColor)
                 .padding(.horizontal, 8).padding(.vertical, 2)
                 .background(Paper.hex(file.folder == nil ? 0xC8802A : 0x2FA08F, 0.25).swiftUIColor, in: Capsule())

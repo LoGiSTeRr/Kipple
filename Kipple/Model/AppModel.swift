@@ -29,6 +29,8 @@ enum ActiveSheet: Identifiable {
     case result(FixSummary)
     case fullDiskAccess
     case license
+    /// Talk to Daniel in a sheet, while the welcome or access step covers the window.
+    case help
 
     var id: String {
         switch self {
@@ -37,6 +39,7 @@ enum ActiveSheet: Identifiable {
         case .result(let s): "result-\(s.id)"
         case .fullDiskAccess: "fda"
         case .license: "license"
+        case .help: "help"
         }
     }
 }
@@ -225,6 +228,15 @@ final class AppModel {
     }
     var safeCleanBytes: Int64 { safeCleanPlans.reduce(0) { $0 + $1.totalBytes } }
 
+    /// Safe things the one Clean up button leaves for their own click: they ask for the password, or macOS's own
+    /// tool removes them (simulators). Named under the button, so its amount and the "safe" total add up.
+    var safeOneByOne: [CulpritResult] {
+        safeResults.filter { r in
+            r.sizeIsKnown && r.totalBytes > 0 && r.culprit.id != PebbleBuilder.trashCulpritID
+                && (r.culprit.fix != .trash || r.culprit.needsAdmin)
+        }
+    }
+
     func result(id: String) -> CulpritResult? { report?.results.first { $0.id == id } }
 
     var menuBarTitle: String {
@@ -241,9 +253,13 @@ final class AppModel {
         if !needsAccessStep { startScan() }
     }
 
-    /// Set by "Continue without it" on the access step, only for this launch: next time Kipple asks again,
-    /// because without access most of the disk stays a grey "private" stone.
-    var accessStepDismissed = false
+    /// Set by "Continue without it" on the access step. The first time it's for this launch only: next time Kipple
+    /// asks again, because without access most of the disk stays a grey "private" stone. The second time is a
+    /// clear answer: the full-window step stays away for 30 days (the in-app banner and Let Kipple Look… remain).
+    var accessStepDismissed: Bool = {
+        guard let until = UserDefaults.standard.object(forKey: "accessStepSkippedUntil") as? Date else { return false }
+        return until > Date()
+    }()
     /// A CI screenshot's model: views don't check the real disk or permissions.
     @ObservationIgnored var isPreview = false
     /// The "Kipple can check N more places" banner, closed with its ✕ (until next launch).
@@ -254,6 +270,13 @@ final class AppModel {
 
     func continueWithoutAccess() {
         accessStepDismissed = true
+        let defaults = UserDefaults.standard
+        let skips = defaults.integer(forKey: "accessStepSkips") + 1
+        defaults.set(skips, forKey: "accessStepSkips")
+        if skips >= 2 {
+            defaults.set(Date().addingTimeInterval(30 * 86_400), forKey: "accessStepSkippedUntil")
+            defaults.set(0, forKey: "accessStepSkips")
+        }
         if phase == .idle { startScan() }
     }
 
@@ -294,6 +317,9 @@ final class AppModel {
                 self.disk = report.disk ?? DiskInfo.current()
                 self.phase = .finished
                 self.jar.load(report: report, disk: self.disk, animated: true)
+                let free = self.disk.map { "\($0.availableBytes.byteString) free" } ?? "Done"
+                let safe = self.safeFoundBytes
+                AccessibilityNotification.Announcement("Done looking. \(free)" + (safe > 0 ? "; \(safe.byteString) is safe to clean." : ".")).post()
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
                 self.jar.endScan()
@@ -387,7 +413,10 @@ final class AppModel {
     func hide(_ culpritID: String) {
         hiddenCulprits.insert(culpritID)
         UserDefaults.standard.set(Array(hiddenCulprits), forKey: "hiddenCulprits")
-        if let report { self.report = withoutHidden(report); jar.load(report: self.report!, disk: disk, animated: false, force: true) }
+        if let report {
+            self.report = withoutHidden(report)
+            jar.load(report: self.report!, disk: disk, animated: false, force: true, keepCleaned: true)
+        }
         sheet = nil
     }
 
@@ -676,6 +705,9 @@ final class AppModel {
         updateMenuBar()
         if licenseState.isPro && watcherEnabled { watcher.start() }
     }
+
+    /// The key this Mac remembers (refused or expired), to check again in one click.
+    func rememberedKey() async -> String? { await license.rememberedKey() }
 
     func activate(key: String) async throws {
         licenseState = try await license.activate(key: key)

@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import KippleCore
 
 /// "Talk to Daniel": open it and type. No account, no form, the message box is already focused.
@@ -36,7 +37,7 @@ struct SupportView: View {
                 }
                 .onChange(of: support.messages.count) { _, _ in
                     if let last = support.messages.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
-                    support.markSeen()
+                    if NSApp.isActive { support.markSeen() }
                 }
             }
             Divider()
@@ -53,10 +54,14 @@ struct SupportView: View {
             support.markSeen()
         }
         .task {
-            // While the tab is open, replies show up by themselves.
+            // While the tab is open and Kipple is in front, replies show up by themselves. In the background it
+            // doesn't poll (the app checks when it comes back, and every 15 minutes while waiting), and a reply
+            // nobody has looked at stays unread.
             while !Task.isCancelled {
-                await support.refresh()
-                support.markSeen()
+                if NSApp.isActive {
+                    await support.refresh()
+                    support.markSeen()
+                }
                 try? await Task.sleep(for: .seconds(20))
             }
         }
@@ -138,6 +143,13 @@ struct SupportView: View {
             }
             if !m.isMine { Spacer(minLength: 80) }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(m.isMine ? "You" : "Daniel") said: \(m.text)"
+                            + (m.date.map { ", " + $0.formatted(date: .abbreviated, time: .shortened) } ?? ""))
+        .accessibilityAction(named: "Copy") {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(m.text, forType: .string)
+        }
     }
 
     private func composer(_ model: SupportModel) -> some View {
@@ -149,6 +161,7 @@ struct SupportView: View {
                         .allowsHitTesting(false)
                 }
                 TextEditor(text: $support.draft)
+                    .accessibilityLabel("Message to Daniel")
                     .font(.body)
                     .scrollContentBackground(.hidden)
                     .focused($writing)

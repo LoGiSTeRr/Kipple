@@ -4,6 +4,7 @@ import KippleCore
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
         @Bindable var model = model
@@ -31,6 +32,11 @@ struct RootView: View {
             // A notification can bring the window back after it was closed (Kipple kept running in the menu bar).
             let open = openWindow
             AppDelegate.openMainWindow = { open(id: WindowID.main) }
+            if AppDelegate.startsQuietly {
+                AppDelegate.launchedAtLogin = false
+                dismissWindow(id: WindowID.main)
+                return
+            }
             // Without Full Disk Access the access step comes first; it starts the scan itself.
             if model.hasSeenWelcome && model.phase == .idle && !model.needsAccessStep { model.startScan() }
         }
@@ -188,6 +194,8 @@ struct SheetContent: View {
             FullDiskAccessView()
         case .license:
             LicenseView()
+        case .help:
+            HelpSheet()
         }
     }
 }

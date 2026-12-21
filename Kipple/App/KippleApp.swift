@@ -1,4 +1,6 @@
 import SwiftUI
+import AppKit
+import CoreServices
 import UserNotifications
 import KippleCore
 
@@ -25,7 +27,7 @@ struct KippleApp: App {
                 .environment(model)
                 .environment(model.tidy)
                 .environment(updater)
-                .frame(minWidth: 900, minHeight: 620)
+                .frame(minWidth: 900, minHeight: 500) // fits a 13-inch screen at "Larger Text"; the jar scales
         }
         .defaultSize(width: 1120, height: 800)
         .commands {
@@ -112,7 +114,8 @@ private struct GoButtons: View {
             go("History", .history, "4")
             go("Talk to Daniel", .support, "5")
         }
-        .disabled(!model.hasSeenWelcome)
+        // The welcome and access steps cover the sections; Help › Talk to Daniel still works there.
+        .disabled(!model.hasSeenWelcome || model.needsAccessStep)
     }
 
     private func go(_ title: String, _ item: SidebarItem, _ key: KeyEquivalent) -> some View {
@@ -131,9 +134,12 @@ private struct TalkButton: View {
     var body: some View {
         Button("Talk to Daniel…") {
             openWindow(id: WindowID.main)
-            model.sidebarSelection = .support
+            if !model.hasSeenWelcome || model.needsAccessStep {
+                model.sheet = .help
+            } else {
+                model.sidebarSelection = .support
+            }
         }
-        .disabled(!model.hasSeenWelcome)
     }
 }
 
@@ -232,6 +238,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         #endif
     }
 
+    /// Opened by macOS at login (Settings › Open Kipple at login), not by the user.
+    @MainActor static var launchedAtLogin = false
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let atLogin = event?.eventID == AEEventID(kAEOpenApplication)
+            && event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == OSType(keyAELaunchedAsLogInItem)
+        MainActor.assumeIsolated { Self.launchedAtLogin = atLogin }
+    }
+
+    /// At login, Kipple that runs in the background (menu bar watcher, Auto-tidy) starts quietly: no window and
+    /// no disk scan slowing the Mac down while it starts up. Opening the window later scans as usual.
+    @MainActor static var startsQuietly: Bool {
+        launchedAtLogin && (UserDefaults.standard.bool(forKey: DefaultsKey.menuBarActive) || UserDefaults.standard.bool(forKey: "autoTidy"))
+    }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         // Keep running when the menu bar watcher or Auto-tidy is on: closing the window mustn't stop them.
         !(UserDefaults.standard.bool(forKey: DefaultsKey.menuBarActive) || UserDefaults.standard.bool(forKey: "autoTidy"))
@@ -285,11 +307,15 @@ enum AppMover {
             NSWorkspace.shared.activateFileViewerSelecting([here])
             return
         }
-        // Quit this one, then open the copy in Applications a moment later (Kipple allows one running copy: the
-        // new one would otherwise find this one still running and step aside).
+        relaunch(target)
+    }
+
+    /// Quit this one, then open `app` a moment later (Kipple allows one running copy: the new one would otherwise
+    /// find this one still running and step aside).
+    static func relaunch(_ app: URL = Bundle.main.bundleURL) {
         let reopen = Process()
         reopen.executableURL = URL(fileURLWithPath: "/bin/sh")
-        reopen.arguments = ["-c", "sleep 1.5; /usr/bin/open \"$0\"", target.path]
+        reopen.arguments = ["-c", "sleep 1.5; /usr/bin/open \"$0\"", app.path]
         try? reopen.run()
         NSApp.terminate(nil)
     }

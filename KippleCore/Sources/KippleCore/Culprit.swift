@@ -110,6 +110,18 @@ public struct Culprit: Codable, Sendable, Identifiable, Hashable {
     public var excludePaths: [String]
     /// Steps for guide-only culprits, and optional extra steps for others.
     public var guideSteps: [String]
+
+    /// How to free this space by hand, for anyone (Free, or who'd rather do it themselves): the written steps,
+    /// or, for a folder Kipple would move to the Trash, the same done in Finder.
+    public var doItYourselfSteps: [String] {
+        if !guideSteps.isEmpty { return guideSteps }
+        guard fix == .trash, !paths.isEmpty else { return [] }
+        return [
+            "Click Show in Finder below. Finder opens with it selected.",
+            itemize == .whole ? "Drag it to the Trash." : "Drag the ones you don't need to the Trash. Quit the app they belong to first.",
+            "Empty the Trash: Control-click the Trash in the Dock and choose Empty Trash.",
+        ]
+    }
     /// Exactly what happens, for actions that can't be undone.
     public var confirmation: String?
     public var needsFullDiskAccess: Bool
