@@ -440,7 +440,11 @@ final class AppModel {
     }
 
     func requestFix(_ result: CulpritResult, items: [ScanItem]) {
-        guard canClean else { return }
+        guard canClean else {
+            // A pebble dropped on the bin while Kipple looks again: say why nothing happened.
+            if phase == .scanning { cleanNote = "Kipple is still looking. Try again when it's done." }
+            return
+        }
         guard isPro else { sheet = .license; return }
         guard !items.isEmpty else { return }
         sheet = .confirm([FixPlan(culprit: result.culprit, items: items)])
@@ -572,9 +576,18 @@ final class AppModel {
         let trashed = reports.filter(\.movedToTrash)
         jar.enqueueRemoval(removed: Set(reports.flatMap { $0.succeeded.map(\.id) }),
                            inTrash: Set(trashed.flatMap { $0.succeeded.map(\.id) }))
-        let paths = trashed.flatMap { $0.succeeded.compactMap { $0.url?.path } }
+        let all = trashed.flatMap { $0.succeeded.compactMap { $0.url?.path } }
+        // Items inside a folder that went too have no log entry of their own (they come back with the folder):
+        // only the top ones are Put Back's to count.
+        let paths = all.filter { p in !all.contains { $0 != p && p.hasPrefix($0.hasSuffix("/") ? $0 : $0 + "/") } }
         if !paths.isEmpty {
-            lastClean = LastClean(bytes: trashed.reduce(0) { $0 + $1.bytes }, paths: paths, date: Date())
+            // Several cleans in a row add up: Put Back brings back all of them, and the strip shows the sum.
+            let bytes = trashed.reduce(0) { $0 + $1.bytes }
+            if let earlier = lastClean {
+                lastClean = LastClean(bytes: earlier.bytes + bytes, paths: earlier.paths + paths, date: earlier.date)
+            } else {
+                lastClean = LastClean(bytes: bytes, paths: paths, date: Date())
+            }
             cleanNote = nil
         }
         if reports.contains(where: { $0.culprit.id == PebbleBuilder.trashCulpritID && !$0.succeeded.isEmpty }) {
@@ -627,6 +640,10 @@ final class AppModel {
             seen.insert(path)
             return true
         }
+        // Already put back one by one in the Removal Log: not "couldn't be put back".
+        let alreadyBack = Set(await removalLog.entries().filter { e in
+            e.restored && e.date >= clean.date.addingTimeInterval(-3600) && e.originalPath.map(wanted.contains) == true
+        }.compactMap(\.originalPath)).subtracting(entries.compactMap(\.originalPath))
         var back: [String] = []
         var failed = 0
         for e in entries {
@@ -637,7 +654,7 @@ final class AppModel {
                 failed += 1
             }
         }
-        let missing = wanted.count - back.count - failed
+        let missing = max(0, wanted.count - back.count - failed - alreadyBack.count)
         didPutBack(paths: back)
         if failed + missing > 0 {
             cleanNote = "\(failed + missing) of \(wanted.count) couldn't be put back (maybe the Trash was emptied). The Removal Log has the details."
@@ -646,7 +663,10 @@ final class AppModel {
 
     /// Things came back from the Trash: show them again in the list and in the jar.
     func didPutBack(paths: [String]) {
-        let ids = Set(paths)
+        // Whatever was inside a folder that came back came back with it.
+        let prefixes = paths.map { $0.hasSuffix("/") ? $0 : $0 + "/" }
+        let inside = removedItems.keys.filter { key in prefixes.contains { key.hasPrefix($0) } }
+        let ids = Set(paths).union(inside)
         guard !ids.isEmpty else { return }
         logRevision += 1
         if var report {

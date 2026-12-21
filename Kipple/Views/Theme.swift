@@ -30,14 +30,15 @@ enum Paper {
     /// The site's muted ink (#6B6458): 4.9:1 on the paper, readable at caption size.
     static let muted = dynamic(0x6B6458, 0xA39A8C, increased: (0x4F4A41, 0xC4BCAF))
     static let line = dynamic(0xE6DDCC, 0x3A342C, increased: (0xB9AE9A, 0x6A6054))
-    static let accent = dynamic(0x0E7468, 0x4FB3A4)
+    static let accent = dynamic(0x0E7468, 0x4FB3A4, increased: (0x0A5A51, 0x74D3C5))
     /// Text on an accent fill: white on the deep light-mode teal, near-black on the brighter dark-mode teal
     /// (white there measured 2.5:1).
     static let onAccent = dynamic(0xFFFFFF, 0x0F1F1C)
-    static let red = dynamic(0xC8473F, 0xE0756C)
-    static let amber = dynamic(0xA26A2C, 0xE0A45A)
+    // Red, amber and guide are also text (notes, badges): dark enough in light mode for 4.5:1 on the paper.
+    static let red = dynamic(0xB23A33, 0xE0756C, increased: (0x92271F, 0xF29A92))
+    static let amber = dynamic(0x8A5A22, 0xE0A45A, increased: (0x6E4515, 0xF2BE7A))
     /// "Clean it with Apple's own tools": a calm, neutral marker.
-    static let guide = dynamic(0x8E8271, 0xA89C8A)
+    static let guide = dynamic(0x6E6455, 0xA89C8A, increased: (0x564E42, 0xC6BBA9))
     static let oakTop = dynamic(0xF1E5CF, 0x5A4A36)
     static let oakEdge = dynamic(0xCDB085, 0x4A3B2A)
     static let kraft = Color(nsColor: hex(0xDCC29A))

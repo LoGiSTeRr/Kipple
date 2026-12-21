@@ -83,7 +83,11 @@ struct RemovalLogView: View {
         HStack(spacing: 14) {
             SymbolTile(name: "trash.fill", size: 40, tint: Paper.accent)
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(entries.count) item\(entries.count == 1 ? "" : "s") removed, \(entries.reduce(Int64(0)) { $0 + $1.bytes }.byteString) in total")
+                // Put back is not removed: those are counted on their own.
+                let gone = entries.filter { !$0.restored }
+                let back = entries.count - gone.count
+                Text("\(gone.count) item\(gone.count == 1 ? "" : "s") removed, \(gone.reduce(Int64(0)) { $0 + $1.bytes }.byteString) in total"
+                     + (back > 0 ? " · \(back) put back" : ""))
                     .font(.headline)
                 Text(inTrash.isEmpty
                      ? "Nothing is waiting in the Trash."

@@ -150,3 +150,12 @@ test("partial refunds, pending refunds and other products keep Pro", async () =>
   await worker.fetch(await signed(refunded()), env(f.kv));
   assert.deepEqual(f.cancels, []);
 });
+
+test("a webhook that carries only plan_id still gets the Family wording", async () => {
+  const { planOf, keyEmail } = await import("./keymail.js");
+  assert.equal(planOf({ plan_id: "plan_PSHGZZq6DLuAS" }), "plan_PSHGZZq6DLuAS");
+  assert.equal(planOf({ plan: { id: "p1" }, plan_id: "p2" }), "p1");
+  assert.equal(planOf({}), null);
+  assert.match(keyEmail({ key: "K", family: true, downloadURL: "https://x" }).text, /up to 3 Macs/);
+  assert.match(keyEmail({ key: "K", family: false, downloadURL: "https://x" }).text, /Enter License Key/);
+});

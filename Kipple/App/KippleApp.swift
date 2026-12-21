@@ -40,7 +40,7 @@ struct KippleApp: App {
                 GoButtons(model: model)
             }
             CommandGroup(replacing: .help) {
-                Link("Kipple Help", destination: URL(string: "https://kippleclean.app/#faq")!)
+                Link("Kipple Help", destination: URL(string: "https://kippleclean.app/#help")!)
                 Button("Show the Storage Tip Again") { UserDefaults.standard.set(false, forKey: "jarHintSeen") }
                 Link("Privacy", destination: URL(string: "https://kippleclean.app/privacy.html")!)
                 Divider()
@@ -96,7 +96,7 @@ private struct LicenseMenuButton: View {
             NSApp.activate()
             model.sheet = .license
         }
-        .disabled(!model.hasSeenWelcome)
+        // Also on the welcome and access screens: a buyer's first step is pasting the key from the email.
     }
 }
 

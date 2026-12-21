@@ -115,6 +115,11 @@ Once Resend and Whop look fine, send it again from your PC (server/license):
   return json({ ok: true }, 200);
 }
 
+/// The plan a membership is for, wherever Whop put it (the license server's seat count reads the same places).
+export function planOf(m) {
+  return m?.variant_id ?? m?.plan?.id ?? m?.plan_id ?? null;
+}
+
 /// Look up what the webhook may lack (the key, the buyer's email), then send the email once. No names: Whop's
 /// buyer name can be anything (a placeholder like "John"), and a wrong name is worse than none.
 export async function sendKeyEmail(membership, env, whop) {
@@ -123,6 +128,8 @@ export async function sendKeyEmail(membership, env, whop) {
   // Whop can attach the key a moment after the purchase: look again, a few seconds apart, before giving up.
   let key = membership.license_key ?? null;
   let memberId = membership.member_id ?? null;
+  // The plan says how many Macs the key covers; a webhook may carry it in any of three places.
+  let plan = planOf(membership);
   for (const wait of key && memberId ? [] : [0, 4000, 8000]) {
     if (wait) await sleep(wait);
     const res = await whop(`/memberships/${encodeURIComponent(membership.id)}`);
@@ -131,6 +138,7 @@ export async function sendKeyEmail(membership, env, whop) {
       const fresh = await res.json();
       key = key ?? fresh?.license_key ?? null;
       memberId = memberId ?? fresh?.member_id ?? null;
+      plan = plan ?? planOf(fresh ?? {});
     }
     if (key && memberId) break;
   }
@@ -162,7 +170,7 @@ export async function sendKeyEmail(membership, env, whop) {
   }
 
   const family = String(env.FAMILY_PLAN_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean)
-    .includes(membership.variant_id ?? membership.plan?.id ?? "");
+    .includes(plan ?? "");
   const mail = keyEmail({ key, family, downloadURL: env.DOWNLOAD_URL || "https://kippleclean.app/thank-you" });
   const sent = await resend(env, { to: email, ...mail });
   if (!sent) throw new Error("resend failed");
@@ -251,7 +259,7 @@ export function keyEmail({ key, family, downloadURL }) {
     `    ${key}`,
     "",
     `1. Download Kipple: ${downloadURL}`,
-    "2. Open Kipple, click Get Kipple Pro in the sidebar (or Kipple › Enter License Key…), paste the key, click Activate.",
+    "2. Open Kipple and choose Kipple › Enter License Key… in the menu bar (any time, even on the first screens), paste the key, click Activate.",
     "",
     `${seats} Moving to a new Mac? In Kipple's Settings, choose Remove License from This Mac, then paste the key on the new one.`,
     "Not happy within 14 days? Reply and you get your money back.",
@@ -270,7 +278,7 @@ export function keyEmail({ key, family, downloadURL }) {
 <tr><td style="padding:16px 28px"><div style="background:#f5efe4;border:1px dashed #c9b994;border-radius:12px;padding:16px;text-align:center;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:18px;font-weight:600;letter-spacing:.04em;word-break:break-all">${esc(key)}</div></td></tr>
 <tr><td style="padding:0 28px;font-size:15px;line-height:1.6">
 <p style="margin:8px 0"><b>1.</b> <a href="${esc(downloadURL)}" style="color:#0e7468;font-weight:600">Download Kipple</a>, drag it to Applications and open it.</p>
-<p style="margin:8px 0"><b>2.</b> Click <b>Get Kipple Pro</b> in the sidebar (or <b>Kipple › Enter License Key…</b>), paste the key and click <b>Activate</b>.</p>
+<p style="margin:8px 0"><b>2.</b> In Kipple, choose <b>Kipple › Enter License Key…</b> in the menu bar (it works from the very first screen), paste the key and click <b>Activate</b>.</p>
 </td></tr>
 <tr><td style="padding:12px 28px 0;font-size:13.5px;line-height:1.6;color:#6b6458">${esc(seats)} Moving to a new Mac? In Kipple's Settings, choose <i>Remove License from This Mac</i>, then paste the key on the new one. Not happy within 14 days? Reply and you get your money back.</td></tr>
 <tr><td style="padding:20px 28px 28px;font-size:15px;line-height:1.6">Anything at all, just reply to this email. I read every one.<br><br>Daniel</td></tr>

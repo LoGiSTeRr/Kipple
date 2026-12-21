@@ -70,7 +70,19 @@ final class AppIdentityProvider {
     }
 
     func displayName(for item: ScanItem) -> String {
-        identity(for: item.bundleID)?.name ?? item.title
+        if let name = identity(for: item.bundleID)?.name { return name }
+        // An app that's gone: "com.oldvendor.photoeditor" reads as "Photoeditor (oldvendor)".
+        if let id = item.bundleID, item.title == id { return Self.readable(bundleID: id) }
+        return item.title
+    }
+
+    static func readable(bundleID id: String) -> String {
+        let noise: Set<String> = ["com", "org", "net", "io", "app", "co", "de", "uk", "group", "dev", "me", "www"]
+        let parts = id.split(separator: ".").map(String.init).filter { !noise.contains($0.lowercased()) }
+        guard let last = parts.last, !last.isEmpty else { return id }
+        let name = last.prefix(1).uppercased() + last.dropFirst()
+        let vendor = parts.dropLast().first
+        return vendor.map { "\(name) (\($0))" } ?? name
     }
 }
 

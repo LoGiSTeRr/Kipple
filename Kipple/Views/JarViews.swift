@@ -600,10 +600,20 @@ struct JarPainter {
             return
         }
         // Light stones get dark names, so every name stays readable.
-        let lightStone = l.base.luminance > 0.7
+        let lightStone = l.base.prefersDarkText   // by real contrast: white on mid-tone stones measured about 2:1
         let name = stone.pebble.shortName
         let fs = max(10, min(13, r * 0.26)) // never below 10 pt: a name too small to read is left off (the icon and the click still say it)
-        let showName = !name.isEmpty && r >= 20 && Double(name.count) * fs * 0.6 <= r * 1.78
+        // The name shows only if it really fits: its measured width against the stone's width at the line it sits on
+        // (a chord of the circle), so "Old macOS" never spills over the edge of a small pebble.
+        let label = g.resolve(Text(name).font(.system(size: fs, weight: .bold)))
+        let named: Bool = {
+            guard !name.isEmpty, r >= 20 else { return false }
+            let side = max(14, min(30, r * 0.62))
+            let lineY = -r * 0.18 + side / 2 + fs * 0.85 + fs * 0.5   // the text's far edge from the centre
+            let chord = 2 * (max(0, r * r - lineY * lineY)).squareRoot() - 6
+            return label.measure(in: CGSize(width: 1000, height: 100)).width <= chord
+        }()
+        let showName = named
         let side = showName ? max(14, min(30, r * 0.62)) : max(12, min(26, r * 1.0))
         let ty = showName ? -r * 0.18 : 0
         let tile = CGRect(x: -side / 2, y: ty - side / 2, width: side, height: side)
@@ -770,6 +780,7 @@ struct JarSummary: View {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 18)], spacing: 0) {
                             ForEach(rows, id: \.title) { LegendRow(row: $0) }
                         }
+                        overlapNote
                     }
                     scanningNote
                 }
@@ -778,6 +789,7 @@ struct JarSummary: View {
                     numbers.padding(.bottom, 20)
                     if model.report != nil {
                         ForEach(rows, id: \.title) { LegendRow(row: $0) }
+                        overlapNote
                     }
                     if model.phase == .scanning {
                         scanningNote.padding(.top, model.report == nil ? 0 : 14)
@@ -824,8 +836,21 @@ struct JarSummary: View {
             Row(title: "Apps", bytes: apps, color: Color(nsColor: Paper.hex(0x9AABC6)), focus: .apps, style: .dot),
             Row(title: "Your files", bytes: files, color: Color(nsColor: Paper.hex(0xDCC08C)), focus: .files, style: .dot),
             Row(title: report.privateTitle, bytes: report.privateBytes, color: Color(nsColor: Paper.hex(0xB5AE9F)), focus: .hidden, style: .dot),
-            Row(title: "macOS itself", bytes: report.macOSBytes, color: Color(nsColor: Paper.hex(0xC9C3B8)), focus: .system, style: .dot),
+            // macOS is always there: its measured size, even when other numbers overlap and leave no gap for it.
+            Row(title: "macOS itself", bytes: max(report.macOSBytes, report.systemBytes ?? 0),
+                color: Color(nsColor: Paper.hex(0xC9C3B8)), focus: .system, style: .dot),
         ].filter { $0.bytes > 0 }
+    }
+
+    /// Shared and cloned files are measured in each place they show up, so the rows can add up to more than the
+    /// disk holds. Said once, instead of leaving numbers that don't add up unexplained.
+    @ViewBuilder private var overlapNote: some View {
+        if let used = model.disk?.usedBytes, rows.reduce(Int64(0), { $0 + $1.bytes }) > used + used / 50 {
+            Text("Some files are shared between apps or cloned, and count in each place, so these add up to a bit more than what's used.")
+                .font(.caption).foregroundStyle(Paper.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+        }
     }
 }
 
@@ -931,20 +956,28 @@ struct TrashLabels: View {
                 } else if jar.trashKnown {
                     Text("Empty")
                 } else {
-                    Text("—").help("Kipple can measure the Trash once Full Disk Access is on")
+                    Text("Not measured").font(.serif(20))
                 }
             }
             .font(.serif(28)).foregroundStyle(Paper.ink)
             .contentTransition(.numericText())
-            Text(jar.trashBytes > 0 ? "The space comes back when you empty it." : "Nothing is gone until you empty it.")
-                .font(.caption2).foregroundStyle(Paper.muted)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            if jar.trashBytes > 0 {
-                Button("Empty Trash…") { model.emptyTrashTapped() }
-                    .buttonStyle(LineButtonStyle(compact: true))
-                    .padding(.top, 4)
+            // The dust flies past here on its way into the bin: the small print and the button step back while it
+            // does, and the number stays, rising as the dust lands.
+            Group {
+                Text(jar.trashBytes > 0 ? "The space comes back when you empty it."
+                     : jar.trashKnown ? "Nothing is gone until you empty it."
+                     : "Kipple can't see inside the Trash without Full Disk Access.")
+                    .font(.caption).foregroundStyle(Paper.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if jar.trashBytes > 0 {
+                    Button("Empty Trash…") { model.emptyTrashTapped() }
+                        .buttonStyle(LineButtonStyle(compact: true))
+                        .padding(.top, 4)
+                }
             }
+            .opacity(jar.hasDust ? 0.25 : 1)
+            .animation(.easeInOut(duration: 0.25), value: jar.hasDust)
         }
         .animation(.spring(duration: 0.6), value: jar.trashBytes)
     }
@@ -966,18 +999,22 @@ struct TrashBin: View {
     var fill: Double
     var open: Bool
     var glow: Bool = false
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        Canvas { ctx, _ in
+        let dark = scheme == .dark
+        return Canvas { ctx, _ in
             var body = Path()
             body.move(to: CGPoint(x: 25, y: 46)); body.addLine(to: CGPoint(x: 33, y: 134))
             body.addQuadCurve(to: CGPoint(x: 40, y: 140), control: CGPoint(x: 34, y: 140))
             body.addLine(to: CGPoint(x: 80, y: 140))
             body.addQuadCurve(to: CGPoint(x: 87, y: 134), control: CGPoint(x: 86, y: 140))
             body.addLine(to: CGPoint(x: 95, y: 46)); body.closeSubpath()
-            let stroke = glow ? Color(nsColor: Paper.hex(0x0E7468)) : Color(nsColor: Paper.hex(0x8B8377))
-            ctx.fill(Path(ellipseIn: CGRect(x: 22, y: 140, width: 80, height: 9)), with: .color(.black.opacity(0.16)))
-            ctx.fill(body, with: .color(.white.opacity(0.55)))
+            // At night the bin is a quiet outline, not a bright white tub.
+            let stroke = glow ? Color(nsColor: Paper.hex(dark ? 0x4FB3A4 : 0x0E7468))
+                              : Color(nsColor: Paper.hex(dark ? 0xA39A8C : 0x8B8377))
+            ctx.fill(Path(ellipseIn: CGRect(x: 22, y: 140, width: 80, height: 9)), with: .color(.black.opacity(dark ? 0.3 : 0.16)))
+            ctx.fill(body, with: .color(.white.opacity(dark ? 0.08 : 0.55)))
             if fill > 0.005 {
                 let top = 140 - max(0.06, fill) * 82
                 var sand = Path()
@@ -994,7 +1031,7 @@ struct TrashBin: View {
             ribs.move(to: CGPoint(x: 73, y: 60)); ribs.addLine(to: CGPoint(x: 71, y: 126))
             ctx.stroke(ribs, with: .color(stroke.opacity(0.22)), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
             ctx.stroke(body, with: .color(stroke), style: StrokeStyle(lineWidth: 2.6, lineJoin: .round))
-            ctx.fill(Path(ellipseIn: CGRect(x: 25, y: 41, width: 70, height: 10)), with: .color(.white.opacity(0.55)))
+            ctx.fill(Path(ellipseIn: CGRect(x: 25, y: 41, width: 70, height: 10)), with: .color(.white.opacity(dark ? 0.1 : 0.55)))
             ctx.stroke(Path(ellipseIn: CGRect(x: 25, y: 41, width: 70, height: 10)), with: .color(stroke), lineWidth: 2.4)
             var lid = ctx
             if open {
@@ -1015,6 +1052,7 @@ struct TrashBin: View {
 
 /// What a pebble is, shown on hover or with the arrow keys.
 struct PebbleTip: View {
+    @Environment(\.colorScheme) private var scheme
     static let width: CGFloat = 270
     let stone: JarModel.Stone
     let revealed: Bool
@@ -1037,6 +1075,12 @@ struct PebbleTip: View {
             .frame(width: 38, height: 38)
             .background(.white, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
+                // The list's name for it first ("App caches"), then this pebble's own ("Spotify"): the same words
+                // as the row and the confirmation, so the three read as one thing.
+                if revealed, let culprit, culprit.name != p.title {
+                    Text(culprit.name).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white.opacity(0.65))
+                        .lineLimit(1)
+                }
                 Text(revealed ? p.title : "Something Kipple hasn't named yet").font(.system(size: 13, weight: .semibold))
                     .lineLimit(2)
                 Text(model.jar.wholeBytes(of: p).map { "\(p.bytes.byteString) of \($0.byteString) in all" } ?? p.bytes.byteString)
@@ -1056,7 +1100,11 @@ struct PebbleTip: View {
         .foregroundStyle(.white)
         .padding(12)
         .frame(width: Self.width, alignment: .leading)
-        .background(Color(nsColor: Paper.hex(0x221F1B, 0.95)), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color(nsColor: Paper.hex(scheme == .dark ? 0x34302A : 0x221F1B, 0.97)),
+                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        // On the dark paper the card needs an edge to stand apart.
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(.white.opacity(scheme == .dark ? 0.14 : 0), lineWidth: 1))
         .shadow(color: .black.opacity(0.35), radius: 18, y: 12)
     }
 
@@ -1151,7 +1199,7 @@ struct JarInfoView: View {
         case .apps: "Open Applications"
         case .files: "Tidy Downloads"
         case .system: nil
-        case .hidden: model.fullDiskAccess ? nil : "Let Kipple Look"
+        case .hidden: model.fullDiskAccess ? nil : "Let Kipple Look…"
         }
     }
 
@@ -1164,8 +1212,8 @@ struct JarInfoView: View {
         case .system:
             break
         case .hidden:
-            // Kipple looks again by itself once access is on (it checks when you come back).
-            model.openFullDiskAccessSettings()
+            // The same as the card under the list: first the explanation (and Look Again), then System Settings.
+            model.sheet = .fullDiskAccess
         }
     }
 }
@@ -1174,6 +1222,23 @@ private extension NSColor {
     var luminance: Double {
         guard let c = usingColorSpace(.sRGB) else { return 0.5 }
         return 0.2126 * Double(c.redComponent) + 0.7152 * Double(c.greenComponent) + 0.0722 * Double(c.blueComponent)
+    }
+
+    /// WCAG relative luminance (linear light), for contrast ratios.
+    var relativeLuminance: Double {
+        guard let c = usingColorSpace(.sRGB) else { return 0.5 }
+        func lin(_ v: CGFloat) -> Double {
+            let v = Double(v)
+            return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * lin(c.redComponent) + 0.7152 * lin(c.greenComponent) + 0.0722 * lin(c.blueComponent)
+    }
+
+    /// Whether dark ink (#3A3128) reads better on this color than white does.
+    var prefersDarkText: Bool {
+        let l = relativeLuminance
+        let dark = Paper.hex(0x3A3128).relativeLuminance
+        return (l + 0.05) / (dark + 0.05) >= 1.05 / (l + 0.05)
     }
 
     var swiftUI: Color { Color(nsColor: self) }

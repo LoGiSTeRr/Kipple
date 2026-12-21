@@ -158,7 +158,7 @@ struct AccessPicture: View {
                     Spacer(minLength: 0)
                 }
                 .padding(8)
-                .frame(width: 150)
+                .frame(width: 176)   // wide enough for the whole "Privacy & Security"
                 .background(Paper.ink.opacity(0.04))
 
                 VStack(alignment: .leading, spacing: 8) {
@@ -167,9 +167,11 @@ struct AccessPicture: View {
                         Text("Full Disk Access").font(.system(size: 12, weight: .bold)).foregroundStyle(Paper.ink)
                     }
                     VStack(spacing: 0) {
-                        appRow(icon: AnyView(Image(systemName: "terminal.fill").font(.system(size: 11)).foregroundStyle(.white)
-                                    .frame(width: 20, height: 20).background(Color(nsColor: Paper.hex(0x2B2B2B)), in: RoundedRectangle(cornerRadius: 5))),
-                               name: "Terminal", on: true, highlight: false)
+                        // Another app, kept neutral: the picture is about Kipple's switch, nothing else.
+                        appRow(icon: AnyView(Image(systemName: "app.fill").font(.system(size: 11)).foregroundStyle(.white)
+                                    .frame(width: 20, height: 20).background(Color(nsColor: Paper.hex(0xB5AEA2)), in: RoundedRectangle(cornerRadius: 5))),
+                               name: "Other app", on: false, highlight: false)
+                            .opacity(0.55)
                         Divider().padding(.leading, 34)
                         appRow(icon: AnyView(Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 20, height: 20)),
                                name: "Kipple", on: on, highlight: true)
@@ -181,7 +183,7 @@ struct AccessPicture: View {
                 .padding(12)
             }
         }
-        .frame(width: 440, height: 176)
+        .frame(width: 466, height: 176)
         .background(Paper.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Paper.ink.opacity(0.12)))

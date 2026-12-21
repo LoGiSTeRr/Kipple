@@ -73,6 +73,8 @@ public struct PathGuard: Sendable {
     private let exceptions: [[String]]
     private let never: [[String]]
     private let allowedByCulprit: [String: [[String]]]
+    /// Each culprit's own excludePaths, enforced here too: what the scan leaves out can never be trashed under it.
+    private let excludedByCulprit: [String: [[String]]]
 
     public init(culprits: [Culprit], home: URL = FileManager.default.homeDirectoryForCurrentUser) {
         func canon(_ p: String) -> [String] { Self.canonicalPatternComponents(PathPattern.expandTilde(p, home: home)) }
@@ -80,10 +82,13 @@ public struct PathGuard: Sendable {
         exceptions = Self.exceptionPatterns.map(canon)
         never = Self.neverTrash.map(canon)
         var allowed: [String: [[String]]] = [:]
+        var excluded: [String: [[String]]] = [:]
         for c in culprits where c.fix == .trash {
             allowed[c.id] = Self.allowedPatterns(for: c).map(canon)
+            excluded[c.id] = c.excludePaths.map(canon)
         }
         allowedByCulprit = allowed
+        excludedByCulprit = excluded
     }
 
     /// The raw allow-list patterns of one culprit: each path itself, or its children.
@@ -124,6 +129,9 @@ public struct PathGuard: Sendable {
         }
         guard allowed.contains(where: { Self.prefixMatches(pattern: $0, path: comps) }) else {
             return .denied("This is outside the folders Kipple knows about.")
+        }
+        if let excluded = excludedByCulprit[culpritID], excluded.contains(where: { Self.prefixMatches(pattern: $0, path: comps) }) {
+            return .denied("Kipple leaves this one alone on purpose.")
         }
         return .allowed
     }

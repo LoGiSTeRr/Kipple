@@ -95,6 +95,8 @@ final class TidyModel {
     var lastFailures: [String] = []
     /// Files History's Undo couldn't put back, per batch, shown on that batch's card ("name: reason").
     var undoFailures: [UUID: [String]] = [:]
+    /// Files Undo put back under a free name because a new file has the old one ("old.pdf → old 2.pdf").
+    var undoRenamed: [UUID: [String]] = [:]
     /// The files lying on the desk while Kipple reads them (before there's a plan).
     var deskPreview: [String: [URL]] = [:]
     /// The order the files lay on the desk while reading, so they stay put when the plan arrives.
@@ -102,7 +104,10 @@ final class TidyModel {
     @ObservationIgnored private var lastAppliedFolder: TidyFolder?
 
     // Duplicates
-    var duplicateRoots: Set<String>
+    /// Where Duplicates looks, remembered between launches.
+    var duplicateRoots: Set<String> {
+        didSet { UserDefaults.standard.set(Array(duplicateRoots), forKey: "duplicateRoots") }
+    }
     var duplicateGroups: [DuplicateGroup] = []
     var duplicatePhase: TidyPhase = .idle
     var duplicateKeep: [String: URL] = [:]
@@ -128,7 +133,8 @@ final class TidyModel {
         settings = Self.load(TidySettings.self, key: "tidySettings")
         folders = Self.load([TidyFolder].self, key: "tidyFolders") ?? [.home("Downloads"), .home("Desktop")]
         autoTidyEnabled = UserDefaults.standard.bool(forKey: "autoTidy")
-        duplicateRoots = Set(["Downloads", "Desktop", "Documents"].map { TidyFolder.home($0).path })
+        duplicateRoots = Set(UserDefaults.standard.stringArray(forKey: "duplicateRoots")
+            ?? ["Downloads", "Desktop", "Documents"].map { TidyFolder.home($0).path })
         Task { await loadHistory() }
         // didSet doesn't run in init: start watching Downloads again if Auto-tidy was on when Kipple last quit.
         if autoTidyEnabled { autoTidy.update(enabled: true, folder: TidyFolder.home("Downloads").url) }
@@ -144,10 +150,27 @@ final class TidyModel {
         get { autoTidyEnabled }
         set {
             guard isPro else { app?.sheet = .license; return }
-            guard settings != nil else { app?.sidebarSelection = .tidy(TidyFolder.home("Downloads").path); return }
+            guard let settings else { app?.sidebarSelection = .tidy(TidyFolder.home("Downloads").path); return }
+            // The first time, say what's about to happen: it works on its own, so it should never surprise.
+            if newValue && !UserDefaults.standard.bool(forKey: "autoTidyExplained") {
+                let alert = NSAlert()
+                alert.messageText = "Turn on Auto-tidy for Downloads?"
+                let place = settings.destination == .sameFolder ? "folders inside Downloads" : settings.destination.title
+                alert.informativeText = "New files in Downloads get a clear name and go to \(place), ten minutes after "
+                    + "they arrive. Files already there stay as they are, and anything Kipple isn't sure about stays put. "
+                    + "Every move can be undone in History."
+                alert.addButton(withTitle: "Turn On")
+                alert.addButton(withTitle: "Cancel")
+                guard alert.runModal() == .alertFirstButtonReturn else { return }
+                UserDefaults.standard.set(true, forKey: "autoTidyExplained")
+            }
             autoTidyEnabled = newValue
+            if newValue { autoTidyNote = nil }
         }
     }
+
+    /// What went wrong on Auto-tidy's last run, shown on its card (it works alone: errors must not vanish).
+    var autoTidyNote: String? = nil
 
     func phase(_ folder: TidyFolder) -> TidyPhase { phases[folder.path] ?? .idle }
     func lastBatch(for folder: TidyFolder) -> ChangeBatch? { lastFolderPath == folder.path ? lastBatch : nil }
@@ -226,6 +249,7 @@ final class TidyModel {
     func read(_ folder: TidyFolder) {
         guard let settings, phase(folder) != .reading else { return }
         phases[folder.path] = .reading
+        editedFolders.remove(folder.path)
         folderFilter = nil
         let prefix = folder.path.hasSuffix("/") ? folder.path : folder.path + "/"
         flown = flown.filter { !$0.hasPrefix(prefix) }
@@ -239,7 +263,8 @@ final class TidyModel {
         progress = .init()
         let planner = TidyPlanner(settings: settings)
         let url = folder.url
-        Task {
+        readTasks[folder.path]?.cancel()
+        readTasks[folder.path] = Task {
             // Put the files on the desk right away; reading them takes longer.
             deskPreview[folder.path] = await Task.detached(priority: .userInitiated) { Self.listFiles(in: url) }.value
             let poller = Task { @MainActor [weak self] in
@@ -251,12 +276,33 @@ final class TidyModel {
             }
             let plan = await planner.plan(folder: folder.url, progress: tracker)
             poller.cancel()
+            // Stopped meanwhile: the result is thrown away (stopReading already put the folder back to idle).
+            guard !Task.isCancelled else { return }
+            readTasks[folder.path] = nil
+            // The destination or the rename/sort switches changed while it read: this plan is for old settings,
+            // and Sort would refuse it. Read again with the new ones.
+            if self.settings != settings {
+                phases[folder.path] = .idle
+                read(folder)
+                return
+            }
             deskOrder[folder.path] = (deskPreview[folder.path] ?? []).map(\.path)
             plans[folder.path] = plan
             phases[folder.path] = .ready
             deskPreview[folder.path] = nil
         }
     }
+
+    /// Stop reading a folder (a big Downloads can take a while): back to where it was before.
+    func stopReading(_ folder: TidyFolder) {
+        guard phase(folder) == .reading else { return }
+        readTasks[folder.path]?.cancel()
+        readTasks[folder.path] = nil
+        deskPreview[folder.path] = nil
+        phases[folder.path] = .idle
+    }
+
+    @ObservationIgnored private var readTasks: [String: Task<Void, Never>] = [:]
 
     /// The files on the desk, in the order they lay there while Kipple read them (then the rest of the plan).
     func deskItems(_ folder: TidyFolder) -> [TidyItem] {
@@ -301,6 +347,7 @@ final class TidyModel {
         let ids = Set(items.map(\.id))
         for i in plan.items.indices where ids.contains(plan.items[i].id) { plan.items[i].isIncluded = included }
         plans[folder.path] = plan
+        editedFolders.insert(folder.path)
     }
 
     /// Something is moving files right now (Quit asks first).
@@ -351,9 +398,13 @@ final class TidyModel {
         }
     }
 
+    /// Folders whose plan the user changed by hand (a rename, a tick): reading again would throw that away.
+    private(set) var editedFolders: Set<String> = []
+
     private func update(_ item: TidyItem, in folder: TidyFolder, _ change: (inout TidyItem) -> Void) {
         guard var plan = plans[folder.path], let i = plan.items.firstIndex(where: { $0.id == item.id }) else { return }
         change(&plan.items[i])
+        editedFolders.insert(folder.path)
         // A rename or a new folder can clash with another file headed to the same place: number it now, so the
         // list shows the name it will really get ("Invoice 2.pdf"), like Finder would.
         let me = plan.items[i]
@@ -380,6 +431,12 @@ final class TidyModel {
         guard let plan = plans[folder.path], let settings else { return }
         phases[folder.path] = .applying
         let root = settings.destination.root(for: folder.url, home: FileManager.default.homeDirectoryForCurrentUser)
+        if let problem = Self.missingDrive(for: root) {
+            phases[folder.path] = .ready
+            lastFolderPath = folder.path
+            lastFailures = [problem]
+            return
+        }
         let applier = TidyApplier(history: history, allowedSources: [folder.url], allowedDestinations: [root, folder.url])
         let items = plan.changes
         lastAppliedFolder = folder
@@ -454,6 +511,8 @@ final class TidyModel {
             AutoTidyWatcher.leaveAlone(batch.changes.map(\.from))
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
             undoFailures[batch.id] = lastFailures.isEmpty ? nil : lastFailures
+            let renamed = report.renamed.map { "\(($0.change.from as NSString).lastPathComponent) came back as \($0.newName)" }
+            undoRenamed[batch.id] = renamed.isEmpty ? nil : renamed
             if let folder = lastAppliedFolder, lastBatch?.id == batch.id { lastFolderPath = folder.path }
             let wasLast = lastBatch?.id == batch.id
             if wasLast { lastBatch = nil }
@@ -636,7 +695,8 @@ final class TidyModel {
     /// Takes a folder off the sidebar (its files stay as they are). If it was open, Storage shows instead.
     func removeFolder(_ folder: TidyFolder) {
         // Not while its files are being moved: the History needs that sort to finish.
-        guard folders.count > 1, phases[folder.path] != .applying, phases[folder.path] != .reading else { return }
+        guard folders.count > 1, phases[folder.path] != .applying else { return }
+        stopReading(folder)
         folders.removeAll { $0 == folder }
         if app?.sidebarSelection == .tidy(folder.path) { app?.sidebarSelection = .storage }
     }
@@ -647,7 +707,24 @@ final class TidyModel {
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.prompt = "Put Sorted Files Here"
-        return panel.runModal() == .OK ? panel.url.map { .custom(path: $0.path) } : nil
+        guard panel.runModal() == .OK, let url = panel.url else { return nil }
+        // The same rules as a folder to tidy: never inside the Photos library, the system, an app…
+        if let reason = Self.refusal(forTidying: url) {
+            let alert = NSAlert()
+            alert.messageText = "Kipple won't put files there"
+            alert.informativeText = reason
+            alert.runModal()
+            return nil
+        }
+        return .custom(path: url.path)
+    }
+
+    /// The destination is on a drive that isn't connected: one plain sentence instead of a failure per file.
+    nonisolated static func missingDrive(for root: URL) -> String? {
+        let parts = root.standardizedFileURL.pathComponents
+        guard parts.count >= 3, parts[1] == "Volumes" else { return nil }
+        return FileManager.default.fileExists(atPath: "/Volumes/" + parts[2]) ? nil
+            : "The drive “\(parts[2])” isn't connected. Connect it, or choose another place for sorted files in Settings."
     }
 
     // MARK: Persistence
@@ -805,6 +882,8 @@ final class AutoTidyWatcher {
 
     private func run(folder: URL) async {
         guard !running, let model, model.isPro, var settings = model.settings else { return }
+        // A sort or a Duplicates clean is moving files right now: never at the same time (the next look catches up).
+        guard !model.isBusy else { return }
         running = true
         defer { running = false; Self.isBusy = false }
         // Leave new downloads alone for ten minutes: the browser's "show in folder" and the Downloads stack still
@@ -828,10 +907,23 @@ final class AutoTidyWatcher {
         guard !confident.isEmpty else { return }
         Self.isBusy = true
         let root = settings.destination.root(for: folder, home: FileManager.default.homeDirectoryForCurrentUser)
+        // Drive not connected: try again at the next look, and say so once on the card.
+        if let problem = TidyModel.missingDrive(for: root) {
+            model.autoTidyNote = problem
+            return
+        }
         let report = await TidyApplier(history: model.history, allowedSources: [folder], allowedDestinations: [root, folder])
             .apply(confident, title: "Auto-tidied \(folder.lastPathComponent)", automatic: true)
         await model.loadHistory()
         let n = report.batch.changes.count
+        if let problem = report.historyError {
+            model.autoTidyNote = problem
+        } else if !report.failed.isEmpty {
+            let first = report.failed[0]
+            model.autoTidyNote = "\(report.failed.count) file\(report.failed.count == 1 ? "" : "s") couldn't move: \(first.item.oldName): \(first.reason)"
+        } else if n > 0 {
+            model.autoTidyNote = nil
+        }
         guard n > 0 else { return }
         model.folderChanged(folder)
         let content = UNMutableNotificationContent()

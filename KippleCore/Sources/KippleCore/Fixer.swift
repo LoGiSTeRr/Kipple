@@ -237,7 +237,14 @@ public final class Fixer: Sendable {
                 // Kipple empties its user's own Trash itself, item by item: exactly what the confirmation showed
                 // (Finder's "empty trash" would also clear other drives' Trash), without holding up the window.
                 let trash = home.appendingPathComponent(".Trash")
-                let (before, left) = Self.emptyFolder(trash)
+                guard let emptied = Self.emptyFolder(trash) else {
+                    // Couldn't even look inside (no Full Disk Access): never report an empty Trash that isn't.
+                    report.failed = plan.items.map {
+                        FixFailure(item: $0, reason: "Kipple can't open the Trash without Full Disk Access. Empty it in Finder: Control-click the Trash in the Dock and choose Empty Trash.")
+                    }
+                    break
+                }
+                let (before, left) = emptied
                 if before > 0 && left == before {
                     report.failed = plan.items.map {
                         FixFailure(item: $0, reason: "Nothing could be removed: \(left) item\(left == 1 ? " is" : "s are") locked or still in use. Quit the app using \(left == 1 ? "it" : "them") and try again.")
@@ -335,10 +342,14 @@ public final class Fixer: Sendable {
 
     /// Removes everything inside `folder` (not the folder). Returns how many items were there and how many stayed
     /// (locked, or still in use). Finder's bookkeeping files don't count.
-    static func emptyFolder(_ folder: URL) -> (before: Int, left: Int) {
+    /// Nil when the folder can't be read at all.
+    static func emptyFolder(_ folder: URL) -> (before: Int, left: Int)? {
         let fm = FileManager.default
         let skip: Set<String> = [".DS_Store", ".localized"]
-        let names = ((try? fm.contentsOfDirectory(atPath: folder.path)) ?? []).filter { !skip.contains($0) }
+        guard let all = try? fm.contentsOfDirectory(atPath: folder.path) else {
+            return fm.fileExists(atPath: folder.path) ? nil : (0, 0)   // no Trash folder yet: nothing to empty
+        }
+        let names = all.filter { !skip.contains($0) }
         var left = 0
         for name in names {
             do { try fm.removeItem(at: folder.appendingPathComponent(name)) } catch { left += 1 }

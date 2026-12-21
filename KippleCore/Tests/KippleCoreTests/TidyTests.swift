@@ -491,6 +491,20 @@ final class TidyFlowTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: inside.path))
     }
 
+    func testChangingOnlyCapitalsKeepsTheName() async throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        let file = try home.makeFile("Downloads/invoice.pdf", bytes: 10)
+        let history = ChangeHistory(fileURL: home.path("History.json"))
+        let applier = TidyApplier(history: history, allowedSources: [downloads], allowedDestinations: [downloads])
+        let item = TidyItem(source: file, insight: Insight(kind: .invoice, confidence: 1), status: .ready,
+                            newName: "Invoice.pdf", destinationFolder: downloads, size: 10, isIncluded: true)
+        let report = await applier.apply([item], title: "t")
+        XCTAssertTrue(report.failed.isEmpty, "\(report.failed.map(\.reason))")
+        let names = try FileManager.default.contentsOfDirectory(atPath: downloads.path).filter { !$0.hasPrefix(".") }
+        XCTAssertEqual(names, ["Invoice.pdf"], "not \"Invoice 2.pdf\"")
+    }
+
     func testCollidingNewNamesAreNumbered() {
         let folder = URL(fileURLWithPath: "/tmp/Invoices")
         func item(_ old: String) -> TidyItem {
@@ -501,7 +515,7 @@ final class TidyFlowTests: XCTestCase {
         XCTAssertEqual(resolved.map(\.newName), ["Amazon invoice.pdf", "Amazon invoice 2.pdf", "Amazon invoice 3.pdf"])
     }
 
-    func testUndoRefusesToOverwrite() async throws {
+    func testUndoNeverOverwritesItComesBackUnderAFreeName() async throws {
         let home = try TempHome()
         let history = ChangeHistory(fileURL: home.path("History.json"))
         let moved = try home.makeFile("Documents/new.pdf", bytes: 5)
@@ -509,8 +523,11 @@ final class TidyFlowTests: XCTestCase {
         let change = FileChange(kind: .rename, from: home.path("Downloads/old.pdf").path, to: moved.path, bytes: 5)
         try await history.record(ChangeBatch(title: "t", changes: [change]))
         let report = await history.undo(change: change.id)
-        XCTAssertTrue(report.failed.first?.reason.hasPrefix("Another file is now at") == true)
-        XCTAssertTrue(FileManager.default.fileExists(atPath: moved.path))
+        XCTAssertTrue(report.failed.isEmpty)
+        XCTAssertEqual(report.renamed.map(\.newName), ["old 2.pdf"])
+        XCTAssertEqual(try Data(contentsOf: home.path("Downloads/old.pdf")).count, 7, "the newcomer is untouched")
+        XCTAssertEqual(try Data(contentsOf: home.path("Downloads/old 2.pdf")).count, 5)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: moved.path))
     }
 }
 

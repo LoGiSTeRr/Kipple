@@ -49,6 +49,15 @@ final class PathGuardTests: XCTestCase {
 
     // MARK: Outside the allow-list
 
+    func testACulpritsOwnExclusionsAreRefusedToo() throws {
+        let caches = Culprit(id: "caches2", name: "Caches", summary: "s", detector: .appCaches, paths: ["~/Library/Caches"],
+                             excludePaths: ["~/Library/Caches/com.apple.*", "~/Library/Caches/JetBrains"])
+        let guarded = PathGuard(culprits: [caches], home: home.url)
+        XCTAssertEqual(guarded.check(home.path("Library/Caches/com.example.app"), culpritID: "caches2"), .allowed)
+        XCTAssertNotEqual(guarded.check(home.path("Library/Caches/JetBrains"), culpritID: "caches2"), .allowed)
+        XCTAssertNotEqual(guarded.check(home.path("Library/Caches/com.apple.Safari"), culpritID: "caches2"), .allowed)
+    }
+
     func testRefusesPathsOutsideTheAllowList() {
         XCTAssertFalse(check("Documents/thesis.pages", "caches").isAllowed)
         XCTAssertFalse(check("Desktop/photo.jpg", "dd").isAllowed)

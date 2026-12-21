@@ -76,8 +76,10 @@ final class ScannerTests: XCTestCase {
             try home.makeFile("Library/Application Support/\(name)/data.bin", bytes: 1_000)
         }
         for name in ["com.gone.app", "com.installed.app", "com.apple.something", "Plain Folder"] {
-            try FileManager.default.setAttributes([.modificationDate: old],
-                                                  ofItemAtPath: home.path("Library/Application Support/\(name)").path)
+            // Old inside and out: the newest file decides, not just the folder's own date.
+            for path in ["Library/Application Support/\(name)/data.bin", "Library/Application Support/\(name)"] {
+                try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: home.path(path).path)
+            }
         }
         let culprit = Culprit(id: "l", name: "L", summary: "s", risk: .review, detector: .leftovers,
                               paths: ["~/Library/Application Support", "~/Library/Containers"])
@@ -86,16 +88,32 @@ final class ScannerTests: XCTestCase {
                                                     claimed: [])
         XCTAssertEqual(resolved.result.items.map(\.title), ["com.gone.app"])
         XCTAssertFalse(resolved.result.items.first?.isSuggested ?? true)
-        XCTAssertNil(resolved.result.items.first?.subtitle, "the row shows the date once, from `modified`")
+        XCTAssertEqual(resolved.result.items.first?.subtitle, "Application Support", "which part of the Library; the date shows once, from `modified`")
         XCTAssertNotNil(resolved.result.items.first?.modified)
+    }
+
+    func testAFolderWithAFreshFileDeepInsideIsNotALeftover() throws {
+        let home = try TempHome()
+        let old = Date().addingTimeInterval(-200 * 86_400)
+        try home.makeFile("Library/Application Support/com.gone.butbusy/db/store.sqlite", bytes: 1_000)  // written today
+        for path in ["Library/Application Support/com.gone.butbusy/db", "Library/Application Support/com.gone.butbusy"] {
+            try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: home.path(path).path)
+        }
+        let culprit = Culprit(id: "l", name: "L", summary: "s", risk: .review, detector: .leftovers,
+                              paths: ["~/Library/Application Support"])
+        let resolved = DiskScanner.resolveLeftovers(culprit, env: env(home, fda: false),
+                                                    installed: InstalledAppIndex(bundleIDs: []), claimed: [])
+        XCTAssertTrue(resolved.result.items.isEmpty, "something still writes inside it every day")
     }
 
     func testLeftoversNeedThreeMonthsOfSilence() throws {
         let home = try TempHome()
         for (name, days) in [("com.gone.twomonths", 60.0), ("com.gone.fourmonths", 120.0)] {
             try home.makeFile("Library/Application Support/\(name)/data.bin", bytes: 1_000)
-            try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-days * 86_400)],
-                                                  ofItemAtPath: home.path("Library/Application Support/\(name)").path)
+            for path in ["Library/Application Support/\(name)/data.bin", "Library/Application Support/\(name)"] {
+                try FileManager.default.setAttributes([.modificationDate: Date().addingTimeInterval(-days * 86_400)],
+                                                      ofItemAtPath: home.path(path).path)
+            }
         }
         let culprit = Culprit(id: "l", name: "L", summary: "s", risk: .review, detector: .leftovers,
                               paths: ["~/Library/Application Support"])

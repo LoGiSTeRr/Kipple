@@ -278,6 +278,15 @@ struct ItemRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(traits)
+        .accessibilityValue(selectable ? (isSelected ? "Selected" : "Not selected") : "")
+        .accessibilityAction { if selectable { toggle() } }
+        // Tab reaches it, Space or Return ticks it (with Keyboard navigation on in System Settings).
+        .focusable(selectable, interactions: .activate)
+        .onKeyPress(keys: [.space, .return]) { _ in
+            guard selectable else { return .ignored }
+            toggle()
+            return .handled
+        }
     }
 
     private var traits: AccessibilityTraits {
@@ -634,7 +643,7 @@ struct LicenseView: View {
             // Opened from a kipple://activate link: the key is already filled in.
             if let pending = model.takePendingKey() { key = pending }
             guard !lifted else { return }
-            withAnimation(.spring(duration: 0.6, bounce: 0.3).delay(0.15)) { lifted = true }
+            withAnimation(Motion.spring(.spring(duration: 0.6, bounce: 0.3).delay(0.15))) { lifted = true }
         }
     }
 

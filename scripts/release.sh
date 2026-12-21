@@ -113,8 +113,20 @@ step "Creating DMG"
 STAGE="$BUILD/dmg"
 mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"
-ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "Kipple" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+# A window that says what to do: Kipple on the left, Applications on the right, an arrow and one line between
+# (scripts/make-dmg-background.py draws it; the positions here match its arrow). If the pretty version can't be
+# made (create-dmg drives Finder, which a CI Mac sometimes refuses), the plain one still ships.
+BG="$BUILD/dmg-background.tiff"
+tiffutil -cathidpicheck scripts/dmg/background.png scripts/dmg/background@2x.png -out "$BG" >/dev/null 2>&1 || BG=""
+rm -f "$DMG"
+if command -v create-dmg >/dev/null && [ -n "$BG" ] && create-dmg      --volname "Kipple" --background "$BG" --window-pos 200 120 --window-size 600 400      --icon-size 112 --icon "Kipple.app" 150 190 --hide-extension "Kipple.app"      --app-drop-link 450 190 --no-internet-enable "$DMG" "$STAGE"; then
+  echo "DMG with the drag-to-Applications window"
+else
+  echo "warning: plain DMG (create-dmg unavailable or failed)"
+  rm -f "$DMG"
+  ln -sfn /Applications "$STAGE/Applications"
+  hdiutil create -volname "Kipple" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+fi
 codesign --sign "$DEVELOPER_ID_APPLICATION" --timestamp "$DMG"
 
 if [ "${SKIP_NOTARIZE:-0}" != "1" ]; then

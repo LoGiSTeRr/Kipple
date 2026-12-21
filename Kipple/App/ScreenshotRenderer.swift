@@ -541,10 +541,10 @@ struct SampleData {
         }
         let items = [
             item("168623.pdf", "Kitepost Hosting invoice $1,511.52 2026-10-09.pdf", .invoice, "Kitepost Hosting", "1511.52", "$", date(2026, 10, 9)),
-            item("document (20).pdf", "Western Power bill £84.20 2026-10-29.pdf", .invoice, "Western Power", "84.20", "£", date(2026, 10, 29)),
+            item("document (20).pdf", "Western Power invoice £84.20 2026-10-29.pdf", .invoice, "Western Power", "84.20", "£", date(2026, 10, 29)),
             item("Receipt_9217889.pdf", "ZipRide receipt €27.75 2026-11-02.pdf", .receipt, "ZipRide", "27.75", "€", date(2026, 11, 2)),
             item("document.pdf", "Indus Airways ticket 2026-11-16.pdf", .ticket, "Indus Airways", nil, "$", date(2026, 11, 16)),
-            item("scan0004.pdf", "Lease agreement 2026-09-01.pdf", .contract, nil, nil, "$", date(2026, 9, 1)),
+            item("scan0004.pdf", "Contract 2026-09-01.pdf", .contract, nil, nil, "$", date(2026, 9, 1)),
             item("statement_oct.pdf", "Northbank bank statement 2026-10-31.pdf", .bankStatement, "Northbank", nil, "$", date(2026, 10, 31)),
             item("IMG_4240.HEIC", "Photo 2026-11-04 at 19.22.10.HEIC", .photo, nil, nil, "$", date(2026, 11, 4)),
             item("Screenshot 2026-11-28 at 10.14.03.png", nil, .screenshot, status: .nameKept),

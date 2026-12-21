@@ -73,8 +73,8 @@ window.KIPPLE_CATALOG = {
       "name": "Broken simulators",
       "category": "developer",
       "symbol": "iphone.slash",
-      "summary": "Simulators for iOS versions you no longer have installed. They can't run anymore.",
-      "explanation": "When Xcode updates, simulators for removed iOS versions stay behind with their apps and data, but they can never start again. Xcode's own tool removes them.",
+      "summary": "Simulators for iOS versions you no longer have installed. They can't run unless you reinstall that version.",
+      "explanation": "When Xcode updates, simulators for removed iOS versions stay behind with their apps and data. They can't start unless you reinstall that iOS version. Xcode's own tool removes them, and with them the test apps and data inside.",
       "risk": "safe",
       "guideSteps": [
         "Open Xcode › Window › Devices and Simulators.",
@@ -84,7 +84,7 @@ window.KIPPLE_CATALOG = {
       "action": "simctlDeleteUnavailable",
       "detector": "unavailableSimulators",
       "paths": ["~/Library/Developer/CoreSimulator/Devices"],
-      "confirmation": "Kipple will ask Xcode to delete these simulators (it runs `simctl delete unavailable`). They don't go to the Trash, because Xcode manages them itself. They're already unusable, so nothing you use stops working.",
+      "confirmation": "Kipple will ask Xcode to delete these simulators. They don't go to the Trash, because Xcode manages them itself. They can't start without an iOS version you no longer have, so nothing you use stops working.",
       "minimumBytes": 10000000,
       "verification": "`simctl delete unavailable` is a long-standing simctl subcommand. Requires full Xcode (not just Command Line Tools)."
     },
@@ -103,7 +103,7 @@ window.KIPPLE_CATALOG = {
       "fix": "action",
       "action": "simctlDeleteRuntimes",
       "detector": "simulatorRuntimes",
-      "confirmation": "Kipple will ask Xcode to delete the selected simulator versions (it runs `simctl runtime delete`). They don't go to the Trash; you can download them again from Xcode › Settings › Components.",
+      "confirmation": "Kipple will ask Xcode to delete the selected simulator versions. They don't go to the Trash; you can download them again from Xcode › Settings › Components.",
       "minimumBytes": 0,
       "verification": "`simctl runtime list -j` and `simctl runtime delete` exist since Xcode 14."
     },
@@ -208,7 +208,7 @@ window.KIPPLE_CATALOG = {
       "symbol": "arrow.down.app",
       "summary": "Installers for macOS versions you already installed (or never did).",
       "explanation": "These 'Install macOS' apps are 12 to 15 GB each. They're only needed to install that version of macOS. You can download them again from the App Store if you ever need one.",
-      "risk": "safe",
+      "risk": "review",
       "guideSteps": [
         "Open Finder › Applications.",
         "Drag “Install macOS …” to the Trash. It's only the installer: the macOS you're using stays.",
@@ -264,7 +264,7 @@ window.KIPPLE_CATALOG = {
       "itemize": "whole",
       "paths": ["~/.Trash"],
       "pathLabels": { "~/.Trash": "Everything in the Trash" },
-      "confirmation": "Finder will empty the Trash. Everything in it is deleted for good and can't be put back.",
+      "confirmation": "Kipple will empty your Trash. Everything in it is deleted for good and can't be put back.",
       "needsFullDiskAccess": true,
       "minimumBytes": 1000000,
       "verification": "Reading ~/.Trash needs Full Disk Access on macOS 10.15+. Emptying is done by Finder."
@@ -295,7 +295,7 @@ window.KIPPLE_CATALOG = {
       "category": "appData",
       "symbol": "bubble.left.and.bubble.right",
       "summary": "Every photo, video and voice message from your WhatsApp chats.",
-      "explanation": "WhatsApp saves every photo, video and voice note from every chat on this Mac. Group chats add up fast. Removing them frees space but they disappear from WhatsApp on this Mac. They stay on your phone. The best way is WhatsApp › Settings › Storage, where you can remove media chat by chat.",
+      "explanation": "WhatsApp saves every photo, video and voice note from every chat on this Mac. Group chats add up fast. Removing them frees space but they disappear from WhatsApp on this Mac. They may still be on your phone, but not always: check there before removing chats you care about. The best way is WhatsApp › Settings › Storage, where you can remove media chat by chat.",
       "risk": "review",
       "fix": "trash",
       "detector": "paths",
@@ -316,7 +316,7 @@ window.KIPPLE_CATALOG = {
       "category": "appData",
       "symbol": "paperclip",
       "summary": "Copies of email attachments made each time you opened one.",
-      "explanation": "When you open an attachment in Mail, a copy is saved here. Mail rarely cleans these up. Removing them is safe; your emails and their attachments stay in Mail.",
+      "explanation": "When you open an attachment in Mail, a copy is saved here. Mail rarely cleans these up. Your emails and their attachments stay in Mail, but if you edited an attachment and saved it here (a filled-in form, say), that edit exists only in this copy: look before removing.",
       "risk": "review",
       "fix": "trash",
       "detector": "paths",
@@ -389,7 +389,7 @@ window.KIPPLE_CATALOG = {
         "Click the bug icon (Troubleshoot) or go to Settings › Resources.",
         "Start with Images: remove the ones you don't use. 'Clean / Purge data' deletes everything, including containers' databases and volumes, so only use it if nothing in Docker matters to you."
       ],
-      "confirmation": "Kipple will run Docker's own cleanup (`docker system prune`). It deletes stopped containers, unused networks, dangling images and build cache. Running containers and images they use are kept. Anything saved inside a stopped container goes with it. This can't be undone.",
+      "confirmation": "Kipple will run Docker's own cleanup. It deletes stopped containers, unused networks, dangling images and build cache. Running containers and images they use are kept. Anything saved inside a stopped container goes with it. This can't be undone.",
       "minimumBytes": 500000000,
       "verification": "Docker Desktop 4.x keeps Docker.raw under this folder. The file is sparse; measured size is real disk use."
     },
@@ -449,7 +449,7 @@ window.KIPPLE_CATALOG = {
       "fix": "action",
       "action": "tmutilDeleteSnapshots",
       "detector": "timeMachineSnapshots",
-      "confirmation": "Kipple will ask macOS to delete these local snapshots (it runs `tmutil deletelocalsnapshots`). They can't be put back. Your backups on your Time Machine drive are not affected.",
+      "confirmation": "Kipple will ask macOS to delete these local snapshots. They can't be put back. Your backups on your Time Machine drive are not affected.",
       "needsAdmin": true,
       "adminReason": "Deleting snapshots is something only an administrator may do, so macOS will ask for your password.",
       "minimumBytes": 0,

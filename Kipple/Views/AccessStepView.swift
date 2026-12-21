@@ -14,6 +14,8 @@ struct AccessStepView: View {
     @State private var waitedLong = false
 
     var body: some View {
+        // Centred in the window like the welcome screen; it scrolls only when the window is too short.
+        GeometryReader { window in
         ScrollView {
             VStack(spacing: 24) {
                 VStack(spacing: 8) {
@@ -100,7 +102,8 @@ struct AccessStepView: View {
             }
             .padding(.horizontal, 40)
             .padding(.vertical, 48)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: window.size.height)
+        }
         }
         .background(Paper.background)
         .sheet(isPresented: $askingForHelp) {
@@ -121,7 +124,7 @@ struct AccessStepView: View {
         .animation(.easeInOut(duration: 0.25), value: opened)
         .onAppear {
             guard !appeared else { return }
-            withAnimation(.spring(duration: 0.6, bounce: 0.3)) { appeared = true }
+            withAnimation(Motion.spring(.spring(duration: 0.6, bounce: 0.3))) { appeared = true }
         }
         .task {
             guard !model.isPreview else { return }

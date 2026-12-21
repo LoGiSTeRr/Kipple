@@ -156,8 +156,12 @@ struct AutoTidyCard: View {
                 .foregroundStyle(tidy.autoTidyEnabled ? Paper.accent : Paper.muted)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Auto-tidy Downloads").font(.callout.weight(.medium))
-                Text(tidy.autoTidyEnabled ? "New files get sorted" : (model.isPro ? "Off" : "Pro"))
-                    .font(.caption).foregroundStyle(Paper.muted)
+                if tidy.autoTidyEnabled, let note = tidy.autoTidyNote {
+                    Text(note).font(.caption).foregroundStyle(Paper.amber).lineLimit(2).help(note)
+                } else {
+                    Text(tidy.autoTidyEnabled ? (model.isPro ? "New files get sorted" : "Paused: needs Pro") : (model.isPro ? "Off" : "Pro"))
+                        .font(.caption).foregroundStyle(Paper.muted)
+                }
             }
             Spacer()
             Toggle("", isOn: $tidy.autoTidySwitch)
@@ -227,7 +231,7 @@ struct WelcomeView: View {
 
             HStack(spacing: 12) {
                 promise("internaldrive", Paper.accent, "Explains space")
-                promise("text.viewfinder", Color(nsColor: Paper.hex(0x8475BD)), "Names files")
+                promise("tray.and.arrow.down.fill", Color(nsColor: Paper.hex(0x8475BD)), "Sorts Downloads")
                 promise("arrow.uturn.backward", Color(nsColor: Paper.hex(0x6C956D)), "Undo built in")
                 promise("lock.fill", Paper.amber, "Stays on your Mac")
             }
@@ -264,7 +268,7 @@ struct WelcomeView: View {
         .background(Paper.background)
         .onAppear {
             guard !appeared else { return }
-            withAnimation(.spring(duration: 0.7, bounce: 0.35)) { appeared = true }
+            withAnimation(Motion.spring(.spring(duration: 0.7, bounce: 0.35))) { appeared = true }
         }
     }
 

@@ -27,10 +27,10 @@ ask for Full Disk Access again after each new test build.
    a big grey stone? Click a few. Drag one onto the Trash.
 3. Open a few things in the list below. Are the explanations clear? Anything wrong or scary?
 4. Open **Get Kipple Pro** in the sidebar, then close it three ways: **Not now**, the **✕** in its corner, and Esc.
-5. Open **Talk to Daniel** (bottom of the sidebar) and send anything: a bug, an idea, "hi". Until the support server
-   is live it opens a ready-to-send email instead.
-5. **Clean up** something small and safe (app caches are fine). Then click **Put Back**. Did everything come back?
-6. Empty the Trash from the bin, if you're comfortable with that.
+5. Open **Talk to Daniel** (bottom of the sidebar, or Help › Talk to Daniel) and send anything: a bug, an idea,
+   "hi". Daniel's reply shows up right there.
+6. **Clean up** something small and safe (app caches are fine). Then click **Put Back**. Did everything come back?
+7. Empty the Trash from the bin, if you're comfortable with that.
 
 **Tidy (the desk)**
 1. Click **Downloads** in the sidebar. Choose where sorted files should go.

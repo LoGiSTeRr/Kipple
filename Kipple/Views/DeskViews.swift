@@ -444,7 +444,7 @@ struct DeskPrompt: View {
                     Fact("lock.fill", "On this Mac"), Fact("hand.raised.fill", "Nothing moves yet", tint: Paper.amber),
                 ])
                 Text("macOS may ask to let Kipple see this folder: click OK.")
-                    .font(.caption).foregroundStyle(Paper.muted.opacity(0.8))
+                    .font(.caption).foregroundStyle(Paper.muted)
             }
             .frame(maxWidth: 420, alignment: .leading)
         }
@@ -847,8 +847,8 @@ struct ShelfFolder: View {
         .onHover { on in
             if on { open = name } else if open == name { open = nil }
         }
-        .animation(.spring(duration: 0.4, bounce: 0.3), value: isOpen)
-        .animation(.spring(duration: 0.4), value: peeking.count)
+        .animation(Motion.spring(.spring(duration: 0.4, bounce: 0.3)), value: isOpen)
+        .animation(Motion.spring(.spring(duration: 0.4)), value: peeking.count)
         .help(helpText)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name) folder, \(countText)")
@@ -942,12 +942,15 @@ struct TidyHeader: View {
     let folder: TidyFolder
     @Environment(TidyModel.self) private var tidy
     @Environment(AppModel.self) private var app
+    @State private var confirmingReread = false
 
     var body: some View {
         let phase = tidy.phase(folder)
         HStack(alignment: .top, spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
                 title(phase).font(.serif(34)).foregroundStyle(Paper.ink).contentTransition(.opacity)
+                    .lineLimit(2).minimumScaleFactor(0.8)   // narrow windows: two lines, never "ready to…"
+                    .fixedSize(horizontal: false, vertical: true)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
@@ -1030,12 +1033,23 @@ struct TidyHeader: View {
             case .idle:
                 Button { tidy.read(folder) } label: { Label("Read the files", systemImage: "text.viewfinder") }
                     .buttonStyle(InkButtonStyle())
-            case .reading, .applying:
+            case .reading:
+                ProgressView().controlSize(.small)
+                Button("Stop") { tidy.stopReading(folder) }
+                    .buttonStyle(LineButtonStyle())
+            case .applying:
                 ProgressView().controlSize(.small)
             case .ready:
                 let n = tidy.plan(folder)?.changes.count ?? 0
-                Button("Read Again") { tidy.read(folder) }
-                    .buttonStyle(LineButtonStyle())
+                Button("Read Again") {
+                    if tidy.editedFolders.contains(folder.path) { confirmingReread = true } else { tidy.read(folder) }
+                }
+                .buttonStyle(LineButtonStyle())
+                .confirmationDialog("Read \(folder.name) again?", isPresented: $confirmingReread) {
+                    Button("Read Again") { tidy.read(folder) }
+                } message: {
+                    Text("The names you changed and the files you ticked or unticked here start over.")
+                }
                 Button { tidy.apply(folder) } label: {
                     Label("Sort \(n) file\(n == 1 ? "" : "s")", systemImage: app.isPro ? "tray.and.arrow.down" : "lock.fill")
                 }

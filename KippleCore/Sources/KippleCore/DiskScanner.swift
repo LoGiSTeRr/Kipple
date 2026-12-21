@@ -112,7 +112,9 @@ public final class DiskScanner: Sendable {
             + jobs.filter { if case .context = $0.target { false } else { true } }
 
         // 3. Measure with bounded concurrency.
-        let width = max(4, ProcessInfo.processInfo.activeProcessorCount)
+        // Each walk blocks its thread for as long as it runs. Two cores stay free for the window, the jar and
+        // everything else the app does meanwhile (Swift's shared pool has one thread per core), at utility priority.
+        let width = max(2, ProcessInfo.processInfo.activeProcessorCount - 2)
         let allJobs = jobs
         let measurements = try await withThrowingTaskGroup(
             of: (Int, SizeMeasurement).self, returning: [SizeMeasurement].self
@@ -121,7 +123,7 @@ public final class DiskScanner: Sendable {
             var next = 0
             func enqueue(_ i: Int) {
                 let job = allJobs[i]
-                group.addTask {
+                group.addTask(priority: .utility) {
                     let m = SizeMeasurer.measure(job.url, excluding: job.excluding,
                                                  trackPlaceholders: job.trackPlaceholders, progress: progress)
                     progress.completeJob(name: job.name)
@@ -333,7 +335,9 @@ public final class DiskScanner: Sendable {
                     // Second opinion: macOS knows the app somewhere Kipple didn't look (another drive, a custom folder).
                     if installed.asksSystem && InstalledAppIndex.knownToSystem(name) { continue }
                     // The row shows the date once, from `modified` ("changed 29 Jul 2022").
-                    items.append(ScanItem(id: kid.path, title: name, url: kid,
+                    // Which part of the Library it's in, so "com.vendor.app" has some context.
+                    let place = url.lastPathComponent == "Containers" ? "App container" : url.lastPathComponent
+                    items.append(ScanItem(id: kid.path, title: name, subtitle: place, url: kid,
                                           bundleID: name, modified: modified, isSuggested: false))
                 }
             }

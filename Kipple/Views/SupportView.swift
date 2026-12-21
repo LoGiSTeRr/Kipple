@@ -35,6 +35,10 @@ struct SupportView: View {
                     .frame(maxWidth: 760)
                     .frame(maxWidth: .infinity)
                 }
+                // A long conversation opens at its end, where Daniel's latest reply is.
+                .onAppear {
+                    if let last = support.messages.last { proxy.scrollTo(last.id, anchor: .bottom) }
+                }
                 .onChange(of: support.messages.count) { _, _ in
                     if let last = support.messages.last { withAnimation { proxy.scrollTo(last.id, anchor: .bottom) } }
                     if NSApp.isActive { support.markSeen() }
@@ -108,7 +112,9 @@ struct SupportView: View {
 
     private func starter(_ symbol: String, _ title: String, _ text: String) -> some View {
         Button {
-            model.support.draft = text
+            // A chip starts the message; it never replaces what's already written.
+            let old = model.support.draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            model.support.draft = old.isEmpty ? text : text + old
             writing = true
         } label: {
             Label(title, systemImage: symbol)
@@ -164,6 +170,7 @@ struct SupportView: View {
                     .accessibilityLabel("Message to Daniel")
                     .font(.body)
                     .scrollContentBackground(.hidden)
+                    .scrollIndicators(.never)   // no empty scroller track in a short message
                     .focused($writing)
                     .frame(minHeight: 64, maxHeight: 150)
                     .fixedSize(horizontal: false, vertical: true)
@@ -187,7 +194,7 @@ struct SupportView: View {
                                         tint: support.attachDetails ? Paper.accent : Paper.muted))
                 }
                 .buttonStyle(.plain)
-                .help(support.details.map { "\($0.0): \($0.1)" }.joined(separator: "\n") + "\n\nClick to switch off.")
+                .help(support.details.map { "\($0.0): \($0.1)" }.joined(separator: "\n") + (support.attachDetails ? "\n\nClick to leave these out." : "\n\nNot sent. Click to include them."))
                 Spacer()
                 if support.sending { ProgressView().controlSize(.small) }
                 Button {
@@ -205,6 +212,11 @@ struct SupportView: View {
             if support.tooLong {
                 Label("\(support.draftLength) of \(SupportModel.maxLength) characters: a little shorter, please.",
                       systemImage: "exclamationmark.circle.fill")
+                    .font(.callout).foregroundStyle(Paper.amber)
+            }
+            if !support.emailLooksValid {
+                Label("That email address doesn't look right. Fix it, or leave it empty: replies still appear here.",
+                      systemImage: "envelope.badge.fill")
                     .font(.callout).foregroundStyle(Paper.amber)
             }
             if let error = support.error {

@@ -50,3 +50,29 @@ Nothing in the app changes.
 
 Cloudflare's dashboard shows the Worker's requests and errors. `node check.mjs <server URL> <a test key>` checks
 it end to end.
+
+## Talk to Daniel (in-app messages)
+
+How it works, in one line: a message from the app arrives in Gmail as "Kipple · <first words>"; reply to that email
+and the answer appears in the person's app (and in their inbox, if they left an address). Details, logs and
+setup: server/support/README.md.
+
+- **Write above the quoted text.** Replies below the quote work too, but a reply that's only the quote isn't posted:
+  you get a "your reply wasn't posted" note instead, and can answer that.
+- **Attachments** they email are forwarded to you separately; they don't appear in the app.
+- **Waiting too long?** Every morning (07:00 UTC) a digest lists conversations whose last message is theirs and over
+  a day old. A notification that failed to reach you is retried every 10 minutes and flagged in the digest.
+- **Logs:** Cloudflare › Workers › kipple-support › Logs. They never contain message text or addresses.
+- **Delete a conversation** (they asked, or spam): the id is the part after `reply+` in the reply address, before
+  the dot. `cd server/support && npx wrangler kv key delete --binding THREADS <id> --remote`.
+
+Answers that come up often:
+
+- *"Kipple can't see everything."* "Open System Settings › Privacy & Security › Full Disk Access and switch Kipple
+  off and on again (after an update macOS sometimes needs that), then quit and reopen Kipple."
+- *"Where did my files go?"* "Everything Kipple cleans goes to the Trash first: click Put Back in Kipple, or open the
+  Trash and choose Put Back. Window › Removal Log shows exactly what moved where."
+- *"Tidy renamed my file."* "History in the sidebar › Undo puts it back under its old name and place."
+- *"My key doesn't arrive."* Check Whop for the membership, then `node resend-key.mjs` (see "I lost my key").
+- *"It asks for my password."* "Only for the few items marked with a key, in folders macOS protects. The dialog is
+  macOS's own; you can skip those items."

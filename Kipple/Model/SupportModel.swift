@@ -37,7 +37,10 @@ private struct ThreadResponse: Decodable {
 @MainActor
 @Observable
 final class SupportModel {
-    var messages: [SupportMessage] = []
+    /// Kept on this Mac too, so the conversation is there offline and at launch, before the server answers.
+    var messages: [SupportMessage] = SupportModel.cached() {
+        didSet { SupportModel.cache(messages) }
+    }
     var draft: String = UserDefaults.standard.string(forKey: "supportDraft") ?? "" {
         didSet { UserDefaults.standard.set(draft, forKey: "supportDraft") }
     }
@@ -45,7 +48,9 @@ final class SupportModel {
         didSet { UserDefaults.standard.set(email, forKey: Keys.email) }
     }
     /// Kipple's version, macOS, Free/Pro, Full Disk Access: helps answer, shown to the person before sending.
-    var attachDetails = true
+    var attachDetails: Bool = UserDefaults.standard.object(forKey: "supportAttachDetails") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(attachDetails, forKey: "supportAttachDetails") }
+    }
     private(set) var sending = false
     var error: String?
     /// Replies the person hasn't seen yet (the sidebar badge).
@@ -55,7 +60,20 @@ final class SupportModel {
     @ObservationIgnored private var lastSeenID: String? = UserDefaults.standard.string(forKey: Keys.seen)
 
     private enum Keys {
-        static let thread = "supportThread", email = "supportEmail", seen = "supportSeen"
+        static let thread = "supportThread", email = "supportEmail", seen = "supportSeen", messages = "supportMessages"
+    }
+
+    nonisolated private static func cached() -> [SupportMessage] {
+        guard let data = UserDefaults.standard.data(forKey: Keys.messages) else { return [] }
+        return (try? JSONDecoder().decode([SupportMessage].self, from: data)) ?? []
+    }
+
+    nonisolated private static func cache(_ messages: [SupportMessage]) {
+        #if DEBUG
+        // Screenshots and flow tests load made-up conversations: never into the real defaults.
+        if ProcessInfo.processInfo.environment["KIPPLE_RENDER_SCREENSHOTS"] != nil { return }
+        #endif
+        UserDefaults.standard.set(try? JSONEncoder().encode(messages), forKey: Keys.messages)
     }
 
     /// The support server (server/support). Empty in Info.plist: sending opens a pre-filled email instead.
@@ -234,7 +252,9 @@ final class SupportModel {
 
     /// From anywhere in the app ("Tell Daniel" next to an error): open the tab with a message started.
     func start(with text: String) {
-        if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { draft = text }
+        // An old draft is kept, and the new details go under it: neither is lost.
+        let old = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        draft = old.isEmpty ? text : old + "\n\n" + text
         app?.sidebarSelection = .support
     }
 

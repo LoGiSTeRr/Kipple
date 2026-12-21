@@ -79,7 +79,7 @@ jobs:
         run: echo "KEYCHAIN_PATH=$RUNNER_TEMP/kipple-signing.keychain-db" >> "$GITHUB_ENV"
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: brew install xcodegen create-dmg
 
       - name: Unit tests
         run: swift test --package-path KippleCore

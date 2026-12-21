@@ -174,6 +174,23 @@ final class FixerActionTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: home.path(".Trash/big.mov").path))
     }
 
+    func testATrashKippleCantOpenIsNeverReportedEmpty() async throws {
+        let home = try TempHome()
+        let kept = try home.makeFile(".Trash/kept.pdf", bytes: 10)
+        let trash = home.path(".Trash").path
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: trash)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: trash) }
+        let culprit = Culprit(id: "trash", name: "Trash", summary: "s", fix: .action, action: .emptyTrash,
+                              paths: ["~/.Trash"], confirmation: "c")
+        let fixer = Fixer(pathGuard: PathGuard(culprits: [culprit], home: home.url), privileged: FakePrivileged(),
+                          runner: RecordingRunner(), log: RemovalLog(fileURL: home.path("log.json")), home: home.url)
+        let report = await fixer.execute(FixPlan(culprit: culprit, items: [ScanItem(id: "t", title: "Trash", bytes: 42)]))
+        XCTAssertTrue(report.succeeded.isEmpty)
+        XCTAssertTrue(report.failed.first?.reason.contains("Full Disk Access") ?? false)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: trash)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: kept.path))
+    }
+
     func testATrashWhereNothingCouldGoIsNotASuccess() async throws {
         let home = try TempHome()
         let locked = try home.makeFile(".Trash/locked.pdf", bytes: 10)

@@ -140,7 +140,7 @@ struct DestinationChooser: View {
                     .font(.callout.monospaced())
                     .foregroundStyle(Paper.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(note).font(.caption).foregroundStyle(Paper.muted.opacity(0.8))
+                Text(note).font(.caption).foregroundStyle(Paper.muted)
                 Spacer(minLength: 0)
             }
             .padding(16)
@@ -188,10 +188,14 @@ struct TidyChanges: View {
                     .labelsHidden()
                     .frame(maxWidth: 440)
                     Spacer()
-                    if !items.isEmpty {
-                        let allIn = items.allSatisfy(\.isIncluded)
-                        Button(allIn ? "Leave these out" : "Include these") {
-                            tidy.setIncluded(!allIn, items: items, in: folder)
+                    // Only files that would change count: a "Not sure" file staying put shouldn't make every
+                    // visible row look ticked while the button still says Include.
+                    let changing = items.filter(\.changesSomething)
+                    if !changing.isEmpty {
+                        let allIn = changing.allSatisfy(\.isIncluded)
+                        let out = changing.filter { !$0.isIncluded }.count
+                        Button(allIn ? "Leave these out" : "Include \(out) more") {
+                            tidy.setIncluded(!allIn, items: changing, in: folder)
                         }
                         .buttonStyle(.plain).foregroundStyle(Paper.accent)
                         .help("Applies to the files shown with this filter")
@@ -237,6 +241,7 @@ struct TidyRow: View {
     @Environment(TidyModel.self) private var tidy
     @State private var editing = false
     @State private var draft = ""
+    @FocusState private var nameFocused: Bool
 
     var body: some View {
         HStack(spacing: 12) {
@@ -259,6 +264,8 @@ struct TidyRow: View {
                 if editing {
                     TextField("Name", text: $draft)
                         .textFieldStyle(.roundedBorder)
+                        .focused($nameFocused)
+                        .onAppear { nameFocused = true }   // ready to type the moment it opens
                         .onSubmit {
                             tidy.rename(item, to: draft, in: folder)
                             editing = false
@@ -280,7 +287,7 @@ struct TidyRow: View {
                         Label("Not sure what this is, so it stays as it is. Name it yourself with the pencil.", systemImage: "questionmark.circle")
                             .foregroundStyle(Paper.amber)
                     case .ready, .nameKept:
-                        Text(item.isRenamed ? "· \(item.insight.summary)" : item.insight.summary).foregroundStyle(Paper.muted.opacity(0.75))
+                        Text(item.isRenamed ? "· \(item.insight.summary)" : item.insight.summary).foregroundStyle(Paper.muted)
                     }
                 }
                 .font(.caption)
@@ -508,9 +515,10 @@ struct DuplicateGroupCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                CopiesStack(url: group.keep, count: group.files.count)
+                let keeper = tidy.duplicateKeep[group.id] ?? group.keep   // the one the user picked, not the first guess
+                CopiesStack(url: keeper, count: group.files.count)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(group.keep.lastPathComponent).font(.headline).lineLimit(1).truncationMode(.middle)
+                    Text(keeper.lastPathComponent).font(.headline).lineLimit(1).truncationMode(.middle)
                     Text(skipped ? "\(group.files.count) identical copies · all of them stay"
                                  : "\(group.files.count) identical copies · \(group.size.byteString) each")
                         .font(.caption).foregroundStyle(Paper.muted)
@@ -629,6 +637,8 @@ struct BatchCard: View {
     let batch: ChangeBatch
     @Environment(TidyModel.self) private var tidy
     @State private var expanded = false
+    @State private var hoveredChange: UUID?
+    @State private var confirmingUndo = false
 
     private var failures: [String] { tidy.undoFailures[batch.id] ?? [] }
 
@@ -656,11 +666,17 @@ struct BatchCard: View {
                     Text("Undone").foregroundStyle(Paper.muted)
                 } else {
                     Button {
-                        tidy.undo(batch)
+                        // A big sort undone by a stray click would scatter hundreds of files back: ask first.
+                        if failures.isEmpty && batch.changes.count > 1 { confirmingUndo = true } else { tidy.undo(batch) }
                     } label: {
                         Label(failures.isEmpty ? "Undo" : "Try Again", systemImage: "arrow.uturn.backward")
                     }
                     .buttonStyle(LineButtonStyle())
+                    .confirmationDialog("Undo \u{201C}\(batch.title)\u{201D}?", isPresented: $confirmingUndo) {
+                        Button("Undo \(batch.changes.filter { !$0.undone }.count) Changes") { tidy.undo(batch) }
+                    } message: {
+                        Text("Every file goes back to its old name and place. Files removed to the Trash come back too, if they're still there.")
+                    }
                 }
             }
             .padding(14)
@@ -677,6 +693,17 @@ struct BatchCard: View {
                     }
                 }
                 .foregroundStyle(Paper.amber)
+                .padding(.horizontal, 14)
+                .padding(.bottom, 12)
+            }
+            if let renamed = tidy.undoRenamed[batch.id], !renamed.isEmpty {
+                VStack(alignment: .leading, spacing: 3) {
+                    Label("A new file has the old name, so \(renamed.count == 1 ? "this one" : "these") came back next to it:",
+                          systemImage: "info.circle.fill")
+                        .font(.callout.weight(.medium))
+                    ForEach(renamed.prefix(4), id: \.self) { Text($0).font(.caption) }
+                }
+                .foregroundStyle(Paper.muted)
                 .padding(.horizontal, 14)
                 .padding(.bottom, 12)
             }
@@ -698,7 +725,7 @@ struct BatchCard: View {
                         Text(change.newName).lineLimit(1)
                     }
                     Spacer(minLength: 8)
-                    if let label = change.folderLabel {
+                    if let label = change.folderLabel, !(change.kind == .trash && label == "Trash") {
                         if change.kind == .trash {
                             Label(label, systemImage: "trash")
                                 .font(.caption)
@@ -712,8 +739,27 @@ struct BatchCard: View {
                 .strikethrough(change.undone, color: Paper.muted)
                 .opacity(change.undone ? 0.55 : 1)
                 .font(.callout)
+                // One file back, without hunting for the right-click menu: an Undo arrow on the row under the mouse.
+                .overlay(alignment: .trailing) {
+                    if hoveredChange == change.id && !change.undone {
+                        Button {
+                            tidy.undo(change)
+                        } label: {
+                            Label("Undo", systemImage: "arrow.uturn.backward")
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 8).padding(.vertical, 3)
+                                .background(Paper.card, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Paper.line))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Paper.accent)
+                        .help("Put this one file back")
+                    }
+                }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 6)
+                .contentShape(Rectangle())
+                .onHover { hoveredChange = $0 ? change.id : (hoveredChange == change.id ? nil : hoveredChange) }
                 .contextMenu {
                     if !change.undone { Button("Undo This File") { tidy.undo(change) } }
                     Button("Show in Finder") {

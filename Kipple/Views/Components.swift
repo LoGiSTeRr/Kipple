@@ -255,4 +255,7 @@ enum Motion {
     static var isStatic: Bool { ProcessInfo.processInfo.environment["KIPPLE_RENDER_SCREENSHOTS"] != nil }
     /// No choreography: screenshots, or the user turned on Reduce Motion.
     @MainActor static var reduced: Bool { isStatic || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+
+    /// The animation to use, or none at all when Reduce Motion is on: springs and bounces go through here.
+    @MainActor static func spring(_ animation: Animation) -> Animation? { reduced ? nil : animation }
 }

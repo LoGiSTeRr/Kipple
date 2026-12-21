@@ -65,6 +65,8 @@ public struct ChangeBatch: Codable, Sendable, Identifiable, Hashable {
 
 public struct UndoReport: Sendable {
     public var restored: [FileChange] = []
+    /// Put back next to their old place under a free name ("old 2.pdf"): a new file has the old name now.
+    public var renamed: [(change: FileChange, newName: String)] = []
     public var failed: [(change: FileChange, reason: String)] = []
     /// The files are back, but History couldn't note it (it may offer Undo again).
     public var saveError: String? = nil
@@ -99,11 +101,13 @@ public actor ChangeHistory {
         var report = UndoReport()
         for c in all[b].changes.indices.reversed() where !all[b].changes[c].undone {
             let change = all[b].changes[c]
-            if let reason = Self.restore(change) {
+            var renamedTo: String?
+            if let reason = Self.restore(change, renamedTo: &renamedTo) {
                 report.failed.append((change, reason))
             } else {
                 all[b].changes[c].undone = true
                 report.restored.append(change)
+                if let renamedTo { report.renamed.append((change, (renamedTo as NSString).lastPathComponent)) }
             }
         }
         do { try save(all) } catch { report.saveError = historyNotSavedMessage }
@@ -118,11 +122,13 @@ public actor ChangeHistory {
         for b in all.indices {
             if let c = all[b].changes.firstIndex(where: { $0.id == id }), !all[b].changes[c].undone {
                 let change = all[b].changes[c]
-                if let reason = Self.restore(change) {
+                var renamedTo: String?
+                if let reason = Self.restore(change, renamedTo: &renamedTo) {
                     report.failed.append((change, reason))
                 } else {
                     all[b].changes[c].undone = true
                     report.restored.append(change)
+                    if let renamedTo { report.renamed.append((change, (renamedTo as NSString).lastPathComponent)) }
                 }
             }
         }
@@ -130,20 +136,24 @@ public actor ChangeHistory {
         return report
     }
 
-    /// Move a file back. Never overwrites: if something new sits at the old place, it refuses.
-    static func restore(_ change: FileChange) -> String? {
+    /// Move a file back. Never overwrites: if something new sits at the old place, it goes next to it under a free
+    /// name ("invoice 2.pdf", as Finder does) and `renamedTo` says so.
+    static func restore(_ change: FileChange, renamedTo: inout String?) -> String? {
         let fm = FileManager.default
         guard !change.to.isEmpty else { return "Kipple doesn't know where it went. Look in the Trash, then use Finder's Put Back." }
         guard fm.fileExists(atPath: change.to) else { return "It's no longer at \((change.to as NSString).abbreviatingWithTildeInPath)." }
         if let expected = change.fileNumber, let now = FileChange.fileNumber(at: change.to), now != expected {
             return "A different file has that name now, so Kipple leaves it where it is."
         }
-        guard !fm.fileExists(atPath: change.from) else {
-            return "Another file is now at \((change.from as NSString).abbreviatingWithTildeInPath), so it stays where it is."
+        var target = change.from
+        if fm.fileExists(atPath: change.from) {
+            let old = URL(fileURLWithPath: change.from)
+            target = TidyApplier.freeName(in: old.deletingLastPathComponent(), wanted: old.lastPathComponent).path
+            renamedTo = target
         }
         do {
-            try fm.createDirectory(at: URL(fileURLWithPath: change.from).deletingLastPathComponent(), withIntermediateDirectories: true)
-            try fm.moveItem(atPath: change.to, toPath: change.from)
+            try fm.createDirectory(at: URL(fileURLWithPath: target).deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.moveItem(atPath: change.to, toPath: target)
             return nil
         } catch {
             return error.localizedDescription
@@ -208,8 +218,21 @@ public struct TidyApplier: Sendable {
             }
             do {
                 try fm.createDirectory(at: item.destinationFolder, withIntermediateDirectories: true)
-                let target = Self.freeName(in: item.destinationFolder, wanted: item.newName)
-                try fm.moveItem(at: item.source, to: target)
+                let wanted = item.destinationFolder.appendingPathComponent(item.newName)
+                // "invoice.pdf" → "Invoice.pdf": on macOS's case-insensitive disks the "taken" name is the file itself,
+                // which must not turn into "Invoice 2.pdf". Rename through a temporary name instead.
+                let sameFile = wanted.path.lowercased() == item.source.path.lowercased() && wanted.path != item.source.path
+                let target = sameFile ? wanted : Self.freeName(in: item.destinationFolder, wanted: item.newName)
+                if sameFile {
+                    let temp = item.source.deletingLastPathComponent().appendingPathComponent(".kipple-rename-\(UUID().uuidString)")
+                    try fm.moveItem(at: item.source, to: temp)
+                    do { try fm.moveItem(at: temp, to: target) } catch {
+                        try? fm.moveItem(at: temp, to: item.source)
+                        throw error
+                    }
+                } else {
+                    try fm.moveItem(at: item.source, to: target)
+                }
                 changes.append(FileChange(kind: item.isMoved ? .move : .rename, from: item.source.path, to: target.path,
                                           bytes: item.size, folderLabel: item.isMoved ? item.destinationFolder.lastPathComponent : nil,
                                           fileNumber: FileChange.fileNumber(at: target.path)))

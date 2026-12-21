@@ -49,6 +49,18 @@ struct MainView: View {
                             UnexplainedCard().id("section-system")
                             ScanFooter(report: report)
                         }
+                        if model.report == nil && model.phase == .idle && model.hasSeenWelcome && !model.needsAccessStep {
+                            // Stopped before the first look finished: the way forward is right here, not a small
+                            // toolbar arrow.
+                            HStack(spacing: 14) {
+                                Label("Kipple stopped looking before it finished.", systemImage: "pause.circle.fill")
+                                    .foregroundStyle(Paper.muted)
+                                Spacer()
+                                Button("Look Now") { model.startScan() }
+                                    .buttonStyle(InkButtonStyle())
+                            }
+                            .card()
+                        }
                         if case .failed(let message) = model.phase {
                             HStack(spacing: 12) {
                                 Label("Kipple couldn't finish looking: \(message)", systemImage: "exclamationmark.triangle.fill")
@@ -79,7 +91,7 @@ struct MainView: View {
         }
         .background(Paper.background)
         .searchable(text: $query, placement: .toolbar, prompt: "Search what Kipple found")
-        .animation(.spring(duration: 0.45), value: model.isEmergency)
+        .animation(Motion.spring(.spring(duration: 0.45)), value: model.isEmergency)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 Button {
@@ -148,7 +160,7 @@ struct CulpritRow: View {
                             .accessibilityLabel("Needs your password")
                     }
                     if result.status == .found && result.items.count > 1 {
-                        Text("\(result.items.count) items").font(.caption).foregroundStyle(Paper.muted.opacity(0.75))
+                        Text("\(result.items.count) items").font(.caption).foregroundStyle(Paper.muted)
                     }
                 }
                 Text(result.status == .unreadable ? "macOS keeps this private, so no app can measure it." : culprit.summary)
@@ -170,15 +182,23 @@ struct CulpritRow: View {
             }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Paper.muted.opacity(0.75))
+                .foregroundStyle(Paper.muted)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .contentShape(Rectangle())
         .hoverHighlight()
         .onTapGesture { model.sheet = .detail(result.id) }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        // The row opens its details from the keyboard too, and its own button (Clean, Review…) stays a separate,
+        // reachable element instead of being merged away.
+        .focusable(interactions: .activate)
+        .onKeyPress(keys: [.space, .return]) { _ in
+            model.sheet = .detail(result.id)
+            return .handled
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(culprit.name + (result.status == .found && result.sizeIsKnown ? ", \(result.totalBytes.byteString)" : ""))
+        .accessibilityAction { model.sheet = .detail(result.id) }
         .accessibilityHint("Shows what's inside and how to fix it")
     }
 
