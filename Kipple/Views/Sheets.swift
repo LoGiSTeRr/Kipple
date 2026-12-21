@@ -297,6 +297,15 @@ struct FixConfirmationView: View {
     private var total: Int64 { plans.reduce(0) { $0 + $1.totalBytes } }
     private var isPermanent: Bool { plans.contains(where: \.isPermanent) }
     private var isEmptyTrash: Bool { plans.count == 1 && plans[0].culprit.action == .emptyTrash }
+
+    /// What these hold, in words: they can be someone's photos and messages, not app leftovers.
+    static let personal: [String: String] = [
+        "trash": "The Trash may hold photos, mail or documents you put there. Look in it first if you're not sure.",
+        "ios-backups": "A backup holds that iPhone or iPad's photos and messages. Keep the newest one unless the device backs up to iCloud.",
+        "whatsapp-media": "These are photos and videos from your WhatsApp chats. The chats stay; WhatsApp can download them again if your phone still has them.",
+        "mail-downloads": "These are copies of attachments you opened from Mail. The originals stay in Mail.",
+        "tm-snapshots": "These are Time Machine's copies kept on this Mac. Your backups on the backup disk stay.",
+    ]
     /// Apps whose files are on the list and that are running right now.
     private var runningApps: [String] {
         Set(allItems.compactMap(\.bundleID)).compactMap { id in
@@ -329,8 +338,14 @@ struct FixConfirmationView: View {
                     InfoRow(symbol: "app.badge.checkmark", tint: Paper.amber,
                             text: "\(ListFormatter.localizedString(byJoining: runningApps)) \(runningApps.count == 1 ? "is" : "are") open. Quit \(runningApps.count == 1 ? "it" : "them") first, so they don't make these files again while Kipple works.")
                 }
+                // Personal things on the list are said for what they are; the "never your photos" promise only
+                // shows when it's true of everything on the list.
+                ForEach(plans.filter { Self.personal[$0.culprit.id] != nil }) { plan in
+                    InfoRow(symbol: "person.crop.square.fill", tint: Paper.amber, text: Self.personal[plan.culprit.id] ?? "")
+                }
                 FactRow(facts: (isPermanent || isEmptyTrash ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
-                        + [Fact("lock.shield.fill", "Never Photos, Messages, mailboxes or passwords")])
+                        + (plans.contains { Self.personal[$0.culprit.id] != nil } ? []
+                           : [Fact("lock.shield.fill", "Never Photos, Messages, mailboxes or passwords")]))
             }
 
             ScrollView {

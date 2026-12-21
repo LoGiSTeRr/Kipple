@@ -574,7 +574,8 @@ struct FlightOpacity: ViewModifier, Animatable {
     let hideAfter: CGFloat
     let active: Bool
 
-    var animatableData: CGFloat {
+    // ViewModifier makes the type main-actor; Animatable asks for a nonisolated value (a plain number here).
+    nonisolated var animatableData: CGFloat {
         get { t }
         set { t = newValue }
     }
