@@ -334,6 +334,18 @@ public struct InstalledAppIndex: Sendable {
 // MARK: - Formatting
 
 public extension Int64 {
+    /// A size in everyday terms, for people who don't think in gigabytes: "about 12,000 photos" or "about 3 movies".
+    /// Nil for amounts too small to be worth saying (under 100 MB).
+    var everyday: String? {
+        guard self >= 100_000_000 else { return nil }
+        if self >= 8_000_000_000 {
+            let movies = Int((Double(self) / 4_000_000_000).rounded())   // an HD movie, about 4 GB
+            return "about \(movies.formatted()) HD movies"
+        }
+        let photos = Int((Double(self) / 3_000_000 / 100).rounded()) * 100   // an iPhone photo, about 3 MB
+        return "about \(Swift.max(photos, 100).formatted()) photos"
+    }
+
     /// Sizes the way people say them: "137 GB", "37.9 GB", "408 MB", "1.2 TB".
     /// Decimal units, like Finder and System Settings.
     var byteString: String {

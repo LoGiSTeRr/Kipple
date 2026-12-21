@@ -61,12 +61,26 @@ struct MainView: View {
                             }
                             .card()
                         }
+                        if let problem = model.catalogError {
+                            // Without its list Kipple can't name anything: say so, instead of an empty, silent page.
+                            HStack(spacing: 12) {
+                                Label("Kipple's list of what fills a Mac didn't load. Reinstalling Kipple fixes this.",
+                                      systemImage: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(Paper.red)
+                                Spacer(minLength: 8)
+                                Button("Tell Daniel") { model.support.start(with: "The catalog didn't load: \(problem)\n\n") }
+                                    .buttonStyle(.plain).foregroundStyle(Paper.accent)
+                            }
+                            .card()
+                        }
                         if case .failed(let message) = model.phase {
                             HStack(spacing: 12) {
                                 Label("Kipple couldn't finish looking: \(message)", systemImage: "exclamationmark.triangle.fill")
                                     .foregroundStyle(Paper.red)
                                 Spacer(minLength: 8)
-                                Button("Tell Daniel") { model.support.start(with: "The scan stopped with: \(message)\n\n") }
+                                Button("Tell Daniel") {
+                                    model.support.start(with: "The scan stopped with: \(model.scanErrorDetail ?? message)\n\n")
+                                }
                                     .buttonStyle(.plain).foregroundStyle(Paper.accent)
                                 Button("Try Again") { model.startScan() }
                                     .buttonStyle(LineButtonStyle(compact: true))

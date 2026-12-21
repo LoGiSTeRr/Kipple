@@ -15,11 +15,12 @@
   // Before launch there's nothing to download or unlock yet: say so plainly, instead of selling a key
   // that only works in a release or handing out the testers' build.
   if (CONFIG.launched === false) {
-    const soon = (cls) => {
+    // A status, not a button: a pill with a live dot, so it never looks like a button that's broken.
+    const soon = () => {
       const s = document.createElement("span");
-      s.className = `btn ${cls} soon`;
-      s.setAttribute("aria-disabled", "true");
-      s.textContent = "Coming soon";
+      s.className = "soon-pill soon";
+      s.setAttribute("role", "status");
+      s.textContent = "Launching soon";
       return s;
     };
     $$("[data-download]").forEach((a) => a.replaceWith(soon("btn-line")));

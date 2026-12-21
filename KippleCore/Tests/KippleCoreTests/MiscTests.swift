@@ -97,3 +97,11 @@ final class MiscTests: XCTestCase {
         XCTAssertEqual(report.unexplainedBytes, 0)
     }
 }
+
+final class EverydaySizeTests: XCTestCase {
+    func testSizesInEverydayTerms() {
+        XCTAssertNil(Int64(50_000_000).everyday, "too small to be worth saying")
+        XCTAssertEqual(Int64(300_000_000).everyday, "about 100 photos")
+        XCTAssertEqual(Int64(12_000_000_000).everyday, "about 3 HD movies")
+    }
+}

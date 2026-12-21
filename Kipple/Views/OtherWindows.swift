@@ -305,6 +305,10 @@ struct SettingsView: View {
                         }
                 } else {
                     Button("Get Kipple Pro…") { show(.license) }
+                    if model.licenseNote != nil {
+                        // A key that was refunded or refused: let it go, so the warning stops.
+                        Button("Forget This Key") { Task { await model.forgetLicense() } }
+                    }
                 }
                 if let note = model.licenseNote {
                     Label(note, systemImage: "exclamationmark.circle.fill")
@@ -383,6 +387,23 @@ struct MenuBarView: View {
                     Text("\(disk.usedBytes.byteString) used of \(disk.totalBytes.byteString)")
                         .font(.caption).foregroundStyle(Paper.muted)
                 }
+            }
+
+            // A reply from Daniel waiting: one click to read it.
+            if model.support.unread > 0 {
+                Button {
+                    openWindow(id: WindowID.main)
+                    NSApp.activate()
+                    model.sidebarSelection = .support
+                } label: {
+                    Label("Daniel replied. Read it", systemImage: "bubble.left.fill")
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Paper.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Paper.accent)
             }
 
             VStack(alignment: .leading, spacing: 8) {

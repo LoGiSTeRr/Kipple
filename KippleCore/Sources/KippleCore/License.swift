@@ -50,11 +50,14 @@ public protocol LicenseService: Sendable {
     func problem() async -> LicenseError?
     /// The key Kipple remembers on this Mac, so a refused one can be checked again without finding the email.
     func rememberedKey() async -> String?
+    /// Drop a key this Mac remembers but that no longer works (refunded, refused), without asking the server.
+    func forget() async
 }
 
 public extension LicenseService {
     func problem() async -> LicenseError? { nil }
     func rememberedKey() async -> String? { nil }
+    func forget() async {}
 }
 
 /// The testers' and developers' license: only the published test key unlocks Pro, stored locally, no network.

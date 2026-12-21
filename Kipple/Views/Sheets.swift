@@ -465,12 +465,20 @@ struct FixResultView: View {
 
             VStack(spacing: 6) {
                 Text(headline).font(.serif(26)).foregroundStyle(Paper.ink).multilineTextAlignment(.center)
+                if summary.succeededCount > 0, let everyday = summary.bytes.everyday {
+                    Text("That's room for \(everyday).").font(.callout).foregroundStyle(Paper.muted)
+                }
                 if summary.movedToTrash {
                     FactRow(facts: [
                         Fact("trash.fill", "Space returns when you empty the Trash"),
                         Fact("arrow.uturn.backward", "Put Back under the jar"),
                     ], centered: true)
                     .padding(.top, 4)
+                } else if let before = summary.freeBefore, let after = summary.freeAfter, after > before {
+                    // Deleted for good: the space is back now, so show it.
+                    Text("Free space: \(before.byteString) → \(after.byteString)")
+                        .font(.callout.weight(.medium)).foregroundStyle(Paper.accent)
+                        .padding(.top, 4)
                 }
             }
 
@@ -651,6 +659,7 @@ struct LicenseView: View {
     private func close() {
         model.sheet = nil
         dismiss()
+        model.licenseSheetClosed()
     }
 
     /// A Pro user who opens this (Kipple › Kipple Pro…) sees their license, not the sales pitch.
@@ -706,6 +715,13 @@ struct LicenseView: View {
 
     private var salesContent: some View {
         VStack(spacing: 16) {
+            if let reason = model.proReason {
+                // What was just tried: the sheet is about that, and it carries on once Pro is on.
+                Label(reason + " It carries on by itself once Pro is on.", systemImage: "lock.fill")
+                    .font(.callout.weight(.medium)).foregroundStyle(Paper.ink)
+                    .padding(.horizontal, 14).padding(.vertical, 9)
+                    .background(Paper.accent.opacity(0.1), in: Capsule())
+            }
             VStack(spacing: 5) {
                 (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
                     .font(.serif(26)).foregroundStyle(Paper.ink)

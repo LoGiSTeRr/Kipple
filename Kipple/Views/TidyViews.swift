@@ -296,6 +296,7 @@ struct TidyRow: View {
             Spacer(minLength: 12)
             if item.isMoved {
                 FolderChip(name: item.destinationFolder.lastPathComponent)
+                    .help("Goes to " + (item.destinationFolder.path as NSString).abbreviatingWithTildeInPath)
             }
             Button {
                 startEditing()

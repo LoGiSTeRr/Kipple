@@ -53,6 +53,16 @@ public struct PathGuard: Sendable {
         "~/Library/Group Containers/group.com.apple.*",
         "~/Library/Group Containers/*.com.apple.*",
         "~/Pictures/*.photoslibrary",
+        // Keys and credentials: one wrong removal locks someone out of servers, clouds or signed commits.
+        "~/.ssh",
+        "~/.gnupg",
+        "~/.aws",
+        "~/.kube",
+        "~/.azure",
+        "~/.config/gcloud",
+        "~/.docker/config.json",
+        "~/.netrc",
+        "~/.password-store",
     ]
 
     /// Narrow exceptions inside protected areas.

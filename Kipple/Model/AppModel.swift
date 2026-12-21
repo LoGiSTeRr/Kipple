@@ -7,6 +7,9 @@ import os
 struct FixSummary: Identifiable {
     let id = UUID()
     var reports: [FixReport]
+    /// Free space before and after, measured: what a permanent clean (Empty Trash, snapshots) really gave back.
+    var freeBefore: Int64? = nil
+    var freeAfter: Int64? = nil
 
     var bytes: Int64 { reports.reduce(0) { $0 + $1.bytes } }
     var succeededCount: Int { reports.reduce(0) { $0 + $1.succeeded.count } }
@@ -59,6 +62,24 @@ final class AppModel {
     private(set) var catalog: CulpritCatalog
     private(set) var catalogSource: CatalogSource
     private(set) var catalogError: String? = nil
+    /// The system's own words for the last scan failure, for the Tell Daniel draft.
+    private(set) var scanErrorDetail: String? = nil
+
+    /// A scan failure in plain words, with what to do next.
+    static func plainScanError(_ error: Error) -> String {
+        let ns = error as NSError
+        let code = ns.domain == NSPOSIXErrorDomain ? ns.code : (ns.userInfo[NSUnderlyingErrorKey] as? NSError)?.code ?? -1
+        switch (ns.domain, ns.code, code) {
+        case (NSCocoaErrorDomain, NSFileReadNoPermissionError, _), (_, _, Int(EPERM)), (_, _, Int(EACCES)):
+            return "macOS didn't let it read a folder. Turning on Full Disk Access usually fixes this."
+        case (NSCocoaErrorDomain, NSFileReadNoSuchFileError, _), (NSCocoaErrorDomain, NSFileNoSuchFileError, _), (_, _, Int(ENOENT)):
+            return "a folder disappeared while it looked (a drive ejected, or an app cleaning up). Look again."
+        case (_, _, Int(EBUSY)), (_, _, Int(EIO)):
+            return "the disk was busy or didn't answer. Wait a moment, then look again."
+        default:
+            return "something unexpected happened. Look again; if it keeps happening, tell Daniel."
+        }
+    }
 
     var phase: Phase = .idle
     var progress = ScanProgress.Snapshot()
@@ -320,11 +341,14 @@ final class AppModel {
                 let free = self.disk.map { "\($0.availableBytes.byteString) free" } ?? "Done"
                 let safe = self.safeFoundBytes
                 AccessibilityNotification.Announcement("Done looking. \(free)" + (safe > 0 ? "; \(safe.byteString) is safe to clean." : ".")).post()
+                // Looked while the person did something else: one bounce in the Dock says the jar is ready.
+                if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
                 self.jar.endScan()
             } catch {
-                self.phase = .failed(error.localizedDescription)
+                self.scanErrorDetail = error.localizedDescription   // the raw text goes to Daniel, not on screen
+                self.phase = .failed(Self.plainScanError(error))
                 self.jar.endScan()
             }
         }
@@ -380,7 +404,10 @@ final class AppModel {
         case .guideOnly, .review:
             sheet = .detail(result.id)
         case .safe:
-            guard isPro else { sheet = .license; return }
+            guard isPro else {
+                needPro("Cleaning \(result.culprit.name) is part of Kipple Pro.") { [weak self] in self?.fixTapped(result) }
+                return
+            }
             requestFix(result, items: result.items)
         }
     }
@@ -445,7 +472,10 @@ final class AppModel {
             if phase == .scanning { cleanNote = "Kipple is still looking. Try again when it's done." }
             return
         }
-        guard isPro else { sheet = .license; return }
+        guard isPro else {
+            needPro("Cleaning \(result.culprit.name) is part of Kipple Pro.") { [weak self] in self?.requestFix(result, items: items) }
+            return
+        }
         guard !items.isEmpty else { return }
         sheet = .confirm([FixPlan(culprit: result.culprit, items: items)])
     }
@@ -488,16 +518,44 @@ final class AppModel {
     }
 
     /// The bin's Empty Trash button.
+    /// What the person just tried that needs Pro, said at the top of the license sheet.
+    var proReason: String? = nil
+    /// …and that action, carried on once Pro is on (no hunting for the button again).
+    @ObservationIgnored private var afterPro: (@MainActor () -> Void)?
+
+    /// Free tried something Pro does: open the license sheet saying what, and resume it after activation.
+    func needPro(_ reason: String, then action: @escaping @MainActor () -> Void) {
+        proReason = reason
+        afterPro = action
+        sheet = .license
+    }
+
+    /// The license sheet closed: with Pro on, do what was blocked; either way, forget it.
+    func licenseSheetClosed() {
+        let action = afterPro
+        afterPro = nil
+        proReason = nil
+        guard isPro, let action else { return }
+        // Let the license sheet finish closing, then carry on: a new sheet can't open mid-dismissal.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            action()
+        }
+    }
+
     func emptyTrashTapped() {
         guard canClean else { return }
-        guard isPro else { sheet = .license; return }
+        guard isPro else { needPro("Emptying the Trash from Kipple is part of Kipple Pro.") { [weak self] in self?.emptyTrashTapped() }; return }
         guard let plan = emptyTrashPlan else { return }
         sheet = .confirm([plan])
     }
 
     func cleanAllSafe() {
         guard canClean else { return }
-        guard isPro else { sheet = .license; return }
+        guard isPro else {
+            needPro("Cleaning up \(safeCleanBytes.byteString) in one click is part of Kipple Pro.") { [weak self] in self?.cleanAllSafe() }
+            return
+        }
         let plans = safeCleanPlans
         guard !plans.isEmpty else { return }
         sheet = .confirm(plans)
@@ -505,7 +563,10 @@ final class AppModel {
 
     func startEmergencyFix() {
         guard canClean else { return }
-        guard isPro else { sheet = .license; return }
+        guard isPro else {
+            needPro("Freeing up space in one click is part of Kipple Pro.") { [weak self] in self?.startEmergencyFix() }
+            return
+        }
         let plans = emergencyPlans
         guard !plans.isEmpty else { return }
         sheet = .confirm(plans)
@@ -525,6 +586,8 @@ final class AppModel {
         }
         isFixing = true
         defer { isFixing = false }
+        refreshDisk()
+        let freeBefore = disk?.availableBytes
         let fixer = makeFixer()
         var reports: [FixReport] = []
         for plan in plans {
@@ -533,7 +596,7 @@ final class AppModel {
         apply(reports)
         logRevision += 1
         refreshDisk()
-        let summary = FixSummary(reports: reports)
+        let summary = FixSummary(reports: reports, freeBefore: freeBefore, freeAfter: disk?.availableBytes)
         // For support: counts only, never paths or names.
         Log.fixes.info("clean: \(summary.succeededCount, privacy: .public) done, \(summary.failures.count, privacy: .public) stayed, \(summary.bytes, privacy: .public) bytes")
         sheet = .result(summary)
@@ -732,6 +795,48 @@ final class AppModel {
     func activate(key: String) async throws {
         licenseState = try await license.activate(key: key)
         licenseNote = nil
+        updateMenuBar()
+    }
+
+    /// Kipple › Uninstall Kipple…: everything the FAQ asks people to do by hand, in one confirmed step. The license
+    /// is freed for another Mac, the login item and Auto-tidy go, Kipple's own settings and records go, and the app
+    /// moves itself to the Trash. The person's files are never touched; what Kipple put in the Trash stays there.
+    func uninstall() async {
+        let alert = NSAlert()
+        alert.messageText = "Uninstall Kipple?"
+        alert.informativeText = (isPro ? "Your license is freed on this Mac, so the key works on another one. " : "")
+            + "Kipple stops opening at login, removes its own settings, History and Removal Log, and moves itself to "
+            + "the Trash. Your files stay exactly as they are, and anything Kipple put in the Trash stays there."
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: "Uninstall")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        if isPro, !(await license.deactivate()) {
+            let offline = NSAlert()
+            offline.messageText = "Kipple couldn't reach its license server"
+            offline.informativeText = "Your key stays bound to this Mac until it's freed. Connect to the internet and "
+                + "try again, or uninstall anyway and ask Daniel (hello@kippleclean.app) to free the key."
+            offline.addButton(withTitle: "Try Later")
+            offline.addButton(withTitle: "Uninstall Anyway")
+            guard offline.runModal() == .alertSecondButtonReturn else { return }
+        }
+        await license.forget()
+        LoginItem.set(false)
+        tidy.autoTidyEnabled = false
+        try? FileManager.default.removeItem(at: AppPaths.supportDirectory)
+        if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
+        // The app itself last: to the Trash (Finder's Put Back can bring it back), then quit.
+        _ = try? await NSWorkspace.shared.recycle([Bundle.main.bundleURL])
+        NSApp.terminate(nil)
+    }
+
+    /// Settings › Forget This Key: a refunded or refused key stops showing its warning.
+    func forgetLicense() async {
+        await license.forget()
+        licenseNote = nil
+        licenseState = .free
+        UserDefaults.standard.removeObject(forKey: DefaultsKey.lastLicensee)
         updateMenuBar()
     }
 

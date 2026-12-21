@@ -149,7 +149,10 @@ final class TidyModel {
     var autoTidySwitch: Bool {
         get { autoTidyEnabled }
         set {
-            guard isPro else { app?.sheet = .license; return }
+            guard isPro else {
+                app?.needPro("Auto-tidy is part of Kipple Pro.") { [weak self] in self?.autoTidySwitch = newValue }
+                return
+            }
             guard let settings else { app?.sidebarSelection = .tidy(TidyFolder.home("Downloads").path); return }
             // The first time, say what's about to happen: it works on its own, so it should never surprise.
             if newValue && !UserDefaults.standard.bool(forKey: "autoTidyExplained") {
@@ -427,7 +430,10 @@ final class TidyModel {
     // MARK: Applying
 
     func apply(_ folder: TidyFolder) {
-        guard isPro else { app?.sheet = .license; return }
+        guard isPro else {
+            app?.needPro("Sorting \(folder.name) is part of Kipple Pro.") { [weak self] in self?.apply(folder) }
+            return
+        }
         guard let plan = plans[folder.path], let settings else { return }
         phases[folder.path] = .applying
         let root = settings.destination.root(for: folder.url, home: FileManager.default.homeDirectoryForCurrentUser)
@@ -604,7 +610,10 @@ final class TidyModel {
     var chosenDuplicates: [DuplicateGroup] { shownDuplicates.filter { !duplicateSkipped.contains($0.id) } }
 
     func removeDuplicates() {
-        guard isPro else { app?.sheet = .license; return }
+        guard isPro else {
+            app?.needPro("Removing duplicates is part of Kipple Pro.") { [weak self] in self?.removeDuplicates() }
+            return
+        }
         // Never twice at once, and never while a search is replacing the groups.
         guard duplicatePhase != .applying, duplicatePhase != .reading else { return }
         let hidden = Array(duplicateGroups.dropFirst(Self.shownDuplicateGroups))
@@ -884,6 +893,9 @@ final class AutoTidyWatcher {
         guard !running, let model, model.isPro, var settings = model.settings else { return }
         // A sort or a Duplicates clean is moving files right now: never at the same time (the next look catches up).
         guard !model.isBusy else { return }
+        // Reading and OCR are the heavy part: not on a Mac saving battery or running hot. The next look catches up.
+        let info = ProcessInfo.processInfo
+        guard !info.isLowPowerModeEnabled, info.thermalState != .serious, info.thermalState != .critical else { return }
         running = true
         defer { running = false; Self.isBusy = false }
         // Leave new downloads alone for ten minutes: the browser's "show in folder" and the Downloads stack still

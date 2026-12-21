@@ -176,6 +176,8 @@ public actor WhopLicenseService: LicenseService {
     /// when there's no key.
     public func rememberedKey() async -> String? { store.load()?.key }
 
+    public func forget() async { store.save(nil) }
+
     public func problem() async -> LicenseError? {
         guard let record = store.load() else { return nil }
         if let refused = record.refused { return Self.error(refused) }

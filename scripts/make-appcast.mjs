@@ -10,6 +10,12 @@ if (!version || !build || !url || !sigFile || !out) {
   process.exit(2);
 }
 const sig = readFileSync(sigFile, "utf8");
+// The oldest macOS the app runs on, from the project itself, so the feed never offers an update to a Mac it can't open on.
+let minimumMacOS = "14.0";
+try {
+  const m = readFileSync(new URL("../project.yml", import.meta.url), "utf8").match(/macOS:\s*"?([0-9.]+)"?/);
+  if (m) minimumMacOS = m[1];
+} catch {}
 const edSignature = sig.match(/sparkle:edSignature="([^"]+)"/)?.[1];
 const length = sig.match(/length="(\d+)"/)?.[1];
 if (!edSignature || !length) {
@@ -23,17 +29,27 @@ if (!/^\d+(\.\d+){1,2}$/.test(version) || !/^\d+$/.test(build) || !/^https:\/\//
 const xml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /// Plain notes to simple HTML: "- " lines become a list, other lines paragraphs, "# " lines headings.
+/// The few inline marks release notes use, so the update window never shows raw asterisks or backticks:
+/// **bold**, *italic*, `code` and [text](https://link). Text is escaped first; only these become tags.
+function inline(text) {
+  return xml(text)
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+}
+
 function notesHTML(md) {
   const out = [];
   let list = false;
   for (const raw of md.split(/\r?\n/)) {
     const line = raw.trim();
     const item = line.match(/^[-*] (.*)$/);
-    if (item) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${xml(item[1])}</li>`); continue; }
+    if (item) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${inline(item[1])}</li>`); continue; }
     if (list) { out.push("</ul>"); list = false; }
     if (!line) continue;
     const head = line.match(/^#+ (.*)$/);
-    out.push(head ? `<h3>${xml(head[1])}</h3>` : `<p>${xml(line)}</p>`);
+    out.push(head ? `<h3>${inline(head[1])}</h3>` : `<p>${inline(line)}</p>`);
   }
   if (list) out.push("</ul>");
   return out.join("\n");
@@ -66,7 +82,7 @@ writeFileSync(out, `<?xml version="1.0" encoding="utf-8"?>
       <pubDate>${new Date().toUTCString()}</pubDate>
       <sparkle:version>${xml(build)}</sparkle:version>
       <sparkle:shortVersionString>${xml(version)}</sparkle:shortVersionString>
-      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>${critical}${description}
+      <sparkle:minimumSystemVersion>${minimumMacOS}</sparkle:minimumSystemVersion>${critical}${description}
       <enclosure url="${xml(url)}" type="application/octet-stream"
                  sparkle:edSignature="${xml(edSignature)}" length="${xml(length)}"/>
     </item>

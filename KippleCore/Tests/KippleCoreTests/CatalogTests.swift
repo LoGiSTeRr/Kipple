@@ -14,6 +14,16 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    /// "Safe" means one click and the emergency fix take it without asking item by item. Changing this list must be
+    /// a decision, made here on purpose, never a side effect of editing Culprits.json.
+    func testTheSafeListChangesOnlyOnPurpose() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        let safe = Set(catalog.culprits.filter { $0.risk == .safe }.map(\.id))
+        XCTAssertEqual(safe, ["adobe-media-cache", "aerial-videos", "app-caches", "logs", "package-caches",
+                              "simulator-caches", "simulators-unavailable", "trash", "xcode-derived-data",
+                              "xcode-device-support"])
+    }
+
     func testBundledCatalogDecodesEveryEntry() throws {
         // Lossy decoding must not silently drop any bundled culprit.
         let data = try CatalogLoader.bundledData()

@@ -273,6 +273,11 @@ struct DeskBoard: View {
     @State private var hovered: String?
     @State private var openFolder: String?
 
+    /// Where a shelf folder really is: the destination of a file headed into it (bulky files may stay local).
+    private func shelfFolderURL(_ name: String) -> URL? {
+        tidy.plan(folder)?.items.first { $0.destinationFolder.lastPathComponent == name }?.destinationFolder
+    }
+
     var body: some View {
         let desk = DeskModel(tidy: tidy, folder: folder, width: width)
         let phase = tidy.phase(folder)
@@ -352,6 +357,12 @@ struct DeskBoard: View {
                     .offset(x: (x[name] ?? 0) - DeskLayout.folderSlot / 2, y: DeskLayout.folderTop)
                     .onTapGesture { showOnly(name, phase: phase) }
                     .accessibilityAction { showOnly(name, phase: phase) }
+                    // Once the files are in it, the folder is real: open it in Finder.
+                    .contextMenu {
+                        if let url = shelfFolderURL(name), FileManager.default.fileExists(atPath: url.path) {
+                            Button("Open in Finder") { NSWorkspace.shared.open(url) }
+                        }
+                    }
                     .zIndex(200)
             }
 

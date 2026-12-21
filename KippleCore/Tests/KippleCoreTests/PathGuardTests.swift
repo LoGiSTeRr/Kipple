@@ -49,6 +49,16 @@ final class PathGuardTests: XCTestCase {
 
     // MARK: Outside the allow-list
 
+    func testKeysAndCredentialsAreAlwaysProtected() throws {
+        for path in [".ssh/id_ed25519", ".gnupg/pubring.kbx", ".aws/credentials", ".kube/config", ".netrc",
+                     ".config/gcloud/credentials.db", ".docker/config.json"] {
+            try home.makeFile(path, bytes: 1)
+            XCTAssertTrue(PathGuard.isAlwaysProtected(home.path(path).path, home: home.url), path)
+        }
+        try home.makeFile(".npm/_cacache/index", bytes: 1)
+        XCTAssertFalse(PathGuard.isAlwaysProtected(home.path(".npm/_cacache").path, home: home.url))
+    }
+
     func testACulpritsOwnExclusionsAreRefusedToo() throws {
         let caches = Culprit(id: "caches2", name: "Caches", summary: "s", detector: .appCaches, paths: ["~/Library/Caches"],
                              excludePaths: ["~/Library/Caches/com.apple.*", "~/Library/Caches/JetBrains"])

@@ -35,6 +35,7 @@ struct KippleApp: App {
                 Button("Check for Updates…") { updater.checkForUpdates() }
                     .disabled(!updater.isAvailable)
                 LicenseMenuButton(model: model)
+                Button("Uninstall Kipple…") { Task { await model.uninstall() } }
             }
             CommandGroup(after: .sidebar) {
                 GoButtons(model: model)

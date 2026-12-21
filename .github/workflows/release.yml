@@ -58,8 +58,10 @@ jobs:
           # Build numbers come from the version (1.2.3 -> 10203) and must go up, or Sparkle never offers the update.
           IFS=. read -r MA MI PA <<< "$VERSION"
           BUILD=$(( ${MA:-0} * 10000 + ${MI:-0} * 100 + ${PA:-0} ))
-          if [ -f site/appcast.xml ]; then
-            LAST=$(grep -oE 'sparkle:version="?[0-9]+' site/appcast.xml | grep -oE '[0-9]+' | sort -n | tail -1)
+          # The live feed decides (a tag made on an older commit has an older copy of site/appcast.xml).
+          curl -fsS https://kippleclean.app/appcast.xml -o "$RUNNER_TEMP/live-appcast.xml" 2>/dev/null             || cp site/appcast.xml "$RUNNER_TEMP/live-appcast.xml" 2>/dev/null || true
+          if [ -s "$RUNNER_TEMP/live-appcast.xml" ]; then
+            LAST=$(grep -oE 'sparkle:version="?[0-9]+' "$RUNNER_TEMP/live-appcast.xml" | grep -oE '[0-9]+' | sort -n | tail -1)
             if [ -n "$LAST" ] && [ "$BUILD" -le "$LAST" ]; then
               echo "::error::Build $BUILD isn't newer than the published $LAST: use a higher version"; missing=1
             fi

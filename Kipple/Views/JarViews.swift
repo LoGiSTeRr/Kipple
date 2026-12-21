@@ -73,7 +73,8 @@ struct JarHeader: View {
                     }
                     .buttonStyle(InkButtonStyle())
                     .disabled(!model.canClean)
-                    .help("Moves everything that's safe to clean to the Trash, after you confirm the list")
+                    .help(model.isPro ? "Moves everything that's safe to clean to the Trash, after you confirm the list"
+                          : "Cleaning is part of Kipple Pro ($27 once). Free shows everything, and each item's steps to do it yourself.")
                     let more = model.safeOneByOne.filter { $0.totalBytes >= 100_000_000 }
                     if let first = more.first {
                         // Name it: "+ 2.8 GB: Wallpaper videos asks for your password. Click it in the list."

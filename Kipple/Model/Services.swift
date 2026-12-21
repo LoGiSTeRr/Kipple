@@ -207,6 +207,9 @@ final class GrowthWatcher {
     }
 
     private func checkIfDue() async {
+        // Measuring folders in the background can wait for a Mac that isn't saving battery or running hot.
+        let info = ProcessInfo.processInfo
+        if info.isLowPowerModeEnabled || info.thermalState == .serious || info.thermalState == .critical { return }
         let last = await store.lastSnapshotDate()
         if let last, Date().timeIntervalSince(last) < interval { return }
         await checkNow()
