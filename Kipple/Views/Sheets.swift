@@ -306,6 +306,20 @@ struct FixConfirmationView: View {
     private var total: Int64 { plans.reduce(0) { $0 + $1.totalBytes } }
     private var isPermanent: Bool { plans.contains(where: \.isPermanent) }
     private var isEmptyTrash: Bool { plans.count == 1 && plans[0].culprit.action == .emptyTrash }
+    /// Before emptying: the newest things in the Trash, by name, so nobody deletes for good what they didn't mean to.
+    @State private var trashNames: [String] = []
+    @State private var trashCount = 0
+
+    /// The Trash's top-level items, newest first (names only; nothing is opened).
+    nonisolated static func trashContents() -> (names: [String], count: Int) {
+        let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
+        let urls = (try? FileManager.default.contentsOfDirectory(at: trash, includingPropertiesForKeys: [.addedToDirectoryDateKey],
+                                                                 options: [.skipsHiddenFiles])) ?? []
+        let dated = urls.map { url in
+            (url.lastPathComponent, (try? url.resourceValues(forKeys: [.addedToDirectoryDateKey]))?.addedToDirectoryDate ?? .distantPast)
+        }
+        return (dated.sorted { $0.1 > $1.1 }.prefix(6).map { $0.0 }, urls.count)
+    }
 
     /// What these hold, in words: they can be someone's photos and messages, not app leftovers.
     static let personal: [String: String] = [
@@ -351,6 +365,11 @@ struct FixConfirmationView: View {
                 // shows when it's true of everything on the list.
                 ForEach(plans.filter { Self.personal[$0.culprit.id] != nil }) { plan in
                     InfoRow(symbol: "person.crop.square.fill", tint: Paper.amber, text: Self.personal[plan.culprit.id] ?? "")
+                }
+                if isEmptyTrash && !trashNames.isEmpty {
+                    InfoRow(symbol: "trash", tint: Paper.muted,
+                            text: "Newest in the Trash: " + trashNames.joined(separator: ", ")
+                                + (trashCount > trashNames.count ? ", and \(trashCount - trashNames.count) more." : "."))
                 }
                 FactRow(facts: (isPermanent || isEmptyTrash ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
                         + (plans.contains { Self.personal[$0.culprit.id] != nil } ? []
@@ -422,6 +441,12 @@ struct FixConfirmationView: View {
         .padding(26)
         .frame(width: 580, height: min(620, SheetScroller<EmptyView>.limit))
         .background(Paper.background)
+        .task {
+            guard isEmptyTrash else { return }
+            let contents = await Task.detached(priority: .userInitiated) { Self.trashContents() }.value
+            trashNames = contents.names
+            trashCount = contents.count
+        }
     }
 
     private var title: String {

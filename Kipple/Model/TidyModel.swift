@@ -856,10 +856,27 @@ final class AutoTidyWatcher {
         stop()
         guard enabled else { return }
         let fd = open(folder.path, O_EVTONLY)
-        guard fd >= 0 else { return }
-        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: .write, queue: .main)
+        guard fd >= 0 else {
+            // Not there right now (a drive not mounted yet): try again in a minute instead of giving up for good.
+            sweep = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(60))
+                guard !Task.isCancelled else { return }
+                self?.update(enabled: true, folder: folder)
+            }
+            return
+        }
+        let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .delete, .rename, .revoke],
+                                                               queue: .main)
+        // The handler holds the source; cancelling it (stop) releases both.
         source.setEventHandler { [weak self] in
-            MainActor.assumeIsolated { self?.schedule(folder: folder, after: 70) }
+            MainActor.assumeIsolated {
+                // The folder itself was replaced, moved or unmounted: the watch on it is dead. Watch the new one.
+                if !source.data.isDisjoint(with: [.delete, .rename, .revoke]) {
+                    self?.update(enabled: true, folder: folder)
+                    return
+                }
+                self?.schedule(folder: folder, after: 70)
+            }
         }
         source.setCancelHandler { close(fd) }
         source.resume()

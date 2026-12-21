@@ -145,6 +145,8 @@ public enum DuplicateFinder {
         var hasher = SHA256()
         var remaining = limit ?? .max
         while remaining > 0 {
+            // Stop means stop: a 40 GB video mid-hash gives up at the next megabyte, not when it's done.
+            if Task.isCancelled { return nil }
             let chunk = (try? handle.read(upToCount: min(1 << 20, remaining))) ?? nil
             guard let chunk, !chunk.isEmpty else { break }
             hasher.update(data: chunk)

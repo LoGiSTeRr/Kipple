@@ -72,7 +72,9 @@ jobs:
           lipo -info "$APP/Contents/MacOS/Kipple" | grep -q arm64
           lipo -info "$APP/Contents/MacOS/Kipple" | grep -q x86_64
           SIZE_KB=$(du -sk "$APP" | cut -f1)
-          if [ "$SIZE_KB" -gt 20480 ]; then echo "::error::App bundle is over 20 MB"; exit 1; fi
+          # A universal build of Kipple is about 20 MB (December 2026). The guard catches a stray asset or framework,
+          # not ordinary code growth.
+          if [ "$SIZE_KB" -gt 25600 ]; then echo "::error::App bundle is over 25 MB: check for a stray asset"; exit 1; fi
 
       # A test build for testers (until launch): the Release code, but Pro unlocks with the test key shown in the
       # license sheet and it never checks for updates. Ad-hoc signed, not notarized, so the first open goes through

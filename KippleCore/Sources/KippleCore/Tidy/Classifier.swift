@@ -338,16 +338,20 @@ public enum Classifier {
         return candidates
     }
 
-    static func amounts(in line: String) -> [Money] {
+    /// Compiled once: amounts are looked for on every line of every file, and compiling per line was most of the
+    /// time Tidy spent outside OCR. NSRegularExpression is immutable and safe to share across threads.
+    nonisolated(unsafe) static let amountPatterns: [NSRegularExpression] = {
         let symbols = currencySymbols.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
         let number = #"(\d{1,3}(?:[.,' ]\d{3})*(?:[.,]\d{2})|\d+(?:[.,]\d{2})?)"#
-        let patterns = [
+        return [
             "(\(symbols))\\s?\(number)",   // €42.10, CHF 1'250.00
             "\(number)\\s?(\(symbols))",   // 42,10 €
-        ]
+        ].compactMap { try? NSRegularExpression(pattern: $0) }
+    }()
+
+    static func amounts(in line: String) -> [Money] {
         var out: [Money] = []
-        for (index, pattern) in patterns.enumerated() {
-            guard let regex = try? NSRegularExpression(pattern: pattern) else { continue }
+        for (index, regex) in amountPatterns.enumerated() {
             let range = NSRange(line.startIndex..., in: line)
             for match in regex.matches(in: line, range: range) {
                 guard let r1 = Range(match.range(at: 1), in: line), let r2 = Range(match.range(at: 2), in: line) else { continue }

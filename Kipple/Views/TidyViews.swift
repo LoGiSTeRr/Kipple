@@ -460,7 +460,9 @@ struct DuplicatesView: View {
 
     private var roots: some View {
         @Bindable var tidy = tidy
-        return HStack(spacing: 8) {
+        // The chips wrap onto a second line as a group (never a word broken in two); the button keeps its size.
+        return HStack(alignment: .center, spacing: 14) {
+            FlowLayout(spacing: 8, lineSpacing: 8) {
             Text("Look in").foregroundStyle(Paper.muted)
             ForEach(candidateRoots, id: \.self) { name in
                 let path = TidyFolder.home(name).path
@@ -471,6 +473,7 @@ struct DuplicatesView: View {
                     // A tick as well as the color: on and off must read without color.
                     Label(name, systemImage: on ? "checkmark" : "plus")
                         .labelStyle(.titleAndIcon)
+                        .lineLimit(1).fixedSize()
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .background(on ? Paper.accent.opacity(0.14) : Paper.ink.opacity(0.05), in: Capsule())
                         .foregroundStyle(on ? Paper.accent : Paper.muted)
@@ -495,11 +498,13 @@ struct DuplicatesView: View {
             }
             Button("Add Folder…") { addRoot() }
                 .buttonStyle(.plain).foregroundStyle(Paper.accent)
-            Spacer()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 tidy.findDuplicates()
             } label: {
                 Label(tidy.duplicatePhase == .idle ? "Find Duplicates" : "Look Again", systemImage: "plus.square.on.square")
+                    .lineLimit(1).fixedSize()
             }
             .buttonStyle(InkButtonStyle())
             .disabled(tidy.duplicateRoots.isEmpty || tidy.duplicatePhase == .reading)

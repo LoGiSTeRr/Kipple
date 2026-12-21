@@ -186,7 +186,7 @@ enum ScreenshotRenderer {
                   setup: { $0.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
                                           phase: .finished, fullDiskAccess: false, welcome: false) },
                   view: { AnyView(LicenseView()) }),
-            Shot(name: "12b-license-pro", size: CGSize(width: 640, height: 640),
+            Shot(name: "12b-license-pro", size: CGSize(width: 640, height: 390),   // the sheet is as tall as its content
                   setup: sample.loaded,
                   view: { AnyView(LicenseView()) }),
             Shot(name: "13b-settings-free", size: CGSize(width: 520, height: 560),

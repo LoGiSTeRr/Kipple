@@ -67,7 +67,8 @@ public enum FileReader {
             }
         } else if type?.conforms(to: .image) == true {
             facts.photoDate = photoDate(url)
-            if let image = loadImage(url, maxPixel: 2_000) {
+            // A giant image (a 300 MB TIFF, a panorama) is fully decoded just to shrink it: not worth it for a name.
+            if facts.size <= 80_000_000, let image = loadImage(url, maxPixel: 2_000) {
                 facts.text = recognizeText(in: image)
             }
         } else if let type, type.conforms(to: .plainText) || type.conforms(to: .commaSeparatedText) {
