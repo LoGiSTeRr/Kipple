@@ -44,8 +44,11 @@ jobs:
           python3 -X utf8 scripts/site-seo.py   # the offers become "in stock" for search engines
           sed -i '/<!-- prelaunch -->/d' site/llms.txt
           git add site/config.js site/index.html site/llms.txt
-          git commit -q -m "Kipple is live: Buy opens the checkout, Download serves the signed release"
-          git push -q origin main
+          # The site may be live already (switched by hand): then there's nothing to commit.
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Kipple is live: Buy opens the checkout, Download serves the signed release"
+            git push -q origin main
+          fi
 
       # The testers' build unlocks Pro with a published key: once Kipple is live, it goes.
       - name: Retire the public test build

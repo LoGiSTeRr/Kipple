@@ -2,8 +2,6 @@
 
 > Kipple is a Mac app (macOS 14 or later, Apple Silicon and Intel) that shows what is filling a Mac's disk, cleans it safely, and gives messy files clear names and folders. It is a Mac cleaner and a file organizer in one. Free to look around; Kipple Pro is $27 once (Family: $39 for up to 3 Macs), no subscription, every update included. Made by Daniel Borodin, an independent developer.
 
-Status: Kipple 1.0 launches soon; it can't be bought or downloaded yet. <!-- prelaunch -->
-
 ## What it does
 
 - Explains "System Data" in plain English: app caches, iPhone and iPad backups, Xcode and simulator files, Docker, Time Machine snapshots, old macOS installers, AI models, app leftovers and more, each with its size and whether it is safe to remove.

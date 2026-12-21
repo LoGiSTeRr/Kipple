@@ -79,8 +79,11 @@ writes the update feed (site/appcast.xml). The site stays on "Coming soon": nobo
 
 ## Go live (after every box above is ticked)
 
-GitHub › Actions › **Go live** › Run workflow › type `live`. The site leaves "Coming soon", Buy opens the
-checkout, Download serves the signed DMG, and the public test build is deleted.
+The site is already in its launched state (switched on 2026-12-21): Buy opens the Whop checkout, and Download
+points at `releases/latest/download/Kipple.dmg`, which works once v1.0.0 is released. After the release, run
+GitHub › Actions › **Go live** › Run workflow › type `live`. It checks that the release has its DMG and update
+feed, then deletes the public test build. CI stops making test builds by itself once a release with Kipple.dmg
+exists.
 
 ## Prove updates work (before telling anyone)
 
