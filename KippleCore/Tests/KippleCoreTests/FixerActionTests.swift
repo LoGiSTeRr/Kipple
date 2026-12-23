@@ -54,6 +54,42 @@ final class FixerActionTests: XCTestCase {
               runner: runner, log: RemovalLog(fileURL: home.path("log.json")), home: home.url)
     }
 
+    // MARK: Docker
+
+    func testDockerReportsWhatDockerFreedNotItsWholeDisk() async throws {
+        let home = try TempHome()
+        let docker = home.url.appendingPathComponent(".docker/bin/docker")
+        try FileManager.default.createDirectory(at: docker.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try "#!/bin/sh\n".write(to: docker, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: docker.path)
+        let culprit = Culprit(id: "docker-disk", name: "Docker disk image", summary: "s", risk: .review, fix: .action,
+                              action: .dockerPrune, confirmation: "c")
+        let disk = ScanItem(id: "d", title: "Docker disk", bytes: 31_400_000_000)
+        let command = "docker --context desktop-linux system prune --force"
+
+        let runner = RecordingRunner()
+        runner.responses[command] = CommandResult(status: 0, stdout: "Deleted Images:\ndeleted: sha256:1f\n\nTotal reclaimed space: 1.093GB\n", stderr: "")
+        let freed = await makeFixer(home: home, culprits: [culprit], runner: runner).execute(FixPlan(culprit: culprit, items: [disk]))
+        XCTAssertEqual(freed.bytes, 1_093_000_000)
+        XCTAssertEqual(freed.succeeded.map(\.id), ["d"])
+        XCTAssertTrue(freed.keepsItems)
+        XCTAssertFalse(freed.movedToTrash)
+
+        // Nothing to clean isn't "1 item removed".
+        runner.responses[command] = CommandResult(status: 0, stdout: "Total reclaimed space: 0B\n", stderr: "")
+        let nothing = await makeFixer(home: home, culprits: [culprit], runner: runner).execute(FixPlan(culprit: culprit, items: [disk]))
+        XCTAssertTrue(nothing.succeeded.isEmpty)
+        XCTAssertEqual(nothing.failed.count, 1)
+    }
+
+    func testReadsWhatDockerReclaimed() {
+        XCTAssertEqual(Fixer.dockerReclaimed("Total reclaimed space: 212.4MB"), 212_400_000)
+        XCTAssertEqual(Fixer.dockerReclaimed("Total reclaimed space: 5.12kB\n"), 5_120)
+        XCTAssertEqual(Fixer.dockerReclaimed("Total reclaimed space: 0B"), 0)
+        XCTAssertNil(Fixer.dockerReclaimed(""))
+        XCTAssertNil(Fixer.dockerReclaimed("Total reclaimed space: a lot"))
+    }
+
     // MARK: Time Machine
 
     func testTheNewestSnapshotIsNotSuggested() async throws {

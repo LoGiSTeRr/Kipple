@@ -226,6 +226,9 @@ enum ScreenshotRenderer {
             Shot(name: "09-confirm-permanent", size: CGSize(width: 580, height: 620),
                   setup: sample.loaded,
                   view: { AnyView(FixConfirmationView(plans: sample.snapshotPlans())) }),
+            Shot(name: "09b-confirm-docker", size: CGSize(width: 580, height: 620),
+                  setup: sample.loaded,
+                  view: { AnyView(FixConfirmationView(plans: sample.plans(for: "docker-disk"))) }),
             Shot(name: "10-result", size: CGSize(width: 520, height: 420),
                   setup: sample.loaded,
                   view: { AnyView(FixResultView(summary: sample.summary())) }),
@@ -765,6 +768,10 @@ struct SampleData {
         let r = report(fda: true)
         return r.found.filter { $0.culprit.risk == .safe && $0.culprit.fix == .trash && !$0.culprit.needsAdmin }
             .prefix(3).map { FixPlan(culprit: $0.culprit, items: $0.items) }
+    }
+
+    func plans(for id: String) -> [FixPlan] {
+        report(fda: true).found.filter { $0.culprit.id == id }.map { FixPlan(culprit: $0.culprit, items: $0.items) }
     }
 
     func snapshotPlans() -> [FixPlan] {

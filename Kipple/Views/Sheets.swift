@@ -292,6 +292,8 @@ struct CulpritDetailView: View {
     }
 
     private var primaryTitle: String {
+        // How much goes is only known afterwards: never the size of the whole thing.
+        if culprit.action?.cleansInside == true { return "Clean Up…" }
         let verb = culprit.fix == .trash ? "Move to Trash" : "Remove"
         if selectable && chosenItems.isEmpty { return "Pick something first" }
         guard result.sizeIsKnown, chosenBytes > 0 else { return verb + "…" }
@@ -421,7 +423,9 @@ struct FixConfirmationView: View {
     @Environment(\.dismiss) private var dismiss
 
     private var allItems: [ScanItem] { plans.flatMap(\.items) }
-    private var total: Int64 { plans.reduce(0) { $0 + $1.totalBytes } }
+    private var total: Int64 { plans.filter { !$0.cleansInside }.reduce(0) { $0 + $1.totalBytes } }
+    /// Only Docker's own cleanup: nothing on the list goes as a whole.
+    private var cleansInside: Bool { plans.allSatisfy(\.cleansInside) }
     private var isPermanent: Bool { plans.contains(where: \.isPermanent) }
     private var isEmptyTrash: Bool { plans.count == 1 && plans[0].culprit.action == .emptyTrash }
     /// Before emptying: the newest things in the Trash, by name, so nobody deletes for good what they didn't mean to.
@@ -502,7 +506,8 @@ struct FixConfirmationView: View {
                                 Text(plan.culprit.name).font(.subheadline.weight(.semibold))
                                 Spacer()
                                 if plan.culprit.detector != .timeMachineSnapshots && plan.totalBytes > 0 {
-                                    Text(plan.totalBytes.byteString).font(.subheadline.monospacedDigit()).foregroundStyle(Paper.muted)
+                                    Text(plan.cleansInside ? "part of \(plan.totalBytes.byteString)" : plan.totalBytes.byteString)
+                                        .font(.subheadline.monospacedDigit()).foregroundStyle(Paper.muted)
                                 }
                             }
                             .padding(.horizontal, 14).padding(.vertical, 8)
@@ -513,7 +518,7 @@ struct FixConfirmationView: View {
                                     ItemIcon(item: item, fallbackSymbol: plan.culprit.symbol, tint: plan.culprit.category.color)
                                     Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
                                     Spacer()
-                                    if plan.culprit.detector != .timeMachineSnapshots {
+                                    if plan.culprit.detector != .timeMachineSnapshots && !plan.cleansInside {
                                         Text(item.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted)
                                     }
                                 }
@@ -569,6 +574,7 @@ struct FixConfirmationView: View {
 
     private var title: String {
         if isEmptyTrash { return "Empty the Trash?" }
+        if cleansInside, let name = plans.first?.culprit.name { return "Clean up \(name)?" }
         let n = allItems.count
         let things = "\(n) item\(n == 1 ? "" : "s")"
         return isPermanent ? "Remove \(things) for good?" : "Move \(things) to the Trash?"
@@ -582,6 +588,7 @@ struct FixConfirmationView: View {
 
     private var actionTitle: String {
         if isEmptyTrash { return "Empty Trash" }
+        if cleansInside { return "Clean Up" }
         return isPermanent ? "Remove" : "Move to Trash"
     }
 }
@@ -621,6 +628,10 @@ struct FixResultView: View {
                     // Deleted for good: the space is back now, so show it.
                     Text("Free space: \(before.byteString) → \(after.byteString)")
                         .font(.callout.weight(.medium)).foregroundStyle(Paper.accent)
+                        .padding(.top, 4)
+                }
+                if summary.comesBackSoon {
+                    FactRow(facts: [Fact("clock", "Docker hands the space back within a few minutes")], centered: true)
                         .padding(.top, 4)
                 }
             }
@@ -692,6 +703,8 @@ struct FixResultView: View {
         let things = "\(count) item\(count == 1 ? "" : "s")"
         let trashed = summary.reports.filter(\.movedToTrash).reduce(Int64(0)) { $0 + $1.bytes }
         let gone = summary.bytes - trashed
+        // Docker cleaned up, but didn't say how much.
+        if summary.bytes == 0 && summary.reports.allSatisfy(\.keepsItems) { return "Docker cleaned up" }
         // A clean can mix both: things moved to the Trash, and things only removable for good.
         if trashed > 0 && gone > 0 { return "Moved \(trashed.byteString) to the Trash and freed \(gone.byteString)" }
         if summary.movedToTrash { return "Moved \(summary.bytes.byteString) to the Trash" + (count > 1 ? " (\(things))" : "") }

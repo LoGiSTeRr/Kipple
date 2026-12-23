@@ -14,6 +14,8 @@ public struct FixPlan: Sendable, Identifiable {
     public var totalBytes: Int64 { items.reduce(0) { $0 + $1.bytes } }
     /// True when the fix can't be undone from the Trash.
     public var isPermanent: Bool { culprit.fix == .action }
+    /// Only part of the item goes, and it isn't known yet how much (Docker's own cleanup).
+    public var cleansInside: Bool { culprit.action?.cleansInside == true }
 }
 
 public struct FixFailure: Sendable, Identifiable {
@@ -32,6 +34,8 @@ public struct FixReport: Sendable {
     public var succeeded: [ScanItem] = []
     public var failed: [FixFailure] = []
     public var movedToTrash: Bool
+    /// Only part of the items went: `succeeded` says how much, and they're still on the disk with the rest.
+    public var keepsItems = false
     /// The Removal Log couldn't be written: the items are in the Trash, but Kipple can't put them back.
     public var logError: String? = nil
 
@@ -225,6 +229,18 @@ public final class Fixer: Sendable {
 
     // MARK: Actions
 
+    /// "Total reclaimed space: 1.093GB", the last line of `docker system prune`. Docker counts in thousands
+    /// (kB, MB, GB), like macOS. Nil when the line isn't there.
+    static func dockerReclaimed(_ output: String) -> Int64? {
+        guard let line = output.split(whereSeparator: \.isNewline).last(where: { $0.contains("reclaimed space:") }),
+              let text = line.split(separator: ":").last?.trimmingCharacters(in: .whitespaces) else { return nil }
+        let digits = text.prefix { $0.isNumber || $0 == "." }
+        let units: [String: Double] = ["B": 1, "KB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12]
+        guard let value = Double(digits),
+              let unit = units[text.dropFirst(digits.count).trimmingCharacters(in: .whitespaces).uppercased()] else { return nil }
+        return Int64((value * unit).rounded())
+    }
+
     func runAction(_ plan: FixPlan) async -> FixReport {
         var report = FixReport(culprit: plan.culprit, movedToTrash: false)
         guard let action = plan.culprit.action else {
@@ -318,7 +334,18 @@ public final class Fixer: Sendable {
                         ? "Docker needs to be running. Open Docker, wait until it has started, then try again."
                         : Self.trimmed(out.stderr, "Docker couldn't clean up."))
                 }
-                report.succeeded = plan.items
+                // Docker empties part of its disk and says how much. The rest (volumes, images in use) stays, so
+                // reporting the whole disk as freed would be wrong by most of it.
+                report.keepsItems = true
+                let freed = Self.dockerReclaimed(out.stdout)
+                if freed == 0 {
+                    report.failed = plan.items.map {
+                        FixFailure(item: $0, reason: "Docker found nothing to clean up by itself. In Docker Desktop, delete the images you don't use any more.")
+                    }
+                } else if var disk = plan.items.first {
+                    disk.bytes = freed ?? 0
+                    report.succeeded = [disk]
+                }
             }
         } catch {
             let reason = Self.friendly(error)

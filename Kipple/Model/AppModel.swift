@@ -15,6 +15,8 @@ struct FixSummary: Identifiable {
     var succeededCount: Int { reports.reduce(0) { $0 + $1.succeeded.count } }
     var failures: [FixFailure] { reports.flatMap(\.failed) }
     var movedToTrash: Bool { reports.contains { $0.movedToTrash && !$0.succeeded.isEmpty } }
+    /// Docker cleaned up inside its disk, and hands the space to macOS a little later.
+    var comesBackSoon: Bool { reports.contains { $0.keepsItems && !$0.succeeded.isEmpty } }
     /// Warnings that the Removal Log couldn't be written (each said once).
     var logWarnings: [String] { Array(Set(reports.compactMap(\.logError))).sorted() }
 }
@@ -967,7 +969,10 @@ final class AppModel {
     /// Items a clean moved to the Trash are counted in the Trash's result under this prefix.
     static let inTrashPrefix = "in-trash:"
 
-    private func apply(_ reports: [FixReport]) {
+    private func apply(_ allReports: [FixReport]) {
+        // Docker's disk is still there after its cleanup, only smaller: it stays in the list and in the jar, and the
+        // next scan measures it again.
+        let reports = allReports.filter { !$0.keepsItems }
         let trashed = reports.filter(\.movedToTrash)
         jar.enqueueRemoval(removed: Set(reports.flatMap { $0.succeeded.map(\.id) }),
                            inTrash: Set(trashed.flatMap { $0.succeeded.map(\.id) }))

@@ -29,6 +29,10 @@ public enum FixAction: String, Codable, Sendable, CaseIterable {
     case simctlDeleteRuntimes
     case tmutilDeleteSnapshots
     case dockerPrune
+
+    /// Cleans up inside the item and leaves it where it is: how much goes is only known afterwards, and what's
+    /// there stays in the list. Never promise the item's full size for these.
+    public var cleansInside: Bool { self == .dockerPrune }
 }
 
 /// How a culprit finds its items.

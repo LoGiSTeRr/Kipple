@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122413,
+  "catalogVersion": 2026122414,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -676,8 +676,8 @@
       "name": "Docker disk image",
       "category": "appData",
       "symbol": "shippingbox.circle",
-      "summary": "One big file where Docker keeps all its images and containers.",
-      "explanation": "Docker Desktop stores everything inside one large virtual disk. It grows as you download images and rarely shrinks by itself. Docker's own cleanup removes stopped containers, unused networks, dangling images and build cache. Docker then gives the space back to your Mac over time.",
+      "summary": "One big file where Docker keeps its images, containers and volumes.",
+      "explanation": "Docker Desktop stores everything inside one large virtual disk. It grows as you download images and build things. Kipple never deletes it, because your local databases can be in it. It runs Docker's own cleanup, which removes stopped containers, unused networks, images without a tag and build cache. Volumes stay. Docker then gives the space back to your Mac within a few minutes.",
       "risk": "review",
       "fix": "action",
       "action": "dockerPrune",
@@ -686,11 +686,11 @@
       "paths": ["~/Library/Containers/com.docker.docker/Data/vms"],
       "pathLabels": { "~/Library/Containers/com.docker.docker/Data/vms": "Docker disk" },
       "guideSteps": [
-        "Open Docker Desktop.",
-        "Click the bug icon (Troubleshoot) or go to Settings › Resources.",
-        "Start with Images: remove the ones you don't use. 'Clean / Purge data' deletes everything, including containers' databases and volumes, so only use it if nothing in Docker matters to you."
+        "Open Docker Desktop and choose Images. Delete the ones you don't use.",
+        "Do the same under Containers.",
+        "Leave 'Clean up data' (Troubleshoot) alone, unless nothing in Docker matters to you: it also deletes volumes, and databases live there."
       ],
-      "confirmation": "Kipple will run Docker's own cleanup. It deletes stopped containers, unused networks, dangling images and build cache. Running containers and images they use are kept. Anything saved inside a stopped container goes with it. This can't be undone.",
+      "confirmation": "Kipple will run Docker's own cleanup. It deletes stopped containers, unused networks, images without a tag and build cache. Volumes, running containers and the images they use are kept. Anything saved inside a stopped container goes with it. This can't be undone.",
       "minimumBytes": 500000000,
       "verification": "Docker Desktop 4.x keeps Docker.raw under this folder. The file is sparse; measured size is real disk use."
     },
