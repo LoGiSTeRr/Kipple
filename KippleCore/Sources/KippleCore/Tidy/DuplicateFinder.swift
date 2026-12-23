@@ -1,16 +1,51 @@
 import Foundation
 import CryptoKit
+import Darwin
+
+/// What the disk says about a file's data. A copy made in Finder shares it with the original until one of the two is
+/// edited (an APFS clone), so deleting that copy frees nothing.
+public struct SharedStorage: Sendable, Hashable {
+    /// The same for every file that shares all of its data.
+    public var id: UInt64
+    /// How many files share all of it.
+    public var users: Int
+
+    public init(id: UInt64, users: Int) {
+        self.id = id
+        self.users = users
+    }
+
+    /// nil when the disk doesn't say: then the file counts as a copy of its own.
+    init?(of url: URL) {
+        var request = attrlist()
+        request.bitmapcount = 5                                     // ATTR_BIT_MAP_COUNT
+        request.forkattr = attrgroup_t(0x0000_0100 | 0x0000_1000)   // ATTR_CMNEXT_CLONEID | ATTR_CMNEXT_CLONE_REFCNT
+        let options: UInt32 = 0x01 | 0x20                           // FSOPT_NOFOLLOW | FSOPT_ATTR_CMN_EXTENDED
+        var buffer = [UInt8](repeating: 0, count: 64)
+        let ok = buffer.withUnsafeMutableBytes { raw in getattrlist(url.path, &request, raw.baseAddress, raw.count, options) } == 0
+        guard ok else { return nil }
+        // The reply: a UInt32 length, the UInt64 id, the UInt32 count.
+        let (length, id, users) = buffer.withUnsafeBytes {
+            ($0.loadUnaligned(fromByteOffset: 0, as: UInt32.self), $0.loadUnaligned(fromByteOffset: 4, as: UInt64.self),
+             $0.loadUnaligned(fromByteOffset: 12, as: UInt32.self))
+        }
+        guard length >= 16, id != 0 else { return nil }
+        self.init(id: id, users: Int(users))
+    }
+}
 
 public struct DuplicateFile: Sendable, Identifiable, Hashable {
     public var id: String { url.path }
     public var url: URL
     public var created: Date?
     public var modified: Date?
+    public var storage: SharedStorage?
 
-    public init(url: URL, created: Date? = nil, modified: Date? = nil) {
+    public init(url: URL, created: Date? = nil, modified: Date? = nil, storage: SharedStorage? = nil) {
         self.url = url
         self.created = created
         self.modified = modified
+        self.storage = storage
     }
 }
 
@@ -31,7 +66,25 @@ public struct DuplicateGroup: Sendable, Identifiable, Hashable {
     }
 
     /// Space freed by removing every extra copy.
-    public var wastedBytes: Int64 { size * Int64(max(0, files.count - 1)) }
+    public var wastedBytes: Int64 { freedBytes(keeping: keep) }
+
+    /// Space freed by removing every file but this one. Files that share their data count once, and not at all
+    /// while a file that stays still uses it: the kept copy, or one outside this group (in the Photos library, say).
+    public func freedBytes(keeping kept: URL) -> Int64 {
+        let keptID = files.first { $0.url == kept }?.storage?.id
+        var copies: Int64 = 0
+        var sharing: [UInt64: (here: Int, users: Int)] = [:]
+        for file in files where file.url != kept {
+            guard let storage = file.storage else { copies += 1; continue }
+            if storage.id == keptID { continue }
+            sharing[storage.id] = ((sharing[storage.id]?.here ?? 0) + 1, storage.users)
+        }
+        for (here, users) in sharing.values where users <= here { copies += 1 }
+        return size * copies
+    }
+
+    /// Do some of these files share their data? Then removing them frees less than their sizes add up to.
+    public var sharesStorage: Bool { wastedBytes < size * Int64(max(0, files.count - 1)) }
     public var extras: [DuplicateFile] { files.filter { $0.url != keep } }
 }
 
@@ -74,7 +127,9 @@ public enum DuplicateFinder {
                 all += groups
                 if next < work.count { enqueue() }
             }
-            return all.sorted { $0.wastedBytes > $1.wastedBytes }
+            return all.map { ($0, $0.wastedBytes) }
+                .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.size > $1.0.size }
+                .map { $0.0 }
         }
     }
 
@@ -106,7 +161,8 @@ public enum DuplicateFinder {
             }
             for (hash, same) in byFull where same.count > 1 {
                 let sorted = same.sorted { suggestKeep($0, over: $1) }
-                groups.append(DuplicateGroup(id: hash, size: size, files: sorted, keep: sorted[0].url))
+                let files = sorted.map { DuplicateFile(url: $0.url, created: $0.created, modified: $0.modified, storage: SharedStorage(of: $0.url)) }
+                groups.append(DuplicateGroup(id: hash, size: size, files: files, keep: sorted[0].url))
             }
         }
         return groups

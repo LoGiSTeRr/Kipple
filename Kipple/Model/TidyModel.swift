@@ -587,9 +587,14 @@ final class TidyModel {
             guard !Task.isCancelled else { return }
             duplicateGroups = groups
             duplicateKeep = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0.keep) })
-            duplicateSkipped = []
+            duplicateSkipped = Self.notWorthRemoving(groups)
             duplicatePhase = .ready
         }
+    }
+
+    /// Copies that share all their data with the one that stays free nothing: left alone unless the user wants them gone.
+    static func notWorthRemoving(_ groups: [DuplicateGroup]) -> Set<String> {
+        Set(groups.filter { $0.wastedBytes == 0 }.map(\.id))
     }
 
     func stopFindingDuplicates() {
@@ -607,7 +612,14 @@ final class TidyModel {
     var shownDuplicates: [DuplicateGroup] { Array(duplicateGroups.prefix(Self.shownDuplicateGroups)) }
 
     /// The groups on screen that will be acted on: not the ones the user is leaving alone.
-    var chosenDuplicates: [DuplicateGroup] { shownDuplicates.filter { !duplicateSkipped.contains($0.id) } }
+    /// Each with the copy the user picked to keep.
+    var chosenDuplicates: [DuplicateGroup] {
+        shownDuplicates.filter { !duplicateSkipped.contains($0.id) }.map { g in
+            var g = g
+            g.keep = duplicateKeep[g.id] ?? g.keep
+            return g
+        }
+    }
 
     func removeDuplicates() {
         guard isPro else {
@@ -618,11 +630,7 @@ final class TidyModel {
         guard duplicatePhase != .applying, duplicatePhase != .reading else { return }
         let hidden = Array(duplicateGroups.dropFirst(Self.shownDuplicateGroups))
         let skipped = shownDuplicates.filter { duplicateSkipped.contains($0.id) }
-        let groups = chosenDuplicates.map { g -> DuplicateGroup in
-            var g = g
-            g.keep = duplicateKeep[g.id] ?? g.keep
-            return g
-        }
+        let groups = chosenDuplicates
         guard !groups.isEmpty else { return }
         duplicatePhase = .applying
         Task {
@@ -762,6 +770,7 @@ final class TidyModel {
         phases[folder.path] = phase
         duplicateGroups = duplicates
         duplicateKeep = Dictionary(uniqueKeysWithValues: duplicates.map { ($0.id, $0.keep) })
+        duplicateSkipped = Self.notWorthRemoving(duplicates)
         duplicatePhase = duplicates.isEmpty ? .idle : .ready
         self.batches = batches
     }

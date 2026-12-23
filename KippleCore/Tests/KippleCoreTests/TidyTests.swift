@@ -588,6 +588,61 @@ final class DuplicateTests: XCTestCase {
         XCTAssertTrue(groups.isEmpty, "removing a hard link frees nothing, so it's not offered")
     }
 
+    func testACopyMadeInFinderFreesNothing() async throws {
+        let home = try TempHome()
+        let original = try home.makeFile("Documents/talk.key", bytes: 3_000_000)
+        try XCTSkipIf(SharedStorage(of: original) == nil, "this disk doesn't say which files share their data")
+        // FileManager copies the way Finder does: on the same disk, the copy shares the original's data.
+        try FileManager.default.copyItem(at: original, to: home.path("Documents/talk copy.key"))
+        var groups = await DuplicateFinder.find(in: [home.path("Documents")])
+        var group = try XCTUnwrap(groups.first)
+        print("clone: \(group.files.map { ($0.url.lastPathComponent, $0.storage?.id ?? 0, $0.storage?.users ?? -1) })")
+        XCTAssertEqual(group.files.count, 2, "still a duplicate, for anyone who wants it gone")
+        XCTAssertEqual(group.wastedBytes, 0, "both files are one piece of data on the disk")
+        XCTAssertTrue(group.sharesStorage)
+
+        // A copy that was downloaded or written again has its own data: that one is worth removing.
+        try Data(contentsOf: original).write(to: home.path("Documents/talk (1).key"))
+        groups = await DuplicateFinder.find(in: [home.path("Documents")])
+        group = try XCTUnwrap(groups.first)
+        print("clone and copy: \(group.files.map { ($0.url.lastPathComponent, $0.storage?.id ?? 0, $0.storage?.users ?? -1) })")
+        XCTAssertEqual(group.files.count, 3)
+        XCTAssertEqual(group.wastedBytes, 3_000_000)
+        XCTAssertTrue(group.sharesStorage)
+    }
+
+    func testACopySharedWithAFileKippleDoesNotSearchFreesNothing() async throws {
+        let home = try TempHome()
+        let original = try home.makeFile("Documents/clip.mov", bytes: 3_000_000)
+        try XCTSkipIf(SharedStorage(of: original) == nil, "this disk doesn't say which files share their data")
+        try home.makeDir("Downloads")
+        try home.makeDir("Elsewhere")
+        let download = home.path("Downloads/clip.mov")
+        try Data(contentsOf: original).write(to: download)
+        try FileManager.default.copyItem(at: download, to: home.path("Elsewhere/clip.mov"))   // imported by some app
+        let groups = await DuplicateFinder.find(in: [home.path("Documents"), home.path("Downloads")])
+        let group = try XCTUnwrap(groups.first)
+        print("shared outside: \(group.files.map { ($0.url.lastPathComponent, $0.storage?.id ?? 0, $0.storage?.users ?? -1) })")
+        XCTAssertEqual(group.keep.deletingLastPathComponent().lastPathComponent, "Documents")
+        XCTAssertEqual(group.wastedBytes, 0, "the file outside the searched folders still holds the data")
+        let other = try XCTUnwrap(group.extras.first?.url)
+        XCTAssertEqual(group.freedBytes(keeping: other), 3_000_000, "keeping the other one frees the original")
+    }
+
+    func testFreedSpaceCountsSharedDataOnce() {
+        func file(_ name: String, _ storage: SharedStorage?) -> DuplicateFile {
+            DuplicateFile(url: URL(fileURLWithPath: "/Users/a/\(name)"), storage: storage)
+        }
+        let a = file("a", SharedStorage(id: 1, users: 1)), b = file("b", SharedStorage(id: 2, users: 2))
+        let c = file("c", SharedStorage(id: 2, users: 2)), d = file("d", nil)
+        let group = DuplicateGroup(id: "x", size: 100, files: [a, b, c, d], keep: a.url)
+        XCTAssertEqual(group.wastedBytes, 200, "b and c are one piece of data, d is another")
+        XCTAssertEqual(group.freedBytes(keeping: b.url), 200, "c stays because b uses it; a and d go")
+        XCTAssertEqual(group.freedBytes(keeping: d.url), 200)
+        XCTAssertTrue(group.sharesStorage)
+        XCTAssertFalse(DuplicateGroup(id: "y", size: 100, files: [a, d], keep: a.url).sharesStorage)
+    }
+
     func testProjectToolFoldersAreLeftAlone() async throws {
         let home = try TempHome()
         let a = try home.makeFile("Documents/app/node_modules/lib/index.js", bytes: 8_000)

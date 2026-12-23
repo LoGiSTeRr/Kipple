@@ -12,7 +12,7 @@ Legend: **FDA** = needs Full Disk Access to read · **Admin** = needs an adminis
 |---|---|---|---|---|---|
 | Xcode build files | `~/Library/Developer/Xcode/DerivedData` | no | no | High | Unchanged for many Xcode versions. |
 | Device support | `~/Library/Developer/Xcode/iOS DeviceSupport` (+ watchOS/tvOS/visionOS) | no | no | High | iOS 17+ devices still create entries here; the other platforms were added defensively. |
-| Xcode archives | `~/Library/Developer/Xcode/Archives` | no | no | High | Added (not in the original list). Review-only, because dSYMs matter for crash reports. |
+| Xcode archives | `~/Library/Developer/Xcode/Archives/<day>/<app>.xcarchive` | no | no | High | Added (not in the original list). Review-only: Apple asks developers to keep the archive of every build they distribute, and App Store Connect has no dSYMs to download for builds made with Xcode 14 or later. Listed by archive, so the app's name shows. One put straight into Archives, not into a day's folder, is left alone. |
 | Simulator caches | `~/Library/Developer/CoreSimulator/Caches` | no | no | Medium | Added. dyld caches for simulators, Xcode 14+. |
 | Broken simulators | `simctl delete unavailable` | no | no | High | Calls `simctl` directly from `xcode-select -p`. Never `xcrun`, which would pop up the "install developer tools" dialog on Macs without them. Needs full Xcode. |
 | Simulator runtimes | `simctl runtime list -j` / `simctl runtime delete <id>` | no | no | Medium | Xcode 14+. Runtimes live as disk images under `/Library/Developer/CoreSimulator`. The JSON field names (`identifier`, `runtimeIdentifier`, `sizeBytes`, `deletable`) are checked by CI. |

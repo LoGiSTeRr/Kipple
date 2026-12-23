@@ -148,6 +148,25 @@ final class ScannerTests: XCTestCase {
         XCTAssertEqual(report.results.first?.items.map(\.title), ["com.example.app"])
     }
 
+    func testXcodeArchivesAreListedByAppNotByDay() async throws {
+        let home = try TempHome()
+        let archives = "Library/Developer/Xcode/Archives"
+        try home.makeFile("\(archives)/2026-12-01/Kipple 01-12-2026, 15.04.xcarchive/Products/Applications/Kipple.app/x", bytes: 60_000_000)
+        try home.makeFile("\(archives)/2026-12-01/Notes 01-12-2026, 16.20.xcarchive/dSYMs/x", bytes: 60_000_000)
+        try home.makeFile("\(archives)/Moved here.xcarchive/Products/x", bytes: 60_000_000)
+        let full = try CatalogLoader.decode(CatalogLoader.bundledData())
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [try XCTUnwrap(full.culprit(id: "xcode-archives"))])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        let items = try XCTUnwrap(report.results.first?.items)
+        XCTAssertEqual(Set(items.map(\.title)), ["Kipple 01-12-2026, 15.04.xcarchive", "Notes 01-12-2026, 16.20.xcarchive"],
+                       "never the parts of an archive that sits outside a day's folder")
+        let guarded = PathGuard(culprits: full.culprits, home: home.url)
+        for item in items {
+            XCTAssertFalse(item.isSuggested, "nobody can give an archive back, so none is ticked")
+            XCTAssertEqual(guarded.check(try XCTUnwrap(item.url), culpritID: "xcode-archives"), .allowed, item.title)
+        }
+    }
+
     func testAFolderHoldingSomethingExcludedIsListedByItsParts() async throws {
         let home = try TempHome()
         try home.makeFile("Library/Caches/Google/Chrome/x", bytes: 5_000)

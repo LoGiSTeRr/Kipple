@@ -962,14 +962,15 @@ struct SampleData {
 
     func duplicates() -> [DuplicateGroup] {
         let home = "/Users/anna"
-        func group(_ name: String, _ size: Int64, _ paths: [String]) -> DuplicateGroup {
-            let files = paths.map { DuplicateFile(url: URL(fileURLWithPath: "\(home)/\($0)/\(name)")) }
+        func group(_ name: String, _ size: Int64, _ paths: [String], sharing: SharedStorage? = nil) -> DuplicateGroup {
+            let files = paths.map { DuplicateFile(url: URL(fileURLWithPath: "\(home)/\($0)/\(name)"), storage: sharing) }
             return DuplicateGroup(id: name, size: size, files: files, keep: files[0].url)
         }
         return [
             group("Holiday video.mov", 1_840_000_000, ["Movies", "Downloads", "Desktop"]),
             group("Figma-124.5.dmg", 210_000_000, ["Downloads", "Desktop"]),
             group("Thesis final.pdf", 18_400_000, ["Documents", "Downloads", "Desktop", "Documents/Old"]),
+            group("Team offsite.key", 640_000_000, ["Documents", "Desktop"], sharing: SharedStorage(id: 7, users: 2)),   // made in Finder
         ]
     }
 

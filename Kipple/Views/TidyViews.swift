@@ -517,21 +517,28 @@ struct DuplicateGroupCard: View {
     @Environment(TidyModel.self) private var tidy
 
     private var skipped: Bool { tidy.duplicateSkipped.contains(group.id) }
+    private var keeper: URL { tidy.duplicateKeep[group.id] ?? group.keep }   // the one the user picked, not the first guess
+    private var freed: Int64 { group.freedBytes(keeping: keeper) }
+
+    private var note: String {
+        let copies = "\(group.files.count) identical copies"
+        if freed == 0 { return "\(copies) · they share their space, so removing them frees nothing" }
+        if skipped { return "\(copies) · all of them stay" }
+        return "\(copies) · \(group.size.byteString) each" + (group.sharesStorage ? ", some share their space" : "")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                let keeper = tidy.duplicateKeep[group.id] ?? group.keep   // the one the user picked, not the first guess
                 CopiesStack(url: keeper, count: group.files.count)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(keeper.lastPathComponent).font(.headline).lineLimit(1).truncationMode(.middle)
-                    Text(skipped ? "\(group.files.count) identical copies · all of them stay"
-                                 : "\(group.files.count) identical copies · \(group.size.byteString) each")
+                    Text(note)
                         .font(.caption).foregroundStyle(Paper.muted)
                 }
                 Spacer()
-                if !skipped {
-                    Text("+\(group.wastedBytes.byteString)").font(.headline.monospacedDigit()).foregroundStyle(Paper.accent)
+                if !skipped, freed > 0 {
+                    Text("+\(freed.byteString)").font(.headline.monospacedDigit()).foregroundStyle(Paper.accent)
                 }
                 // Some copies are on purpose (a backup, a file two projects need): one click leaves the whole group alone.
                 Button(skipped ? "Include" : "Leave All") {

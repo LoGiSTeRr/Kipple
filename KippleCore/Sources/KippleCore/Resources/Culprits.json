@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122414,
+  "catalogVersion": 2026122415,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -42,13 +42,14 @@
       "name": "Xcode app archives",
       "category": "developer",
       "symbol": "archivebox",
-      "summary": "Every version of an app you ever exported or uploaded from Xcode.",
-      "explanation": "Xcode keeps a full copy of every app you archived. Developers sometimes need old archives to read crash reports from those versions. If you no longer support an old version, it's safe to remove its archive.",
+      "summary": "A copy of every version of your apps that you archived in Xcode.",
+      "explanation": "When you archive an app to publish or share it, Xcode keeps a full copy, with the files that make its crash reports readable. Nobody can give you those back, not even Apple, so keep the archives of versions people still use. A version nobody runs any more can go, and one you never gave to anyone too. Archives that Flutter made are inside your projects, not here.",
       "risk": "review",
       "fix": "trash",
       "detector": "paths",
       "itemize": "children",
-      "paths": ["~/Library/Developer/Xcode/Archives"],
+      "paths": ["~/Library/Developer/Xcode/Archives/*"],
+      "excludePaths": ["~/Library/Developer/Xcode/Archives/*.xcarchive"],
       "minimumBytes": 50000000,
       "verification": "Long-standing Xcode location."
     },
@@ -217,7 +218,7 @@
       "category": "developer",
       "symbol": "arrow.down.circle",
       "summary": "Copies of code libraries that Homebrew, npm, pip and others downloaded once.",
-      "explanation": "Tools like Homebrew, npm, Yarn, pnpm, Bun, pip, Cargo, Gradle and Dart keep every package they ever downloaded, in case it's needed again. Removing them is safe; the tools download what they need next time. pnpm and Bun can share files between their cache and your projects, so removing their cache may free less space than it shows.",
+      "explanation": "Tools like Homebrew, npm, Yarn, pnpm, Bun, pip, Cargo, Gradle and Dart keep the packages they downloaded, in case they're needed again. Removing them is safe; the tools download what they need next time. pnpm and Bun can share files between their cache and your projects, so removing their cache may free less space than it shows.",
       "risk": "safe",
       "fix": "trash",
       "detector": "paths",
