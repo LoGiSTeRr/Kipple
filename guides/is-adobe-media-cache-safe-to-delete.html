@@ -1,0 +1,104 @@
+<!--
+{
+  "title": "Are Adobe Media Cache Files Safe to Delete?",
+  "h1": "Are Adobe <span class=\"ac\">media cache files</span> safe to delete?",
+  "description": "Yes: Premiere and After Effects make them again. What that costs before a deadline, and the folders beside them that look like cache but hold your work.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 7,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Yes. Media Cache Files, Media Cache and Peak Files only hold helper files that Premiere and After Effects make from your clips. Your footage, projects and exports aren't in them, and the apps make them again when you open a project. On a big project that can take hours, so don't clear everything just before a deadline. And leave the folders beside them alone: one, Team Projects Local Hub, can be just as big and isn't cache.",
+  "facts": [
+    ["Where they are", "<code>~/Library/Application Support/Adobe/Common</code>"],
+    ["What you lose", "Time, no work"],
+    ["Comes back?", "Yes, by itself, for the projects you open"],
+    ["Deadline tomorrow?", "Only delete the unused part"]
+  ],
+  "card": "Yes, it's made again. But some folders right beside it hold your work, and the day before a deadline is the wrong moment.",
+  "faq": [
+    { "q": "What are the .pek, .cfa, .prmi and .prin files next to my footage?", "a": "Helper files too. <code>.pek</code> is <a href=\"https://helpx.adobe.com/premiere/desktop/troubleshooting/media-issues/manage-media-cache.html\">the drawing of a waveform</a>, <code>.cfa</code> is converted sound. <code>.prmi</code> and <code>.prin</code> hold what Premiere's search has found out about your clips. Adobe's staff say <a href=\"https://community.adobe.com/questions-729/media-analysis-transcription-disabled-but-still-runs-1639498\">what each of those two does</a>. Delete them and Premiere makes them again when it needs them. A folder whose name ends in Masks is different: keep that one." },
+    { "q": "Should I clear the cache after an update?", "a": "It's worth doing. Adobe's own forum team <a href=\"https://community.adobe.com/questions-729/faq-how-to-clear-your-media-cache-in-premiere-pro-1361435\">recommends deleting all of it</a> after a new version of Premiere or of macOS, because old cache can cause playback and export problems. Do it between projects." },
+    { "q": "I cleared the cache and my disk is still full. Why?", "a": "If you used Finder, empty the Trash. If you export with Media Encoder, it may have left temporary files elsewhere: one person found <a href=\"https://community.adobe.com/bug-reports-728/adobe-media-encoder-appears-to-leave-behind-large-temporary-adobe-premiere-pro-audio-previews-folders-on-macos-after-queued-exports-eventually-consuming-over-100-gb-of-disk-space-until-manually-removed-1631158\">about 110 GB</a> after 30 exports. Adobe says macOS cleans that place up from time to time. For everything else, here's <a href=\"/guides/mac-storage-still-full-after-deleting-files\">why space doesn't come back after deleting</a>." }
+  ],
+  "related": ["can-i-delete-application-support-folder", "is-it-safe-to-delete-caches-on-mac", "mac-storage-still-full-after-deleting-files", "find-leftovers-of-deleted-mac-apps"],
+  "checked": "On December 24, 2026, for Premiere and After Effects 27.0. Adobe's help pages refuse automated reading, so we read them only as quoted in search results; most menu names, the defaults and what comes back are from there. Answers by Adobe's staff were read in full in Adobe's community; the ones about Team Projects are from 2017 to 2021. After Effects' cache folder and the sizes are reports by users. Kipple's part was checked in its code. We have no Adobe apps on our test Macs, so we haven't deleted these folders ourselves.",
+  "cta": { "h": "See how big Adobe's cache is on your Mac", "p": "Open Kipple and the media cache is listed with its size and what it's for, next to the other big things on your disk. Looking is free." }
+}
+-->
+<h2 id="which">Which Adobe folders are cache?</h2>
+<p>The ones in this table. The first three are in <code>~/Library/Application Support/Adobe/Common</code>. Finder hides that place, so here's <a href="#finder">how to open it</a>.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>What's in it</th><th>If you delete it</th></tr></thead>
+<tbody>
+<tr><th><code>Media Cache Files</code> and <code>Peak Files</code></th><td>Sound converted so it plays right away, drawings of the waveforms, and details about each clip</td><td><span class="v v-safe">Safe</span> Adobe says they're <a href="https://helpx.adobe.com/premiere/desktop/troubleshooting/media-issues/automatically-manage-your-media-cache-files.html">recreated automatically</a>.</td></tr>
+<tr><th><code>Media Cache</code></th><td>The list that <a href="https://community.adobe.com/questions-729/faq-how-to-clear-your-media-cache-in-premiere-pro-1361435">links each of those files to its clip</a></td><td><span class="v v-safe">Safe</span> Premiere builds a new one.</td></tr>
+<tr><th>After Effects' disk cache<br>in <code>~/Library/Caches/Adobe</code></th><td>Frames After Effects has already rendered, from all your projects</td><td><span class="v v-safe">Safe</span> It <a href="https://community.adobe.com/questions-529/disk-cache-piling-up-63883">renders a frame again</a> when it needs it.</td></tr>
+<tr><th><code>Adobe Premiere Pro Video Previews</code> and <code>…Audio Previews</code><br>beside your project</th><td>Parts of the timeline you've rendered. In older versions the folder is called <a href="https://community.adobe.com/t5/premiere-pro-discussions/where-are-the-render-files/td-p/4556530"><code>Adobe Premiere Pro Preview Files</code></a></td><td><span class="v v-care">Your call</span> They don't come back by themselves. <a href="#previews">You'd render again</a>.</td></tr>
+</tbody>
+</table></div>
+<p>They get big because Premiere keeps the cache of every project, finished or not. One editor found <a href="https://community.adobe.com/questions-529/disk-cache-piling-up-63883">351 GB in Media Cache Files</a>, another <a href="https://community.adobe.com/t5/premiere-pro-discussions/is-it-safe-to-delete-adobe-s-cache-folder-contents/m-p/11946963">461 GB in the Adobe folder in Caches</a>.</p>
+
+<h2 id="not-cache">Which folders look like cache, but aren't?</h2>
+<p class="gnote gwarn">Never select everything in <code>Common</code>. Your templates and shared projects are in there too, right beside the cache.</p>
+<div class="gtable"><table>
+<thead><tr><th>Leave this</th><th>Where</th><th>What you'd lose</th></tr></thead>
+<tbody>
+<tr><th><code>Team Projects Local Hub</code></th><td><code>Common</code></td><td>Earlier versions of projects you share through Team Projects, and any changes that haven't synced yet</td></tr>
+<tr><th><code>Motion Graphics Templates</code> and <code>LUTs</code></th><td><code>Common</code></td><td><a href="https://community.adobe.com/bug-reports-728/cannot-find-adobe-commons-folder-and-motion-graphics-folder-in-premiere-pro-1330319">Templates</a> and <a href="https://helpx.adobe.com/premiere/desktop/correct-color/add-color-effects/install-custom-look-up-table-files.html">color looks</a> you installed. You'd have to find them all again</td></tr>
+<tr><th>Your project's name, then <code>Masks</code></th><td>Beside your project</td><td>The Object Masks you made in Premiere 26 or 27. Without this folder <a href="https://helpx.adobe.com/premiere/desktop/add-video-effects/work-with-masks/object-masking.html">they go offline</a>, and Premiere can only rebuild the ones made after version 26.2</td></tr>
+<tr><th><code>Adobe Premiere Pro Auto-Save</code></th><td>Beside your project</td><td>Earlier versions of your project, <a href="https://helpx.adobe.com/premiere/desktop/get-started/preferences-and-settings/auto-save-preferences.html">the last 20</a> unless you changed that. Nothing can make them again</td></tr>
+<tr><th><code>Adobe Premiere Pro Captured Audio</code> and <code>…Captured Video</code></th><td>Beside your project</td><td><a href="https://community.adobe.com/questions-729/delete-audio-previews-auto-save-captured-audio-captured-video-1374935">Voice-overs</a> and video recorded straight into Premiere. This can be the only copy</td></tr>
+<tr><th><code>Creative Cloud Files</code>, sometimes with a longer name</th><td>Your home folder</td><td>Adobe ended this sync and <a href="https://helpx.adobe.com/creative-cloud/kb/eol-creative-cloud-synced-files.html">deleted the online copies</a>. What's on your Mac may be all there is</td></tr>
+<tr><th>Lightroom's <code>.lrcat</code> and <code>.lrcat-data</code></th><td>Usually in Pictures</td><td>All <a href="https://helpx.adobe.com/lightroom-classic/help/create-catalogs.html">your work in Lightroom</a> that isn't saved in the photos themselves</td></tr>
+</tbody>
+</table></div>
+<p>The same goes for folders you copied from a camera card, with names like <code>DCIM</code> or <code>PRIVATE</code>. They look like leftovers, but they're your originals. If you delete them, the cache can't replace them.</p>
+<h3 id="local-hub">What if Team Projects Local Hub is the big one?</h3>
+<p>It happens: people have reported <a href="https://community.adobe.com/questions-79/huge-amounts-of-data-on-team-projects-local-hub-folder-how-do-i-clean-the-folder-1497942">40 GB</a> and <a href="https://community.adobe.com/questions-79/team-project-local-hub-folder-is-gigantic-1497954">300 GB</a>. In 2017 someone at Adobe warned that <a href="https://community.adobe.com/questions-79/don-t-delete-that-data-1498494">"you should never delete this folder"</a> unless Adobe Support tells you to. A 2021 answer from the Team Projects team is milder. <a href="https://helpx.adobe.com/premiere/desktop/collaborate-with-others/collaborate-using-team-projects/archive-team-projects.html">Archive the projects you've finished</a>, and their part should go. The people you share them with can't open them after that. If every project is in sync and nothing is pending, <a href="https://community.adobe.com/questions-79/huge-amounts-of-data-on-team-projects-local-hub-folder-how-do-i-clean-the-folder-1497942">the folder can go</a>, but the auto-save history goes with it. First keep a normal copy of each project, with <a href="https://helpx.adobe.com/nz/premiere-pro/using/archive-a-team-project.html"><b>Edit › Team Project › Convert Team Project to Project</b></a>.</p>
+
+<h2 id="project">What happens to your project when the cache is gone?</h2>
+<p>Nothing in it changes. Your cuts and effects are in the project file, and <a href="https://community.adobe.com/questions-729/can-i-put-transcript-sidecar-files-next-to-proxies-rather-than-the-raw-media-1630919">so are transcripts</a>. When you open the project, Premiere reads your clips again. Until it's done, sound and playback can stutter and waveforms are missing. A <a href="https://community.adobe.com/questions-729/faq-how-to-clear-your-media-cache-in-premiere-pro-1361435">progress bar at the bottom right</a> shows how far it is.</p>
+<p>How long that takes depends on the project. Puget Systems, which builds editing computers, says it <a href="https://www.pugetsystems.com/labs/articles/How-to-Configure-Storage-and-Cache-File-Locations-in-Premiere-Pro-2292/">adds only a few seconds</a> unless the project is extremely large. For large ones, Adobe's forum team suggests <a href="https://community.adobe.com/questions-729/faq-how-to-clear-your-media-cache-in-premiere-pro-1361435">letting it run overnight</a>.</p>
+<p>So if you deliver tomorrow and need space now, start with what this project doesn't use: the <a href="#premiere">unused cache</a>, <a href="#previews">previews of finished projects</a>, and After Effects' folders for versions you no longer have, <a href="#finder">in Finder</a>.</p>
+<p>Two things take longer to redo. Premiere's search keeps <a href="https://helpx.adobe.com/premiere/desktop/get-started/preferences-and-settings/transcription-preferences.html">its analysis of your clips</a> in the media cache, so it may have to look at them again. And <a href="https://helpx.adobe.com/uk/after-effects/desktop/what-s-new/whats-new.html">since version 27</a>, After Effects keeps Object Mattes you haven't frozen in its disk cache. If you made any, click <b>Freeze</b> first and save: that <a href="https://community.adobe.com/announcements-532/now-in-public-beta-disk-caching-for-object-matte-1632599">puts them in the project file</a>.</p>
+
+<h2 id="premiere">How do you clear it in Premiere?</h2>
+<ol>
+<li>Connect the disks that hold footage you still need. Premiere counts clips it can't find as unused.</li>
+<li>Open Premiere without a project, or choose <b>File › Close All Projects</b>. With a project open, <a href="https://community.adobe.com/questions-729/faq-how-to-clear-your-media-cache-in-premiere-pro-1361435">you can't delete everything</a>.</li>
+<li>Choose <b>Premiere › Settings › Media Cache</b>. Before 2026 the menu was called Premiere Pro, and in older versions Settings was Preferences.</li>
+<li>Next to <b>Remove Media Cache Files</b>, click <a href="https://helpx.adobe.com/premiere/desktop/troubleshooting/media-issues/clear-media-cache-using-preferences.html"><b>Delete</b></a>.</li>
+<li>Choose <b>Delete unused media cache files</b> to keep the cache of your current work, or <b>Delete all media cache files from the system</b> to start fresh. Click <b>OK</b>.</li>
+</ol>
+<h3 id="after-effects">And in After Effects?</h3>
+<p>If you've used Object Matte, freeze your mattes first, as described above. Then choose <b>Edit › Purge › All Memory &amp; Disk Cache</b>. After Effects asks whether to clear <a href="https://community.adobe.com/t5/after-effects-discussions/faq-how-to-clean-delete-or-trash-media-cache-files-in-after-effects/m-p/10634312">this version or all versions</a>. Take all: each version has a cache of its own, and the old ones stay behind when you update. The <b>Clean Database &amp; Cache</b> button in its settings does less. It only removes the media cache of <a href="https://helpx.adobe.com/after-effects/desktop/get-started/preferences-and-settings/preferences.html">footage it can't find</a>.</p>
+<h3 id="finder">Can you delete it in Finder?</h3>
+<p>Yes, and it's the way to go when Premiere won't open or you've ended your subscription.</p>
+<ol>
+<li>Quit every Adobe app. Premiere, After Effects and Media Encoder <a href="https://helpx.adobe.com/media-encoder/using/media-cache-database.html">share this cache</a>.</li>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>~/Library/Application Support/Adobe/Common</code>.</li>
+<li>Drag only <code>Media Cache Files</code>, <code>Media Cache</code> and <code>Peak Files</code> to the Trash. You may not have all three.</li>
+<li>For After Effects, do the same with the folders inside <code>~/Library/Caches/Adobe/After Effects</code>. There's one per version. If you use Object Matte, freeze your mattes before you delete the current one.</li>
+<li>Empty the Trash. Only then do you get the space. If you'd rather be sure first, open a project and wait until the sound and the waveforms are back.</li>
+</ol>
+<p>If there's hardly anything in them, the cache may have been moved to another disk. Premiere's Media Cache settings show where it is.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists <code>Media Cache Files</code> and <code>Media Cache</code> with their size. After Effects' cache is part of the <code>Adobe</code> folder under App caches. Looking is free, and moving them to the Trash from the app is part of Pro. Quit Adobe's apps first. Kipple doesn't list the previews beside your projects or a cache you've moved.</p>
+
+<h2 id="previews">Can you delete the previews beside your project?</h2>
+<p>Yes, once the job is delivered. That's also when <a href="https://helpx.adobe.com/premiere/desktop/render-and-export/render-sequences-for-playback/delete-preview-files.html">Adobe suggests it</a>. During a job they're worth keeping: they play smoothly, and an export with <b>Use Previews</b> turned on <a href="https://helpx.adobe.com/premiere/desktop/render-and-export/render-sequences-for-playback/use-preview-files-when-rendering.html">uses them instead of rendering again</a>.</p>
+<p>Open the sequence and choose <b>Sequence › Delete Render Files</b>. If you delete them in Finder instead, Premiere asks where they are the next time you open the project. You can skip that. To get them back, choose <a href="https://helpx.adobe.com/premiere/desktop/troubleshooting/playback-issues/timeline-doesnt-show-video-preview.html"><b>Sequence › Render In to Out</b></a>. Before you delete the folder itself, look inside. It can hold <a href="https://clipsweeper.com/blog/clear-premiere-cache-properly">the previews of several projects</a>, each in a folder named after the project and ending in <code>.PRV</code>.</p>
+
+<h2 id="stop">How do you stop it from filling up again?</h2>
+<p>Turn on the cleanup. Premiere has one, but <a href="https://helpx.adobe.com/premiere/desktop/troubleshooting/media-issues/automatically-manage-your-media-cache-files.html">it's off until you choose it</a>.</p>
+<ol>
+<li>In <b>Premiere › Settings › Media Cache</b>, look under <b>Media Cache Management</b>. Choose to delete files by age, where Premiere suggests 90 days, or when the cache gets too big, where it suggests 10% of the disk.</li>
+<li>Click <b>OK</b>, then open the settings again and check the number. Some people found that <a href="https://community.adobe.com/bug-reports-728/changes-made-to-media-cache-management-in-preferences-will-not-save-on-exit-can-someone-help-1331081">it had changed back</a>.</li>
+<li>Quit Premiere and open it again. It starts cleaning ten minutes later, and then once a week.</li>
+</ol>
+<p>After Effects has its own limit: <b>After Effects › Settings › Disk</b>, or <b>Media &amp; Disk Cache</b> in older versions. Unless you change <b>Maximum Disk Cache Size</b>, it takes <a href="https://helpx.adobe.com/after-effects/desktop/memory-storage-performance/memory-and-storage/memory-storage1.html">10% of the disk, up to 100 GB</a>.</p>
+<p>Both let you move the cache to another disk in the same settings. Pick a fast SSD that's always connected. If it's missing when Premiere starts, Premiere <a href="https://www.pugetsystems.com/labs/articles/How-to-Configure-Storage-and-Cache-File-Locations-in-Premiere-Pro-2292/">goes back to your Mac's own disk</a> and stays there until you change it again.</p>
+
+<h2 id="uninstalled">What can go if you no longer use Adobe's apps?</h2>
+<p>All the cache in the first table. Uninstalling can leave it behind: one person still had <a href="https://community.adobe.com/questions-529/can-i-delete-this-cache-folder-62474">over 25 GB from After Effects</a>. Keep your project files and footage, in case that job ever has to be opened again. The rest of the <code>Adobe</code> folder holds settings and presets, and other Adobe apps may still use it, so read <a href="/guides/can-i-delete-application-support-folder">what else is in Application Support</a> first.<span data-when-live="find-leftovers-of-deleted-mac-apps"> There's also a guide to <a href="/guides/find-leftovers-of-deleted-mac-apps">finding what deleted apps leave behind</a>.</span></p>
+<p>If Adobe's cache was smaller than you hoped, other apps keep caches too, and <a href="/guides/is-it-safe-to-delete-caches-on-mac">most of them can go, with a few exceptions</a>.<span data-when-live="mac-storage-full-but-cant-find-files"> Or start from the other end, with <a href="/guides/mac-storage-full-but-cant-find-files">a full disk and no idea what's on it</a>.</span></p>

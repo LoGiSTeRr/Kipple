@@ -67,7 +67,7 @@
 <thead><tr><th>Suspect</th><th>What someone found</th><th>Where to look</th></tr></thead>
 <tbody>
 <tr><th data-th="Suspect">Time Machine snapshots</th><td data-th="What someone found">System Data fell <a href="https://forums.macrumors.com/threads/system-data-is-over-now-205gb.2489464/">from over 450 to 212 GB</a> when two were removed. On another Mac, <a href="https://talk.tidbits.com/t/33460">one old snapshot held 300 GB</a></td><td data-th="Where to look"><a href="#snapshots">Disk Utility</a></td></tr>
-<tr><th data-th="Suspect">App caches</th><td data-th="What someone found"><a href="https://community.adobe.com/questions-712/adobe-cache-takes-up-too-much-space-in-my-macbook-s-system-data-1177582">350 GB</a> from Adobe's video apps</td><td data-th="Where to look"><a href="#library">Library</a>, Caches</td></tr>
+<tr><th data-th="Suspect">App caches</th><td data-th="What someone found"><a href="https://community.adobe.com/questions-712/adobe-cache-takes-up-too-much-space-in-my-macbook-s-system-data-1177582">350 GB</a> from Adobe's video apps</td><td data-th="Where to look"><a href="#library">Library</a>, Caches. <a href="/guides/is-adobe-media-cache-safe-to-delete">Empty Adobe's from inside the app</a></td></tr>
 <tr><th data-th="Suspect">Chats and files an app keeps</th><td data-th="What someone found">WhatsApp, <a href="https://pub.towardsai.net/whatsapp-claude-and-cursor-quietly-ate-60-gb-of-my-mac-heres-where-it-hides-1bcf3bc00c49">42 GB</a>. Mail's temporary folder, <a href="https://forums.macrumors.com/threads/system-data-taking-up-my-whole-boot-drive.2494763/">about 600 GB</a></td><td data-th="Where to look"><a href="#library">Library</a>, Containers and Group Containers. <a href="/guides/whatsapp-taking-up-space-on-mac">Shrinking WhatsApp</a></td></tr>
 <tr><th data-th="Suspect">Developer tools</th><td data-th="What someone found"><a href="https://dev.to/juliojeanfils1/my-mac-said-system-data-was-using-300-gb-heres-how-i-actually-cleared-it-22ij">About 160 GB</a>: Docker, old iOS simulators, Xcode's files</td><td data-th="Where to look"><a href="#library">Library</a>, Developer and Containers</td></tr>
 <tr><th data-th="Suspect">Cloud files kept on the Mac</th><td data-th="What someone found"><a href="https://osxdaily.com/2025/05/14/huge-system-data-on-mac-why-how-fix/">From 680 to 72 GB</a> once iCloud Drive kept fewer files on the Mac</td><td data-th="Where to look">Is <b>Optimize Mac Storage</b> on for iCloud Drive? OneDrive and others: <a href="#library">Library</a>, CloudStorage</td></tr>
@@ -149,7 +149,7 @@
 <h3 id="hidden">4. Show the hidden folders in your home folder</h3>
 <p>Choose <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). Folders whose names start with a dot appear. Set this window to a list with sizes as well. The big ones usually belong to tools you once tried:</p>
 <ul>
-<li><code>.ollama</code>, <code>.lmstudio</code> and <code>.cache</code> can hold AI models of several gigabytes each.</li>
+<li><code>.ollama</code>, <code>.lmstudio</code> and <code>.cache</code> can hold <a href="/guides/delete-ai-models-on-mac">AI models of several gigabytes each</a>.</li>
 <li><code>.npm</code> and <code>.gradle</code> are downloads for programmers' tools.</li>
 </ul>
 <p>Don't throw one away because the name means nothing to you. Some hold settings and keys, such as <code>.ssh</code>. Press the same keys again to hide them all.</p>
