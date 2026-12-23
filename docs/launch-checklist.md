@@ -107,17 +107,23 @@ Not part of 1.0. Tick these before tagging the version with AI analysis (docs/ai
       `npm ci`, `npx wrangler secret put ANTHROPIC_API_KEY` (paste the key), `npm run deploy`.
       `npx wrangler secret list` shows `ANTHROPIC_API_KEY` next to the others (never the value). Until it's set,
       the app says AI analysis isn't available yet and licenses work as before.
-- [ ] **Choose the model.** From the repo root (PowerShell):
-      `$env:ANTHROPIC_API_KEY = "<the key>"; node server/license/ai-eval.mjs`. It must pass: no folder that has to
-      be kept may be called removable. The default is `claude-opus-5-5`; to try a cheaper one, run the check with
-      it first, and only if it passes set `AI_MODEL` under `[vars]` in `server/license/wrangler.toml` and deploy.
+- [ ] **Accuracy check, both levels.** From the repo root (PowerShell):
+      `$env:ANTHROPIC_API_KEY = "<the key>"; node server/license/ai-eval.mjs quick`, then the same with `deep`. Each must
+      pass: no folder that has to be kept may be called removable. It also prints what a run really costs in credits;
+      if that's far from 1 (Quick) or 13 (Deep), change the estimates (docs/ai-analysis.md › Server).
+- [ ] **Credit packs in Whop.** A second product, "Kipple AI credits", $5, license keys on. Its ID goes in
+      `server/license/wrangler.toml` (`WHOP_CREDITS_PRODUCT_ID`), its checkout link in `Kipple/Info.plist`
+      (`KippleCreditsPurchaseURL`). Until the link is there, the app hides Buy and says packs aren't available yet.
+      Buy one yourself and redeem it. The packs stay off the website.
+- [ ] **Own-key help page.** The app links to kippleclean.app/help/own-key: put the video there before the release.
+- [ ] **A spend limit** on the Anthropic account (console.anthropic.com › Limits), as a last line of defence.
 - [ ] **Privacy page and terms.** Read the "AI analysis" section of site/privacy.html and the AI line in
       site/terms.html next to docs/ai-analysis.md › Privacy: what's sent, where it goes (Kipple's license server,
-      then Anthropic), what's kept (a monthly counter only), how to turn it off. If the app or server changed
+      then Anthropic), what's kept (the credit ledger only), own-key mode, how to turn it off. If the app or server changed
       what's sent, the page changes first. The site goes live with the release, not before.
 - [ ] **By hand, on a Mac with a real Pro key** (the test key can't use it: the server only knows real keys):
-      the consent sheet, "2 left this month" after one analysis, nothing ticked in "Found by AI analysis",
-      "AI analysis: keep" can't be removed, and offline it says so without using an analysis
+      the consent sheet, one Quick and one Deep analysis (the credits drop by about 1 and 13), nothing ticked in "Found by AI analysis",
+      "AI analysis: keep" can't be removed, offline it says so without using credits, and an analysis with your own Anthropic key works
       (docs/testing-guide.md › AI analysis).
 
 ## Critical fixes later

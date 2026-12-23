@@ -56,7 +56,7 @@ npx wrangler secret put RESEND_API_KEY        # the Resend key from step 3
 ```
 
 `npx wrangler secret list` shows the three names (never the values) once they're in. AI analysis needs a fourth,
-`ANTHROPIC_API_KEY`, when that release comes (docs/launch-checklist.md › AI analysis); without it licenses work
+`ANTHROPIC_API_KEY`, and a second Whop product for credit packs, when that release comes (docs/launch-checklist.md › AI analysis); without it licenses work
 the same.
 
 ## 5. Send me

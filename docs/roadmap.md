@@ -62,14 +62,16 @@ docs/testing-guide.md).
 
 Branch `feature/ai-analysis`; the contract is docs/ai-analysis.md. For the big folders the catalog doesn't know,
 one button on the Storage screen asks Anthropic's Claude (through the license server) what each one is, whether it
-comes back by itself and whether it's safe to remove. Pro only, 3 a month per Mac, off until the user turns it on;
+comes back by itself and whether it's safe to remove. Pro only, paid with AI credits (300 included per license, more in the
+app) or the user's own Anthropic key, off until the user turns it on;
 it sends a short description of up to 20 folders, never file contents. Nothing is pre-selected, and removals go to
 the Trash with Put Back.
 
-1. KippleCore (`AI/`: finding unknown folders, redacted descriptions, the client, the safety rules): in development.
-2. License server (`server/license/ai.js`: quota and the Claude call; `ai-eval.mjs` accuracy check): in development.
-3. The app (the Storage button, the consent sheet, Settings › AI analysis, the two result groups): in development.
+1. KippleCore (`AI/`: finding unknown folders, redacted descriptions, the client, own-key mode, the safety rules): done, CI green.
+2. License server (`server/license/ai.js`: credits, levels, packs and the Claude call; `ai-eval.mjs` accuracy check): done, not
+   deployed.
+3. The app (the Storage button, the consent sheet, Settings › AI analysis, credits, the two result groups): done, CI green.
 4. Site, privacy page, terms and docs: written on the branch; they go live with the release that brings the
    feature, not before.
-5. Owner: the Anthropic API key and the choice of `AI_MODEL` after `ai-eval.mjs` passes (docs/launch-checklist.md
+5. Owner: the Anthropic API key, the accuracy check, the Whop credits product and the own-key video (docs/launch-checklist.md
    › AI analysis).

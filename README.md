@@ -3,7 +3,7 @@
 Kipple tells Mac owners what is filling their disk, especially the mysterious "System Data" in Settings, in plain English, and fixes it safely. It also tidies messy folders: it reads files on the Mac, gives them clear names and sorts them into folders, with undo for everything.
 
 - **Free:** scan + explanations for everything it finds; preview of new names and folders; duplicate finder.
-- **Pro ($27, once):** one-click cleanup, renaming and sorting files by content, auto-tidy Downloads, duplicate removal, emergency mode, menu bar watcher, AI analysis of big folders Kipple doesn't recognise (3 a month per Mac).
+- **Pro ($27, once):** one-click cleanup, renaming and sorting files by content, auto-tidy Downloads, duplicate removal, emergency mode, menu bar watcher, AI analysis of big folders Kipple doesn't recognise (300 AI credits included).
 - No subscription, no account, no analytics. The only network calls are license checks, update checks, messages sent with Talk to Daniel, and AI analysis (Pro, off until the user turns it on, and only when they press the button; it sends a short description of big folders, never file contents).
 
 macOS 14+, universal (Apple Silicon + Intel), Swift 6 + SwiftUI, not sandboxed (Developer ID), hardened runtime.
@@ -35,7 +35,7 @@ KippleCore/                  Swift package with all the logic. No UI. Fully unit
   Tests/KippleCoreTests/     Size measurement, catalog loading, protected-path guard, Fixer
 server/
   license/                   License server (Cloudflare Worker): license checks and key emails
-    ai.js                    AI analysis endpoints: monthly quota, and the call to Anthropic's Claude API
+    ai.js                    AI analysis endpoints: credits, levels, credit packs, and the call to Anthropic's Claude API
     ai-eval.mjs              Accuracy check: runs the real model on labelled folders (ai-eval-cases.json)
   support/                   Talk to Daniel (Cloudflare Worker)
 scripts/
@@ -114,7 +114,7 @@ These rules are enforced in code (`KippleCore`) and covered by tests.
 | Built-in actions are a fixed list in code: a downloaded catalog can never run arbitrary commands | `FixAction` enum |
 | AI analysis never removes or pre-selects anything: its findings are never ticked, never part of "Clean up safe items" or emergency mode. Only "rebuildable" or "not needed" with high or medium confidence can be removed; everything else is guide-only. Answers for folders that weren't asked about are ignored | `AIFindings.build` (`isSuggested == false`) |
 | PathGuard still decides for AI findings: their allow-list is the exact folders that were analyzed, nothing above or beside them. Protected areas stay denied whatever the AI says, and folders in them are never sent | `AIFindings` culprits + `PathGuard`, `UnknownSpaceFinder` |
-| A failed AI analysis (offline, server trouble, the AI declined) never uses one of the month's analyses, and neither does "nothing to analyze" | `server/license/ai.js` (the count is reserved first and given back on failure); with nothing to analyze the app never calls the server |
+| A failed AI analysis (offline, server trouble, the AI declined) costs no credits, and neither does "nothing to analyze" | `server/license/ai.js` (credits are reserved first and given back on failure); with nothing to analyze the app never calls the server |
 
 ## Adding a new culprit
 
@@ -173,7 +173,7 @@ A culprit that needs code (a new detector or action) needs a new app version. Ol
 
 ## AI analysis
 
-Pro only, at most 3 a month per Mac, off until the user turns it on. One button on the Storage screen finds the big folders the catalog doesn't explain (up to 20), sends a short description of each (path with the home folder and user name hidden, size, file types, dates, up to 8 file names, well-known project files; never file contents) through the license server to Anthropic's Claude API, and shows the answers in the jar as "Found by AI analysis" (review, nothing pre-selected) and "AI analysis: keep" (guide only). The license server keeps only a counter per Mac per month.
+Pro only, off until the user turns it on. Paid with AI credits (300 included per license, 1 credit = $0.01 of Anthropic list price; $5 packs of 300 in the app) at two levels, Quick and Deep, or with the user's own Anthropic API key. One button on the Storage screen finds the big folders the catalog doesn't explain (up to 20), sends a short description of each (path with the home folder and user name hidden, size, file types, dates, up to 8 file names, well-known project files; never file contents) through the license server to Anthropic's Claude API, and shows the answers in the jar as "Found by AI analysis" (review, nothing pre-selected) and "AI analysis: keep" (guide only). The license server keeps only the license's credit ledger.
 
 The contract (what's sent and never sent, the wire format, the safety rules, the KippleCore API) is **[docs/ai-analysis.md](docs/ai-analysis.md)**. Change it first when the feature changes.
 
@@ -185,7 +185,7 @@ npx wrangler secret put ANTHROPIC_API_KEY    # an Anthropic API key from console
 npm run deploy
 ```
 
-Optional `[vars]` in `wrangler.toml`: `AI_MODEL` (default `claude-opus-5-5`), `AI_EFFORT` (default `medium`), `AI_MONTHLY_LIMIT` (default `3`). Before launch, and before changing `AI_MODEL`, run the accuracy check from the repo root: `ANTHROPIC_API_KEY=… node server/license/ai-eval.mjs`. It runs the real model on the labelled folders in `server/license/ai-eval-cases.json` and fails if any folder that must be kept is called removable. Without `ANTHROPIC_API_KEY` the AI endpoints answer `not_configured`, the app says AI analysis isn't available yet, and licenses work as before.
+Optional `[vars]` in `wrangler.toml`: the level models, efforts, estimates and reserves (`AI_QUICK_*`, `AI_DEEP_*`), `AI_INCLUDED_CREDITS`, `AI_PACK_CREDITS`, `AI_DAILY_LIMIT`, and `WHOP_CREDITS_PRODUCT_ID` for credit packs (server/license/README.md). Before launch, and before changing a model, run the accuracy check from the repo root: `ANTHROPIC_API_KEY=… node server/license/ai-eval.mjs quick` (and `deep`). It runs the real model on the labelled folders in `server/license/ai-eval-cases.json` and fails if any folder that must be kept is called removable. Without `ANTHROPIC_API_KEY` the AI endpoints answer `not_configured`, the app says AI analysis isn't available yet, and licenses work as before.
 
 ## Releasing
 

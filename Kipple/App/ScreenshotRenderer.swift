@@ -445,6 +445,13 @@ enum ScreenshotRenderer {
                       m.previewAI(enabled: true, credits: sample.aiCredits(spent: 300))
                   },
                   view: { AnyView(AICreditsView(reason: .outOfCredits(.quick))) }),
+            Shot(name: "24l2-ai-out-of-credits-buy", size: CGSize(width: 620, height: 720),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 300))
+                      m.previewCreditsPurchaseURL = URL(string: "https://whop.com/checkout/example")
+                  },
+                  view: { AnyView(AICreditsView(reason: .outOfCredits(.quick))) }),
             Shot(name: "24m-ai-not-enough-for-deep", size: CGSize(width: 620, height: 820),
                   setup: { m in
                       sample.loaded(m)

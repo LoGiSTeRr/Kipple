@@ -95,9 +95,9 @@
   <p>AI analysis is part of Kipple Pro. For the big folders Kipple doesn't recognise, it asks an AI what each one is,
     whether it comes back by itself and whether it's safe to remove. It's off until you turn it on: the first time
     you press <b>AI analysis</b>, Kipple shows exactly what it will send and asks. After that it sends folder
-    descriptions only when you press the button, at most 3 times a month on each Mac. While it's on, Kipple also
-    asks the license server about once a day how many analyses are left, with your license key and your Mac's
-    anonymous ID only, so the button can show the number.</p>
+    descriptions only when you press the button. While it's on, Kipple also asks the license server about once a day
+    how many AI credits are left, with your license key and your Mac's anonymous ID only, so the button can show the
+    number.</p>
   <ul>
     <li><b>What's sent.</b> For up to 20 big folders, a short description: the folder's path, with your home folder
       shown as <code>~</code> and your name and user name replaced by <code>&lt;user&gt;</code>; its size; how many files and
@@ -113,9 +113,12 @@
     <li><b>Where it goes.</b> To Kipple's license server (on Cloudflare), which checks your key and passes only the
       folder descriptions to <a href="https://www.anthropic.com">Anthropic</a>'s Claude API, then sends the answers
       back to your Mac. Anthropic processes the descriptions on Kipple's behalf, as our processor.</li>
-    <li><b>What's kept.</b> The license server keeps only a count of how many analyses each Mac used that month,
-      which expires after 40 days. It never logs the descriptions or the answers. The answers are saved on your Mac
-      (see above).</li>
+    <li><b>What's kept.</b> The license server keeps only your license's AI credits: how many were used and bought, and
+      which credit codes were redeemed. It never logs the descriptions or the answers. The answers are saved on your
+      Mac (see above).</li>
+    <li><b>With your own Anthropic API key.</b> If you add one in Settings, the descriptions go from your Mac straight
+      to Anthropic, under your own Anthropic account and its terms, and Kipple's license server isn't involved in the
+      analysis. The key is kept in your Mac's Keychain and is sent only to Anthropic.</li>
     <li><b>What it can't do.</b> The AI only describes; it can't remove anything. Nothing it finds is ticked for you:
       you choose what goes, and it goes to the Trash, with Put Back. Folders it says to keep, or isn't sure about,
       can't be removed from Kipple.</li>

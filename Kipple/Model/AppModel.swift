@@ -1263,8 +1263,16 @@ final class AppModel {
         return "\(c.remaining.formatted()) of \(CreditsText.count(total)) left" + parts
     }
 
+    #if DEBUG
+    /// Screenshots only: draws the credits screens as they look once the checkout link is set.
+    @ObservationIgnored var previewCreditsPurchaseURL: URL?
+    #endif
+
     /// The checkout for a credits pack (in the app only, never on the website). Nil until the owner sets it up.
     var creditsPurchaseURL: URL? {
+        #if DEBUG
+        if let previewCreditsPurchaseURL { return previewCreditsPurchaseURL }
+        #endif
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "KippleCreditsPurchaseURL") as? String,
               !raw.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
         return URL(string: raw)
