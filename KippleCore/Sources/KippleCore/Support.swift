@@ -23,8 +23,13 @@ public struct DiskInfo: Sendable, Equatable {
             .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey,
             .volumeLocalizedNameKey,
         ]), let total = v.volumeTotalCapacity else { return nil }
-        let available = v.volumeAvailableCapacityForImportantUsage ?? Int64(v.volumeAvailableCapacity ?? 0)
-        return DiskInfo(totalBytes: Int64(total), availableBytes: available, name: v.volumeLocalizedName)
+        return DiskInfo(totalBytes: Int64(total), availableBytes: available(v), name: v.volumeLocalizedName)
+    }
+
+    /// Room on a volume, with what macOS says it could clear. Drives that aren't APFS can answer 0 to that question,
+    /// so the plain free space counts too: a half-empty USB stick must not look full.
+    static func available(_ v: URLResourceValues) -> Int64 {
+        max(v.volumeAvailableCapacityForImportantUsage ?? 0, Int64(v.volumeAvailableCapacity ?? 0))
     }
 
     public static let emergencyThreshold: Int64 = 10 * 1_000_000_000

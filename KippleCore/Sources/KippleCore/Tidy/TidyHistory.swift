@@ -268,12 +268,12 @@ public struct TidyApplier: Sendable {
             return "It changed since Kipple read it. Read the folder again."
         }
         // Moving to another drive copies the file first: make sure it fits.
-        let keys: Set<URLResourceKey> = [.volumeIdentifierKey, .volumeAvailableCapacityForImportantUsageKey]
+        let keys: Set<URLResourceKey> = [.volumeIdentifierKey, .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey]
         let from = try? item.source.resourceValues(forKeys: [.volumeIdentifierKey])
         let dest = Self.nearestExisting(item.destinationFolder)
         if let to = try? dest.resourceValues(forKeys: keys),
            let a = from?.volumeIdentifier as? NSObject, let b = to.volumeIdentifier as? NSObject, !a.isEqual(b),
-           let free = to.volumeAvailableCapacityForImportantUsage, free < item.size + 50_000_000 {
+           to.volumeAvailableCapacity != nil, DiskInfo.available(to) < item.size + 50_000_000 {
             return "There isn't enough room for it on the drive you chose."
         }
         return nil
