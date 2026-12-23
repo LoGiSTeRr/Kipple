@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122410,
+  "catalogVersion": 2026122411,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -542,8 +542,8 @@
       "risk": "review",
       "guideSteps": [
         "Connect any iPhone or iPad, select it in Finder's sidebar and click General.",
-        "Click Manage Backups. Every backup on this Mac is listed with the device's name and date.",
-        "Right-click an old one and choose Delete. That can't be undone, so keep the newest backup of each device."
+        "Click Manage Backups. Every backup is listed with its device and date.",
+        "Right-click an old one and choose Delete. No undo: keep each device's newest."
       ],
       "fix": "trash",
       "detector": "iosBackups",
