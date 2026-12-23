@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26]
+        os: [macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -25,7 +25,7 @@ jobs:
       - name: Publish the results
         if: always()
         run: |
-          mkdir -p /tmp/lab && cp -R lab.md lab.log shots /tmp/lab/
-          cd /tmp/lab && git init -q -b "ci-verify-lab-${{ matrix.os }}" && git add -A
+          mkdir -p /tmp/lab && cp -R lab.md lab.log /tmp/lab/
+          cd /tmp/lab && git init -q -b "ci-verify-rename-${{ matrix.os }}" && git add -A
           git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "lab ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-verify-lab-${{ matrix.os }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-verify-rename-${{ matrix.os }}"

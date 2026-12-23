@@ -14,101 +14,89 @@ secs() { local s=$(date +%s); "$@" >/tmp/secs.log 2>&1; local r=$?; echo "$(( $(
 export -f size free_mb run sh_ secs
 
 
-# How much of a file belongs to it alone: what deleting only this file gives back. From APFS itself.
-helper() {
-  cat > "$WORK/own.c" <<'C'
-#include <stdio.h>
-#include <string.h>
-#include <sys/attr.h>
-#include <sys/stat.h>
-#include <unistd.h>
-int main(int c, char **v) {
-  for (int i = 1; i < c; i++) {
-    struct attrlist a; memset(&a, 0, sizeof a);
-    a.bitmapcount = ATTR_BIT_MAP_COUNT; a.forkattr = ATTR_CMNEXT_PRIVATESIZE | ATTR_CMNEXT_CLONEID | ATTR_CMNEXT_CLONE_REFCNT;
-    struct { unsigned int len; long long size; unsigned long long clone; unsigned int refs; char pad[64]; } __attribute__((packed)) r; struct stat st;
-    if (stat(v[i], &st)) { perror(v[i]); continue; }
-    if (getattrlist(v[i], &a, &r, sizeof r, FSOPT_NOFOLLOW | FSOPT_ATTR_CMN_EXTENDED)) { perror(v[i]); continue; }
-    printf("%9.1f MB on disk, %9.1f MB its own, links %d, inode %llu, clone id %llu, shared by %u, len %u: %s\n", st.st_blocks * 512 / 1e6, r.size / 1e6, (int)st.st_nlink, (unsigned long long)st.st_ino, r.clone, r.refs, r.len, v[i]);
-  }
-}
-C
-  clang -o "$WORK/own" "$WORK/own.c" 2>&1 | head -5
-}
-own() { sync; sleep 2; "$WORK/own" "$@"; }
-shot() { screencapture -x "$SHOTS/$1.png" 2>/dev/null; }
-allow() { # the runner is a throwaway test Mac: let the script talk to Photos and Music
-  local db="$HOME/Library/Application Support/com.apple.TCC/TCC.db" c t
-  sqlite3 "$db" ".schema access" | head -3
-  for c in /bin/bash /usr/bin/osascript; do for t in com.apple.Photos com.apple.Music; do
-    sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier) VALUES('kTCCServiceAppleEvents','$c',1,2,0,1,0,'$t');" 2>&1 | head -2
-  done; done
-}
-export SHOTS="$PWD/shots"; mkdir -p "$SHOTS"
-export -f own shot
 
-copies() {
-  mkdir -p "$WORK/from" "$WORK/to"; dd if=/dev/urandom of="$WORK/from/a.bin" bs=1m count=1000 2>/dev/null
-  echo "- One file:"; own "$WORK/from/a.bin"
-  local f="$WORK/from/a.bin"
-  echo "- Finder, Duplicate:"; osascript -e "tell application \"Finder\" to duplicate (POSIX file \"$f\" as alias)" >/dev/null 2>&1; ls "$WORK/from"; own "$WORK/from/a copy.bin" "$f"; rm -f "$WORK/from/a copy.bin"
-  echo "- Finder, copied to another folder:"; osascript -e "tell application \"Finder\" to duplicate (POSIX file \"$f\" as alias) to (POSIX file \"$WORK/to\" as alias)" >/dev/null 2>&1; own "$WORK/to/a.bin" "$f"; rm -f "$WORK/to/a.bin"
-  echo "- Finder, the whole folder duplicated:"; osascript -e "tell application \"Finder\" to duplicate (POSIX file \"$WORK/from\" as alias)" >/dev/null 2>&1; ls "$WORK"; own "$WORK/from copy/a.bin" "$f"
-  echo "- That copy, after 100 MB in the middle is changed:"; dd if=/dev/urandom of="$WORK/from copy/a.bin" bs=1m count=100 seek=300 conv=notrunc 2>/dev/null; own "$WORK/from copy/a.bin" "$f"; rm -rf "${WORK:?}/from copy"
-  echo "- cp:"; cp "$f" "$WORK/to/cp.bin"; own "$WORK/to/cp.bin"; echo "- cp -R of the folder:"; cp -R "$WORK/from" "$WORK/to/r"; own "$WORK/to/r/a.bin"; rm -rf "${WORK:?}/to/r" "$WORK/to/cp.bin"
-  echo "- ditto:"; ditto "$f" "$WORK/to/ditto.bin"; own "$WORK/to/ditto.bin"; echo "- rsync:"; rsync "$f" "$WORK/to/rsync.bin"; own "$WORK/to/rsync.bin"; rm -f "$WORK/to/ditto.bin" "$WORK/to/rsync.bin"
-  echo "- Compressed in Finder's way, unpacked twice:"; ditto -c -k "$f" "$WORK/a.zip"; for i in 1 2; do ditto -x -k "$WORK/a.zip" "$WORK/to/z$i"; done; own "$WORK/to/z1/a.bin" "$WORK/to/z2/a.bin"; rm -rf "${WORK:?}/to/z1" "${WORK:?}/to/z2" "$WORK/a.zip"
-  echo "- Two files that share their data, copied by Finder to another disk:"; cp -c "$f" "$WORK/from/b.bin"; own "$f" "$WORK/from/b.bin"
-  hdiutil create -size 6g -fs APFS -volname Other -type SPARSE "$WORK/other" >/dev/null 2>&1; hdiutil attach "$WORK/other.sparseimage" >/dev/null 2>&1
-  osascript -e "tell application \"Finder\" to duplicate (POSIX file \"$WORK/from\" as alias) to disk \"Other\"" 2>&1 | head -2; own /Volumes/Other/from/*.bin; df -m /Volumes/Other | tail -1
-  echo "- And copied back:"; osascript -e "tell application \"Finder\" to duplicate (POSIX file \"/Volumes/Other/from\" as alias) to (POSIX file \"$WORK/to\" as alias)" 2>&1 | head -2; own "$WORK"/to/from/*.bin
-  hdiutil detach /Volumes/Other >/dev/null 2>&1; rm -rf "${WORK:?}/other.sparseimage" "${WORK:?}/to" "${WORK:?}/from"
+# What Kipple's own code (main) makes of real and made-up documents with names that say nothing.
+prepare() {
+  cd "$WORK" && git clone -q --depth 1 -b main https://github.com/LoGiSTeRr/Kipple.git app
+  python3 -m venv "$WORK/py" && "$WORK/py/bin/pip" -q install reportlab pypdf pillow pymupdf 2>&1 | tail -1
+  mkdir -p "$WORK/real" "$WORK/made" "$WORK/scans" "$WORK/other"
+  for f in AmazonWebServices AzureInterior FlipkartInvoice NetpresseInvoice QualityHosting coolblue1 coolblue2 free_fiber oyo saeco; do
+    curl -sfL -m 60 -o "$WORK/real/$f.pdf" "https://raw.githubusercontent.com/invoice-x/invoice2data/master/tests/compare/$f.pdf" || echo "missing $f"; done
+  curl -sfL -m 60 -o "$WORK/other/paper-attention.pdf" https://arxiv.org/pdf/1706.03762 || echo "missing paper"
+  curl -sfL -m 60 -o "$WORK/other/form-w9.pdf" https://www.irs.gov/pub/irs-pdf/fw9.pdf || echo "missing form"
+  "$WORK/py/bin/python" - "$WORK" <<'P'
+import io, random, sys
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
+import fitz
+from PIL import Image, ImageFilter
+from pypdf import PdfReader, PdfWriter
+root = sys.argv[1]
+docs = {
+ "train-ticket": ["Northline Railways", "E-ticket", "", "Passenger: Anna Keller", "Booking reference: Q7XK2M", "", "Leeds to London King's Cross", "Friday 12 March 2027", "Departs 09:15   Coach C   Seat 41A", "Price: £48.50", "", "Please show this ticket on your phone or printed."],
+ "bank-statement": ["Harbour Bank", "Account statement", "", "Anna Keller", "Account number: **** 4471", "Statement period: 1 November 2026 to 30 November 2026", "", "Opening balance            1,204.18", "03 Nov  Card payment  Grocer          -42.10", "14 Nov  Salary                      2,850.00", "28 Nov  Rent                         -950.00", "Closing balance            3,062.08"],
+ "payslip": ["Brightwell Studio Ltd", "Payslip", "", "Employee: Anna Keller", "Pay period: November 2026", "Pay date: 27 November 2026", "", "Gross pay            3,600.00", "Income tax            -540.00", "National Insurance    -210.00", "Net pay              2,850.00"],
+ "lease": ["RESIDENTIAL TENANCY AGREEMENT", "", "This agreement is made on 4 May 2026 between", "Martin Hale (the Landlord) and Anna Keller (the Tenant).", "", "1. The Landlord lets the property at 18 Mill Lane, Leeds.", "2. The term is twelve months from 1 June 2026.", "3. The rent is £950 per month.", "", "Signed by both parties"],
+ "doctors-letter": ["Riverside Clinic", "Department of Cardiology", "", "9 October 2026", "", "Dear Ms Keller,", "", "Thank you for coming to your appointment on 2 October.", "Your blood results and ECG were normal.", "We would like to see you again in twelve months.", "", "Dr. P. Osei"],
+ "kitchen-receipt": ["Mill Lane Hardware", "18 Mill Lane, Leeds", "RECEIPT", "", "12/08/2026  14:22", "Paint white 5 l        24.99", "Brush set               8.50", "Total                 £33.49", "Paid by card", "Thank you"],
+ "manual": ["Kettle K200", "User manual", "", "Read these instructions before you use the kettle.", "1. Fill with water up to the MAX line.", "2. Close the lid and press the switch.", "Descale once a month."],
 }
-
-photos() {
-  mkdir -p "$WORK/pics"; python3 - "$WORK/pics" <<'P'
-import os, struct, sys, zlib
-def chunk(t, d): return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
-w = h = 9000
-for n in (1, 2, 3):
-    c = zlib.compressobj(0); body = b"".join(c.compress(b"\0" + os.urandom(w * 3)) for _ in range(h)) + c.flush()
-    with open(f"{sys.argv[1]}/photo{n}.png", "wb") as f:
-        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", body) + chunk(b"IEND", b""))
+def make(path, lines):
+    c = canvas.Canvas(path, pagesize=A4); y = 790
+    for n, line in enumerate(lines):
+        c.setFont("Helvetica-Bold" if n == 0 else "Helvetica", 18 if n == 0 else 11); c.drawString(60, y, line); y -= 30 if n == 0 else 20
+    c.showPage(); c.save()
+for name, lines in docs.items(): make(f"{root}/made/{name}.pdf", lines)
+def scan(src, dst, angle, noise, dpi=150, gray=True):   # a picture of the page and nothing else, like a scanner app makes
+    pix = fitz.open(src)[0].get_pixmap(dpi=dpi); im = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    im = im.rotate(angle, expand=True, fillcolor=(246, 244, 238)).filter(ImageFilter.GaussianBlur(0.6 if noise < 20 else 1.4))
+    random.seed(1); px = im.load()
+    for _ in range(im.width * im.height * noise // 100):
+        x, y = random.randrange(im.width), random.randrange(im.height); r, g, b = px[x, y]; d = random.randint(-40, 40); px[x, y] = tuple(max(0, min(255, v + d)) for v in (r, g, b))
+    (im.convert("L") if gray else im).save(dst, "PDF", resolution=dpi)
+scan(f"{root}/made/kitchen-receipt.pdf", f"{root}/scans/receipt-straight.pdf", 0, 5)
+scan(f"{root}/made/kitchen-receipt.pdf", f"{root}/scans/receipt-tilted.pdf", 4, 10)
+scan(f"{root}/made/kitchen-receipt.pdf", f"{root}/scans/receipt-sideways.pdf", 90, 5)
+scan(f"{root}/made/doctors-letter.pdf", f"{root}/scans/doctors-letter-poor.pdf", 2, 30, dpi=90)
+scan(f"{root}/real/AmazonWebServices.pdf", f"{root}/scans/aws-invoice.pdf", 1, 5)
+scan(f"{root}/real/QualityHosting.pdf", f"{root}/scans/german-invoice.pdf", -1, 5)
+w = PdfWriter()
+for p in PdfReader(f"{root}/real/AmazonWebServices.pdf").pages: w.add_page(p)
+w.encrypt("secret"); w.write(f"{root}/other/locked-invoice.pdf")
 P
-  own "$WORK"/pics/*.png; echo "Free: $(free_mb) MB"
-  open -a Photos; sleep 25; shot photos-1
-  for i in 1 2 3; do osascript -e 'tell application "System Events" to key code 36' 2>&1 | head -2; sleep 4; done; shot photos-2
-  local before=$(free_mb)
-  perl -e 'alarm shift; exec @ARGV' 240 osascript -e "with timeout of 230 seconds
-tell application \"Photos\" to import {POSIX file \"$WORK/pics/photo1.png\" as alias, POSIX file \"$WORK/pics/photo2.png\" as alias, POSIX file \"$WORK/pics/photo3.png\" as alias} skip check duplicates yes
-end timeout" 2>&1 | head -5
-  sleep 20; shot photos-3; echo "Free before the import: $before MB, after: $(free_mb) MB"
-  local lib="$HOME/Pictures/Photos Library.photoslibrary"; echo "Library: $(size "$lib")"
-  find "$lib/originals" -type f -size +10M -print0 | xargs -0 "$WORK/own"; echo "The files that were imported:"; own "$WORK"/pics/*.png
-  before=$(free_mb); rm -f "$WORK"/pics/*.png; sync; sleep 8; echo "Free before deleting the imported files: $before MB, after: $(free_mb) MB"
-  find "$lib/originals" -type f -size +10M -print0 | xargs -0 "$WORK/own"
+  ls "$WORK"/real "$WORK"/made "$WORK"/scans "$WORK"/other
 }
 
-music() {
-  python3 - "$WORK/song.wav" <<'P'
-import os, struct, sys
-n = 600_000_000
-with open(sys.argv[1], "wb") as f:
-    f.write(b"RIFF" + struct.pack("<I", 36 + n) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 2, 44100, 176400, 4, 16) + b"data" + struct.pack("<I", n))
-    for _ in range(600): f.write(os.urandom(1_000_000))
-P
-  own "$WORK/song.wav"; open -a Music; sleep 25; shot music-1
-  for i in 1 2 3; do osascript -e 'tell application "System Events" to key code 36' 2>&1 | head -2; sleep 4; done; shot music-2
-  local before=$(free_mb)
-  perl -e 'alarm shift; exec @ARGV' 150 osascript -e "tell application \"Music\" to add (POSIX file \"$WORK/song.wav\" as alias)" 2>&1 | head -5; sleep 15; shot music-3
-  echo "Free before adding: $before MB, after: $(free_mb) MB"
-  find "$HOME/Music" -type f -size +10M -print0 | xargs -0 "$WORK/own"; own "$WORK/song.wav"
+rename() {
+  mkdir -p "$WORK/tool/Sources/tool" "$WORK/in"
+  cat > "$WORK/tool/Package.swift" <<S
+// swift-tools-version: 6.0
+import PackageDescription
+let package = Package(name: "tool", platforms: [.macOS(.v14)], dependencies: [.package(path: "$WORK/app/KippleCore")],
+    targets: [.executableTarget(name: "tool", dependencies: [.product(name: "KippleCore", package: "KippleCore")])])
+S
+  cat > "$WORK/tool/Sources/tool/main.swift" <<'S'
+import Foundation
+import KippleCore
+let folder = URL(fileURLWithPath: CommandLine.arguments[1]), home = URL(fileURLWithPath: CommandLine.arguments[2])
+let start = Date()
+let plan = await TidyPlanner(settings: TidySettings(minimumAge: 0), home: home).plan(folder: folder)
+for i in plan.items.sorted(by: { $0.oldName < $1.oldName }) {
+    print("\(i.oldName) | \(i.newName) | \(i.destinationFolder.lastPathComponent) | \(i.status.rawValue) | \(i.insight.kind.rawValue) \(String(format: "%.2f", i.insight.confidence)) | \(i.insight.reasons.joined(separator: "; "))")
 }
+for s in plan.skipped { print("skipped: \(s.name): \(s.reason)") }
+print("took \(String(format: "%.1f", Date().timeIntervalSince(start))) s for \(plan.items.count) files")
+S
+  n=0; : > "$WORK/key"
+  for f in "$WORK"/real/*.pdf "$WORK"/made/*.pdf "$WORK"/scans/*.pdf "$WORK"/other/*.pdf; do n=$((n+1)); cp "$f" "$WORK/in/document($n).pdf"; echo "document($n).pdf = $(basename "$(dirname "$f")")/$(basename "$f")" >> "$WORK/key"; done
+  cat "$WORK/key"; echo; cd "$WORK/tool" && swift build 2>&1 | tail -3
+  mkdir -p "$WORK/home/Documents"; .build/debug/tool "$WORK/in" "$WORK/home"
+  echo; echo "Spotlight and PDF titles:"; for f in "$WORK"/real/*.pdf "$WORK"/other/*.pdf; do echo "$(basename "$f"): $(mdls -name kMDItemTitle -raw "$f" 2>/dev/null)"; done
+}
+export -f prepare rename
 
-echo "# Lab results, copies, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d)" > "$OUT"
-helper 2>&1 | tee -a "$OUT"; allow 2>&1 | tee -a "$OUT"
-export -f copies photos music
-for e in copies:600 photos:600 music:420; do
+echo "# Lab results, renaming, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d)" > "$OUT"
+for e in prepare:420 rename:900; do
   n=${e%%:*}; t=${e##*:}; echo "== $n"
   { echo; echo "## $n"; echo; perl -e 'alarm shift; exec @ARGV' "$t" bash -c "$n" 2>&1 || echo "(stopped or failed: $?)"; } | tee -a "$OUT"
   cd "$HOME"
