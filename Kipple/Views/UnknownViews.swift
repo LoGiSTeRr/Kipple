@@ -144,11 +144,19 @@ struct UnknownFolderRowView: View {
                     }
                 }
             }
+            // The chevron column every list row has, so sizes and buttons line up with the rows above. Shown once
+            // the row opens something (what AI said); until then its room is kept, empty.
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Paper.muted)
+                .opacity(row.aiCulpritID == nil ? 0 : 1)
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .contentShape(Rectangle())
         .hoverHighlight()
+        .onTapGesture { openWhatAISaid() }
         .help(row.isGroup ? "\(groupName) in \(place)" : place)
         .contextMenu {
             Button("Show in Finder") { showInFinder() }
@@ -159,6 +167,11 @@ struct UnknownFolderRowView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityText)
+    }
+
+    /// A row AI has answered for opens that answer, like a click on any other list row opens its details.
+    private func openWhatAISaid() {
+        if let id = row.aiCulpritID { model.sheet = .detail(id) }
     }
 
     @ViewBuilder private func button(for action: UnknownFolderAction) -> some View {
@@ -189,8 +202,8 @@ struct UnknownFolderRowView: View {
 }
 
 /// The card's last row: AI analysis, offered for exactly these folders. The same button as on the Storage header
-/// (`AIAnalysisControl`, with its lock for Free and its "2 left this month"), on the tint AI analysis's group
-/// headers use in the detail sheet.
+/// (`AIAnalysisControl`, with its lock for Free, and its level and balance underneath), on the tint AI analysis's
+/// group headers use in the detail sheet.
 struct AskAIStrip: View {
     /// Every folder here already has an AI answer: offer to ask again instead.
     let allAnswered: Bool
@@ -217,6 +230,11 @@ struct AskAIStrip: View {
                 AIAnalysisControl(title: allAnswered ? "Ask AI again" : "Ask AI about these")
                 AICaption()
             }
+            // The rows' chevron column, kept empty, so this button lines up with theirs.
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .hidden()
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)

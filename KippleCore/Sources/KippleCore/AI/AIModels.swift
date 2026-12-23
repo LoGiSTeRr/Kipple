@@ -39,33 +39,78 @@ public struct AIVerdict: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
-// MARK: - Quota
+// MARK: - Levels and credits
 
-/// How many analyses this Mac has this month (calendar month, UTC).
-public struct AIQuota: Codable, Sendable, Equatable {
-    public var limit, used, remaining: Int
-    /// When the count starts again (the first of next month, 00:00 UTC).
-    public var resetsAt: Date
+/// How hard the AI looks: Quick (Claude Haiku, the default) or Deep (Claude Opus).
+public enum AILevel: String, Codable, Sendable, CaseIterable {
+    case quick, deep
+}
 
-    public init(limit: Int, used: Int, remaining: Int, resetsAt: Date) {
-        self.limit = limit
-        self.used = used
+/// What the app shows next to the button. `estimate` is the typical charge, `reserve` the most one analysis can
+/// cost (the server needs at least this many credits left to start one).
+public struct AILevelInfo: Codable, Sendable, Equatable, Identifiable {
+    public var id: AILevel
+    public var label: String
+    public var model: String
+    public var estimate: Int
+    public var reserve: Int
+
+    public init(id: AILevel, label: String, model: String, estimate: Int, reserve: Int) {
+        self.id = id
+        self.label = label
+        self.model = model
+        self.estimate = estimate
+        self.reserve = reserve
+    }
+
+    /// The levels in the bundled AIPrompt.json (the server's defaults too), used until the server answers and in
+    /// own-key mode. Quick ≈ 1 credit (reserve 3), Deep ≈ 13 (reserve 40).
+    public static let defaults: [AILevelInfo] = {
+        let levels = (AIPrompt.loaded?.request.levels ?? []).compactMap { level -> AILevelInfo? in
+            guard let id = AILevel(rawValue: level.id) else { return nil }
+            return AILevelInfo(id: id, label: level.label, model: level.model, estimate: level.estimate,
+                               reserve: level.reserve)
+        }
+        guard AILevel.allCases.allSatisfy({ id in levels.contains { $0.id == id } }) else {
+            return AILevelInfo.fallbackDefaults
+        }
+        return levels
+    }()
+
+    /// Only if the bundled prompt couldn't be read (a broken build; the tests catch that).
+    static let fallbackDefaults: [AILevelInfo] = [
+        AILevelInfo(id: .quick, label: "Quick", model: "claude-haiku-5-5", estimate: 1, reserve: 3),
+        AILevelInfo(id: .deep, label: "Deep", model: "claude-opus-5-5", estimate: 13, reserve: 40),
+    ]
+}
+
+/// A license's AI credits (1 credit = $0.01 of Anthropic list price).
+public struct AICredits: Codable, Sendable, Equatable {
+    public var included, purchased, spent, remaining: Int
+
+    public init(included: Int, purchased: Int, spent: Int, remaining: Int) {
+        self.included = included
+        self.purchased = purchased
+        self.spent = spent
         self.remaining = remaining
-        self.resetsAt = resetsAt
     }
+}
 
-    /// What's left at `now`: the full limit again once `resetsAt` has passed (the server agrees at the next call).
-    public func remaining(at now: Date) -> Int {
-        now >= resetsAt ? max(0, self.limit) : max(0, self.remaining)
-    }
+/// One finished analysis.
+public struct AIAnalysisOutcome: Sendable, Equatable {
+    public var verdicts: [AIVerdict]
+    /// The balance after this analysis; nil in own-key mode (no credits involved).
+    public var credits: AICredits?
+    /// Credits this analysis cost (0 in own-key mode).
+    public var charged: Int
+    /// The model that answered (with a refusal fallback, not always the level's model).
+    public var model: String
 
-    /// The first moment of the month after `date`, in UTC.
-    static func nextMonthStart(after date: Date) -> Date {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        let parts = calendar.dateComponents([.year, .month], from: date)
-        let start = calendar.date(from: parts) ?? date
-        return calendar.date(byAdding: .month, value: 1, to: start) ?? date.addingTimeInterval(31 * 86_400)
+    public init(verdicts: [AIVerdict], credits: AICredits?, charged: Int, model: String) {
+        self.verdicts = verdicts
+        self.credits = credits
+        self.charged = charged
+        self.model = model
     }
 }
 
@@ -80,47 +125,64 @@ public enum AIAnalysisError: LocalizedError, Sendable, Equatable {
     case inactive
     /// The key isn't bound to this Mac.
     case notThisMac
-    case quotaUsedUp(AIQuota)
-    /// The AI declined to answer. No analysis was used.
+    /// Not enough credits left for this level (the balance comes along).
+    case noCredits(AICredits)
+    /// The AI declined to answer. Nothing was charged.
     case refused
     case network
     case server
-    /// Everything big is already explained: nothing was sent and no analysis was used.
+    /// Everything big is already explained: nothing was sent and nothing was charged.
     case nothingToAnalyze
-    /// Too many requests from this address at once.
+    /// Too many requests from this address, or too many analyses today.
     case tooBusy
+    /// Redeeming a credits pack: the code isn't a valid credits code.
+    case unknownCode
+    /// Redeeming a credits pack: the code was already used for another license.
+    case codeUsed
+    /// Own Anthropic key: Anthropic didn't accept it.
+    case ownKeyInvalid
+    /// Own Anthropic key: the Anthropic account has no credit left.
+    case ownKeyNoBalance
+    /// Own Anthropic key: Anthropic's rate limit for that account.
+    case ownKeyRateLimited
 
     public var errorDescription: String? {
         switch self {
         case .notPro:
             "AI analysis is part of Kipple Pro."
         case .notConfigured:
-            "AI analysis isn't available yet. Nothing was used; try again later."
+            "AI analysis isn't available yet. No credits were used; try again later, or use your own Anthropic key in Settings › AI analysis."
         case .unknownKey:
             "Kipple's license server doesn't know this license key. Check it in Settings, then try again."
         case .inactive:
             "This license is no longer active (the purchase was refunded or has ended), so AI analysis is off."
         case .notThisMac:
             "Your license isn't active on this Mac. Activate it in Settings, then try AI analysis again."
-        case .quotaUsedUp(let quota):
-            "You've used this month's \(quota.limit == 1 ? "AI analysis" : "\(quota.limit) AI analyses"). The next one is ready on \(Self.day(quota.resetsAt))."
+        case .noCredits(let credits):
+            credits.remaining > 0
+                ? "You have \(credits.remaining == 1 ? "1 AI credit" : "\(credits.remaining) AI credits") left, not enough for this analysis. Buy more, use your own Anthropic key, or keep going without AI — scans and cleaning stay free."
+                : "You've used your AI credits. Buy more, use your own Anthropic key, or keep going without AI — scans and cleaning stay free."
         case .refused:
-            "The AI couldn't look at these folders this time. No analysis was used."
+            "The AI couldn't look at these folders this time. No credits were used."
         case .network:
-            "Couldn't reach Kipple's server. Check that you're online, then try again. No analysis was used."
+            "Couldn't connect for AI analysis. Check that you're online, then try again. No credits were used."
         case .server:
-            "Kipple's server is having trouble right now. Try again in a few minutes. No analysis was used."
+            "AI analysis is having trouble right now. Try again in a few minutes. No credits were used."
         case .nothingToAnalyze:
-            "Kipple already knows everything big on this Mac, so there's nothing for AI analysis to look at. No analysis was used."
+            "Kipple already knows everything big on this Mac, so there's nothing for AI analysis to look at. No credits were used."
         case .tooBusy:
-            "Kipple's server is busy. Wait a minute, then try again. No analysis was used."
+            "AI analysis is busy, or you've run a lot of analyses today. Wait a while, then try again. No credits were used."
+        case .unknownCode:
+            "That isn't a Kipple AI credits code. Check the code in your email, then try again."
+        case .codeUsed:
+            "That credits code has already been used for another license."
+        case .ownKeyInvalid:
+            "Anthropic didn't accept that API key. Check it in Settings › AI analysis."
+        case .ownKeyNoBalance:
+            "Your Anthropic account is out of credit. Add some at console.anthropic.com, or use Kipple's AI credits."
+        case .ownKeyRateLimited:
+            "Anthropic is limiting requests for your API key right now. Wait a minute, then try again."
         }
-    }
-
-    /// "1 January" (or "January 1"), in the user's language. The month turns over at midnight UTC, so the day is
-    /// the UTC one: the quota resets on the 1st, whatever the time zone.
-    static func day(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(timeZone: TimeZone(secondsFromGMT: 0)!).day().month(.wide))
     }
 }
 

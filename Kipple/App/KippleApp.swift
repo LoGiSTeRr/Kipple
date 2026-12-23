@@ -275,10 +275,14 @@ enum DefaultsKey {
     static let lastAlerted = "growthLastAlerted"
     /// The licensee label the license check last confirmed, shown at launch while the check runs again.
     static let lastLicensee = "lastLicensee"
-    /// AI analysis: turned on by the user (off until then), and the last quota the server gave, with when.
+    /// AI analysis: turned on by the user (off until then), the last credit balance and levels the server gave
+    /// (with when), the chosen level, and whether to use the user's own Anthropic key (the key is in the Keychain).
     static let aiEnabled = "aiAnalysisEnabled"
-    static let aiQuota = "aiAnalysisQuota"
-    static let aiQuotaCheckedAt = "aiAnalysisQuotaCheckedAt"
+    static let aiCredits = "aiAnalysisCredits"
+    static let aiLevels = "aiAnalysisLevels"
+    static let aiCreditsCheckedAt = "aiAnalysisCreditsCheckedAt"
+    static let aiLevel = "aiAnalysisLevel"
+    static let aiUseOwnKey = "aiAnalysisUseOwnKey"
 }
 
 /// Run from the disk image or from Downloads, Kipple can't update itself (Sparkle needs a stable place), and macOS

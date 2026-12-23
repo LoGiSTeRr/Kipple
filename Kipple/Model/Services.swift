@@ -29,7 +29,8 @@ enum LicenseServices {
 
 // MARK: - AI analysis
 
-/// Which AI analysis this build uses: the license server's (it passes folder descriptions to Claude), or none.
+/// Which AI analysis this build uses with credits: the license server's (it passes folder descriptions to Claude),
+/// or none. With the user's own Anthropic key, AppModel uses `OwnKeyAnalyzer` instead.
 enum AIServices {
     static func make() -> any AIAnalyzing {
         #if KIPPLE_TESTBUILD
@@ -47,11 +48,11 @@ enum AIServices {
 
 /// A build without a license server: AI analysis says it isn't available, and nothing goes online.
 struct UnavailableAIAnalyzer: AIAnalyzing {
-    func quota(key: String, machine: String) async throws -> AIQuota {
+    func status(key: String, machine: String) async throws -> (credits: AICredits?, levels: [AILevelInfo]) {
         throw AIAnalysisError.notConfigured
     }
 
-    func analyze(key: String, machine: String, digests: [FolderDigest]) async throws -> (verdicts: [AIVerdict], quota: AIQuota) {
+    func analyze(key: String, machine: String, level: AILevel, digests: [FolderDigest]) async throws -> AIAnalysisOutcome {
         throw AIAnalysisError.notConfigured
     }
 }

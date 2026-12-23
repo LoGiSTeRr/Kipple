@@ -2,8 +2,8 @@ import SwiftUI
 import AppKit
 import KippleCore
 
-// AI analysis: the Storage button, its notes, the consent sheet, Settings, and the pieces of the list and the
-// detail sheet that show what the AI said. The AI only describes; the user chooses, and files go to the Trash.
+// AI analysis: the Storage button and its level, its notes, the consent and credits sheets, Settings, and the pieces
+// of the list and the detail sheet that show what the AI said. The AI only describes; the user chooses, and files go to the Trash.
 
 // MARK: - The Storage screen button
 
@@ -29,7 +29,7 @@ struct AIAnalysisControl: View {
                     .contentTransition(.opacity)
                 Button("Cancel") { model.cancelAIAnalysis() }
                     .buttonStyle(LineButtonStyle(compact: true))
-                    .help("Stop AI analysis. Nothing is used until the AI answers.")
+                    .help("Stop AI analysis. Nothing is charged until the AI answers.")
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("AI analysis")
@@ -44,7 +44,7 @@ struct AIAnalysisControl: View {
             .disabled(!model.canStartAIAnalysis)
             .help(help)
             .accessibilityLabel(model.isPro ? title : "\(title), part of Kipple Pro")
-            .accessibilityValue(model.aiCaption ?? "")
+            .accessibilityValue(accessibilityValue)
             .accessibilityHint("Explains the big folders Kipple doesn't recognise, in plain English.")
         }
     }
@@ -58,23 +58,131 @@ struct AIAnalysisControl: View {
 
     private var help: String {
         if !model.isPro { return "AI analysis is part of Kipple Pro: it explains the big folders Kipple doesn't recognise." }
-        if model.aiUsedUp, let caption = model.aiCaption { return "This month's analyses are used. \(caption)." }
         if !model.aiEnabled { return "Explains the big folders Kipple doesn't recognise. Shows what's sent before anything is." }
+        if model.aiOutOfCredits { return "Your AI credits are used up. Shows the ways to carry on." }
         return "Asks AI about the big folders Kipple doesn't recognise. Nothing is removed unless you choose it."
+    }
+
+    /// "Quick, 287 credits": the level and the balance the caption under the button shows.
+    private var accessibilityValue: String {
+        guard model.isPro, model.aiEnabled else { return "" }
+        let level = model.aiLevelInfo(model.aiLevel).label
+        return model.aiCaption.map { "\(level), \($0)" } ?? level
     }
 }
 
-/// Under the button: "2 left this month", or "Next one on 1 January".
+/// Under the button: the level and the balance ("Quick · 287 credits", or "Quick · Own API key"), in the caption
+/// style the button has always had under it. A click opens the choice between Quick and Deep.
 struct AICaption: View {
     @Environment(AppModel.self) private var model
+    @State private var choosing = false
 
     var body: some View {
-        if !model.aiIsRunning, let caption = model.aiCaption {
-            Text(caption)
+        if !model.aiIsRunning, model.isPro, model.aiEnabled {
+            let level = model.aiLevelInfo(model.aiLevel)
+            Button {
+                choosing = true
+            } label: {
+                HStack(spacing: 3) {
+                    Text(verbatim: model.aiCaption.map { "\(level.label) · \($0)" } ?? level.label)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 8, weight: .bold))
+                }
                 .font(.caption)
-                .foregroundStyle(model.aiUsedUp ? Paper.amber : Paper.muted)
-                .accessibilityHidden(true)   // the button says it as its value
+                .foregroundStyle(model.aiOutOfCredits ? Paper.amber : Paper.muted)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Choose how closely AI looks: Quick or Deep")
+            .popover(isPresented: $choosing, arrowEdge: .bottom) {
+                AILevelChooser { choosing = false }
+                    .environment(model)
+            }
+            .accessibilityLabel("Level: \(level.label), \(CreditsText.about(level))")
+            .accessibilityValue(model.aiCaption ?? "")
+            .accessibilityHint("Choose Quick or Deep")
         }
+    }
+}
+
+/// The caption's popover: Quick or Deep, what each one typically costs, and what's left. Laid out like the jar's
+/// popovers (`JarInfoView`), with the tick of AI analysis's group headers.
+struct AILevelChooser: View {
+    let done: () -> Void
+    @Environment(AppModel.self) private var model
+
+    init(done: @escaping () -> Void = {}) {
+        self.done = done
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("How closely should AI look?")
+                .font(.serif(20))
+                .foregroundStyle(Paper.ink)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 4) {
+                ForEach(AILevel.allCases, id: \.self) { level in
+                    row(level)
+                }
+            }
+            Text(footnote)
+                .font(.caption)
+                .foregroundStyle(Paper.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.callout)
+        .padding(18)
+        .frame(width: 340)
+    }
+
+    private func row(_ level: AILevel) -> some View {
+        let info = model.aiLevelInfo(level)
+        let selected = model.aiLevel == level
+        return Button {
+            model.aiLevel = level
+            done()
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(selected ? Paper.accent : Paper.muted.opacity(0.6))
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(info.label).font(.headline).foregroundStyle(Paper.ink)
+                        Spacer(minLength: 8)
+                        Text(model.aiOwnKeyActive ? "Your own key" : CreditsText.about(info))
+                            .font(.caption)
+                            .foregroundStyle(Paper.muted)
+                    }
+                    Text(Self.blurb(level))
+                        .foregroundStyle(Paper.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(10)
+            .background(selected ? Paper.accent.opacity(0.07) : Color.clear,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(info.label), \(model.aiOwnKeyActive ? "uses your own key" : CreditsText.about(info))")
+        .accessibilityHint(Self.blurb(level))
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : [.isButton])
+    }
+
+    static func blurb(_ level: AILevel) -> String {
+        switch level {
+        case .quick: "Right for most folders. The usual choice."
+        case .deep: "Looks more carefully at unusual or mixed folders. Takes a little longer."
+        }
+    }
+
+    private var footnote: String {
+        if model.aiOwnKeyActive { return "With your own key, Anthropic bills your account instead of using credits." }
+        let left = model.aiCredits.map { "You have \(CreditsText.count($0.remaining)). " } ?? ""
+        return left + "An analysis is charged for what it really uses, and nothing if it fails."
     }
 }
 
@@ -128,8 +236,8 @@ struct AIPrivacyList: View {
         "When they last changed (the day only)",
         "Up to 8 file names from inside each",
         "Project files nearby, like package.json or .git",
-        "Your license key and this Mac's scrambled ID, to check it's Pro",
-        "While it's on, about once a day: the key and that ID only, to see how many analyses are left",
+        "Your license key and this Mac's scrambled ID, to check it's Pro and use your credits",
+        "While it's on, about once a day: the key and that ID only, to show your credits",
     ]
 
     static let notSent = [
@@ -182,14 +290,14 @@ struct AIConsentView: View {
                             .font(.serif(26))
                             .foregroundStyle(Paper.ink)
                             .accessibilityAddTraits(.isHeader)
-                        Text("Kipple asks AI about the big folders it doesn't recognise. You see what each one is, whether it comes back by itself, and whether it's safe to remove.")
+                        Text("Kipple asks AI about the big folders it doesn't recognise. You see what each one is, whether it comes back by itself, and whether it's safe to remove. \(levelsLine)")
                             .foregroundStyle(Paper.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
 
                 FactRow(facts: [
-                    Fact("sparkles", "3 analyses a month"),
+                    Fact("sparkles", "\((model.aiCredits?.included ?? 300).formatted()) AI credits included"),
                     Fact("hand.point.up.left.fill", "Nothing is removed unless you choose it", tint: Paper.amber),
                     Fact("arrow.uturn.backward", "Trash first, Put Back built in"),
                 ])
@@ -199,7 +307,7 @@ struct AIConsentView: View {
                     .background(Paper.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Paper.line))
 
-                Text("Folder descriptions are sent only when you press AI analysis. While it's on, Kipple checks about once a day how many are left (license key and this Mac's scrambled ID only). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only a count per Mac per month. Turn it off any time in Settings.")
+                Text("Folder descriptions are sent only when you press AI analysis. While it's on, Kipple checks about once a day how many credits are left (license key and this Mac's scrambled ID only). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only your credit balance. Turn it off any time in Settings.")
                     .font(.caption)
                     .foregroundStyle(Paper.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -225,6 +333,312 @@ struct AIConsentView: View {
         .onExitCommand(perform: close)
     }
 
+    /// "Each analysis uses about 1 credit on Quick, or about 13 on Deep."
+    private var levelsLine: String {
+        let quick = model.aiLevelInfo(.quick), deep = model.aiLevelInfo(.deep)
+        return "Each analysis uses \(CreditsText.about(quick)) on \(quick.label), or about \(deep.estimate.formatted()) on \(deep.label)."
+    }
+
+    private func close() {
+        model.sheet = nil
+        dismiss()
+    }
+}
+
+// MARK: - Out of credits
+
+/// Out of AI credits (or a credits code from a link): the ways on, as rows in one card like the Storage list's.
+/// Laid out like the consent sheet: the tile and serif title, the choices, then the small print.
+struct AICreditsView: View {
+    let reason: AICreditsReason
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @State private var code: String
+    @State private var redeemBusy = false
+    @State private var redeemError: String?
+    @State private var addingKey: Bool
+    @State private var typedKey: String
+    /// What just worked (credits added, or the key), with the way to carry on.
+    @State private var done: String?
+
+    /// The extra values let screenshots show the code field with an error, and the key field open.
+    init(reason: AICreditsReason, redeemError: String? = nil, addingKey: Bool = false, typedKey: String = "") {
+        self.reason = reason
+        if case .redeem(let code) = reason { _code = State(initialValue: code ?? "") } else { _code = State(initialValue: "") }
+        _redeemError = State(initialValue: redeemError)
+        _addingKey = State(initialValue: addingKey)
+        _typedKey = State(initialValue: typedKey)
+    }
+
+    private var level: AILevel? {
+        if case .outOfCredits(let level) = reason { return level }
+        return nil
+    }
+
+    var body: some View {
+        SheetScroller {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(alignment: .top, spacing: 16) {
+                    SymbolTile(name: "sparkles", size: 52, tint: Paper.accent)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(title)
+                            .font(.serif(26))
+                            .foregroundStyle(Paper.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(subtitle)
+                            .foregroundStyle(Paper.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                if let done {
+                    doneBox(done)
+                }
+
+                VStack(spacing: 0) {
+                    if let quick = quickInstead {
+                        row(symbol: "sparkles", tint: CulpritCategory.aiAnalysis.color,
+                            title: "Run a Quick analysis instead",
+                            detail: "About \(CreditsText.count(quick.estimate)). You have \(CreditsText.count(model.aiCredits?.remaining ?? 0)) left.") {
+                            Button("Run Quick") { model.runAIAnalysisAfterSheet(level: .quick) }
+                                .buttonStyle(LineButtonStyle(compact: true))
+                        }
+                        Divider().padding(.leading, 70)
+                    }
+                    buyRow
+                    if level != nil {
+                        Divider().padding(.leading, 70)
+                        ownKeyRow
+                        Divider().padding(.leading, 70)
+                        row(symbol: "internaldrive", tint: Paper.guide, title: "Keep going without AI",
+                            detail: "Scans, the list of folders Kipple doesn't recognise, and cleaning stay free.") {
+                            Button("Keep Going", action: close)
+                                .buttonStyle(LineButtonStyle(compact: true))
+                                .keyboardShortcut(.cancelAction)
+                        }
+                    }
+                }
+                .card(padding: 0)
+
+                HStack(alignment: .center, spacing: 12) {
+                    Text("Credits never expire. An analysis is charged for what it really uses, and nothing if it fails.")
+                        .font(.caption).foregroundStyle(Paper.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if level == nil {
+                        Spacer(minLength: 0)
+                        Button("Close", action: close)
+                            .buttonStyle(LineButtonStyle())
+                            .keyboardShortcut(.cancelAction)
+                    }
+                }
+            }
+            .padding(26)
+        }
+        .frame(width: 620)
+        .background(Paper.background)
+        .onExitCommand(perform: close)
+    }
+
+    // MARK: Words
+
+    private var title: String {
+        switch reason {
+        case .redeem: return "Add AI credits"
+        case .outOfCredits(let level):
+            if (model.aiCredits?.remaining ?? 0) > 0 { return "Not enough credits for \(model.aiLevelInfo(level).label)" }
+            return "You've used your AI credits"
+        }
+    }
+
+    private var subtitle: String {
+        switch reason {
+        case .redeem:
+            return "Paste the code from your credits email. The credits go onto your Kipple Pro license."
+        case .outOfCredits(let level):
+            let info = model.aiLevelInfo(level)
+            if let left = model.aiCredits?.remaining, left > 0 {
+                return "You have \(CreditsText.count(left)) left. A \(info.label) analysis can use up to \(info.reserve.formatted()). Nothing was charged."
+            }
+            return "Nothing was charged. Pick how you'd like to carry on."
+        }
+    }
+
+    /// Deep didn't fit, Quick does.
+    private var quickInstead: AILevelInfo? {
+        guard level == .deep, done == nil else { return nil }
+        let quick = model.aiLevelInfo(.quick)
+        guard let left = model.aiCredits?.remaining, left >= quick.reserve else { return nil }
+        return quick
+    }
+
+    // MARK: Rows
+
+    /// One choice: a tile, what it is, and its button on the right (`CulpritRow`'s shape).
+    private func row<Trailing: View>(symbol: String, tint: Color, title: String, detail: String,
+                                     @ViewBuilder trailing: () -> Trailing) -> some View {
+        HStack(alignment: .center, spacing: 14) {
+            SymbolTile(name: symbol, size: 42, tint: tint)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.headline).foregroundStyle(Paper.ink)
+                Text(detail)
+                    .font(.callout)
+                    .foregroundStyle(Paper.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 12)
+            trailing()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .contain)
+    }
+
+    private var buyRow: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let url = model.creditsPurchaseURL {
+                row(symbol: "plus.circle.fill", tint: Paper.accent, title: "Buy 300 credits · $5",
+                    detail: "Secure checkout by Whop. Your code arrives by email: paste it below.") {
+                    Button {
+                        openURL(url)
+                    } label: {
+                        Text("Buy Credits").padding(.horizontal, 2)
+                    }
+                    .buttonStyle(InkButtonStyle(fill: Paper.accent, compact: true))
+                    .help("Opens the secure checkout in your browser")
+                }
+            } else {
+                row(symbol: "plus.circle.fill", tint: Paper.accent, title: "Add credits",
+                    detail: "Credit packs aren't available yet. If you have a code, paste it below.") { EmptyView() }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    TextField("Have a code? Paste it here", text: $code)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.body.monospaced())
+                        .onSubmit(redeem)
+                    Button(action: redeem) {
+                        if redeemBusy { ProgressView().controlSize(.small).padding(.horizontal, 14) } else { Text("Redeem") }
+                    }
+                    .disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || redeemBusy)
+                }
+                if let redeemError {
+                    Label(redeemError, systemImage: "exclamationmark.circle.fill")
+                        .font(.callout).foregroundStyle(Paper.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.leading, 72)
+            .padding(.trailing, 16)
+            .padding(.bottom, 14)
+        }
+    }
+
+    private var ownKeyRow: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            row(symbol: "key.fill", tint: Paper.guide, title: "Use your own Anthropic key",
+                detail: "Folder descriptions go straight to Anthropic, billed to your account. No credits needed.") {
+                if model.aiOwnKeyHint != nil && !model.aiUseOwnKey {
+                    Button("Use My Key") {
+                        model.aiUseOwnKey = true
+                        if let level { model.runAIAnalysisAfterSheet(level: level) }
+                    }
+                    .buttonStyle(LineButtonStyle(compact: true))
+                } else if !addingKey && done == nil {
+                    Button("Add Key…") { addingKey = true }
+                        .buttonStyle(LineButtonStyle(compact: true))
+                }
+            }
+            if addingKey && done == nil {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        SecureField("Paste your Anthropic API key", text: $typedKey)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.body.monospaced())
+                            .onSubmit(checkKey)
+                        Button(action: checkKey) {
+                            if model.aiOwnKeyStatus == .checking {
+                                ProgressView().controlSize(.small).padding(.horizontal, 14)
+                            } else {
+                                Text("Check and Use")
+                            }
+                        }
+                        .disabled(typedKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                  || model.aiOwnKeyStatus == .checking)
+                    }
+                    if model.aiOwnKeyStatus != .checking { OwnKeyStatusLine(status: model.aiOwnKeyStatus) }
+                    HStack(spacing: 4) {
+                        Text("It stays in this Mac's Keychain.")
+                            .font(.caption).foregroundStyle(Paper.muted)
+                        Link("How to get a key", destination: AppModel.ownKeyHelpURL)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Paper.accent)
+                    }
+                }
+                .padding(.leading, 72)
+                .padding(.trailing, 16)
+                .padding(.bottom, 14)
+            }
+        }
+    }
+
+    /// What just worked, on the tint the license sheet uses for "Kipple Pro is on", with the way on.
+    private func doneBox(_ text: String) -> some View {
+        HStack(spacing: 12) {
+            Label(text, systemImage: "checkmark.seal.fill")
+                .font(.headline)
+                .foregroundStyle(Paper.accent)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if let level {
+                Button {
+                    model.runAIAnalysisAfterSheet(level: level)
+                } label: {
+                    Text("Analyze Now").padding(.horizontal, 4)
+                }
+                .buttonStyle(InkButtonStyle())
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Paper.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    // MARK: Actions
+
+    private func redeem() {
+        guard !redeemBusy, !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        redeemBusy = true
+        redeemError = nil
+        Task {
+            do {
+                let added = try await model.redeemCredits(code: code)
+                done = model.aiCredits.map { AppModel.redeemedMessage(added: added, credits: $0) }
+                    ?? "Added \(CreditsText.count(added))."
+                code = ""
+            } catch {
+                redeemError = error.localizedDescription
+            }
+            redeemBusy = false
+        }
+    }
+
+    private func checkKey() {
+        let key = typedKey
+        guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, model.aiOwnKeyStatus != .checking else { return }
+        Task {
+            await model.checkOwnKey(key)
+            switch model.aiOwnKeyStatus {
+            case .ok, .warning:
+                typedKey = ""
+                done = "Your key is saved. Analyses now go straight to Anthropic."
+            default:
+                break
+            }
+        }
+    }
+
     private func close() {
         model.sheet = nil
         dismiss()
@@ -233,19 +647,34 @@ struct AIConsentView: View {
 
 // MARK: - Settings
 
-/// Settings › AI analysis: on or off, what's left this month, and what is sent.
+/// Settings › AI analysis: on or off, the credits (buy, redeem), the level, the user's own Anthropic key, and what
+/// is sent. Native form rows, like the rest of Settings.
 struct AISettingsSection: View {
     /// Opens a sheet on the main window (Settings is its own window).
     let show: @MainActor (ActiveSheet) -> Void
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
     @State private var showingSent: Bool
+    @State private var redeeming: Bool
+    @State private var code: String
+    @State private var redeemBusy = false
+    @State private var redeemError: String?
+    @State private var redeemDone: String?
+    @State private var typedKey: String
 
-    init(show: @escaping @MainActor (ActiveSheet) -> Void, expanded: Bool = false) {
+    /// The extra values let screenshots show the redeem field (with an error) and a typed key.
+    init(show: @escaping @MainActor (ActiveSheet) -> Void, expanded: Bool = false, redeeming: Bool = false,
+         code: String = "", redeemError: String? = nil, typedKey: String = "") {
         self.show = show
         _showingSent = State(initialValue: expanded)
+        _redeeming = State(initialValue: redeeming)
+        _code = State(initialValue: code)
+        _redeemError = State(initialValue: redeemError)
+        _typedKey = State(initialValue: typedKey)
     }
 
     var body: some View {
+        @Bindable var model = model
         Section {
             Toggle(isOn: Binding(get: { model.aiEnabled }, set: { on in
                 // On only after the sheet that says what's sent; off at once.
@@ -264,13 +693,26 @@ struct AISettingsSection: View {
                     Spacer()
                     Button("Learn more…") { show(.license) }
                 }
-            } else if model.aiEnabled, let line = model.aiQuotaLine {
-                Text(line).foregroundStyle(Paper.muted)
+            } else if model.aiEnabled {
+                credits
+                Picker(selection: $model.aiLevel) {
+                    ForEach(AILevel.allCases, id: \.self) { level in
+                        let info = model.aiLevelInfo(level)
+                        Text("\(info.label) · \(CreditsText.about(info))").tag(level)
+                    }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Level")
+                        Text("Quick is right for most folders. Deep looks more carefully at unusual ones.")
+                            .font(.caption).foregroundStyle(Paper.muted)
+                    }
+                }
+                ownKey
             }
             DisclosureGroup("What is sent?", isExpanded: $showingSent) {
                 VStack(alignment: .leading, spacing: 10) {
                     AIPrivacyList(stacked: true)
-                    Text("Folder descriptions go out only when you press AI analysis. The daily check sends no folders at all.")
+                    Text("Folder descriptions go out only when you press AI analysis. The daily check sends no folders at all. With your own Anthropic key, the descriptions go straight from this Mac to Anthropic, and Kipple's server doesn't see them.")
                         .font(.caption).foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -278,6 +720,158 @@ struct AISettingsSection: View {
             }
         } header: {
             Text("AI analysis")
+        }
+    }
+
+    // MARK: Credits
+
+    @ViewBuilder private var credits: some View {
+        LabeledContent {
+            if let line = model.aiCreditsLine {
+                Text(line).foregroundStyle(Paper.muted).multilineTextAlignment(.trailing)
+            } else {
+                Text("Not checked yet").foregroundStyle(Paper.muted)
+            }
+        } label: {
+            Text("AI credits")
+        }
+        HStack(spacing: 10) {
+            if let url = model.creditsPurchaseURL {
+                Button("Buy More Credits…") { openURL(url) }
+            }
+            Button("Redeem a Code…") {
+                redeeming.toggle()
+                redeemError = nil
+                redeemDone = nil
+            }
+            Spacer()
+        }
+        if model.creditsPurchaseURL == nil {
+            Text("Credit packs aren't available yet. If you have a code, you can redeem it.")
+                .font(.caption).foregroundStyle(Paper.muted)
+        }
+        if redeeming {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    TextField("Code", text: $code, prompt: Text("Paste the code from your credits email"))
+                        .labelsHidden()
+                        .textFieldStyle(.roundedBorder)
+                        .font(.body.monospaced())
+                        .onSubmit(redeem)
+                    Button(action: redeem) {
+                        if redeemBusy { ProgressView().controlSize(.small).padding(.horizontal, 14) } else { Text("Redeem") }
+                    }
+                    .disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || redeemBusy)
+                }
+                if let redeemError {
+                    Label(redeemError, systemImage: "exclamationmark.circle.fill")
+                        .font(.caption).foregroundStyle(Paper.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let redeemDone {
+                    Label(redeemDone, systemImage: "checkmark.circle.fill")
+                        .font(.caption).foregroundStyle(Paper.accent)
+                }
+            }
+        }
+    }
+
+    private func redeem() {
+        guard !redeemBusy, !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        redeemBusy = true
+        redeemError = nil
+        redeemDone = nil
+        Task {
+            do {
+                let added = try await model.redeemCredits(code: code)
+                redeemDone = model.aiCredits.map { AppModel.redeemedMessage(added: added, credits: $0) }
+                    ?? "Added \(CreditsText.count(added))."
+                code = ""
+            } catch {
+                redeemError = error.localizedDescription
+            }
+            redeemBusy = false
+        }
+    }
+
+    // MARK: Own Anthropic key
+
+    @ViewBuilder private var ownKey: some View {
+        Toggle(isOn: Binding(get: { model.aiUseOwnKey }, set: { model.aiUseOwnKey = $0 })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Use my own Anthropic API key")
+                Text("Analyses go straight to Anthropic and are billed to your Anthropic account. No credits are used.")
+                    .font(.caption).foregroundStyle(Paper.muted)
+            }
+        }
+        if model.aiUseOwnKey {
+            if let hint = model.aiOwnKeyHint {
+                LabeledContent("Saved key") {
+                    Text(verbatim: hint).font(.body.monospaced()).foregroundStyle(Paper.muted)
+                }
+                HStack(spacing: 10) {
+                    Button("Check Key") { Task { await model.checkOwnKey() } }
+                        .disabled(model.aiOwnKeyStatus == .checking)
+                    Button("Remove Key", role: .destructive) { model.removeOwnKey(); typedKey = "" }
+                    Spacer()
+                }
+            } else {
+                HStack {
+                    SecureField("API key", text: $typedKey, prompt: Text("Paste your Anthropic API key"))
+                        .labelsHidden()
+                        .textFieldStyle(.roundedBorder)
+                        .font(.body.monospaced())
+                        .onSubmit(checkTyped)
+                    Button("Check Key", action: checkTyped)
+                        .disabled(typedKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                  || model.aiOwnKeyStatus == .checking)
+                }
+            }
+            OwnKeyStatusLine(status: model.aiOwnKeyStatus)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Your key stays in this Mac's Keychain; Kipple sends folder descriptions straight to Anthropic.")
+                    .font(.caption).foregroundStyle(Paper.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                Link("How to get an Anthropic API key", destination: AppModel.ownKeyHelpURL)
+                    .font(.caption)
+            }
+        }
+    }
+
+    private func checkTyped() {
+        let key = typedKey
+        guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, model.aiOwnKeyStatus != .checking else { return }
+        Task {
+            await model.checkOwnKey(key)
+            if model.aiOwnKeyHint != nil { typedKey = "" }
+        }
+    }
+}
+
+/// How the user's own key stands, in one line: checking, works, works with a note, or didn't work.
+struct OwnKeyStatusLine: View {
+    let status: OwnKeyStatus
+
+    var body: some View {
+        switch status {
+        case .unknown:
+            EmptyView()
+        case .checking:
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Checking with Anthropic…").foregroundStyle(Paper.muted)
+            }
+            .font(.caption)
+        case .ok:
+            Label("Your key works. Analyses use it instead of credits.", systemImage: "checkmark.circle.fill")
+                .font(.caption).foregroundStyle(Paper.accent)
+        case .warning(let message):
+            Label(message, systemImage: "exclamationmark.circle.fill")
+                .font(.caption).foregroundStyle(Paper.amber)
+                .fixedSize(horizontal: false, vertical: true)
+        case .failed(let message):
+            Label(message, systemImage: "exclamationmark.circle.fill")
+                .font(.caption).foregroundStyle(Paper.red)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -310,7 +904,9 @@ struct AIResultsSection: View {
     }
 
     private var subtitle: String {
-        let when = model.aiAnalyzedAt.map { " Analyzed \($0.formatted(date: .long, time: .omitted))." } ?? ""
+        let analyzed = model.aiAnalyzedAt.map { " Analyzed \($0.formatted(date: .long, time: .omitted))." } ?? ""
+        // Right after an analysis: what it cost ("Used 1 credit · 286 left").
+        let when = analyzed + (model.aiLastRun.map { " \($0.line)." } ?? "")
         // Right under "Kipple doesn't recognise these": the answers read as the next part of that story.
         if !model.unknownRows.isEmpty { return "What AI said about the folders above.\(when) You pick what goes." }
         return "Big folders Kipple doesn't recognise, explained by AI.\(when) You pick what goes."

@@ -202,6 +202,8 @@ struct SheetContent: View {
             HelpSheet()
         case .aiConsent(let analyzeAfter):
             AIConsentView(analyzeAfter: analyzeAfter)
+        case .aiCredits(let reason):
+            AICreditsView(reason: reason)
         }
     }
 }

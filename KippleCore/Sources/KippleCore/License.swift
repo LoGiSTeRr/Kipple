@@ -40,7 +40,8 @@ public enum LicenseError: LocalizedError, Sendable, Equatable {
 
 /// Plug a payment provider in here (Paddle, Lemon Squeezy, Gumroad…).
 /// The only network calls Kipple is allowed to make are license checks, update checks and AI analysis
-/// (only when the user asks for it: AIAnalysisClient, through the same license server).
+/// (only when the user turned it on: AIAnalysisClient through the same license server, or OwnKeyAnalyzer straight
+/// to Anthropic with the user's own API key).
 public protocol LicenseService: Sendable {
     func currentState() async -> LicenseState
     func activate(key: String) async throws -> LicenseState

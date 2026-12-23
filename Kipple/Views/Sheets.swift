@@ -97,7 +97,9 @@ struct CulpritDetailView: View {
                     if isAI {
                         // The title already says "AI analysis": the date says more than the category would.
                         if let analyzed = model.aiAnalyzedAt {
-                            Text("Analyzed \(analyzed.formatted(.dateTime.day().month(.wide)))")
+                            // Right after an analysis, what it cost too: "Analyzed 23 December · Used 1 credit · 286 left".
+                            Text("Analyzed \(analyzed.formatted(.dateTime.day().month(.wide)))"
+                                 + (model.aiLastRun.map { " · \($0.line)" } ?? ""))
                                 .font(.caption).foregroundStyle(Paper.muted)
                         }
                     } else {

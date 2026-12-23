@@ -273,9 +273,9 @@ enum FlowTests {
         // 3. The answers, from a fake server that answers what it was asked.
         let fake = FakeAIAnalyzer()
         model.aiAnalyzer = fake
-        let answer: (verdicts: [AIVerdict], quota: AIQuota)
+        let answer: AIAnalysisOutcome
         do {
-            answer = try await model.aiAnalyzer.analyze(key: "flow-test", machine: MachineID.hashed, digests: digests)
+            answer = try await model.aiAnalyzer.analyze(key: "flow-test", machine: MachineID.hashed, level: .quick, digests: digests)
         } catch {
             check(false, "the fake server answered (\(error.localizedDescription))")
             return
@@ -283,6 +283,9 @@ enum FlowTests {
         let received = await fake.received
         check(received.count == digests.count, "the server got every description (\(received.count))")
         check(answer.verdicts.count == digests.count, "…and answered each one")
+        let quickCost = AILevelInfo.defaults.first(where: { $0.id == .quick })?.estimate ?? 1
+        check(answer.charged == quickCost && answer.credits?.remaining == 300 - quickCost,
+              "a Quick analysis cost what Quick costs (\(answer.charged))")
 
         // 4. The safety rules.
         let findings = AIFindings.build(candidates: candidates, verdicts: answer.verdicts)
@@ -432,19 +435,20 @@ enum FlowTests {
         model.aiStore = AIAnalysisStore(url: root.appendingPathComponent("ai-analysis-ask.json"))
         model.aiKeyOverride = "flow-test"
         model.aiEnabled = true   // a preview model: not saved
+        model.aiLevel = .quick
         model.runAIAnalysis()
-        func settled() -> Bool {
-            switch model.aiPhase {
-            case .done, .failed, .idle: true
-            case .finding, .asking: false
-            }
-        }
-        let finished = await wait(90, until: settled)
+        let finished = await wait(90) { aiSettled(model) }
         var why = ""
         if case .failed(let message) = model.aiPhase { why = " (\(message))" }
         check(finished && model.aiPhase == .done, "the analysis finished\(why)")
         let sent = await fake.received
         check(sent.count == listed, "AI was asked about exactly the folders the list shows (\(sent.count) of \(listed))")
+        let asked = await fake.levels
+        check(asked == [.quick], "the level picked under the button (Quick) went along (\(asked.map { $0.rawValue }))")
+        let quickCost = AILevelInfo.defaults.first(where: { $0.id == .quick })?.estimate ?? 1
+        check(model.aiCredits?.remaining == 300 - quickCost && model.aiLastRun?.charged == quickCost
+              && model.aiLastRun?.ownKey == false,
+              "the balance and the list's line show what it cost (\(model.aiLastRun?.line ?? "no line"))")
         check(model.result(id: AIFindings.reviewCulpritID) != nil, "the answers are in AI analysis's section")
         let bundles = model.unknownRows.first(where: \.isGroup)
         check(bundles?.ai?.verdict?.title == "Remotion render bundles", "the bundles' row now says what AI called them")
@@ -457,9 +461,133 @@ enum FlowTests {
         model.sheet = nil
         snapshot(MainView(), model, size: CGSize(width: 980, height: 2000), to: out.appendingPathComponent("flow-unknown-ai.png"))
 
+        await creditsFlow(model, base: base, disk: disk, out: out)
+
         model.aiKeyOverride = nil
         model.aiStore = AIAnalysisStore()
         model.aiEnabled = false
+    }
+
+    /// AI analysis has stopped: done, failed, or back to idle.
+    private static func aiSettled(_ model: AppModel) -> Bool {
+        switch model.aiPhase {
+        case .done, .failed, .idle: true
+        case .finding, .asking: false
+        }
+    }
+
+    // MARK: AI credits: levels, out of credits, your own key, redeeming, the redeem link
+
+    /// Runs on from askAIFlow: Pro, AI analysis on, the list's folders found (so each run asks about exactly those).
+    private static func creditsFlow(_ model: AppModel, base: ScanReport, disk: DiskInfo, out: URL) async {
+        lines += ["", "## AI credits: the level, out of credits, your own key, redeeming a code"]
+        func why() -> String {
+            if case .failed(let message) = model.aiPhase { return " (\(message))" }
+            return ""
+        }
+
+        // 1. Deep, when picked, is what the server is asked for, and costs what Deep costs.
+        model.sheet = nil
+        let deep = FakeAIAnalyzer()
+        model.aiAnalyzer = deep
+        model.runAIAnalysis(level: .deep)
+        _ = await wait(90) { aiSettled(model) }
+        let deepLevels = await deep.levels
+        check(model.aiPhase == .done && deepLevels == [.deep], "Deep goes to the server as Deep\(why())")
+        check(model.aiLastRun?.charged == AILevelInfo.defaults.first(where: { $0.id == .deep })?.estimate,
+              "…and the line says what Deep cost (\(model.aiLastRun?.line ?? "no line"))")
+        model.sheet = nil
+
+        // 2. Not enough left for Deep: the server says so, the credits sheet opens, nothing is charged.
+        let broke = FakeAIAnalyzer(remaining: 2)
+        model.aiAnalyzer = broke
+        model.previewCredits(AISamples.credits(spent: 298))
+        let answeredAt = model.aiAnalyzedAt
+        model.runAIAnalysis(level: .deep)
+        _ = await wait(90) { aiSettled(model) }
+        if case .aiCredits(.outOfCredits(let level)) = model.sheet {
+            check(level == .deep, "without enough credits, the credits sheet opens (for \(level.rawValue))")
+        } else {
+            check(false, "without enough credits, the credits sheet opens\(why())")
+        }
+        let brokeCharged = await broke.charged
+        check(brokeCharged == 0 && model.aiCredits?.remaining == 2, "…nothing was charged (\(model.aiCredits?.remaining ?? -1) left)")
+        check(model.aiAnalyzedAt == answeredAt && model.aiPhase == .idle, "…and the answers on screen stayed as they were")
+        snapshot(AICreditsView(reason: .outOfCredits(.deep)), model, size: CGSize(width: 620, height: 760),
+                 to: out.appendingPathComponent("flow-ai-no-credits.png"))
+        model.sheet = nil
+
+        // 3. None left at all: the button opens the sheet without asking the server.
+        model.previewCredits(AISamples.credits(spent: 300))
+        let callsBefore = await broke.calls
+        model.runAIAnalysis()
+        let callsAfter = await broke.calls
+        var opened = false
+        if case .aiCredits(.outOfCredits) = model.sheet { opened = true }
+        check(opened && callsAfter == callsBefore && model.aiPhase == .idle,
+              "with no credits left, the button opens the credits sheet and asks nothing")
+        model.sheet = nil
+
+        // 4. Your own key: the folders go to the own-key analyzer (Anthropic directly), never to the credits server,
+        // and the balance doesn't move.
+        let own = FakeAIAnalyzer(ownKey: true)
+        model.makeOwnKeyAnalyzer = { _ in own }
+        model.aiOwnKeyOverride = "sk-ant-flow-test"
+        model.aiUseOwnKey = true
+        let balance = model.aiCredits
+        let creditCalls = await broke.calls
+        check(model.aiOwnKeyActive && model.aiCaption == "Own API key", "with a key saved and switched on, the caption says Own API key")
+        model.runAIAnalysis(level: .deep)
+        _ = await wait(90) { aiSettled(model) }
+        let ownCalls = await own.calls
+        let creditCallsAfter = await broke.calls
+        check(model.aiPhase == .done && ownCalls == 1, "with your own key, the analysis went to the own-key analyzer\(why())")
+        check(creditCallsAfter == creditCalls, "…nothing went to the credits server")
+        check(model.aiCredits == balance, "…the credit balance didn't change (\(model.aiCredits?.remaining ?? -1) left)")
+        check(model.aiLastRun?.line == "Used your own key", "…and the list says it used your own key")
+        model.sheet = nil
+        model.aiUseOwnKey = false
+        model.aiOwnKeyOverride = nil
+        model.makeOwnKeyAnalyzer = { OwnKeyAnalyzer(apiKey: $0) }
+
+        // 5. Redeeming a credits code adds the pack to the balance; an unknown code is refused in plain words.
+        let shop = FakeAIAnalyzer(remaining: 0, packs: ["FLOW-PACK-300": 300])
+        model.aiAnalyzer = shop
+        model.previewCredits(AISamples.credits(spent: 300))
+        do {
+            let added = try await model.redeemCredits(code: "  FLOW-PACK-300 ")
+            check(added == 300 && model.aiCredits?.remaining == 300 && model.aiCredits?.purchased == 300,
+                  "a credits code adds its 300 credits (\(model.aiCreditsLine ?? "no balance"))")
+        } catch {
+            check(false, "a credits code adds its credits (\(error.localizedDescription))")
+        }
+        do {
+            _ = try await model.redeemCredits(code: "NOT-A-CODE")
+            check(false, "an unknown code is refused")
+        } catch {
+            check(error.localizedDescription == AppModel.redeemMessage(.unknownCode), "an unknown code is refused, in plain words")
+        }
+
+        // 6. kipple://redeem?code=… opens the credits sheet with the code filled in; without Pro, Kipple Pro first.
+        model.sheet = nil
+        model.handle(url: URL(string: "kipple://redeem?code=FLOW-LINK-1")!)
+        if case .aiCredits(.redeem(let code)) = model.sheet {
+            check(code == "FLOW-LINK-1", "a kipple://redeem link opens the credits sheet with its code (\(code ?? "none"))")
+        } else {
+            check(false, "a kipple://redeem link opens the credits sheet")
+        }
+        model.sheet = nil
+        model.loadPreview(report: base, disk: disk, license: .free, phase: .finished, fullDiskAccess: true, welcome: false)
+        model.handle(url: URL(string: "kipple://redeem?code=FLOW-LINK-2")!)
+        if case .license = model.sheet {
+            check(model.proReason == AppModel.aiRedeemProReason, "without Pro, the link opens Kipple Pro first, saying why")
+        } else {
+            check(false, "without Pro, the link opens Kipple Pro first")
+        }
+        model.sheet = nil
+        model.licenseSheetClosed()
+        model.loadPreview(report: base, disk: disk, license: .pro(licensee: "Flow test"), phase: .finished,
+                          fullDiskAccess: true, welcome: false)
     }
 
     /// The same path, written the same way, for comparing (no trailing slash, no "/./").
@@ -499,15 +627,40 @@ enum FlowTests {
 }
 
 /// The license server's AI analysis, faked: it answers each description it gets (render bundles: rebuildable;
-/// recordings: keep; anything else: unsure) and remembers what it was sent.
-actor FakeAIAnalyzer: AIAnalyzing {
+/// recordings: keep; anything else: unsure), keeps a credit ledger like the server's (no_credits below a level's
+/// reserve, charged its estimate), redeems the packs it was given, and remembers what it was sent. With `ownKey`,
+/// it stands in for Anthropic with the user's own key: no credits at all.
+actor FakeAIAnalyzer: AIAnalyzing, AICreditsRedeeming {
     private(set) var received: [FolderDigest] = []
+    private(set) var levels: [AILevel] = []
+    private(set) var calls = 0
+    private(set) var charged = 0
+    private let included = 300
+    private var spent: Int
+    private var purchased = 0
+    private let ownKey: Bool
+    private let packs: [String: Int]
+    private var redeemed: Set<String> = []
 
-    func quota(key: String, machine: String) async throws -> AIQuota {
-        AISamples.quota(limit: 3, used: 0, resetsAt: AISamples.firstOfNextMonth())
+    init(remaining: Int = 300, ownKey: Bool = false, packs: [String: Int] = [:]) {
+        self.spent = max(0, 300 - remaining)
+        self.ownKey = ownKey
+        self.packs = packs
     }
 
-    func analyze(key: String, machine: String, digests: [FolderDigest]) async throws -> (verdicts: [AIVerdict], quota: AIQuota) {
+    private var credits: AICredits {
+        AICredits(included: included, purchased: purchased, spent: spent, remaining: max(0, included + purchased - spent))
+    }
+
+    func status(key: String, machine: String) async throws -> (credits: AICredits?, levels: [AILevelInfo]) {
+        (ownKey ? nil : credits, AILevelInfo.defaults)
+    }
+
+    func analyze(key: String, machine: String, level: AILevel, digests: [FolderDigest]) async throws -> AIAnalysisOutcome {
+        calls += 1
+        levels.append(level)
+        let info = AILevelInfo.defaults.first { $0.id == level }
+        if !ownKey, credits.remaining < (info?.reserve ?? 3) { throw AIAnalysisError.noCredits(credits) }
         received = digests
         let verdicts = digests.map { d -> AIVerdict in
             if d.path.contains("Recordings") {
@@ -523,7 +676,19 @@ actor FakeAIAnalyzer: AIAnalyzing {
             return AISamples.verdict(d.id, "Something else", whatItIs: "Not clear from the names.",
                                      verdict: .unsure, confidence: .low)
         }
-        return (verdicts, AISamples.quota(limit: 3, used: 1, resetsAt: AISamples.firstOfNextMonth()))
+        if ownKey { return AIAnalysisOutcome(verdicts: verdicts, credits: nil, charged: 0, model: info?.model ?? "") }
+        let cost = info?.estimate ?? 1
+        spent += cost
+        charged += cost
+        return AIAnalysisOutcome(verdicts: verdicts, credits: credits, charged: cost, model: info?.model ?? "")
+    }
+
+    func redeem(key: String, machine: String, code: String) async throws -> (added: Int, credits: AICredits) {
+        guard let pack = packs[code] else { throw AIAnalysisError.unknownCode }
+        if redeemed.contains(code) { return (0, credits) }
+        redeemed.insert(code)
+        purchased += pack
+        return (pack, credits)
     }
 }
 #endif

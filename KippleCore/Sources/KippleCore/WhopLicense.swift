@@ -98,6 +98,15 @@ public struct UserDefaultsLicenseStore: LicenseStore, @unchecked Sendable {
 public protocol LicenseTransport: Sendable {
     /// POST a JSON body; returns the HTTP status and the body.
     func post(_ url: URL, body: Data) async throws -> (status: Int, data: Data)
+    /// The same with extra request headers (own-key AI analysis talks to Anthropic with its own headers).
+    /// Transports that only implement `post(_:body:)` get a default that drops the headers.
+    func post(_ url: URL, body: Data, headers: [String: String]) async throws -> (status: Int, data: Data)
+}
+
+extension LicenseTransport {
+    public func post(_ url: URL, body: Data, headers: [String: String]) async throws -> (status: Int, data: Data) {
+        try await post(url, body: body)
+    }
 }
 
 public struct URLSessionLicenseTransport: LicenseTransport {
@@ -109,10 +118,17 @@ public struct URLSessionLicenseTransport: LicenseTransport {
     }
 
     public func post(_ url: URL, body: Data) async throws -> (status: Int, data: Data) {
+        try await post(url, body: body, headers: [:])
+    }
+
+    public func post(_ url: URL, body: Data, headers: [String: String]) async throws -> (status: Int, data: Data) {
         var request = URLRequest(url: url, timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        for (name, value) in headers.sorted(by: { $0.key < $1.key }) {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
         let (data, response) = try await URLSession.shared.data(for: request)
         return ((response as? HTTPURLResponse)?.statusCode ?? 0, data)
     }

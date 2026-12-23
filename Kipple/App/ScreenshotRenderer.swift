@@ -364,12 +364,13 @@ enum ScreenshotRenderer {
                       m.sidebarSelection = .support
                   },
                   view: { AnyView(AppShell()) }),
-            // AI analysis: the button (Pro with 2 left, and locked for Free), the consent sheet, running, the
-            // answers in the jar and the list, the detail sheets, a used-up month, and Settings.
+            // AI analysis: the button with its level and balance (Pro, and locked for Free), the consent sheet,
+            // running, the answers in the jar and the list (with what they cost), the detail sheets, no credits
+            // left, and Settings.
             Shot(name: "24-ai-storage-pro", size: CGSize(width: 980, height: 700),
                   setup: { m in
                       sample.loaded(m)
-                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 1))
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13))
                   },
                   view: { AnyView(MainView()) }),
             Shot(name: "24b-ai-storage-free", size: CGSize(width: 980, height: 700),
@@ -385,13 +386,13 @@ enum ScreenshotRenderer {
                       var p = ScanProgress.Snapshot()
                       p.filesVisited = 183_204; p.bytesMeasured = 61_800_000_000
                       p.completedJobs = 9; p.totalJobs = 24; p.currentName = "Projects"
-                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 1), phase: .finding(p))
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13), phase: .finding(p))
                   },
                   view: { AnyView(MainView()) }),
             Shot(name: "24e-ai-asking-compact", size: CGSize(width: 700, height: 980),
                   setup: { m in
                       sample.loaded(m)
-                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 1), phase: .asking)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13), phase: .asking)
                   },
                   view: { AnyView(MainView()) }),
             // After a scan the folder search runs, so AI answers always sit under "Kipple doesn't recognise these".
@@ -402,7 +403,7 @@ enum ScreenshotRenderer {
                   setup: { m in
                       sample.loaded(m)
                       let ai = sample.aiFindings()
-                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 2), phase: .done,
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 14), lastRun: sample.aiLastRun, phase: .done,
                                   results: ai.results, info: ai.info, analyzedAt: Date())
                   },
                   view: { AnyView(DetailHost(id: AIFindings.reviewCulpritID)) }),
@@ -410,29 +411,90 @@ enum ScreenshotRenderer {
                   setup: { m in
                       sample.loaded(m)
                       let ai = sample.aiFindings()
-                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 2), phase: .done,
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 14), lastRun: sample.aiLastRun, phase: .done,
                                   results: ai.results, info: ai.info, analyzedAt: Date())
                   },
                   view: { AnyView(DetailHost(id: AIFindings.keepCulpritID)) }),
-            Shot(name: "24i-ai-used-up", size: CGSize(width: 980, height: 700),
+            Shot(name: "24i-ai-no-credits", size: CGSize(width: 980, height: 700),
                   setup: { m in
                       sample.loaded(m)
-                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 3),
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 300),
                                   note: AppModel.aiNothingToAnalyze)
                   },
                   view: { AnyView(MainView()) }),
-            Shot(name: "24j-ai-settings", size: CGSize(width: 540, height: 640),
+            Shot(name: "24j-ai-settings", size: CGSize(width: 540, height: 980),
                   setup: { m in
                       sample.loaded(m)
-                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 1))
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13))
                   },
                   view: {
-                      AnyView(Form { AISettingsSection(show: { _ in }, expanded: true) }
-                          .formStyle(.grouped)
-                          .scrollContentBackground(.hidden)
-                          .background(Paper.background)
-                          .tint(Paper.accent))
+                      AnyView(SettingsHost { AISettingsSection(show: { _ in }, expanded: true) })
                   }),
+            // AI credits: the level chooser (the caption's popover), the sheet when they run out (and when Deep
+            // doesn't fit), a code from a link, the own-key mode on the Storage screen, and Settings with a code that
+            // didn't work and the own key empty, working, and refused.
+            Shot(name: "24k-ai-level-chooser", size: CGSize(width: 380, height: 300),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13))
+                  },
+                  view: { AnyView(AILevelChooser()) }),
+            Shot(name: "24l-ai-out-of-credits", size: CGSize(width: 620, height: 720),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 300))
+                  },
+                  view: { AnyView(AICreditsView(reason: .outOfCredits(.quick))) }),
+            Shot(name: "24m-ai-not-enough-for-deep", size: CGSize(width: 620, height: 820),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 290), level: .deep)
+                  },
+                  view: { AnyView(AICreditsView(reason: .outOfCredits(.deep), addingKey: true, typedKey: "sk-ant-api03-flow")) }),
+            Shot(name: "24n-ai-redeem-link", size: CGSize(width: 620, height: 520),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 287))
+                  },
+                  view: { AnyView(AICreditsView(reason: .redeem(code: "A1B2C-3D4E5-F6G7H-8I9J0"),
+                                                redeemError: AppModel.redeemMessage(.codeUsed))) }),
+            Shot(name: "24o-ai-own-key-storage", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13), ownKeyHint: "…x7Qa", useOwnKey: true)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24p-ai-settings-redeem-error", size: CGSize(width: 540, height: 760),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 313, purchased: 300))
+                  },
+                  view: {
+                      AnyView(SettingsHost {
+                          AISettingsSection(show: { _ in }, redeeming: true, code: "ZZZZ-0000",
+                                            redeemError: AppModel.redeemMessage(.unknownCode))
+                      })
+                  }),
+            Shot(name: "24q-ai-settings-own-key-empty", size: CGSize(width: 540, height: 820),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13), useOwnKey: true)
+                  },
+                  view: { AnyView(SettingsHost { AISettingsSection(show: { _ in }) }) }),
+            Shot(name: "24r-ai-settings-own-key-ok", size: CGSize(width: 540, height: 820),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13), ownKeyHint: "…x7Qa",
+                                  ownKeyStatus: .ok, useOwnKey: true)
+                  },
+                  view: { AnyView(SettingsHost { AISettingsSection(show: { _ in }) }) }),
+            Shot(name: "24s-ai-settings-own-key-invalid", size: CGSize(width: 540, height: 820),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13),
+                                  ownKeyStatus: .failed(AppModel.ownKeyMessage(.ownKeyInvalid)), useOwnKey: true)
+                  },
+                  view: { AnyView(SettingsHost { AISettingsSection(show: { _ in }, typedKey: "sk-ant-api03-wrong") }) }),
             // "Kipple doesn't recognise these": the big folders nothing on Kipple's list explains (free), the explained
             // share under the legend, "Ask AI about these" (locked for Free), the answers merged into the rows, the
             // compact window, the grey stone's popover pointing at the list, and the moment it's still looking.
@@ -574,16 +636,21 @@ enum AISamples {
                   comesBack: comesBack, advice: advice)
     }
 
-    static func quota(limit: Int, used: Int, resetsAt: Date) -> AIQuota {
-        AIQuota(limit: limit, used: used, remaining: max(0, limit - used), resetsAt: resetsAt)
+    /// A license's balance: 300 included per license, plus any packs bought.
+    static func credits(spent: Int, included: Int = 300, purchased: Int = 0) -> AICredits {
+        AICredits(included: included, purchased: purchased, spent: spent, remaining: max(0, included + purchased - spent))
     }
+}
 
-    /// Midnight UTC on the first of next month, when the server's monthly count starts again.
-    static func firstOfNextMonth(after date: Date = Date()) -> Date {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
-        let start = calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date
-        return calendar.date(byAdding: .month, value: 1, to: start) ?? date
+/// A Settings section on its own, as the Settings window shows it.
+private struct SettingsHost<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        Form { content }
+            .formStyle(.grouped)
+            .scrollContentBackground(.hidden)
+            .background(Paper.background)
+            .tint(Paper.accent)
     }
 }
 
@@ -701,9 +768,12 @@ struct SampleData {
 
     // MARK: AI analysis samples
 
-    func aiQuota(used: Int) -> AIQuota? {
-        AISamples.quota(limit: 3, used: used, resetsAt: AISamples.firstOfNextMonth())
+    func aiCredits(spent: Int, purchased: Int = 0) -> AICredits? {
+        AISamples.credits(spent: spent, purchased: purchased)
     }
+
+    /// What the analysis on screen cost: one Quick analysis.
+    var aiLastRun: AIRunCost { AIRunCost(charged: 1, remaining: 286, ownKey: false) }
 
     /// What one analysis of Anna's Mac found: a project's Remotion render bundles (a group), an old project's
     /// node_modules, screen recordings to keep, and exports the AI isn't sure about. Built by hand the way
@@ -828,10 +898,10 @@ struct SampleData {
         model.previewUnknown(unknownFolders())
         if ai {
             let answers = aiFindings()
-            model.previewAI(enabled: true, quota: aiQuota(used: 2), phase: .done,
+            model.previewAI(enabled: true, credits: aiCredits(spent: 14), lastRun: aiLastRun, phase: .done,
                             results: answers.results, info: answers.info, analyzedAt: Date())
         } else if license.isPro {
-            model.previewAI(enabled: true, quota: aiQuota(used: 1))
+            model.previewAI(enabled: true, credits: aiCredits(spent: 13))
         }
     }
 

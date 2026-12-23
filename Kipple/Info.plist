@@ -39,7 +39,8 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 
-	<!-- kipple://activate?key=… fills in the license key (from the receipt or the site). -->
+	<!-- kipple://activate?key=… fills in the license key (from the receipt or the site); kipple://redeem?code=… fills in
+	     an AI credits code (from a credits pack's email). -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -58,6 +59,10 @@
 	<!-- The license server (server/license, a Cloudflare Worker). Empty: debug builds use a stub, releases stay Free. -->
 	<key>KippleLicenseServer</key>
 	<string>https://license.kippleclean.app</string>
+	<!-- The Whop checkout for a pack of AI credits (docs/ai-analysis.md › Owner setup). Opened from the app only, never
+	     linked from the website. Empty: the app hides Buy and says credit packs aren't available yet. -->
+	<key>KippleCreditsPurchaseURL</key>
+	<string></string>
 	<!-- "Talk to Daniel" (server/support, a Cloudflare Worker). Empty: the tab opens a pre-filled email instead. -->
 	<key>KippleSupportServer</key>
 	<string>https://support.kippleclean.app</string>

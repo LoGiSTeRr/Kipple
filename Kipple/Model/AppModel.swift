@@ -51,6 +51,49 @@ struct UnknownFolderRow: Identifiable, Equatable {
     var isGroup: Bool { candidate.kind == .group }
 }
 
+/// Where the user's own Anthropic key stands, for Settings and the credits sheet.
+enum OwnKeyStatus: Equatable {
+    case unknown
+    case checking
+    /// Checked and working.
+    case ok
+    /// Saved, but Anthropic said something worth knowing (no balance on the account, slow down).
+    case warning(String)
+    /// Not saved: the key didn't work, or Anthropic couldn't be reached.
+    case failed(String)
+}
+
+/// What the last analysis cost, for the line under AI analysis's section.
+struct AIRunCost: Equatable {
+    var charged: Int
+    /// Credits left after it (nil with the user's own key).
+    var remaining: Int?
+    var ownKey: Bool
+
+    /// "Used 1 credit · 286 left", or "Used your own key".
+    var line: String {
+        if ownKey { return "Used your own key" }
+        return "Used \(CreditsText.count(charged))" + (remaining.map { " · \($0.formatted()) left" } ?? "")
+    }
+}
+
+/// Credits, said the same way everywhere.
+enum CreditsText {
+    /// "1 credit", "287 credits".
+    static func count(_ n: Int) -> String { n == 1 ? "1 credit" : "\(n.formatted()) credits" }
+
+    /// "about 1 credit", "about 13 credits".
+    static func about(_ level: AILevelInfo) -> String { "about " + count(level.estimate) }
+}
+
+/// Why the AI credits sheet opened.
+enum AICreditsReason: Equatable {
+    /// An analysis at this level needed more credits than are left.
+    case outOfCredits(AILevel)
+    /// A kipple://redeem link (the code is filled in), or "Redeem a code".
+    case redeem(code: String?)
+}
+
 enum ActiveSheet: Identifiable {
     case detail(String)
     case confirm([FixPlan])
@@ -62,6 +105,8 @@ enum ActiveSheet: Identifiable {
     /// What AI analysis sends, and a yes before it's on. `analyzeAfter`: the Storage button opened it, so
     /// turning it on also runs the analysis that was asked for.
     case aiConsent(analyzeAfter: Bool)
+    /// Out of AI credits (or a credits code to redeem): buy more, use your own key, or carry on without AI.
+    case aiCredits(AICreditsReason)
 
     var id: String {
         switch self {
@@ -72,6 +117,7 @@ enum ActiveSheet: Identifiable {
         case .license: "license"
         case .help: "help"
         case .aiConsent: "ai-consent"
+        case .aiCredits: "ai-credits"
         }
     }
 }
@@ -168,8 +214,30 @@ final class AppModel {
             UserDefaults.standard.set(aiEnabled, forKey: DefaultsKey.aiEnabled)
         }
     }
-    /// The last quota the server gave (kept between launches, so the button can say what's left right away).
-    private(set) var aiQuota: AIQuota? = nil
+    /// The last credit balance the server gave (kept between launches, so the button can show it right away).
+    private(set) var aiCredits: AICredits? = nil
+    /// Quick and Deep, with what each one typically costs: the server's numbers once it has answered.
+    private(set) var aiLevels: [AILevelInfo] = AILevelInfo.defaults
+    /// The level the AI analysis button uses: Quick until the user picks Deep.
+    var aiLevel: AILevel {
+        didSet {
+            guard !isPreview else { return }
+            UserDefaults.standard.set(aiLevel.rawValue, forKey: DefaultsKey.aiLevel)
+        }
+    }
+    /// With a key saved: analyses go from this Mac straight to Anthropic on the user's own account, and use no
+    /// credits. Pro is still needed.
+    var aiUseOwnKey: Bool {
+        didSet {
+            guard !isPreview else { return }
+            UserDefaults.standard.set(aiUseOwnKey, forKey: DefaultsKey.aiUseOwnKey)
+        }
+    }
+    /// The saved key's last characters ("…a1b2"), or nil when no key is saved. The key itself stays in the Keychain.
+    private(set) var aiOwnKeyHint: String? = nil
+    var aiOwnKeyStatus: OwnKeyStatus = .unknown
+    /// What the last analysis cost (this session), for the line under AI analysis's section.
+    private(set) var aiLastRun: AIRunCost? = nil
     var aiPhase: AIPhase = .idle
     /// A friendly word after an analysis that didn't need the server ("everything big is already explained").
     var aiNote: String? = nil
@@ -260,6 +328,12 @@ final class AppModel {
     /// Flow tests only (debug builds): the license key AI analysis sends, so the whole button path can run against
     /// the fake server without a real key. Nothing else ever sets it.
     @ObservationIgnored var aiKeyOverride: String? = nil
+    /// The user's own Anthropic key, in its own Keychain item.
+    @ObservationIgnored var ownKeyStore = OwnAPIKeyStore()
+    /// Makes the analyzer that talks to Anthropic with the user's own key. Flow tests put a fake here.
+    @ObservationIgnored var makeOwnKeyAnalyzer: @MainActor (String) -> any AIAnalyzing = { OwnKeyAnalyzer(apiKey: $0) }
+    /// Flow tests only (debug builds): an own key that isn't in the Keychain. Nothing else ever sets it.
+    @ObservationIgnored var aiOwnKeyOverride: String? = nil
     var watcher: GrowthWatcher {
         if let cachedWatcher { return cachedWatcher }
         let w = GrowthWatcher(model: self)
@@ -272,7 +346,13 @@ final class AppModel {
         hasSeenWelcome = defaults.bool(forKey: DefaultsKey.hasSeenWelcome)
         watcherEnabled = defaults.bool(forKey: DefaultsKey.watcherEnabled)
         aiEnabled = defaults.bool(forKey: DefaultsKey.aiEnabled)
-        aiQuota = defaults.data(forKey: DefaultsKey.aiQuota).flatMap { try? JSONDecoder().decode(AIQuota.self, from: $0) }
+        aiCredits = defaults.data(forKey: DefaultsKey.aiCredits).flatMap { try? JSONDecoder().decode(AICredits.self, from: $0) }
+        if let levels = defaults.data(forKey: DefaultsKey.aiLevels).flatMap({ try? JSONDecoder().decode([AILevelInfo].self, from: $0) }),
+           !levels.isEmpty {
+            aiLevels = levels
+        }
+        aiLevel = defaults.string(forKey: DefaultsKey.aiLevel).flatMap(AILevel.init(rawValue:)) ?? .quick
+        aiUseOwnKey = defaults.bool(forKey: DefaultsKey.aiUseOwnKey)
         fullDiskAccess = FullDiskAccess.isGranted()
         disk = DiskInfo.current()
         do {
@@ -599,7 +679,7 @@ final class AppModel {
         if let checked = licenseCheckedAt, Date().timeIntervalSince(checked) > 86_400 {
             Task { await loadLicense() }
         } else {
-            Task { await refreshAIQuota() }   // at most once a day, and only for Pro with AI analysis on
+            Task { await refreshAICredits() }   // at most once a day, and only for Pro with AI analysis on
         }
         let had = fullDiskAccess
         let availableBefore = disk?.availableBytes
@@ -647,12 +727,32 @@ final class AppModel {
     /// A key from a kipple://activate?key=… link, waiting for the license sheet.
     @ObservationIgnored private var pendingKey: String?
 
+    /// kipple://activate?key=… fills in the license key; kipple://redeem?code=… (from a credits pack's email) fills in
+    /// the credits code. Nothing is redeemed until the user presses Redeem.
     func handle(url: URL) {
-        guard url.scheme == "kipple", url.host == "activate",
-              let key = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "key" })?.value,
-              !key.isEmpty else { return }
-        pendingKey = key
-        sheet = .license
+        guard url.scheme == "kipple" else { return }
+        func value(_ name: String) -> String? {
+            let raw = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == name })?.value
+            let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return trimmed.isEmpty ? nil : trimmed
+        }
+        switch url.host {
+        case "activate":
+            guard let key = value("key") else { return }
+            pendingKey = key
+            sheet = .license
+        case "redeem":
+            guard let code = value("code") else { return }
+            sidebarSelection = .storage
+            // Credits belong to a Pro license: without one, say so first, and carry on to the code once Pro is on.
+            guard isPro else {
+                needPro(Self.aiRedeemProReason) { [weak self] in self?.sheet = .aiCredits(.redeem(code: code)) }
+                return
+            }
+            sheet = .aiCredits(.redeem(code: code))
+        default:
+            return
+        }
     }
 
     func takePendingKey() -> String? {
@@ -1030,7 +1130,8 @@ final class AppModel {
         }
         updateMenuBar()
         if licenseState.isPro && watcherEnabled { watcher.start() }
-        if licenseState.isPro && aiEnabled { Task { await self.refreshAIQuota() } }
+        if licenseState.isPro && aiEnabled { Task { await self.refreshAICredits() } }
+        if !isPreview { loadOwnKeyHint() }
     }
 
     /// The key this Mac remembers (refused or expired), to check again in one click.
@@ -1066,6 +1167,7 @@ final class AppModel {
             guard offline.runModal() == .alertSecondButtonReturn else { return }
         }
         await license.forget()
+        ownKeyStore.save(nil)   // the user's own Anthropic key goes too
         LoginItem.set(false)
         tidy.autoTidyEnabled = false
         try? FileManager.default.removeItem(at: AppPaths.supportDirectory)
@@ -1109,7 +1211,11 @@ final class AppModel {
 
     /// What the license sheet says when Free presses AI analysis.
     static let aiProReason = "AI analysis explains the big folders Kipple doesn't recognise, in plain English."
-    static let aiNothingToAnalyze = "Everything big on this Mac is already explained. No AI analysis was used."
+    /// …and when a kipple://redeem link arrives without Pro.
+    static let aiRedeemProReason = "AI credits are part of Kipple Pro. Your code waits until Pro is on."
+    static let aiNothingToAnalyze = "Everything big on this Mac is already explained. Nothing was charged."
+    /// Where the owner explains how to get an Anthropic API key. Placeholder until that page is written.
+    static let ownKeyHelpURL = URL(string: "https://kippleclean.app/help/own-key")!
 
     /// A result AI analysis made (not one from the catalog).
     static func isAI(_ culprit: Culprit) -> Bool {
@@ -1123,60 +1229,71 @@ final class AppModel {
         }
     }
 
-    /// Analyses left this month, when the server has said (Pro with AI analysis on).
-    var aiRemaining: Int? { aiQuota?.remaining(at: Date()) }
+    /// The AI analysis button can be pressed (Free and "not on yet" can: they lead to Pro and to the consent sheet;
+    /// out of credits can: it leads to the credits sheet).
+    var canStartAIAnalysis: Bool { !aiIsRunning && phase != .scanning && !isFixing }
 
-    /// All of this month's analyses are used: the button waits for the next month.
-    var aiUsedUp: Bool { isPro && aiEnabled && aiRemaining == 0 }
-
-    /// The AI analysis button can be pressed (Free and "not on yet" can: they lead to Pro and to the consent sheet).
-    var canStartAIAnalysis: Bool { !aiIsRunning && phase != .scanning && !isFixing && !aiUsedUp }
-
-    /// "1 January": the day the next month's analyses arrive (the quota resets at midnight UTC).
-    static func aiDay(_ date: Date) -> String {
-        var style = Date.FormatStyle.dateTime.day().month(.wide)
-        style.timeZone = TimeZone(identifier: "UTC") ?? .gmt
-        return date.formatted(style)
+    /// Quick or Deep, with the server's numbers (or the built-in ones until it has answered).
+    func aiLevelInfo(_ level: AILevel) -> AILevelInfo {
+        if let info = aiLevels.first(where: { $0.id == level }) { return info }
+        if let info = AILevelInfo.defaults.first(where: { $0.id == level }) { return info }
+        return level == .quick
+            ? AILevelInfo(id: .quick, label: "Quick", model: "", estimate: 1, reserve: 3)
+            : AILevelInfo(id: .deep, label: "Deep", model: "", estimate: 13, reserve: 40)
     }
 
-    /// Under the button: what's left, or when the next one comes. Nil when there's nothing to say.
+    /// Analyses go to Anthropic with the user's own key: it's switched on and a key is saved.
+    var aiOwnKeyActive: Bool { aiUseOwnKey && (aiOwnKeyHint != nil || aiOwnKeyOverride != nil) }
+
+    /// Credits are known and none are left (own key aside): the button leads to the credits sheet.
+    var aiOutOfCredits: Bool { isPro && aiEnabled && !aiOwnKeyActive && aiCredits?.remaining == 0 }
+
+    /// Beside the level under the button: the balance, or "Own API key". Nil when there's nothing to say.
     var aiCaption: String? {
-        guard isPro, aiEnabled, let quota = aiQuota else { return nil }
-        let left = quota.remaining(at: Date())
-        if left == 0 { return "Next one on \(Self.aiDay(quota.resetsAt))" }
-        return "\(left) left this month"
+        guard isPro, aiEnabled else { return nil }
+        if aiOwnKeyActive { return "Own API key" }
+        return aiCredits.map { CreditsText.count($0.remaining) }
     }
 
-    /// Settings: "2 of 3 left this month · resets 1 January".
-    var aiQuotaLine: String? {
-        guard let quota = aiQuota else { return nil }
-        let now = Date()
-        let left = quota.remaining(at: now)
-        let resets = quota.resetsAt > now ? " · resets \(Self.aiDay(quota.resetsAt))" : ""
-        return "\(left) of \(quota.limit) left this month" + resets
+    /// Settings: "287 of 600 credits left · 300 included, 300 bought".
+    var aiCreditsLine: String? {
+        guard let c = aiCredits else { return nil }
+        let total = c.included + c.purchased
+        let parts = c.purchased > 0 ? " · \(c.included.formatted()) included, \(c.purchased.formatted()) bought" : ""
+        return "\(c.remaining.formatted()) of \(CreditsText.count(total)) left" + parts
+    }
+
+    /// The checkout for a credits pack (in the app only, never on the website). Nil until the owner sets it up.
+    var creditsPurchaseURL: URL? {
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: "KippleCreditsPurchaseURL") as? String,
+              !raw.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        return URL(string: raw)
     }
 
     /// The Storage screen's AI analysis button. Free → Pro (and carries on after); not on yet → the consent sheet;
-    /// then: a scan if there's none, the folders Kipple doesn't recognise, the AI's answers, merged into the list.
-    func runAIAnalysis() {
+    /// out of credits → the credits sheet; then: a scan if there's none, the folders Kipple doesn't recognise, the
+    /// AI's answers, merged into the list. `level`: Quick or Deep, the chosen one when nil.
+    func runAIAnalysis(level: AILevel? = nil) {
         guard !aiIsRunning, phase != .scanning, !isFixing else { return }
+        let level = level ?? aiLevel
         guard isPro else {
-            needPro(Self.aiProReason) { [weak self] in self?.runAIAnalysis() }
+            needPro(Self.aiProReason) { [weak self] in self?.runAIAnalysis(level: level) }
             return
         }
         guard aiEnabled else {
             sheet = .aiConsent(analyzeAfter: true)
             return
         }
-        if let quota = aiQuota, quota.remaining(at: Date()) == 0 {
-            aiPhase = .failed(AIAnalysisError.quotaUsedUp(quota).errorDescription
-                              ?? "This month's analyses are used up. The next one comes on \(Self.aiDay(quota.resetsAt)).")
+        // None left at all: no point asking the server. Anything above zero, the server decides (it knows best).
+        if aiOutOfCredits {
+            aiPhase = .idle
+            sheet = .aiCredits(.outOfCredits(level))
             return
         }
         aiNote = nil
         aiPhase = .finding(.init())
         aiTask = Task { [weak self] in
-            await self?.performAIAnalysis()
+            await self?.performAIAnalysis(level: level)
         }
     }
 
@@ -1192,7 +1309,7 @@ final class AppModel {
     func acceptAIConsent(analyze: Bool) {
         aiEnabled = true
         sheet = nil
-        Task { await refreshAIQuota(force: true) }
+        Task { await refreshAICredits(force: true) }
         guard analyze else { return }
         // Let the sheet finish closing first: the results open the detail sheet.
         Task { @MainActor [weak self] in
@@ -1201,7 +1318,16 @@ final class AppModel {
         }
     }
 
-    private func performAIAnalysis() async {
+    /// After the credits sheet: more credits, or the user's own key, and the analysis that was asked for.
+    func runAIAnalysisAfterSheet(level: AILevel) {
+        sheet = nil
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(450))   // let the sheet finish closing first
+            self?.runAIAnalysis(level: level)
+        }
+    }
+
+    private func performAIAnalysis(level: AILevel) async {
         // 1. Something to go on: a scan, when there's none yet.
         if report == nil {
             aiStartedScan = true
@@ -1211,7 +1337,7 @@ final class AppModel {
             if Task.isCancelled { aiPhase = .idle; return }
         }
         guard let base = report else {
-            aiPhase = .failed("Kipple couldn't finish looking at your Mac, so there was nothing to analyze. No AI analysis was used.")
+            aiPhase = .failed("Kipple couldn't finish looking at your Mac, so there was nothing to analyze. Nothing was charged.")
             return
         }
 
@@ -1242,7 +1368,7 @@ final class AppModel {
                 poller.cancel()
                 unknownPhase = unknownFolders.isEmpty ? .idle : .done
                 if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
-                aiPhase = .failed("Kipple couldn't look through your folders this time. No AI analysis was used. Try again in a moment.")
+                aiPhase = .failed("Kipple couldn't look through your folders this time. Nothing was charged. Try again in a moment.")
                 return
             }
             // The list on screen is what AI is asked about.
@@ -1265,35 +1391,56 @@ final class AppModel {
             digests.append(await Task.detached(priority: .userInitiated) { DigestBuilder.digest(for: candidate) }.value)
         }
         if Task.isCancelled { aiPhase = .idle; return }
+        // With the user's own key, the descriptions go straight to Anthropic and no credits are used (Pro was
+        // checked above, on this Mac, like every Pro feature). Otherwise through the license server, with credits.
+        let ownKey = aiOwnKeyActive ? loadOwnKey() : nil
         let rememberedKey: String?
         if let override = aiKeyOverride {
             rememberedKey = override
         } else {
             rememberedKey = await license.rememberedKey()
         }
-        guard let key = rememberedKey else {
+        if ownKey == nil && rememberedKey == nil {
             aiPhase = .failed(AIAnalysisError.notPro.errorDescription ?? "AI analysis needs Kipple Pro on this Mac.")
             return
         }
+        let analyzer: any AIAnalyzing
+        if let ownKey { analyzer = makeOwnKeyAnalyzer(ownKey) } else { analyzer = aiAnalyzer }
 
-        // 4. The answers. Once the server has answered, they're kept even if Cancel came in meanwhile:
-        // the analysis was used.
+        // 4. The answers. Once they're in, they're kept even if Cancel came in meanwhile: the analysis was paid for.
         aiPhase = .asking
         AccessibilityNotification.Announcement("Asking AI about \(digests.count) folder\(digests.count == 1 ? "" : "s").").post()
-        let answer: (verdicts: [AIVerdict], quota: AIQuota)
+        let answer: AIAnalysisOutcome
         do {
-            answer = try await aiAnalyzer.analyze(key: key, machine: MachineID.hashed, digests: digests)
+            // Anthropic gets neither the license key nor this Mac's ID: those are only for Kipple's server.
+            answer = try await analyzer.analyze(key: ownKey == nil ? (rememberedKey ?? "") : "",
+                                                machine: ownKey == nil ? MachineID.hashed : "", level: level, digests: digests)
         } catch let error as AIAnalysisError {
-            if case .quotaUsedUp(let quota) = error { setAIQuota(quota) }
+            if case .noCredits(let credits) = error {
+                // Not enough left for this level: nothing was charged. The sheet offers the ways on.
+                setAICredits(credits)
+                aiTask = nil
+                if Task.isCancelled { aiPhase = .idle; return }
+                if sheet == nil {
+                    aiPhase = .idle
+                    sheet = .aiCredits(.outOfCredits(level))
+                } else {
+                    aiPhase = .failed(error.errorDescription ?? "There aren't enough AI credits left for this. Nothing was charged.")
+                }
+                return
+            }
+            if case .ownKeyInvalid = error { aiOwnKeyStatus = .failed(Self.ownKeyMessage(error)) }
             if Task.isCancelled { aiPhase = .idle; return }
-            aiPhase = .failed(error.errorDescription ?? "AI analysis didn't work this time. No analysis was used.")
+            aiPhase = .failed(error.errorDescription ?? "AI analysis didn't work this time. Nothing was charged.")
             return
         } catch {
             if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
-            aiPhase = .failed("AI analysis didn't work this time. No analysis was used. Try again in a moment.")
+            aiPhase = .failed("AI analysis didn't work this time. Nothing was charged. Try again in a moment.")
             return
         }
-        setAIQuota(answer.quota)
+        if let credits = answer.credits { setAICredits(credits) }
+        aiLastRun = AIRunCost(charged: answer.charged, remaining: ownKey == nil ? (answer.credits?.remaining ?? aiCredits?.remaining) : nil,
+                              ownKey: ownKey != nil)
 
         // 5. The safety rules (what may become removable), then 6. into the list, the jar and the path guard.
         let record = AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: answer.verdicts)
@@ -1416,24 +1563,144 @@ final class AppModel {
         return aiItemInfo[item.id]
     }
 
-    private func setAIQuota(_ quota: AIQuota) {
-        aiQuota = quota
+    private func setAICredits(_ credits: AICredits) {
+        aiCredits = credits
         guard !isPreview else { return }
-        if let data = try? JSONEncoder().encode(quota) { UserDefaults.standard.set(data, forKey: DefaultsKey.aiQuota) }
+        if let data = try? JSONEncoder().encode(credits) { UserDefaults.standard.set(data, forKey: DefaultsKey.aiCredits) }
     }
 
-    /// What's left this month, from the server: at launch and when Kipple comes back to the front (at most once a
-    /// day), and when AI analysis is turned on. Only for Pro with AI analysis on. A failure keeps what was known.
-    func refreshAIQuota(force: Bool = false) async {
+    private func setAILevels(_ levels: [AILevelInfo]) {
+        guard !levels.isEmpty else { return }
+        aiLevels = levels
+        guard !isPreview else { return }
+        if let data = try? JSONEncoder().encode(levels) { UserDefaults.standard.set(data, forKey: DefaultsKey.aiLevels) }
+    }
+
+    /// The credit balance and the levels, from the server: at launch and when Kipple comes back to the front (at most
+    /// once a day), when AI analysis is turned on, and after a code is redeemed. Only for Pro with AI analysis on.
+    /// License key and this Mac's hash only, never folders. A failure keeps what was known.
+    func refreshAICredits(force: Bool = false) async {
         guard isPro, aiEnabled, !isPreview else { return }
         let defaults = UserDefaults.standard
-        if !force, let checked = defaults.object(forKey: DefaultsKey.aiQuotaCheckedAt) as? Date,
+        if !force, let checked = defaults.object(forKey: DefaultsKey.aiCreditsCheckedAt) as? Date,
            Date().timeIntervalSince(checked) < 86_400 { return }
         guard let key = await license.rememberedKey() else { return }
-        defaults.set(Date(), forKey: DefaultsKey.aiQuotaCheckedAt)
-        if let quota = try? await aiAnalyzer.quota(key: key, machine: MachineID.hashed) {
-            setAIQuota(quota)
+        defaults.set(Date(), forKey: DefaultsKey.aiCreditsCheckedAt)
+        if let status = try? await aiAnalyzer.status(key: key, machine: MachineID.hashed) {
+            if let credits = status.credits { setAICredits(credits) }
+            setAILevels(status.levels)
         }
+    }
+
+    // MARK: AI credits: redeeming a code
+
+    /// A credits pack's code (from its email, or a kipple://redeem link) onto this license. Returns the credits added
+    /// (0 when this license already redeemed it). Throws with a plain message.
+    @discardableResult
+    func redeemCredits(code: String) async throws -> Int {
+        let code = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !code.isEmpty else { throw AIRedeemError(message: "Paste the code from the email first.") }
+        guard isPro else { throw AIRedeemError(message: "AI credits are part of Kipple Pro. Turn on Pro first, then redeem the code.") }
+        guard let redeemer = aiAnalyzer as? any AICreditsRedeeming else {
+            throw AIRedeemError(message: Self.redeemMessage(AIAnalysisError.notConfigured))
+        }
+        let key: String?
+        if let override = aiKeyOverride { key = override } else { key = await license.rememberedKey() }
+        guard let key else { throw AIRedeemError(message: "Kipple couldn't find your license key on this Mac. Check it in Settings, then try again.") }
+        do {
+            let answer = try await redeemer.redeem(key: key, machine: MachineID.hashed, code: code)
+            setAICredits(answer.credits)
+            AccessibilityNotification.Announcement(Self.redeemedMessage(added: answer.added, credits: answer.credits)).post()
+            return answer.added
+        } catch let error as AIAnalysisError {
+            throw AIRedeemError(message: Self.redeemMessage(error))
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw AIRedeemError(message: Self.redeemMessage(AIAnalysisError.network))
+        }
+    }
+
+    /// "Added 300 credits. You have 587 now."
+    static func redeemedMessage(added: Int, credits: AICredits) -> String {
+        guard added > 0 else { return "This code is already on your license. You have \(CreditsText.count(credits.remaining))." }
+        return "Added \(CreditsText.count(added)). You have \(credits.remaining.formatted()) now."
+    }
+
+    /// Redeeming went wrong, in plain words.
+    static func redeemMessage(_ error: AIAnalysisError) -> String {
+        if case .unknownCode = error { return "Kipple doesn't know this code. Check it against the email, then try again." }
+        if case .codeUsed = error { return "This code was already used for another license. If that's a mistake, tell Daniel." }
+        if case .network = error { return "Couldn't reach Kipple's server. Check that you're online, then try again." }
+        if case .notConfigured = error { return "Credit codes can't be redeemed in this version of Kipple yet." }
+        if case .tooBusy = error { return "Kipple's server is busy. Wait a minute, then try again." }
+        return error.errorDescription ?? "The code couldn't be redeemed right now. Try again in a few minutes."
+    }
+
+    // MARK: AI analysis with the user's own Anthropic key
+
+    private func loadOwnKey() -> String? {
+        if let override = aiOwnKeyOverride { return override }
+        guard let key = ownKeyStore.load()?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty else { return nil }
+        return key
+    }
+
+    /// Which key is saved, for Settings ("…a1b2"), read from the Keychain at launch and whenever it changes.
+    func loadOwnKeyHint() {
+        aiOwnKeyHint = loadOwnKey().map(Self.keyHint)
+    }
+
+    private static func keyHint(_ key: String) -> String { "…" + String(key.suffix(4)) }
+
+    /// Checks a key with one tiny request to Anthropic, and saves it (and switches it on) when it works. Nil `key`:
+    /// checks the saved one again.
+    func checkOwnKey(_ typed: String? = nil) async {
+        let trimmed = typed?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let isNew = !trimmed.isEmpty
+        guard let key = isNew ? trimmed : loadOwnKey() else {
+            aiOwnKeyStatus = .failed("Paste your Anthropic API key first.")
+            return
+        }
+        aiOwnKeyStatus = .checking
+        let status: OwnKeyStatus
+        do {
+            try await OwnKeyAnalyzer(apiKey: key).check()
+            status = .ok
+        } catch let error as AIAnalysisError {
+            switch error {
+            case .ownKeyNoBalance, .ownKeyRateLimited: status = .warning(Self.ownKeyMessage(error))
+            default: status = .failed(Self.ownKeyMessage(error))
+            }
+        } catch {
+            status = .failed(Self.ownKeyMessage(.network))
+        }
+        // A working key (even one that's out of balance or slowed down for now) is kept; one that doesn't work isn't.
+        if case .failed = status {} else if isNew {
+            guard ownKeyStore.save(key) else {
+                aiOwnKeyStatus = .failed("Kipple couldn't save the key in your Keychain. Try again.")
+                return
+            }
+            aiUseOwnKey = true
+            loadOwnKeyHint()
+        }
+        aiOwnKeyStatus = status
+    }
+
+    /// Settings › Remove Key: out of the Keychain, and analyses use credits again.
+    func removeOwnKey() {
+        ownKeyStore.save(nil)
+        aiOwnKeyHint = nil
+        aiOwnKeyStatus = .unknown
+        aiUseOwnKey = false
+    }
+
+    /// The user's own key went wrong, in plain words.
+    static func ownKeyMessage(_ error: AIAnalysisError) -> String {
+        if case .ownKeyInvalid = error { return "Anthropic didn't accept this key. Copy it again from your Anthropic account." }
+        if case .ownKeyNoBalance = error { return "The key works, but your Anthropic account has no credit left. Add some at Anthropic, then try again." }
+        if case .ownKeyRateLimited = error { return "The key works. Anthropic asked Kipple to slow down, so wait a minute before the next analysis." }
+        if case .network = error { return "Couldn't reach Anthropic. Check that you're online, then try again." }
+        return error.errorDescription ?? "Kipple couldn't check the key right now. Try again in a moment."
     }
 
     // MARK: Previews (CI screenshots)
@@ -1456,13 +1723,20 @@ final class AppModel {
         }
     }
 
-    /// AI analysis for a screenshot: on or off, a quota, a phase, and (optionally) results already merged.
-    /// Call after loadPreview. Nothing is saved and nothing goes online.
-    func previewAI(enabled: Bool, quota: AIQuota?, phase: AIPhase = .idle, note: String? = nil,
+    /// AI analysis for a screenshot: on or off, a balance, a phase, and (optionally) results already merged.
+    /// Call after loadPreview. Nothing is saved and nothing goes online (the Keychain isn't read either).
+    func previewAI(enabled: Bool, credits: AICredits?, level: AILevel = .quick, ownKeyHint: String? = nil,
+                   ownKeyStatus: OwnKeyStatus = .unknown, useOwnKey: Bool = false, lastRun: AIRunCost? = nil,
+                   phase: AIPhase = .idle, note: String? = nil,
                    results: [CulpritResult] = [], info: [String: AIItemInfo] = [:], analyzedAt: Date? = nil) {
         isPreview = true
         aiEnabled = enabled
-        aiQuota = quota
+        aiCredits = credits
+        aiLevel = level
+        aiOwnKeyHint = ownKeyHint
+        aiOwnKeyStatus = ownKeyStatus
+        aiUseOwnKey = useOwnKey
+        aiLastRun = lastRun
         aiPhase = phase
         aiNote = note
         aiItemInfo = info
@@ -1471,6 +1745,12 @@ final class AppModel {
         let merged = merging(results, into: report)
         self.report = merged
         jar.load(report: merged, disk: disk, animated: false, force: true)
+    }
+
+    /// A balance the server would have given (flow tests: what the model starts from). Nothing is saved.
+    func previewCredits(_ credits: AICredits?) {
+        isPreview = true
+        aiCredits = credits
     }
 
     /// "Kipple doesn't recognise these" for a screenshot: the folders a search found (or one still looking).
@@ -1513,3 +1793,16 @@ enum Log {
     static let fixes = Logger(subsystem: "app.kipple", category: "clean")
     static let tidy = Logger(subsystem: "app.kipple", category: "tidy")
 }
+
+/// Redeeming a credits code went wrong: the message is ready to show.
+struct AIRedeemError: LocalizedError, Equatable {
+    var message: String
+    var errorDescription: String? { message }
+}
+
+/// What can add a credits pack to a license: the license server's client (and the flow tests' fake).
+protocol AICreditsRedeeming: Sendable {
+    func redeem(key: String, machine: String, code: String) async throws -> (added: Int, credits: AICredits)
+}
+
+extension AIAnalysisClient: AICreditsRedeeming {}
