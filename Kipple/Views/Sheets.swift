@@ -443,7 +443,7 @@ struct FixConfirmationView: View {
     static let personal: [String: String] = [
         "trash": "The Trash may hold photos, mail or documents you put there. Look in it first if you're not sure.",
         "ios-backups": "A backup holds that iPhone or iPad's photos and messages. Keep the newest one unless the device backs up to iCloud.",
-        "whatsapp-media": "These are photos and videos from your WhatsApp chats. The chats stay; WhatsApp can download them again if your phone still has them.",
+        "whatsapp-media": "These are photos and videos from your WhatsApp chats. The chats stay. Not everything can be downloaded again, so check your phone for what you want to keep.",
         "mail-downloads": "These are copies of attachments you opened from Mail. The originals stay in Mail.",
         "tm-snapshots": "These are Time Machine's copies kept on this Mac. Your backups on the backup disk stay.",
     ]

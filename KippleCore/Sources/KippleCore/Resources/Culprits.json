@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122403,
+  "catalogVersion": 2026122404,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -565,7 +565,7 @@
       "guideSteps": [
         "Open WhatsApp on this Mac.",
         "Go to Settings › Storage and Data › Manage Storage.",
-        "Pick the biggest chats and remove the files you don't need."
+        "Pick the biggest chats and remove the files you don't need. What you delete in WhatsApp can disappear from your phone too, so save what you want to keep first."
       ],
       "needsFullDiskAccess": true,
       "minimumBytes": 100000000,
@@ -680,7 +680,7 @@
       "category": "games",
       "symbol": "gamecontroller",
       "summary": "Games installed through Steam.",
-      "explanation": "Each installed Steam game takes space even if you haven't played it in years. The best way to remove a game is in Steam (right-click › Manage › Uninstall). Moving its folder to the Trash also works; Steam will offer to download it again if you try to play.",
+      "explanation": "Each installed Steam game takes space even if you haven't played it in years. The best way to remove a game is in Steam (right-click › Manage › Uninstall). Moving its folder to the Trash also works, and Steam can download the game again. Your progress may not come back: some games save in their own folder, and not every game keeps a copy online.",
       "risk": "review",
       "fix": "trash",
       "detector": "paths",
