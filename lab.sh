@@ -25,11 +25,11 @@ helper() {
 int main(int c, char **v) {
   for (int i = 1; i < c; i++) {
     struct attrlist a; memset(&a, 0, sizeof a);
-    a.bitmapcount = ATTR_BIT_MAP_COUNT; a.forkattr = ATTR_CMNEXT_PRIVATESIZE;
-    struct { unsigned int len; long long size; } __attribute__((packed)) r; struct stat st;
+    a.bitmapcount = ATTR_BIT_MAP_COUNT; a.forkattr = ATTR_CMNEXT_PRIVATESIZE | ATTR_CMNEXT_CLONEID | ATTR_CMNEXT_CLONE_REFCNT;
+    struct { unsigned int len; long long size; unsigned long long clone; unsigned int refs; char pad[64]; } __attribute__((packed)) r; struct stat st;
     if (stat(v[i], &st)) { perror(v[i]); continue; }
     if (getattrlist(v[i], &a, &r, sizeof r, FSOPT_NOFOLLOW | FSOPT_ATTR_CMN_EXTENDED)) { perror(v[i]); continue; }
-    printf("%9.1f MB on disk, %9.1f MB its own, links %d: %s\n", st.st_blocks * 512 / 1e6, r.size / 1e6, (int)st.st_nlink, v[i]);
+    printf("%9.1f MB on disk, %9.1f MB its own, links %d, inode %llu, clone id %llu, shared by %u, len %u: %s\n", st.st_blocks * 512 / 1e6, r.size / 1e6, (int)st.st_nlink, (unsigned long long)st.st_ino, r.clone, r.refs, r.len, v[i]);
   }
 }
 C
