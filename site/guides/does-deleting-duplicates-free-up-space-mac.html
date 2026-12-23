@@ -75,6 +75,7 @@
 </tbody>
 </table></div>
 <p>A second download is like the second unpacking: your browser writes a new file, and it knows nothing about the first.</p>
+<p>The Music app makes the first kind. We added a song from another folder on macOS 26.7, and the copy in the library had no space of its own. So deleting the file you added frees nothing either.</p>
 <p>The reason is a feature of the Mac's disk format, APFS. When Finder copies a file to another place on the same disk, it writes a second file that <a href="https://eclecticlight.co/2026/11/16/when-deleting-files-may-disappoint/">uses the data of the first</a>. Technicians call that a clone. It's why duplicating a 50 GB video takes a second.</p>
 
 <h2 id="test">How do you find out on your own Mac?</h2>
@@ -133,7 +134,7 @@
 
 <h2 id="nothing">Nothing came back. What now?</h2>
 <p>Don't delete the original to force the number down. Put your time into something else: here's <a href="/guides/mac-storage-full-but-cant-find-files">where big files hide when you can't find them</a>. If you also deleted things that weren't copies, look at <a href="/guides/mac-storage-still-full-after-deleting-files">what can still hold the space</a>.</p>
-<p>And if duplicates keep turning up, the cause is usually a full Downloads folder, where it's quicker to download a file again than to find it.</p>
+<p>And if duplicates keep turning up, the cause is usually a full Downloads folder, where it's quicker to download a file again than to find it. A free shortcut can <a href="/guides/organize-downloads-folder-automatically-mac">keep Downloads to the last 30 days</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">
@@ -142,7 +143,7 @@
       <details><summary>Does Time Machine back up both copies?</summary><p>Copies that share their data are <a href="https://eclecticlight.co/2025/04/07/how-robust-are-apfs-clone-and-sparse-files/">stored once in the backup as well</a>. Restoring them is another matter: each one comes back as a full, separate file, so a restored Mac can be fuller than it was before.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> The table was measured on December 23, 2026, on one test Mac with macOS 15.8.3. The 2 GB copy was made and deleted on two, with macOS 15.8.3 and 26.7.3. How Time Machine and iCloud treat such copies, and what Precize shows, comes from the articles by Eclectic Light linked here. What Photos and iCloud.com do was read in Apple's guides. We haven't tried Hyperspace or other duplicate finders ourselves.</p>
+    <p class="gchecked"><b>How this was checked.</b> The table was measured on December 23, 2026, on one test Mac with macOS 15.8.3. The 2 GB copy was made and deleted on two, with macOS 15.8.3 and 26.7.3. The song was added to Music on the second. How Time Machine and iCloud treat such copies, and what Precize shows, comes from the articles by Eclectic Light linked here. What Photos and iCloud.com do was read in Apple's guides. We haven't tried Hyperspace or other duplicate finders ourselves.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Find the copies that came in twice</b><p>Kipple compares what's inside the files, not their names, and suggests which copy to keep. Finding duplicates is free.</p></div>
@@ -160,8 +161,8 @@
     <h2>Read next</h2>
     <div class="gcards">
       <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
+      <a class="gcard" href="/guides/organize-downloads-folder-automatically-mac"><b>How do I organize my Downloads folder automatically?</b><span>A free shortcut that keeps Downloads to the last 30 days, what to clear out first, and the point where sorting by type stops helping.</span></a>
       <a class="gcard" href="/guides/mac-storage-full-but-cant-find-files"><b>Why is my Mac's storage full when I can't find the files?</b><span>What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.</span></a>
-      <a class="gcard" href="/guides/what-can-developers-delete-on-mac"><b>What can a developer safely delete when a Mac is full?</b><span>One table for the whole developer disk: how big each part gets, what it costs to get back, and which parts have no second copy.</span></a>
     </div>
   </section>
 </main>

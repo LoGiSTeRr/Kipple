@@ -91,7 +91,7 @@ data"), and never quote the sizes in them as facts. One picture per guide at mos
 | kipple-photos-library.webp | 660x629 | Photos library: Kipple only explains, Apple's tool does it |
 | kipple-snapshots-confirm.webp | 580x620 | The warning before Time Machine snapshots are deleted for good |
 | kipple-trash-confirm.webp | 580x620 | The list you see before anything moves to the Trash |
-| kipple-tidy-downloads.webp | 972x1096 | Tidy: new names and folders proposed for Downloads |
+| kipple-tidy-downloads.webp | 972x966 | Tidy: new names and folders proposed for Downloads |
 | kipple-tidy-sorted.webp | 970x650 | Tidy: the folder after sorting |
 | kipple-duplicates.webp | 956x900 | Duplicates found by content, one kept |
 | kipple-history.webp | 970x600 | History: every rename and move, with Undo |
