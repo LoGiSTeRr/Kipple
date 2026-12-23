@@ -17,6 +17,17 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    /// "Use Apple's tools" is the label for things Kipple only explains, unless the tool isn't Apple's.
+    func testOwnToolItemsAreGuidesInTheCatalog() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        for id in Culprit.ownToolIDs {
+            let c = try XCTUnwrap(catalog.culprit(id: id), "missing \(id)")
+            XCTAssertEqual(c.risk, .guideOnly, id)
+            XCTAssertTrue(c.hasOwnTool)
+        }
+        XCTAssertFalse(try XCTUnwrap(catalog.culprit(id: "photos-library")).hasOwnTool)
+    }
+
     /// "Safe" means one click and the emergency fix take it without asking item by item. Changing this list must be
     /// a decision, made here on purpose, never a side effect of editing Culprits.json.
     func testTheSafeListChangesOnlyOnPurpose() throws {

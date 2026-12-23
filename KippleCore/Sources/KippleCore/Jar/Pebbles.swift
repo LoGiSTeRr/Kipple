@@ -31,6 +31,8 @@ public struct Pebble: Sendable, Identifiable, Hashable {
         if case .found(let id) = kind { return id }
         return nil
     }
+    /// Cleaned with the tool that made it, not with one of Apple's.
+    public var hasOwnTool: Bool { culpritID.map { Culprit.ownToolIDs.contains($0) } ?? false }
     public var isSafe: Bool { risk == .safe }
     public var isReview: Bool { risk == .review }
     public var isMovable: Bool { risk == .safe || risk == .review }

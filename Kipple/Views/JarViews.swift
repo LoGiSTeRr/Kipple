@@ -373,7 +373,8 @@ struct JarStage: View {
         switch p.risk {
         case .safe?: "safe to clean"
         case .review?: "yours to decide"
-        case .guideOnly?: p.category == .aiAnalysis ? "AI analysis says keep it" : "clean it with Apple's tools"
+        case .guideOnly?: p.category == .aiAnalysis ? "AI analysis says keep it"
+            : p.hasOwnTool ? "clean it with its own tool" : "clean it with Apple's tools"
         case nil: p.kind == .system ? (p.isPrivate ? "not visible to Kipple yet" : "macOS itself") : "yours, Kipple doesn't touch it"
         }
     }
@@ -1175,7 +1176,8 @@ struct PebbleTip: View {
         switch stone.pebble.risk {
         case .safe?: chip("Safe to clean", 0x8FE0D2, Color(nsColor: Paper.hex(0x2FA08F, 0.25)))
         case .review?: chip("Yours to decide", 0xF2C58C, Color(nsColor: Paper.hex(0xC8802A, 0.25)))
-        case .guideOnly?: chip(stone.pebble.category == .aiAnalysis ? "AI says keep" : "Use Apple's tools", 0xD8CFC0, .white.opacity(0.12))
+        case .guideOnly?: chip(stone.pebble.category == .aiAnalysis ? "AI says keep"
+                                    : stone.pebble.hasOwnTool ? "Use its own tool" : "Use Apple's tools", 0xD8CFC0, .white.opacity(0.12))
         case nil: chip(stone.pebble.kind == .system ? (stone.pebble.isPrivate ? (model.fullDiskAccess ? "Other" : "Private") : "macOS")
                                                       : "Yours", 0xD8CFC0, .white.opacity(0.12))
         }
@@ -1199,6 +1201,7 @@ struct PebbleTip: View {
         case .guideOnly?:
             return stone.pebble.category == .aiAnalysis
                 ? "Click to read why AI analysis says to keep it."
+                : stone.pebble.hasOwnTool ? "Click to see how to clean it with its own tool."
                 : "Click to see how to clean it with Apple's tools."
         case nil:
             // The grey "Everything else" stones: the biggest folders in them are listed below the jar.

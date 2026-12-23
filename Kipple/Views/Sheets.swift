@@ -92,7 +92,7 @@ struct CulpritDetailView: View {
                             .background(Paper.guide.opacity(0.13), in: Capsule())
                             .fixedSize()
                     } else {
-                        RiskBadge(risk: culprit.risk)
+                        RiskBadge(risk: culprit.risk, ownTool: culprit.hasOwnTool)
                     }
                     if isAI {
                         // The title already says "AI analysis": the date says more than the category would.
@@ -153,7 +153,7 @@ struct CulpritDetailView: View {
         if culprit.risk == .safe && culprit.category == .caches { out.append(Fact("arrow.triangle.2.circlepath", "Rebuilt when needed")) }
         if culprit.fix == .guide {
             out.append(Fact("hand.raised.fill", "Kipple doesn't touch it", tint: Paper.guide))
-            out.append(Fact("wrench.and.screwdriver.fill", "Apple's own tool does it", tint: Paper.guide))
+            out.append(Fact("wrench.and.screwdriver.fill", culprit.hasOwnTool ? "Its own tool does it" : "Apple's own tool does it", tint: Paper.guide))
         }
         if culprit.needsAdmin && culprit.fix != .guide { out.append(Fact("key.fill", "Asks for your password", tint: Paper.amber)) }
         if result.placeholderBytes > 0 { out.append(Fact("icloud", "Some of it only in iCloud", tint: Paper.muted)) }

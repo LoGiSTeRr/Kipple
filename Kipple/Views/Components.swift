@@ -93,9 +93,11 @@ extension View {
 
 struct RiskBadge: View {
     let risk: RiskLevel
+    /// "Use Apple's tools" would be wrong for things that aren't Apple's.
+    var ownTool = false
 
     var body: some View {
-        Label(risk.badgeText, systemImage: risk.symbol)
+        Label(ownTool ? "Use its own tool" : risk.badgeText, systemImage: risk.symbol)
             .labelStyle(.titleAndIcon)
             .font(.caption.weight(.semibold))
             .imageScale(.small)

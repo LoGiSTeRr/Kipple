@@ -156,7 +156,10 @@ struct RiskSection: View {
             let total = results.filter(\.sizeIsKnown).reduce(Int64(0)) { $0 + $1.totalBytes }
             let largest = results.map(\.totalBytes).max() ?? 1
             VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(title: risk.sectionTitle, subtitle: risk.sectionSubtitle,
+                // One heading for the whole list: with uv or Claude in it, "Apple's own tools" isn't true for all of it.
+                let mixed = results.contains { $0.culprit.hasOwnTool }
+                SectionHeader(title: mixed ? "Tidy up with their own tools" : risk.sectionTitle,
+                              subtitle: mixed ? "Kipple never touches these. It shows you the safe way." : risk.sectionSubtitle,
                               trailing: total > 0 ? total.byteString : nil, tint: risk.color, symbol: risk.symbol)
                 VStack(spacing: 0) {
                     ForEach(results) { result in

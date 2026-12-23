@@ -6,7 +6,7 @@ public enum RiskLevel: String, Codable, Sendable, CaseIterable {
     case safe
     /// Might matter to the user. They pick items before anything is moved.
     case review
-    /// We never touch it. We explain how to fix it with Apple's own tools.
+    /// We never touch it. We explain how to fix it with Apple's own tools, or the tool that made it (`Culprit.hasOwnTool`).
     case guideOnly
 }
 
@@ -108,6 +108,11 @@ public enum CulpritCategory: String, Codable, Sendable, CaseIterable {
 /// A data-driven definition of one thing that fills up disks.
 /// Loaded from Culprits.json (bundled, or a newer downloaded copy).
 public struct Culprit: Codable, Sendable, Identifiable, Hashable {
+    /// Things Kipple only explains and that aren't Apple's: uv's own command and Claude's own menu clean these.
+    /// The labels then say "its own tool" instead of "Apple's tools".
+    public static let ownToolIDs: Set<String> = ["uv-cache", "claude-vm"]
+    public var hasOwnTool: Bool { Self.ownToolIDs.contains(id) }
+
     public var id: String
     public var name: String
     public var category: CulpritCategory
