@@ -89,6 +89,9 @@ public struct PathGuard: Sendable {
     private let allowedByCulprit: [String: [[String]]]
     /// Each culprit's own excludePaths, enforced here too: what the scan leaves out can never be trashed under it.
     private let excludedByCulprit: [String: [[String]]]
+    /// The same paths as the catalog writes them, to look for one *inside* a folder.
+    private let excludePathsByCulprit: [String: [String]]
+    private let home: URL
     /// Culprits whose detector searches: their items must match a pattern exactly and pass the detector's test.
     private let searchingDetectorByCulprit: [String: DetectorKind]
     /// The home folder, canonical (project build files must be inside it).
@@ -109,6 +112,9 @@ public struct PathGuard: Sendable {
         }
         allowedByCulprit = allowed
         excludedByCulprit = excluded
+        excludePathsByCulprit = Dictionary(culprits.filter { $0.fix == .trash }.map { ($0.id, $0.excludePaths) },
+                                           uniquingKeysWith: { first, _ in first })
+        self.home = home
         searchingDetectorByCulprit = searching
         homeComponents = Self.components(Self.canonicalPath(home.path))
     }
@@ -165,6 +171,9 @@ public struct PathGuard: Sendable {
         }
         if let excluded = excludedByCulprit[culpritID], excluded.contains(where: { Self.prefixMatches(pattern: $0, path: comps) }) {
             return .denied("Kipple leaves this one alone on purpose.")
+        }
+        if let excluded = excludePathsByCulprit[culpritID], PathPattern.holdsAny(of: excluded, in: url, home: home) {
+            return .denied("Something inside this folder isn't a cache, so Kipple leaves it alone.")
         }
         if let detector = searchingDetectorByCulprit[culpritID] {
             // Never something inside an item: exactly as deep as a pattern (project build files are judged by their

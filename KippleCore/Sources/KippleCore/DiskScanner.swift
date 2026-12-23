@@ -332,10 +332,21 @@ public final class DiskScanner: Sendable {
                 denied = denied || kids.permissionDenied
                 for kid in kids.urls
                 where !claimed.contains(kid.path) && !isExcluded(kid, culprit: culprit, home: env.home) {
-                    var item = makeItem(kid)
-                    item.isSuggested = item.isSuggested && culprit.risk == .safe
-                    if item.modified == nil { item.modified = modificationDate(kid) }
-                    items.append(item)
+                    // A folder that also holds something Kipple leaves alone is never one item: Google's caches hold
+                    // Chrome's (fine to remove) next to Android Studio's edit history (not).
+                    let holdsExcluded = PathPattern.holdsAny(of: culprit.excludePaths, in: kid, home: env.home)
+                    let parts = holdsExcluded ? PathPattern.children(of: kid) : nil
+                    denied = denied || (parts?.permissionDenied ?? false)
+                    for url in parts?.urls ?? [kid]
+                    where !holdsExcluded || (!claimed.contains(url.path)
+                        && !isExcluded(url, culprit: culprit, home: env.home)
+                        && !PathPattern.holdsAny(of: culprit.excludePaths, in: url, home: env.home)) {
+                        var item = makeItem(url)
+                        if holdsExcluded { item.title = nestedTitle(url.lastPathComponent, in: kid.lastPathComponent) }
+                        item.isSuggested = item.isSuggested && culprit.risk == .safe
+                        if item.modified == nil { item.modified = modificationDate(url) }
+                        items.append(item)
+                    }
                 }
             }
         }
@@ -516,6 +527,11 @@ public final class DiskScanner: Sendable {
             if !parents.isDisjoint(with: pParents) { return true }
         }
         return false
+    }
+
+    /// "Google" + "Chrome" is "Google Chrome"; "Google" + "GoogleUpdater" stays "GoogleUpdater".
+    static func nestedTitle(_ name: String, in parent: String) -> String {
+        name.lowercased().hasPrefix(parent.lowercased()) ? name : "\(parent) \(name)"
     }
 
     static func modificationDate(_ url: URL) -> Date? {

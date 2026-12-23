@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122401,
+  "catalogVersion": 2026122402,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -126,10 +126,19 @@
         "~/Library/Caches/JetBrains",
         "~/Library/Caches/pypoetry",
         "~/Library/Caches/ms-playwright",
-        "~/Library/Caches/Cypress"
+        "~/Library/Caches/ms-playwright-mcp*",
+        "~/Library/Caches/Cypress",
+        "~/Library/Caches/Adobe InDesign*",
+        "~/Library/Caches/Adobe InCopy*",
+        "~/Library/Caches/Google/AndroidStudio*",
+        "~/Library/Caches/unity.*",
+        "~/Library/Caches/rclone",
+        "~/Library/Caches/deno/location_data",
+        "~/Library/Caches/GeoServices",
+        "~/Library/Caches/PassKit"
       ],
       "minimumBytes": 100000000,
-      "verification": "Apple's own caches are excluded on purpose: some belong to running system services. So are caches that don't come back by themselves: JetBrains (IDE Local History), Poetry (its virtual environments), Playwright and Cypress (downloaded test browsers)."
+      "verification": "Apple's own caches are excluded on purpose: some belong to running system services. So are caches that don't come back by themselves: JetBrains (IDE Local History), Poetry (its virtual environments), Playwright and Cypress (downloaded test browsers). And folders that hold more than a cache (checked 2026-12-24 against the makers' docs where they exist): Adobe InDesign (recovery data of unsaved documents; InCopy as a precaution), Google/AndroidStudio* (Local History), unity.* (players' data of games made with older Unity versions), rclone (changed files not uploaded yet), deno/location_data (databases of Deno.openKv), ms-playwright-mcp (a signed-in browser profile). A folder that holds one of these, like Google, is listed by what's inside it, never as a whole."
     },
     {
       "id": "logs",

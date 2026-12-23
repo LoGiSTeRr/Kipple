@@ -148,6 +148,46 @@ final class ScannerTests: XCTestCase {
         XCTAssertEqual(report.results.first?.items.map(\.title), ["com.example.app"])
     }
 
+    func testAFolderHoldingSomethingExcludedIsListedByItsParts() async throws {
+        let home = try TempHome()
+        try home.makeFile("Library/Caches/Google/Chrome/x", bytes: 5_000)
+        try home.makeFile("Library/Caches/Google/AndroidStudio2025.2/LocalHistory/x", bytes: 5_000)
+        try home.makeFile("Library/Caches/deno/npm/x", bytes: 5_000)
+        try home.makeFile("Library/Caches/com.example.app/x", bytes: 5_000)
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [
+            Culprit(id: "c", name: "C", summary: "s", detector: .appCaches, paths: ["~/Library/Caches"],
+                    excludePaths: ["~/Library/Caches/Google/AndroidStudio*", "~/Library/Caches/deno/location_data"]),
+        ])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        let items = try XCTUnwrap(report.results.first?.items)
+        // Google is opened up because Android Studio is in it; deno has nothing excluded, so it stays one item.
+        XCTAssertEqual(Set(items.map(\.title)), ["Google Chrome", "deno", "com.example.app"])
+        let guarded = PathGuard(culprits: catalog.culprits, home: home.url)
+        for item in items {
+            XCTAssertEqual(guarded.check(try XCTUnwrap(item.url), culpritID: "c"), .allowed, item.title)
+        }
+    }
+
+    func testTheRealCatalogLeavesCachesThatHoldWorkAlone() async throws {
+        let home = try TempHome()
+        let kept = ["Adobe InDesign/Version 21.0/en_US/InDesign Recovery/dbTmp", "Google/AndroidStudio2025.2/LocalHistory/c",
+                    "unity.Studio.Game/save.dat", "rclone/vfs/remote/report.pages", "deno/location_data/abc/kv.sqlite3",
+                    "ms-playwright-mcp/mcp-chrome-profile/Cookies", "GeoServices/tiles", "JetBrains/IntelliJIdea2026.3/LocalHistory/c"]
+        for path in kept { try home.makeFile("Library/Caches/\(path)", bytes: 5_000) }
+        try home.makeFile("Library/Caches/Google/Chrome/Default/Cache/x", bytes: 60_000_000)
+        try home.makeFile("Library/Caches/com.spotify.client/x", bytes: 60_000_000)
+        let full = try CatalogLoader.decode(CatalogLoader.bundledData())
+        let appCaches = try XCTUnwrap(full.culprit(id: "app-caches"))
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [appCaches])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        XCTAssertEqual(Set(try XCTUnwrap(report.results.first?.items).map(\.title)), ["Google Chrome", "com.spotify.client"])
+        let guarded = PathGuard(culprits: full.culprits, home: home.url)
+        for path in kept {
+            let folder = "Library/Caches/\(path.split(separator: "/")[0])"
+            XCTAssertNotEqual(guarded.check(home.path(folder), culpritID: "app-caches"), .allowed, folder)
+        }
+    }
+
     func testMinimumBytesHidesTinyCulprits() async throws {
         let home = try TempHome()
         try home.makeFile("Library/Logs/a/x", bytes: 1_000)

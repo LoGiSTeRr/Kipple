@@ -68,6 +68,18 @@ final class PathGuardTests: XCTestCase {
         XCTAssertNotEqual(guarded.check(home.path("Library/Caches/com.apple.Safari"), culpritID: "caches2"), .allowed)
     }
 
+    func testAFolderHoldingAnExclusionIsRefusedAsAWhole() throws {
+        let caches = Culprit(id: "caches3", name: "Caches", summary: "s", detector: .appCaches, paths: ["~/Library/Caches"],
+                             excludePaths: ["~/Library/Caches/Google/AndroidStudio*"])
+        let guarded = PathGuard(culprits: [caches], home: home.url)
+        try home.makeFile("Library/Caches/Google/Chrome/x", bytes: 1)
+        XCTAssertEqual(guarded.check(home.path("Library/Caches/Google"), culpritID: "caches3"), .allowed)
+        try home.makeFile("Library/Caches/Google/AndroidStudio2025.2/x", bytes: 1)
+        XCTAssertNotEqual(guarded.check(home.path("Library/Caches/Google"), culpritID: "caches3"), .allowed)
+        XCTAssertNotEqual(guarded.check(home.path("Library/Caches/Google/AndroidStudio2025.2"), culpritID: "caches3"), .allowed)
+        XCTAssertEqual(guarded.check(home.path("Library/Caches/Google/Chrome"), culpritID: "caches3"), .allowed)
+    }
+
     func testRefusesPathsOutsideTheAllowList() {
         XCTAssertFalse(check("Documents/thesis.pages", "caches").isAllowed)
         XCTAssertFalse(check("Desktop/photo.jpg", "dd").isAllowed)

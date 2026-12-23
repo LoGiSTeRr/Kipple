@@ -73,6 +73,20 @@ public enum PathPattern {
         return result
     }
 
+    /// Is anything these patterns name really there, somewhere inside `folder`? (A pattern for the folder itself
+    /// doesn't count.) When macOS won't say, the answer is yes: better to leave a folder alone than to guess.
+    public static func holdsAny(of patterns: [String], in folder: URL, home: URL) -> Bool {
+        let folders = PathKey.variants(of: folder.path).map { $0.lowercased() + "/" }
+        return patterns.contains { pattern in
+            let path = expandTilde(pattern, home: home)
+            let parent = (path as NSString).deletingLastPathComponent
+            let parents = PathKey.variants(of: parent).map { $0.lowercased() + "/" }
+            guard parents.contains(where: { p in folders.contains { p.hasPrefix($0) } }) else { return false }
+            let found = expand(pattern, home: home)
+            return !found.urls.isEmpty || found.permissionDenied
+        }
+    }
+
     /// Paths to treat as "claimed" by a culprit, without touching the disk for non-glob paths.
     public static func claimedPaths(_ pattern: String, home: URL) -> [String] {
         let path = expandTilde(pattern, home: home)
