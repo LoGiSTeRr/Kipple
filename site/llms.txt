@@ -22,6 +22,7 @@
 <!-- guides -->
 ## Guides
 
+- [How do I delete Time Machine local snapshots?](https://kippleclean.app/guides/delete-time-machine-local-snapshots): Which ones can go, which ones are really your backups, and what to do when macOS refuses to delete one.
 - [Is it safe to delete caches on a Mac?](https://kippleclean.app/guides/is-it-safe-to-delete-caches-on-mac): Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.
 - [Is it safe to delete the Containers folder?](https://kippleclean.app/guides/is-it-safe-to-delete-containers-folder-mac): It looks like a cache and it isn't. How to find the app that fills it, what to clean instead and which folders can go.
 - [Why is my Mac's storage still full after I deleted files?](https://kippleclean.app/guides/mac-storage-still-full-after-deleting-files): Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.

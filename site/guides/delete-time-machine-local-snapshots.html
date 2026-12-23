@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Delete Time Machine Local Snapshots on a Mac</title>
+  <meta name="description" content="Pick them in Disk Utility, or let Time Machine clear them. Which snapshots to leave alone, what you lose, and what to do when one won't delete.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/delete-time-machine-local-snapshots">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="How to Delete Time Machine Local Snapshots on a Mac">
+  <meta property="og:description" content="Pick them in Disk Utility, or let Time Machine clear them. Which snapshots to leave alone, what you lose, and what to do when one won't delete.">
+  <meta property="og:url" content="https://kippleclean.app/guides/delete-time-machine-local-snapshots">
+  <meta property="og:image" content="https://kippleclean.app/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I delete Time Machine local snapshots?","description":"Pick them in Disk Utility, or let Time Machine clear them. Which snapshots to leave alone, what you lose, and what to do when one won't delete.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/og.png","mainEntityOfPage":"https://kippleclean.app/guides/delete-time-machine-local-snapshots","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I delete Time Machine local snapshots?","item":"https://kippleclean.app/guides/delete-time-machine-local-snapshots"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much space will I get back?","acceptedAnswer":{"@type":"Answer","text":"Nobody can tell you beforehand. Snapshots share data, so the sizes in the list don't add up, and Eclectic Light says you only find out by deleting them. Note Free for your disk in Disk Utility before you start, and compare it afterwards."}},{"@type":"Question","name":"I don't use Time Machine. Why does my Mac have snapshots?","acceptedAnswer":{"@type":"Answer","text":"Look at the name. It belongs to another backup app, to a macOS update, or to Time Machine from when you still used it. Eclectic Light's advice for that last kind, forgotten leftovers, is to delete them."}},{"@type":"Question","name":"Can I delete snapshots on my backup disk to make room there?","acceptedAnswer":{"@type":"Answer","text":"Better not. Those are your backups, and each one you delete is gone. Time Machine removes the oldest ones itself when the backup disk is full."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
+    <h1>How do I delete <span class="ac">Time Machine local snapshots?</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#lose">What do I lose if I delete local snapshots?</a><a href="#which">Which snapshots can I delete?</a><a href="#how">How do I delete the snapshots?</a><a href="#stuck">What if a snapshot won't delete?</a><a href="#back">Will the snapshots come back?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Open Disk Utility, choose View › Show APFS Snapshots and click your Mac's volume called Data. Delete the snapshots whose names start with com.apple.TimeMachine, except the newest. Your backups on the backup disk aren't touched. But it can't be undone, and you lose the versions of your files that were only kept on the Mac. If you'd rather not pick, set Time Machine to back up manually for a few minutes, and it removes them itself.</p></div>
+    <dl class="gfacts"><div><dt>Where they are</dt><dd>Disk Utility: <b>View › Show APFS Snapshots</b>, on the volume <b>Data</b></dd></div><div><dt>Your backup disk</dt><dd>Not touched</dd></div><div><dt>Can it be undone?</dt><dd>No</dd></div><div><dt>Comes back?</dt><dd>Yes, Time Machine makes a new one about every hour</dd></div></dl>
+
+<h2 id="lose">What do I lose if I delete local snapshots?</h2>
+<p>Only what Time Machine keeps on the Mac itself. A local snapshot is a record of your whole disk at one moment, so you can get back a file you've changed or deleted since. Time Machine makes one about every hour and <a href="https://support.apple.com/en-us/102154">keeps it for 24 hours</a>. It also keeps one from your last finished backup until the space is needed, and one is saved before each macOS update.</p>
+<p>The backups on your backup disk stay where they are. Apple describes local snapshots as <a href="https://support.apple.com/guide/mac-help/about-time-machine-local-snapshots-mh35933/mac">separate from the backups stored there</a>. The files you have on the Mac now don't change either.</p>
+<p class="gnote gwarn">You can't undo this. If you're missing a file from the last day, or your backup disk has been away, a snapshot may hold the only copy. Get that file back first. Then check the date of the last backup in <b>System Settings › General › Time Machine</b>. If it's old, back up before you delete anything. If the Mac is too full for that, first copy the files you can't lose to another disk.</p>
+<p>To get a file back, open the folder it was in, open Time Machine and go to an earlier time. Without the backup disk, it <a href="https://support.apple.com/en-us/102154">uses the local snapshots</a>. You can also look inside a single snapshot: select it in the Disk Utility list described below, and choose <a href="https://eclecticlight.co/2026/09/09/take-control-of-snapshots/"><b>Mount</b></a> from the menu under the list. It opens in Finder like a disk you can read but not change.</p>
+
+<h2 id="which">Which snapshots can I delete?</h2>
+<p>Check two things: what the name starts with, and which volume it's on. The second one matters most. If you click your backup disk in Disk Utility, the same kind of list appears, but the snapshots in it <a href="https://eclecticlight.co/2021/11/09/disk-utility-now-has-full-features-for-managing-snapshots/">are your backups</a>.</p>
+<div class="gtable"><table>
+<thead><tr><th>Name starts with</th><th>On</th><th>What it is</th><th>Delete it?</th></tr></thead>
+<tbody>
+<tr><th data-th="Name starts with"><code>com.<wbr>apple.<wbr>TimeMachine</code>, ends in <code>.local</code></th><td data-th="On">Data, on your Mac</td><td data-th="What it is">One of the hourly snapshots</td><td data-th="Delete it?"><span class="v v-safe">Safe</span> Once you need nothing from it. Keep the newest.</td></tr>
+<tr><th data-th="Name starts with"><code>com.<wbr>apple.<wbr>TimeMachine</code>, ends in <code>.backup</code></th><td data-th="On">Data, on your Mac</td><td data-th="What it is">A snapshot tied to one of your backups</td><td data-th="Delete it?"><span class="v v-care">Your call</span> If it's days old and newer backups have finished, it's <a href="https://eclecticlight.co/2026/02/02/which-snapshots-could-you-delete/#comment-112173">probably a leftover</a>.</td></tr>
+<tr><th data-th="Name starts with"><code>com.<wbr>apple.<wbr>TimeMachine</code>, ends in <code>.backup</code></th><td data-th="On">Your backup disk</td><td data-th="What it is">The backup itself</td><td data-th="Delete it?"><span class="v v-keep">Leave it</span></td></tr>
+<tr><th data-th="Name starts with"><code>com.<wbr>apple.<wbr>os.<wbr>update-</code></th><td data-th="On">Macintosh HD</td><td data-th="What it is">The macOS your Mac is running</td><td data-th="Delete it?"><span class="v v-keep">Leave it</span></td></tr>
+<tr><th data-th="Name starts with"><code>com.<wbr>bombich.<wbr>ccc</code></th><td data-th="On">Data, on your Mac</td><td data-th="What it is">Made by Carbon Copy Cloner</td><td data-th="Delete it?"><span class="v v-care">Your call</span> Delete it <a href="https://support.bombich.com/hc/en-us/articles/21385447480983-Snapshots-and-space-concerns-Deleting-snapshots">in that app</a>.</td></tr>
+<tr><th data-th="Name starts with">Anything else</th><td data-th="On">Data, on your Mac</td><td data-th="What it is">Usually another backup app's</td><td data-th="Delete it?"><span class="v v-keep">Leave it</span> Until you know which app made it.</td></tr>
+</tbody>
+</table></div>
+<p>Apple doesn't list these names. Eclectic Light, a site that has tested snapshots for years, explains <a href="https://eclecticlight.co/2021/11/13/understanding-snapshot-data-in-disk-utility/">the ones backup apps make</a> and <a href="https://eclecticlight.co/2024/03/16/what-makes-a-disk-bootable/">the one macOS runs from</a>.</p>
+<p><b>Keep the newest</b> because Time Machine may compare your disk with it at the next backup. Without it nothing is lost, but <a href="https://eclecticlight.co/2026/02/02/which-snapshots-could-you-delete/">that backup can be much bigger</a>, in the worst case a full one.</p>
+<p><b>If a <code>com.<wbr>apple.<wbr>os.<wbr>update-</code> snapshot is on Data</b>, a macOS update left it there. One IT consultant deleted <a href="https://itpro-tips.com/macos-disk-full-apfs-snapshot/">such a leftover</a> and got 33 GB back. That's a single case, and Apple doesn't say when it's safe. Install any update that's waiting and restart. If the snapshot stays, ask Apple Support before you touch it.</p>
+
+<h2 id="how">How do I delete the snapshots?</h2>
+<p>Four ways, the easiest first. If you don't know yet whether snapshots are taking the space, <a href="/guides/mac-storage-still-full-after-deleting-files#check">two numbers in Disk Utility will tell you</a>.</p>
+
+<h3>1. Back up and wait a day</h3>
+<p>Connect your backup disk and choose <b>Back Up Now</b> from the Time Machine menu in the menu bar. Snapshots more than 24 hours old <a href="https://eclecticlight.co/2023/11/02/time-machine-in-sonoma-automatic-backups/">are removed as a backup starts</a>, and once it's done, the old one from your previous backup isn't needed any more.</p>
+<p>If nothing on your Mac is complaining about space, stop here. Apple counts what snapshots take as available. macOS is supposed to clear them when it needs room, but in Eclectic Light's tests on macOS 26.6.2 <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">that was unreliable</a>. So if an update or a big copy has to fit today, delete them yourself.</p>
+
+<h3>2. Switch automatic backups off for a few minutes</h3>
+<p>This is <a href="https://support.apple.com/en-us/102154">Apple's own way</a>. There's nothing to pick, and it leaves other apps' snapshots alone. It removes the newest one too.</p>
+<ol>
+<li>Open <b>System Settings › General › Time Machine</b> and click <b>Options</b>.</li>
+<li>Remember what <b>Backup Frequency</b> says. Choose <b>Manually</b> and click <b>Done</b>.</li>
+<li>Wait a few minutes, then put it back. Until you do, your Mac isn't being backed up.</li>
+</ol>
+<p>It doesn't work for everyone. <a href="https://talk.tidbits.com/t/persistant-local-snapshots-warnings/31655">One Mac owner</a> waited half an hour and they were all still there. In that case, use the list.</p>
+
+<h3>3. Pick them in Disk Utility</h3>
+<p class="gnote gwarn">Two buttons here do much more than you want. <b>Erase</b> wipes what you've selected, and the minus in the toolbar at the top <a href="https://support.apple.com/guide/disk-utility/add-delete-or-erase-apfs-volumes-dskua9e6a110/mac">deletes a whole volume</a> with everything on it. You only need the list at the bottom of the window.</p>
+<ol>
+<li>Open Disk Utility. In the <b>View</b> menu, choose <b>Show All Devices</b>, then <a href="https://support.apple.com/guide/disk-utility/view-apfs-snapshots-dskuf82354dc/mac"><b>Show APFS Snapshots</b></a>.</li>
+<li>In the sidebar, under <b>Internal</b>, click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>. Don't click your backup disk.</li>
+<li>In the list at the bottom, select the Time Machine snapshots you want gone. Hold <kbd>Command</kbd> to select several. Leave the newest: <b>Date Created</b> shows which one that is.</li>
+<li>Control-click the selection and choose <b>Delete</b>. The minus right under the list does the same.</li>
+<li>Give it time. macOS <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">needs several seconds or more</a> for this. They're gone when they've left the list.</li>
+</ol>
+<p>Don't choose by <b>Private Size</b>. A deleted file keeps its space until the last snapshot holding it is gone, so removing two out of three <a href="https://support.bombich.com/hc/en-us/articles/21385447480983-Snapshots-and-space-concerns-Deleting-snapshots">can free nothing at all</a>. To get a file's space back, remove every snapshot made before you emptied the Trash.</p>
+<p>If you emptied it within the last hour, the newest snapshot holds the file as well. Wait until Time Machine has made another one, then delete that one too.</p>
+
+<h3>4. Use Terminal</h3>
+<p>Terminal does the same job with less to see, so use it only if you're at home there. <code>tmutil</code> is Apple's own tool for Time Machine, and all of this is in <a href="https://keith.github.io/xcode-man-pages/tmutil.8.html">its manual</a>. First list the snapshots, which changes nothing. The slash stands for your startup disk:</p>
+<pre><code>tmutil listlocalsnapshots /</code></pre>
+<p>You get one name per line, such as <code>com.<wbr>apple.<wbr>TimeMachine.<wbr>2026-12-24-101530.<wbr>local</code>. If a <code>com.<wbr>apple.<wbr>os.<wbr>update-</code> line shows up too, leave that one alone. To delete a Time Machine snapshot, type only the date and time from its name:</p>
+<pre><code>tmutil deletelocalsnapshots 2026-12-24-101530</code></pre>
+<p>To delete all of Time Machine's snapshots on the startup disk, the newest included, use the slash instead of a date:</p>
+<pre><code>tmutil deletelocalsnapshots /</code></pre>
+<p>Now run the first command again. On a test Mac with macOS 15.8 we asked <code>tmutil</code> to delete a snapshot that didn't exist. It printed "Failed to delete", but told the system that all went well. A script or an app that only looks at the second answer will say it worked. The list shows what's really gone.</p>
+<p>If you'd rather let Time Machine choose, <code>tmutil thinlocalsnapshots / 20000000000 4</code> asks it to free about 20 GB. The long number is in bytes, and the last one is how urgent it is, from 1 to 4.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists Time Machine's snapshots by date for free. Deleting them there is part of Pro. Before you do, make sure the newest isn't ticked. Kipple warns you that this can't be undone, and macOS wants an administrator's password. Afterwards Kipple reads the list again and tells you if macOS kept one.</p>
+<figure><img src="/assets/guides/kipple-snapshots-confirm.webp" alt="Kipple asking to confirm that two Time Machine snapshots will be removed for good, with their dates and a note that backups on the backup disk stay" width="580" height="620" loading="lazy"><figcaption>Kipple with sample data: the question it asks before snapshots are deleted.</figcaption></figure>
+
+<h2 id="stuck">What if a snapshot won't delete?</h2>
+<p>Restart your Mac and let one backup finish. That cleared <a href="https://eclecticlight.co/2020/02/06/orphaned-snapshots-a-growing-problem/">two stuck ones</a> for Eclectic Light's author. If yours is still there, look for your case.</p>
+<h3>Terminal says "Failed to delete"</h3>
+<p>Type only the date and time, exactly as in the list, without <code>com.<wbr>apple.<wbr>TimeMachine</code> or <code>.local</code>. If it still fails, put <code>sudo</code> and a space in front of the command. That runs it as an administrator and asks for your Mac's password, which stays invisible while you type. Or delete that snapshot in Disk Utility.</p>
+<p>On macOS 26 the message can end with <b>Stale NFS file handle</b>, which sounds like trouble with a network drive. It doesn't have to be. We got the same words from <code>thinlocalsnapshots</code> on a test Mac with macOS 26.7 that had no snapshots at all.</p>
+<h3>Disk Utility says "Resource busy"</h3>
+<p>Something is still using the snapshot. If a restart doesn't help, <a href="https://support.apple.com/en-us/102518">start your Mac from macOS Recovery</a>, open Disk Utility there and delete it from the same list. That <a href="https://eclecticlight.co/2026/02/02/which-snapshots-could-you-delete/#comment-112398">worked for a reader of Eclectic Light</a>. In Recovery too, keep away from <b>Erase</b>.</p>
+<h3>The list is empty, but the space is still missing</h3>
+<p>Make sure you clicked <b>Data</b>. If nothing is listed there, snapshots aren't your problem. An empty list in Terminal isn't enough, because <code>tmutil</code> is meant for Time Machine's own and can leave out other apps' snapshots. Go on with <a href="/guides/mac-storage-still-full-after-deleting-files">the other reasons deleted files keep their space</a>, or with what else hides in System Data. Some purgeable space without any snapshots is normal.</p>
+<h3>The snapshots are gone, but Finder shows the same number</h3>
+<p>That's expected. Finder already counted their space as available, so there's little for it to add. Look at <b>Free</b> in Disk Utility, which counts only space that nothing is using.</p>
+
+<h2 id="back">Will the snapshots come back?</h2>
+<p>Yes, within about an hour, as long as Time Machine backs up automatically. A new one takes hardly any space. It grows as you change and delete files, and a day later Time Machine removes it.</p>
+<h3>Do fewer backups mean smaller snapshots?</h3>
+<p>Expect the opposite. Apple doesn't say whether daily or weekly backups change how many snapshots are made. But Time Machine keeps the one from your last backup <a href="https://eclecticlight.co/2022/02/15/understanding-and-managing-time-machine-snapshots/">until the next backup is done</a>, and the longer it stays, the more it holds. One Mac owner saw <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/#comment-118099">close to 80 GB per snapshot with weekly backups and around 5 GB with hourly ones</a>.</p>
+<h3>Can I turn local snapshots off?</h3>
+<p>Only together with automatic backups. Apple says snapshots are kept <a href="https://support.apple.com/guide/mac-help/about-time-machine-local-snapshots-mh35933/mac">only while those are on</a>. With <b>Manually</b>, your Mac is backed up when you remember to click <b>Back Up Now</b>, and at no other time. If the disk fails, everything since then is gone. Don't make that trade unless another backup runs by itself.</p>
+<p>Leaving a big folder out of your backups doesn't shrink them: a snapshot <a href="https://eclecticlight.co/2026/09/09/take-control-of-snapshots/">always covers the whole volume</a>. If a virtual machine or video projects make yours huge, keep those on another disk that Time Machine doesn't back up, and back it up some other way.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>How much space will I get back?</summary><p>Nobody can tell you beforehand. Snapshots share data, so the sizes in the list don't add up, and Eclectic Light says <a href="https://eclecticlight.co/2022/02/10/managing-snapshots-how-to-stop-them-eating-free-space/">you only find out by deleting them</a>. Note <b>Free</b> for your disk in Disk Utility before you start, and compare it afterwards.</p></details>
+      <details><summary>I don't use Time Machine. Why does my Mac have snapshots?</summary><p>Look at the name. It belongs to another backup app, to a macOS update, or to Time Machine from when you still used it. Eclectic Light's advice for that last kind, forgotten leftovers, is <a href="https://eclecticlight.co/2022/02/10/managing-snapshots-how-to-stop-them-eating-free-space/">to delete them</a>.</p></details>
+      <details><summary>Can I delete snapshots on my backup disk to make room there?</summary><p>Better not. Those are your backups, and each one you delete is gone. Time Machine <a href="https://support.apple.com/en-us/104984">removes the oldest ones itself</a> when the backup disk is full.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, menu names, how long snapshots stay and Apple's own way to delete them were read in Apple's current articles and guides. The commands come from Apple's manual for tmutil. On test Macs with macOS 15.8 and 26.7 we saw what tmutil answers when there's nothing to delete. Those Macs couldn't make snapshots, so we haven't deleted a real one or measured the space it gives back. Which ones to keep and how to remove stuck ones comes from Eclectic Light and the other pages linked in the text.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Not sure it's snapshots?</b><p>Open Kipple and see your whole disk as a jar, with a pebble for each thing in it. Time Machine's snapshots are listed by date, beside caches, old iPhone backups and the rest. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
