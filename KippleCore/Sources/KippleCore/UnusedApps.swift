@@ -75,8 +75,12 @@ public enum UnusedApps {
     }
 
     static func isRunning(_ app: URL, executables: [String]) -> Bool {
-        let prefix = app.path + "/"
-        return executables.contains { $0.hasPrefix(prefix) }
+        // The same folder can be spelled two ways (/var/… and /private/var/…, or through a symlink), and processes
+        // report the resolved one: compare every spelling, or a running app could be offered for the Trash.
+        let prefixes = PathKey.variants(of: app.path).map { $0.hasSuffix("/") ? $0 : $0 + "/" }
+        return executables.contains { executable in
+            PathKey.variants(of: executable).contains { path in prefixes.contains { path.hasPrefix($0) } }
+        }
     }
 
     // MARK: - PathGuard's test
