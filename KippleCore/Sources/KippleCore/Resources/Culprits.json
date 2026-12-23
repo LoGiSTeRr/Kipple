@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122411,
+  "catalogVersion": 2026122412,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -693,6 +693,27 @@
       "confirmation": "Kipple will run Docker's own cleanup. It deletes stopped containers, unused networks, dangling images and build cache. Running containers and images they use are kept. Anything saved inside a stopped container goes with it. This can't be undone.",
       "minimumBytes": 500000000,
       "verification": "Docker Desktop 4.x keeps Docker.raw under this folder. The file is sparse; measured size is real disk use."
+    },
+    {
+      "id": "claude-vm",
+      "name": "Claude's virtual computer",
+      "category": "appData",
+      "symbol": "desktopcomputer",
+      "summary": "A small Linux computer that Claude's Mac app runs some tasks in.",
+      "explanation": "Claude's app keeps about 10 GB here so it can work on tasks without touching your Mac, even if you only chat. Claude can remove it for you and download it again, so Kipple leaves it to Claude's own menu. Files that exist only inside it are lost, so save those first. It can come back by itself.",
+      "risk": "guideOnly",
+      "fix": "guide",
+      "detector": "paths",
+      "itemize": "whole",
+      "paths": ["~/Library/Application Support/Claude/vm_bundles"],
+      "pathLabels": { "~/Library/Application Support/Claude/vm_bundles": "claudevm.bundle" },
+      "guideSteps": [
+        "In Claude, save any file you need from your tasks to a normal folder.",
+        "Choose Help › Troubleshooting › Delete Cowork VM Bundle and Restart.",
+        "Leave 'Delete Cowork Data and Restart' alone: it removes your tasks and settings too."
+      ],
+      "minimumBytes": 500000000,
+      "verification": "anthropics/claude-code issue 22543 and claude.com/docs (data-storage, changelog 19.56994.1), December 2026. Menu names as quoted from Claude 19.28495 by two other apps' makers; not run on our own Mac."
     },
     {
       "id": "steam-games",

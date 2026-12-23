@@ -44,6 +44,7 @@ Legend: **FDA** = needs Full Disk Access to read · **Admin** = needs an adminis
 | LM Studio | `~/.lmstudio/models`, `~/.cache/lm-studio/models` | no | no | Medium | Uses the second one if it exists already, also after updates. |
 | Hugging Face | `~/.cache/huggingface/hub` | no | no | High | Whole folder only (since huggingface_hub 1.32 models share files in `blobs`). |
 | Docker | `~/Library/Containers/com.docker.docker/Data/vms` + `docker system prune` | maybe | no | Medium | Docker Desktop isn't sandboxed; whether macOS 14+ shows an App Data prompt for this folder needs a real-Mac check. |
+| Claude's virtual computer | `~/Library/Application Support/Claude/vm_bundles` | no | no | Medium | Explained only: Claude's own menu removes it. Menu names not checked on our own Mac. |
 | Steam | `~/Library/Application Support/Steam/steamapps/common/*` | no | no | High | |
 | Build files in code projects | code: `ProjectBuildFiles` (searches the home folder) | Desktop/Documents/Downloads: **yes** | no | Heuristic (tested on fixtures) | See "Detectors that search" below. |
 | App caches in Application Support | code: `AppSupportCaches`, root `~/Library/Application Support` | no | no | Heuristic (tested on fixtures) | Safe. See below. |
