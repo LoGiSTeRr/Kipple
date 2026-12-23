@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122408,
+  "catalogVersion": 2026122409,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -189,22 +189,24 @@
     },
     {
       "id": "adobe-media-cache",
-      "name": "Adobe video previews",
+      "name": "Adobe media cache",
       "category": "caches",
       "symbol": "film.stack",
-      "summary": "Preview copies Premiere and After Effects make of every video you edited.",
-      "explanation": "Adobe Premiere and After Effects keep preview copies of every video you ever imported, so playback is smooth. They're never removed automatically and often grow past 100 GB. They're safe to remove: Adobe recreates them for the projects you open again.",
+      "summary": "Helper files Premiere and After Effects make from your clips.",
+      "explanation": "Premiere and After Effects keep converted sound, waveforms and details of the clips you import, so playback is smooth. Unless you turn on automatic cleanup in Premiere, they stay long after a project is done. Your footage, projects and exports aren't in here, and Adobe makes these files again for the projects you open. On a big project that can take hours, so don't do it just before a deadline. Quit Adobe's apps first.",
       "risk": "safe",
       "fix": "trash",
       "detector": "paths",
       "itemize": "whole",
       "paths": [
         "~/Library/Application Support/Adobe/Common/Media Cache Files",
-        "~/Library/Application Support/Adobe/Common/Media Cache"
+        "~/Library/Application Support/Adobe/Common/Media Cache",
+        "~/Library/Application Support/Adobe/Common/Peak Files"
       ],
       "pathLabels": {
         "~/Library/Application Support/Adobe/Common/Media Cache Files": "Media Cache Files",
-        "~/Library/Application Support/Adobe/Common/Media Cache": "Media Cache database"
+        "~/Library/Application Support/Adobe/Common/Media Cache": "Media Cache database",
+        "~/Library/Application Support/Adobe/Common/Peak Files": "Peak Files"
       },
       "minimumBytes": 100000000,
       "verification": "Default Adobe media cache location; users can move it in Premiere › Settings › Media Cache."
@@ -629,27 +631,45 @@
     },
     {
       "id": "ai-models",
-      "name": "AI models (LM Studio, Hugging Face)",
+      "name": "LM Studio AI models",
       "category": "aiModels",
       "symbol": "brain",
-      "summary": "Downloaded AI models. Often 4 to 70 GB each.",
-      "explanation": "Apps like LM Studio and tools that use Hugging Face download whole AI models to run them on this Mac. Remove the ones you no longer use; you can download them again later.",
+      "summary": "AI models downloaded by LM Studio. Often 4 to 70 GB each.",
+      "explanation": "LM Studio downloads whole AI models to run them on this Mac. They're grouped by who published them, so one folder can hold several. To remove a single model, use My Models in LM Studio. You can download them again later. Your chats are kept elsewhere and stay.",
       "risk": "review",
       "fix": "trash",
       "detector": "paths",
       "itemize": "children",
       "paths": [
         "~/.lmstudio/models",
-        "~/.cache/lm-studio/models",
-        "~/.cache/huggingface/hub"
+        "~/.cache/lm-studio/models"
       ],
       "pathLabels": {
         "~/.lmstudio/models": "LM Studio",
-        "~/.cache/lm-studio/models": "LM Studio (older versions)",
-        "~/.cache/huggingface/hub": "Hugging Face"
+        "~/.cache/lm-studio/models": "LM Studio"
       },
       "minimumBytes": 100000000,
-      "verification": "LM Studio 0.3+ uses ~/.lmstudio/models; older versions ~/.cache/lm-studio/models."
+      "verification": "LM Studio uses ~/.lmstudio, or ~/.cache/lm-studio if that folder exists already (also after updates)."
+    },
+    {
+      "id": "hugging-face-models",
+      "name": "Hugging Face models",
+      "category": "aiModels",
+      "symbol": "brain",
+      "summary": "AI models and datasets downloaded by tools that use Hugging Face.",
+      "explanation": "Python scripts, MLX, llama.cpp and other AI tools keep what they download from Hugging Face here. Models can share files, so removing one model's folder by hand may free almost nothing. Kipple moves the whole folder; your tools download what they need again. To remove a single model, use Hugging Face's own command. A model you made yourself and saved here exists nowhere else.",
+      "risk": "review",
+      "fix": "trash",
+      "detector": "paths",
+      "itemize": "whole",
+      "paths": ["~/.cache/huggingface/hub"],
+      "pathLabels": { "~/.cache/huggingface/hub": "All Hugging Face models" },
+      "guideSteps": [
+        "To see your models, open Terminal and type: hf cache ls",
+        "Then remove the one you don't need: `hf cache rm model/<owner>/<name>`. It asks before it deletes."
+      ],
+      "minimumBytes": 100000000,
+      "verification": "Default location; can be changed with HF_HOME. Since huggingface_hub 1.32 large files are shared in hub/blobs."
     },
     {
       "id": "docker-disk",

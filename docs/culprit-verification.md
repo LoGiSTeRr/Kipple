@@ -18,7 +18,7 @@ Legend: **FDA** = needs Full Disk Access to read · **Admin** = needs an adminis
 | Simulator runtimes | `simctl runtime list -j` / `simctl runtime delete <id>` | no | no | Medium | Xcode 14+. Runtimes live as disk images under `/Library/Developer/CoreSimulator`. The JSON field names (`identifier`, `runtimeIdentifier`, `sizeBytes`, `deletable`) are checked by CI. |
 | App caches | `~/Library/Caches/*` | partly | no | High | Some `com.apple.*` folders are TCC-protected; all `com.apple.*` are excluded on purpose. Caches claimed by other culprits (Homebrew, pip, Yarn, pnpm) are not double-counted. |
 | Logs | `~/Library/Logs/*` | no | no | High | |
-| Adobe media cache | `~/Library/Application Support/Adobe/Common/Media Cache Files`, `…/Media Cache` | no | no | High | Default location; users can move it inside Premiere. |
+| Adobe media cache | `~/Library/Application Support/Adobe/Common/Media Cache Files`, `…/Media Cache`, `…/Peak Files` | no | no | High | Default location; users can move it inside Premiere. |
 | Homebrew | `~/Library/Caches/Homebrew` | no | no | High | |
 | npm | `~/.npm/_cacache`, `~/.npm/_npx` | no | no | High / Medium | **Changed from spec:** only `_cacache` and npx's `_npx`, not all of `~/.npm`. |
 | pnpm | `~/Library/pnpm/store`, `~/Library/Caches/pnpm` | no | no | Medium | pnpm 7+ default store on macOS. Projects' node_modules can share files with the store, so removing it may free less than shown (said in the explanation). |
@@ -41,8 +41,8 @@ Legend: **FDA** = needs Full Disk Access to read · **Admin** = needs an adminis
 | WhatsApp media | `~/Library/Group Containers/group.net.whatsapp.WhatsApp.shared/Message/Media` | **yes** | no | Medium | macOS 15 prompts when an app reads another app's group container, so this is only checked with FDA. |
 | Mail Downloads | `~/Library/Containers/com.apple.mail/Data/Library/Mail Downloads` | **yes** | no | High | The only part of Mail's container Kipple may touch. |
 | Ollama | `~/.ollama/models` | no | no | High | Whole folder only (models share blobs). |
-| LM Studio | `~/.lmstudio/models`, `~/.cache/lm-studio/models` | no | no | Medium | Newer / older versions. |
-| Hugging Face | `~/.cache/huggingface/hub` | no | no | High | |
+| LM Studio | `~/.lmstudio/models`, `~/.cache/lm-studio/models` | no | no | Medium | Uses the second one if it exists already, also after updates. |
+| Hugging Face | `~/.cache/huggingface/hub` | no | no | High | Whole folder only (since huggingface_hub 1.32 models share files in `blobs`). |
 | Docker | `~/Library/Containers/com.docker.docker/Data/vms` + `docker system prune` | maybe | no | Medium | Docker Desktop isn't sandboxed; whether macOS 14+ shows an App Data prompt for this folder needs a real-Mac check. |
 | Steam | `~/Library/Application Support/Steam/steamapps/common/*` | no | no | High | |
 | Build files in code projects | code: `ProjectBuildFiles` (searches the home folder) | Desktop/Documents/Downloads: **yes** | no | Heuristic (tested on fixtures) | See "Detectors that search" below. |

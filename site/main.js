@@ -155,7 +155,7 @@
   const KIND = {
     sys: mk("#bfb8ad", "#9a9388", "#8a8378", null, "System Data", "", "macOS lumps this together. Kipple looks inside."),
     // safe to clean
-    adobe: mk("#a493ec", "#7462c9", "#6a55d6", "i-film", "Adobe video previews", "Adobe", "Premiere and After Effects make these while you edit. They rebuild when needed.", { tag: "s" }),
+    adobe: mk("#a493ec", "#7462c9", "#6a55d6", "i-film", "Adobe media cache", "Adobe", "Premiere and After Effects make these while you edit. They rebuild when needed.", { tag: "s" }),
     xb: mk("#78a9e6", "#4579c0", "#2f72d0", "i-hammer", "Xcode build files", "Xcode", "Leftovers from building apps. Xcode makes them again next build.", { tag: "s" }),
     ios: mk("#9fb5cf", "#6f87a6", "#5b7aa3", "i-devices", "Old iPhone & iPad support files", "iOS files", "Saved when you once plugged in a phone. Made again if needed.", { tag: "s" }),
     simc: mk("#8fc3e0", "#5c95b8", "#3f8bbd", "i-stack", "Simulator caches", "Simulators", "Caches from Xcode's iPhone simulators. Rebuilt automatically.", { tag: "s" }),
