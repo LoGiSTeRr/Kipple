@@ -116,10 +116,11 @@ function linkLive(html, live) {
     .replace(/<a\b[^>]*href="\/guides\/([^"#\/]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g, (link, slug, words) => (live.has(slug) ? link : words));
 }
 
-/// Long paths and names may break after "/" and ".", and a very long name like DropboxFileProviderExtension between its words. Commands in <pre> stay as they are.
+/// Long paths and names may break after "/" and ".", and a very long name like DropboxFileProviderExtension between its words. Options like -a and --volumes stay in one piece. Commands in <pre> stay as they are.
 function softBreaks(html) {
   return html.split(/(<pre>[\s\S]*?<\/pre>)/).map((part, i) => (i % 2 ? part
-    : part.replace(/<code>([^<]{12,})<\/code>/g, (_, t) => `<code>${t.replace(/([\/.])(?=[^\s\/.])/g, "$1<wbr>")
+    : part.replace(/<code>((?:[^<]*\s)?--?[a-zA-Z][^<]*)<\/code>/g, (_, t) => `<code>${t.replace(/(^|\s)(--?[a-zA-Z][\w-]*)/g, '$1<span class="opt">$2</span>')}</code>`)
+      .replace(/<code>([^<]{12,})<\/code>/g, (_, t) => `<code>${t.replace(/([\/.])(?=[^\s\/.])/g, "$1<wbr>")
       .replace(/[A-Za-z0-9-]{15,}/g, w => w.replace(/([a-z0-9])(?=[A-Z][a-z])/g, "$1<wbr>"))}</code>`))).join("");
 }
 
@@ -275,11 +276,11 @@ ${FOOTER}`;
 /// The guides on the homepage, in this order: the ones most people come for.
 const HOMEPAGE = [
   "why-is-system-data-so-big-on-mac",
+  "mac-storage-full-but-cant-find-files",
   "mac-storage-still-full-after-deleting-files",
   "what-can-i-delete-from-mac-library-folder",
   "delete-time-machine-local-snapshots",
   "is-it-safe-to-delete-caches-on-mac",
-  "is-it-safe-to-delete-containers-folder-mac",
 ];
 
 /// Rewrites what's between two marker lines, adding the markers at `before` the first time.

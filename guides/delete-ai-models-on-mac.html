@@ -43,7 +43,7 @@
 <tr><th>MacWhisper<br><a href="https://docs.macwhisper.com/article/54-file-locations"><code>~/Library/Application Support/MacWhisper</code></a>, in <code>Models</code></th><td>In Finder</td><td>The database and media beside it: your transcripts and recordings</td></tr>
 </tbody>
 </table></div>
-<p>Three more folders hold only downloads: <a href="https://github.com/openai/whisper/blob/main/whisper/__init__.py"><code>~/.cache/whisper</code></a> from OpenAI's whisper command, <a href="https://docs.pytorch.org/docs/stable/hub.html"><code>~/.cache/torch/hub</code></a> from PyTorch, and <code>~/Library/Caches/llama.cpp</code> from older versions of llama.cpp.</p>
+<p>Other folders hold only downloads: <a href="https://github.com/openai/whisper/blob/main/whisper/__init__.py"><code>~/.cache/whisper</code></a> from OpenAI's whisper command, <a href="https://docs.pytorch.org/docs/stable/hub.html"><code>~/.cache/torch/hub</code></a> from PyTorch, and <code>~/Library/Caches/llama.cpp</code> from older versions of llama.cpp. If you run models with Docker, they're in <code>~/.docker/models</code>, and <a href="/guides/can-i-delete-docker-raw-mac#others">Docker has its own command to remove them</a>.</p>
 <h3 id="open">How to open a hidden folder and see its size</h3>
 <ol>
 <li>In Finder, choose <b>Go › Go to Folder…</b>, paste a path from the table and press <kbd>Return</kbd>. If Finder can't find it, that tool has nothing there.</li>

@@ -23,7 +23,10 @@
 ## Guides
 
 - [Can I delete the Application Support folder?](https://kippleclean.app/guides/can-i-delete-application-support-folder): Not the folder, but some of what's in it. Which big folders can shrink, and which hold the only copy of your work.
+- [Can I delete claudevm.bundle on my Mac?](https://kippleclean.app/guides/can-i-delete-claudevm-bundle-mac): What Claude's 10 GB file is, how to delete it from Claude's own menu, and the setting that stops it coming back.
+- [Can I delete Docker.raw on a Mac?](https://kippleclean.app/guides/can-i-delete-docker-raw-mac): What the file really takes, how to tell if your database is in it, what each prune deletes, and what to do when the space doesn't come back.
 - [Can I delete Group Containers on a Mac?](https://kippleclean.app/guides/can-i-delete-group-containers-mac): Whose folder is UBF8T346G9.Office? The big ones by name, what each holds, what comes back and how to shrink it safely.
+- [Can I delete iOS DeviceSupport?](https://kippleclean.app/guides/can-i-delete-ios-devicesupport): Which folders to keep, why an old iOS version can't be copied again, and the one kind of crash report that needs it.
 - [Can I delete Messages attachments on my Mac?](https://kippleclean.app/guides/can-i-delete-messages-attachments-mac): What each way of deleting does on your iPhone, which photos to save first, and why switching off iCloud can fill your Mac.
 - [Can I delete old iPhone backups on my Mac?](https://kippleclean.app/guides/can-i-delete-old-iphone-backups-on-mac): Which phone each coded folder belongs to, which backup to keep, and the one way to delete that you can undo.
 - [How do I delete AI models stored on my Mac?](https://kippleclean.app/guides/delete-ai-models-on-mac): Which hidden folder belongs to which AI tool, the right way to remove a model from each, and the chats and pictures to leave alone.
