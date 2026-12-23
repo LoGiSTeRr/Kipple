@@ -1,0 +1,117 @@
+<!--
+{
+  "title": "Why Is My Photos Library So Big With iCloud Photos On?",
+  "h1": "Why is my <span class=\"ac\">Photos library</span> so big with iCloud Photos on?",
+  "description": "Optimize Mac Storage waits until your Mac runs short of space. How to see what holds the library, check that iCloud has every photo, and shrink it safely.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 3,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Because your Mac keeps full-size photos for as long as it has room. Optimize Mac Storage lets go of them only when the disk runs short, and only once they're in iCloud. An old iPhoto library can also hold the same photos in place. Don't delete photos to make space: with iCloud Photos on, they're gone from iCloud and your iPhone too. And don't put the library in the Trash before you've checked that everything is in iCloud.",
+  "facts": [
+    ["Where it is", "<code>~/Pictures/<wbr>Photos Library.photoslibrary</code>"],
+    ["When does it shrink?", "When your Mac is short of space, not when you turn the setting on"],
+    ["A photo you delete on the Mac", "Is deleted from iCloud and your iPhone too"],
+    ["Does it grow back?", "Yes, as you open and add photos"]
+  ],
+  "card": "What Optimize Mac Storage waits for, why an old iPhoto library can cancel it out, and what to check before you move or delete anything.",
+  "faq": [
+    { "q": "A guide says to delete the derivatives folder inside the library. Should I?", "a": "No. Those files are the small versions Photos shows you. With Optimize Mac Storage on, they're all your Mac has left of many photos. Apple's guide for macOS 13 warned <a href=\"https://support.apple.com/guide/photos/system-photo-library-overview-pht211de786/8.0/mac/13.0\">not to change anything inside a library in Finder</a>, because you can damage it or delete photos by accident." },
+    { "q": "Does Storage settings count all my Photos libraries?", "a": "No. Its <b>Photos</b> line is only <a href=\"https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/mac\">the System Photo Library</a>, the one that syncs with iCloud. To see which that is, quit Photos, then hold <kbd>Option</kbd> while you open it again. The list marks it. The photos in your other libraries <a href=\"https://support.apple.com/guide/photos/create-additional-libraries-pht6d60b524/mac\">aren't in iCloud</a>." },
+    { "q": "What is the Photos folder inside my Library folder?", "a": "A hidden library with pictures from your chats in Messages. It isn't your own photo library, and it isn't safe to delete. It's explained with <a href=\"/guides/what-can-i-delete-from-mac-library-folder\">the other folders in Library</a>." },
+    { "q": "Can Photos take space outside its library?", "a": "Yes. What your Mac works out about the faces and objects in your photos is kept in a different place, and that cache has sometimes grown far too big. The guide to <a href=\"/guides/is-it-safe-to-delete-containers-folder-mac\">the Containers folder</a> says where it is and what you can clear." }
+  ],
+  "related": ["mac-storage-still-full-after-deleting-files", "mac-storage-full-but-cant-find-files", "can-i-delete-messages-attachments-mac", "can-i-delete-old-iphone-backups-on-mac"],
+  "checked": "On December 24, 2026, we read Apple's current guides for Photos and macOS 27 and its articles on iCloud Photos, for the menu names and for what gets deleted where. Two things come from an older guide, for macOS High Sierra: that full-size photos stay while there's room, and the warning about iPhoto libraries. Today's guide is shorter and no longer explains them. The 10% and the 16 GB are from 2015, the iPhoto sizes and the 10 GB from 2024, each from one person's Mac. Our test Macs have no photo library, so we haven't timed Optimize Mac Storage, moved a library or built a new one ourselves.",
+  "cta": { "h": "See how big each photo library is", "p": "Open Kipple, allow Full Disk Access, and every Photos library in your Pictures folder is listed with its size, next to everything else that fills your disk. Looking is free, and Kipple never changes a photo library." }
+}
+-->
+<h2 id="why">Why didn't Optimize Mac Storage make it smaller?</h2>
+<p>Usually because it's still waiting. While your Mac has enough room, <a href="https://support.apple.com/guide/photos/from-icloud-photo-library-phtf5e48489c/3.0/mac/10.13">the full-size photos stay on it</a>. Smaller versions take their place only when space runs short. Apple doesn't say how short. In 2015 <a href="https://sixcolors.com/post/2015/12/understanding-optimize-mac-storage-in-photos-for-mac/">Jason Snell of Six Colors</a> worked out that Photos tries to keep about 10% of the disk free. That's 50 GB on a 500 GB Mac. We found nothing newer, and there's <a href="https://tidbits.com/2024/03/18/follow-these-steps-to-clear-space-on-your-mac/">no button to make it start</a>.</p>
+<div class="gtable"><table>
+<thead><tr><th>What you see</th><th>What's going on</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th>Plenty of free space on the disk</th><td>Photos has no reason to let go of anything</td><td>Nothing. Photos makes room when the disk runs short.</td></tr>
+<tr><th><b>Download Originals to this Mac</b> is selected in <b>Photos › Settings › iCloud</b></th><td>Your Mac keeps every photo at full size</td><td>Select <a href="https://support.apple.com/guide/photos/optimize-storage-in-photos-on-mac-phta9b4673b4/mac"><b>Optimize Mac Storage</b></a> there. The switch with the same name under System Settings is only for <a href="/guides/does-icloud-drive-take-up-space-on-mac">documents in iCloud Drive</a>.</td></tr>
+<tr><th>Photos says it's uploading, paused or couldn't sync</th><td>A full-size photo stays <a href="https://www.macworld.com/article/234436/understanding-how-icloud-photos-optimizes-photo-storage-and-keeps-your-originals.html">until it's in iCloud</a></td><td><a href="#uploaded">Get everything uploaded</a> first.</td></tr>
+<tr><th>There's an iPhoto or Aperture library in your Pictures folder</th><td>It can hold the same photos, so letting go of them frees nothing</td><td><a href="#iphoto">Check that library</a>.</td></tr>
+<tr><th>The disk is nearly full, everything is uploaded, and the library is still huge</th><td>Photos isn't keeping up. It happens: one person had the setting on and still got <a href="https://apple.stackexchange.com/questions/479996">"not enough disk space to open your library"</a></td><td><a href="#shrink">Move the library or build a new one</a>.</td></tr>
+</tbody>
+</table></div>
+<h3>Are the full-size photos still on your Mac?</h3>
+<p>Two numbers tell you:</p>
+<ul>
+<li><b>On your Mac:</b> the <b>Photos</b> line in <b>System Settings › General › Storage</b>.</li>
+<li><b>In iCloud:</b> the <b>Photos</b> line in <a href="https://support.apple.com/guide/mac-help/manage-icloud-storage-mh36833/mac"><b>System Settings › your name › iCloud › Manage</b></a>. If you joined a Shared Library that someone else started, its photos <a href="https://support.apple.com/en-us/108922">count in their iCloud</a>, so yours looks too low.</li>
+</ul>
+<p>If they're about the same, the full-size photos are still here. If the Mac's number is only a fraction, they've already gone, and what you see is <a href="#left">the part that always stays</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists every Photos library in your Pictures folder with its size, including the ones Storage settings leaves out. It never changes them. Old iPhoto libraries aren't on its list, so look for those yourself.</p>
+<figure><img src="/assets/guides/kipple-photos-library.webp" alt="Kipple's page about the Photos library: its size, a label that says Kipple doesn't touch it, and three steps to free space with Apple's own tools" width="660" height="629" loading="lazy"><figcaption>Kipple with sample data. For photos it only explains; the steps happen in Apple's own app.</figcaption></figure>
+<p class="gnote">Need room in the next ten minutes? Start somewhere else. <a href="/guides/is-it-safe-to-delete-caches-on-mac">Clearing the caches of a few big apps</a> is quicker and has nothing to do with your photos.</p>
+
+<h2 id="uploaded">How do you know that everything is in iCloud?</h2>
+<p>Photos tells you, under the last photo in your library. Look there before you move, replace or delete a library, because a photo that hasn't uploaded may exist only on this Mac.</p>
+<ol>
+<li>In Photos, click <b>Library</b> in the sidebar, then <b>All Photos</b>, and scroll to the very bottom.</li>
+<li>You'll see how many photos and videos there are and <a href="https://support.apple.com/en-us/119921">when the library was last updated with iCloud</a>. It shouldn't say that anything is uploading, paused or couldn't sync.</li>
+<li>Compare the number with your iPhone. There it's in Photos under <b>Collections</b>, <a href="https://support.apple.com/en-us/101559">when you tap the profile button</a>. If you use a Shared Library, show both libraries on both devices.</li>
+<li>Look for <b>Unable to Upload</b> in the Mac's sidebar and for <b>Items on This Mac Only</b> at the bottom. Neither group is in iCloud. Apple explains <a href="https://support.apple.com/en-us/119921">how to get both of them uploaded</a>.</li>
+</ol>
+<p>If it's stuck, check first whether your iCloud storage is full. Then leave the Mac plugged in and on Wi-Fi overnight. Don't turn iCloud Photos off and on again: Apple warns that this <a href="https://support.apple.com/en-us/101559">starts the syncing over</a>.</p>
+<p class="gnote gwarn"><b>Is your iCloud storage full?</b> Then don't make room by deleting photos you might want back. Normally a deleted photo waits 30 days in Recently Deleted. When you're over your iCloud limit, Apple says it's <a href="https://support.apple.com/en-us/108922">removed immediately and can't be recovered</a>.</p>
+
+<h2 id="iphoto">Is an old iPhoto library holding the space?</h2>
+<p>It can be, if you used iPhoto or Aperture before Photos. When Photos took over that library, it <a href="https://web.archive.org/web/20191123004426/https://support.apple.com/en-us/HT204476">didn't copy your pictures</a>. Both libraries lead to the same files on the disk. So when Photos lets go of a full-size photo, the old library still has it, and you get no space back. Apple once warned that with such a library around, Optimize Mac Storage <a href="https://support.apple.com/guide/photos/from-icloud-photo-library-phtf5e48489c/3.0/mac/10.13">"might not conserve disk space"</a>. Its current guide doesn't mention it.</p>
+<ol>
+<li>Open your <b>Pictures</b> folder in Finder. If you see an iPhoto or Aperture library, select it and choose <b>File › Get Info</b>.</li>
+<li>Look under <b>Name &amp; Extension</b>. If the name ends in <code>.migratedphotolibrary</code> or something else with "migrated", Photos has taken over its pictures. If it doesn't, leave it alone: they may be nowhere else.</li>
+<li>In Photos, scroll to the years you used iPhoto and see that the pictures are there. If you kept using iPhoto after the switch, <a href="https://www.fatcatsoftware.com/powerphotos/Docs/migrate_libraries.html">whatever you added later is only in iPhoto</a>.</li>
+<li>Copy the old library to an external disk, as Apple advised.</li>
+<li>Move the one on your Mac to the Trash. The space comes back when you empty it. Nothing changes in iCloud: an iPhoto library doesn't sync with it.</li>
+</ol>
+<p>Finder shows both libraries at full size, so expect less than it promises. On <a href="https://talk.tidbits.com/t/easy-ways-of-clearing-disk-space/26975/22">one Mac that was measured in 2024</a>, an iPhoto library of 88 GB would have freed 24 GB. The other 64 GB was shared with Photos. With Optimize Mac Storage on, those shared photos are no longer stuck: Photos can now let go of them for real.</p>
+
+<h2 id="left">How small can the library get?</h2>
+<p>Small, but never close to zero. Your Mac <a href="https://support.apple.com/guide/mac-help/optimize-storage-space-sysp4ee93ca4/mac">always keeps recent files and a smaller version of every photo</a>. We found two measurements, each from one Mac:</p>
+<ul>
+<li>In 2015, the small versions of <a href="https://sixcolors.com/post/2015/12/understanding-optimize-mac-storage-in-photos-for-mac/">67,782 photos took 16 GB</a>, about 240 KB each.</li>
+<li>In 2024, someone with about 1 TB in iCloud wrote that a new library on the Mac <a href="https://apple.stackexchange.com/a/473029">started at about 10 GB</a>.</li>
+</ul>
+<p>It also grows again. A photo you open at full size <a href="https://www.macworld.com/article/234436/understanding-how-icloud-photos-optimizes-photo-storage-and-keeps-your-originals.html">is downloaded and kept</a> until the Mac needs the room. When space is very low, Live Photos <a href="https://support.apple.com/guide/photos/photos-settings-pht5156cc968/mac">are stored as still pictures</a>. They haven't lost anything: they move again when you open them.</p>
+
+<h2 id="danger">What could cost you your photos?</h2>
+<p>Four things. Three of them look like a way to save space.</p>
+<ul>
+<li><b>Deleting photos to free only the Mac.</b> There's one library, shown on all your devices. What you delete here is <a href="https://support.apple.com/en-us/108782">deleted from iCloud and everywhere else</a>. After 30 days in Recently Deleted it's gone for good. A photo you delete from a Shared Library <a href="https://support.apple.com/guide/photos/remove-photos-from-a-shared-library-pht9c596faf7/mac">disappears from it for everyone</a>.</li>
+<li><b>Clicking Turn Off and Delete from iCloud.</b> That button in the iCloud settings turns iCloud Photos off everywhere. Your photos are <a href="https://support.apple.com/guide/photos/use-icloud-photos-phtf5e48489c/mac">deleted from iCloud after 30 days</a>, unless you click <b>Undo Delete</b> in time.</li>
+<li><b>Moving the library to the Trash too early.</b> Anything that hasn't uploaded goes with it.</li>
+<li><b>Counting on Time Machine.</b> With Optimize Mac Storage on, your backup <a href="https://support.apple.com/guide/photos/restore-from-time-machine-pht6d60348f/mac">may not have the full-size photos</a>. If you want a full copy of your own, one of your Macs has to be set to <b>Download Originals to this Mac</b>, with its library on an external disk if need be.</li>
+</ul>
+<p>Turning off iCloud Photos on just this Mac doesn't delete anything from iCloud, but it won't help either. The choice <b>Remove from Mac</b> <a href="https://support.apple.com/guide/photos/use-icloud-photos-phtf5e48489c/mac">removes only photos that weren't fully downloaded</a>. The full-size ones, the big part, stay.</p>
+
+<h2 id="shrink">How do you get the space back now?</h2>
+<p>Move the library to another disk, or let iCloud build a new, smaller one. Neither loses a photo, as long as you've <a href="#uploaded">checked that everything is uploaded</a>. If you have an old iPhoto library, <a href="#iphoto">deal with that first</a>, or you'll get little back.</p>
+<h3>If your Mac stays on a desk: an external disk</h3>
+<ol>
+<li>Use a disk formatted as <a href="https://support.apple.com/en-us/108345">APFS or Mac OS Extended (Journaled)</a>. Apple says not to use your Time Machine disk, a USB stick, an SD card or a disk on the network.</li>
+<li>Quit Photos and drag <b>Photos Library</b> from Pictures to that disk. This makes a copy.</li>
+<li>Double-click the copy to open it. In <b>Photos › Settings › General</b>, click <a href="https://support.apple.com/en-us/104946"><b>Use as System Photo Library</b></a>, unless it's grayed out. Then check under <b>iCloud</b> that <b>iCloud Photos</b> is selected, because <a href="https://support.apple.com/guide/photos/create-additional-libraries-pht6d60b524/mac">switching libraries turns it off</a>.</li>
+<li>Look through your photos and wait until the bottom of the library says it's up to date. Only then move the library in Pictures to the Trash, and empty the Trash.</li>
+</ol>
+<p>From then on, connect the disk before you open Photos. If you forget, Photos <a href="https://support.apple.com/en-us/108345">makes a new, empty library</a>. Your photos aren't gone: quit, connect the disk, hold <kbd>Option</kbd> while you open Photos and choose the right one. Time Machine <a href="https://eclecticlight.co/2024/07/09/excluding-folders-and-files-from-time-machine-spotlight-and-icloud-drive/">skips external disks</a> until you take them off its list of exceptions, so do that too.</p>
+<h3>If you carry your Mac around: a new library from iCloud</h3>
+<p>Macworld describes <a href="https://www.macworld.com/article/2368755/how-to-restart-icloud-photos-syncing-when-all-else-fails.html">these steps</a> for a library that has stopped syncing. They also leave the big one behind.</p>
+<p class="gnote gwarn">The new library gets only what's in iCloud. Books, slideshows and other projects don't come along, and <a href="https://support.apple.com/guide/photos/from-icloud-photos-phtf5e48489c/5.0/mac/10.15">Smart Albums may not</a>. Keep the old library until you're sure.</p>
+<ol>
+<li>If you have an external disk, copy the old library to it and double-click the copy to see that it opens.</li>
+<li>Quit Photos. Hold <kbd>Option</kbd> while you click its icon, choose <a href="https://support.apple.com/guide/photos/create-additional-libraries-pht6d60b524/mac"><b>Create New</b></a> and give the library a name.</li>
+<li>In <b>Photos › Settings › General</b>, click <b>Use as System Photo Library</b>.</li>
+<li>Only if your Mac is nearly full and the copy from step 1 works: move the old library in Pictures to the Trash now, and empty the Trash. Photos can't download anything with <a href="https://www.fatcatsoftware.com/powerphotos/Docs/icloud_photo_library.html">less than 5 GB free</a>.</li>
+<li>Under <b>iCloud</b>, select <b>iCloud Photos</b> and then <b>Optimize Mac Storage</b>.</li>
+<li>Wait until the number of photos matches your iPhone and nothing is syncing anymore. This can take hours or days.</li>
+<li>Move the old library to the Trash, if you haven't yet. It's no longer the one that syncs, so nothing changes in iCloud.</li>
+</ol>
+<h3>If there are photos you don't want anyway</h3>
+<p>Then deleting them is right, and it frees iCloud as well. Start with long videos and with <b>Duplicates</b>, under Utilities in the sidebar, where Photos <a href="https://support.apple.com/guide/photos/remove-duplicates-pht5a3157c1d/mac">merges copies into one</a>. The space comes back after 30 days, or when you empty <b>Recently Deleted</b>, which can't be undone. If your Mac only had the small versions, it gains little.</p>
+<p>Is the library smaller but the disk just as full? Time Machine can hold what was removed for another day. That's one of the reasons <a href="/guides/mac-storage-still-full-after-deleting-files">deleted files don't always free space at once</a>. And if Photos turns out not to be the big one, <a href="/guides/mac-storage-full-but-cant-find-files">look for what is</a>.</p>
