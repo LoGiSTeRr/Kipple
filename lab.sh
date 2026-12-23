@@ -1,156 +1,106 @@
 #!/bin/bash
-# Measures things for the guides on kippleclean.app. It deletes caches, simulators and snapshots to see what happens,
+# Measures things for the guides on kippleclean.app. It fills disks to the last byte to see what still works,
 # so it only ever runs on GitHub's throwaway Macs.
 [ "$GITHUB_ACTIONS" = "true" ] && [ "$(uname)" = "Darwin" ] || { echo "This only runs on a GitHub macOS runner."; exit 1; }
 
-# Each experiment is a function; its output goes to lab.md under a heading. One failing never stops the rest.
-OUT="$PWD/lab.md"; WORK="$HOME/lab"; mkdir -p "$WORK"
-export WORK OUT
-size() { local k; k=$(sudo du -sk "$1" 2>/dev/null | cut -f1); [ -n "$k" ] && awk -v k="$k" 'BEGIN{b=k*1024; if(b>=1e9)printf "%.2f GB",b/1e9; else printf "%.1f MB",b/1e6}' || printf "not there"; }
-free_mb() { df -k /System/Volumes/Data | awk 'NR==2{printf "%d", $4*1024/1e6}'; }
-run() { echo; echo "\$ $*"; "$@" 2>&1 | head -${LINES_MAX:-40}; }
-sh_() { echo; echo "\$ $1"; bash -c "$1" 2>&1 | head -${LINES_MAX:-40}; }
-secs() { local s=$(date +%s); "$@" >/tmp/secs.log 2>&1; local r=$?; echo "$(( $(date +%s) - s )) s (exit $r)"; }
-export -f size free_mb run sh_ secs
+OUT="$PWD/lab.md"; WORK="$HOME/lab"; SHOTS="$PWD/shots"; mkdir -p "$WORK" "$SHOTS"
+export WORK OUT SHOTS
 
-
-
-# What Kipple's own code (the branch for the next release) makes of real and made-up documents with names that say nothing.
-prepare() {
-  cd "$WORK" && git clone -q --depth 1 -b fix/macos-27-access https://github.com/LoGiSTeRr/Kipple.git app
-  python3 -m venv "$WORK/py" && "$WORK/py/bin/pip" -q install reportlab pypdf pillow pymupdf 2>&1 | tail -1
-  mkdir -p "$WORK/real" "$WORK/made" "$WORK/scans" "$WORK/other"
-  for f in AmazonWebServices AzureInterior FlipkartInvoice NetpresseInvoice QualityHosting coolblue1 coolblue2 free_fiber oyo saeco; do
-    curl -sfL -m 60 -o "$WORK/real/$f.pdf" "https://raw.githubusercontent.com/invoice-x/invoice2data/master/tests/compare/$f.pdf" || echo "missing $f"; done
-  curl -sfL -m 60 -o "$WORK/other/paper-attention.pdf" https://arxiv.org/pdf/1706.03762 || echo "missing paper"
-  curl -sfL -m 60 -o "$WORK/other/form-w9.pdf" https://www.irs.gov/pub/irs-pdf/fw9.pdf || echo "missing form"
-  "$WORK/py/bin/python" - "$WORK" <<'P'
-import io, random, sys
-from reportlab.lib.pagesizes import A4
-from reportlab.pdfgen import canvas
-import fitz
-from PIL import Image, ImageFilter
-from pypdf import PdfReader, PdfWriter
-root = sys.argv[1]
-docs = {
- "train-ticket": ["Northline Railways", "E-ticket", "", "Passenger: Anna Keller", "Booking reference: Q7XK2M", "", "Leeds to London King's Cross", "Friday 12 March 2027", "Departs 09:15   Coach C   Seat 41A", "Price: £48.50", "", "Please show this ticket on your phone or printed."],
- "bank-statement": ["Harbour Bank", "Account statement", "", "Anna Keller", "Account number: **** 4471", "Statement period: 1 November 2026 to 30 November 2026", "", "Opening balance            1,204.18", "03 Nov  Card payment  Grocer          -42.10", "14 Nov  Salary                      2,850.00", "28 Nov  Rent                         -950.00", "Closing balance            3,062.08"],
- "payslip": ["Brightwell Studio Ltd", "Payslip", "", "Employee: Anna Keller", "Pay period: November 2026", "Pay date: 27 November 2026", "", "Gross pay            3,600.00", "Income tax            -540.00", "National Insurance    -210.00", "Net pay              2,850.00"],
- "lease": ["RESIDENTIAL TENANCY AGREEMENT", "", "This agreement is made on 4 May 2026 between", "Martin Hale (the Landlord) and Anna Keller (the Tenant).", "", "1. The Landlord lets the property at 18 Mill Lane, Leeds.", "2. The term is twelve months from 1 June 2026.", "3. The rent is £950 per month.", "", "Signed by both parties"],
- "doctors-letter": ["Riverside Clinic", "Department of Cardiology", "", "9 October 2026", "", "Dear Ms Keller,", "", "Thank you for coming to your appointment on 2 October.", "Your blood results and ECG were normal.", "We would like to see you again in twelve months.", "", "Dr. P. Osei"],
- "kitchen-receipt": ["Mill Lane Hardware", "18 Mill Lane, Leeds", "RECEIPT", "", "12/08/2026  14:22", "Paint white 5 l        24.99", "Brush set               8.50", "Total                 £33.49", "Paid by card", "Thank you"],
- "manual": ["Kettle K200", "User manual", "", "Read these instructions before you use the kettle.", "1. Fill with water up to the MAX line.", "2. Close the lid and press the switch.", "Descale once a month."],
-}
-def make(path, lines):
-    c = canvas.Canvas(path, pagesize=A4); y = 790
-    for n, line in enumerate(lines):
-        c.setFont("Helvetica-Bold" if n == 0 else "Helvetica", 18 if n == 0 else 11); c.drawString(60, y, line); y -= 30 if n == 0 else 20
-    c.showPage(); c.save()
-for name, lines in docs.items(): make(f"{root}/made/{name}.pdf", lines)
-def scan(src, dst, angle, noise, dpi=150, gray=True):   # a picture of the page and nothing else, like a scanner app makes
-    pix = fitz.open(src)[0].get_pixmap(dpi=dpi); im = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-    im = im.rotate(angle, expand=True, fillcolor=(246, 244, 238)).filter(ImageFilter.GaussianBlur(0.6 if noise < 20 else 1.4))
-    random.seed(1); px = im.load()
-    for _ in range(im.width * im.height * noise // 100):
-        x, y = random.randrange(im.width), random.randrange(im.height); r, g, b = px[x, y]; d = random.randint(-40, 40); px[x, y] = tuple(max(0, min(255, v + d)) for v in (r, g, b))
-    (im.convert("L") if gray else im).save(dst, "PDF", resolution=dpi)
-scan(f"{root}/made/kitchen-receipt.pdf", f"{root}/scans/receipt-straight.pdf", 0, 5)
-scan(f"{root}/made/kitchen-receipt.pdf", f"{root}/scans/receipt-tilted.pdf", 4, 10)
-scan(f"{root}/made/kitchen-receipt.pdf", f"{root}/scans/receipt-sideways.pdf", 90, 5)
-scan(f"{root}/made/doctors-letter.pdf", f"{root}/scans/doctors-letter-poor.pdf", 2, 30, dpi=90)
-scan(f"{root}/real/AmazonWebServices.pdf", f"{root}/scans/aws-invoice.pdf", 1, 5)
-scan(f"{root}/real/QualityHosting.pdf", f"{root}/scans/german-invoice.pdf", -1, 5)
-w = PdfWriter()
-for p in PdfReader(f"{root}/real/AmazonWebServices.pdf").pages: w.add_page(p)
-w.encrypt("secret"); w.write(f"{root}/other/locked-invoice.pdf")
-P
-  ls "$WORK"/real "$WORK"/made "$WORK"/scans "$WORK"/other
-}
-
-rename() {
-  mkdir -p "$WORK/tool/Sources/tool" "$WORK/in"
-  cat > "$WORK/tool/Package.swift" <<S
-// swift-tools-version: 6.0
-import PackageDescription
-let package = Package(name: "tool", platforms: [.macOS(.v14)], dependencies: [.package(path: "$WORK/app/KippleCore")],
-    targets: [.executableTarget(name: "tool", dependencies: [.product(name: "KippleCore", package: "KippleCore")])])
-S
-  cat > "$WORK/tool/Sources/tool/main.swift" <<'S'
+# A small tool built while there's room: delete at once, move to Trash, or reserve space quickly.
+cat > "$WORK/tool.swift" <<'S'
 import Foundation
-import KippleCore
-let folder = URL(fileURLWithPath: CommandLine.arguments[1]), home = URL(fileURLWithPath: CommandLine.arguments[2])
-let start = Date()
-let plan = await TidyPlanner(settings: TidySettings(minimumAge: 0), home: home).plan(folder: folder)
-for i in plan.items.sorted(by: { $0.oldName < $1.oldName }) {
-    print("\(i.oldName) | \(i.newName) | \(i.destinationFolder.lastPathComponent) | \(i.status.rawValue) | \(i.insight.kind.rawValue) \(String(format: "%.2f", i.insight.confidence)) | \(i.insight.reasons.joined(separator: "; "))")
-}
-for s in plan.skipped { print("skipped: \(s.name): \(s.reason)") }
-print("took \(String(format: "%.1f", Date().timeIntervalSince(start))) s for \(plan.items.count) files")
+let a = CommandLine.arguments, u = URL(fileURLWithPath: a[2])
+func say(_ e: Error) { let n = e as NSError; let p = n.userInfo[NSUnderlyingErrorKey] as? NSError
+  print("FAILED: \(n.localizedDescription) [\(n.domain) \(n.code)\(p.map { ", \($0.domain) \($0.code)" } ?? "")]") }
+switch a[1] {
+case "remove": do { try FileManager.default.removeItem(at: u); print("removed") } catch { say(error) }
+case "trash": do { var r: NSURL?; try FileManager.default.trashItem(at: u, resultingItemURL: &r); print("in the Trash: \(r?.path ?? "?")") } catch { say(error) }
+case "reserve":
+  let fd = open(a[2], O_CREAT | O_RDWR, 0o644), want = off_t(a[3])!
+  var f = fstore_t(fst_flags: UInt32(F_ALLOCATEALL), fst_posmode: Int32(F_PEOFPOSMODE), fst_offset: 0, fst_length: want, fst_bytesalloc: 0)
+  let r = fcntl(fd, F_PREALLOCATE, &f); print("reserve \(want): \(r == 0 ? "ok" : String(cString: strerror(errno))) got \(f.fst_bytesalloc), resize \(ftruncate(fd, want) == 0 ? "ok" : String(cString: strerror(errno)))"); close(fd)
+case "free":
+  let v = try! u.resourceValues(forKeys: [.volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey])
+  print("free \(v.volumeAvailableCapacity ?? -1) bytes, available incl. purgeable \(v.volumeAvailableCapacityForImportantUsage ?? -1)")
+default: break }
 S
-  n=0; : > "$WORK/key"
-  for f in "$WORK"/real/*.pdf "$WORK"/made/*.pdf "$WORK"/scans/*.pdf "$WORK"/other/*.pdf; do n=$((n+1)); cp "$f" "$WORK/in/document($n).pdf"; echo "document($n).pdf = $(basename "$(dirname "$f")")/$(basename "$f")" >> "$WORK/key"; done
-  cat "$WORK/key"; echo; cd "$WORK/tool" && swift build 2>&1 | tail -3
-  mkdir -p "$WORK/home/Documents"; .build/debug/tool "$WORK/in" "$WORK/home"
-  echo; echo "Spotlight and PDF titles:"; for f in "$WORK"/real/*.pdf "$WORK"/other/*.pdf; do echo "$(basename "$f"): $(mdls -name kMDItemTitle -raw "$f" 2>/dev/null)"; done
+swiftc -O -o "$WORK/tool" "$WORK/tool.swift" 2>&1 | grep error
+
+fill() { # fills the disk that folder $1 is on, down to the last byte it gives out
+  local d="$1" i=0; mkdir -p "$d/fill"
+  for bs in 1048576 65536 4096 512; do dd if=/dev/zero of="$d/fill/z$bs" bs=$bs 2>/dev/null; done
+  while [ $i -lt 400 ] && echo x > "$d/fill/s$i" 2>/dev/null && [ -s "$d/fill/s$i" ]; do i=$((i+1)); done; sync; sleep 2
+  dd if=/dev/zero of="$d/fill/y" bs=4096 2>/dev/null; sync; echo "- filled: $("$WORK/tool" free "$d"); $i one-line files fitted in at the end; df: $(df -k "$d" | awk 'NR==2{print $4" KB free of "$2}')"; }
+try() { local w="$1"; shift; printf -- "- %s: " "$w"; local o; o=$("$@" 2>&1); local r=$?; echo "${o:-no message} (exit $r)"; }
+finder() { perl -e 'alarm 60; exec @ARGV' osascript -e "with timeout of 40 seconds" -e "tell application \"Finder\" to $1" -e "end timeout"; }
+empty_file() { : > "$1"; }
+export -f fill try finder empty_file
+
+image() { # $1 name: a 2 GB APFS disk with 5 x 100 MB, 50 small files and one file shared by a Finder-style copy
+  hdiutil detach -force "/Volumes/$1" >/dev/null 2>&1; rm -f "$WORK/$1.sparseimage" "$WORK/$1.dmg"
+  hdiutil create -quiet -size 2g -fs APFS -volname "$1" "$WORK/$1.dmg" && hdiutil attach -quiet "$WORK/$1.dmg"
+  for i in 1 2 3 4 5; do dd if=/dev/urandom of="/Volumes/$1/big$i.bin" bs=1m count=100 2>/dev/null; done
+  mkdir -p "/Volumes/$1/small"; for i in $(seq 1 50); do head -c 20000 /dev/urandom > "/Volumes/$1/small/f$i"; done
+  cp -c "/Volumes/$1/big5.bin" "/Volumes/$1/big5 copy.bin"; }
+export -f image
+
+external() {
+  for way in rm-small rm-big empty-small empty-big truncate-big remove trash finder-trash finder-empty clone folder; do
+    image Full; V=/Volumes/Full; echo; echo "### $way"; fill $V
+    try "writing a new file" bash -c "echo hello > $V/new.txt"
+    case $way in
+      rm-small) try "rm of a 20 KB file" rm "$V/small/f1"; try "again, another" rm "$V/small/f2";;
+      rm-big) try "rm of a 100 MB file" rm "$V/big1.bin";;
+      empty-small) try "emptying a 20 KB file (: >)" empty_file "$V/small/f1";;
+      empty-big) try "emptying a 100 MB file (: >)" empty_file "$V/big1.bin"; try "then rm" rm "$V/big1.bin";;
+      truncate-big) try "truncate -s 0 on a 100 MB file" truncate -s 0 "$V/big1.bin"; ls -l "$V/big1.bin";;
+      remove) try "an app deleting it at once" "$WORK/tool" remove "$V/big1.bin";;
+      trash) try "an app moving it to the Trash" "$WORK/tool" trash "$V/big1.bin"; ls -laR "$V/.Trashes" 2>&1 | head;;
+      finder-trash) try "Finder, Move to Trash" finder "delete (POSIX file \"$V/big1.bin\" as alias)";;
+      finder-empty) try "Finder, Move to Trash" finder "delete (POSIX file \"$V/big1.bin\" as alias)"; try "Finder, Empty Trash" finder "empty trash";;
+      clone) try "rm of a copy that shares its data" rm "$V/big5 copy.bin";;
+      folder) try "rm -r of a folder with 50 files" rm -r "$V/small";;
+    esac
+    sync; sleep 3; echo "- after: $("$WORK/tool" free $V)"; try "writing a new file" bash -c "echo hello > $V/new2.txt"
+    hdiutil detach -force $V >/dev/null 2>&1
+  done
 }
 
-# How often is Kipple right? 125 sample invoices that carry their real sender, total and date as data inside the PDF.
-score() {
-  cd "$WORK" && git clone -q --depth 1 https://github.com/ZUGFeRD/corpus.git corpus
-  mkdir -p "$WORK/tool2/Sources/tool2"; sed 's/"tool"/"tool2"/g' "$WORK/tool/Package.swift" > "$WORK/tool2/Package.swift"
-  cat > "$WORK/tool2/Sources/tool2/main.swift" <<'S'
-import Foundation
-import KippleCore
-let root = URL(fileURLWithPath: CommandLine.arguments[1])
-var out: [[String: String]] = []
-let files = (FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []).filter { $0.pathExtension.lowercased() == "pdf" }
-for f in files.sorted(by: { $0.path < $1.path }) {
-    let facts = FileReader.facts(for: f), i = Classifier.insight(for: facts)
-    let c = i.date.map { Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: $0) }
-    out.append(["path": f.path, "kind": i.kind.rawValue, "org": i.organization ?? "", "amount": i.amount.map { "\($0.amount)" } ?? "", "currency": i.amount?.currency ?? "",
-                "date": c.map { String(format: "%04d%02d%02d", $0.year!, $0.month!, $0.day!) } ?? "", "guess": i.dateIsGuess ? "1" : "", "rows": facts.rows, "text": facts.text])
+startup() { # the same on the startup disk; notes go to a RAM disk, and a watchdog removes the filling after 6 minutes
+  local dev; dev=$(hdiutil attach -nomount ram://131072 | tr -d ' \t'); diskutil quiet erasevolume HFS+ Notes "$dev"; local N=/Volumes/Notes/n.md; : > $N
+  mkdir -p "$WORK/own"; for i in 1 2 3 4 5 6; do dd if=/dev/urandom of="$WORK/own/big$i.bin" bs=1m count=200 2>/dev/null; done
+  for i in $(seq 1 20); do head -c 20000 /dev/urandom > "$WORK/own/f$i"; done
+  ( sleep 360; rm -rf "$WORK/fill" "$WORK"/reserve*; sleep 5; : > "$WORK/reserve1" ) & local dog=$!
+  {
+    echo "- before: $("$WORK/tool" free "$HOME")"; echo "- swap: $(sysctl -n vm.swapusage)"
+    local free want n=1; free=$(df -k "$HOME" | awk 'NR==2{print $4}'); want=$(( (free - 1500000) * 1024 ))
+    "$WORK/tool" reserve "$WORK/reserve1" $want; sync; sleep 3; echo "- with most of it reserved: $("$WORK/tool" free "$HOME")"
+    # What Finder says when a file doesn't fit: a file that claims 40 GB, on another disk
+    hdiutil create -quiet -size 100m -fs APFS -volname Src /tmp/src.dmg && hdiutil attach -quiet /tmp/src.dmg && truncate -s 40g /Volumes/Src/film.mov
+    mkdir -p "$WORK/to"; try "Finder, copying a 40 GB file with about 1.5 GB free" finder "duplicate (POSIX file \"/Volumes/Src/film.mov\" as alias) to (POSIX file \"$WORK/to\" as alias)"
+    ls -l "$WORK/to"; try "cp of a 40 GB file (stopped after 20 s)" perl -e 'alarm 20; exec @ARGV' cp /Volumes/Src/film.mov "$WORK/to/cp.mov"; rm -rf "$WORK/to"
+    fill "$WORK"; screencapture -x /Volumes/Notes/full-1.png
+    try "writing a new file" bash -c "echo hello > $WORK/new.txt"
+    try "Finder, Move to Trash, 200 MB" finder "delete (POSIX file \"$WORK/own/big1.bin\" as alias)"; screencapture -x /Volumes/Notes/full-2.png
+    echo "- after: $("$WORK/tool" free "$HOME")"
+    try "Finder, Empty Trash" finder "empty trash"; sync; sleep 4; screencapture -x /Volumes/Notes/full-3.png
+    echo "- after: $("$WORK/tool" free "$HOME")"; echo "- in the Trash: $(ls -A ~/.Trash | wc -l | tr -d ' ')"
+    fill "$WORK"; try "an app moving 200 MB to the Trash" "$WORK/tool" trash "$WORK/own/big2.bin"; echo "- after: $("$WORK/tool" free "$HOME")"
+    fill "$WORK"; try "an app deleting 200 MB at once" "$WORK/tool" remove "$WORK/own/big3.bin"; sync; sleep 4; echo "- after: $("$WORK/tool" free "$HOME")"
+    fill "$WORK"; try "rm of a 20 KB file" rm "$WORK/own/f1"; try "rm of 200 MB" rm "$WORK/own/big4.bin"; sync; sleep 4; echo "- after: $("$WORK/tool" free "$HOME")"
+    fill "$WORK"; try "emptying 200 MB (: >)" empty_file "$WORK/own/big5.bin"; sync; sleep 4; echo "- after: $("$WORK/tool" free "$HOME")"
+    fill "$WORK"; try "local snapshot with a full disk" tmutil localsnapshot; tmutil listlocalsnapshots / | tail -3; try "thinning" tmutil thinlocalsnapshots / 50000000000 4
+    screencapture -x /Volumes/Notes/full-4.png; echo "- after: $("$WORK/tool" free "$HOME")"
+  } >> $N 2>&1
+  kill $dog 2>/dev/null; try "removing the filling" rm -rf "$WORK/fill" "$WORK/reserve1"; sync; sleep 5
+  cat $N; cp /Volumes/Notes/*.png "$SHOTS/"; echo "- at the end: $("$WORK/tool" free "$HOME")"
 }
-try JSONSerialization.data(withJSONObject: out).write(to: URL(fileURLWithPath: CommandLine.arguments[2]))
-S
-  cd "$WORK/tool2" && swift build 2>&1 | tail -3; .build/debug/tool2 "$WORK/corpus" "$WORK/got.json"
-  "$WORK/py/bin/python" - "$WORK/got.json" "$OUTDIR" <<'P'
-import sys, re, json, html, hashlib, unicodedata, collections
-from pypdf import PdfReader
-got = json.load(open(sys.argv[1])); seen = set(); n = 0
-R = collections.defaultdict(collections.Counter); bad = []
-norm = lambda s: "".join(c for c in unicodedata.normalize("NFD", (s or "").lower()) if c.isalnum())
-for g in got:
-    b = open(g["path"], "rb").read(); h = hashlib.md5(b).hexdigest()
-    if h in seen: continue
-    seen.add(h); xml = None
-    try:
-        for name, data in PdfReader(g["path"]).attachments.items():
-            if name.lower().endswith(".xml"): xml = data[0].decode("utf-8", "replace"); break
-    except Exception: pass
-    if not xml: continue
-    x = re.sub(r"<(/?)[\w]+:", r"<\1", xml); n += 1
-    m = re.search(r"<SellerTradeParty>.*?</SellerTradeParty>", x, re.S); s = re.sub(r"<DefinedTradeContact>.*?</DefinedTradeContact>", "", m.group(0), flags=re.S) if m else ""
-    name = re.search(r"<Name>\s*(.*?)\s*</Name>", s, re.S); name = html.unescape(name.group(1)) if name else ""
-    total = re.search(r"<GrandTotalAmount[^>]*>\s*([\d.,-]+)", x); total = total.group(1) if total else ""
-    d = re.search(r"<(?:Header)?ExchangedDocument>.*?<IssueDateTime>.*?(\d{8})", x, re.S); d = d.group(1) if d else ""
-    def note(what, value, ok):
-        k = "none" if not value else "right" if ok else "WRONG"; R[what][k] += 1
-        if k != "right": bad.append((what, k, value, {"sender": name, "total": total, "date": d}[what].replace("\n", " ").replace("\r", ""), g["path"].split("/")[-1]))
-    note("sender", g["org"], norm(g["org"]) in norm(name) or norm(name) in norm(g["org"]))
-    note("total", g["amount"], bool(total) and g["amount"] and abs(float(g["amount"]) - float(total)) < 0.005)
-    note("date", "" if g["guess"] else g["date"], g["date"] == d); R["kind"][g["kind"]] += 1
-print(n, "invoices"); [print(k, dict(v)) for k, v in R.items()]
-c = collections.Counter(b[:4] for b in bad); first = {}
-for b in bad: first.setdefault(b[:4], b[4])
-for k, v in sorted(c.items()): print(" | ".join(map(str, k)), "|", v, "|", first[k])
-json.dump(got, open(sys.argv[2] + "/got.json", "w"), ensure_ascii=False)
-P
-}
-export -f prepare rename score; export OUTDIR="$(dirname "$OUT")"
+export -f external startup
 
-echo "# Lab results, renaming with the next release, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d)" > "$OUT"
-for e in prepare:420 rename:900 score:900; do
+echo "# Lab results, a disk that is completely full, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d)" > "$OUT"
+for e in external:900 startup:660; do
   n=${e%%:*}; t=${e##*:}; echo "== $n"
-  { echo; echo "## $n"; echo; perl -e 'alarm shift; exec @ARGV' "$t" bash -c "$n" 2>&1 || echo "(stopped or failed: $?)"; } | tee -a "$OUT"
+  { echo; echo "## $n"; echo; perl -e 'alarm shift; exec @ARGV' "$t" bash -c "$n" 2>&1 || echo "(stopped or failed: $?)"; } > /tmp/part.txt
+  rm -rf "$WORK/fill" "$WORK"/reserve*; cat /tmp/part.txt | tee -a "$OUT"
   cd "$HOME"
 done
