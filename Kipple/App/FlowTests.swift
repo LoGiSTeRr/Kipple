@@ -63,6 +63,7 @@ enum FlowTests {
         try? await Task.sleep(for: .seconds(1))
         await storageFlow(model, root: root, out: out)
         await tidyFlow(model, root: root, out: out)
+        await aiFlow(model, root: root, out: out)
         try? fm.removeItem(at: root)
         lines += ["", failures == 0 ? "All flows passed." : "\(failures) check(s) failed."]
         let text = lines.joined(separator: "\n")
@@ -192,6 +193,150 @@ enum FlowTests {
         tidy.folders.removeAll { $0 == folder }
     }
 
+    // MARK: AI analysis: find, describe, answer (a fake server), clean to the Trash, Put Back
+
+    private static func aiFlow(_ model: AppModel, root: URL, out: URL) async {
+        lines += ["", "## AI analysis: find unknown folders, describe them, answers, clean to the Trash, Put Back"]
+        let fm = FileManager.default
+        // A home of its own inside the throwaway folder: a project with four render bundles, and recordings.
+        let home = root.appendingPathComponent("AIHome", isDirectory: true)
+        let project = home.appendingPathComponent("Projects/ai-animations", isDirectory: true)
+        let bundlesFolder = project.appendingPathComponent("out", isDirectory: true)
+        try? fm.createDirectory(at: bundlesFolder, withIntermediateDirectories: true)
+        try? Data("{\"name\": \"ai-animations\"}".utf8).write(to: project.appendingPathComponent("package.json"))
+        try? Data("export default {};".utf8).write(to: project.appendingPathComponent("remotion.config.ts"))
+        var members: [URL] = []
+        for n in 1...4 {
+            let dir = bundlesFolder.appendingPathComponent("bundle-a\(n)", isDirectory: true)
+            try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? Data(repeating: UInt8(n), count: 1_500_000).write(to: dir.appendingPathComponent("\(n).bundle.js"))
+            try? Data(repeating: 0x20, count: 200_000).write(to: dir.appendingPathComponent("\(n).bundle.js.map"))
+            members.append(dir)
+        }
+        let recordings = home.appendingPathComponent("Recordings", isDirectory: true)
+        try? fm.createDirectory(at: recordings, withIntermediateDirectories: true)
+        for name in ["Interview with Sam.mp4", "Studio take.mp4", "Holiday evening.mp4"] {
+            try? Data(repeating: 9, count: 1_000_000).write(to: recordings.appendingPathComponent(name))
+        }
+        let memberPaths = Set(members.map(norm))
+        let recordingsPath = norm(recordings)
+        func inRecordings(_ path: String) -> Bool { path == recordingsPath || path.hasPrefix(recordingsPath + "/") }
+
+        // 1. The finder, on this home, with a tiny threshold (the real one is 1 GB).
+        let finder = UnknownSpaceFinder(home: home, catalog: model.catalog, report: nil, fullDiskAccess: true,
+                                        minimumBytes: 2_000_000)
+        let candidates: [SpaceCandidate]
+        do {
+            candidates = try await finder.find()
+        } catch {
+            check(false, "the finder looked through the folders (\(error.localizedDescription))")
+            return
+        }
+        for c in candidates {
+            let place = c.url.path.replacingOccurrences(of: root.path, with: "…")
+            let group = c.pattern.map { " (\($0), \(c.members.count) members)" } ?? ""
+            lines.append("    - \(c.id): \(c.kind.rawValue) \(place)\(group), \(c.bytes.byteString)")
+        }
+        let bundleCandidate = candidates.first { memberPaths.isSubset(of: Set($0.members.map(norm))) }
+        check(bundleCandidate != nil, "the four render bundles were found (\(candidates.count) candidates)")
+        check(bundleCandidate?.kind == .group, "…as one group (\(bundleCandidate?.pattern ?? "no pattern"))")
+        check(candidates.contains { norm($0.url) == recordingsPath }, "the recordings folder was found")
+
+        // 2. The descriptions: relative to ~, no user name, never contents.
+        let digests = candidates.map { DigestBuilder.digest(for: $0) }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.withoutEscapingSlashes]
+        let json = (try? encoder.encode(digests)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+        let realHome = fm.homeDirectoryForCurrentUser.path
+        check(!json.isEmpty && !json.contains(realHome), "no description holds the home folder's path")
+        let user = NSUserName()
+        check(user.count < 3 || !json.localizedCaseInsensitiveContains(user), "no description holds the user's name")
+        check(digests.allSatisfy { $0.path.hasPrefix("~") }, "every folder is described from ~")
+        check(json.contains("package.json"), "the bundles' description names the project's package.json")
+
+        // 3. The answers, from a fake server that answers what it was asked.
+        let fake = FakeAIAnalyzer()
+        model.aiAnalyzer = fake
+        let answer: (verdicts: [AIVerdict], quota: AIQuota)
+        do {
+            answer = try await model.aiAnalyzer.analyze(key: "flow-test", machine: MachineID.hashed, digests: digests)
+        } catch {
+            check(false, "the fake server answered (\(error.localizedDescription))")
+            return
+        }
+        let received = await fake.received
+        check(received.count == digests.count, "the server got every description (\(received.count))")
+        check(answer.verdicts.count == digests.count, "…and answered each one")
+
+        // 4. The safety rules.
+        let findings = AIFindings.build(candidates: candidates, verdicts: answer.verdicts)
+        let review = findings.results.first { $0.culprit.id == AIFindings.reviewCulpritID }
+        let keep = findings.results.first { $0.culprit.id == AIFindings.keepCulpritID }
+        let reviewPaths = Set(review?.items.compactMap { $0.url.map(norm) } ?? [])
+        check(memberPaths.isSubset(of: reviewPaths), "the render bundles can be removed (\(reviewPaths.count) in Found by AI analysis)")
+        check(!reviewPaths.contains(where: inRecordings), "the recordings are not removable")
+        check(keep?.items.contains { $0.url.map(norm).map(inRecordings) ?? false } ?? false, "the recordings are explained, under keep")
+        check(findings.results.allSatisfy { $0.items.allSatisfy { !$0.isSuggested } }, "nothing is ticked for the user")
+        check(review?.items.allSatisfy { !($0.explanation ?? "").isEmpty } ?? false, "every removable folder says what it is")
+        check(!findings.culprits.flatMap(\.paths).contains { $0.contains("Recordings") }, "the path guard's list leaves the recordings out")
+
+        // 5. Into the app: the list, the jar, and the path guard; never Clean up or emergency mode.
+        let disk = DiskInfo.current() ?? DiskInfo(totalBytes: 500_000_000_000, availableBytes: 100_000_000_000)
+        let base = ScanReport(results: [], context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 20_000_000_000)],
+                              disk: disk, fullDiskAccess: true, duration: 1)
+        model.loadPreview(report: base, disk: disk, license: .pro(licensee: "Flow test"), phase: .finished,
+                          fullDiskAccess: true, welcome: false)
+        let record = AIAnalysisRecord(analyzedAt: findings.analyzedAt, candidates: candidates, verdicts: answer.verdicts)
+        model.applyAIFindings(findings, record: record)
+        guard let shown = model.result(id: AIFindings.reviewCulpritID) else {
+            check(false, "Found by AI analysis is in the list")
+            return
+        }
+        check(true, "Found by AI analysis is in the list (\(shown.items.count) folders, \(shown.totalBytes.byteString))")
+        check(model.aiResults.count == findings.results.count, "the AI analysis section shows \(model.aiResults.count) group(s)")
+        check(!model.safeCleanPlans.contains { AppModel.isAI($0.culprit) } && !model.emergencyPlans.contains { AppModel.isAI($0.culprit) },
+              "AI findings are never part of Clean up or emergency mode")
+        check(model.aiInfo(for: shown.items[0])?.verdict != nil, "the detail sheet knows what the AI said about each folder")
+        let jar = model.jar
+        check(jar.stones.contains { $0.pebble.culpritID == AIFindings.reviewCulpritID }, "the jar shows them as pebbles")
+        snapshot(MainView(), model, size: CGSize(width: 980, height: 1400), to: out.appendingPathComponent("flow-ai-found.png"))
+        snapshot(CulpritDetailView(result: shown), model, size: CGSize(width: 660, height: 680),
+                 to: out.appendingPathComponent("flow-ai-detail.png"))
+
+        // 6. The bundles to the Trash, through the real Fixer and its path guard.
+        let chosen = shown.items.filter { item in item.url.map { memberPaths.contains(norm($0)) } ?? false }
+        check(chosen.count == 4, "the four bundles are picked by hand (\(chosen.count))")
+        jar.filmStart()
+        await model.perform([FixPlan(culprit: shown.culprit, items: chosen)])
+        var why = ""
+        if case .result(let summary) = model.sheet, !summary.failures.isEmpty {
+            why = " (" + summary.failures.map(\.reason).joined(separator: "; ") + ")"
+        }
+        check(members.allSatisfy { !fm.fileExists(atPath: $0.path) }, "the bundles left the project\(why)")
+        check(fm.fileExists(atPath: recordings.path), "the recordings stayed where they were")
+        let entries = await model.removalLog.entries().filter { memberPaths.contains($0.originalPath ?? "") }
+        check(entries.count == 4, "all four are in the Removal Log (\(entries.count))")
+        check(entries.allSatisfy { e in e.trashedPath.map { fm.fileExists(atPath: $0) } ?? false }, "all four are in the Trash")
+        let chosenIDs = Set(chosen.map(\.id))
+        check(!(model.result(id: AIFindings.reviewCulpritID)?.items.contains { chosenIDs.contains($0.id) } ?? true),
+              "the list no longer shows them")
+        model.sheet = nil
+        jar.playQueued()
+        jar.filmAdvance(by: 3)
+
+        // 7. Put Back, from the strip under the jar.
+        await model.putBackLastClean()
+        check(members.allSatisfy { fm.fileExists(atPath: $0.path) }, "Put Back brought all four home\(model.cleanNote.map { " (\($0))" } ?? "")")
+        let back = model.result(id: AIFindings.reviewCulpritID)?.items.filter { chosenIDs.contains($0.id) }.count ?? 0
+        check(back == 4, "the list shows them again (\(back))")
+        jar.playQueued()
+        jar.filmAdvance(by: 3)
+        snapshot(MainView(), model, size: CGSize(width: 980, height: 1400), to: out.appendingPathComponent("flow-ai-put-back.png"))
+    }
+
+    /// The same path, written the same way, for comparing (no trailing slash, no "/./").
+    private static func norm(_ url: URL) -> String { AppModel.normalizedPath(url) }
+
     // MARK: Sample files
 
     private static func image(_ type: NSBitmapImageRep.FileType) -> Data {
@@ -222,6 +367,35 @@ enum FlowTests {
         ctx.endPDFPage()
         ctx.closePDF()
         return data as Data
+    }
+}
+
+/// The license server's AI analysis, faked: it answers each description it gets (render bundles: rebuildable;
+/// recordings: keep; anything else: unsure) and remembers what it was sent.
+actor FakeAIAnalyzer: AIAnalyzing {
+    private(set) var received: [FolderDigest] = []
+
+    func quota(key: String, machine: String) async throws -> AIQuota {
+        AISamples.quota(limit: 3, used: 0, resetsAt: AISamples.firstOfNextMonth())
+    }
+
+    func analyze(key: String, machine: String, digests: [FolderDigest]) async throws -> (verdicts: [AIVerdict], quota: AIQuota) {
+        received = digests
+        let verdicts = digests.map { d -> AIVerdict in
+            if d.path.contains("Recordings") {
+                return AISamples.verdict(d.id, "Screen recordings", whatItIs: "Videos you recorded.",
+                                         verdict: .keep, confidence: .high, advice: "Keep these.")
+            }
+            if d.path.hasSuffix("/out") || d.path.contains("bundle") {
+                return AISamples.verdict(d.id, "Remotion render bundles", whatItIs: "Copies Remotion builds before each render.",
+                                         verdict: .rebuildable, confidence: .high,
+                                         comesBack: "Remotion builds a fresh one the next time you render.",
+                                         advice: "Safe to remove.")
+            }
+            return AISamples.verdict(d.id, "Something else", whatItIs: "Not clear from the names.",
+                                     verdict: .unsure, confidence: .low)
+        }
+        return (verdicts, AISamples.quota(limit: 3, used: 1, resetsAt: AISamples.firstOfNextMonth()))
     }
 }
 #endif

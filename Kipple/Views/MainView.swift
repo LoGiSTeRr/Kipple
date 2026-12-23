@@ -44,8 +44,12 @@ struct MainView: View {
                             }
                             RiskSection(risk: .safe, results: matching(model.safeResults.filter { $0.culprit.id != PebbleBuilder.trashCulpritID }))
                             .id("section-safe")
-                            RiskSection(risk: .review, results: matching(model.reviewResults)).id("section-review")
-                            RiskSection(risk: .guideOnly, results: matching(model.guideResults)).id("section-guide")
+                            // AI analysis has a section of its own, so its answers read as AI's, not the catalog's.
+                            RiskSection(risk: .review, results: matching(model.reviewResults.filter { !AppModel.isAI($0.culprit) }))
+                                .id("section-review")
+                            AIResultsSection(results: matching(model.aiResults)).id("section-ai")
+                            RiskSection(risk: .guideOnly, results: matching(model.guideResults.filter { !AppModel.isAI($0.culprit) }))
+                                .id("section-guide")
                             UnexplainedCard().id("section-system")
                             ScanFooter(report: report)
                         }
@@ -228,7 +232,7 @@ struct CulpritRow: View {
     @ViewBuilder private var actionButton: some View {
         switch culprit.risk {
         case .guideOnly:
-            Button("Show me how") { model.sheet = .detail(result.id) }
+            Button(AppModel.isAI(culprit) ? "See why" : "Show me how") { model.sheet = .detail(result.id) }
                 .buttonStyle(LineButtonStyle(compact: true))
         case .review:
             Button("Review…") { model.sheet = .detail(result.id) }

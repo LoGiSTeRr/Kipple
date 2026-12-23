@@ -26,6 +26,15 @@ struct LastClean: Equatable {
     var date: Date
 }
 
+/// One folder AI analysis looked at: which candidate it belongs to (a group of render bundles is one), and the answer.
+struct AIItemInfo: Equatable {
+    var candidateID: String
+    var verdict: AIVerdict?
+    /// For a group: the shared name pattern ("bundle-*").
+    var pattern: String?
+    var memberCount: Int
+}
+
 enum ActiveSheet: Identifiable {
     case detail(String)
     case confirm([FixPlan])
@@ -34,6 +43,9 @@ enum ActiveSheet: Identifiable {
     case license
     /// Talk to Daniel in a sheet, while the welcome or access step covers the window.
     case help
+    /// What AI analysis sends, and a yes before it's on. `analyzeAfter`: the Storage button opened it, so
+    /// turning it on also runs the analysis that was asked for.
+    case aiConsent(analyzeAfter: Bool)
 
     var id: String {
         switch self {
@@ -43,6 +55,7 @@ enum ActiveSheet: Identifiable {
         case .fullDiskAccess: "fda"
         case .license: "license"
         case .help: "help"
+        case .aiConsent: "ai-consent"
         }
     }
 }
@@ -120,6 +133,37 @@ final class AppModel {
     var cleanNote: String? = nil
     var lastWatchCheck: Date? = nil
 
+    // MARK: AI analysis state
+
+    enum AIPhase: Equatable {
+        case idle
+        /// Looking for big folders Kipple doesn't recognise (on this Mac, nothing sent yet).
+        case finding(ScanProgress.Snapshot)
+        /// The descriptions went to the license server; waiting for the answers.
+        case asking
+        case failed(String)
+        case done
+    }
+
+    /// Off until the user turns it on (the consent sheet, or Settings › AI analysis).
+    var aiEnabled: Bool {
+        didSet {
+            guard !isPreview else { return }
+            UserDefaults.standard.set(aiEnabled, forKey: DefaultsKey.aiEnabled)
+        }
+    }
+    /// The last quota the server gave (kept between launches, so the button can say what's left right away).
+    private(set) var aiQuota: AIQuota? = nil
+    var aiPhase: AIPhase = .idle
+    /// A friendly word after an analysis that didn't need the server ("everything big is already explained").
+    var aiNote: String? = nil
+    /// The last analysis's results and the culprits the path guard gets for them.
+    private(set) var aiFindings: AIFindingsResult? = nil
+    /// Per analysed folder (by path): which candidate it came from and what the AI said, for the detail sheet.
+    private(set) var aiItemInfo: [String: AIItemInfo] = [:]
+    /// When the findings on screen were analysed.
+    private(set) var aiAnalyzedAt: Date? = nil
+
     var hasSeenWelcome: Bool {
         didSet { UserDefaults.standard.set(hasSeenWelcome, forKey: DefaultsKey.hasSeenWelcome) }
     }
@@ -164,6 +208,16 @@ final class AppModel {
     /// Items cleaned since the scan, so Put Back can bring them back into the list.
     @ObservationIgnored private var removedItems: [String: (culpritID: String, item: ScanItem)] = [:]
     @ObservationIgnored private var cachedWatcher: GrowthWatcher? = nil
+    /// AI analysis through the license server (or a stand-in that says it isn't available). Flow tests and
+    /// previews put a fake here.
+    @ObservationIgnored var aiAnalyzer: any AIAnalyzing = AIServices.make()
+    /// The last analysis, kept for the next launch (Application Support/Kipple/ai-analysis.json).
+    @ObservationIgnored var aiStore = AIAnalysisStore()
+    @ObservationIgnored private var aiTask: Task<Void, Never>?
+    /// True while the scan that AI analysis started first is running (Cancel stops it too).
+    @ObservationIgnored private var aiStartedScan = false
+    @ObservationIgnored private var savedAIRecord: AIAnalysisRecord?
+    @ObservationIgnored private var savedAIRecordLoaded = false
     var watcher: GrowthWatcher {
         if let cachedWatcher { return cachedWatcher }
         let w = GrowthWatcher(model: self)
@@ -175,6 +229,8 @@ final class AppModel {
         let defaults = UserDefaults.standard
         hasSeenWelcome = defaults.bool(forKey: DefaultsKey.hasSeenWelcome)
         watcherEnabled = defaults.bool(forKey: DefaultsKey.watcherEnabled)
+        aiEnabled = defaults.bool(forKey: DefaultsKey.aiEnabled)
+        aiQuota = defaults.data(forKey: DefaultsKey.aiQuota).flatMap { try? JSONDecoder().decode(AIQuota.self, from: $0) }
         fullDiskAccess = FullDiskAccess.isGranted()
         disk = DiskInfo.current()
         do {
@@ -224,6 +280,8 @@ final class AppModel {
     private(set) var hiddenByFullDiskAccess: [CulpritResult] = []
     private(set) var safeResults: [CulpritResult] = []
     private(set) var reviewResults: [CulpritResult] = []
+    /// What AI analysis found ("Found by AI analysis", then "AI analysis: keep"). Also in the lists above, by risk.
+    private(set) var aiResults: [CulpritResult] = []
 
     private func derive() {
         foundResults = report?.found ?? []
@@ -234,6 +292,8 @@ final class AppModel {
         hiddenByFullDiskAccess = report?.hiddenByFullDiskAccess ?? []
         safeResults = foundResults.filter { $0.culprit.risk == .safe }
         reviewResults = foundResults.filter { $0.culprit.risk == .review }
+        aiResults = foundResults.filter { Self.isAI($0.culprit) }
+            .sorted { ($0.culprit.risk == .review ? 0 : 1, -$0.totalBytes) < ($1.culprit.risk == .review ? 0 : 1, -$1.totalBytes) }
     }
 
     /// Everything Kipple could remove (safe + review), with known sizes.
@@ -333,7 +393,9 @@ final class AppModel {
             }
             defer { poller.cancel() }
             do {
-                let report = self.withoutHidden(try await scanner.scan(progress: tracker))
+                let scanned = self.withoutHidden(try await scanner.scan(progress: tracker))
+                // The last AI analysis isn't part of the catalog: its answers come back into every new report.
+                let report = await self.withSavedAIFindings(scanned)
                 self.report = report
                 self.disk = report.disk ?? DiskInfo.current()
                 self.phase = .finished
@@ -372,6 +434,8 @@ final class AppModel {
         // Kipple can stay open for weeks (the menu bar watcher): look at the license again about once a day.
         if let checked = licenseCheckedAt, Date().timeIntervalSince(checked) > 86_400 {
             Task { await loadLicense() }
+        } else {
+            Task { await refreshAIQuota() }   // at most once a day, and only for Pro with AI analysis on
         }
         let had = fullDiskAccess
         let availableBefore = disk?.availableBytes
@@ -620,7 +684,8 @@ final class AppModel {
     /// Flow tests only (debug builds): culprits for their throwaway folder, so the real Fixer and its path guard
     /// can clean it. Nothing else ever sets it.
     @ObservationIgnored var extraCulprits: [Culprit] = []
-    private var fixerCulprits: [Culprit] { catalog.culprits + extraCulprits }
+    /// The catalog, plus the folders the last AI analysis called removable (exactly those, nothing above or beside).
+    private var fixerCulprits: [Culprit] { catalog.culprits + extraCulprits + (aiFindings?.culprits ?? []) }
 
     private func makeFixer() -> Fixer {
         Fixer(
@@ -728,8 +793,13 @@ final class AppModel {
     func didPutBack(paths: [String]) {
         // Whatever was inside a folder that came back came back with it.
         let prefixes = paths.map { $0.hasSuffix("/") ? $0 : $0 + "/" }
-        let inside = removedItems.keys.filter { key in prefixes.contains { key.hasPrefix($0) } }
-        let ids = Set(paths).union(inside)
+        let wanted = Set(paths)
+        func matches(_ path: String) -> Bool { wanted.contains(path) || prefixes.contains { path.hasPrefix($0) } }
+        // An item's id is usually its path; one whose id isn't (AI analysis findings) is matched by its path too.
+        let inside = removedItems.compactMap { key, removed in
+            matches(key) || removed.item.url.map({ matches($0.path) }) == true ? key : nil
+        }
+        let ids = wanted.union(inside)
         guard !ids.isEmpty else { return }
         logRevision += 1
         if var report {
@@ -787,6 +857,7 @@ final class AppModel {
         }
         updateMenuBar()
         if licenseState.isPro && watcherEnabled { watcher.start() }
+        if licenseState.isPro && aiEnabled { Task { await self.refreshAIQuota() } }
     }
 
     /// The key this Mac remembers (refused or expired), to check again in one click.
@@ -861,6 +932,314 @@ final class AppModel {
         return parts.url
     }
 
+    // MARK: AI analysis
+
+    /// What the license sheet says when Free presses AI analysis.
+    static let aiProReason = "AI analysis explains the big folders Kipple doesn't recognise, in plain English."
+    static let aiNothingToAnalyze = "Everything big on this Mac is already explained. No AI analysis was used."
+
+    /// A result AI analysis made (not one from the catalog).
+    static func isAI(_ culprit: Culprit) -> Bool {
+        culprit.category == .aiAnalysis || culprit.id == AIFindings.reviewCulpritID || culprit.id == AIFindings.keepCulpritID
+    }
+
+    var aiIsRunning: Bool {
+        switch aiPhase {
+        case .finding, .asking: true
+        case .idle, .failed, .done: false
+        }
+    }
+
+    /// Analyses left this month, when the server has said (Pro with AI analysis on).
+    var aiRemaining: Int? { aiQuota?.remaining(at: Date()) }
+
+    /// All of this month's analyses are used: the button waits for the next month.
+    var aiUsedUp: Bool { isPro && aiEnabled && aiRemaining == 0 }
+
+    /// The AI analysis button can be pressed (Free and "not on yet" can: they lead to Pro and to the consent sheet).
+    var canStartAIAnalysis: Bool { !aiIsRunning && phase != .scanning && !isFixing && !aiUsedUp }
+
+    /// "1 January": the day the next month's analyses arrive (the quota resets at midnight UTC).
+    static func aiDay(_ date: Date) -> String {
+        var style = Date.FormatStyle.dateTime.day().month(.wide)
+        style.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return date.formatted(style)
+    }
+
+    /// Under the button: what's left, or when the next one comes. Nil when there's nothing to say.
+    var aiCaption: String? {
+        guard isPro, aiEnabled, let quota = aiQuota else { return nil }
+        let left = quota.remaining(at: Date())
+        if left == 0 { return "Next one on \(Self.aiDay(quota.resetsAt))" }
+        return "\(left) left this month"
+    }
+
+    /// Settings: "2 of 3 left this month · resets 1 January".
+    var aiQuotaLine: String? {
+        guard let quota = aiQuota else { return nil }
+        let now = Date()
+        let left = quota.remaining(at: now)
+        let resets = quota.resetsAt > now ? " · resets \(Self.aiDay(quota.resetsAt))" : ""
+        return "\(left) of \(quota.limit) left this month" + resets
+    }
+
+    /// The Storage screen's AI analysis button. Free → Pro (and carries on after); not on yet → the consent sheet;
+    /// then: a scan if there's none, the folders Kipple doesn't recognise, the AI's answers, merged into the list.
+    func runAIAnalysis() {
+        guard !aiIsRunning, phase != .scanning, !isFixing else { return }
+        guard isPro else {
+            needPro(Self.aiProReason) { [weak self] in self?.runAIAnalysis() }
+            return
+        }
+        guard aiEnabled else {
+            sheet = .aiConsent(analyzeAfter: true)
+            return
+        }
+        if let quota = aiQuota, quota.remaining(at: Date()) == 0 {
+            aiPhase = .failed(AIAnalysisError.quotaUsedUp(quota).errorDescription
+                              ?? "This month's analyses are used up. The next one comes on \(Self.aiDay(quota.resetsAt)).")
+            return
+        }
+        aiNote = nil
+        aiPhase = .finding(.init())
+        aiTask = Task { [weak self] in
+            await self?.performAIAnalysis()
+        }
+    }
+
+    func cancelAIAnalysis() {
+        aiTask?.cancel()
+        aiTask = nil
+        if aiStartedScan && phase == .scanning { cancelScan() }
+        aiStartedScan = false
+        aiPhase = .idle
+    }
+
+    /// The consent sheet's yes: on, and (from the Storage button) the analysis that was asked for.
+    func acceptAIConsent(analyze: Bool) {
+        aiEnabled = true
+        sheet = nil
+        Task { await refreshAIQuota(force: true) }
+        guard analyze else { return }
+        // Let the sheet finish closing first: the results open the detail sheet.
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(450))
+            self?.runAIAnalysis()
+        }
+    }
+
+    private func performAIAnalysis() async {
+        // 1. Something to go on: a scan, when there's none yet.
+        if report == nil {
+            aiStartedScan = true
+            startScan()
+            await scanTask?.value
+            aiStartedScan = false
+            if Task.isCancelled { aiPhase = .idle; return }
+        }
+        guard let base = report else {
+            aiPhase = .failed("Kipple couldn't finish looking at your Mac, so there was nothing to analyze. No AI analysis was used.")
+            return
+        }
+
+        // 2. The big folders Kipple doesn't recognise (on this Mac, read-only). Earlier AI answers are left out of
+        // what counts as explained, so this analysis looks at those folders again and replaces them.
+        let tracker = ScanProgress()
+        let finder = UnknownSpaceFinder(catalog: catalog, report: withoutAI(base), fullDiskAccess: fullDiskAccess)
+        aiPhase = .finding(tracker.snapshot)
+        let poller = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                let now = tracker.snapshot
+                if let self, case .finding(let shown) = self.aiPhase, shown != now { self.aiPhase = .finding(now) }
+                try? await Task.sleep(for: .milliseconds(150))
+            }
+        }
+        let candidates: [SpaceCandidate]
+        do {
+            candidates = try await finder.find(progress: tracker)
+            poller.cancel()
+        } catch {
+            poller.cancel()
+            if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
+            aiPhase = .failed("Kipple couldn't look through your folders this time. No AI analysis was used. Try again in a moment.")
+            return
+        }
+        if Task.isCancelled { aiPhase = .idle; return }
+        guard !candidates.isEmpty else {
+            aiPhase = .done
+            aiNote = Self.aiNothingToAnalyze
+            AccessibilityNotification.Announcement(Self.aiNothingToAnalyze).post()
+            return
+        }
+
+        // 3. Short, redacted descriptions (names and sizes, never contents). One folder at a time, so Cancel
+        // is heard between them.
+        var digests: [FolderDigest] = []
+        for candidate in candidates {
+            if Task.isCancelled { aiPhase = .idle; return }
+            digests.append(await Task.detached(priority: .userInitiated) { DigestBuilder.digest(for: candidate) }.value)
+        }
+        if Task.isCancelled { aiPhase = .idle; return }
+        guard let key = await license.rememberedKey() else {
+            aiPhase = .failed(AIAnalysisError.notPro.errorDescription ?? "AI analysis needs Kipple Pro on this Mac.")
+            return
+        }
+
+        // 4. The answers. Once the server has answered, they're kept even if Cancel came in meanwhile:
+        // the analysis was used.
+        aiPhase = .asking
+        AccessibilityNotification.Announcement("Asking AI about \(digests.count) folder\(digests.count == 1 ? "" : "s").").post()
+        let answer: (verdicts: [AIVerdict], quota: AIQuota)
+        do {
+            answer = try await aiAnalyzer.analyze(key: key, machine: MachineID.hashed, digests: digests)
+        } catch let error as AIAnalysisError {
+            if case .quotaUsedUp(let quota) = error { setAIQuota(quota) }
+            if Task.isCancelled { aiPhase = .idle; return }
+            aiPhase = .failed(error.errorDescription ?? "AI analysis didn't work this time. No analysis was used.")
+            return
+        } catch {
+            if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
+            aiPhase = .failed("AI analysis didn't work this time. No analysis was used. Try again in a moment.")
+            return
+        }
+        setAIQuota(answer.quota)
+
+        // 5. The safety rules (what may become removable), then 6. into the list, the jar and the path guard.
+        let record = AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: answer.verdicts)
+        let findings = await Task.detached(priority: .userInitiated) {
+            AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
+        }.value
+        aiStore.save(record)
+        savedAIRecord = record
+        savedAIRecordLoaded = true
+        applyAIFindings(findings, record: record)
+        aiPhase = .done
+        aiTask = nil
+
+        let named = findings.results.reduce(0) { $0 + $1.items.count }
+        if named == 0 {
+            aiNote = "AI analysis looked at \(candidates.count) folder\(candidates.count == 1 ? "" : "s") but couldn't say what they are. Nothing changed."
+            return
+        }
+        let removable = result(id: AIFindings.reviewCulpritID)
+        AccessibilityNotification.Announcement("AI analysis done."
+            + (removable.map { " \($0.totalBytes.byteString) may be yours to remove." } ?? "")).post()
+        if sheet == nil {
+            if removable != nil {
+                sheet = .detail(AIFindings.reviewCulpritID)
+            } else if result(id: AIFindings.keepCulpritID) != nil {
+                sheet = .detail(AIFindings.keepCulpritID)
+            }
+        }
+    }
+
+    /// Findings into the report (replacing any earlier ones), the jar and the path guard. Not saved here: a real
+    /// analysis saves its record; flow tests don't.
+    func applyAIFindings(_ findings: AIFindingsResult, record: AIAnalysisRecord?) {
+        aiFindings = findings
+        aiItemInfo = Self.itemInfo(from: record)
+        aiAnalyzedAt = findings.analyzedAt
+        guard let report else { return }
+        let merged = merging(findings.results, into: report)
+        self.report = merged
+        // New pebbles drop in; the ones already there stay, and what was cleaned this session stays cleaned.
+        jar.load(report: merged, disk: disk, animated: true, force: true, keepCleaned: true)
+    }
+
+    /// The saved analysis, back in a fresh scan's report. Folders that are gone since are dropped by build.
+    private func withSavedAIFindings(_ report: ScanReport) async -> ScanReport {
+        if !savedAIRecordLoaded {
+            savedAIRecord = aiStore.load()
+            savedAIRecordLoaded = true
+        }
+        guard let record = savedAIRecord else { return report }
+        let findings = await Task.detached(priority: .userInitiated) {
+            AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
+        }.value
+        aiFindings = findings
+        aiItemInfo = Self.itemInfo(from: record)
+        aiAnalyzedAt = record.analyzedAt
+        return merging(findings.results, into: report)
+    }
+
+    /// The report without AI analysis results.
+    private func withoutAI(_ report: ScanReport) -> ScanReport {
+        var r = report
+        r.results.removeAll { Self.isAI($0.culprit) }
+        return r
+    }
+
+    /// AI results into a report: earlier ones replaced, and nothing counted twice (a folder a catalog item now
+    /// covers stays that item's).
+    private func merging(_ ai: [CulpritResult], into report: ScanReport) -> ScanReport {
+        var r = withoutAI(report)
+        let claimed = Set(r.results.filter { $0.status == .found }
+            .flatMap { $0.items.compactMap { $0.url.map { Self.normalizedPath($0) } } })
+        for var result in ai {
+            result.items.removeAll { item in
+                guard let url = item.url else { return false }
+                return Self.isInside(Self.normalizedPath(url), anyOf: claimed)
+            }
+            guard !result.items.isEmpty else { continue }
+            r.results.append(result)
+        }
+        r.results.sort { $0.totalBytes > $1.totalBytes }
+        return withoutHidden(r)
+    }
+
+    static func normalizedPath(_ url: URL) -> String {
+        let path = url.standardizedFileURL.path
+        return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
+    }
+
+    private static func isInside(_ path: String, anyOf set: Set<String>) -> Bool {
+        guard !set.isEmpty else { return false }
+        var p = path
+        while p.count > 1 {
+            if set.contains(p) { return true }
+            p = (p as NSString).deletingLastPathComponent
+        }
+        return false
+    }
+
+    private static func itemInfo(from record: AIAnalysisRecord?) -> [String: AIItemInfo] {
+        guard let record else { return [:] }
+        var out: [String: AIItemInfo] = [:]
+        for c in record.candidates {
+            let info = AIItemInfo(candidateID: c.id, verdict: record.verdicts.first { $0.id == c.id },
+                                  pattern: c.pattern, memberCount: c.members.count)
+            for member in c.members { out[normalizedPath(member)] = info }
+            if c.kind == .folder { out[normalizedPath(c.url)] = info }
+        }
+        return out
+    }
+
+    /// What the AI said about this folder (and which group it belongs to).
+    func aiInfo(for item: ScanItem) -> AIItemInfo? {
+        if let url = item.url, let info = aiItemInfo[Self.normalizedPath(url)] { return info }
+        return aiItemInfo[item.id]
+    }
+
+    private func setAIQuota(_ quota: AIQuota) {
+        aiQuota = quota
+        guard !isPreview else { return }
+        if let data = try? JSONEncoder().encode(quota) { UserDefaults.standard.set(data, forKey: DefaultsKey.aiQuota) }
+    }
+
+    /// What's left this month, from the server: at launch and when Kipple comes back to the front (at most once a
+    /// day), and when AI analysis is turned on. Only for Pro with AI analysis on. A failure keeps what was known.
+    func refreshAIQuota(force: Bool = false) async {
+        guard isPro, aiEnabled, !isPreview else { return }
+        let defaults = UserDefaults.standard
+        if !force, let checked = defaults.object(forKey: DefaultsKey.aiQuotaCheckedAt) as? Date,
+           Date().timeIntervalSince(checked) < 86_400 { return }
+        guard let key = await license.rememberedKey() else { return }
+        defaults.set(Date(), forKey: DefaultsKey.aiQuotaCheckedAt)
+        if let quota = try? await aiAnalyzer.quota(key: key, machine: MachineID.hashed) {
+            setAIQuota(quota)
+        }
+    }
+
     // MARK: Previews (CI screenshots)
 
     #if DEBUG
@@ -879,6 +1258,23 @@ final class AppModel {
         } else if phase == .scanning {
             jar.beginScan()
         }
+    }
+
+    /// AI analysis for a screenshot: on or off, a quota, a phase, and (optionally) results already merged.
+    /// Call after loadPreview. Nothing is saved and nothing goes online.
+    func previewAI(enabled: Bool, quota: AIQuota?, phase: AIPhase = .idle, note: String? = nil,
+                   results: [CulpritResult] = [], info: [String: AIItemInfo] = [:], analyzedAt: Date? = nil) {
+        isPreview = true
+        aiEnabled = enabled
+        aiQuota = quota
+        aiPhase = phase
+        aiNote = note
+        aiItemInfo = info
+        aiAnalyzedAt = analyzedAt
+        guard !results.isEmpty, let report else { return }
+        let merged = merging(results, into: report)
+        self.report = merged
+        jar.load(report: merged, disk: disk, animated: false, force: true)
     }
 
     /// The jar right after "Clean up": safe items in the Trash. Screenshots only; nothing is touched.

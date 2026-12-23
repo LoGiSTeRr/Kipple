@@ -200,6 +200,8 @@ struct SheetContent: View {
             LicenseView()
         case .help:
             HelpSheet()
+        case .aiConsent(let analyzeAfter):
+            AIConsentView(analyzeAfter: analyzeAfter)
         }
     }
 }

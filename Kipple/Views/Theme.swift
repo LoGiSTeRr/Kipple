@@ -199,6 +199,7 @@ enum StoneColors {
             case .leftovers: return look(0xC4B098, 0x9A8468)
             case .photosAndMessages: return look(0xE8A387, 0xC4785D)
             case .system: return look(0xC9C3B8, 0xA39D92)
+            case .aiAnalysis: return look(0xB4CF62, 0x86A23A)
             }
         }
     }

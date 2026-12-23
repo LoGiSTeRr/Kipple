@@ -51,6 +51,12 @@ struct KippleApp: App {
                 Button("Scan Again") { model.startScan() }
                     .keyboardShortcut("r")
                     .disabled(model.phase == .scanning || !model.hasSeenWelcome || model.isFixing || model.tidy.isBusy)
+                // The Storage screen's AI analysis button, from the menu bar (and so from the keyboard).
+                Button("AI Analysis") {
+                    model.sidebarSelection = .storage
+                    model.runAIAnalysis()
+                }
+                .disabled(!model.canStartAIAnalysis || !model.hasSeenWelcome || model.needsAccessStep)
             }
             CommandGroup(after: .windowList) {
                 OpenLogButton()
@@ -269,6 +275,10 @@ enum DefaultsKey {
     static let lastAlerted = "growthLastAlerted"
     /// The licensee label the license check last confirmed, shown at launch while the check runs again.
     static let lastLicensee = "lastLicensee"
+    /// AI analysis: turned on by the user (off until then), and the last quota the server gave, with when.
+    static let aiEnabled = "aiAnalysisEnabled"
+    static let aiQuota = "aiAnalysisQuota"
+    static let aiQuotaCheckedAt = "aiAnalysisQuotaCheckedAt"
 }
 
 /// Run from the disk image or from Downloads, Kipple can't update itself (Sparkle needs a stable place), and macOS

@@ -27,6 +27,35 @@ enum LicenseServices {
     }
 }
 
+// MARK: - AI analysis
+
+/// Which AI analysis this build uses: the license server's (it passes folder descriptions to Claude), or none.
+enum AIServices {
+    static func make() -> any AIAnalyzing {
+        #if KIPPLE_TESTBUILD
+        return UnavailableAIAnalyzer()     // testers' builds: no license server, so no AI analysis either
+        #else
+        if let raw = Bundle.main.object(forInfoDictionaryKey: "KippleLicenseServer") as? String,
+           let url = URL(string: raw), url.scheme == "https" {
+            let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+            return AIAnalysisClient(endpoint: url, appVersion: version)
+        }
+        return UnavailableAIAnalyzer()
+        #endif
+    }
+}
+
+/// A build without a license server: AI analysis says it isn't available, and nothing goes online.
+struct UnavailableAIAnalyzer: AIAnalyzing {
+    func quota(key: String, machine: String) async throws -> AIQuota {
+        throw AIAnalysisError.notConfigured
+    }
+
+    func analyze(key: String, machine: String, digests: [FolderDigest]) async throws -> (verdicts: [AIVerdict], quota: AIQuota) {
+        throw AIAnalysisError.notConfigured
+    }
+}
+
 /// This Mac, for binding a license to one machine: a hash of its hardware UUID (the UUID never leaves the Mac).
 enum MachineID {
     static let hashed: String = {

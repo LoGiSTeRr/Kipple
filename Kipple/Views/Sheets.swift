@@ -10,6 +10,8 @@ struct CulpritDetailView: View {
     @State private var selection: Set<String> = []
 
     private var culprit: Culprit { result.culprit }
+    /// Found by AI analysis (or AI analysis: keep): the AI's words per folder, grouped, and a footnote.
+    private var isAI: Bool { AppModel.isAI(culprit) }
     private var selectable: Bool { culprit.risk == .review && culprit.fix != .guide }
     private var chosenItems: [ScanItem] { selectable ? result.items.filter { selection.contains($0.id) } : result.items }
     private var chosenBytes: Int64 { chosenItems.reduce(0) { $0 + $1.bytes } }
@@ -48,8 +50,10 @@ struct CulpritDetailView: View {
                     }
 
                     if !result.items.isEmpty {
-                        itemsList
+                        if isAI { aiItemsList } else { itemsList }
                     }
+
+                    if isAI { AIFootnote() }
                 }
                 .padding(24)
             }
@@ -76,7 +80,20 @@ struct CulpritDetailView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(culprit.name).font(.serif(24)).foregroundStyle(Paper.ink)
                 HStack(spacing: 8) {
-                    RiskBadge(risk: culprit.risk)
+                    if isAI && culprit.risk == .guideOnly {
+                        // Not "Use Apple's tools": the AI says these are worth keeping, or isn't sure.
+                        Label("Keep", systemImage: "hand.raised.fill")
+                            .labelStyle(.titleAndIcon)
+                            .font(.caption.weight(.semibold))
+                            .imageScale(.small)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .foregroundStyle(Paper.guide)
+                            .background(Paper.guide.opacity(0.13), in: Capsule())
+                            .fixedSize()
+                    } else {
+                        RiskBadge(risk: culprit.risk)
+                    }
                     Text(culprit.category.displayName).font(.caption).foregroundStyle(Paper.muted)
                 }
             }
@@ -107,6 +124,16 @@ struct CulpritDetailView: View {
 
     /// What matters about this, at a glance.
     private var facts: [Fact] {
+        if isAI {
+            if culprit.risk == .review {
+                return [Fact("hand.point.up.left.fill", "You pick what goes", tint: Paper.amber),
+                        Fact("circle", "Nothing is ticked for you", tint: Paper.amber),
+                        Fact("trash.fill", "Goes to the Trash first"),
+                        Fact("arrow.uturn.backward", "Put Back any time")]
+            }
+            return [Fact("hand.raised.fill", "Kipple doesn't touch these", tint: Paper.guide),
+                    Fact("sparkles", "Explained by AI", tint: Paper.guide)]
+        }
         var out: [Fact] = []
         if culprit.risk == .review && culprit.fix != .guide { out.append(Fact("hand.point.up.left.fill", "You pick what goes", tint: Paper.amber)) }
         if culprit.fix == .trash && culprit.risk != .guideOnly {
@@ -125,6 +152,72 @@ struct CulpritDetailView: View {
 
     private var itemsList: some View {
         VStack(alignment: .leading, spacing: 10) {
+            itemsHeader
+            LazyVStack(spacing: 0) {
+                ForEach(result.items) { item in
+                    ItemRow(item: item, symbol: culprit.symbol, tint: culprit.category.color,
+                            sizeKnown: result.sizeIsKnown, fraction: Double(item.bytes) / Double(max(largestItem, 1)),
+                            selectable: selectable, isSelected: selection.contains(item.id)) {
+                        if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id) }
+                    }
+                    if item.id != result.items.last?.id { Divider().padding(.leading, selectable ? 74 : 48) }
+                }
+            }
+            .card(padding: 0, radius: 12)
+        }
+    }
+
+    /// AI analysis: one card per analysed folder or group, its explanation once at the top, nothing ticked.
+    private var aiItemsList: some View {
+        let groups = AIItemGroup.groups(result.items) { model.aiInfo(for: $0) }
+        return VStack(alignment: .leading, spacing: 10) {
+            itemsHeader
+            VStack(spacing: 12) {
+                ForEach(groups) { group in
+                    aiGroupCard(group)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func aiGroupCard(_ group: AIItemGroup) -> some View {
+        if group.items.count == 1, let item = group.items.first {
+            ItemRow(item: item, symbol: culprit.symbol, tint: culprit.category.color,
+                    sizeKnown: result.sizeIsKnown, fraction: Double(item.bytes) / Double(max(largestItem, 1)),
+                    selectable: selectable, isSelected: selection.contains(item.id),
+                    toggle: { toggle(item.id) },
+                    explanation: group.explanation, verdict: group.info?.verdict,
+                    showsSubtitle: group.info?.verdict == nil)
+                .card(padding: 0, radius: 12)
+        } else {
+            let ids = group.items.map(\.id)
+            let ticked = ids.filter { selection.contains($0) }.count
+            VStack(spacing: 0) {
+                AIGroupHeader(group: group, selectable: selectable,
+                              ticked: ticked == 0 ? .nothing : ticked == ids.count ? .all : .part) {
+                    if ticked == ids.count { selection.subtract(ids) } else { selection.formUnion(ids) }
+                }
+                let largest = group.items.map(\.bytes).max() ?? 1
+                LazyVStack(spacing: 0) {
+                    ForEach(group.items) { item in
+                        Divider().padding(.leading, selectable ? 74 : 48)
+                        ItemRow(item: item, symbol: culprit.symbol, tint: culprit.category.color,
+                                sizeKnown: result.sizeIsKnown, fraction: Double(item.bytes) / Double(max(largest, 1)),
+                                selectable: selectable, isSelected: selection.contains(item.id),
+                                toggle: { toggle(item.id) },
+                                title: item.url?.lastPathComponent, showsSubtitle: false)
+                    }
+                }
+            }
+            .card(padding: 0, radius: 12)
+        }
+    }
+
+    private func toggle(_ id: String) {
+        if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
+    }
+
+    private var itemsHeader: some View {
             HStack(alignment: .firstTextBaseline) {
                 Text(selectable ? "Pick what to remove" : "What's inside").font(.headline)
                 Text("\(result.items.count)").font(.caption.weight(.semibold)).foregroundStyle(Paper.muted)
@@ -142,18 +235,6 @@ struct CulpritDetailView: View {
                     .buttonStyle(.plain).foregroundStyle(Paper.accent)
                 }
             }
-            LazyVStack(spacing: 0) {
-                ForEach(result.items) { item in
-                    ItemRow(item: item, symbol: culprit.symbol, tint: culprit.category.color,
-                            sizeKnown: result.sizeIsKnown, fraction: Double(item.bytes) / Double(max(largestItem, 1)),
-                            selectable: selectable, isSelected: selection.contains(item.id)) {
-                        if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id) }
-                    }
-                    if item.id != result.items.last?.id { Divider().padding(.leading, selectable ? 74 : 48) }
-                }
-            }
-            .card(padding: 0, radius: 12)
-        }
     }
 
     @ViewBuilder private var footer: some View {
@@ -167,16 +248,18 @@ struct CulpritDetailView: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(Paper.accent)
             }
-            Menu {
-                Button("Don't Suggest This Again") { model.hide(culprit.id) }
-            } label: {
-                Image(systemName: "ellipsis.circle")
+            if !isAI {   // AI answers aren't catalog suggestions: the next analysis replaces them
+                Menu {
+                    Button("Don't Suggest This Again") { model.hide(culprit.id) }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("More")
+                .accessibilityLabel("More")
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .help("More")
-            .accessibilityLabel("More")
             Spacer()
             Button("Close") { dismiss() }
                 .buttonStyle(LineButtonStyle())
@@ -232,10 +315,17 @@ struct ItemRow: View {
     let selectable: Bool
     let isSelected: Bool
     let toggle: () -> Void
+    /// AI analysis: what the AI said this folder is, and its verdict, under the name.
+    var explanation: String? = nil
+    var verdict: AIVerdict? = nil
+    /// AI analysis: the folder's own name instead of the item's title (inside a group that already says what it
+    /// is), and no subtitle (the badge or the group says it).
+    var title: String? = nil
+    var showsSubtitle = true
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: explanation == nil ? .center : .top, spacing: 12) {
             if selectable {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
@@ -245,12 +335,30 @@ struct ItemRow: View {
             }
             ItemIcon(item: item, fallbackSymbol: symbol, tint: tint)
             VStack(alignment: .leading, spacing: 2) {
-                Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
+                HStack(spacing: 8) {
+                    Text(title ?? model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
+                    if let verdict { VerdictBadge(verdict: verdict) }
+                }
                 // What tells two backups or two installers apart: what the scan says, and when it last changed.
-                let details = [item.subtitle, item.modified.map { "changed \($0.formatted(date: .abbreviated, time: .omitted))" }]
+                let details = [showsSubtitle ? item.subtitle : nil,
+                               item.modified.map { "changed \($0.formatted(date: .abbreviated, time: .omitted))" }]
                     .compactMap { $0 }.filter { !$0.isEmpty }
                 if !details.isEmpty {
                     Text(details.joined(separator: " · ")).font(.caption).foregroundStyle(Paper.muted).lineLimit(1)
+                }
+                if let explanation, !explanation.isEmpty {
+                    Text(verbatim: explanation)
+                        .font(.callout)
+                        .foregroundStyle(Paper.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 3)
+                }
+                // The item's explanation already ends with the advice (AIFindings puts it there); said once.
+                if let advice = verdict?.advice, !advice.isEmpty, !(explanation ?? "").contains(advice) {
+                    Text(verbatim: advice)
+                        .font(.callout)
+                        .foregroundStyle(Paper.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 12)

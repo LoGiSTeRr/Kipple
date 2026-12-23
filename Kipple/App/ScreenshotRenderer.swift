@@ -316,6 +316,79 @@ enum ScreenshotRenderer {
                       m.sidebarSelection = .support
                   },
                   view: { AnyView(AppShell()) }),
+            // AI analysis: the button (Pro with 2 left, and locked for Free), the consent sheet, running, the
+            // answers in the jar and the list, the detail sheets, a used-up month, and Settings.
+            Shot(name: "24-ai-storage-pro", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 1))
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24b-ai-storage-free", size: CGSize(width: 980, height: 700),
+                  setup: { $0.loadPreview(report: sample.report(fda: true), disk: sample.disk, license: .free,
+                                          phase: .finished, fullDiskAccess: true, welcome: false) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24c-ai-consent", size: CGSize(width: 620, height: 720),
+                  setup: sample.loaded,
+                  view: { AnyView(AIConsentView(analyzeAfter: true)) }),
+            Shot(name: "24d-ai-running", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      sample.loaded(m)
+                      var p = ScanProgress.Snapshot()
+                      p.filesVisited = 183_204; p.bytesMeasured = 61_800_000_000
+                      p.completedJobs = 9; p.totalJobs = 24; p.currentName = "Projects"
+                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 1), phase: .finding(p))
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24e-ai-asking-compact", size: CGSize(width: 700, height: 980),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 1), phase: .asking)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24f-ai-results", size: CGSize(width: 980, height: 2600),
+                  setup: { m in
+                      sample.loaded(m)
+                      let ai = sample.aiFindings()
+                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 2), phase: .done,
+                                  results: ai.results, info: ai.info, analyzedAt: Date())
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24g-ai-detail", size: CGSize(width: 660, height: 680),
+                  setup: { m in
+                      sample.loaded(m)
+                      let ai = sample.aiFindings()
+                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 2), phase: .done,
+                                  results: ai.results, info: ai.info, analyzedAt: Date())
+                  },
+                  view: { AnyView(DetailHost(id: AIFindings.reviewCulpritID)) }),
+            Shot(name: "24h-ai-detail-keep", size: CGSize(width: 660, height: 680),
+                  setup: { m in
+                      sample.loaded(m)
+                      let ai = sample.aiFindings()
+                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 2), phase: .done,
+                                  results: ai.results, info: ai.info, analyzedAt: Date())
+                  },
+                  view: { AnyView(DetailHost(id: AIFindings.keepCulpritID)) }),
+            Shot(name: "24i-ai-used-up", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 3),
+                                  note: AppModel.aiNothingToAnalyze)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24j-ai-settings", size: CGSize(width: 540, height: 640),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 1))
+                  },
+                  view: {
+                      AnyView(Form { AISettingsSection(show: { _ in }, expanded: true) }
+                          .formStyle(.grouped)
+                          .scrollContentBackground(.hidden)
+                          .background(Paper.background)
+                          .tint(Paper.accent))
+                  }),
         ]
 
         // Filmstrips of the motion (light only): the jar's pour and reveal, dust into the Trash, files flying into folders.
@@ -414,6 +487,27 @@ enum ScreenshotRenderer {
         }
         window.orderOut(nil)
         window.contentView = nil
+    }
+}
+
+/// AI analysis values for screenshots and flow tests.
+enum AISamples {
+    static func verdict(_ id: String, _ title: String, whatItIs: String, verdict: AIVerdictKind, confidence: AIConfidence,
+                        comesBack: String = "", advice: String = "") -> AIVerdict {
+        AIVerdict(id: id, title: title, whatItIs: whatItIs, verdict: verdict, confidence: confidence,
+                  comesBack: comesBack, advice: advice)
+    }
+
+    static func quota(limit: Int, used: Int, resetsAt: Date) -> AIQuota {
+        AIQuota(limit: limit, used: used, remaining: max(0, limit - used), resetsAt: resetsAt)
+    }
+
+    /// Midnight UTC on the first of next month, when the server's monthly count starts again.
+    static func firstOfNextMonth(after date: Date = Date()) -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        let start = calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date
+        return calendar.date(byAdding: .month, value: 1, to: start) ?? date
     }
 }
 
@@ -518,6 +612,74 @@ struct SampleData {
     func summary() -> FixSummary {
         let plans = safePlans()
         return FixSummary(reports: plans.map { FixReport(culprit: $0.culprit, succeeded: $0.items, failed: [], movedToTrash: true) })
+    }
+
+    // MARK: AI analysis samples
+
+    func aiQuota(used: Int) -> AIQuota? {
+        AISamples.quota(limit: 3, used: used, resetsAt: AISamples.firstOfNextMonth())
+    }
+
+    /// What one analysis of Anna's Mac found: a project's Remotion render bundles (a group), an old project's
+    /// node_modules, screen recordings to keep, and exports the AI isn't sure about. Built by hand the way
+    /// AIFindings.build builds them (the paths don't exist here, and build drops folders that are gone).
+    func aiFindings() -> (results: [CulpritResult], info: [String: AIItemInfo]) {
+        let home = "/Users/anna"
+        let out = "\(home)/Projects/ai-animations/out"
+        let bundles = AISamples.verdict("c1", "Remotion render bundles",
+            whatItIs: "Copies of the project that Remotion builds before each render.",
+            verdict: .rebuildable, confidence: .high,
+            comesBack: "Remotion builds a fresh one the next time you render.",
+            advice: "Safe to remove. Keep the newest one if you're still rendering that episode.")
+        let modules = AISamples.verdict("c2", "Packages of an old web project",
+            whatItIs: "The npm packages an old project downloaded. Nothing you wrote is in here.",
+            verdict: .rebuildable, confidence: .high,
+            comesBack: "Running npm install in the project downloads them again.",
+            advice: "Safe to remove unless you're working on this project this week.")
+        let recordings = AISamples.verdict("c3", "Screen recordings",
+            whatItIs: "Videos of your screen you recorded over the last two months.",
+            verdict: .keep, confidence: .high,
+            advice: "These are yours. Move the ones you're done with to an external drive if you need the room.")
+        let exports = AISamples.verdict("c4", "Video exports",
+            whatItIs: "Finished videos exported from a video editor. Some may be the only copy.",
+            verdict: .unsure, confidence: .low,
+            advice: "Look at them in Finder before removing anything.")
+
+        func aiItem(_ path: String, _ gbSize: Double, _ v: AIVerdict, group: Bool, daysAgo: Double) -> ScanItem {
+            let name = (path as NSString).lastPathComponent
+            let subtitle = v.isRemovable ? "Rebuildable · Comes back by itself" : (v.verdict == .keep ? "AI says keep" : "AI isn't sure")
+            return ScanItem(id: path, title: group ? "\(v.title): \(name)" : v.title, subtitle: subtitle,
+                            url: URL(fileURLWithPath: path), bytes: Int64(gbSize * Double(gb)),
+                            modified: Date().addingTimeInterval(-daysAgo * 86_400), isSuggested: false,
+                            explanation: [v.whatItIs, v.comesBack, v.advice].filter { !$0.isEmpty }.joined(separator: " "))
+        }
+        let members = [("bundle-a1f3c2", 6.8, 2.0), ("bundle-9be41d", 6.5, 5.0), ("bundle-77d0aa", 6.4, 9.0),
+                       ("bundle-c03e5b", 6.3, 14.0), ("bundle-41fa90", 6.2, 21.0), ("bundle-e8b217", 6.2, 28.0)]
+        let bundleItems = members.map { aiItem("\(out)/\($0.0)", $0.1, bundles, group: true, daysAgo: $0.2) }
+        let modulesItem = aiItem("\(home)/Code/old-site/node_modules", 4.2, modules, group: false, daysAgo: 410)
+        let recordingsItem = aiItem("\(home)/Recordings", 12.6, recordings, group: false, daysAgo: 3)
+        let exportsItem = aiItem("\(home)/Exports", 7.9, exports, group: false, daysAgo: 60)
+
+        let review = Culprit(id: AIFindings.reviewCulpritID, name: "Found by AI analysis", category: .aiAnalysis,
+                             symbol: "sparkles",
+                             summary: "Big folders Kipple didn't know, that AI analysis says can be rebuilt or aren't needed.",
+                             risk: .review, fix: .trash, itemize: .whole,
+                             paths: (bundleItems + [modulesItem]).compactMap { $0.url?.path })
+        let keep = Culprit(id: AIFindings.keepCulpritID, name: "AI analysis: keep", category: .aiAnalysis,
+                           symbol: "sparkles",
+                           summary: "Big folders AI analysis says to keep, or isn't sure about.",
+                           risk: .guideOnly, fix: .guide,
+                           guideSteps: ["Kipple leaves these folders alone.",
+                                        "If you still want to free space here, click Show in Finder and look inside first."])
+        var info: [String: AIItemInfo] = [:]
+        for item in bundleItems {
+            info[item.id] = AIItemInfo(candidateID: "c1", verdict: bundles, pattern: "bundle-*", memberCount: members.count)
+        }
+        info[modulesItem.id] = AIItemInfo(candidateID: "c2", verdict: modules, pattern: nil, memberCount: 1)
+        info[recordingsItem.id] = AIItemInfo(candidateID: "c3", verdict: recordings, pattern: nil, memberCount: 1)
+        info[exportsItem.id] = AIItemInfo(candidateID: "c4", verdict: exports, pattern: nil, memberCount: 1)
+        return ([CulpritResult(culprit: review, status: .found, items: bundleItems + [modulesItem]),
+                 CulpritResult(culprit: keep, status: .found, items: [recordingsItem, exportsItem])], info)
     }
 
     // MARK: Tidy samples

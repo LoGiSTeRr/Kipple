@@ -19,6 +19,7 @@ extension CulpritCategory {
         case .leftovers: Paper.dynamic(0x9A8468, 0xC4B098)
         case .photosAndMessages: Paper.dynamic(0xC4785D, 0xE8A387)
         case .system: Paper.dynamic(0xA39D92, 0xC9C3B8)
+        case .aiAnalysis: Paper.dynamic(0x6E8C2A, 0xB4CF62)
         }
     }
 }

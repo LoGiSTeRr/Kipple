@@ -18,6 +18,7 @@ struct StorageJarSection: View {
         let scale = min(1, max(0.5, width / layout.size.width))
         VStack(alignment: .leading, spacing: 14) {
             JarHeader()
+            AINoticeCard()
             if !layout.hasPanel {
                 JarSummary(compact: true)
             }
@@ -38,6 +39,13 @@ struct StorageJarSection: View {
 
 struct JarHeader: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.contentWidth) private var available
+
+    /// Narrow windows: the buttons stack instead of sitting side by side, so the title keeps its room.
+    private var stacked: Bool { (available ?? 0) < 760 }
+
+    /// The one big button. In an emergency the red banner above has the one button to press; two would compete.
+    private var showsCleanUp: Bool { model.safeCleanBytes > 0 && !(model.isEmergency && !model.emergencyPlans.isEmpty) }
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
@@ -56,27 +64,35 @@ struct JarHeader: View {
             }
             Spacer(minLength: 12)
             if model.phase == .scanning {
-                Group {
-                    if model.progress.totalJobs > 0 {
-                        ProgressView(value: model.progress.fraction)
-                    } else {
-                        ProgressView().progressViewStyle(.linear)
+                VStack(alignment: .trailing, spacing: 10) {
+                    Group {
+                        if model.progress.totalJobs > 0 {
+                            ProgressView(value: model.progress.fraction)
+                        } else {
+                            ProgressView().progressViewStyle(.linear)
+                        }
                     }
+                    .frame(width: 180)
+                    // AI analysis looks first when there's nothing to go on: it says so, with Cancel.
+                    if model.aiIsRunning { AIAnalysisControl() }
                 }
-                .frame(width: 180)
                 .padding(.top, 14)
-            } else if model.safeCleanBytes > 0 && !(model.isEmergency && !model.emergencyPlans.isEmpty) {
-                // In an emergency the red banner above has the one button to press; two would compete.
+            } else {
                 VStack(alignment: .trailing, spacing: 5) {
-                    Button { model.cleanAllSafe() } label: {
-                        Label("Clean up \(model.safeCleanBytes.byteString)", systemImage: model.isPro ? "sparkles" : "lock.fill")
+                    if stacked {
+                        VStack(alignment: .trailing, spacing: 8) {
+                            if showsCleanUp { cleanUpButton }
+                            AIAnalysisControl()
+                        }
+                    } else {
+                        HStack(spacing: 10) {
+                            AIAnalysisControl()
+                            if showsCleanUp { cleanUpButton }
+                        }
                     }
-                    .buttonStyle(InkButtonStyle())
-                    .disabled(!model.canClean)
-                    .help(model.isPro ? "Moves everything that's safe to clean to the Trash, after you confirm the list"
-                          : "Cleaning is part of Kipple Pro ($27 once). Free shows everything, and each item's steps to do it yourself.")
+                    AICaption()
                     let more = model.safeOneByOne.filter { $0.totalBytes >= 100_000_000 }
-                    if let first = more.first {
+                    if showsCleanUp, let first = more.first {
                         // Name it: "+ 2.8 GB: Wallpaper videos asks for your password. Click it in the list."
                         let total = more.reduce(Int64(0)) { $0 + $1.totalBytes }
                         let what = more.count == 1
@@ -91,6 +107,16 @@ struct JarHeader: View {
                 .padding(.top, 4)
             }
         }
+    }
+
+    private var cleanUpButton: some View {
+        Button { model.cleanAllSafe() } label: {
+            Label("Clean up \(model.safeCleanBytes.byteString)", systemImage: model.isPro ? "sparkles" : "lock.fill")
+        }
+        .buttonStyle(InkButtonStyle())
+        .disabled(!model.canClean)
+        .help(model.isPro ? "Moves everything that's safe to clean to the Trash, after you confirm the list"
+              : "Cleaning is part of Kipple Pro ($27 once). Free shows everything, and each item's steps to do it yourself.")
     }
 
     private var room: Int64 { (model.disk?.availableBytes ?? 0) + model.jar.trashBytes }
@@ -343,7 +369,7 @@ struct JarStage: View {
         switch p.risk {
         case .safe?: "safe to clean"
         case .review?: "yours to decide"
-        case .guideOnly?: "clean it with Apple's tools"
+        case .guideOnly?: p.category == .aiAnalysis ? "AI analysis says keep it" : "clean it with Apple's tools"
         case nil: p.kind == .system ? (p.isPrivate ? "not visible to Kipple yet" : "macOS itself") : "yours, Kipple doesn't touch it"
         }
     }
@@ -1113,7 +1139,7 @@ struct PebbleTip: View {
         switch stone.pebble.risk {
         case .safe?: chip("Safe to clean", 0x8FE0D2, Color(nsColor: Paper.hex(0x2FA08F, 0.25)))
         case .review?: chip("Yours to decide", 0xF2C58C, Color(nsColor: Paper.hex(0xC8802A, 0.25)))
-        case .guideOnly?: chip("Use Apple's tools", 0xD8CFC0, .white.opacity(0.12))
+        case .guideOnly?: chip(stone.pebble.category == .aiAnalysis ? "AI says keep" : "Use Apple's tools", 0xD8CFC0, .white.opacity(0.12))
         case nil: chip(stone.pebble.kind == .system ? (stone.pebble.isPrivate ? (model.fullDiskAccess ? "Other" : "Private") : "macOS")
                                                       : "Yours", 0xD8CFC0, .white.opacity(0.12))
         }
@@ -1130,8 +1156,14 @@ struct PebbleTip: View {
             return canDrag && culprit?.fix == .trash
                 ? "Drag it to the Trash, or click to see what's inside."
                 : "Click to see how to clean it."
-        case .review?: return "Click to choose what goes. Kipple never guesses."
-        case .guideOnly?: return "Click to see how to clean it with Apple's tools."
+        case .review?:
+            return stone.pebble.category == .aiAnalysis
+                ? "Click to read what AI analysis found, and choose what goes."
+                : "Click to choose what goes. Kipple never guesses."
+        case .guideOnly?:
+            return stone.pebble.category == .aiAnalysis
+                ? "Click to read why AI analysis says to keep it."
+                : "Click to see how to clean it with Apple's tools."
         case nil: return "Click to learn more."
         }
     }
