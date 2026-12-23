@@ -182,7 +182,7 @@ final class PowerUserTests: XCTestCase {
         XCTAssertTrue(caches.allSatisfy { $0.bundleID == "com.tinyspeck.slackmacgap" })
         XCTAssertTrue(caches.allSatisfy(\.isSuggested))
 
-        XCTAssertTrue(items("package-caches").contains { $0.title == "uv" })
+        XCTAssertEqual(items("uv-cache").map(\.title), ["uv"], "explained, never moved: uv's docs ask for its own command")
         XCTAssertEqual(items("downloads-installers").map(\.title), ["OldApp-1.2"])
         XCTAssertFalse(items("downloads-installers").contains { $0.isSuggested }, "never pre-ticked")
 

@@ -155,7 +155,10 @@ enum ScreenshotRenderer {
             // Right after Start, before the scan: Full Disk Access, asked for properly.
             Shot(name: "01b-access", size: CGSize(width: 1000, height: 860),
                   setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: false) },
-                  view: { AnyView(AccessStepView()) }),
+                  view: { AnyView(AccessStepView(addedByHand: false)) }),
+            Shot(name: "01b2-access-macos-27-3", size: CGSize(width: 1000, height: 860),
+                  setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: false) },
+                  view: { AnyView(AccessStepView(addedByHand: true)) }),
             Shot(name: "02-scanning", size: CGSize(width: 980, height: 760),
                   setup: {
                       var p = ScanProgress.Snapshot()

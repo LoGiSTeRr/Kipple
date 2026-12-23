@@ -12,6 +12,12 @@ struct AccessStepView: View {
     @State private var askingToSkip = false
     @State private var askingForHelp = false
     @State private var waitedLong = false
+    /// macOS 27.3 and later: Kipple is added with +, not switched on in a list.
+    private let addedByHand: Bool
+
+    init(addedByHand: Bool = FullDiskAccess.isAddedByHand) {
+        self.addedByHand = addedByHand
+    }
 
     var body: some View {
         // Centred in the window like the welcome screen; it scrolls only when the window is too short.
@@ -43,8 +49,16 @@ struct AccessStepView: View {
                     .buttonStyle(InkButtonStyle(fill: Paper.accent))
                     .keyboardShortcut(.defaultAction)
 
+                    if addedByHand {
+                        Text("Near the bottom, click Full Disk Access, then +. Choose Kipple in Applications and click Add.")
+                            .font(.callout.weight(.medium)).foregroundStyle(Paper.ink)
+                            .multilineTextAlignment(.center)
+                    }
+
                     // What macOS does next, so a password prompt from "some app" doesn't scare anyone off.
-                    Label("macOS asks for your Mac's password: that's normal. If it offers Quit & Reopen, click it.",
+                    Label(addedByHand
+                          ? "macOS asks more than once if you're sure, and for your password: that's normal. If it offers Quit & Reopen, click it."
+                          : "macOS asks for your Mac's password: that's normal. If it offers Quit & Reopen, click it.",
                           systemImage: "lock.shield")
                         .font(.callout).foregroundStyle(Paper.muted)
                         .multilineTextAlignment(.center)
@@ -61,9 +75,9 @@ struct AccessStepView: View {
                                 .font(.caption).foregroundStyle(Paper.muted)
                             // Not in the list at all (it happens after moving or reinstalling): add it by hand.
                             HStack(spacing: 4) {
-                                Text("Kipple not in the list? Click + under it and choose Kipple in Applications,")
+                                Text(addedByHand ? "Can't find Kipple in Applications?" : "Kipple not in the list? Click + under it and choose Kipple in Applications,")
                                     .font(.caption).foregroundStyle(Paper.muted)
-                                Button("or drag it in from here") {
+                                Button(addedByHand ? "Show it in Finder" : "or drag it in from here") {
                                     NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
                                 }
                                 .buttonStyle(.plain).font(.caption.weight(.semibold)).foregroundStyle(Paper.accent)

@@ -700,7 +700,10 @@ final class AppModel {
 
     func openFullDiskAccessSettings() {
         FullDiskAccess.registerWithSystem()
-        NSWorkspace.shared.open(FullDiskAccess.settingsURL)
+        // If macOS drops this link too one day, System Settings still opens, and the text says where to go.
+        if !NSWorkspace.shared.open(FullDiskAccess.settingsURL) {
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/System Settings.app"))
+        }
         UserDefaults.standard.set(true, forKey: DefaultsKey.fdaExplained)
     }
 

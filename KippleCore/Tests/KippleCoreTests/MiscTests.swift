@@ -105,3 +105,28 @@ final class EverydaySizeTests: XCTestCase {
         XCTAssertEqual(Int64(12_000_000_000).everyday, "about 3 HD movies")
     }
 }
+
+final class FullDiskAccessTests: XCTestCase {
+    /// macOS 27.3 dropped the direct link to the Full Disk Access list and has apps added with +.
+    func testInstructionsAndLinkChangeWithMacOS27Point3() {
+        func version(_ major: Int, _ minor: Int) -> OperatingSystemVersion {
+            OperatingSystemVersion(majorVersion: major, minorVersion: minor, patchVersion: 0)
+        }
+        for (major, minor) in [(14, 0), (15, 8), (26, 7), (27, 0), (27, 2)] {
+            XCTAssertFalse(FullDiskAccess.byHand(on: version(major, minor)), "\(major).\(minor)")
+        }
+        for (major, minor) in [(27, 3), (27, 4), (28, 0)] {
+            XCTAssertTrue(FullDiskAccess.byHand(on: version(major, minor)), "\(major).\(minor)")
+        }
+        XCTAssertTrue(FullDiskAccess.settingsLink(addedByHand: false).absoluteString.hasSuffix("Privacy_AllFiles"))
+        XCTAssertFalse(FullDiskAccess.settingsLink(addedByHand: true).absoluteString.contains("Privacy_AllFiles"))
+    }
+
+    /// On macOS 27 the first probe (TCC.db) isn't in the home folder any more: the next one decides.
+    func testAccessIsFoundWithoutTheOldDatabase() throws {
+        let home = try TempHome()
+        XCTAssertFalse(FullDiskAccess.isGranted(home: home.url), "nothing to read")
+        try home.makeFile("Library/Safari/Bookmarks.plist", bytes: 10)
+        XCTAssertTrue(FullDiskAccess.isGranted(home: home.url))
+    }
+}

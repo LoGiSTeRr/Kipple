@@ -93,13 +93,16 @@ public enum MediaLibrary {
 // MARK: - Full Disk Access
 
 public enum FullDiskAccess {
+    /// Files only readable with Full Disk Access. macOS 27 moved the first one out of the home folder, so the others
+    /// matter there.
+    static let probes = [
+        "Library/Application Support/com.apple.TCC/TCC.db",
+        "Library/Safari/Bookmarks.plist",
+        "Library/Safari/CloudTabs.db",
+    ]
+
     /// Probes files only readable with Full Disk Access. Never triggers a prompt.
     public static func isGranted(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Bool {
-        let probes = [
-            "Library/Application Support/com.apple.TCC/TCC.db",
-            "Library/Safari/Bookmarks.plist",
-            "Library/Safari/CloudTabs.db",
-        ]
         for p in probes {
             let path = home.appendingPathComponent(p).path
             let fd = open(path, O_RDONLY)
@@ -112,14 +115,32 @@ public enum FullDiskAccess {
         return false
     }
 
-    /// System Settings › Privacy & Security › Full Disk Access.
-    public static let settingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
+    /// macOS 27.3 (December 2026) changed how access is given: the app is added with + under Full Disk Access, and macOS
+    /// asks several times whether that's really wanted. Kipple's instructions follow.
+    public static var isAddedByHand: Bool {
+        byHand(on: ProcessInfo.processInfo.operatingSystemVersion)
+    }
 
-    /// Touch a protected file once so macOS lists this app in the Full Disk Access pane.
+    static func byHand(on version: OperatingSystemVersion) -> Bool {
+        (version.majorVersion, version.minorVersion) >= (27, 3)
+    }
+
+    /// System Settings › Privacy & Security › Full Disk Access. The direct link to that list "is no longer supported in
+    /// macOS 27.3" (Apple's release notes), so from there on it's Privacy & Security, where the list is near the bottom.
+    public static var settingsURL: URL { settingsLink(addedByHand: isAddedByHand) }
+
+    static func settingsLink(addedByHand: Bool) -> URL {
+        URL(string: addedByHand
+            ? "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension"
+            : "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!
+    }
+
+    /// Touch the protected files once so macOS lists this app in the Full Disk Access pane.
     public static func registerWithSystem(home: URL = FileManager.default.homeDirectoryForCurrentUser) {
-        let path = home.appendingPathComponent("Library/Application Support/com.apple.TCC/TCC.db").path
-        let fd = open(path, O_RDONLY)
-        if fd >= 0 { close(fd) }
+        for probe in probes {
+            let fd = open(home.appendingPathComponent(probe).path, O_RDONLY)
+            if fd >= 0 { close(fd) }
+        }
     }
 }
 

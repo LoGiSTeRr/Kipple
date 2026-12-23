@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122301,
+  "catalogVersion": 2026122401,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -206,7 +206,7 @@
       "category": "developer",
       "symbol": "arrow.down.circle",
       "summary": "Copies of code libraries that Homebrew, npm, pip and others downloaded once.",
-      "explanation": "Tools like Homebrew, npm, Yarn, pnpm, Bun, pip, uv, Cargo, Gradle and Dart keep every package they ever downloaded, in case it's needed again. Removing them is safe; the tools download what they need next time. pnpm, Bun and uv can share files between their cache and your projects, so removing their cache may free less space than it shows.",
+      "explanation": "Tools like Homebrew, npm, Yarn, pnpm, Bun, pip, Cargo, Gradle and Dart keep every package they ever downloaded, in case it's needed again. Removing them is safe; the tools download what they need next time. pnpm and Bun can share files between their cache and your projects, so removing their cache may free less space than it shows.",
       "risk": "safe",
       "fix": "trash",
       "detector": "paths",
@@ -222,7 +222,6 @@
         "~/.npm/_npx",
         "~/Library/pnpm/store",
         "~/.bun/install/cache",
-        "~/.cache/uv",
         "~/.cargo/registry",
         "~/.cargo/git",
         "~/.gradle/wrapper/dists",
@@ -240,7 +239,6 @@
         "~/.npm/_npx": "npx",
         "~/Library/pnpm/store": "pnpm store",
         "~/.bun/install/cache": "Bun",
-        "~/.cache/uv": "uv",
         "~/.cargo/registry": "Cargo (Rust)",
         "~/.cargo/git": "Cargo git packages",
         "~/.gradle/wrapper/dists": "Gradle versions",
@@ -248,7 +246,7 @@
         "~/.cache/pre-commit": "pre-commit"
       },
       "minimumBytes": 50000000,
-      "verification": "npm's cache is ~/.npm/_cacache (not all of ~/.npm). pnpm 7+ store on macOS is ~/Library/pnpm/store. Added 2026-12 from each tool's documented default: npx (~/.npm/_npx), pnpm store, Bun (~/.bun/install/cache), uv (~/.cache/uv, also on macOS), Cargo registry and git, Gradle wrapper, Dart pub (only hosted packages, not globally activated tools), pre-commit. Not yet measured on a test Mac."
+      "verification": "npm's cache is ~/.npm/_cacache (not all of ~/.npm). pnpm 7+ store on macOS is ~/Library/pnpm/store. Added 2026-12 from each tool's documented default: npx (~/.npm/_npx), pnpm store, Bun (~/.bun/install/cache), Cargo registry and git, Gradle wrapper, Dart pub (only hosted packages, not globally activated tools), pre-commit. Not yet measured on a test Mac."
     },
     {
       "id": "project-build-files",
@@ -375,6 +373,27 @@
       "verification": "Default module cache (GOPATH defaults to ~/go). Guide-only because Go makes the files read-only. Not yet measured on a test Mac."
     },
     {
+      "id": "uv-cache",
+      "name": "uv package cache",
+      "category": "developer",
+      "symbol": "cube.box",
+      "summary": "Python packages that uv downloaded once.",
+      "explanation": "uv keeps every Python package it ever downloaded, so new projects are ready in seconds. Its makers ask not to change this folder by hand, so Kipple doesn't move it: uv's own command empties it, and uv downloads what a project needs next time. Projects can share files with it, so you may get back less than it shows.",
+      "risk": "guideOnly",
+      "fix": "guide",
+      "detector": "paths",
+      "itemize": "whole",
+      "paths": ["~/.cache/uv"],
+      "pathLabels": { "~/.cache/uv": "uv" },
+      "guideSteps": [
+        "Open Terminal.",
+        "Type uv cache prune and press Return: it removes only what no project needs any more.",
+        "To empty it completely, type uv cache clean instead."
+      ],
+      "minimumBytes": 100000000,
+      "verification": "Location and commands checked with uv 0.13 on macOS 15.8 and 26.7 (docs/seo/lab on main). uv's docs: 'it's never safe to modify the cache directly'."
+    },
+    {
       "id": "macos-installers",
       "name": "Old macOS installers",
       "category": "leftovers",
@@ -400,11 +419,13 @@
       "category": "system",
       "symbol": "sparkles.tv",
       "summary": "Downloaded videos for the moving Aerial wallpapers and screen savers.",
-      "explanation": "macOS downloads 4K videos for its moving landscape wallpapers and screen savers, and keeps every one you ever previewed. Together they can reach 50 GB or more. Removing them is safe; if you use an Aerial wallpaper, macOS downloads just that one again.",
+      "explanation": "macOS 14 and 15 keep the 4K videos for moving wallpapers and screen savers here. macOS 26 and later keep them somewhere else, so after an update these are left over and nothing uses them. Together they can reach 50 GB or more. Removing them is safe. On macOS 14 and 15, first choose a still wallpaper and a still screen saver (they're two settings), or macOS downloads videos again.",
       "risk": "safe",
       "guideSteps": [
-        "Open System Settings › Wallpaper.",
-        "Control-click a moving wallpaper you've downloaded and choose Delete. macOS downloads it again if you pick it later."
+        "In System Settings › Wallpaper, choose a picture or a color, not one of the moving landscapes.",
+        "In the Screen Saver settings, choose one that isn't a moving landscape either: it's a separate setting.",
+        "Click Show in Finder below and move the .mov files to the Trash. macOS asks for your password.",
+        "Empty the Trash, then restart your Mac."
       ],
       "fix": "trash",
       "detector": "paths",
@@ -416,7 +437,28 @@
       "needsAdmin": true,
       "adminReason": "These videos belong to macOS, not to your user account, so Finder will ask for your Mac's password before moving them to the Trash.",
       "minimumBytes": 100000000,
-      "verification": "Verified on macOS 15.8 (CI): Customer/ has 2KAVC, 2KHDR, 2KSDR, 4KHDR, 4KSDR, 4KSDR240FPS, owned by root:admin, not writable by the user, so moving them needs an admin password."
+      "verification": "Verified on macOS 15.8 (CI): Customer/ has 2KAVC, 2KHDR, 2KSDR, 4KHDR, 4KSDR, 4KSDR240FPS, owned by root:admin, not writable by the user, so moving them needs an admin password. On a clean macOS 26.7 (CI) the folder doesn't exist."
+    },
+    {
+      "id": "aerial-videos-home",
+      "name": "Wallpaper and screen saver videos",
+      "category": "system",
+      "symbol": "sparkles.tv",
+      "summary": "Downloaded videos for the moving wallpapers and screen savers on macOS 26 and later.",
+      "explanation": "macOS 26 and later download 4K videos for the moving wallpapers and screen savers and keep them in your home folder. With Shuffle on, new ones keep coming. Removing them is safe. To keep them away, first choose a still wallpaper and a still screen saver (they're two settings); if you keep a moving one, macOS downloads it again.",
+      "risk": "safe",
+      "guideSteps": [
+        "In System Settings › Wallpaper, choose a picture or a color, not one of the moving landscapes.",
+        "On the same page, open Screen Saver and choose one that isn't a moving landscape either.",
+        "Click Show in Finder below and move the .mov files to the Trash.",
+        "Empty the Trash, then restart your Mac."
+      ],
+      "fix": "trash",
+      "detector": "paths",
+      "itemize": "children",
+      "paths": ["~/Library/Application Support/com.apple.wallpaper/aerials/videos"],
+      "minimumBytes": 100000000,
+      "verification": "Location from two developers' tools (WallGet, aerials-downloader) and Mint's tests on macOS 26 and 27. Not yet seen by Kipple on a real Mac."
     },
     {
       "id": "unused-apps",

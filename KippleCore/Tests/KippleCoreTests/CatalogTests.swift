@@ -9,7 +9,7 @@ final class CatalogTests: XCTestCase {
 
         // Spot-check the spec's must-haves.
         for id in ["xcode-derived-data", "app-caches", "ios-backups", "tm-snapshots", "photos-library",
-                   "messages-attachments", "aerial-videos", "macos-installers", "trash", "leftovers",
+                   "messages-attachments", "aerial-videos", "aerial-videos-home", "uv-cache", "macos-installers", "trash", "leftovers",
                    "project-build-files", "app-support-caches", "unused-apps", "test-browsers", "jetbrains-caches",
                    "xcode-extras", "android-system-images", "go-module-cache", "spotify-storage",
                    "downloads-installers"] {
@@ -24,7 +24,8 @@ final class CatalogTests: XCTestCase {
         let safe = Set(catalog.culprits.filter { $0.risk == .safe }.map(\.id))
         // 2026-12: app-support-caches (Chromium/Electron cache folders only, proven by the profile around them) and
         // xcode-extras (previews, test simulator copies, documentation cache: all recreated by Xcode).
-        XCTAssertEqual(safe, ["adobe-media-cache", "aerial-videos", "app-caches", "app-support-caches", "logs",
+        // aerial-videos-home: the same downloads as aerial-videos, where macOS 26 and later keep them.
+        XCTAssertEqual(safe, ["adobe-media-cache", "aerial-videos", "aerial-videos-home", "app-caches", "app-support-caches", "logs",
                               "package-caches", "simulator-caches", "simulators-unavailable", "trash",
                               "xcode-derived-data", "xcode-device-support", "xcode-extras"])
     }
