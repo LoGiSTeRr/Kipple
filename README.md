@@ -85,7 +85,7 @@ git show origin/ci-logs:benchmark.md        # real-disk scan results
 git archive origin/ci-logs screenshots | tar -x -C ./ci-screens   # all screenshots
 ```
 
-Culprit verification reports land on `ci-verify-macos-14`, `ci-verify-macos-15` and `ci-verify-macos-26`.
+Culprit verification reports land on `ci-verify-macos-15` and `ci-verify-macos-26`.
 
 ## Website (`site/`)
 
