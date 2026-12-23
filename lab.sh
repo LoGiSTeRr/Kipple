@@ -1,106 +1,78 @@
 #!/bin/bash
-# Measures things for the guides on kippleclean.app. It fills disks to the last byte to see what still works,
-# so it only ever runs on GitHub's throwaway Macs.
+# Tries cleaners and disk maps for the guides on kippleclean.app: what they show, and what they delete.
+# It deletes files, so it only ever runs on GitHub's throwaway Macs.
 [ "$GITHUB_ACTIONS" = "true" ] && [ "$(uname)" = "Darwin" ] || { echo "This only runs on a GitHub macOS runner."; exit 1; }
+OUT="$PWD/lab.md"; SRC="$PWD"; WORK="$HOME/lab"; SHOTS="$PWD/shots"; mkdir -p "$WORK" "$SHOTS"; export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1
+UI="$WORK/ui"; D="$WORK/Disk"
+mb() { [ -e "$1" ] && du -sk "$1" 2>/dev/null | awk '{printf "%.1f MB", $1*1024/1e6}' || echo "gone"; }
+blob() { mkdir -p "$(dirname "$1")"; dd if=/dev/urandom of="$1" bs=1000000 count="$2" 2>/dev/null; }
+shot() { screencapture -x "$SHOTS/$1.png" 2>/dev/null; }
+limit() { local t=$1; shift; perl -e 'alarm shift; exec @ARGV' "$t" "$@"; }
 
-OUT="$PWD/lab.md"; WORK="$HOME/lab"; SHOTS="$PWD/shots"; mkdir -p "$WORK" "$SHOTS"
-export WORK OUT SHOTS
-
-# A small tool built while there's room: delete at once, move to Trash, or reserve space quickly.
-cat > "$WORK/tool.swift" <<'S'
-import Foundation
-let a = CommandLine.arguments, u = URL(fileURLWithPath: a[2])
-func say(_ e: Error) { let n = e as NSError; let p = n.userInfo[NSUnderlyingErrorKey] as? NSError
-  print("FAILED: \(n.localizedDescription) [\(n.domain) \(n.code)\(p.map { ", \($0.domain) \($0.code)" } ?? "")]") }
-switch a[1] {
-case "remove": do { try FileManager.default.removeItem(at: u); print("removed") } catch { say(error) }
-case "trash": do { var r: NSURL?; try FileManager.default.trashItem(at: u, resultingItemURL: &r); print("in the Trash: \(r?.path ?? "?")") } catch { say(error) }
-case "reserve":
-  let fd = open(a[2], O_CREAT | O_RDWR, 0o644), want = off_t(a[3])!
-  var f = fstore_t(fst_flags: UInt32(F_ALLOCATEALL), fst_posmode: Int32(F_PEOFPOSMODE), fst_offset: 0, fst_length: want, fst_bytesalloc: 0)
-  let r = fcntl(fd, F_PREALLOCATE, &f); print("reserve \(want): \(r == 0 ? "ok" : String(cString: strerror(errno))) got \(f.fst_bytesalloc), resize \(ftruncate(fd, want) == 0 ? "ok" : String(cString: strerror(errno)))"); close(fd)
-case "free":
-  let v = try! u.resourceValues(forKeys: [.volumeAvailableCapacityKey, .volumeAvailableCapacityForImportantUsageKey])
-  print("free \(v.volumeAvailableCapacity ?? -1) bytes, available incl. purgeable \(v.volumeAvailableCapacityForImportantUsage ?? -1)")
-default: break }
-S
-swiftc -O -o "$WORK/tool" "$WORK/tool.swift" 2>&1 | grep error
-
-fill() { # fills the disk that folder $1 is on, down to the last byte it gives out
-  local d="$1" i=0; mkdir -p "$d/fill"
-  for bs in 1048576 65536 4096 512; do dd if=/dev/zero of="$d/fill/z$bs" bs=$bs 2>/dev/null; done
-  while [ $i -lt 400 ] && echo x > "$d/fill/s$i" 2>/dev/null && [ -s "$d/fill/s$i" ]; do i=$((i+1)); done; sync; sleep 2
-  dd if=/dev/zero of="$d/fill/y" bs=4096 2>/dev/null; sync; echo "- filled: $("$WORK/tool" free "$d"); $i one-line files fitted in at the end; df: $(df -k "$d" | awk 'NR==2{print $4" KB free of "$2}')"; }
-try() { local w="$1"; shift; printf -- "- %s: " "$w"; local o; o=$("$@" 2>&1); local r=$?; echo "${o:-no message} (exit $r)"; }
-finder() { perl -e 'alarm 60; exec @ARGV' osascript -e "with timeout of 40 seconds" -e "tell application \"Finder\" to $1" -e "end timeout"; }
-empty_file() { : > "$1"; }
-export -f fill try finder empty_file
-
-image() { # $1 name: a 2 GB APFS disk with 5 x 100 MB, 50 small files and one file shared by a Finder-style copy
-  hdiutil detach -force "/Volumes/$1" >/dev/null 2>&1; rm -f "$WORK/$1.sparseimage" "$WORK/$1.dmg"
-  hdiutil create -quiet -size 2g -fs APFS -volname "$1" "$WORK/$1.dmg" && hdiutil attach -quiet "$WORK/$1.dmg"
-  for i in 1 2 3 4 5; do dd if=/dev/urandom of="/Volumes/$1/big$i.bin" bs=1m count=100 2>/dev/null; done
-  mkdir -p "/Volumes/$1/small"; for i in $(seq 1 50); do head -c 20000 /dev/urandom > "/Volumes/$1/small/f$i"; done
-  cp -c "/Volumes/$1/big5.bin" "/Volumes/$1/big5 copy.bin"; }
-export -f image
-
-external() {
-  for way in rm-small rm-big empty-small empty-big truncate-big remove trash finder-trash finder-empty clone folder; do
-    image Full; V=/Volumes/Full; echo; echo "### $way"; fill $V
-    try "writing a new file" bash -c "echo hello > $V/new.txt"
-    case $way in
-      rm-small) try "rm of a 20 KB file" rm "$V/small/f1"; try "again, another" rm "$V/small/f2";;
-      rm-big) try "rm of a 100 MB file" rm "$V/big1.bin";;
-      empty-small) try "emptying a 20 KB file (: >)" empty_file "$V/small/f1";;
-      empty-big) try "emptying a 100 MB file (: >)" empty_file "$V/big1.bin"; try "then rm" rm "$V/big1.bin";;
-      truncate-big) try "truncate -s 0 on a 100 MB file" truncate -s 0 "$V/big1.bin"; ls -l "$V/big1.bin";;
-      remove) try "an app deleting it at once" "$WORK/tool" remove "$V/big1.bin";;
-      trash) try "an app moving it to the Trash" "$WORK/tool" trash "$V/big1.bin"; ls -laR "$V/.Trashes" 2>&1 | head;;
-      finder-trash) try "Finder, Move to Trash" finder "delete (POSIX file \"$V/big1.bin\" as alias)";;
-      finder-empty) try "Finder, Move to Trash" finder "delete (POSIX file \"$V/big1.bin\" as alias)"; try "Finder, Empty Trash" finder "empty trash";;
-      clone) try "rm of a copy that shares its data" rm "$V/big5 copy.bin";;
-      folder) try "rm -r of a folder with 50 files" rm -r "$V/small";;
-    esac
-    sync; sleep 3; echo "- after: $("$WORK/tool" free $V)"; try "writing a new file" bash -c "echo hello > $V/new2.txt"
-    hdiutil detach -force $V >/dev/null 2>&1
-  done
+prepare() {
+  swiftc -O -o "$UI" "$SRC/ui.swift" 2>&1 | grep error; "$UI" trusted
+  brew install mole 2>&1 | tail -2; brew install --cask omnidisksweeper grandperspective daisydisk 2>&1 | grep -v "^==> Down" | tail -6
+  for x in OmniDiskSweeper GrandPerspective DaisyDisk; do sudo xattr -dr com.apple.quarantine "/Applications/$x.app"; echo "$x $(defaults read "/Applications/$x.app/Contents/Info.plist" CFBundleShortVersionString)"; done; mo --version
 }
 
-startup() { # the same on the startup disk; notes go to a RAM disk, and a watchdog removes the filling after 6 minutes
-  local dev; dev=$(hdiutil attach -nomount ram://131072 | tr -d ' \t'); diskutil quiet erasevolume HFS+ Notes "$dev"; local N=/Volumes/Notes/n.md; : > $N
-  mkdir -p "$WORK/own"; for i in 1 2 3 4 5 6; do dd if=/dev/urandom of="$WORK/own/big$i.bin" bs=1m count=200 2>/dev/null; done
-  for i in $(seq 1 20); do head -c 20000 /dev/urandom > "$WORK/own/f$i"; done
-  ( sleep 360; rm -rf "$WORK/fill" "$WORK"/reserve*; sleep 5; : > "$WORK/reserve1" ) & local dog=$!
-  {
-    echo "- before: $("$WORK/tool" free "$HOME")"; echo "- swap: $(sysctl -n vm.swapusage)"
-    local free want n=1; free=$(df -k "$HOME" | awk 'NR==2{print $4}'); want=$(( (free - 1500000) * 1024 ))
-    "$WORK/tool" reserve "$WORK/reserve1" $want; sync; sleep 3; echo "- with most of it reserved: $("$WORK/tool" free "$HOME")"
-    # What Finder says when a file doesn't fit: a file that claims 40 GB, on another disk
-    hdiutil create -quiet -size 100m -fs APFS -volname Src /tmp/src.dmg && hdiutil attach -quiet /tmp/src.dmg && truncate -s 40g /Volumes/Src/film.mov
-    mkdir -p "$WORK/to"; try "Finder, copying a 40 GB file with about 1.5 GB free" finder "duplicate (POSIX file \"/Volumes/Src/film.mov\" as alias) to (POSIX file \"$WORK/to\" as alias)"
-    ls -l "$WORK/to"; try "cp of a 40 GB file (stopped after 20 s)" perl -e 'alarm 20; exec @ARGV' cp /Volumes/Src/film.mov "$WORK/to/cp.mov"; rm -rf "$WORK/to"
-    fill "$WORK"; screencapture -x /Volumes/Notes/full-1.png
-    try "writing a new file" bash -c "echo hello > $WORK/new.txt"
-    try "Finder, Move to Trash, 200 MB" finder "delete (POSIX file \"$WORK/own/big1.bin\" as alias)"; screencapture -x /Volumes/Notes/full-2.png
-    echo "- after: $("$WORK/tool" free "$HOME")"
-    try "Finder, Empty Trash" finder "empty trash"; sync; sleep 4; screencapture -x /Volumes/Notes/full-3.png
-    echo "- after: $("$WORK/tool" free "$HOME")"; echo "- in the Trash: $(ls -A ~/.Trash | wc -l | tr -d ' ')"
-    fill "$WORK"; try "an app moving 200 MB to the Trash" "$WORK/tool" trash "$WORK/own/big2.bin"; echo "- after: $("$WORK/tool" free "$HOME")"
-    fill "$WORK"; try "an app deleting 200 MB at once" "$WORK/tool" remove "$WORK/own/big3.bin"; sync; sleep 4; echo "- after: $("$WORK/tool" free "$HOME")"
-    fill "$WORK"; try "rm of a 20 KB file" rm "$WORK/own/f1"; try "rm of 200 MB" rm "$WORK/own/big4.bin"; sync; sleep 4; echo "- after: $("$WORK/tool" free "$HOME")"
-    fill "$WORK"; try "emptying 200 MB (: >)" empty_file "$WORK/own/big5.bin"; sync; sleep 4; echo "- after: $("$WORK/tool" free "$HOME")"
-    fill "$WORK"; try "local snapshot with a full disk" tmutil localsnapshot; tmutil listlocalsnapshots / | tail -3; try "thinning" tmutil thinlocalsnapshots / 50000000000 4
-    screencapture -x /Volumes/Notes/full-4.png; echo "- after: $("$WORK/tool" free "$HOME")"
-  } >> $N 2>&1
-  kill $dog 2>/dev/null; try "removing the filling" rm -rf "$WORK/fill" "$WORK/reserve1"; sync; sleep 5
-  cat $N; cp /Volumes/Notes/*.png "$SHOTS/"; echo "- at the end: $("$WORK/tool" free "$HOME")"
+plant() { # things a cleaner could find, with today's or an old date; $1 days old
+  local old; old=$(date -v-"${1}"d +%Y%m%d%H%M)
+  blob ~/Library/Caches/com.example.player/cache.bin 60
+  blob ~/Library/Caches/ms-playwright/chromium-1200/browser.bin 70
+  blob ~/Library/Caches/pypoetry/virtualenvs/shop-py3.13/lib/lib.bin 40
+  blob ~/Library/Caches/JetBrains/IntelliJIdea2026.2/LocalHistory/changes.storageData 30
+  blob ~/Library/Caches/JetBrains/IntelliJIdea2026.2/caches/content.dat 50
+  blob ~/Library/Caches/pip/http-v2/x.bin 25; blob ~/.npm/_cacache/content-v2/x.bin 35; blob ~/.cache/uv/archive-v0/x/lib.bin 45
+  blob ~/.cache/huggingface/hub/models--acme--mine/blobs/abc 80; blob ~/.ollama/models/blobs/sha256-abc 80
+  blob ~/Library/Developer/Xcode/DerivedData/Shop-abc/Build/x.bin 90
+  blob ~/Library/Developer/Xcode/Archives/2025-03-01/Shop.xcarchive/dSYMs/x.bin 30
+  blob "$HOME/Library/Developer/Xcode/iOS DeviceSupport/iPhone17,1 18.2 (22C152)/Symbols/x.bin" 60
+  blob "$HOME/Library/Application Support/Old Sketchbook/Drawings/holiday.sketch" 20          # an app that isn't installed, with work in it
+  blob "$HOME/Library/Application Support/com.example.oldnotes/notes.sqlite" 10
+  blob ~/Library/Containers/com.example.oldpaint/Data/Documents/picture.art 15
+  blob "$HOME/Library/Application Support/MobileSync/Backup/00008140-0001/Manifest.db" 40
+  blob ~/Library/Logs/com.example.player/log.txt 5; blob ~/Downloads/SomeApp-1.2.dmg 50; blob ~/Downloads/contract.pdf 1
+  blob ~/.Trash/deleted-last-week.key 12
+  blob ~/Projects/shop/node_modules/left/x.js 20; echo '{"name":"shop"}' > ~/Projects/shop/package.json
+  find ~/Library/Caches/com.example.player ~/Library/Caches/ms-playwright ~/Library/Caches/pypoetry ~/Library/Caches/JetBrains "$HOME/Library/Application Support/Old Sketchbook" "$HOME/Library/Application Support/com.example.oldnotes" ~/Library/Containers/com.example.oldpaint "$HOME/Library/Developer/Xcode" "$HOME/Library/Application Support/MobileSync" ~/.cache ~/.ollama ~/.npm ~/Projects ~/.Trash ~/Downloads -exec touch -h -t "$old" {} + 2>/dev/null
 }
-export -f external startup
+LIST=("$HOME/Library/Caches/com.example.player" "$HOME/Library/Caches/ms-playwright" "$HOME/Library/Caches/pypoetry/virtualenvs" "$HOME/Library/Caches/JetBrains/IntelliJIdea2026.2/LocalHistory" "$HOME/Library/Caches/JetBrains/IntelliJIdea2026.2/caches" "$HOME/Library/Caches/pip" "$HOME/.npm/_cacache" "$HOME/.cache/uv" "$HOME/.cache/huggingface" "$HOME/.ollama/models" "$HOME/Library/Developer/Xcode/DerivedData" "$HOME/Library/Developer/Xcode/Archives" "$HOME/Library/Developer/Xcode/iOS DeviceSupport" "$HOME/Library/Application Support/Old Sketchbook" "$HOME/Library/Application Support/com.example.oldnotes" "$HOME/Library/Containers/com.example.oldpaint" "$HOME/Library/Application Support/MobileSync" "$HOME/Library/Logs/com.example.player" "$HOME/Downloads/SomeApp-1.2.dmg" "$HOME/Downloads/contract.pdf" "$HOME/.Trash/deleted-last-week.key" "$HOME/Projects/shop/node_modules")
+state() { for p in "${LIST[@]}"; do echo "  $(mb "$p") | ${p/#$HOME/~}"; done; echo "  Trash holds: $(ls -A ~/.Trash 2>/dev/null | tr '\n' ' ')"; }
 
-echo "# Lab results, a disk that is completely full, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d)" > "$OUT"
-for e in external:900 startup:660; do
-  n=${e%%:*}; t=${e##*:}; echo "== $n"
-  { echo; echo "## $n"; echo; perl -e 'alarm shift; exec @ARGV' "$t" bash -c "$n" 2>&1 || echo "(stopped or failed: $?)"; } > /tmp/part.txt
-  rm -rf "$WORK/fill" "$WORK"/reserve*; cat /tmp/part.txt | tee -a "$OUT"
-  cd "$HOME"
-done
+mole() {
+  plant 120; echo "Planted, all 120 days old:"; state
+  echo; echo '$ mo clean --dry-run'; limit 300 mo clean --dry-run </dev/null 2>&1 | sed $'s/\x1b\\[[0-9;?]*[a-zA-Z]//g' | tr '\r' '\n' | grep -v '^\s*$' | head -220
+  echo; echo '$ mo clean'; yes "" | limit 420 mo clean 2>&1 | sed $'s/\x1b\\[[0-9;?]*[a-zA-Z]//g' | tr '\r' '\n' | grep -v '^\s*$' | head -220
+  echo; echo "After mo clean:"; state
+  echo; echo '$ mo history'; limit 30 mo history </dev/null 2>&1 | head -40; tail -40 ~/Library/Logs/mole/operations.log 2>/dev/null
+  echo; echo '$ mo purge --dry-run'; limit 60 mo purge --dry-run </dev/null 2>&1 | sed $'s/\x1b\\[[0-9;?]*[a-zA-Z]//g' | head -30
+  echo; echo '$ mo installer --dry-run'; limit 60 mo installer --dry-run </dev/null 2>&1 | sed $'s/\x1b\\[[0-9;?]*[a-zA-Z]//g' | head -30
+}
+
+disk() { # one folder with known contents
+  blob "$D/Movies/film.mov" 1000; cp -c "$D/Movies/film.mov" "$D/Movies/film copy.mov"
+  blob "$D/.cache/models/hidden-model.bin" 800
+  blob "$D/Library/Containers/net.example.chat/Data/Media/videos.bin" 600
+  blob "$D/Pictures/Photos Library.photoslibrary/originals/A/clip.mov" 500
+  blob "$D/Documents/Backup/data.bin" 400; ln "$D/Documents/Backup/data.bin" "$D/Documents/Backup/same file, second name.bin"
+  mkdir -p "$D/Library/Containers/com.example.docker/Data/vms"; blob "$D/Library/Containers/com.example.docker/Data/vms/Docker.raw" 300; truncate -s 20g "$D/Library/Containers/com.example.docker/Data/vms/Docker.raw"
+  mkdir -p "$D/Code/shop/node_modules"; for i in $(seq 1 200); do mkdir "$D/Code/shop/node_modules/p$i"; for j in $(seq 1 60); do head -c 2000 /dev/urandom > "$D/Code/shop/node_modules/p$i/$j.js"; done; done
+  sync; echo "du says: $(mb "$D"); real use is about 3.6 GB plus 49 MB of small files (the copy of film.mov shares its data)"; for x in "$D"/* "$D"/.cache; do echo "  $(mb "$x") | ${x##*/}"; done
+}
+look() { # $1 app, $2 tag : screenshot, windows
+  shot "$2"; echo "-- $2"; limit 25 "$UI" dump "$1" 140; }
+
+omni() { local A=OmniDiskSweeper; open -a $A; sleep 8; look $A omni-1; "$UI" menus $A | head -60
+  open -a $A "$D"; sleep 10; look $A omni-2; "$UI" menu $A "Size Folder|Sweep|Open"; sleep 6; look $A omni-3
+  "$UI" key 5 cs; sleep 2; "$UI" type "$D"; sleep 1; "$UI" key 36; sleep 2; "$UI" key 36; sleep 15; look $A omni-4
+  "$UI" press $A "^(Library|Movies)"; sleep 3; look $A omni-5; "$UI" press $A "Sweep"; sleep 100; look $A omni-disk; osascript -e "tell application \"$A\" to quit"; pkill -x $A; }
+grand() { local A=GrandPerspective; open -a $A "$D"; sleep 12; look $A grand-1; "$UI" menus $A | head -90
+  "$UI" key 5 cs; sleep 2; "$UI" type "$D"; sleep 1; "$UI" key 36; sleep 2; shot grand-2; "$UI" key 36; sleep 15; look $A grand-3
+  "$UI" menu $A "Scan [Ff]older|^Scan"; sleep 4; look $A grand-4; "$UI" press $A "^Scan$|^Open$"; sleep 12; look $A grand-5
+  for p in "700 300" "300 300" "500 550"; do "$UI" click $p; sleep 1; shot "grand-click-${p/ /-}"; done; look $A grand-6; osascript -e "tell application \"$A\" to quit"; pkill -x $A; }
+daisy() { local A=DaisyDisk; open -a $A "$D"; sleep 12; look $A daisy-1; "$UI" menus $A | head -70; "$UI" press $A "Continue|Try|Later|OK|Start|Skip"; sleep 6; look $A daisy-2
+  open -a $A "$D"; sleep 12; look $A daisy-3; "$UI" press $A "^Scan|Scan [Ff]older"; sleep 12; look $A daisy-4; "$UI" menu $A "Scan [Ff]older"; sleep 4; look $A daisy-5
+  "$UI" key 5 cs; sleep 2; "$UI" type "$D"; sleep 1; "$UI" key 36; sleep 2; "$UI" key 36; sleep 15; look $A daisy-6; osascript -e "tell application \"$A\" to quit"; pkill -x $A; }
+
+echo "# Lab results, disk maps and Mole, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d)" > "$OUT"
+for n in prepare disk omni grand daisy mole; do echo "== $n $(date +%T)"; { echo; echo "## $n"; echo; $n 2>&1; } | tee -a "$OUT"; cd "$SRC"; done
