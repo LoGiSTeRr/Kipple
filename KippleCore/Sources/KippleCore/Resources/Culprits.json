@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122416,
+  "catalogVersion": 2026122417,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -616,7 +616,7 @@
       "category": "aiModels",
       "symbol": "cpu",
       "summary": "AI models downloaded by Ollama. Each one is several gigabytes.",
-      "explanation": "Ollama keeps every AI model you ever pulled. The best way to remove a single model is Ollama itself (`ollama rm <name>`), because models share files. Removing the whole folder removes all models; Ollama downloads them again when you use them.",
+      "explanation": "Ollama keeps every AI model you ever pulled. The best way to remove a single model is Ollama itself (`ollama rm <name>`), because models share files. Removing the whole folder removes all models. You can download them again, but not the ones you made or imported yourself.",
       "risk": "review",
       "fix": "trash",
       "detector": "paths",
@@ -636,7 +636,7 @@
       "category": "aiModels",
       "symbol": "brain",
       "summary": "AI models downloaded by LM Studio. Often 4 to 70 GB each.",
-      "explanation": "LM Studio downloads whole AI models to run them on this Mac. They're grouped by who published them, so one folder can hold several. To remove a single model, use My Models in LM Studio. You can download them again later. Your chats are kept elsewhere and stay.",
+      "explanation": "LM Studio downloads whole AI models to run them on this Mac. They're grouped by who published them, so one folder can hold several. To remove a single model, use My Models in LM Studio. You can download them again later, but not models you made yourself. Your chats are kept elsewhere and stay.",
       "risk": "review",
       "fix": "trash",
       "detector": "paths",
@@ -843,11 +843,11 @@
     },
     {
       "id": "apple-intelligence",
-      "name": "Apple Intelligence & Siri models",
+      "name": "Apple Intelligence models",
       "category": "system",
       "symbol": "sparkles",
       "summary": "AI models macOS downloads for Apple Intelligence.",
-      "explanation": "Apple Intelligence downloads several gigabytes of AI models to work on this Mac. If you don't use it, turning it off lets macOS remove the models.",
+      "explanation": "macOS keeps several gigabytes of AI models for Apple Intelligence on this Mac. On macOS 15 and 26 you can turn it off, and macOS removes them itself. macOS 27 has no switch for that, and Kipple can't remove them either.",
       "risk": "guideOnly",
       "fix": "guide",
       "detector": "paths",
@@ -855,9 +855,9 @@
       "paths": ["/System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels"],
       "pathLabels": { "/System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels": "Apple Intelligence models" },
       "guideSteps": [
-        "Open System Settings › Apple Intelligence & Siri.",
-        "Turn off Apple Intelligence.",
-        "macOS removes the models over the next while; a restart can speed this up."
+        "On macOS 15 or 26: turn off Apple Intelligence in System Settings › Apple Intelligence & Siri. Apple doesn't say how soon the space is back, so look again in a day.",
+        "On macOS 27: turning off Siri in System Settings › Siri has freed part of the space on some Macs, but not on all.",
+        "Don't delete the folder by hand or turn off System Integrity Protection for it. It guards much more than these models."
       ],
       "minimumBytes": 0,
       "verification": "UNVERIFIED path (macOS 15.1+). If it's missing or unreadable, Kipple simply doesn't show it."

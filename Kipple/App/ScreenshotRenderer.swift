@@ -948,7 +948,7 @@ struct SampleData {
             item("Receipt_9217889.pdf", "ZipRide receipt €27.75 2026-11-02.pdf", .receipt, "ZipRide", "27.75", "€", date(2026, 11, 2)),
             item("document.pdf", "Indus Airways ticket 2026-11-16.pdf", .ticket, "Indus Airways", nil, "$", date(2026, 11, 16)),
             item("scan0004.pdf", "Contract 2026-09-01.pdf", .contract, nil, nil, "$", date(2026, 9, 1)),
-            item("statement_oct.pdf", "Northbank bank statement 2026-10-31.pdf", .bankStatement, "Northbank", nil, "$", date(2026, 10, 31)),
+            item("statement_88412.pdf", "Northbank bank statement 2026-10-31.pdf", .bankStatement, "Northbank", nil, "$", date(2026, 10, 31)),
             item("IMG_4240.HEIC", "Photo 2026-11-04 at 19.22.10.HEIC", .photo, nil, nil, "$", date(2026, 11, 4)),
             item("Screenshot 2026-11-28 at 10.14.03.png", nil, .screenshot, status: .nameKept),
             item("Notion-3.12.0.dmg", nil, .installer, status: .nameKept, size: 98_000_000),
