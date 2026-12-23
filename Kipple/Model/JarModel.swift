@@ -135,7 +135,7 @@ final class JarModel {
         static let duration: TimeInterval = 0.32
     }
 
-    enum Focus: Equatable { case safe, review, guide, apps, files, system, hidden }
+    enum Focus: Equatable { case safe, review, guide, ai, apps, files, system, hidden }
 
     private enum Change {
         case removal(removed: Set<String>, inTrash: Set<String>)
@@ -597,8 +597,9 @@ final class JarModel {
         guard let focus else { return true }
         switch (focus, stone.pebble.kind) {
         case (.safe, .found): return stone.pebble.risk == .safe
-        case (.review, .found): return stone.pebble.risk == .review
-        case (.guide, .found): return stone.pebble.risk == .guideOnly
+        case (.review, .found): return stone.pebble.risk == .review && stone.pebble.category != .aiAnalysis
+        case (.guide, .found): return stone.pebble.risk == .guideOnly && stone.pebble.category != .aiAnalysis
+        case (.ai, .found): return stone.pebble.category == .aiAnalysis
         case (.apps, .context(let id)): return id == "apps"
         case (.files, .context(let id)): return id != "apps"
         case (.system, .system): return !stone.pebble.isPrivate

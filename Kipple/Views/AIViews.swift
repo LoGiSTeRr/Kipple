@@ -122,6 +122,7 @@ struct AIPrivacyList: View {
         "Up to 8 file names from inside each",
         "Project files nearby, like package.json or .git",
         "Your license key and this Mac's scrambled ID, to check it's Pro",
+        "While it's on, about once a day: the key and that ID only, to see how many analyses are left",
     ]
 
     static let notSent = [
@@ -191,7 +192,7 @@ struct AIConsentView: View {
                     .background(Paper.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Paper.line))
 
-                Text("Sent only when you press AI analysis. Kipple's server passes it to Claude, Anthropic's AI, and keeps only a count per Mac per month. Turn it off any time in Settings.")
+                Text("Folder descriptions are sent only when you press AI analysis. While it's on, Kipple checks about once a day how many are left (license key and this Mac's scrambled ID only). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only a count per Mac per month. Turn it off any time in Settings.")
                     .font(.caption)
                     .foregroundStyle(Paper.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -260,8 +261,13 @@ struct AISettingsSection: View {
                 Text(line).foregroundStyle(Paper.muted)
             }
             DisclosureGroup("What is sent?", isExpanded: $showingSent) {
-                AIPrivacyList(stacked: true)
-                    .padding(.vertical, 6)
+                VStack(alignment: .leading, spacing: 10) {
+                    AIPrivacyList(stacked: true)
+                    Text("Folder descriptions go out only when you press AI analysis. The daily check sends no folders at all.")
+                        .font(.caption).foregroundStyle(Paper.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 6)
             }
         } header: {
             Text("AI analysis")

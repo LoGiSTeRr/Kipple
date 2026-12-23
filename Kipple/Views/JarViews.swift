@@ -84,13 +84,17 @@ struct JarHeader: View {
                             if showsCleanUp { cleanUpButton }
                             AIAnalysisControl()
                         }
+                        AICaption()
                     } else {
-                        HStack(spacing: 10) {
-                            AIAnalysisControl()
+                        HStack(alignment: .top, spacing: 10) {
+                            // The caption belongs to AI analysis: it sits under that button, not under Clean up.
+                            VStack(spacing: 5) {
+                                AIAnalysisControl()
+                                AICaption()
+                            }
                             if showsCleanUp { cleanUpButton }
                         }
                     }
-                    AICaption()
                     let more = model.safeOneByOne.filter { $0.totalBytes >= 100_000_000 }
                     if showsCleanUp, let first = more.first {
                         // Name it: "+ 2.8 GB: Wallpaper videos asks for your password. Click it in the list."
@@ -853,13 +857,17 @@ struct JarSummary: View {
     private var rows: [Row] {
         guard let report = model.report else { return [] }
         let found = report.found.filter { $0.sizeIsKnown && $0.culprit.id != PebbleBuilder.trashCulpritID }
-        func sum(_ risk: RiskLevel) -> Int64 { found.filter { $0.culprit.risk == risk }.reduce(0) { $0 + $1.totalBytes } }
+        // AI analysis has a row of its own, like its section in the list: the other rows match their sections.
+        let catalog = found.filter { !AppModel.isAI($0.culprit) }
+        func sum(_ risk: RiskLevel) -> Int64 { catalog.filter { $0.culprit.risk == risk }.reduce(0) { $0 + $1.totalBytes } }
+        let aiBytes = found.filter { AppModel.isAI($0.culprit) }.reduce(Int64(0)) { $0 + $1.totalBytes }
         let apps = report.context.first { $0.id == "apps" }?.bytes ?? 0
         let files = report.context.filter { $0.id != "apps" }.reduce(0) { $0 + $1.bytes }
         return [
             Row(title: "Safe to clean", bytes: model.safeFoundBytes, color: Paper.accent, focus: .safe, style: .safe),
             Row(title: "Yours to decide", bytes: sum(.review), color: Paper.amber, focus: .review, style: .review),
             Row(title: "Apple's own tools", bytes: sum(.guideOnly), color: Paper.guide, focus: .guide, style: .guide),
+            Row(title: "AI analysis", bytes: aiBytes, color: CulpritCategory.aiAnalysis.color, focus: .ai, style: .ai),
             Row(title: "Apps", bytes: apps, color: Color(nsColor: Paper.hex(0x9AABC6)), focus: .apps, style: .dot),
             Row(title: "Your files", bytes: files, color: Color(nsColor: Paper.hex(0xDCC08C)), focus: .files, style: .dot),
             Row(title: report.privateTitle, bytes: report.privateBytes, color: Color(nsColor: Paper.hex(0xB5AE9F)), focus: .hidden, style: .dot),
@@ -882,7 +890,7 @@ struct JarSummary: View {
 }
 
 struct LegendRow: View {
-    enum Style { case safe, review, guide, dot }
+    enum Style { case safe, review, guide, ai, dot }
     let row: JarSummary.Row
     @Environment(AppModel.self) private var model
     @State private var hovering = false
@@ -924,7 +932,7 @@ struct LegendRow: View {
 
     private var helpText: String {
         switch row.focus {
-        case .safe, .review, .guide: "Show these in the list below"
+        case .safe, .review, .guide, .ai: "Show these in the list below"
         case .apps, .files, .system, .hidden: "What is this?"
         }
     }
@@ -935,6 +943,7 @@ struct LegendRow: View {
         case .safe: jar.scrollRequest = "section-safe"
         case .review: jar.scrollRequest = "section-review"
         case .guide: jar.scrollRequest = "section-guide"
+        case .ai: jar.scrollRequest = "section-ai"
         case .apps: jar.showInfo(kind: .apps)
         case .files: jar.showInfo(kind: .files)
         case .system: jar.showInfo(kind: .system)
@@ -952,6 +961,10 @@ struct LegendRow: View {
         case .guide:
             Text("i").font(.system(size: 9, weight: .heavy, design: .serif)).foregroundStyle(.white)
                 .frame(width: 14, height: 14).background(Paper.guide, in: Circle())
+        case .ai:
+            Image(systemName: "sparkles").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
+                .frame(width: 14, height: 14).background(row.color, in: Circle())
+                .accessibilityHidden(true)
         case .dot:
             Circle().fill(row.color.gradient).frame(width: 12, height: 12)
         }

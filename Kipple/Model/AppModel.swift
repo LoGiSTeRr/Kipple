@@ -216,8 +216,6 @@ final class AppModel {
     @ObservationIgnored private var aiTask: Task<Void, Never>?
     /// True while the scan that AI analysis started first is running (Cancel stops it too).
     @ObservationIgnored private var aiStartedScan = false
-    @ObservationIgnored private var savedAIRecord: AIAnalysisRecord?
-    @ObservationIgnored private var savedAIRecordLoaded = false
     var watcher: GrowthWatcher {
         if let cachedWatcher { return cachedWatcher }
         let w = GrowthWatcher(model: self)
@@ -395,7 +393,7 @@ final class AppModel {
             do {
                 let scanned = self.withoutHidden(try await scanner.scan(progress: tracker))
                 // The last AI analysis isn't part of the catalog: its answers come back into every new report.
-                let report = await self.withSavedAIFindings(scanned)
+                let report = await self.restoreSavedAIFindings(into: scanned)
                 self.report = report
                 self.disk = report.disk ?? DiskInfo.current()
                 self.phase = .finished
@@ -1110,8 +1108,6 @@ final class AppModel {
             AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
         }.value
         aiStore.save(record)
-        savedAIRecord = record
-        savedAIRecordLoaded = true
         applyAIFindings(findings, record: record)
         aiPhase = .done
         aiTask = nil
@@ -1146,13 +1142,20 @@ final class AppModel {
         jar.load(report: merged, disk: disk, animated: true, force: true, keepCleaned: true)
     }
 
-    /// The saved analysis, back in a fresh scan's report. Folders that are gone since are dropped by build.
-    private func withSavedAIFindings(_ report: ScanReport) async -> ScanReport {
-        if !savedAIRecordLoaded {
-            savedAIRecord = aiStore.load()
-            savedAIRecordLoaded = true
+    /// Saved answers last this long. Folders change: an old "rebuildable" must not keep a folder removable.
+    static let aiRecordLifetime: TimeInterval = 30 * 86_400
+
+    /// The saved analysis, back in a fresh scan's report (at launch and after every rescan). Folders that are gone
+    /// since are dropped by build. One older than 30 days is forgotten (its file deleted) and shows nothing.
+    func restoreSavedAIFindings(into report: ScanReport) async -> ScanReport {
+        guard let record = aiStore.load() else { return report }
+        guard Date().timeIntervalSince(record.analyzedAt) <= Self.aiRecordLifetime else {
+            aiStore.save(nil)
+            aiFindings = nil
+            aiItemInfo = [:]
+            aiAnalyzedAt = nil
+            return withoutAI(report)
         }
-        guard let record = savedAIRecord else { return report }
         let findings = await Task.detached(priority: .userInitiated) {
             AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
         }.value

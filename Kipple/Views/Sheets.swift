@@ -94,7 +94,15 @@ struct CulpritDetailView: View {
                     } else {
                         RiskBadge(risk: culprit.risk)
                     }
-                    Text(culprit.category.displayName).font(.caption).foregroundStyle(Paper.muted)
+                    if isAI {
+                        // The title already says "AI analysis": the date says more than the category would.
+                        if let analyzed = model.aiAnalyzedAt {
+                            Text("Analyzed \(analyzed.formatted(.dateTime.day().month(.wide)))")
+                                .font(.caption).foregroundStyle(Paper.muted)
+                        }
+                    } else {
+                        Text(culprit.category.displayName).font(.caption).foregroundStyle(Paper.muted)
+                    }
                 }
             }
             Spacer()

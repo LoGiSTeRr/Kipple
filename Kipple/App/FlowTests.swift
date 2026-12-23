@@ -332,6 +332,22 @@ enum FlowTests {
         jar.playQueued()
         jar.filmAdvance(by: 3)
         snapshot(MainView(), model, size: CGSize(width: 980, height: 1400), to: out.appendingPathComponent("flow-ai-put-back.png"))
+
+        // 8. Saved answers come back after a rescan, but not once they're older than 30 days (folders change).
+        let storeURL = root.appendingPathComponent("ai-analysis-test.json")
+        model.aiStore = AIAnalysisStore(url: storeURL)
+        let fresh = AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: answer.verdicts)
+        model.aiStore.save(fresh)
+        let restored = await model.restoreSavedAIFindings(into: base)
+        check(restored.results.contains { $0.culprit.id == AIFindings.reviewCulpritID },
+              "a saved analysis comes back into a new scan's results")
+        let old = AIAnalysisRecord(analyzedAt: Date().addingTimeInterval(-31 * 86_400), candidates: candidates,
+                                   verdicts: answer.verdicts)
+        check(model.aiStore.save(old), "an analysis from 31 days ago is saved")
+        let expired = await model.restoreSavedAIFindings(into: base)
+        check(!expired.results.contains { AppModel.isAI($0.culprit) }, "one older than 30 days doesn't come back")
+        check(!fm.fileExists(atPath: storeURL.path), "…and its saved file is gone")
+        model.aiStore = AIAnalysisStore()
     }
 
     /// The same path, written the same way, for comparing (no trailing slash, no "/./").
