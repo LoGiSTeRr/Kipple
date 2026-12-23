@@ -154,7 +154,7 @@
 <p>The lists above don't show them, and <code>delete unavailable</code> doesn't touch them. Quit Xcode before you clear either.</p>
 <p><b>SwiftUI previews</b> keep theirs in <code>~/<wbr>Library/<wbr>Developer/<wbr>Xcode/<wbr>UserData/<wbr>Previews</code>. This deletes them all, and the next preview makes a new one. On Apple's forum someone's folder went <a href="https://developer.apple.com/forums/thread/682439">from 110 to 6 GB</a>:</p>
 <pre><code>xcrun simctl --set previews delete all</code></pre>
-<p><b>Tests that run in parallel</b> use clones in <code>~/<wbr>Library/<wbr>Developer/<wbr>XCTestDevices</code>. This deletes them, but don't expect as much as <code>du</code> says. One developer removed 371 clones that added up to 1.4 TB, and <a href="https://backspace.tedydev.com/guides/mac-system-data/">free space stayed at 18 GB</a>. Clones share their data with the original.</p>
+<p><b>Tests that run in parallel</b> use clones in <code>~/<wbr>Library/<wbr>Developer/<wbr>XCTestDevices</code>. This deletes them, but don't expect as much as <code>du</code> says. One developer removed 371 clones that added up to 1.4 TB, and <a href="https://backspace.tedydev.com/guides/mac-system-data/">free space stayed at 18 GB</a>. Clones share their data with the original. It's the same with <a href="/guides/does-deleting-duplicates-free-up-space-mac">copies you make in Finder</a>.</p>
 <pre><code>xcrun simctl --set testing delete all</code></pre>
 
 <h2 id="prevent">How do you stop them piling up?</h2>

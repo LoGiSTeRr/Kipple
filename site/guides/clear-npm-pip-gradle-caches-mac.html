@@ -157,7 +157,7 @@
 
 <h2 id="less">Why did you get less space back than it said?</h2>
 <p>Because some of these tools share files with your projects. pnpm, uv and Bun don't copy a package into each project. On a Mac they make <a href="https://pnpm.io/settings/node-modules#packageimportmethod">a clone</a>, which takes no space of its own, and conda does something similar with <a href="https://docs.conda.io/projects/conda/en/stable/user-guide/configuration/custom-env-and-pkg-locations.html">hard links</a>. <code>du</code> counts the clones as if they were full copies. Clear the cache, and the data stays on your disk for as long as a project uses it.</p>
-<p>So the space comes back when both are gone: the cache and the old project's <code>node_modules</code> or <code>.venv</code>. It's the same reason why deleting a duplicate can free nothing.</p>
+<p>So the space comes back when both are gone: the cache and the old project's <code>node_modules</code> or <code>.venv</code>. It's the same reason why <a href="/guides/does-deleting-duplicates-free-up-space-mac">deleting a duplicate can free nothing</a>.</p>
 <p>If you cleared npm, pip or Homebrew, which don't work this way, and free space still hasn't moved, look for <a href="/guides/mac-storage-still-full-after-deleting-files">what else can hold on to deleted files</a>. If you use Time Machine, it's usually the snapshots it keeps for up to a day.</p>
 
 <h2 id="projects">What frees space for longer than a cache?</h2>
