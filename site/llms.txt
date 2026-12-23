@@ -29,4 +29,6 @@
 - [Is it safe to delete the Containers folder?](https://kippleclean.app/guides/is-it-safe-to-delete-containers-folder-mac): It looks like a cache and it isn't. How to find the app that fills it, what to clean instead and which folders can go.
 - [Why is my Mac's storage still full after I deleted files?](https://kippleclean.app/guides/mac-storage-still-full-after-deleting-files): Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.
 - [Can I delete the Mac wallpaper videos?](https://kippleclean.app/guides/mac-wallpaper-videos-taking-up-space): Where macOS keeps its 4K aerial videos, how to delete them, and the second setting that brings them back.
+- [What can I safely delete from the Mac Library folder?](https://kippleclean.app/guides/what-can-i-delete-from-mac-library-folder): The whole map of ~/Library: a verdict for each folder, what you'd lose, and how big each one is on a clean Mac.
+- [Why is System Data so big on my Mac?](https://kippleclean.app/guides/why-is-system-data-so-big-on-mac): What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.
 <!-- /guides -->

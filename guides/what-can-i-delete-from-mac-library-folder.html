@@ -1,0 +1,166 @@
+<!--
+{
+  "title": "What Can I Safely Delete From the Mac Library Folder?",
+  "h1": "What can I safely delete from the <span class=\"ac\">Mac Library folder?</span>",
+  "description": "A verdict for each folder in ~/Library: what can go, what is your call, what to leave, and the two that delete your files from the cloud as well.",
+  "cluster": "safe",
+  "pillar": true,
+  "order": 1,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Never the whole folder: it holds your mail, messages, passwords and iCloud files. What can go, one piece at a time: app caches, old logs, Xcode's build files and downloaded iPhone updates. Application Support, Containers and Group Containers are usually the biggest, and only parts of them can go. Don't delete anything in Mobile Documents or CloudStorage to save space, because it disappears from iCloud, OneDrive, Google Drive or Dropbox too.",
+  "facts": [
+    ["Where it is", "<code>~/Library</code>, hidden in your home folder"],
+    ["Delete all of it?", "Never"],
+    ["Where the space is", "Application Support, Containers, Group Containers, Caches, and Developer if you use Xcode"],
+    ["Most dangerous", "<code>Mobile Documents</code> and <code>CloudStorage</code>: what you delete there also leaves the cloud"]
+  ],
+  "card": "The whole map of ~/Library: a verdict for each folder, what you'd lose, and how big each one is on a clean Mac.",
+  "faq": [
+    { "q": "Can I delete the whole Library folder and start fresh?", "a": "No. Your mail, chats, passwords and the data of every app would go with it, and your apps would open as if they were new. Only what's also in iCloud, on a server or in a backup would come back." },
+    { "q": "Can I delete the folders of apps I no longer have?", "a": "Yes, once you've looked inside for work only that app could open. An app leaves files in five or more places in Library, so it helps to know <a href=\"/guides/find-leftovers-of-deleted-mac-apps\">where a deleted app's files stay behind</a>." },
+    { "q": "Is Library the reason System Data is so big?", "a": "Partly, on many Macs. macOS puts whatever it can't sort into another category under System Data, and <a href=\"https://eclecticlight.co/2025/12/20/explainer-storage-settings/\">caches are among it</a>. So are things outside Library, such as Time Machine's local copies. Here's <a href=\"/guides/why-is-system-data-so-big-on-mac\">everything that counts as System Data</a>." }
+  ],
+  "related": ["can-i-delete-application-support-folder", "is-it-safe-to-delete-caches-on-mac", "is-it-safe-to-delete-containers-folder-mac", "can-i-delete-group-containers-mac"],
+  "checked": "On December 24, 2026, what each folder is for was checked in documentation from Apple, Google, Microsoft, Dropbox, Mozilla and Unity. Apple doesn't describe many of these folders (Metadata, Biome, Trial, ScreenRecordings, HTTPStorages, WebKit, the hidden Messages photo library): for those the page relies on the articles and single reports it links to. Sizes on a clean Mac were measured on test Macs with macOS 15.8.3 and 26.7.3. We had no Mac with macOS 27 to look at, and we deleted none of these folders except Xcode's build files to see what breaks.",
+  "cta": { "h": "See what's big in your Library, by name", "p": "Open Kipple and app caches, iPhone backups, Xcode's files, WhatsApp's photos and leftovers of deleted apps are listed with their size and what you'd lose. Looking is free." }
+}
+-->
+<p>If your Library takes 60 or 300 GB, don't go through it name by name. <a href="#open-library-sort">Sort it by size</a> and look at the top five folders. Most of the others are tiny: on two clean test Macs, everything in Library apart from programming tools came to roughly 1 to 2 GB.</p>
+
+<h2>How do you tell a safe folder from a dangerous one?</h2>
+<p>Ask where a second copy would come from. The answer puts every folder in Library into one of four groups:</p>
+<ul>
+<li><b>An app can make it or download it again.</b> Caches, logs and build files. These can go.</li>
+<li><b>You made it, or someone sent it to you.</b> Mail, chats, notes, saved games, passwords. Delete those only inside the app that shows them to you.</li>
+<li><b>It's a window onto a cloud.</b> Delete a file here and it's deleted there.</li>
+<li><b>It's macOS's own.</b> Small on most Macs, so there's nothing to win. Leave it.</li>
+</ul>
+<p>If a folder fits none of these, leave it until you know <a href="/guides/what-is-this-folder-on-my-mac">what an unknown folder belongs to</a>.</p>
+
+<h2>What's in each Library folder, and can it go?</h2>
+<p>"Your call" means that parts of a folder can go and the rest can't. "Leave it" means you don't delete there in Finder, even when the folder is huge.</p>
+
+<h3>The folders that get big</h3>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>What's in it, and what you'd lose</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th><code>Caches</code></th><td>Copies that apps make again. A few folders hold more than that, such as InDesign's rescue files</td><td><span class="v v-safe">Safe</span> One app at a time, with that app closed. First look at <a href="/guides/is-it-safe-to-delete-caches-on-mac">the caches you shouldn't delete</a>.</td></tr>
+<tr><th><code>Application Support</code></th><td>Your apps' own data: iPhone backups, bookmarks, games, projects</td><td><span class="v v-care">Your call</span> Never the whole folder. <a href="/guides/can-i-delete-application-support-folder">Some of its biggest parts</a> can go.</td></tr>
+<tr><th><code>Containers</code></th><td>A private folder for each app, with things like sticky notes and virtual machines</td><td><span class="v v-care">Your call</span> Clean up inside the app. Here's <a href="/guides/is-it-safe-to-delete-containers-folder-mac">how to see whose container is big</a>.</td></tr>
+<tr><th><code>Group Containers</code></th><td>What apps from one maker share: WhatsApp chats, Outlook mail, Apple's Notes</td><td><span class="v v-care">Your call</span> Free the space in the app. The names are codes, so check <a href="/guides/can-i-delete-group-containers-mac">which app each one belongs to</a>.</td></tr>
+<tr><th><code>Developer</code></th><td>Xcode's files. Build files come back: on a test Mac we deleted 439 MB of them, and the next build made 440 MB. Archives of your apps and the data in simulated iPhones don't</td><td><span class="v v-care">Your call</span> Parts of it: <a href="/guides/what-can-developers-delete-on-mac">what's safe to clear for developers</a>. Remove <a href="/guides/how-to-delete-old-ios-simulators">old iPhone simulators</a> with Apple's own tool.</td></tr>
+<tr><th><code>Mobile Documents</code><br>Finder shows it as iCloud Drive</th><td>Your iCloud Drive, with your Desktop and Documents if you keep them in iCloud. What you take out of it is <a href="https://support.apple.com/guide/mac-help/work-with-folders-and-files-in-icloud-drive-mchl1a02d711/mac">removed from iCloud Drive on all your devices</a></td><td><span class="v v-keep">Leave it</span> To save space, Control-click a file in iCloud Drive and choose <b>Remove Download</b>. The file stays in iCloud. More on <a href="/guides/does-icloud-drive-take-up-space-on-mac">the space iCloud Drive takes</a>.</td></tr>
+<tr><th><code>CloudStorage</code></th><td>OneDrive, Google Drive, Dropbox and others. What you put in the Trash from here goes in the trash <a href="https://support.google.com/drive/answer/2375102">"everywhere"</a>, in Google's words. <a href="https://support.microsoft.com/en-us/onedrive/delete-files-or-folders-in-onedrive">OneDrive</a> and <a href="https://help.dropbox.com/delete-restore/delete-files">Dropbox</a> do the same</td><td><span class="v v-keep">Leave it</span> Each app has a command that <a href="/guides/onedrive-google-drive-dropbox-mac-storage">frees the space and keeps the file online</a>.</td></tr>
+<tr><th><code>Messages</code></th><td>Your chats, with photos and files people sent you</td><td><span class="v v-keep">Leave it</span> Delete in Messages. If you use Messages in iCloud, that <a href="https://support.apple.com/guide/messages/delete-messages-and-conversations-icht1035/mac">deletes it from your iPhone too</a>, so read up on <a href="/guides/can-i-delete-messages-attachments-mac">Messages attachments</a> first.</td></tr>
+<tr><th><code>Photos</code></th><td>Not your photo library: <a href="/guides/photos-library-so-big-with-icloud-photos">that one</a> is in Pictures. In here is a hidden library with <a href="https://eclecticlight.co/2025/12/12/did-you-know-your-photos-are-being-syndicated/">the pictures and videos from your chats in Messages</a>. It was 1.1 GB on one Mac, and people report tens of GB</td><td><span class="v v-keep">Leave it</span> The expert who traced it strongly advises against deleting it: Messages could lose its pictures. Delete the ones you don't need in Messages.</td></tr>
+<tr><th><code>Mail</code></th><td>The mail Apple's Mail has downloaded. Mailboxes under <b>On My Mac</b> <a href="https://support.apple.com/guide/mail/create-or-delete-mailboxes-mlhlp1021/mac">exist only here</a></td><td><span class="v v-keep">Leave it</span> Delete mail in Mail. It doesn't always notice what you remove in Finder.</td></tr>
+<tr><th><code>ScreenRecordings</code></th><td>Recordings of your screen that never got saved, for example after a crash. One Mac had <a href="https://hkdocs.com/en/blog/2026/01/14/recover-mac-disk-space-screenrecordings/">109 GB in three files</a></td><td><span class="v v-care">Your call</span> Play them first. They're your own videos, and nothing brings them back.</td></tr>
+<tr><th><code>iTunes</code></th><td>In <code>iPhone Software Updates</code>, the <a href="https://everywherefast.com/blog/ipsw-location-mac">iPhone systems your Mac downloaded</a> for an update. Several GB each</td><td><span class="v v-safe">Safe</span> Only the files ending in <code>.ipsw</code>. Your backups aren't here: see <a href="/guides/can-i-delete-old-iphone-backups-on-mac">which iPhone backups you still need</a>.</td></tr>
+<tr><th><code>Logs</code></th><td>Notes apps keep for finding faults, and crash reports in <code>DiagnosticReports</code>. Under 1 MB on our test Macs. On a Mac set up from an older one, log folders <a href="https://eclecticlight.co/2025/01/28/please-dont-delete-your-logs/">can hold years of them, several GB in all</a></td><td><span class="v v-safe">Safe</span> Quit the app first. Keep the recent ones while you're sorting out a problem with it.</td></tr>
+<tr><th><code>Metadata</code></th><td>What Spotlight has noted about your mail and documents. About 400 MB on a clean Mac. It can run wild: on one Mac, <code>SpotlightKnowledgeEvents</code> in here <a href="https://darthnull.org/spotlight-update-15.4.1/">reached 37 GB</a> and grew back after it was deleted</td><td><span class="v v-care">Your call</span> Only if it's many GB. Update macOS first: an update emptied it on that Mac. If it's still big, open it and move the big folder inside to the Trash. <a href="https://www.macworld.com/article/3193334/system-freezes-plagued-my-mac-for-months-a-simple-fix-finally-solved-it.html">A Macworld editor</a> removed <code>CoreSpotlight</code> without trouble. Spotlight may find less for a while.</td></tr>
+<tr><th><code>Android</code></th><td>Google's tools for making Android apps, about 15 GB on our test Macs. They can be downloaded again</td><td><span class="v v-care">Your call</span> Remove versions you don't use in Android Studio, under <a href="https://developer.android.com/studio/intro/update"><b>Tools › SDK Manager</b></a>.</td></tr>
+<tr><th><code>pnpm</code>, <code>Python</code>, <code>R</code></th><td>Packages you installed for programming</td><td><span class="v v-care">Your call</span> You can install them again, but your scripts stop until you do. For pnpm and pip, use <a href="/guides/clear-npm-pip-gradle-caches-mac">each tool's own cleaning command</a>.</td></tr>
+</tbody>
+</table></div>
+<p>AI models from Ollama and LM Studio aren't in Library at all. They sit in hidden folders beside it, and this is <a href="/guides/delete-ai-models-on-mac">how to find and delete them</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk, knows more than a dozen things in Library by name, such as app caches, Xcode's files, iPhone backups, WhatsApp's photos and leftovers of deleted apps. Seeing how big each one is and what you'd lose is free, and moving things to the Trash from the app is part of Pro, though never from cloud folders or Messages. It doesn't list Metadata, ScreenRecordings, iPhone updates or Android's tools, so look for those yourself.</p>
+
+<h3>Folders that can hold the only copy of something</h3>
+<p class="gnote gwarn">Most of these are small, so deleting them wins you nothing. Once the Trash is empty, what's in them is gone unless you have a backup.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>What's in it</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th><code>Keychains</code></th><td>Passwords, keys and certificates. What doesn't sync with iCloud is only here</td><td><span class="v v-keep">Leave it</span> Delete single passwords in the Passwords app.</td></tr>
+<tr><th><code>Autosave Information</code></th><td><a href="https://developer.apple.com/documentation/foundation/filemanager/searchpathdirectory/autosavedinformationdirectory">Documents your apps saved for you</a>, including ones you never saved yourself</td><td><span class="v v-keep">Leave it</span> Open the app and save what you need.</td></tr>
+<tr><th><code>Preferences</code></th><td>The settings of your apps. In some games also your progress, because the Unity engine <a href="https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/playerprefs">keeps what a game remembers about you here</a></td><td><span class="v v-keep">Leave it</span> One app's file, and only when its maker tells you to.</td></tr>
+<tr><th><code>Safari</code></th><td>Bookmarks, Reading List and history</td><td><span class="v v-keep">Leave it</span> Clear your history in Safari.</td></tr>
+<tr><th><code>Thunderbird</code></th><td>If you use Thunderbird, <a href="https://support.mozilla.org/en-US/kb/profiles-where-thunderbird-stores-user-data">all your mail, passwords and settings</a>. This one gets big</td><td><span class="v v-keep">Leave it</span> Delete mail in Thunderbird, then choose <a href="https://everywherefast.com/blog/thunderbird-profile-location-mac"><b>File › Compact Folder</b></a>.</td></tr>
+<tr><th><code>Shortcuts</code>, <code>Services</code></th><td>Shortcuts you built, and Quick Actions you made in Automator</td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th><code>KeyboardServices</code>, <code>Spelling</code></th><td>Your <a href="https://everywherefast.com/blog/text-replacements-location-mac">text replacements</a> and the words you taught your Mac</td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th><code>Calendars</code>, <code>Reminders</code>, <code>Accounts</code></th><td>Data of Calendar and Reminders, and the accounts from System Settings. On macOS 15 the <a href="https://everywherefast.com/blog/calendar-data-location-mac">events themselves</a> are in Group Containers</td><td><span class="v v-keep">Leave it</span> Delete events and accounts where you see them.</td></tr>
+<tr><th><code>Cookies</code>, <code>HTTPStorages</code>, <code>WebKit</code></th><td><a href="https://fresh.ist/library/http-storages/">Your sign-ins</a>, and what web pages inside apps have stored. Some guides call this a cache, but it can include <a href="https://fresh.ist/library/webkit/">drafts that were never sent to a server</a></td><td><span class="v v-keep">Leave it</span> You'd have to sign in to your apps again, and a draft could be gone.</td></tr>
+</tbody>
+</table></div>
+
+<h3>Add-ons you can remove one at a time</h3>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>What's in it</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th><code>Fonts</code></th><td>Fonts <a href="https://support.apple.com/guide/font-book/change-font-book-settings-fntbk1004/mac">installed for you alone</a>. Documents that use them look different without them</td><td><span class="v v-care">Your call</span> Remove them <a href="https://support.apple.com/guide/font-book/remove-deactivate-or-activate-fonts-fntb2bcb512d/mac">in Font Book</a>, which moves them to the Trash.</td></tr>
+<tr><th><code>LaunchAgents</code></th><td>Small files that start helpers when you log in</td><td><span class="v v-care">Your call</span> Turn the helper off first, in <b>System Settings › General › <a href="https://support.apple.com/guide/mac-help/mtusr003/mac">Login Items &amp; Extensions</a></b>. Delete the file only if its app is gone.</td></tr>
+<tr><th><code>PreferencePanes</code>, <code>Screen Savers</code>, <code>Input Methods</code></th><td>Extra settings screens, screen savers and ways of typing you've added</td><td><span class="v v-care">Your call</span> The ones you know and don't use.</td></tr>
+<tr><th><code>Audio</code>, <code>ColorSync</code></th><td>Plug-ins for music apps, and color profiles for your screen or printer</td><td><span class="v v-care">Your call</span> A song made with a plug-in still needs it.</td></tr>
+<tr><th><code>Internet Plug-Ins</code></th><td>Browser add-ons from years ago. Safari <a href="https://support.apple.com/en-us/102343">no longer supports most of them</a></td><td><span class="v v-safe">Safe</span></td></tr>
+<tr><th><code>Saved Application State</code></th><td><a href="https://fresh.ist/caches/saved-application-state/">Which windows were open</a>, so an app can bring them back</td><td><span class="v v-safe">Safe</span> Save your open documents first. There's hardly anything to win: it's a few MB.</td></tr>
+</tbody>
+</table></div>
+
+<h3>Apple's own folders</h3>
+<p>Leave <code>Biome</code>, <code>Trial</code>, <code>IntelligencePlatform</code>, <code>DuetExpertCenter</code>, <code>Suggestions</code>, <code>PersonalizationPortrait</code>, <code>Assistant</code> and <code>Daemon Containers</code>. Most of them hold what macOS <a href="https://keith.github.io/xcode-man-pages/intelligenceplatformd.8.html">has worked out about you and your Mac</a> for Siri, search and suggestions. None was over 150 MB on our test Macs, and Trial, for one, <a href="https://eclecticlight.co/2022/03/31/what-is-triald-and-why-is-it-taking-so-much-disk-space/">comes back when you delete it</a>.</p>
+<p>Biome is the one that has run away: it took <a href="https://talk.macpowerusers.com/t/really-66gb-of-biome-something-must-be-wrong/32746">66 GB on one Mac</a> in 2023. If yours is that big, restart first. As a last resort you can move what's inside it to the Trash, which <a href="https://eclecticlight.co/2022/06/27/biome-isnt-about-biometrics-but-suggestions/">shouldn't lose any of your data</a>, according to a Mac expert who took it apart.</p>
+
+<h2>How big are these folders on a clean Mac?</h2>
+<p>Compare yours with two test Macs that nobody uses day to day. Whatever is far above these sizes comes from your apps, your files or a fault.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th class="num">macOS 15.8</th><th class="num">macOS 26.7</th></tr></thead>
+<tbody>
+<tr><th><code>Caches</code></th><td class="num">431 MB</td><td class="num">459 MB</td></tr>
+<tr><th><code>Metadata</code></th><td class="num">364 MB</td><td class="num">400 MB</td></tr>
+<tr><th><code>DuetExpertCenter</code></th><td class="num">142 MB</td><td class="num">141 MB</td></tr>
+<tr><th><code>Containers</code></th><td class="num">87 MB</td><td class="num">87 MB</td></tr>
+<tr><th><code>Group Containers</code></th><td class="num">34 MB</td><td class="num">36 MB</td></tr>
+<tr><th><code>Biome</code></th><td class="num">13 MB</td><td class="num">58 MB</td></tr>
+<tr><th><code>IntelligencePlatform</code></th><td class="num">under 9 MB</td><td class="num">61 MB</td></tr>
+<tr><th><code>Trial</code></th><td class="num">under 9 MB</td><td class="num">35 MB</td></tr>
+<tr><th><code>Application Support</code></th><td class="num">10 MB</td><td class="num">479 MB</td></tr>
+<tr><th><code>Logs</code></th><td class="num">0.1 MB</td><td class="num">0.2 MB</td></tr>
+</tbody>
+<caption>Measured on December 23, 2026 on two Macs set up for building software. More than half of Caches belongs to programming tools.</caption>
+</table></div>
+
+<h2>Which of the three Library folders are you in?</h2>
+<p>Look at the start of the path. Everything above is about the first one.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>Whose it is</th><th>Can you delete in it?</th></tr></thead>
+<tbody>
+<tr><th><code>~/Library</code></th><td>Yours. The <code>~</code> stands for your home folder</td><td><span class="v v-care">Your call</span> As in the map above.</td></tr>
+<tr><th><code>/Library</code></th><td><a href="https://support.apple.com/en-bh/guide/mac-help/glos5b6dba24/mac">Shared by everyone who uses this Mac</a></td><td><span class="v v-keep">Leave it</span> Apart from <a href="/guides/mac-wallpaper-videos-taking-up-space">Apple's old wallpaper videos</a> and sounds for Logic or GarageBand.</td></tr>
+<tr><th><code>/System/Library</code></th><td>macOS itself</td><td><span class="v v-keep">Leave it</span> macOS <a href="https://support.apple.com/en-us/102149">protects it</a>, even from administrators.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="open-library-sort">How do you open Library and sort it by size?</h2>
+<p>Finder hides the folder, and it doesn't add up sizes until you ask. These steps change nothing in Library itself.</p>
+<ol>
+<li>Click the desktop, hold <kbd>Option</kbd>, open the <b>Go</b> menu and choose <a href="https://support.apple.com/guide/mac-help/mchlp1236/mac"><b>Library</b></a>.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>.</li>
+<li>Click the <b>Size</b> heading and wait until the numbers have filled in.</li>
+<li>If you want Library to stay visible, choose <b>Go › Home</b>, then <b>View › Show View Options</b>, and tick <a href="https://support.apple.com/en-bh/guide/mac-help/glos5b6dba24/mac"><b>Show Library Folder</b></a>.</li>
+</ol>
+<p>Two dashes where a size should be mean that Finder <a href="https://www.macrumors.com/how-to/reveal-finder-folder-sizes-macos/">hasn't added the folder up</a>.</p>
+<p>A disk app or Terminal can show Mail, Messages or Safari as empty, or answer "Operation not permitted". Nothing is broken. macOS keeps those folders private until you allow the app in <b>System Settings › Privacy &amp; Security › Full Disk Access</b>. Allow only an app you trust, because it can then read your mail and messages too.</p>
+
+<h2>How do you delete something from Library safely?</h2>
+<p class="gnote gwarn">The Trash is no safety net for Mobile Documents and CloudStorage. A file you put in the Trash from there leaves the cloud and your other devices at the same time.</p>
+<p>These steps are for what the map marks as "Safe", and for the parts you've decided on under "Your call". If the map tells you to use an app instead, do that. Take one app and one folder at a time:</p>
+<ol>
+<li>Quit the app with <kbd>Command</kbd> <kbd>Q</kbd>.</li>
+<li>Drag its one folder to the Trash.</li>
+<li>Open the app and see that your things are still there.</li>
+<li>Use your Mac for a few days.</li>
+<li>Empty the Trash. The space comes back only now, and this can't be undone.</li>
+</ol>
+<p>The page on caches goes through <a href="/guides/is-it-safe-to-delete-caches-on-mac#how-do-you-clear-a-cache-without-breaking-the-app">the same steps in detail</a>. Skip the commands some guides have you paste into Terminal. They delete at once, without the Trash.</p>
+<p>If the Trash is empty and your Mac is as full as before, there are <a href="/guides/mac-storage-still-full-after-deleting-files">other things that hold on to space</a>.</p>
+
+<h2>An app broke after I deleted something from Library. What now?</h2>
+<p>Quit the app and don't empty the Trash. Nearly everything can be put back while it's still in there. Reinstalling the app won't help, because your data was in Library and not in the app.</p>
+<ol>
+<li>Open the Trash, select the folder and choose <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac"><b>File › Put Back</b></a>. If a new folder with the same name is in the way, move that one to your desktop first.</li>
+<li>Restart your Mac and open the app.</li>
+<li>If the Trash is already empty, <a href="https://support.apple.com/guide/mac-help/restore-files-mh11422/mac">restore that one folder with Time Machine</a>, with the app closed. Caches aren't in the backup. Most apps make them again.</li>
+<li>If files are missing from iCloud Drive, sign in at iCloud.com. Its <a href="https://support.apple.com/guide/icloud/recover-deleted-files-mmae56ea1ca5/icloud">Recently Deleted folder</a> keeps them for 30 days. For OneDrive, Google Drive and Dropbox, look in the trash on their websites.</li>
+</ol>
+<p>Without a backup, sign in to the app again. What it keeps on a server comes back, such as mail from most accounts. What existed only on this Mac doesn't.</p>
+<p>And if Library turns out to be small, your space is somewhere else. Go on with <a href="/guides/mac-storage-full-but-cant-find-files">where to look when the disk is full and you can't find the files</a>.</p>
