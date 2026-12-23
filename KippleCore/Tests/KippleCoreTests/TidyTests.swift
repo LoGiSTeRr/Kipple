@@ -270,6 +270,79 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(Classifier.cleanedOrganization("Western Power bill"), "Western Power")
     }
 
+    /// Found by running Kipple over 135 real and sample invoices: it named one after a year ("$2,014.00"), others after
+    /// the day of a date ("EUR 05.03.2018" gave €5.03) or a company's share capital. No amount is better than a wrong one.
+    func testATotalNeedsEvidence() {
+        func total(_ text: String) -> String? { Classifier.amount(in: text)?.formatted }
+        XCTAssertEqual(total("TOTAL AMOUNT DUE ON August 3 , 2014 $4.11\nCredits $0.00\nUsage $2.22"), "$4.11", "not the year")
+        XCTAssertNil(total("Rent 2026 EUR 05.03.2018\nAmounts in EUR"), "the day of a date")
+        XCTAssertNil(total("Service A €30.00\nService B €25.00"), "nothing says which one it is")
+        XCTAssertNil(total("Free SAS, capital 3 441 812 €\nShipping €4.10\nItem €12.50"), "a share capital")
+        XCTAssertEqual(total("Quantity 1\n€ 593,36 € 124,61\n€ 717,97\n€ 9,32"), "€717.97", "net plus 21% tax adds up to it")
+        XCTAssertEqual(total("Netto 180,76\nVersand 5,80\nUSt 20,16\nRabatt 9,07\nAlles in EUR\n177,49\n20,16\n197,65"), "€197.65",
+                       "two tax rates: the parts stand next to it")
+        XCTAssertEqual(total("Paint 24.99\nBrush 8.50\nTotal £33.49\nCash 40.00\nChange 6.51"), "£33.49", "not what was handed over")
+        XCTAssertEqual(total("Regular price $60.00\nTotal $45.00"), "$45.00")
+        XCTAssertEqual(total("Amounts in EUR\nFactuur totaal 49,99"), "€49.99", "the currency stands elsewhere")
+        XCTAssertEqual(total("Room Rs 1939 x 1 night\nPaid (Rs 1939)"), "₹1,939.00")
+        XCTAssertEqual(total("Total......33.49 £"), "£33.49")
+        XCTAssertEqual(total("Total 1 234,56 €"), "€1,234.56")
+        XCTAssertNil(total("Gutschrift\nGesamt 30,00 €"), "a credit note isn't a bill")
+        XCTAssertEqual(TotalFinder.amounts(in: "10,00 € 1,90 € 11,90 €").map(\.cents), [1000, 190, 1190])
+        XCTAssertEqual(TotalFinder.amounts(in: "Qty 2 €5,00 €10,00").map(\.cents), [500, 1000])
+        XCTAssertEqual(TotalFinder.amounts(in: "14:22 12/08/2026 RE-20140519 21% CHF1'250.00").map(\.cents), [125000])
+    }
+
+    /// The same run named invoices after a product in the list, the reader, a city, a country and the word "Ltd".
+    func testTheSenderNeedsEvidence() {
+        func sender(_ lines: String..., kind: FileKind = .invoice) -> String? {
+            SenderFinder.sender(in: lines.joined(separator: "\n"), kind: kind)
+        }
+        XCTAssertEqual(sender("FACTUUR.", "Anna Keller Molenweg 32 1025 RX Amsterdam", "Artikel Microsoft Office Home",
+                              "Blauwtje B.V. Weena 664 3012 CN Rotterdam www.tabletkopen.nl", "KvK Rotterdam 1234 BTW NL81"), "Blauwtje",
+                       "the shop, not a product it sells")
+        XCTAssertEqual(sender("Brightwell Studio Ltd", "Payslip", "Employee: Anna Keller", kind: .payslip), "Brightwell Studio")
+        XCTAssertEqual(sender("Riverside Clinic", "Department of Cardiology", "9 October 2026", "Dear Ms Keller,", kind: .medical), "Riverside Clinic",
+                       "the clinic, not the patient")
+        XCTAssertEqual(sender("Northline Railways", "E-ticket", "Passenger: Anna Keller", "Leeds to London", kind: .ticket), "Northline Railways")
+        XCTAssertEqual(sender("Mill Lane Hardware", "18 Mill Lane, Leeds", "RECEIPT", "Total £33.49", kind: .receipt), "Mill Lane Hardware")
+        XCTAssertEqual(sender("INVOICE", "Bill to:", "Meadow Bakery Ltd", "12 High Street", "From:", "Pixel & Pine Studio", "VAT number GB12"),
+                       "Pixel & Pine Studio", "not the customer")
+        XCTAssertEqual(sender("Meadow Bakery Ltd", "12 High Street", "Invoice 2026-14",
+                              "Pixel and Pine Ltd, Company number 1234567, VAT number GB99"), "Pixel and Pine", "the one with the company number")
+        XCTAssertEqual(sender("Anna Keller", "18 Mill Lane", "Your electricity bill", "Western Power", "www.westernpower.com"), "Western Power")
+        XCTAssertEqual(sender("Factuur 77", "IBAN : FR76 101", "Titulaire du compte : ROMARINE"), "Romarine")
+        XCTAssertNil(sender("Bank statement", "Account holder: Anna Keller", kind: .bankStatement), "that's the reader")
+        XCTAssertNil(sender("INVOICE", "Invoice number 77", "Total due $96.00"))
+        XCTAssertNil(sender("Factuuradres", "Meadow Bakery Ltd", "Factuur 12", "Totaal € 49,99"), "only the customer is named")
+        XCTAssertNil(sender("RESIDENTIAL TENANCY AGREEMENT", "between Martin Hale (the Landlord) and Anna Keller (the Tenant).",
+                            "the property at 18 Mill Lane, Leeds.", kind: .contract))
+    }
+
+    /// An invoice was dated by its due date, and 8-9-2022 on a Dutch invoice became 9 August.
+    func testTheDateIsTheDocumentsOwn() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        func day(_ text: String) -> String? {
+            Classifier.documentDate(in: text, now: now).map { date in
+                let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
+                return "\(c.year!)-\(c.month!)-\(c.day!)"
+            }
+        }
+        XCTAssertEqual(day("Due Date: 04/14/2023\nInvoice Date: 03/20/2023"), "2023-3-20")
+        XCTAssertEqual(day("Vervaldatum 22-9-2022\nFactuur datum 8-9-2022"), "2022-9-8", "22-9 shows the day comes first")
+        XCTAssertEqual(day("12/08/2026 14:22\nTotal £33.49"), "2026-8-12", "pounds: the day comes first")
+        XCTAssertEqual(day("Rechnung vom 05.03.2018"), "2018-3-5")
+        XCTAssertEqual(day("Order date: 2 March 2026\nInvoice 77, 5 March 2026"), "2026-3-5")
+    }
+
+    func testRowsPutALabelNextToItsAmount() {
+        func piece(_ text: String, _ x: CGFloat, _ y: CGFloat) -> (text: String, frame: CGRect) { (text, CGRect(x: x, y: y, width: 50, height: 10)) }
+        // Stored label by label, then amount by amount, and the amounts sit a little lower.
+        let rows = FileReader.joinRows([piece("Net", 10, 100), piece("Total", 10, 80), piece("€ 10,00", 300, 98), piece("€ 12,10", 300, 78)])
+        XCTAssertEqual(rows, "Net    € 10,00\nTotal    € 12,10")
+        XCTAssertEqual(TotalFinder.total(in: "Net\nTotal\n€ 10,00\n€ 12,10", rows: rows)?.money.formatted, "€12.10")
+    }
+
     func testIgnoresFutureAndAncientDates() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         XCTAssertNil(Classifier.documentDate(in: "Valid until 3 January 2099", now: now))

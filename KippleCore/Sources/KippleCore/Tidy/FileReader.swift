@@ -16,19 +16,23 @@ public struct FileFacts: Sendable, Equatable {
     public var downloadedFrom: [String]
     /// Text read from inside the file: PDF text, or text recognised in a scan or photo.
     public var text: String
+    /// The same text row by row, as it stands on the page: "Total" and its amount share a line even when the file
+    /// stores them far apart. Empty when the file has no pages (plain text, Word).
+    public var rows: String
     /// When a photo was taken (from the camera's own record).
     public var photoDate: Date?
     public var isScreenshot: Bool
     public var pageCount: Int?
 
     public init(url: URL, size: Int64 = 0, created: Date? = nil, modified: Date? = nil, downloadedFrom: [String] = [],
-                text: String = "", photoDate: Date? = nil, isScreenshot: Bool = false, pageCount: Int? = nil) {
+                text: String = "", rows: String = "", photoDate: Date? = nil, isScreenshot: Bool = false, pageCount: Int? = nil) {
         self.url = url
         self.size = size
         self.created = created
         self.modified = modified
         self.downloadedFrom = downloadedFrom
         self.text = text
+        self.rows = rows
         self.photoDate = photoDate
         self.isScreenshot = isScreenshot
         self.pageCount = pageCount
@@ -58,18 +62,23 @@ public enum FileReader {
 
         let type = facts.type
         if type?.conforms(to: .pdf) == true {
-            let (text, pages) = pdfText(url)
+            let (text, rows, pages) = pdfText(url)
             facts.text = text
+            facts.rows = rows
             facts.pageCount = pages
             // A scanned PDF has no text layer: read the first page as an image.
             if text.trimmingCharacters(in: .whitespacesAndNewlines).count < 20, let image = pdfFirstPageImage(url) {
-                facts.text = recognizeText(in: image)
+                let read = readImage(image)
+                facts.text = read.text
+                facts.rows = read.rows
             }
         } else if type?.conforms(to: .image) == true {
             facts.photoDate = photoDate(url)
             // A giant image (a 300 MB TIFF, a panorama) is fully decoded just to shrink it: not worth it for a name.
             if facts.size <= 80_000_000, let image = loadImage(url, maxPixel: 2_000) {
-                facts.text = recognizeText(in: image)
+                let read = readImage(image)
+                facts.text = read.text
+                facts.rows = read.rows
             }
         } else if let type, type.conforms(to: .plainText) || type.conforms(to: .commaSeparatedText) {
             facts.text = plainText(url)
@@ -77,6 +86,7 @@ public enum FileReader {
             facts.text = richText(url)
         }
         facts.text = String(facts.text.prefix(maxTextLength))
+        facts.rows = String(facts.rows.prefix(maxTextLength * 2))
         return facts
     }
 
@@ -112,14 +122,40 @@ public enum FileReader {
 
     // MARK: Text
 
-    static func pdfText(_ url: URL, maxPages: Int = 3) -> (String, Int?) {
-        guard let document = PDFDocument(url: url) else { return ("", nil) }
-        var text = ""
+    static func pdfText(_ url: URL, maxPages: Int = 3) -> (text: String, rows: String, pages: Int?) {
+        guard let document = PDFDocument(url: url) else { return ("", "", nil) }
+        var text = "", rows = ""
         for index in 0..<min(document.pageCount, maxPages) {
-            text += (document.page(at: index)?.string ?? "") + "\n"
+            guard let page = document.page(at: index) else { continue }
+            text += (page.string ?? "") + "\n"
+            rows += pageRows(page) + "\n"
             if text.count > maxTextLength { break }
         }
-        return (text, document.pageCount)
+        return (text, rows, document.pageCount)
+    }
+
+    /// The page's text in the order a person reads it: row by row, left to right.
+    static func pageRows(_ page: PDFPage) -> String {
+        // On a page stored sideways, "same height" would mean "same column". The plain text has to do there.
+        guard page.rotation == 0, let everything = page.selection(for: page.bounds(for: .mediaBox)) else { return "" }
+        return joinRows(everything.selectionsByLine().compactMap { line in
+            line.string.map { (text: $0, frame: line.bounds(for: page)) }
+        })
+    }
+
+    /// Pieces of text at the same height become one line, with a wide gap between them. Heights grow upwards.
+    static func joinRows(_ pieces: [(text: String, frame: CGRect)]) -> String {
+        var rows: [(middle: CGFloat, height: CGFloat, pieces: [(text: String, x: CGFloat)])] = []
+        for piece in pieces.sorted(by: { $0.frame.midY > $1.frame.midY }) {
+            let text = piece.text.components(separatedBy: .newlines).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+            guard !text.isEmpty else { continue }
+            if let last = rows.last, abs(last.middle - piece.frame.midY) < 0.5 * min(last.height, piece.frame.height) {
+                rows[rows.count - 1].pieces.append((text, piece.frame.minX))
+            } else {
+                rows.append((piece.frame.midY, piece.frame.height, [(text, piece.frame.minX)]))
+            }
+        }
+        return rows.map { row in row.pieces.sorted { $0.x < $1.x }.map(\.text).joined(separator: "    ") }.joined(separator: "\n")
     }
 
     static func pdfFirstPageImage(_ url: URL) -> CGImage? {
@@ -150,15 +186,18 @@ public enum FileReader {
     /// On-device text recognition (Vision). Works offline on every Mac running macOS 14.
     /// Reads in the person's own languages first, then English, and lets Vision detect the language too,
     /// so a German, French or Japanese receipt isn't read as garbled English.
-    public static func recognizeText(in image: CGImage) -> String {
+    public static func recognizeText(in image: CGImage) -> String { readImage(image).text }
+
+    /// The text of a scan or photo, and the same text row by row.
+    static func readImage(_ image: CGImage) -> (text: String, rows: String) {
         let languages = recognitionLanguages
-        if let text = try? recognize(image, languages: languages) { return text }
+        if let read = try? recognize(image, languages: languages) { return read }
         // If Vision refuses that language list, read the way it does by default rather than not at all.
-        if !languages.isEmpty, let text = try? recognize(image, languages: []) { return text }
-        return ""
+        if !languages.isEmpty, let read = try? recognize(image, languages: []) { return read }
+        return ("", "")
     }
 
-    static func recognize(_ image: CGImage, languages: [String]) throws -> String {
+    static func recognize(_ image: CGImage, languages: [String]) throws -> (text: String, rows: String) {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
@@ -166,8 +205,23 @@ public enum FileReader {
         if !languages.isEmpty { request.recognitionLanguages = languages }
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         try handler.perform([request])
-        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-        return lines.joined(separator: "\n")
+        let read = (request.results ?? []).compactMap { line in
+            line.topCandidates(1).first.map { (text: $0.string, line: line) }
+        }
+        let width = CGFloat(image.width), height = CGFloat(image.height)
+        // A page that lies at an angle: turn every line back by the tilt most of them share, so rows stay rows.
+        let tilts = read.filter { $0.text.count >= 6 }.map { piece in
+            atan2((piece.line.topRight.y - piece.line.topLeft.y) * height, (piece.line.topRight.x - piece.line.topLeft.x) * width)
+        }.sorted()
+        let tilt = tilts.isEmpty ? 0 : tilts[tilts.count / 2]
+        let rows = joinRows(read.map { piece in
+            let middle = CGPoint(x: (piece.line.topLeft.x + piece.line.bottomLeft.x) / 2 * width,
+                                 y: (piece.line.topLeft.y + piece.line.bottomLeft.y) / 2 * height)
+            let tall = hypot((piece.line.topLeft.x - piece.line.bottomLeft.x) * width, (piece.line.topLeft.y - piece.line.bottomLeft.y) * height)
+            let x = middle.x * cos(tilt) + middle.y * sin(tilt), y = middle.y * cos(tilt) - middle.x * sin(tilt)
+            return (text: piece.text, frame: CGRect(x: x, y: y - tall / 2, width: 1, height: tall))
+        })
+        return (read.map(\.text).joined(separator: "\n"), rows)
     }
 
     /// The languages Vision reads in, worked out once: the Mac's preferred languages Vision supports, then English.

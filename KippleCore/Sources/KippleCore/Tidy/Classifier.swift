@@ -1,5 +1,4 @@
 import Foundation
-import NaturalLanguage
 import UniformTypeIdentifiers
 
 /// What a file is, in words a person would use.
@@ -142,8 +141,9 @@ public enum Classifier {
 
         // Paperwork: decide by what the text says.
         let canBePaperwork = typeKind == .document || typeKind == .image
+        let total = canBePaperwork ? TotalFinder.total(in: text, rows: facts.rows) : nil
         if canBePaperwork, !lower.isEmpty,
-           let found = paperworkKind(lower, name: facts.baseName, hasTotal: totalAmount(in: text) != nil) {
+           let found = paperworkKind(lower, name: facts.baseName, hasTotal: total?.isStated == true) {
             insight.kind = found.0
             insight.confidence = min(1, 0.45 + 0.2 * Double(found.1))
             insight.reasons.append("Mentions \(hitWords(lower, for: found.0).prefix(2).map { "\"\($0)\"" }.joined(separator: " and "))")
@@ -153,14 +153,14 @@ public enum Classifier {
 
         if insight.kind.isPaperwork {
             switch insight.kind {
-            case .invoice, .receipt: insight.amount = amount(in: text)
-            // Only a stated total: the largest number on a ticket or booking is often something else.
-            case .ticket, .booking: insight.amount = totalAmount(in: text)
+            case .invoice, .receipt: insight.amount = total?.money
+            // Only a stated total: a single number on a ticket or booking is often something else.
+            case .ticket, .booking: insight.amount = total?.isStated == true ? total?.money : nil
             // A statement's or payslip's numbers are balances and salaries, not a total worth showing.
             default: insight.amount = nil
             }
-            insight.date = documentDate(in: text, now: now)
-            insight.organization = organization(facts: facts, text: text)
+            insight.date = documentDate(in: facts.rows.isEmpty ? text : facts.rows, now: now)
+            insight.organization = organization(facts: facts, text: text, kind: insight.kind)
             if insight.amount != nil { insight.reasons.append("Found a total") }
             if insight.organization != nil { insight.reasons.append("Found who it's from") }
         } else if insight.kind == .photo || insight.kind == .screenshot {
@@ -310,61 +310,12 @@ public enum Classifier {
 
     // MARK: Amount
 
-    static let currencySymbols = ["€", "$", "£", "¥", "₹", "CHF", "USD", "EUR", "GBP", "CAD", "AUD", "SEK", "NOK", "DKK", "PLN"]
-
-    /// The total: an amount on a line that says "total"/"amount due", else the largest amount.
-    public static func amount(in text: String) -> Money? {
-        let candidates = amountCandidates(in: text)
-        if let total = candidates.filter(\.1).map(\.0).max(by: { $0.amount < $1.amount }) { return total }
-        return candidates.map(\.0).max { $0.amount < $1.amount }
-    }
-
-    /// Only an amount on a line that says it's the total. Nil when no line does.
-    static func totalAmount(in text: String) -> Money? {
-        amountCandidates(in: text).filter(\.1).map(\.0).max(by: { $0.amount < $1.amount })
-    }
-
-    /// Every amount in the text, and whether its line says it's the total.
-    static func amountCandidates(in text: String) -> [(Money, Bool)] {
-        guard !text.isEmpty else { return [] }
-        let lines = text.components(separatedBy: .newlines)
-        let totalWords = ["total", "amount due", "balance due", "grand total", "gesamt", "summe", "montant", "importe", "to pay", "amount paid"]
-        var candidates: [(Money, Bool)] = []
-        for line in lines {
-            let lowered = line.lowercased()
-            let isTotal = totalWords.contains { lowered.contains($0) } && !lowered.contains("subtotal")
-            for money in amounts(in: line) { candidates.append((money, isTotal)) }
-        }
-        return candidates
-    }
-
-    /// Compiled once: amounts are looked for on every line of every file, and compiling per line was most of the
-    /// time Tidy spent outside OCR. NSRegularExpression is immutable and safe to share across threads.
-    nonisolated(unsafe) static let amountPatterns: [NSRegularExpression] = {
-        let symbols = currencySymbols.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
-        let number = #"(\d{1,3}(?:[.,' ]\d{3})*(?:[.,]\d{2})|\d+(?:[.,]\d{2})?)"#
-        return [
-            "(\(symbols))\\s?\(number)",   // €42.10, CHF 1'250.00
-            "\(number)\\s?(\(symbols))",   // 42,10 €
-        ].compactMap { try? NSRegularExpression(pattern: $0) }
-    }()
-
-    static func amounts(in line: String) -> [Money] {
-        var out: [Money] = []
-        for (index, regex) in amountPatterns.enumerated() {
-            let range = NSRange(line.startIndex..., in: line)
-            for match in regex.matches(in: line, range: range) {
-                guard let r1 = Range(match.range(at: 1), in: line), let r2 = Range(match.range(at: 2), in: line) else { continue }
-                let (symbol, raw) = index == 0 ? (String(line[r1]), String(line[r2])) : (String(line[r2]), String(line[r1]))
-                if let value = parseNumber(raw), value > 0 { out.append(Money(amount: value, currency: symbol)) }
-            }
-        }
-        return out
-    }
+    /// The document's total, or nil when nothing shows which amount that is. See `TotalFinder`.
+    public static func amount(in text: String) -> Money? { TotalFinder.total(in: text)?.money }
 
     /// "1,234.56", "1.234,56", "1'234.56", "42,10" → Decimal.
     static func parseNumber(_ raw: String) -> Decimal? {
-        var s = raw.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "'", with: "")
+        var s = raw.filter { !" '’\u{00A0}\u{202F}".contains($0) }
         let lastComma = s.lastIndex(of: ","), lastDot = s.lastIndex(of: ".")
         if let c = lastComma, let d = lastDot {
             // Whichever comes last is the decimal separator.
@@ -382,22 +333,8 @@ public enum Classifier {
 
     // MARK: Date
 
-    /// The first plausible date written in the document (not in the future, not before 1990).
-    static func documentDate(in text: String, now: Date) -> Date? {
-        guard !text.isEmpty, let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) else { return nil }
-        let earliest = Date(timeIntervalSince1970: 631_152_000) // 1990-01-01
-        let latest = now.addingTimeInterval(400 * 86_400)
-        let head = String(text.prefix(3_000))
-        for match in detector.matches(in: head, range: NSRange(head.startIndex..., in: head)) {
-            guard let date = match.date, date > earliest, date < latest else { continue }
-            // Only real dates: the text must show a year that matches. Phrases like "until 3" or "10:30"
-            // are turned into today's date by NSDataDetector and must be ignored.
-            let snippet = (head as NSString).substring(with: match.range)
-            guard writtenYearMatches(snippet, date) else { continue }
-            return date
-        }
-        return nil
-    }
+    /// The day the document carries, not in the future and not before 1990. See `DateFinder`.
+    static func documentDate(in text: String, now: Date) -> Date? { DateFinder.date(in: text, now: now) }
 
     static func writtenYearMatches(_ snippet: String, _ date: Date) -> Bool {
         let year = Calendar(identifier: .gregorian).component(.year, from: date)
@@ -459,42 +396,35 @@ public enum Classifier {
         return false
     }
 
-    static func organization(facts: FileFacts, text: String) -> String? {
+    static func organization(facts: FileFacts, text: String, kind: FileKind = .invoice) -> String? {
         // A seller's own site names it; a payment processor's site doesn't (siteName gives nil for those),
         // so the document's text decides. If the text only names the processor, there's no sender.
         if let fromSite = facts.downloadedFrom.lazy.compactMap(siteName).first { return fromSite }
-        let head = String(text.prefix(1_500))
-        guard !head.isEmpty else { return nil }
-        let tagger = NLTagger(tagSchemes: [.nameType])
-        tagger.string = head
-        var found: String?
-        tagger.enumerateTags(in: head.startIndex..<head.endIndex, unit: .word, scheme: .nameType,
-                             options: [.omitWhitespace, .omitPunctuation, .joinNames]) { tag, range in
-            if tag == .organizationName, let name = cleanedOrganization(String(head[range])), !isPaymentProcessor(name) {
-                found = name
-                return false
-            }
-            return true
-        }
-        return found
+        return SenderFinder.sender(in: text, kind: kind)
     }
 
     /// Words a document's heading is made of, never part of who sent it ("INVOICE", "Receipt", "Total due").
     static let documentWords: Set<String> = [
         "invoice", "invoices", "receipt", "receipts", "bill", "statement", "order", "orders", "total", "due", "tax",
         "date", "number", "no", "amount", "payment", "paid", "quote", "estimate", "ticket", "booking", "confirmation",
-        "page", "subtotal", "vat", "from", "to", "the",
+        "page", "subtotal", "vat", "from", "to", "the", "original", "copy", "duplicate", "retail", "commercial", "proforma",
+        "customer", "account", "summary", "details", "agreement", "contract", "payslip", "salary", "letter", "form", "user", "manual",
+        "guide", "policy", "certificate", "report", "e-ticket", "boarding", "welcome", "hello", "dear", "thank", "thanks",
+        "name", "address", "guest", "your", "our", "my", "this", "passenger", "employee", "period", "terms", "conditions",
+        "rechnung", "rechnungen", "rechnungsnr", "rechnungsdatum", "quittung", "lieferschein", "angebot", "gutschrift", "mahnung", "seite",
+        "kopie", "kunde", "kunden", "factuur", "factuurnummer", "factuuradres", "kwitantie", "bon", "facture", "factures", "avoir", "reçu",
+        "devis", "factura", "recibo", "fattura", "ricevuta", "fatura", "faktura", "kvitto",
     ]
 
     /// The tagger sometimes calls a document's heading an organization: "INVOICE" or "INVOICE Northwind Hosting".
     /// Drop document words from the edges; nothing left means it wasn't a sender.
-    static func cleanedOrganization(_ raw: String) -> String? {
+    static func cleanedOrganization(_ raw: String, maxLength: Int = 40) -> String? {
         var words = raw.split(whereSeparator: { $0.isWhitespace }).map(String.init)
         let isDocWord = { (w: String) in documentWords.contains(w.lowercased().trimmingCharacters(in: .punctuationCharacters)) }
         while let first = words.first, isDocWord(first) { words.removeFirst() }
         while let last = words.last, isDocWord(last) { words.removeLast() }
         let name = words.joined(separator: " ")
-        return name.count >= 2 && name.count <= 40 ? name : nil
+        return name.count >= 2 && name.count <= maxLength ? name : nil
     }
 
     /// "https://www.amazon.de/gp/css/..." → "Amazon". Hosting sites and payment processors
