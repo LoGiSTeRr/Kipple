@@ -1,0 +1,114 @@
+<!--
+{
+  "title": "Can I Delete Old iPhone Backups on My Mac?",
+  "h1": "Can I delete <span class=\"ac\">old iPhone backups</span> on my Mac?",
+  "description": "Yes, if a newer backup exists or everything has moved to another phone. How to tell whose backup each coded folder is, and delete it with a way back.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 5,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Yes, if you have a newer backup of that phone, or the phone is gone and you have everything from it elsewhere. Nothing changes on your iPhone or in iCloud. But a deleted backup can't be recovered, and for a phone that was lost or broke it may hold the only copy of its photos and chats. So first find out which phone and which date each backup belongs to. The folders only show a code.",
+  "facts": [
+    ["Where they are", "<code>~/Library/Application Support/MobileSync/Backup</code>"],
+    ["What changes on your iPhone", "Nothing"],
+    ["Can it be undone?", "Only if you use the Trash, until it's emptied"],
+    ["Comes back?", "Only if you back up to this Mac again"]
+  ],
+  "card": "Which phone each coded folder belongs to, which backup to keep, and the one way to delete that you can undo.",
+  "faq": [
+    { "q": "What is the .ipsw file in iOS Files?", "a": "A downloaded iPhone or iPad update, not a backup. These files are in <code>~/Library/iTunes/iPhone Software Updates</code>, or in <code>iPad Software Updates</code> beside it. One found on macOS 26 <a href=\"https://talk.tidbits.com/t/iphone-backup-file/33354\">was 10 GB</a>. Once the phone is up to date, move the file to the Trash. Finder <a href=\"https://helpdeskgeek.com/what-are-ipsw-files-and-should-you-delete-them/\">downloads it again</a> if it ever needs it." },
+    { "q": "Can I look inside a backup before I delete it?", "a": "Not with Finder: the files in it have codes for names too. An app such as iMazing can <a href=\"https://imazing.com/guides/how-to-view-contents-of-iphone-ipads-backup\">open a backup and show what's in it</a>. Restoring it to a spare iPhone also works, but that <a href=\"https://imazing.com/guides/how-to-restore-an-iphone-ipad-or-ipod-touch-from-an-itunes-backup\">replaces everything on that iPhone</a>." },
+    { "q": "Why is one backup so big?", "a": "It holds nearly everything on the phone that <a href=\"https://support.apple.com/en-us/108771\">isn't already in iCloud</a>. Without iCloud Photos, that includes every photo and video. One writer found <a href=\"https://cleanmymac.com/blog/what-are-ios-files-on-mac\">121 GB of iOS Files</a> on one Mac." }
+  ],
+  "related": ["mac-storage-full-but-cant-find-files", "can-i-delete-application-support-folder", "photos-library-so-big-with-icloud-photos", "mac-storage-still-full-after-deleting-files"],
+  "checked": "On December 24, 2026, what a backup holds, how long iCloud keeps one and the menu names were read in Apple's current articles and its guides for macOS 27 and iOS 27. What the windows show comes from screenshots other sites published: macOS 15 and 26 for Storage settings, macOS 26 for Manage Backups, macOS 15 for Info.plist. Apple's advice on copying backups is from a 2020 version of its article, which no longer says it. Our test Macs have no iPhone backups, so we haven't deleted or restored one ourselves.",
+  "cta": { "h": "See whose backup it is", "p": "Open Kipple and each iPhone or iPad backup is listed with the device's name, the date and its size, instead of a code. Looking is free." }
+}
+-->
+<h2 id="keep">Which backups can you delete, and which should you keep?</h2>
+<p>That depends on where else your things are. A backup is a copy of one phone on one day. Once a newer copy exists, or everything has moved to another phone, the old one has done its job.</p>
+<div class="gtable"><table>
+<thead><tr><th>The backup is of</th><th>Delete it?</th><th>Check this first</th></tr></thead>
+<tbody>
+<tr><th>The phone you use now, and there's a newer one</th><td><span class="v v-safe">Safe</span></td><td>That the newer one is really there. On the phone, <b>Settings › your name › iCloud › iCloud Backup</b> shows when it <a href="https://support.apple.com/guide/iphone/back-up-iphone-iph3ecf67d29/ios">was last backed up</a>. The old backup may still hold things you've deleted from the phone since.</td></tr>
+<tr><th>The phone you use now, and it's the only one</th><td><span class="v v-keep">Leave it</span></td><td>To get rid of it, <a href="#stop">back up to iCloud</a> first. Backing up to this Mac again only updates this same backup.</td></tr>
+<tr><th>A phone you sold or replaced</th><td><span class="v v-care">Your call</span></td><td>Look on your current phone for your oldest photos, messages, WhatsApp chats and voice memos. If they're all there, the backup can go.</td></tr>
+<tr><th>A phone that was lost, stolen or broke before you moved everything</th><td><span class="v v-keep">Leave it</span></td><td>This may be the only copy. It can still <a href="https://support.apple.com/en-us/108771">be put on another iPhone</a>.</td></tr>
+<tr><th>Any phone, but you've forgotten its password</th><td><span class="v v-care">Your call</span></td><td>Try all your old passwords. Without the right one, <a href="https://support.apple.com/en-us/108313">it can't be restored</a>.</td></tr>
+</tbody>
+</table></div>
+<h3>Don't count on an old phone's backup in iCloud</h3>
+<p>It doesn't stay there. When a phone stops backing up to iCloud, Apple keeps its last backup <a href="https://support.apple.com/en-us/108922">for 180 days</a>. If the phone was sold or broke a year ago, the backup on your Mac may be the last one. To see what iCloud still has, open <b>System Settings › your name › iCloud › Manage › Backups</b> on your Mac.</p>
+<h3>Keep one with a lock</h3>
+<p>If you want to keep one backup of a phone, look for a lock next to its name in the <b>Manage Backups</b> list, described below. It marks a backup made with a password. Only those include <a href="https://support.apple.com/en-us/108353">your saved passwords, Health data and call history</a>. Write the password down: without it the backup is worthless.</p>
+<p>Is it a backup of a phone you still use? Then right-click it in that list and choose <a href="https://support.apple.com/en-us/108809"><b>Archive</b></a>. Otherwise your next backup to this Mac replaces it.</p>
+
+<h2 id="which">Which phone does each backup belong to?</h2>
+<p>The folder's name won't tell you. It's <a href="https://imazing.com/guides/how-to-find-your-itunes-backup-location">the phone's own ID</a>, such as <code>00008110-000A1B2C3D4E5F60</code>. Storage settings may not tell you either. In published screenshots, one Mac shows <a href="https://cleanmymac.com/blog/what-are-ios-files-on-mac">the phone's name</a> there and another <a href="https://mackeeper.com/blog/ios-files-taking-up-space-on-mac/">only the code</a>. The date next to it, <b>Last Accessed</b>, doesn't have to be the day of the backup.</p>
+<h3>If you have any iPhone or iPad at hand</h3>
+<ol>
+<li>Connect it to your Mac with a cable and select it in Finder's sidebar. It doesn't have to be the old phone.</li>
+<li>Click <b>General</b>, then <b>Manage Backups</b>. You see <a href="https://9to5mac.com/2020/01/15/how-to-delete-iphone-backups-mac-macos-catalina/">every iPhone and iPad backup on this Mac</a>, with its name and date.</li>
+<li>Right-click a backup and choose <a href="https://support.apple.com/en-us/108809"><b>Show In Finder</b></a>. Now you know which code belongs to it.</li>
+</ol>
+<h3>If you don't</h3>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>~/Library/Application Support/MobileSync/Backup</code>.</li>
+<li>Open one of the folders, click the file <code>Info.plist</code> once and press <kbd>Space</kbd>. This only shows the file. Don't move or rename anything inside the folder.</li>
+<li>Look for the three lines below. If a long list of apps comes first, scroll past it.</li>
+</ol>
+<div class="gtable"><table>
+<caption>Pictures of the file: <a href="https://flaviocopes.com/apps/tutorials/where-are-iphone-backups-mac/">a sample backup on macOS 15</a>, by Flavio Copes</caption>
+<thead><tr><th>Look for</th><th>What it says</th></tr></thead>
+<tbody>
+<tr><th><code>Device Name</code></th><td>What the phone was called, such as Anna's iPhone</td></tr>
+<tr><th><code>Last Backup Date</code></th><td>The day of the backup, year first: <code>2025-08-03</code> is August 3, 2025</td></tr>
+<tr><th><code>Product Type</code></th><td>The model, in Apple's own numbering. <code>iPhone14,4</code> is an iPhone 13 mini, not a 14. <a href="https://theapplewiki.com/wiki/Models">Look yours up</a></td></tr>
+</tbody>
+</table></div>
+<p>Does Terminal or another app show this folder as empty? macOS <a href="https://reincubate.com/support/how-to/how-to-access-itunes-backups-macos-mojave/">hides your backups from apps</a> until you give them Full Disk Access. Finder can open it.</p>
+<p>Kipple, a Mac app that shows what fills your disk, reads <code>Info.plist</code> for you and lists each backup with the device's name, model, date and size. It needs Full Disk Access for this. Looking is free. Removing them there is part of Pro: nothing is selected until you choose it, and backups go to the Trash first.</p>
+<figure><img src="/assets/guides/kipple-iphone-backups.webp" alt="Kipple listing two backups by name: Anna's iPhone, backed up in March 2026, and an old iPad from June 2022. Neither is selected" width="660" height="629" loading="lazy"><figcaption>Kipple with sample data: names and dates in place of the codes.</figcaption></figure>
+<h3>Why are there several?</h3>
+<p>Backing up the same phone again <a href="https://imazing.com/guides/how-to-find-your-itunes-backup-location">updates its one folder</a>. A new phone has a new code, so it gets a folder of its own, and the old phone's stays until you delete it. If you see the same code twice, once with <a href="https://deciphertools.com/blog/where-are-iphone-backups/">a date and time at the end</a>, both are the same phone at different moments.</p>
+
+<h2 id="delete">How do you delete an old backup?</h2>
+<p>You can do it in three places, and only one of them lets you change your mind.</p>
+<div class="gtable"><table>
+<thead><tr><th>Where</th><th>What you see</th><th>Can you undo it?</th></tr></thead>
+<tbody>
+<tr><th>The <code>Backup</code> folder in Finder</th><td>Codes</td><td>Yes, until you empty the Trash</td></tr>
+<tr><th><b>Manage Backups</b> in Finder, with a device connected</th><td>Names and dates</td><td>No</td></tr>
+<tr><th><b>iOS Files</b> in Storage settings</th><td>Sizes, and names or only codes</td><td>No</td></tr>
+</tbody>
+</table></div>
+<p class="gnote gwarn">Apple says it plainly: <a href="https://support.apple.com/en-us/108809">after you delete a backup, you can't recover it</a>. If this one could hold the last photos from a phone you no longer have, use the Trash and give yourself a few weeks.</p>
+<h3>With a way back: move it to the Trash</h3>
+<ol>
+<li>Open the <code>Backup</code> folder as described above and select the folder you matched to the old phone.</li>
+<li>Drag the whole folder to the Trash. Don't pick files out of it. A backup with parts missing may not work.</li>
+<li>When you're sure you miss nothing, empty the Trash. Only then does the space come back. Under <b>Finder › Settings › Advanced</b> you can see whether it <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac">empties itself after 30 days</a>.</li>
+</ol>
+<p>Changed your mind? Select the folder in the Trash and choose <b>File › Put Back</b>. A backup that was moved works again <a href="https://web.archive.org/web/20210113190431/https://support.apple.com/en-us/HT204215">once it's back in its old place</a>.</p>
+<h3>For good: Storage settings or Manage Backups</h3>
+<ol>
+<li>Open <b>System Settings › General › Storage</b> and click the ⓘ next to <a href="https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/mac"><b>iOS Files</b></a>.</li>
+<li>Select the backup. If you see a code, compare it with the one you matched.</li>
+<li>Click <b>Delete…</b> and confirm. It's deleted immediately.</li>
+</ol>
+<p>Or right-click the backup in the <b>Manage Backups</b> list and choose <b>Delete</b>. You see its name there, so it's harder to pick the wrong one.</p>
+<p>If your Mac is just as full afterwards, Time Machine may still be holding on to the backup. Here's <a href="/guides/mac-storage-still-full-after-deleting-files">how to see whether deleted files have really given their space back</a>.</p>
+
+<h2 id="wrong">Can you get a deleted backup back?</h2>
+<p>From the Trash, yes. If it isn't there and you use Time Machine, look in your backups. It <a href="https://web.archive.org/web/20210113190431/https://support.apple.com/en-us/HT204215">copies your iPhone backups along with your home folder</a>. Open the <code>Backup</code> folder in Finder, open Time Machine, go back to a day before you deleted it and <a href="https://support.apple.com/guide/mac-help/restore-files-mh11422/mac">restore the folder</a>. If it only happened today, one of <a href="/guides/delete-time-machine-local-snapshots">the hourly snapshots on your Mac</a> may have it, even without the backup disk. So don't clear those now.</p>
+<p>Otherwise the backup is gone. If you still have the phone, you haven't lost what's on it. Back it up today.</p>
+
+<h2 id="move">Can you keep iPhone backups on an external disk?</h2>
+<p>You can keep a copy there, but Finder always backs up to <a href="https://imazing.com/guides/how-to-find-your-itunes-backup-location">the same folder on your Mac</a>. Copy the whole <code>Backup</code> folder to the disk, as <a href="https://web.archive.org/web/20210113190431/https://support.apple.com/en-us/HT204215">Apple used to advise</a>. Compare both sizes with <b>File › Get Info</b> before you delete anything on the Mac. To use a backup again, copy its folder back to where it was. And look after that disk: a backup made without a password isn't protected.</p>
+<p>Some guides replace the folder with a link to the external disk, called a symlink. <a href="https://www.imore.com/how-move-your-iphone-or-ipad-backups-external-hard-drive">iMore, which explains the trick</a>, warns that you'll get an error when the disk isn't connected. Apple's old article said never to move the folder to an external drive. For something you may need on the day your phone breaks, we'd leave it.</p>
+
+<h2 id="stop">How do you stop backups from filling your Mac again?</h2>
+<p>Let the phone back up to iCloud. Connect it, select it in Finder, click <b>General</b> and choose <a href="https://support.apple.com/guide/mac-help/mchla3c8ed03/mac"><b>Back up your most important data on your iPhone to iCloud</b></a>. Only <a href="https://support.apple.com/en-us/108047">5 GB of iCloud storage is free</a>, so check on the phone that the first backup went through. Then delete the one on your Mac.</p>
+<p>Staying with the Mac is fine too. Photos and messages that sync with iCloud <a href="https://support.apple.com/en-us/108771">aren't copied into the backup</a>, so it may be smaller than your phone. Just delete the old phone's backup each time you've settled into a new one.</p>
+<p>Were the backups small, or is there nothing in iOS Files? Then look at <a href="/guides/can-i-delete-application-support-folder">what else apps keep in Application Support</a>.<span data-when-live="mac-storage-full-but-cant-find-files"> There's also a guide to <a href="/guides/mac-storage-full-but-cant-find-files">big files that don't show up when you search</a>.</span></p>

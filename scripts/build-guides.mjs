@@ -157,7 +157,11 @@ function article(g, all) {
   const faq = (g.faq ?? []).map(({ q, a }) => ({ q, a: softBreaks(linkLive(a, bySlug)) }));
   const answer = linkLive(g.answer, bySlug);
   if (faq.length) toc.push(["questions", "Common questions"]);
+  // The guides it names, as far as they're live. Fewer than three: more from the same topic, then the main guides.
   const related = g.related.map((s) => bySlug.get(s)).filter(Boolean);
+  for (const x of [...all.filter((x) => x.cluster === g.cluster), ...all.filter((x) => x.pillar)]) {
+    if (related.length < 3 && x.slug !== g.slug && !related.includes(x)) related.push(x);
+  }
 
   const schema = [
     {
