@@ -101,10 +101,15 @@ public protocol LicenseTransport: Sendable {
 }
 
 public struct URLSessionLicenseTransport: LicenseTransport {
-    public init() {}
+    /// Seconds before a request gives up. License checks are quick; AI analysis waits for the model (150 s).
+    public let timeout: TimeInterval
+
+    public init(timeout: TimeInterval = 15) {
+        self.timeout = timeout
+    }
 
     public func post(_ url: URL, body: Data) async throws -> (status: Int, data: Data) {
-        var request = URLRequest(url: url, timeoutInterval: 15)
+        var request = URLRequest(url: url, timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")

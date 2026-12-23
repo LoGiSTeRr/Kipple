@@ -17,11 +17,14 @@ public struct ScanItem: Sendable, Identifiable, Hashable, Codable {
     public var modified: Date?
     /// Pre-selected in review lists.
     public var isSuggested: Bool
+    /// Longer text about this one item (AI analysis: what it is and whether it comes back). Nil for catalog items;
+    /// optional in Codable, so data saved before it existed still decodes.
+    public var explanation: String?
 
     public init(
         id: String, title: String, subtitle: String? = nil, url: URL? = nil, token: String? = nil,
         bundleID: String? = nil, bytes: Int64 = 0, placeholderBytes: Int64 = 0, modified: Date? = nil,
-        isSuggested: Bool = true
+        isSuggested: Bool = true, explanation: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -33,6 +36,7 @@ public struct ScanItem: Sendable, Identifiable, Hashable, Codable {
         self.placeholderBytes = placeholderBytes
         self.modified = modified
         self.isSuggested = isSuggested
+        self.explanation = explanation
     }
 }
 

@@ -35,9 +35,12 @@ jobs:
           bash scripts/build-site-data.sh
           git diff --exit-code site/culprits.js || { echo "::error::Run scripts/build-site-data.sh and commit site/culprits.js"; exit 1; }
 
-      - name: Server tests (license and support Workers, Whop and email faked)
+      - name: Server tests (license and support Workers, Whop, email and Claude faked)
         id: license
-        run: node --test server/license/worker.test.mjs server/license/keymail.test.mjs server/support/worker.test.mjs 2>&1 | tee ci-out/license.log
+        run: |
+          set -o pipefail
+          npm ci --prefix server/license
+          node --test server/license/worker.test.mjs server/license/keymail.test.mjs server/license/ai.test.mjs server/support/worker.test.mjs 2>&1 | tee ci-out/license.log
 
       - name: Unit tests (KippleCore)
         id: tests

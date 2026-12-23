@@ -7,6 +7,7 @@
 // POST /v1/activate   { key, machine }  -> { ok, status, expiresAt } or { ok: false, reason }
 // POST /v1/deactivate { key, machine }  -> { ok }
 // POST /v1/whop-webhook                  Whop, after a purchase: emails the buyer their key (keymail.js)
+// POST /v1/ai/quota, /v1/ai/analyze      AI analysis of folders Kipple doesn't recognise (ai.js)
 //
 // `machine` is a SHA-256 hash of the Mac's hardware UUID (the app hashes it; the UUID itself never
 // leaves the Mac). A key is bound to the first Mac that activates it (the first three on the family plan),
@@ -16,6 +17,7 @@
 // membership in the Whop business, so a key for anything else sold there must not unlock Kipple.
 
 import { handleWebhook } from "./keymail.js";
+import { handleAI } from "./ai.js";
 
 const VALID_STATUSES = new Set(["active", "trialing", "completed"]);
 const MACHINE_FIELD = "kipple_machine";
@@ -45,6 +47,9 @@ export default {
     // Whop's webhook is signed, and Whop may send bursts: it skips the per-address limit.
     if (url.pathname === "/v1/whop-webhook") return handleWebhook(request, env, ctx, (path, init) => whop(env, path, init));
     if (limited(request)) return reply({ ok: false, reason: "slow_down" }, 429);
+    if (url.pathname.startsWith("/v1/ai/")) {
+      return handleAI(url.pathname, request, env, { findMembership, machinesOf, validStatuses: VALID_STATUSES });
+    }
     if (url.pathname !== "/v1/activate" && url.pathname !== "/v1/deactivate") {
       return reply({ ok: false, reason: "not_found" }, 404);
     }

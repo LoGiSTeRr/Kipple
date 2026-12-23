@@ -99,6 +99,27 @@ Updates have never run for real until now. Ship a tiny 1.0.1 right away and watc
 
 If any box stays empty, don't announce: tell Claude what happened.
 
+## AI analysis (before the release that brings it)
+
+Not part of 1.0. Tick these before tagging the version with AI analysis (docs/ai-analysis.md › Owner setup).
+
+- [ ] **Anthropic API key.** console.anthropic.com › API keys › Create key. Then, on the PC, in `server/license`:
+      `npm ci`, `npx wrangler secret put ANTHROPIC_API_KEY` (paste the key), `npm run deploy`.
+      `npx wrangler secret list` shows `ANTHROPIC_API_KEY` next to the others (never the value). Until it's set,
+      the app says AI analysis isn't available yet and licenses work as before.
+- [ ] **Choose the model.** From the repo root (PowerShell):
+      `$env:ANTHROPIC_API_KEY = "<the key>"; node server/license/ai-eval.mjs`. It must pass: no folder that has to
+      be kept may be called removable. The default is `claude-opus-5-5`; to try a cheaper one, run the check with
+      it first, and only if it passes set `AI_MODEL` under `[vars]` in `server/license/wrangler.toml` and deploy.
+- [ ] **Privacy page and terms.** Read the "AI analysis" section of site/privacy.html and the AI line in
+      site/terms.html next to docs/ai-analysis.md › Privacy: what's sent, where it goes (Kipple's license server,
+      then Anthropic), what's kept (a monthly counter only), how to turn it off. If the app or server changed
+      what's sent, the page changes first. The site goes live with the release, not before.
+- [ ] **By hand, on a Mac with a real Pro key** (the test key can't use it: the server only knows real keys):
+      the consent sheet, "2 left this month" after one analysis, nothing ticked in "Found by AI analysis",
+      "AI analysis: keep" can't be removed, and offline it says so without using an analysis
+      (docs/testing-guide.md › AI analysis).
+
 ## Critical fixes later
 
 If an update fixes something serious (anything that could touch the wrong file), put a line

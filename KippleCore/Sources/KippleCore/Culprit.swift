@@ -68,6 +68,8 @@ public enum CulpritCategory: String, Codable, Sendable, CaseIterable {
     case leftovers
     case photosAndMessages
     case system
+    /// Folders AI analysis explained. Made in code (AIFindings), never loaded from Culprits.json.
+    case aiAnalysis
 
     public var displayName: String {
         switch self {
@@ -81,6 +83,7 @@ public enum CulpritCategory: String, Codable, Sendable, CaseIterable {
         case .leftovers: "Leftovers & Trash"
         case .photosAndMessages: "Photos & Messages"
         case .system: "macOS extras"
+        case .aiAnalysis: "Found by AI analysis"
         }
     }
 }

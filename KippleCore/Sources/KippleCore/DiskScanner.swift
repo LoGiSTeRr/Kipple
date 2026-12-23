@@ -200,10 +200,15 @@ public final class DiskScanner: Sendable {
     /// Every path any culprit points at, in every spelling macOS may report it
     /// (`/var/…` and `/private/var/…`, symlinks resolved). Used to avoid counting things twice.
     func claimedRoots() -> Set<String> {
+        Self.claimedRoots(of: catalog, home: environment.home)
+    }
+
+    /// The same set for any catalog and home (AI analysis leaves these to the catalog).
+    public static func claimedRoots(of catalog: CulpritCatalog, home: URL) -> Set<String> {
         var set = Set<String>()
         for c in catalog.culprits {
             for p in c.paths {
-                for path in PathPattern.claimedPaths(p, home: environment.home) {
+                for path in PathPattern.claimedPaths(p, home: home) {
                     set.formUnion(PathKey.variants(of: path))
                 }
             }

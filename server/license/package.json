@@ -6,6 +6,10 @@
     "test": "node --test",
     "deploy": "wrangler deploy",
     "check": "node check.mjs",
-    "deploy:sandbox": "wrangler deploy --env sandbox"
+    "deploy:sandbox": "wrangler deploy --env sandbox",
+    "eval": "node ai-eval.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
   }
 }

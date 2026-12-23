@@ -15,6 +15,7 @@ enabled = true
 #   wrangler secret put WHOP_API_KEY                  (production)
 #   wrangler secret put WHOP_WEBHOOK_SECRET           (the webhook's ws_... signing secret)
 #   wrangler secret put RESEND_API_KEY                (sends the key email)
+#   wrangler secret put ANTHROPIC_API_KEY             (AI analysis; without it /v1/ai/* answer not_configured)
 #   wrangler secret put WHOP_API_KEY --env sandbox    (sandbox)
 [vars]
 WHOP_API_BASE = "https://api.whop.com/api/v1"
@@ -24,8 +25,12 @@ FAMILY_SEATS = "3"
 FOUNDER_EMAIL = "borodinplum@gmail.com"   # hears about any purchase whose key email couldn't go out
 MAIL_DOMAIN = "kippleclean.app"
 DOWNLOAD_URL = "https://kippleclean.app/thank-you"   # the key email's Download link (the page has the button)
+# AI analysis (ai.js), all optional: AI_MODEL (default "claude-opus-5-5"; "claude-haiku-5-5" is far cheaper, check with
+# ai-eval.mjs first), AI_EFFORT (default "medium"), AI_MONTHLY_LIMIT (analyses per Mac per month, default "3").
 
-# Remembers which purchases already got their key email (Whop can deliver a webhook twice).
+# Remembers which purchases already got their key email (Whop can deliver a webhook twice), and counts AI analyses
+# per Mac per month unless a separate AI_USAGE namespace is bound (`wrangler kv namespace create AI_USAGE`, then a
+# second [[kv_namespaces]] entry with its real id; never a placeholder id, that breaks deploys).
 [[kv_namespaces]]
 binding = "SENT"
 id = "b9aa2a32d4fb4f998503aa606acc1420"

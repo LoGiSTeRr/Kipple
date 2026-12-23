@@ -40,7 +40,7 @@ app = {
     "operatingSystem": "macOS 14 or later (Apple Silicon and Intel)",
     "description": (
         "Kipple shows what's filling your Mac, even System Data, cleans it safely (everything goes to the "
-        "Trash first, with Put Back) and gives messy files clear names and folders. Everything stays on your Mac."
+        "Trash first, with Put Back) and gives messy files clear names and folders. Your files stay on your Mac."
     ),
     "author": AUTHOR,
     "offers": [

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy · Kipple</title>
-  <meta name="description" content="What Kipple does with your data: your files never leave your Mac. The app goes online for license checks, update checks and messages you send, nothing else.">
+  <meta name="description" content="What Kipple does with your data: your files never leave your Mac. The app goes online for license checks, update checks, messages you send and AI analysis if you turn it on, nothing else.">
   <meta name="theme-color" content="#f7f3eb">
   <link rel="canonical" href="https://kippleclean.app/privacy">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Kipple">
   <meta property="og:title" content="Privacy · Kipple">
-  <meta property="og:description" content="What Kipple does with your data: your files never leave your Mac. It goes online only for license and update checks, and messages you send.">
+  <meta property="og:description" content="What Kipple does with your data: your files never leave your Mac. It goes online only for license and update checks, messages you send, and AI analysis if you turn it on.">
   <meta property="og:url" content="https://kippleclean.app/privacy">
   <meta property="og:image" content="https://kippleclean.app/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -45,18 +45,23 @@
 
   <div class="box">
     <p><b>In short:</b> Kipple looks at your disk and reads your files on your Mac, with Apple's own on-device tools.
-    It has no account and no tracking. It goes online for three things only: checking your license, checking for
-    updates, and sending a message when you write to Daniel.</p>
+    It has no account and no tracking. It goes online for four things only: checking your license, checking for
+    updates, sending a message when you write to Daniel, and <a href="#ai-analysis">AI analysis</a>, a Kipple Pro
+    feature that is off until you turn it on. AI analysis sends a short description of your biggest unknown folders,
+    never what's in your files.</p>
   </div>
 
   <h2>What stays on your Mac</h2>
   <ul>
-    <li><b>Your files and what's in them.</b> Sizes, names, and the text Kipple reads from PDFs, scans and screenshots
-      to suggest a clear name. None of it is uploaded, ever.</li>
+    <li><b>Your files and what's in them.</b> What's inside your files, and the text Kipple reads from PDFs, scans and
+      screenshots to suggest a clear name, is never uploaded. Names and sizes stay on your Mac too, apart from the
+      short folder descriptions AI analysis sends when you ask for one (<a href="#ai-analysis">below</a>).</li>
     <li><b>What Kipple changes.</b> The Removal Log and the History of renames and moves are kept in
       <code>~/Library/Application Support/Kipple</code> on your Mac, so everything can be undone.</li>
     <li><b>Your settings</b>, such as where sorted files go, and the size history the optional menu bar watcher uses
       to spot fast-growing folders.</li>
+    <li><b>AI analysis answers.</b> The answers from your last AI analysis are saved in the same folder, so they're
+      still there the next time you open Kipple.</li>
   </ul>
 
   <h2>What goes online, and why</h2>
@@ -81,8 +86,41 @@
       <a href="https://resend.com">Resend</a>. Nothing about your files is sent unless it's in your message: "Tell
       Daniel about it" after a clean starts a message with the names of the items that stayed, which you can edit or
       delete before sending. Email hello@kippleclean.app and we'll delete a conversation.</li>
+    <li><b>AI analysis, if you turn it on.</b> Only when you press <b>AI analysis</b>: a short description of up to 20
+      big folders, never what's in your files. The details are in the next section.</li>
   </ul>
   <p>That's all. Kipple has no analytics, no crash reporting service and no advertising.</p>
+
+  <h2 id="ai-analysis">AI analysis</h2>
+  <p>AI analysis is part of Kipple Pro. For the big folders Kipple doesn't recognise, it asks an AI what each one is,
+    whether it comes back by itself and whether it's safe to remove. It's off until you turn it on: the first time
+    you press <b>AI analysis</b>, Kipple shows exactly what it will send and asks. After that it sends folder
+    descriptions only when you press the button, at most 3 times a month on each Mac. While it's on, Kipple also
+    asks the license server about once a day how many analyses are left, with your license key and your Mac's
+    anonymous ID only, so the button can show the number.</p>
+  <ul>
+    <li><b>What's sent.</b> For up to 20 big folders, a short description: the folder's path, with your home folder
+      shown as <code>~</code> and your name and user name replaced by <code>&lt;user&gt;</code>; its size; how many files and
+      folders it holds; its main file types and their share of the size; the newest and oldest change dates (the
+      day only); up to 8 file names from inside it; and which well-known project files (such as
+      <code>package.json</code> or <code>.git</code>) sit in it or above it. For a group of look-alike folders, it
+      also sends their shared name pattern and how many there are, and for each folder whether it's in cloud
+      storage. With it go your license key, the same anonymous ID for your Mac that license checks use, and Kipple's
+      version number, so the server can check that this Mac has Pro.</li>
+    <li><b>What's never sent.</b> What's inside your files. Anything from the places Kipple never touches (your
+      Photos library, Mail, Messages, Keychains and the like): folders there aren't even described. Your email
+      address, and your Mac's hardware ID.</li>
+    <li><b>Where it goes.</b> To Kipple's license server (on Cloudflare), which checks your key and passes only the
+      folder descriptions to <a href="https://www.anthropic.com">Anthropic</a>'s Claude API, then sends the answers
+      back to your Mac. Anthropic processes the descriptions on Kipple's behalf, as our processor.</li>
+    <li><b>What's kept.</b> The license server keeps only a count of how many analyses each Mac used that month,
+      which expires after 40 days. It never logs the descriptions or the answers. The answers are saved on your Mac
+      (see above).</li>
+    <li><b>What it can't do.</b> The AI only describes; it can't remove anything. Nothing it finds is ticked for you:
+      you choose what goes, and it goes to the Trash, with Put Back. Folders it says to keep, or isn't sure about,
+      can't be removed from Kipple.</li>
+    <li><b>Turning it off.</b> <b>Settings › AI analysis</b>. Turned off, or never turned on, it sends nothing at all.</li>
+  </ul>
 
   <h2>Buying Kipple</h2>
   <p>Payments are handled by <a href="https://whop.com">Whop</a>; Kipple never sees your card. Whop's own privacy
@@ -98,6 +136,7 @@
   <ul>
     <li>To stop license checks, choose <b>Remove License from This Mac</b> in Kipple's Settings. Kipple then works as
       the free version.</li>
+    <li>To stop AI analysis, turn it off in <b>Settings › AI analysis</b>. It's off until you turn it on.</li>
     <li>To delete Kipple's logs and history, quit it and delete <code>~/Library/Application Support/Kipple</code>.
       Removing the app the usual way (dragging it to the Trash) leaves your files exactly as they are.</li>
     <li>For anything about your purchase data, email us and we'll help.</li>

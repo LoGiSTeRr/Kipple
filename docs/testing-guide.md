@@ -39,6 +39,23 @@ ask for Full Disk Access again after each new test build.
 4. **Sort**. Then **Undo** in the header. Did every file go back under its old name?
 5. Try **Duplicates** and **History**.
 
+**AI analysis (Pro, needs a real Pro key)**
+
+AI analysis asks an AI about the big folders Kipple doesn't recognise. It goes through Kipple's license server,
+which only knows real keys: with the test key it says it isn't available. Ask Daniel if you'd like to try it.
+You get 3 a month on each Mac, so make each one count.
+
+1. On **Storage**, press **AI analysis** (the sparkles). The first time, a sheet says exactly what is sent and asks
+   you to turn it on. Is it clear? Does anything in it worry you?
+2. Turn it on. When it's done, look at **Found by AI analysis**: do the answers make sense for folders you know?
+   Is anything called safe to remove that you'd actually miss? That's the most important thing to tell us.
+3. Nothing in "Found by AI analysis" should be ticked for you, and **Clean up safe items** shouldn't include it.
+   Tick one small thing you agree with, clean it, then **Put Back**.
+4. **AI analysis: keep**: these are explained only. Check there's no way to remove them from Kipple.
+5. The button should now say **2 left this month**. Quit and reopen: are the answers still there?
+6. Turn Wi-Fi off and press it again: Kipple should explain that it couldn't connect, and the count shouldn't drop.
+7. **Settings › AI analysis** turns it off. Afterwards, does the button ask again before sending anything?
+
 **Everything else**
 - Settings (⌘,), the menu bar watcher, Auto-tidy for Downloads.
 - Dark mode, a small window, a big window.

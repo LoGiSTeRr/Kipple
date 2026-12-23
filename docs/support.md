@@ -51,6 +51,30 @@ Nothing in the app changes.
 Cloudflare's dashboard shows the Worker's requests and errors. `node check.mjs <server URL> <a test key>` checks
 it end to end.
 
+## AI analysis
+
+Pro only, 3 a month per Mac (calendar month, UTC), off until the customer turns it on. It sends a short description
+of up to 20 big folders through the license server to Anthropic's Claude API, never file contents; the server keeps
+only a counter per Mac per month and never logs the descriptions. Details: docs/ai-analysis.md; what customers are
+told: kippleclean.app/privacy#ai-analysis.
+
+- *"AI analysis says I've used them all."* "Each Mac gets 3 a month. The button says when the next one comes (the
+  1st of next month). An analysis that failed (offline, server trouble, the AI declined) or found nothing to
+  analyze doesn't count. Your last results stay in Kipple until then." To give one back by hand (say an analysis
+  went wrong), in `server/license`: `npx wrangler kv key list --binding SENT --prefix "ai:<membership id>:" --remote`
+  (use `AI_USAGE` instead of `SENT` if that namespace is bound), then
+  `npx wrangler kv key delete --binding SENT "<the key it lists>" --remote`.
+- *"AI analysis isn't available."* Check in order: they have Pro (it's not in Free); they're online; the key is
+  active and on this Mac (the same fixes as "My key says it's in use on another Mac"; a refunded key stops it too);
+  the server has its Anthropic key (`npx wrangler secret list` in `server/license` shows `ANTHROPIC_API_KEY`;
+  without it the app says AI analysis isn't available yet). Test builds' test key can't use it.
+- *"Can I turn it off?"* "Yes: Settings › AI analysis. It was off until you turned it on, and even when it's on it
+  only goes online when you press the button. Nothing it found is removed unless you tick it, and then it goes to
+  the Trash, so Put Back works."
+- *"AI analysis called something safe that isn't."* "Thank you, that's exactly what I need to hear. Nothing is
+  removed unless you tick it; if you did, Put Back in Kipple (or Window › Removal Log) brings it back." Ask which
+  folder and what it said, then add the case to `server/license/ai-eval-cases.json` so `ai-eval.mjs` catches it.
+
 ## Talk to Daniel (in-app messages)
 
 How it works, in one line: a message from the app arrives in Gmail as "Kipple · <first words>"; reply to that email

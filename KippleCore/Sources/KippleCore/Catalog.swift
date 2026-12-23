@@ -112,6 +112,11 @@ public enum CatalogLoader {
             func bad(_ reason: String) -> CatalogError { .invalid(id: c.id, reason: reason) }
 
             if c.name.isEmpty || c.summary.isEmpty { throw bad("name and summary are required") }
+            // AI analysis makes its own culprits in code; a catalog can't pose as one (or borrow its ids).
+            if c.category == .aiAnalysis { throw bad("the aiAnalysis category is reserved for AI analysis") }
+            if c.id == AIFindings.reviewCulpritID || c.id == AIFindings.keepCulpritID {
+                throw bad("this id is reserved for AI analysis")
+            }
             switch c.fix {
             case .guide:
                 if c.risk != .guideOnly { throw bad("guide fixes must have risk guideOnly") }

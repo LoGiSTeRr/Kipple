@@ -55,7 +55,9 @@ npx wrangler secret put WHOP_WEBHOOK_SECRET   # the ws_... secret from step 3
 npx wrangler secret put RESEND_API_KEY        # the Resend key from step 3
 ```
 
-`npx wrangler secret list` shows the three names (never the values) once they're in.
+`npx wrangler secret list` shows the three names (never the values) once they're in. AI analysis needs a fourth,
+`ANTHROPIC_API_KEY`, when that release comes (docs/launch-checklist.md › AI analysis); without it licenses work
+the same.
 
 ## 5. Send me
 
@@ -81,5 +83,6 @@ rather test without money.
   only hint at it). Either way, support can free any key from your PC:
   `node release.mjs <license key>` in `server/license`, with `WHOP_API_KEY` set in that terminal.
 - Kipple re-checks about once a week and keeps Pro for 30 days without internet.
-- The app only ever sends the key and an anonymous hash of the Mac's hardware ID, never anything about files
-  (see site/privacy.html).
+- License checks send only the key and an anonymous hash of the Mac's hardware ID, never anything about files.
+  AI analysis (Pro, off until the customer turns it on, only when they press the button) also sends a short
+  description of up to 20 big folders, never file contents (docs/ai-analysis.md, site/privacy.html).

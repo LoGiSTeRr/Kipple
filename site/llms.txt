@@ -10,7 +10,8 @@
 - Tidies folders such as Downloads and Desktop: reads each file on the Mac with Apple's on-device tools, names it by what is inside (who it is from, what it is, amount, date) and sorts it into folders. Auto-tidy sorts new downloads about ten minutes after they arrive. Every rename and move can be undone.
 - Finds duplicate files by content and keeps one.
 - Watches from the menu bar and warns before the disk fills up.
-- Nothing is uploaded. No account. The app goes online only for license and update checks, and for messages the user sends to the developer.
+- AI analysis (Kipple Pro, optional, off until the user turns it on, up to 3 a month per Mac): for big folders Kipple doesn't recognise, it asks Anthropic's Claude, through Kipple's license server, what each one is, whether it comes back by itself and whether it is safe to remove. It sends a short description of up to 20 folders (the path with the home folder and user name hidden, size, file types, dates, up to 8 file names, well-known project files such as package.json), never file contents. The server keeps only a monthly count per Mac. The AI never removes or pre-selects anything: the user ticks what goes, and it goes to the Trash with Put Back.
+- Files are never uploaded. No account. The app goes online only for license and update checks, messages the user sends to the developer, and AI analysis when the user has turned it on and asks for one.
 
 ## Links
 
