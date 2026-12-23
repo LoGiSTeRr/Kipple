@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122409,
+  "catalogVersion": 2026122410,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -73,17 +73,17 @@
       "category": "developer",
       "symbol": "iphone.slash",
       "summary": "Simulators for iOS versions you no longer have installed. They can't run unless you reinstall that version.",
-      "explanation": "When Xcode updates, simulators for removed iOS versions stay behind with their apps and data. They can't start unless you reinstall that iOS version. Xcode's own tool removes them, and with them the test apps and data inside.",
+      "explanation": "When Xcode updates, simulators for removed iOS versions stay behind with their apps and data. They can't start unless you reinstall that iOS version. Xcode's own tool removes them, and with them the test apps and data inside. If you keep two versions of Xcode, the other one may still use some of them.",
       "risk": "safe",
       "guideSteps": [
-        "Open Xcode › Window › Devices and Simulators.",
-        "Click Simulators. Control-click each one marked unavailable and choose Delete."
+        "In Xcode 27, choose Xcode › Open Developer Tool › Device Hub. In older versions, choose Window › Devices and Simulators, then Simulators.",
+        "Control-click each one marked unavailable and choose Remove or Delete."
       ],
       "fix": "action",
       "action": "simctlDeleteUnavailable",
       "detector": "unavailableSimulators",
       "paths": ["~/Library/Developer/CoreSimulator/Devices"],
-      "confirmation": "Kipple will ask Xcode to delete these simulators. They don't go to the Trash, because Xcode manages them itself. They can't start without an iOS version you no longer have, so nothing you use stops working.",
+      "confirmation": "Kipple will ask Xcode to delete these simulators. They don't go to the Trash, because Xcode manages them itself. They can't start without an iOS version you no longer have. The test apps and data inside them are gone for good. If you keep a second version of Xcode, check that it doesn't need them.",
       "minimumBytes": 10000000,
       "verification": "`simctl delete unavailable` is a long-standing simctl subcommand. Requires full Xcode (not just Command Line Tools)."
     },
@@ -97,7 +97,7 @@
       "risk": "review",
       "guideSteps": [
         "Open Xcode › Settings › Components.",
-        "Select a simulator runtime you no longer test on and click the minus button."
+        "Click the ⓘ next to a version you no longer test on and choose Delete. If it comes back after a restart, update to Xcode 27.2 or newer and delete it again."
       ],
       "fix": "action",
       "action": "simctlDeleteRuntimes",
