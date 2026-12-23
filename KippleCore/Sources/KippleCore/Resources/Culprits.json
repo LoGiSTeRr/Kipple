@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122402,
+  "catalogVersion": 2026122403,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -720,12 +720,12 @@
       "name": "Time Machine local copies",
       "category": "backups",
       "symbol": "clock.arrow.circlepath",
-      "summary": "Copies macOS keeps while your backup drive is unplugged.",
-      "explanation": "When your Time Machine drive isn't connected, macOS keeps hourly copies of changes on this Mac instead. macOS removes them by itself when space runs low, but Settings often counts them as used space. Removing them is safe if your backup drive has a recent backup.",
+      "summary": "Hourly copies Time Machine keeps on this Mac.",
+      "explanation": "About every hour, Time Machine saves a copy of your disk as it was, on this Mac, and keeps it for a day. The copy from your last backup can stay longer and grows until the next backup is done. macOS is meant to remove them when space runs low, but it doesn't always. Removing them is safe if your backup disk has a recent backup and you don't need a file back from the last day.",
       "risk": "review",
       "guideSteps": [
         "Connect your Time Machine backup disk and let a backup finish.",
-        "macOS removes these copies on this Mac by itself when space runs low, oldest first."
+        "Copies older than a day are removed as a backup starts, and the one from your previous backup when it's done."
       ],
       "fix": "action",
       "action": "tmutilDeleteSnapshots",
@@ -734,7 +734,7 @@
       "needsAdmin": true,
       "adminReason": "Deleting snapshots is something only an administrator may do, so macOS will ask for your password.",
       "minimumBytes": 0,
-      "verification": "Verified on macOS 15.8 (CI): listing works without admin. `tmutil deletelocalsnapshots` exits 0 even when it fails, so Kipple re-lists snapshots afterwards to see what was really removed."
+      "verification": "Verified on macOS 15.8 (CI): listing works without admin. `tmutil deletelocalsnapshots` printed \"Failed to delete\" and still exited 0 when asked for a snapshot that doesn't exist, so Kipple re-lists snapshots afterwards to see what was really removed. Text checked 2026-12-24 against support.apple.com/102154 (hourly, kept 24 hours, plus the one from the last backup)."
     },
     {
       "id": "cloud-folders",

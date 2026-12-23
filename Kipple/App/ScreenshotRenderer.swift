@@ -733,8 +733,9 @@ struct SampleData {
             result("leftovers", [item("com.oldvendor.photoeditor", 3.8, suggested: false, modified: date(2024, 2, 2))]),
             result("tm-snapshots", [
                 ScanItem(id: "2026-12-08-101010", title: "Snapshot from 8 Dec 2026 at 10:10", token: "2026-12-08-101010"),
-                ScanItem(id: "2026-12-09-091500", title: "Snapshot from 9 Dec 2026 at 09:15", token: "2026-12-09-091500"),
-            ], note: "macOS doesn't say how much space these use. It also removes them by itself when space runs low."),
+                ScanItem(id: "2026-12-09-091500", title: "Snapshot from 9 Dec 2026 at 09:15",
+                         subtitle: "The newest. Your next backup builds on it.", token: "2026-12-09-091500", isSuggested: false),
+            ], note: "macOS doesn't say how much space these use."),
             result("trash", [item("Everything in the Trash", 5.3)]),
             result("photos-library", [item("Photos Library", 88.5)]),
             result("messages-attachments", [item("Attachments", 23.6)]),
@@ -768,7 +769,7 @@ struct SampleData {
 
     func snapshotPlans() -> [FixPlan] {
         report(fda: true).found.filter { $0.culprit.id == "tm-snapshots" }
-            .map { FixPlan(culprit: $0.culprit, items: $0.items) }
+            .map { FixPlan(culprit: $0.culprit, items: $0.items.filter(\.isSuggested)) }
     }
 
     func summary() -> FixSummary {

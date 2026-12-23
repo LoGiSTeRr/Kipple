@@ -86,7 +86,7 @@ Confirmed:
   `sizeBytes` and `deletable`, exactly what `CommandDetectors.parseRuntimes` reads. On macOS 15, runtimes are stored as
   cryptex disk images under `/System/Library/AssetsV2/…` (deleted only through `simctl`, never by path).
 - `tmutil listlocalsnapshots /` works without admin. **`tmutil deletelocalsnapshots <date>` prints "Failed to delete…"
-  but exits 0**, so the exit code can't be trusted. Kipple re-lists snapshots after deleting to report what really went.
+  but exits 0** (asked for a date that doesn't exist; never seen with a real snapshot), so the exit code can't be trusted. Kipple re-lists snapshots after deleting to report what really went.
 - Aerial videos: `/Library/Application Support/com.apple.idleassetsd/Customer/` holds `2KAVC`, `2KHDR`, `2KSDR`, `4KHDR`,
   `4KSDR` and `4KSDR240FPS`, all `root:admin`, `drwxr-xr-x`, so the user can't trash them without an admin password.
   The catalog now covers `2K*` and `4K*`.

@@ -115,13 +115,18 @@ enum CommandDetectors {
         guard let out = try? await env.commandRunner.run("/usr/bin/tmutil", ["listlocalsnapshots", "/"]), out.succeeded else {
             return .init(result: CulpritResult(culprit: culprit, status: .empty))
         }
-        let items = parseSnapshotDates(out.stdout).map { date in
-            ScanItem(id: date, title: snapshotTitle(date), token: date, isSuggested: true)
+        let dates = parseSnapshotDates(out.stdout)
+        // Time Machine compares the disk with the newest one at the next backup; without it that backup can be much
+        // bigger. So the newest is the user's own choice (the dates sort as text).
+        let newest = dates.max()
+        let items = dates.map { date in
+            ScanItem(id: date, title: snapshotTitle(date), subtitle: date == newest ? "The newest. Your next backup builds on it." : nil,
+                     token: date, isSuggested: date != newest)
         }
         if items.isEmpty { return .init(result: CulpritResult(culprit: culprit, status: .empty)) }
         return .init(result: CulpritResult(
             culprit: culprit, status: .found, items: items,
-            note: "macOS doesn't say how much space these use. It also removes them by itself when space runs low."
+            note: "macOS doesn't say how much space these use."
         ))
     }
 

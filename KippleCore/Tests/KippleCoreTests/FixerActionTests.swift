@@ -56,6 +56,25 @@ final class FixerActionTests: XCTestCase {
 
     // MARK: Time Machine
 
+    func testTheNewestSnapshotIsNotSuggested() async throws {
+        let home = try TempHome()
+        let culprit = Culprit(id: "tm", name: "TM", summary: "s", risk: .review, fix: .action,
+                              action: .tmutilDeleteSnapshots, detector: .timeMachineSnapshots,
+                              confirmation: "c", needsAdmin: true, adminReason: "r")
+        let runner = RecordingRunner()
+        runner.responses["tmutil listlocalsnapshots /"] = CommandResult(status: 0, stdout: """
+        Snapshots for disk /:
+        com.apple.TimeMachine.2025-12-31-235900.local
+        com.apple.TimeMachine.2026-01-01-005900.local
+        com.apple.TimeMachine.2025-12-31-225900.local
+        """, stderr: "")
+        let env = ScanEnvironment(home: home.url, fullDiskAccess: true, runCommands: true, commandRunner: runner, measureContext: false)
+        let items = await CommandDetectors.snapshots(culprit, env: env).result.items
+        XCTAssertEqual(items.count, 3)
+        XCTAssertEqual(items.filter { !$0.isSuggested }.map(\.id), ["2026-01-01-005900"])
+        XCTAssertEqual(items.filter { $0.subtitle != nil }.map(\.id), ["2026-01-01-005900"])
+    }
+
     func testSnapshotDeletionValidatesDatesAndUsesAdmin() async throws {
         let home = try TempHome()
         let culprit = Culprit(id: "tm", name: "TM", summary: "s", risk: .review, fix: .action,

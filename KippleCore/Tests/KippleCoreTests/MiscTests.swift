@@ -41,6 +41,8 @@ final class MiscTests: XCTestCase {
         com.apple.TimeMachine.2024-05-01-111111.local
         """
         XCTAssertEqual(CommandDetectors.parseSnapshotDates(out), ["2024-05-01-101010", "2024-05-01-111111"])
+        // The text sort that finds the newest works across days, months and years.
+        XCTAssertEqual(["2025-12-31-235959", "2026-01-01-000001", "2025-02-03-101010"].max(), "2026-01-01-000001")
         XCTAssertTrue(CommandDetectors.isValidSnapshotDate("2024-05-01-101010"))
         XCTAssertFalse(CommandDetectors.isValidSnapshotDate("2024-05-01-101010; rm -rf /"))
     }
