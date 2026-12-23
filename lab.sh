@@ -15,174 +15,142 @@ export -f size free_mb run sh_ secs
 
 
 
-
-# Presses a button with one of these names (separated by |) wherever it is in an app's windows, and prints what it saw.
-press() { osascript - "$1" "$2" <<'A' 2>&1 | head -3
-on run argv
-  set AppleScript's text item delimiters to "|"
-  set names to text items of (item 2 of argv)
-  tell application "System Events"
-    if not (exists process (item 1 of argv)) then return "no process " & item 1 of argv
-    tell process (item 1 of argv)
-      set frontmost to true
-      repeat with w in windows
-        repeat with e in (entire contents of w)
-          try
-            if role of e is "AXButton" then
-              set t to ""
-              try
-                set t to name of e as text
-              end try
-              if t is "missing value" or t is "" then set t to description of e as text
-              repeat with n in names
-                if t is (n as text) then
-                  click e
-                  return "pressed " & t
-                end if
-              end repeat
-            end if
-          end try
-        end repeat
-      end repeat
-    end tell
-  end tell
-  return "nothing to press"
-end run
-A
+# What Kipple's own code (the branch for the next release) makes of real and made-up documents with names that say nothing.
+prepare() {
+  cd "$WORK" && git clone -q --depth 1 -b fix/macos-27-access https://github.com/LoGiSTeRr/Kipple.git app
+  python3 -m venv "$WORK/py" && "$WORK/py/bin/pip" -q install reportlab pypdf pillow pymupdf 2>&1 | tail -1
+  mkdir -p "$WORK/real" "$WORK/made" "$WORK/scans" "$WORK/other"
+  for f in AmazonWebServices AzureInterior FlipkartInvoice NetpresseInvoice QualityHosting coolblue1 coolblue2 free_fiber oyo saeco; do
+    curl -sfL -m 60 -o "$WORK/real/$f.pdf" "https://raw.githubusercontent.com/invoice-x/invoice2data/master/tests/compare/$f.pdf" || echo "missing $f"; done
+  curl -sfL -m 60 -o "$WORK/other/paper-attention.pdf" https://arxiv.org/pdf/1706.03762 || echo "missing paper"
+  curl -sfL -m 60 -o "$WORK/other/form-w9.pdf" https://www.irs.gov/pub/irs-pdf/fw9.pdf || echo "missing form"
+  "$WORK/py/bin/python" - "$WORK" <<'P'
+import io, random, sys
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
+import fitz
+from PIL import Image, ImageFilter
+from pypdf import PdfReader, PdfWriter
+root = sys.argv[1]
+docs = {
+ "train-ticket": ["Northline Railways", "E-ticket", "", "Passenger: Anna Keller", "Booking reference: Q7XK2M", "", "Leeds to London King's Cross", "Friday 12 March 2027", "Departs 09:15   Coach C   Seat 41A", "Price: £48.50", "", "Please show this ticket on your phone or printed."],
+ "bank-statement": ["Harbour Bank", "Account statement", "", "Anna Keller", "Account number: **** 4471", "Statement period: 1 November 2026 to 30 November 2026", "", "Opening balance            1,204.18", "03 Nov  Card payment  Grocer          -42.10", "14 Nov  Salary                      2,850.00", "28 Nov  Rent                         -950.00", "Closing balance            3,062.08"],
+ "payslip": ["Brightwell Studio Ltd", "Payslip", "", "Employee: Anna Keller", "Pay period: November 2026", "Pay date: 27 November 2026", "", "Gross pay            3,600.00", "Income tax            -540.00", "National Insurance    -210.00", "Net pay              2,850.00"],
+ "lease": ["RESIDENTIAL TENANCY AGREEMENT", "", "This agreement is made on 4 May 2026 between", "Martin Hale (the Landlord) and Anna Keller (the Tenant).", "", "1. The Landlord lets the property at 18 Mill Lane, Leeds.", "2. The term is twelve months from 1 June 2026.", "3. The rent is £950 per month.", "", "Signed by both parties"],
+ "doctors-letter": ["Riverside Clinic", "Department of Cardiology", "", "9 October 2026", "", "Dear Ms Keller,", "", "Thank you for coming to your appointment on 2 October.", "Your blood results and ECG were normal.", "We would like to see you again in twelve months.", "", "Dr. P. Osei"],
+ "kitchen-receipt": ["Mill Lane Hardware", "18 Mill Lane, Leeds", "RECEIPT", "", "12/08/2026  14:22", "Paint white 5 l        24.99", "Brush set               8.50", "Total                 £33.49", "Paid by card", "Thank you"],
+ "manual": ["Kettle K200", "User manual", "", "Read these instructions before you use the kettle.", "1. Fill with water up to the MAX line.", "2. Close the lid and press the switch.", "Descale once a month."],
 }
-buttons() { osascript - "$1" <<'A' 2>&1 | head -30
-on run argv
-  set out to ""
-  tell application "System Events"
-    if not (exists process (item 1 of argv)) then return "no process"
-    tell process (item 1 of argv)
-      repeat with w in windows
-        set out to out & "window: " & (name of w as text) & linefeed
-        repeat with e in (entire contents of w)
-          try
-            if role of e is in {"AXButton", "AXStaticText", "AXCheckBox"} then set out to out & (role of e as text) & " | " & (name of e as text) & " | " & (description of e as text) & " | " & (value of e as text) & linefeed
-          end try
-        end repeat
-      end repeat
-    end tell
-  end tell
-  return out
-end run
-A
-}
-shot() { screencapture -x "$SHOTS/$1.png" 2>/dev/null; }
-export SHOTS="$PWD/shots"; mkdir -p "$SHOTS"
-export -f press buttons shot
-
-# The real names of the actions, filters and switches the Downloads guide mentions.
-actions() {
-  sw_vers; P=$(sudo find /System/Library/PrivateFrameworks/WorkflowKit.framework -name "WFActions.plist" 2>/dev/null | head -1); echo "$P"
-  python3 - "$P" <<'P'
-import plistlib, sys, json
-d = plistlib.load(open(sys.argv[1], "rb"))
-for k in ["is.workflow.actions.adjustdate", "is.workflow.actions.file.getfoldercontents", "is.workflow.actions.filter.files", "is.workflow.actions.file.move", "is.workflow.actions.showresult", "is.workflow.actions.previewdocument"]:
-    a = d.get(k)
-    print("\n###", k); print(json.dumps(a, default=str, indent=0)[:3500] if a else "not in the list")
-print("\nAll file actions:", [k for k in d if "file" in k.lower()])
+def make(path, lines):
+    c = canvas.Canvas(path, pagesize=A4); y = 790
+    for n, line in enumerate(lines):
+        c.setFont("Helvetica-Bold" if n == 0 else "Helvetica", 18 if n == 0 else 11); c.drawString(60, y, line); y -= 30 if n == 0 else 20
+    c.showPage(); c.save()
+for name, lines in docs.items(): make(f"{root}/made/{name}.pdf", lines)
+def scan(src, dst, angle, noise, dpi=150, gray=True):   # a picture of the page and nothing else, like a scanner app makes
+    pix = fitz.open(src)[0].get_pixmap(dpi=dpi); im = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    im = im.rotate(angle, expand=True, fillcolor=(246, 244, 238)).filter(ImageFilter.GaussianBlur(0.6 if noise < 20 else 1.4))
+    random.seed(1); px = im.load()
+    for _ in range(im.width * im.height * noise // 100):
+        x, y = random.randrange(im.width), random.randrange(im.height); r, g, b = px[x, y]; d = random.randint(-40, 40); px[x, y] = tuple(max(0, min(255, v + d)) for v in (r, g, b))
+    (im.convert("L") if gray else im).save(dst, "PDF", resolution=dpi)
+scan(f"{root}/made/kitchen-receipt.pdf", f"{root}/scans/receipt-straight.pdf", 0, 5)
+scan(f"{root}/made/kitchen-receipt.pdf", f"{root}/scans/receipt-tilted.pdf", 4, 10)
+scan(f"{root}/made/kitchen-receipt.pdf", f"{root}/scans/receipt-sideways.pdf", 90, 5)
+scan(f"{root}/made/doctors-letter.pdf", f"{root}/scans/doctors-letter-poor.pdf", 2, 30, dpi=90)
+scan(f"{root}/real/AmazonWebServices.pdf", f"{root}/scans/aws-invoice.pdf", 1, 5)
+scan(f"{root}/real/QualityHosting.pdf", f"{root}/scans/german-invoice.pdf", -1, 5)
+w = PdfWriter()
+for p in PdfReader(f"{root}/real/AmazonWebServices.pdf").pages: w.add_page(p)
+w.encrypt("secret"); w.write(f"{root}/other/locked-invoice.pdf")
 P
-  sudo find /System/Library/PrivateFrameworks/ContentKit.framework /System/Library/PrivateFrameworks/WorkflowKit.framework -name "Localizable.strings" -o -name "*.loctable" 2>/dev/null | head
-  for t in $(sudo find /System/Library/PrivateFrameworks/ContentKit.framework /System/Library/PrivateFrameworks/WorkflowKit.framework -name "*.loctable" 2>/dev/null); do
-    python3 - "$t" <<'P'
-import plistlib, sys, re
-d = plistlib.load(open(sys.argv[1], "rb")); en = d.get("en") or d.get("en_US") or {}
-for k, v in en.items():
-    if isinstance(v, str) and re.search(r"is before|is after|Creation Date|in the last|Date Added|Replace Existing|already exists|Recursive|Run Immediately|When Locked|Adjusted Date|Move File|Show Content|Quick Look$|Filter Files", v): print(sys.argv[1].split("/")[-1], "|", k[:80], "|", v[:160])
+  ls "$WORK"/real "$WORK"/made "$WORK"/scans "$WORK"/other
+}
+
+rename() {
+  mkdir -p "$WORK/tool/Sources/tool" "$WORK/in"
+  cat > "$WORK/tool/Package.swift" <<S
+// swift-tools-version: 6.0
+import PackageDescription
+let package = Package(name: "tool", platforms: [.macOS(.v14)], dependencies: [.package(path: "$WORK/app/KippleCore")],
+    targets: [.executableTarget(name: "tool", dependencies: [.product(name: "KippleCore", package: "KippleCore")])])
+S
+  cat > "$WORK/tool/Sources/tool/main.swift" <<'S'
+import Foundation
+import KippleCore
+let folder = URL(fileURLWithPath: CommandLine.arguments[1]), home = URL(fileURLWithPath: CommandLine.arguments[2])
+let start = Date()
+let plan = await TidyPlanner(settings: TidySettings(minimumAge: 0), home: home).plan(folder: folder)
+for i in plan.items.sorted(by: { $0.oldName < $1.oldName }) {
+    print("\(i.oldName) | \(i.newName) | \(i.destinationFolder.lastPathComponent) | \(i.status.rawValue) | \(i.insight.kind.rawValue) \(String(format: "%.2f", i.insight.confidence)) | \(i.insight.reasons.joined(separator: "; "))")
+}
+for s in plan.skipped { print("skipped: \(s.name): \(s.reason)") }
+print("took \(String(format: "%.1f", Date().timeIntervalSince(start))) s for \(plan.items.count) files")
+S
+  n=0; : > "$WORK/key"
+  for f in "$WORK"/real/*.pdf "$WORK"/made/*.pdf "$WORK"/scans/*.pdf "$WORK"/other/*.pdf; do n=$((n+1)); cp "$f" "$WORK/in/document($n).pdf"; echo "document($n).pdf = $(basename "$(dirname "$f")")/$(basename "$f")" >> "$WORK/key"; done
+  cat "$WORK/key"; echo; cd "$WORK/tool" && swift build 2>&1 | tail -3
+  mkdir -p "$WORK/home/Documents"; .build/debug/tool "$WORK/in" "$WORK/home"
+  echo; echo "Spotlight and PDF titles:"; for f in "$WORK"/real/*.pdf "$WORK"/other/*.pdf; do echo "$(basename "$f"): $(mdls -name kMDItemTitle -raw "$f" 2>/dev/null)"; done
+}
+
+# How often is Kipple right? 125 sample invoices that carry their real sender, total and date as data inside the PDF.
+score() {
+  cd "$WORK" && git clone -q --depth 1 https://github.com/ZUGFeRD/corpus.git corpus
+  mkdir -p "$WORK/tool2/Sources/tool2"; sed 's/"tool"/"tool2"/g' "$WORK/tool/Package.swift" > "$WORK/tool2/Package.swift"
+  cat > "$WORK/tool2/Sources/tool2/main.swift" <<'S'
+import Foundation
+import KippleCore
+let root = URL(fileURLWithPath: CommandLine.arguments[1])
+var out: [[String: String]] = []
+let files = (FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?.allObjects as? [URL] ?? []).filter { $0.pathExtension.lowercased() == "pdf" }
+for f in files.sorted(by: { $0.path < $1.path }) {
+    let facts = FileReader.facts(for: f), i = Classifier.insight(for: facts)
+    let c = i.date.map { Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: $0) }
+    out.append(["path": f.path, "kind": i.kind.rawValue, "org": i.organization ?? "", "amount": i.amount.map { "\($0.amount)" } ?? "", "currency": i.amount?.currency ?? "",
+                "date": c.map { String(format: "%04d%02d%02d", $0.year!, $0.month!, $0.day!) } ?? "", "guess": i.dateIsGuess ? "1" : "", "rows": facts.rows, "text": facts.text])
+}
+try JSONSerialization.data(withJSONObject: out).write(to: URL(fileURLWithPath: CommandLine.arguments[2]))
+S
+  cd "$WORK/tool2" && swift build 2>&1 | tail -3; .build/debug/tool2 "$WORK/corpus" "$WORK/got.json"
+  "$WORK/py/bin/python" - "$WORK/got.json" "$OUTDIR" <<'P'
+import sys, re, json, html, hashlib, unicodedata, collections
+from pypdf import PdfReader
+got = json.load(open(sys.argv[1])); seen = set(); n = 0
+R = collections.defaultdict(collections.Counter); bad = []
+norm = lambda s: "".join(c for c in unicodedata.normalize("NFD", (s or "").lower()) if c.isalnum())
+for g in got:
+    b = open(g["path"], "rb").read(); h = hashlib.md5(b).hexdigest()
+    if h in seen: continue
+    seen.add(h); xml = None
+    try:
+        for name, data in PdfReader(g["path"]).attachments.items():
+            if name.lower().endswith(".xml"): xml = data[0].decode("utf-8", "replace"); break
+    except Exception: pass
+    if not xml: continue
+    x = re.sub(r"<(/?)[\w]+:", r"<\1", xml); n += 1
+    m = re.search(r"<SellerTradeParty>.*?</SellerTradeParty>", x, re.S); s = re.sub(r"<DefinedTradeContact>.*?</DefinedTradeContact>", "", m.group(0), flags=re.S) if m else ""
+    name = re.search(r"<Name>\s*(.*?)\s*</Name>", s, re.S); name = html.unescape(name.group(1)) if name else ""
+    total = re.search(r"<GrandTotalAmount[^>]*>\s*([\d.,-]+)", x); total = total.group(1) if total else ""
+    d = re.search(r"<(?:Header)?ExchangedDocument>.*?<IssueDateTime>.*?(\d{8})", x, re.S); d = d.group(1) if d else ""
+    def note(what, value, ok):
+        k = "none" if not value else "right" if ok else "WRONG"; R[what][k] += 1
+        if k != "right": bad.append((what, k, value, {"sender": name, "total": total, "date": d}[what].replace("\n", " ").replace("\r", ""), g["path"].split("/")[-1]))
+    note("sender", g["org"], norm(g["org"]) in norm(name) or norm(name) in norm(g["org"]))
+    note("total", g["amount"], bool(total) and g["amount"] and abs(float(g["amount"]) - float(total)) < 0.005)
+    note("date", "" if g["guess"] else g["date"], g["date"] == d); R["kind"][g["kind"]] += 1
+print(n, "invoices"); [print(k, dict(v)) for k, v in R.items()]
+c = collections.Counter(b[:4] for b in bad); first = {}
+for b in bad: first.setdefault(b[:4], b[4])
+for k, v in sorted(c.items()): print(" | ".join(map(str, k)), "|", v, "|", first[k])
+json.dump(got, open(sys.argv[2] + "/got.json", "w"), ensure_ascii=False)
 P
-  done
 }
+export -f prepare rename score; export OUTDIR="$(dirname "$OUT")"
 
-# Builds the guide's shortcut, imports it like a person would, runs it on a Downloads folder with old and new files.
-shortcut() {
-  mkdir -p "$HOME/Old Downloads"; cd "$HOME/Downloads"
-  for n in old1.pdf old2.zip new1.pdf; do echo "$n" > "$n"; done; mkdir -p oldfolder newfolder; echo x > oldfolder/inside.txt
-  SetFile -d "10/01/2026 10:00:00" -m "10/01/2026 10:00:00" old1.pdf old2.zip oldfolder; SetFile -d "01/02/2024 10:00:00" -m "01/02/2024 10:00:00" old1.pdf
-  echo "an earlier file" > "$HOME/Old Downloads/old2.zip"
-  date; for f in *; do echo "$f created $(stat -f %SB "$f"), changed $(stat -f %Sm "$f")"; done
-  python3 - "$WORK" <<'P'
-import plistlib, sys, uuid
-w = sys.argv[1]
-def ref(u, name): return {"Value": {"OutputUUID": u, "Type": "ActionOutput", "OutputName": name}, "WFSerializationType": "WFTextTokenAttachment"}
-def make(path, last):
-    a, b, c = (str(uuid.uuid4()).upper() for _ in range(3))
-    acts = [
-     {"WFWorkflowActionIdentifier": "is.workflow.actions.adjustdate", "WFWorkflowActionParameters": {"UUID": a, "WFAdjustOperation": "Subtract",
-        "WFDuration": {"Value": {"Unit": "days", "Magnitude": "30"}, "WFSerializationType": "WFQuantityFieldValue"},
-        "WFDate": {"Value": {"string": "\ufffc", "attachmentsByRange": {"{0, 1}": {"Type": "CurrentDate"}}}, "WFSerializationType": "WFTextTokenString"}}},
-     {"WFWorkflowActionIdentifier": "is.workflow.actions.file.getfoldercontents", "WFWorkflowActionParameters": {"UUID": b,
-        "WFFolder": {"fileLocation": {"relativeSubpath": "Downloads", "WFFileLocationType": "Home"}, "filename": "Downloads", "displayName": "Downloads"}}},
-     {"WFWorkflowActionIdentifier": "is.workflow.actions.filter.files", "WFWorkflowActionParameters": {"UUID": c, "WFContentItemInputParameter": ref(b, "Contents of Folder"),
-        "WFContentItemFilter": {"Value": {"WFActionParameterFilterPrefix": 1, "WFContentPredicateBoundedDate": False,
-            "WFActionParameterFilterTemplates": [{"Operator": 0, "Property": "Creation Date", "Removable": True, "Values": {"Unit": 4, "Date": {"Value": {"OutputUUID": a, "Type": "ActionOutput", "OutputName": "Adjusted Date"}, "WFSerializationType": "WFTextTokenAttachment"}}}]},
-          "WFSerializationType": "WFContentPredicateTableTemplate"}}}]
-    acts += last(c)
-    plistlib.dump({"WFWorkflowActions": acts, "WFWorkflowClientVersion": "2700.0.4", "WFWorkflowMinimumClientVersion": 900, "WFWorkflowMinimumClientVersionString": "900",
-      "WFWorkflowIcon": {"WFWorkflowIconStartColor": 463140863, "WFWorkflowIconGlyphNumber": 59511}, "WFWorkflowTypes": [], "WFWorkflowInputContentItemClasses": [], "WFWorkflowImportQuestions": [],
-      "WFWorkflowOutputContentItemClasses": [], "WFWorkflowHasOutputFallback": False}, open(path, "wb"), fmt=plistlib.FMT_BINARY)
-make(f"{w}/Dry.plist", lambda c: [{"WFWorkflowActionIdentifier": "is.workflow.actions.output", "WFWorkflowActionParameters": {"WFOutput": {"Value": {"string": "\ufffc", "attachmentsByRange": {"{0, 1}": {"OutputUUID": c, "Type": "ActionOutput", "OutputName": "Files"}}}, "WFSerializationType": "WFTextTokenString"}}}])
-make(f"{w}/Move.plist", lambda c: [{"WFWorkflowActionIdentifier": "is.workflow.actions.file.move", "WFWorkflowActionParameters": {"WFFile": ref(c, "Files"),
-   "WFFolder": {"fileLocation": {"relativeSubpath": "Old Downloads", "WFFileLocationType": "Home"}, "filename": "Old Downloads", "displayName": "Old Downloads"}}}])
-P
-  for n in Dry Move; do cp "$WORK/$n.plist" "$WORK/$n-unsigned.shortcut"; shortcuts sign --mode anyone --input "$WORK/$n-unsigned.shortcut" --output "$WORK/$n.shortcut" 2>&1 | grep -v "Unrecognized attribute" | head -5; ls -la "$WORK/$n.shortcut"
-    open "$WORK/$n.shortcut"; sleep 20; shot "import-$n-1"; buttons Shortcuts; press Shortcuts "Add Shortcut|Continue|Get Started"; sleep 6; press Shortcuts "Add Shortcut"; sleep 5; shot "import-$n-2"; done
-  echo "Shortcuts now:"; shortcuts list
-  for n in Dry Move; do echo; echo "== run $n"; ( perl -e 'alarm shift; exec @ARGV' 90 shortcuts run "$n" > "$WORK/$n.out" 2>&1; echo "exit $?" >> "$WORK/$n.out" ) &
-    for i in 1 2 3 4; do sleep 8; shot "run-$n-$i"; for p in UserNotificationCenter "SiriNCService" "ShortcutsMacHelper" Shortcuts BackgroundShortcutRunner; do r=$(press "$p" "Always Allow|Allow|OK"); case "$r" in pressed*) echo "$p: $r";; esac; done; done; wait
-    cat "$WORK/$n.out"; echo "Downloads:"; ls "$HOME/Downloads"; echo "Old Downloads:"; ls "$HOME/Old Downloads"; done
-  echo "old2.zip in Old Downloads says: $(cat "$HOME/Old Downloads/old2.zip")"; ls -la "$HOME/Old Downloads" "$HOME/Downloads"
-}
-
-# Do files from a zip keep an old creation date?
-zipdates() {
-  mkdir -p "$WORK/z" && cd "$WORK/z"; echo hi > report.pdf; SetFile -d "03/05/2021 10:00:00" -m "03/05/2021 10:00:00" report.pdf; ditto -c -k report.pdf a.zip; zip -q b.zip report.pdf; rm report.pdf
-  for z in a b; do open -a "Archive Utility" "$PWD/$z.zip"; sleep 8; ls -la; echo "$z.zip: created $(stat -f %SB "$z.zip"); unpacked: $(stat -f '%SN created %SB, changed %Sm' report.pdf)"; echo "added: $(mdls -name kMDItemDateAdded -raw report.pdf)"; rm -f report.pdf; done
-}
-
-own_src() { cat > "$WORK/own.c" <<'C'
-#include <stdio.h>
-#include <string.h>
-#include <stdint.h>
-#include <sys/attr.h>
-#include <unistd.h>
-#include <sys/stat.h>
-int main(int n, char **v) { for (int i = 1; i < n; i++) { struct attrlist a; memset(&a, 0, sizeof a); a.bitmapcount = ATTR_BIT_MAP_COUNT; a.forkattr = 0x8 | 0x100 | 0x1000;
-  struct { uint32_t len; int64_t priv; uint64_t cid; uint32_t refs; } __attribute__((packed, aligned(4))) b; memset(&b, 0, sizeof b);
-  struct stat s; if (lstat(v[i], &s)) { perror(v[i]); continue; } int r = getattrlist(v[i], &a, &b, sizeof b, 0x20);
-  printf("%10.1f MB on disk, %10.1f MB its own, clone id %llu, clones %u%s: %s\n", s.st_blocks * 512 / 1e6, b.priv / 1e6, (unsigned long long)b.cid, b.refs, r ? " (error)" : "", v[i]); } }
-C
-  clang -o "$WORK/own" "$WORK/own.c"; }
-export -f own_src
-
-# Photos and Music: does an import share its data with the file it came from?
-imports() {
-  own_src; mkdir -p "$WORK/pics" && cd "$WORK/pics"
-  python3 - <<'P'
-import os, struct, zlib
-def png(p, w, h):
-    raw = b"".join(b"\0" + os.urandom(w * 3) for _ in range(h))
-    c = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
-    open(p, "wb").write(b"\x89PNG\r\n\x1a\n" + c(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + c(b"IDAT", zlib.compress(raw, 0)) + c(b"IEND", b""))
-for i in (1, 2): png(f"photo{i}.png", 6000, 4000)
-import wave
-w = wave.open("song.wav", "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(os.urandom(120_000_000)); w.close()
-P
-  "$WORK/own" *.png song.wav; sync; echo "Free: $(free_mb) MB"
-  open -a Photos; sleep 25; shot photos-1; buttons Photos; press Photos "Get Started|Continue|Not Now"; sleep 5; press Photos "Get Started|Continue|Not Now|Skip"; sleep 5; shot photos-2
-  open -a Photos photo1.png photo2.png; sleep 20; shot photos-3; buttons Photos; press Photos "Import All New Items|Import 2 New Items|Import All New Photos|Import All"; sleep 40; shot photos-4
-  local lib="$HOME/Pictures/Photos Library.photoslibrary"; echo "Library: $(size "$lib")"; find "$lib/originals" -type f -size +10M -print0 | xargs -0 "$WORK/own"; "$WORK/own" *.png; sync; echo "Free after Photos: $(free_mb) MB"
-  open -a Music; sleep 20; shot music-1; buttons Music; press Music "Start Listening|Continue|Get Started|Agree"; sleep 5; press Music "Start Listening|Continue|Not Now|Agree"; sleep 5; shot music-2
-  open -a Music song.wav; sleep 25; shot music-3
-  find "$HOME/Music" -type f -size +10M -print0 | xargs -0 "$WORK/own"; "$WORK/own" song.wav; sync; echo "Free after Music: $(free_mb) MB"
-}
-export -f actions shortcut zipdates imports
-
-echo "# Lab results, shortcuts and imports, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d)" > "$OUT"
-for e in actions:120 shortcut:480 zipdates:90 imports:480; do
+echo "# Lab results, renaming with the next release, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d)" > "$OUT"
+for e in prepare:420 rename:900 score:900; do
   n=${e%%:*}; t=${e##*:}; echo "== $n"
-  { echo; echo "## $n"; echo; LINES_MAX=200 perl -e 'alarm shift; exec @ARGV' "$t" bash -c "$n" 2>&1 || echo "(stopped or failed: $?)"; } | tee -a "$OUT"
+  { echo; echo "## $n"; echo; perl -e 'alarm shift; exec @ARGV' "$t" bash -c "$n" 2>&1 || echo "(stopped or failed: $?)"; } | tee -a "$OUT"
   cd "$HOME"
 done
