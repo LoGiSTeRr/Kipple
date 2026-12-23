@@ -144,7 +144,7 @@
 </tbody>
 </table></div>
 <p>Then do the same with <code>/Library</code>, without the <code>~</code>. That one serves everybody who uses the Mac, and it's where a technician found <a href="https://forums.macrumors.com/threads/tahoe-endlessly-consumes-all-free-space-270-gb-on-macbook-pro.2465906/">a backup app's file that kept growing</a>. Finder can miss things, too: <a href="https://osxdaily.com/2025/05/14/huge-system-data-on-mac-why-how-fix/">one reader</a> found 27 GB of Safari's page pictures inside a folder that claimed to be a couple of gigabytes.</p>
-<p>If you use Xcode, note that the simulators it downloads aren't in your Library at all. <a href="https://computingforgeeks.com/mac-system-data-storage/">On one test Mac</a> the Developer row said 1.74 GB, while about 30 GB of simulators sat in System Data. Old iOS versions are removed in Xcode.</p>
+<p>If you use Xcode, note that the simulators it downloads aren't in your Library at all. <a href="https://computingforgeeks.com/mac-system-data-storage/">On one test Mac</a> the Developer row said 1.74 GB, while about 30 GB of simulators sat in System Data. <a href="/guides/how-to-delete-old-ios-simulators">Old iOS versions are removed in Xcode</a>.</p>
 
 <h3 id="hidden">4. Show the hidden folders in your home folder</h3>
 <p>Choose <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). Folders whose names start with a dot appear. Set this window to a list with sizes as well. The big ones usually belong to tools you once tried:</p>
@@ -182,7 +182,7 @@
 <li>Select your disk, hold <kbd>Shift</kbd> and click <b>Continue in Safe Mode</b>. On an Intel Mac, hold <kbd>Shift</kbd> while it starts.</li>
 <li>Log in, leave it alone for a few minutes, then restart normally.</li>
 </ol>
-<p>If the space is still missing, the cause may not be in System Data at all.</p>
+<p>If the space is still missing, the cause may not be in System Data at all. Continue with <a href="/guides/mac-storage-full-but-cant-find-files">a full disk when you can't find the files</a>.</p>
 <h3>Would reinstalling macOS fix it?</h3>
 <p>Probably not. Reinstalling <a href="https://support.apple.com/en-us/102655">leaves your apps and personal data in place</a>, and the big things are usually among those. Erasing the Mac first does clear everything. But if you then bring it all back from Time Machine, <a href="https://www.macworld.com/article/676493/how-to-delete-system-data-mac.html">you may bring the cause back with it</a>. Keep that for the very end, and only with a backup you've opened to check.</p>
 
@@ -213,6 +213,7 @@
       <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
       <a class="gcard" href="/guides/delete-time-machine-local-snapshots"><b>How do I delete Time Machine local snapshots?</b><span>Which ones can go, which ones are really your backups, and what to do when macOS refuses to delete one.</span></a>
       <a class="gcard" href="/guides/what-can-i-delete-from-mac-library-folder"><b>What can I safely delete from the Mac Library folder?</b><span>The whole map of ~/Library: a verdict for each folder, what you'd lose, and how big each one is on a clean Mac.</span></a>
+      <a class="gcard" href="/guides/mac-storage-full-but-cant-find-files"><b>Why is my Mac's storage full when I can't find the files?</b><span>What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.</span></a>
     </div>
   </section>
 </main>

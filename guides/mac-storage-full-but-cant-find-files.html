@@ -1,0 +1,137 @@
+<!--
+{
+  "title": "Mac Storage Full but Can't Find the Files? Where to Look",
+  "h1": "Why is my Mac's storage full when I <span class=\"ac\">can't find the files?</span>",
+  "description": "The big things sit in places Finder hides, outside your own folder, or inside a single file. How to read the rows in Storage settings and open the right one.",
+  "cluster": "apps",
+  "pillar": true,
+  "order": 1,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Because the big things are rarely in Documents, Desktop or Downloads. They're in places Finder hides, such as your Library folder, outside your own folder, or inside one item, like a photo library or Windows in Parallels. Finder's search can miss them, and folders show no size until you ask for it. Open System Settings › General › Storage, see which row is the biggest, and look where that row points.",
+  "facts": [
+    ["Look first", "The biggest row in <b>System Settings › General › Storage</b>"],
+    ["\"Documents\" there means", "Nearly your whole home folder, not just the folder with that name"],
+    ["What Finder hides", "Your Library, and every folder whose name starts with a dot"],
+    ["Search found nothing?", "That's no proof. It can skip most of your Library"]
+  ],
+  "card": "What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.",
+  "faq": [
+    { "q": "Is \"Macintosh HD - Data\" a second copy of my files?", "a": "No. It's where your files are. Since 2019 macOS keeps itself on one volume, Macintosh HD, and your files on another, Macintosh HD - Data. <a href=\"https://support.apple.com/en-us/101400\">Finder shows the two as one disk</a>, Disk Utility shows both. Don't erase it to make space: that would erase everything you have." },
+    { "q": "Can I see what grew since last week?", "a": "Not in Finder or Storage settings, they only know today. Take a screenshot of your home folder sorted by size, take another in a few days and compare. The folder that moved is the one to open. Kipple's menu bar watcher, part of the paid version, does this for the things it knows by name and tells you when one has grown by 5 GB or more in about a week." }
+  ],
+  "related": ["why-is-system-data-so-big-on-mac", "what-can-i-delete-from-mac-library-folder", "mac-storage-still-full-after-deleting-files", "can-i-delete-old-iphone-backups-on-mac"],
+  "checked": "On December 24, 2026, we read Apple's guides for macOS 27 on Storage settings, Finder's view options and deleting users, and the makers' pages on where Parallels, UTM, iMovie, Logic and Unreal Engine keep their files. For VMware Fusion only a saved copy of the guide for version 12 was readable. What the rows count beyond Apple's description comes from one developer's tests on macOS 27.2. What Finder's search leaves out was tested by Eclectic Light on macOS 15, and we found no such test for macOS 26 or 27. The stories are single reports by the people linked. We haven't repeated any of this on a Mac of our own.",
+  "cta": { "h": "Skip the folder by folder part", "p": "Kipple goes through your Library and the hidden folders for you and gives what it recognizes a name and a size: chats, backups, AI models, caches, cloud folders. Looking is free." }
+}
+-->
+<h2 id="rows">Which row in Storage settings is the biggest?</h2>
+<p>Start there, because the biggest row tells you which folder to open. Just don't take the names literally. "Documents" isn't your Documents folder, and that alone explains a lot of missing files.</p>
+<ol>
+<li>Open <b>System Settings › General › Storage</b> and wait until the numbers stop changing.</li>
+<li>Find the row with the biggest number, and look it up below.</li>
+<li>If that row has an ⓘ, click it. You'll see what's inside, biggest things included.</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>Biggest row</th><th>What it really counts</th><th>Where to go</th></tr></thead>
+<tbody>
+<tr><th>Documents</th><td><a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">Everything in your home folder that no other row claims</a>: movies, downloads, Windows in Parallels, a second photo library, even hidden folders</td><td>Click ⓘ, then <b>Large Files</b>, then <b>File Browser</b>. Nothing there? <a href="#home">Show the whole home folder</a></td></tr>
+<tr><th>Applications</th><td>Your apps and, in one developer's test, also <a href="https://github.com/1architect/macspace-releases/issues/35">what they store in your Library</a>. That part isn't in the list you see</td><td>If the apps in the list don't add up to the total, look at <a href="/guides/can-i-delete-application-support-folder">the folder where apps keep their data</a></td></tr>
+<tr><th>Photos</th><td>One library only, the one Apple calls your System Photo Library</td><td><a href="/guides/photos-library-so-big-with-icloud-photos">Why it stays big with iCloud Photos on</a></td></tr>
+<tr><th>Messages</th><td>Chats, with every picture and video in them</td><td><a href="/guides/can-i-delete-messages-attachments-mac">What deleting them does to your iPhone</a></td></tr>
+<tr><th>Mail</th><td>Emails with their attachments</td><td>Delete old mail with big attachments in Mail. It usually goes from your phone too</td></tr>
+<tr><th>iOS Files</th><td>Backups of an iPhone or iPad, and system files for them</td><td><a href="/guides/can-i-delete-old-iphone-backups-on-mac">Which old backup can go</a></td></tr>
+<tr><th>iCloud Drive</th><td>Files in iCloud Drive, sometimes with your Desktop and Documents</td><td>Control-click what you don't need on this Mac and choose <a href="https://support.apple.com/guide/mac-help/work-with-folders-and-files-in-icloud-drive-mchl1a02d711/mac"><b>Remove Download</b></a>. It stays in iCloud<span data-when-live="does-icloud-drive-take-up-space-on-mac">. <a href="/guides/does-icloud-drive-take-up-space-on-mac">When iCloud Drive takes space, and when it doesn't</a></span></td></tr>
+<tr><th>Music Creation</th><td>Sounds and loops for GarageBand, Logic and MainStage</td><td>Click ⓘ and delete them there. You can <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">download them again later</a></td></tr>
+<tr><th>Music, TV, Podcasts, Books</th><td>What you downloaded in those apps</td><td>Click ⓘ, or remove the downloads in the app</td></tr>
+<tr><th>Other Users &amp; Shared</th><td>Other people's accounts, and a folder everybody shares. You can't delete anything from this row</td><td><a href="#users">How to look in there</a></td></tr>
+<tr><th>System Data</th><td>Whatever is left over. It's the one row without an ⓘ</td><td><a href="/guides/why-is-system-data-so-big-on-mac">What people found behind that grey bar</a></td></tr>
+<tr><th>Developer</th><td>Part of what Xcode keeps</td><td><a href="/guides/how-to-delete-old-ios-simulators">Remove old iOS simulators</a>. Most of their space may sit in System Data</td></tr>
+<tr><th>macOS</th><td>The system itself, with Apple Intelligence</td><td>Leave it. Only <a href="/guides/apple-intelligence-storage-macos-27">the Apple Intelligence part</a> is up to you</td></tr>
+<tr><th>Trash</th><td>Things you deleted that still take up space</td><td>Look through it once more, then empty it</td></tr>
+</tbody>
+</table></div>
+<p>One MacBook Pro owner had <a href="https://forums.macrumors.com/threads/macbook-pro-m2-hard-drive-nearly-full-but-nothing-to-delete.2440929/">459 of 500 GB in use</a>. Settings said 306 GB of it was Documents, but listed no large files. What filled the disk was the cache of a cloud drive, used for a job months earlier and forgotten since.</p>
+<p>Treat the row as a pointer, not as proof. Apple describes the rows only briefly. That Documents includes hidden folders and a second photo library comes from <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">one developer's tests on macOS 27.2</a>. In the same tests, a new file sat in System Data for some minutes before it moved to its own row. The folder itself settles it.</p>
+
+<h2 id="home">How do I see my whole home folder, hidden parts included?</h2>
+<p>One Finder window can do it. Setting it up takes a minute, and it changes nothing on your disk. It only shows you more.</p>
+<ol>
+<li>In Finder, choose <b>Go › Home</b>, then <b>View › as List</b>.</li>
+<li>Choose <b>View › Show View Options</b>. Tick <b>Calculate all sizes</b> and <a href="https://support.apple.com/guide/mac-help/library-folder-glos5b6dba24/mac"><b>Show Library Folder</b></a>. Then click <a href="https://support.apple.com/guide/mac-help/change-folders-displayed-finder-mac-mchldaafb302/mac"><b>Use as Defaults</b></a>, so other lists show sizes too.</li>
+<li>Press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). Now you also see the folders whose names start with a dot.</li>
+<li>Click <b>Size</b> at the top until the biggest is first. Two dashes mean there's no number yet, so give a big folder time.</li>
+<li>Open the biggest one and look again. A few levels down there's usually a name you know.</li>
+</ol>
+<p>The biggest folder already tells you a lot:</p>
+<ul>
+<li><b>Library</b> is what your apps keep. Go on with <a href="/guides/what-can-i-delete-from-mac-library-folder">a verdict for every folder in it</a>.</li>
+<li><b>Movies, Pictures or Music:</b> look for one huge item. A photo or video library looks like a single file, however much is inside.</li>
+<li><b>A name with a dot in front</b> belongs to a tool somebody installed, often for AI or programming. Find out which before you touch it, because some hold settings and keys.</li>
+<li><b>Nothing stands out:</b> then it's probably outside your home folder. Choose <b>Go › Computer</b>, open Macintosh HD and sort that by size. The Library there is a second one, shared by everybody on this Mac. Users holds the other accounts. System is macOS itself. Leave that alone, whatever size it shows.</li>
+</ul>
+<p class="gnote">Cloud files can fool you. Finder may count files that are only online <a href="https://macmost.com/5-ways-to-get-the-total-size-of-a-folder-on-a-mac.html">at their full size</a>. Select the folder, choose <b>File › Get Info</b> and go by the number followed by "on disk".</p>
+<p>Done looking? The same three keys hide everything again.</p>
+
+<h2 id="apps">Which app could it be?</h2>
+<p>Look for one you use, or used once. All of these keep their files where you wouldn't come across them, and some leave them behind when you delete the app.</p>
+<div class="gtable"><table>
+<thead><tr><th>What it is</th><th>Where it hides</th><th>What gives it away</th><th>What next</th></tr></thead>
+<tbody>
+<tr><th>WhatsApp</th><td>Library › Group Containers</td><td>A folder with "whatsapp" in its name, although you never saved a thing</td><td><a href="/guides/whatsapp-taking-up-space-on-mac">Free the Mac without losing chats on your phone</a></td></tr>
+<tr><th>iPhone and iPad backups</th><td>Library › Application Support › MobileSync</td><td>You once connected a phone to this Mac</td><td><a href="/guides/can-i-delete-old-iphone-backups-on-mac">Tell the backups apart</a></td></tr>
+<tr><th>A second photo library</th><td>Pictures, or wherever you put it years ago</td><td>Pictures is much bigger than the Photos row</td><td>See what's only in there. <a href="/guides/photos-library-so-big-with-icloud-photos#iphoto">An old iPhoto library needs a closer look</a></td></tr>
+<tr><th>Windows or another system in a virtual machine</th><td><a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/advanced-topics/working-with-virtual-machines/about-virtual-machines/set-where-virtual-machines-are-stored">Parallels</a>: a folder called Parallels in your home folder, or in Shared. VMware Fusion: <a href="https://web.archive.org/web/20231107014558/https://docs.vmware.com/en/VMware-Fusion/12/com.vmware.fusion.using.doc/GUID-ECE9C823-8EE2-44AB-A72B-3C37B76F5193.html">one called Virtual Machines</a>. UTM: <a href="/guides/is-it-safe-to-delete-containers-folder-mac">Library › Containers</a></td><td>One file of many gigabytes, named after a system</td><td>Remove it in the app, once you've saved your files out of it. Everything inside goes with it</td></tr>
+<tr><th>iMovie and Final Cut Pro</th><td>Movies, as one item such as iMovie Library</td><td>You edited holiday videos once</td><td><a href="https://support.apple.com/en-us/102186">Move the library to an external disk</a>. In Final Cut Pro, <a href="https://support.apple.com/guide/final-cut-pro/manage-render-files-ver68a8c250/mac">delete the render files</a> first</td></tr>
+<tr><th>Adobe's video apps</th><td>Library › Application Support and Caches</td><td>You use Premiere Pro or After Effects</td><td><a href="/guides/is-adobe-media-cache-safe-to-delete">Empty the media cache</a></td></tr>
+<tr><th>AI models</th><td>Hidden folders such as <code>.ollama</code> and <code>.lmstudio</code></td><td>Somebody tried a chatbot that runs on the Mac</td><td><a href="/guides/delete-ai-models-on-mac">Remove a model the right way</a></td></tr>
+<tr><th>GarageBand and Logic</th><td>The shared Library, not yours</td><td>You deleted GarageBand and <a href="https://talk.macpowerusers.com/t/44213">the space didn't come back</a></td><td>Storage settings, Music Creation</td></tr>
+<tr><th>Games</th><td>Steam: Library › Application Support. Epic and Unreal Engine: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/offline-installer-of-unreal-engine">Epic Games, in Shared</a></td><td>You play, or a child does</td><td>Uninstall games in the launcher, not in Finder</td></tr>
+<tr><th>Podcasts</th><td>Library › Group Containers</td><td>The app shows no downloads, but someone found <a href="https://news.ycombinator.com/item?id=47237939">about 250 GB</a></td><td><a href="/guides/can-i-delete-group-containers-mac">What to do with the Podcasts folder</a></td></tr>
+<tr><th>OneDrive, Google Drive, Dropbox</th><td>Library › CloudStorage</td><td>You stopped using one. A forgotten OneDrive folder in Library held <a href="https://forums.macrumors.com/threads/very-large-library-folder.2235165/">about 100 GB</a></td><td><a href="/guides/onedrive-google-drive-dropbox-mac-storage">Keep files online only</a>. Don't delete them in Finder while you're signed in: that deletes them online too. If you've left the service, check on its website that everything is there first</td></tr>
+<tr><th>Tools for programmers</th><td>Library › Developer, and Docker in Containers</td><td>Xcode or Docker is installed</td><td>Xcode makes its build files again. Archives of your own apps and the data in Docker don't come back<span data-when-live="what-can-developers-delete-on-mac">. <a href="/guides/what-can-developers-delete-on-mac">What a developer can delete</a></span></td></tr>
+<tr><th>Moving wallpapers</th><td>One folder in your Library, one in the shared one</td><td>Your lock screen shows landscapes that move</td><td><a href="/guides/mac-wallpaper-videos-taking-up-space">Find both and stop them coming back</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="users">Could it be in someone else's account?</h2>
+<p>Yes, and you can't simply look. macOS keeps other people's folders closed to you, <a href="https://daisydiskapp.com/guide/4/en/Restricted/">even if you're the administrator</a>, so they can seem empty when they're full. The row Other Users &amp; Shared gives you the size. For the rest, open Macintosh HD and then <b>Users</b>:</p>
+<ul>
+<li><b>A folder with a person's name.</b> If they still use the Mac, <a href="https://support.apple.com/en-us/102624">Apple's advice</a> is to ask them to log in and clean up there. If the account is gone and the folder isn't, somebody chose to keep it.</li>
+<li><b>Deleted Users.</b> When you delete an account, macOS offers to save its home folder, and <a href="https://support.apple.com/guide/mac-help/delete-a-user-or-group-mchlp1557/mac">the copy ends up here</a>. Someone deleted an account nobody used to make room, chose to save its folder, and <a href="https://forums.macrumors.com/threads/deleting-a-home-folder.2102935/">got no space back</a>.</li>
+<li><b>Shared.</b> Open to everybody, and easily forgotten. Parallels and Epic Games can put big folders here, and an old macOS update may have left <a href="https://support.apple.com/en-us/101400">one called Relocated Items</a>.</li>
+</ul>
+<p>To remove an account nobody uses, go to <b>System Settings › Users &amp; Groups</b>, click the ⓘ next to the name, then <b>Delete User</b>. Of the three choices, only <b>Delete the home folder</b> frees the space.</p>
+<p class="gnote gwarn">That can't be undone. It takes every photo, document and message in that account with it. Log in to the account first, copy what matters to an external disk and log out again. macOS won't delete an account that's in use.</p>
+
+<h2 id="search">Why doesn't Finder's search find the big files?</h2>
+<p>Because it leaves places out without telling you. When Eclectic Light tested this on macOS 15, search <a href="https://eclecticlight.co/2024/11/26/why-cant-spotlight-find-files-in-library-folders/">held back nearly everything in the Library folders</a>, except Application Support. Folders that start with a dot <a href="https://apple.stackexchange.com/questions/479021">aren't indexed at all</a>. We found no test for macOS 26 or 27, so don't count on it there either.</p>
+<p>You may have read that you should add "System files" and "are included" to the search. That used to help. Since macOS 15, <a href="https://forums.macrumors.com/threads/after-updating-to-sequoia-finder-does-not-find-system-files-anymore.2445615/">people report that it changes nothing</a>.</p>
+<p>For ordinary folders, search is still the quickest way to a forgotten movie or disk image:</p>
+<ol>
+<li>In Finder, press <kbd>Command</kbd> <kbd>F</kbd> and click <b>This Mac</b>.</li>
+<li>Click <b>Kind</b>, choose <b>Other…</b>, pick <b>File Size</b> and click <b>OK</b>.</li>
+<li>Set it to <b>is greater than</b>, 1, <b>GB</b>.</li>
+</ol>
+<p>If nothing comes up, you know only that it isn't in an ordinary folder. Go back to <a href="#home">the window that shows everything</a>.</p>
+
+<h2 id="nothing">What if no folder explains it?</h2>
+<p>Then it probably isn't in a folder you can open. Check these in order:</p>
+<ol>
+<li><b>Snapshots.</b> They hold files you've already deleted and show up in no folder. On one MacBook Pro <a href="https://forums.macrumors.com/threads/finder-says-system-drive-almost-full-but-folders-dont-add-up.2185932/">347 GB were unaccounted for</a>: more than 40 snapshots, made by a backup app. Here's <a href="/guides/delete-time-machine-local-snapshots">how to list them, and which ones can go</a>.</li>
+<li><b>Something you've just deleted.</b> The space isn't always free right away. There are <a href="/guides/mac-storage-still-full-after-deleting-files">several things that can still hold it</a>.</li>
+<li><b>A second volume.</b> A test version of macOS, for example, can live next to yours and <a href="https://support.apple.com/guide/mac-help/mac-shares-space-apfs-volumes-sysp560a2952/mac">share the same space</a>. In Storage settings, click <b>All Volumes</b> to see each one with its size.</li>
+<li><b>A folder Finder doesn't show.</b> An app that draws a map of your disk finds more. <a href="https://grandperspectiv.sourceforge.net/">GrandPerspective</a> and <a href="https://www.omnigroup.com/more">OmniDiskSweeper</a> are free, and the second one found the forgotten OneDrive folder above.<span data-when-live="daisydisk-vs-omnidisksweeper-vs-grandperspective"> Compare <a href="/guides/daisydisk-vs-omnidisksweeper-vs-grandperspective">three of these apps side by side</a>.</span></li>
+</ol>
+<p>A disk map shows you folder names, and you still have to know what they mean. Kipple, a Mac app that shows what fills your disk and explains it, starts from the other end. It names what it recognizes: WhatsApp's photos, old iPhone backups with the device and the date, AI models, Adobe's cache, cloud folders with full copies. Allow Full Disk Access, or part of your Library stays closed to it. It doesn't know everything on this page. A Parallels machine, an iMovie library or GarageBand's sounds won't get a name of their own, and other people's accounts stay closed to it too. For those, use the steps above.</p>
+<figure><img src="/assets/guides/kipple-storage-jar.webp" alt="Kipple's main window: a jar filled with pebbles of different sizes, among them Adobe, Photos, Docker and Old iPad, next to a list of what can be cleaned and what is yours to decide" width="954" height="490" loading="lazy"><figcaption>Kipple with sample data. The bigger the pebble, the more space it takes, wherever on the disk it was hiding.</figcaption></figure>
+
+<h2 id="delete">I found it. Can I delete it?</h2>
+<p>Often, but not by dragging the folder to the Trash straight away. What to do depends on what it is:</p>
+<ul>
+<li><b>It belongs to an app you use.</b> Delete inside the app, not in Finder. But find out first where else it disappears: what you delete in WhatsApp, Photos or Messages can go from your iPhone as well.</li>
+<li><b>It belongs to an app you removed.</b> Look inside for work, chats or recordings. If there's nothing you'd miss, move that one folder to the Trash, never the folder around it.<span data-when-live="find-leftovers-of-deleted-mac-apps"> There may be <a href="/guides/find-leftovers-of-deleted-mac-apps">more leftovers of the same app</a>.</span></li>
+<li><b>It's a photo library, a video library or a virtual machine.</b> That one file is everything inside it. Copy it to an external disk, open the copy to check, and only then delete the original.</li>
+<li><b>You don't know what it is.</b> Leave it, and take the second biggest thing instead.</li>
+</ul>
+<p>The space comes back when you empty the Trash, and from then on there's no way back without a backup. Start now with the biggest row in Storage settings. One big find usually does more than an evening of deleting small files.</p>
