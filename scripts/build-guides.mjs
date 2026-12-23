@@ -268,6 +268,16 @@ ${groups.map((c) => `
 ${FOOTER}`;
 }
 
+/// The guides on the homepage, in this order: the ones most people come for.
+const HOMEPAGE = [
+  "why-is-system-data-so-big-on-mac",
+  "mac-storage-still-full-after-deleting-files",
+  "what-can-i-delete-from-mac-library-folder",
+  "delete-time-machine-local-snapshots",
+  "is-it-safe-to-delete-caches-on-mac",
+  "is-it-safe-to-delete-containers-folder-mac",
+];
+
 /// Rewrites what's between two marker lines, adding the markers at `before` the first time.
 function between(text, open, close, content, before) {
   const block = `${open}\n${content}\n${close}`;
@@ -294,6 +304,14 @@ export function build() {
   const llms = readFileSync(join(SITE, "llms.txt"), "utf8").replace(/\r\n/g, "\n");
   const lines = ["## Guides", "", ...all.map((g) => `- [${plain(g.h1)}](${ORIGIN}/guides/${g.slug}): ${plain(g.card)}`)];
   writeFileSync(join(SITE, "llms.txt"), between(llms.endsWith("\n") ? llms : llms + "\n", "<!-- guides -->", "<!-- /guides -->", lines.join("\n"), null));
+
+  const home = readFileSync(join(SITE, "index.html"), "utf8").replace(/\r\n/g, "\n");
+  const picks = HOMEPAGE.map((slug) => {
+    const g = all.find((x) => x.slug === slug);
+    if (!g) throw new Error(`the homepage links to a guide that doesn't exist: ${slug}`);
+    return `      ${card(g)}`;
+  });
+  writeFileSync(join(SITE, "index.html"), between(home, "      <!-- guides -->", "      <!-- /guides -->", picks.join("\n"), null));
   return all;
 }
 

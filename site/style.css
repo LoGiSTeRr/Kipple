@@ -727,6 +727,13 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .plan .btn { margin-top: auto; justify-content: center; }
 .fine { text-align: center; color: var(--muted); font-size: 14.5px; margin-top: 30px; }
 
+/* Guide cards: homepage, guides index and "Read next" */
+.gcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 24px; }
+.gcard { display: block; padding: 22px 24px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-sm); text-decoration: none; transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+.gcard:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.gcard b { display: block; font-family: var(--serif); font-weight: 600; font-size: 19px; line-height: 1.28; letter-spacing: -0.012em; }
+.gcard span { display: block; margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
 /* ---------- FAQ ---------- */
 .faq { max-width: 780px; margin: 0 auto; }
 .faq details { border-bottom: 1px solid var(--line); }
