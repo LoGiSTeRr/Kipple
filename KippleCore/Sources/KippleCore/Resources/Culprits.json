@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122407,
+  "catalogVersion": 2026122408,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -751,7 +751,7 @@
         "Open Finder and select the cloud folder in the sidebar (iCloud Drive, OneDrive, Google Drive or Dropbox).",
         "Select the folders you don't need on this Mac.",
         "Right-click and choose 'Remove Download' (iCloud) or 'Free Up Space' (OneDrive, Google Drive, Dropbox).",
-        "For iCloud Drive you can also turn on System Settings › Apple Account › iCloud › Optimise Mac Storage."
+        "For iCloud Drive you can also turn on System Settings › Apple Account › iCloud › Optimize Mac Storage."
       ],
       "needsFullDiskAccess": true,
       "minimumBytes": 500000000,
