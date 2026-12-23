@@ -49,6 +49,8 @@
 .gtable { margin: 0 0 24px; overflow-x: auto; border-radius: 18px; background: var(--card); box-shadow: var(--shadow-sm); }
 .gtable table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
 .gtable th, .gtable td { padding: 13px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+/* Four columns: a little less air, so nothing is pushed out of the card. */
+@media (min-width: 601px) { .gtable tr:has(> :nth-child(4)) > * { padding-left: 14px; padding-right: 12px; } .gtable tr:has(> :nth-child(4)) > th:first-child { min-width: 158px; } }
 .gtable thead th { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .gtable tbody th { font-weight: 600; color: var(--ink); }
 .gtable tr:last-child th, .gtable tr:last-child td { border-bottom: 0; }

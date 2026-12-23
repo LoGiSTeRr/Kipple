@@ -22,6 +22,8 @@
 <!-- guides -->
 ## Guides
 
+- [Can I delete the Application Support folder?](https://kippleclean.app/guides/can-i-delete-application-support-folder): Not the folder, but some of what's in it. Which big folders can shrink, and which hold the only copy of your work.
+- [Can I delete Group Containers on a Mac?](https://kippleclean.app/guides/can-i-delete-group-containers-mac): Whose folder is UBF8T346G9.Office? The big ones by name, what each holds, what comes back and how to shrink it safely.
 - [How do I delete Time Machine local snapshots?](https://kippleclean.app/guides/delete-time-machine-local-snapshots): Which ones can go, which ones are really your backups, and what to do when macOS refuses to delete one.
 - [Is it safe to delete caches on a Mac?](https://kippleclean.app/guides/is-it-safe-to-delete-caches-on-mac): Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.
 - [Is it safe to delete the Containers folder?](https://kippleclean.app/guides/is-it-safe-to-delete-containers-folder-mac): It looks like a cache and it isn't. How to find the app that fills it, what to clean instead and which folders can go.

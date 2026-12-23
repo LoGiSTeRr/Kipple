@@ -111,13 +111,16 @@ const ORG = { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "Kipple", 
 /// Guides may link to guides that are planned but not live yet: until then only the words show. The link appears by
 /// itself the next time the site is built with that guide in it.
 function linkLive(html, live) {
-  return html.replace(/<a\b[^>]*href="\/guides\/([^"#\/]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g, (link, slug, words) => (live.has(slug) ? link : words));
+  // A pointer that only makes sense as a link (<span data-when-live="slug"> …</span>) disappears until the guide is there.
+  return html.replace(/<span data-when-live="([^"]+)">([\s\S]*?)<\/span>/g, (_, slug, words) => (live.has(slug) ? words : ""))
+    .replace(/<a\b[^>]*href="\/guides\/([^"#\/]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g, (link, slug, words) => (live.has(slug) ? link : words));
 }
 
-/// Long paths and names may break after "/" and ".", never in the middle of a word. Commands in <pre> stay as they are.
+/// Long paths and names may break after "/" and ".", and a very long name like DropboxFileProviderExtension between its words. Commands in <pre> stay as they are.
 function softBreaks(html) {
   return html.split(/(<pre>[\s\S]*?<\/pre>)/).map((part, i) => (i % 2 ? part
-    : part.replace(/<code>([^<]{12,})<\/code>/g, (_, t) => `<code>${t.replace(/([\/.])(?=[^\s\/.])/g, "$1<wbr>")}</code>`))).join("");
+    : part.replace(/<code>([^<]{12,})<\/code>/g, (_, t) => `<code>${t.replace(/([\/.])(?=[^\s\/.])/g, "$1<wbr>")
+      .replace(/[A-Za-z0-9-]{15,}/g, w => w.replace(/([a-z0-9])(?=[A-Z][a-z])/g, "$1<wbr>"))}</code>`))).join("");
 }
 
 /// Each cell learns its column's heading, so phones can show a row as a small labelled card (guides.css).
