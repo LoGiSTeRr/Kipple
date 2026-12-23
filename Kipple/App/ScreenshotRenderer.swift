@@ -969,7 +969,7 @@ struct SampleData {
         return [
             group("Holiday video.mov", 1_840_000_000, ["Movies", "Downloads", "Desktop"]),
             group("Figma-124.5.dmg", 210_000_000, ["Downloads", "Desktop"]),
-            group("Thesis final.pdf", 18_400_000, ["Documents", "Downloads", "Desktop", "Documents/Old"]),
+            group("Thesis final.pdf", 18_400_000, ["Documents", "Downloads"]),
             group("Team offsite.key", 640_000_000, ["Documents", "Desktop"], sharing: SharedStorage(id: 7, users: 2)),   // made in Finder
         ]
     }

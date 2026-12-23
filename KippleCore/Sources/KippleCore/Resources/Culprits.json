@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122415,
+  "catalogVersion": 2026122416,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -812,7 +812,7 @@
       "itemize": "whole",
       "paths": ["~/Pictures/*.photoslibrary"],
       "guideSteps": [
-        "If you use iCloud Photos: open Photos › Settings › iCloud and choose 'Optimize Mac Storage'. Full-size originals stay in iCloud. Your Mac lets go of them only when space runs short, so the library may not shrink at once.",
+        "With iCloud Photos on: in Photos › Settings › iCloud, choose 'Optimize Mac Storage'. Originals stay in iCloud, and your Mac lets go of them when space runs short.",
         "Delete photos and videos you don't want in Photos itself (never in Finder). With iCloud Photos on, that removes them from your iPhone too.",
         "Then open the Recently Deleted album and empty it: only then is the space free. This can't be undone. If your iCloud storage is full, deleted photos skip that album and are gone at once."
       ],
