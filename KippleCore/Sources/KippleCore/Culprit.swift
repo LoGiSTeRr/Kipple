@@ -49,6 +49,23 @@ public enum DetectorKind: String, Codable, Sendable, CaseIterable {
     case simulatorRuntimes
     /// `tmutil listlocalsnapshots /`.
     case timeMachineSnapshots
+    /// Rebuildable build output inside code projects anywhere in the home folder (node_modules, .next, Rust's
+    /// target, Python virtual environments…), found by the project files next to it. Takes no `paths`.
+    case projectBuildFiles
+    /// Cache folders Electron and Chromium-based apps keep inside their Application Support folder
+    /// (`paths`: where to look). Never anything else in those folders.
+    case appSupportCaches
+    /// Apps not opened for six months, by Spotlight's "last opened" date (`paths`: the Applications folders).
+    case unusedApps
+
+    /// Detectors that find their items by searching, anywhere below their roots: their `paths` say where to look,
+    /// they don't claim those folders, and PathGuard allows only items that still pass the detector's own test.
+    public var discoversItems: Bool {
+        switch self {
+        case .projectBuildFiles, .appSupportCaches, .unusedApps: true
+        default: false
+        }
+    }
 }
 
 /// For `paths` detectors: is each matched path one item, or is each child one item?
@@ -217,6 +234,7 @@ public struct Culprit: Codable, Sendable, Identifiable, Hashable {
     public var itemsAreChildren: Bool {
         switch detector {
         case .appCaches, .iosBackups, .leftovers, .cloudStorage: true
+        case .projectBuildFiles, .appSupportCaches, .unusedApps: true
         case .paths: itemize == .children
         case .unavailableSimulators, .simulatorRuntimes, .timeMachineSnapshots: false
         }

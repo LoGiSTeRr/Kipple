@@ -52,6 +52,7 @@ enum ScreenshotRenderer {
                 }
                 lines.append("")
                 lines += report.context.map { "- Context \($0.name): \($0.bytes.byteString)" }
+                lines += await unknownSpaceLines(report: report, catalog: catalog, fullDiskAccess: fda)
                 print(lines.joined(separator: "\n"))
                 exit(0)
             } catch {
@@ -59,6 +60,53 @@ enum ScreenshotRenderer {
                 exit(1)
             }
         }
+    }
+
+    /// The benchmark's second part, the "AI analysis off" baseline: how much of the used space Kipple can name, and
+    /// the big folders it can't (what "Kipple doesn't recognise these" lists, and what AI analysis would be asked
+    /// about). Paths are redacted the way AI analysis redacts them.
+    nonisolated static func unknownSpaceLines(report: ScanReport, catalog: CulpritCatalog, fullDiskAccess: Bool) async -> [String] {
+        let used = report.disk?.usedBytes ?? 0
+        let explained = AppModel.explainedBytes(of: report)
+        let rest = max(0, used - explained)
+        let percent = AppModel.explainedFraction(of: report).map { String(format: "%.1f%%", $0 * 100) } ?? "unknown"
+        let started = Date()
+        var unknown: [SpaceCandidate] = []
+        var problem: String? = nil
+        do {
+            unknown = try await UnknownSpaceFinder(catalog: catalog, report: report, fullDiskAccess: fullDiskAccess).find()
+        } catch {
+            problem = "\(error)"
+        }
+        let seconds = Date().timeIntervalSince(started)
+        let listed = unknown.reduce(Int64(0)) { $0 + $1.bytes }
+        let share = rest > 0 ? String(format: " (%.0f%% of what isn't explained)", min(1, Double(listed) / Double(rest)) * 100) : ""
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let names = DigestBuilder.defaultRedactions()
+        func cell(_ text: String) -> String {
+            text.replacingOccurrences(of: "|", with: "\\|").replacingOccurrences(of: "*", with: "\\*")
+        }
+        var lines = [
+            "",
+            "## What Kipple can explain (AI analysis off)",
+            "",
+            "- Used: \(used.byteString)",
+            "- Explained (found by the catalog, apps and your files, macOS itself): \(explained.byteString), \(percent)",
+            "- Not explained (\(report.privateTitle.lowercased())): \(rest.byteString)",
+            "- Big folders Kipple doesn't recognise: \(unknown.count), \(listed.byteString)\(share)",
+            "- Finder time: \(String(format: "%.1f", seconds)) s" + (problem.map { " (failed: \($0))" } ?? ""),
+        ]
+        guard !unknown.isEmpty else { return lines }
+        lines += ["", "| # | Folder (redacted) | Kind | Size | Last changed |", "|---|---|---|---|---|"]
+        for c in unknown {
+            let path = DigestBuilder.redact(c.url.path, home: home, names: names)
+            let kind = c.kind == .group
+                ? "group \(DigestBuilder.redact(c.pattern ?? "*", home: home, names: names)) × \(c.members.count)"
+                : "folder"
+            let changed = c.newestModification.map { $0.formatted(.iso8601.year().month().day()) } ?? "–"
+            lines.append("| \(c.id) | \(cell(path)) | \(cell(kind)) | \(c.bytes.byteString) | \(changed) |")
+        }
+        return lines
     }
 
     static func runIfRequested() {
@@ -346,13 +394,9 @@ enum ScreenshotRenderer {
                       m.previewAI(enabled: true, quota: sample.aiQuota(used: 1), phase: .asking)
                   },
                   view: { AnyView(MainView()) }),
-            Shot(name: "24f-ai-results", size: CGSize(width: 980, height: 2600),
-                  setup: { m in
-                      sample.loaded(m)
-                      let ai = sample.aiFindings()
-                      m.previewAI(enabled: true, quota: sample.aiQuota(used: 2), phase: .done,
-                                  results: ai.results, info: ai.info, analyzedAt: Date())
-                  },
+            // After a scan the folder search runs, so AI answers always sit under "Kipple doesn't recognise these".
+            Shot(name: "24f-ai-results", size: CGSize(width: 980, height: 3300),
+                  setup: { sample.loadedUnknown($0, ai: true) },
                   view: { AnyView(MainView()) }),
             Shot(name: "24g-ai-detail", size: CGSize(width: 660, height: 680),
                   setup: { m in
@@ -389,6 +433,38 @@ enum ScreenshotRenderer {
                           .background(Paper.background)
                           .tint(Paper.accent))
                   }),
+            // "Kipple doesn't recognise these": the big folders nothing on Kipple's list explains (free), the explained
+            // share under the legend, "Ask AI about these" (locked for Free), the answers merged into the rows, the
+            // compact window, the grey stone's popover pointing at the list, and the moment it's still looking.
+            Shot(name: "25-unknown-pro", size: CGSize(width: 980, height: 3100),
+                  setup: { sample.loadedUnknown($0, ai: false) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "25b-unknown-free", size: CGSize(width: 980, height: 3100),
+                  setup: { sample.loadedUnknown($0, license: .free, ai: false) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "25c-unknown-ai-compact", size: CGSize(width: 700, height: 3900),
+                  setup: { sample.loadedUnknown($0, ai: true) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "25d-unknown-legend", size: CGSize(width: 980, height: 700),
+                  setup: { sample.loadedUnknown($0, ai: false) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "25e-jar-info-everything-else", size: CGSize(width: 380, height: 320),
+                  setup: { sample.loadedUnknown($0, ai: false) },
+                  view: { AnyView(JarInfoView(info: JarInfo(id: "private#0", kind: .hidden, bytes: 148 * sample.gb, anchor: .center))) }),
+            Shot(name: "25f-unknown-looking", size: CGSize(width: 940, height: 160),
+                  setup: { m in
+                      m.loadPreview(report: sample.unknownReport(), disk: sample.roomyDisk, license: .free,
+                                    phase: .finished, fullDiskAccess: true, welcome: false)
+                      m.previewUnknown([], phase: .looking)
+                  },
+                  view: { AnyView(UnknownSectionHost().padding(20).background(Paper.background)) }),
+            // Long names truncate in the middle, like the other rows; a compact window keeps the size and buttons.
+            Shot(name: "25g-unknown-long-names-compact", size: CGSize(width: 640, height: 520),
+                  setup: { m in
+                      sample.loadedUnknown(m, license: .free, ai: false)
+                      m.previewUnknown(sample.longNameFolders())
+                  },
+                  view: { AnyView(UnknownSectionHost().padding(20).background(Paper.background)) }),
         ]
 
         // Filmstrips of the motion (light only): the jar's pour and reveal, dust into the Trash, files flying into folders.
@@ -508,6 +584,15 @@ enum AISamples {
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
         let start = calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date
         return calendar.date(byAdding: .month, value: 1, to: start) ?? date
+    }
+}
+
+/// The "Kipple doesn't recognise these" section on its own, with the model's rows (like MainView passes them).
+private struct UnknownSectionHost: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        UnknownFoldersSection(rows: model.unknownRows)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 
@@ -658,7 +743,7 @@ struct SampleData {
         let bundleItems = members.map { aiItem("\(out)/\($0.0)", $0.1, bundles, group: true, daysAgo: $0.2) }
         let modulesItem = aiItem("\(home)/Code/old-site/node_modules", 4.2, modules, group: false, daysAgo: 410)
         let recordingsItem = aiItem("\(home)/Recordings", 12.6, recordings, group: false, daysAgo: 3)
-        let exportsItem = aiItem("\(home)/Exports", 7.9, exports, group: false, daysAgo: 60)
+        let exportsItem = aiItem("\(home)/Movies/Exports", 28.7, exports, group: false, daysAgo: 60)
 
         let review = Culprit(id: AIFindings.reviewCulpritID, name: "Found by AI analysis", category: .aiAnalysis,
                              symbol: "sparkles",
@@ -680,6 +765,74 @@ struct SampleData {
         info[exportsItem.id] = AIItemInfo(candidateID: "c4", verdict: exports, pattern: nil, memberCount: 1)
         return ([CulpritResult(culprit: review, status: .found, items: bundleItems + [modulesItem]),
                  CulpritResult(culprit: keep, status: .found, items: [recordingsItem, exportsItem])], info)
+    }
+
+    // MARK: Folders Kipple doesn't recognise
+
+    /// A fuller 1 TB Mac for the "Kipple doesn't recognise these" scenes: Kipple's list, apps and files explain most
+    /// of it, and about 150 GB is the grey rest, where the folders below live.
+    let roomyDisk = DiskInfo(totalBytes: 994_660_000_000, availableBytes: 112_400_000_000)
+
+    func unknownReport() -> ScanReport {
+        var r = report(fda: true)
+        r.disk = roomyDisk
+        r.context = [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 41 * gb),
+                     ContextBucket(id: "personal", name: "Your files", symbol: "person", bytes: 210 * gb)]
+        return r
+    }
+
+    /// What the search finds on Anna's Mac: the render bundles (a group), video exports, an app's own folder,
+    /// recordings, a dataset, an old project's packages. The same folders AI analysis answers for in aiFindings.
+    func unknownFolders() -> [SpaceCandidate] {
+        let home = "/Users/anna"
+        func ago(_ days: Double) -> Date { Date().addingTimeInterval(-days * 86_400) }
+        func folder(_ id: String, _ path: String, _ gbSize: Double, _ days: Double) -> SpaceCandidate {
+            let url = URL(fileURLWithPath: path, isDirectory: true)
+            return SpaceCandidate(id: id, kind: .folder, url: url, members: [url], bytes: Int64(gbSize * Double(gb)),
+                                  newestModification: ago(days))
+        }
+        let out = "\(home)/Projects/ai-animations/out"
+        let bundles = ["bundle-a1f3c2", "bundle-9be41d", "bundle-77d0aa", "bundle-c03e5b", "bundle-41fa90", "bundle-e8b217"]
+            .map { URL(fileURLWithPath: "\(out)/\($0)", isDirectory: true) }
+        return [
+            SpaceCandidate(id: "c1", kind: .group, url: URL(fileURLWithPath: out, isDirectory: true), members: bundles,
+                           pattern: "bundle-*", bytes: Int64(38.4 * Double(gb)), newestModification: ago(2)),
+            folder("c2", "\(home)/Movies/Exports", 28.7, 60),
+            folder("c3", "\(home)/Library/Application Support/Orbit Studio", 16.2, 1),
+            folder("c4", "\(home)/Recordings", 12.6, 3),
+            folder("c5", "\(home)/Datasets/street-scenes-2025", 9.1, 140),
+            folder("c6", "\(home)/Code/old-site/node_modules", 4.2, 410),
+        ]
+    }
+
+    /// Names that don't fit: a deep folder with a long name, and a group with a long pattern.
+    func longNameFolders() -> [SpaceCandidate] {
+        let base = "/Users/anna/Library/Application Support/Orbit Studio Professional Edition/Render Cache/Projects"
+        let deep = URL(fileURLWithPath: "\(base)/Wedding of Sam and Alex, full ceremony, 4K masters (final final v3)",
+                       isDirectory: true)
+        let parent = URL(fileURLWithPath: "/Users/anna/Projects/a-very-long-project-name-for-the-winter-campaign/out",
+                         isDirectory: true)
+        let members = (1...12).map { parent.appendingPathComponent("render-bundle-winter-campaign-\($0)", isDirectory: true) }
+        return [
+            SpaceCandidate(id: "c1", kind: .folder, url: deep, members: [deep], bytes: 61 * gb,
+                           newestModification: Date().addingTimeInterval(-5 * 86_400)),
+            SpaceCandidate(id: "c2", kind: .group, url: parent, members: members, pattern: "render-bundle-winter-campaign-*",
+                           bytes: 22 * gb, newestModification: Date().addingTimeInterval(-86_400)),
+        ]
+    }
+
+    /// The roomy Mac, scanned, with the folder search done; optionally with AI analysis's answers merged.
+    func loadedUnknown(_ model: AppModel, license: LicenseState = .pro(licensee: "License 7F2A"), ai: Bool) {
+        model.loadPreview(report: unknownReport(), disk: roomyDisk, license: license, phase: .finished,
+                          fullDiskAccess: true, welcome: false)
+        model.previewUnknown(unknownFolders())
+        if ai {
+            let answers = aiFindings()
+            model.previewAI(enabled: true, quota: aiQuota(used: 2), phase: .done,
+                            results: answers.results, info: answers.info, analyzedAt: Date())
+        } else if license.isPro {
+            model.previewAI(enabled: true, quota: aiQuota(used: 1))
+        }
     }
 
     // MARK: Tidy samples

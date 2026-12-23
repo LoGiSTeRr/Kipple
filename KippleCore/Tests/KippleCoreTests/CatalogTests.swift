@@ -9,7 +9,10 @@ final class CatalogTests: XCTestCase {
 
         // Spot-check the spec's must-haves.
         for id in ["xcode-derived-data", "app-caches", "ios-backups", "tm-snapshots", "photos-library",
-                   "messages-attachments", "aerial-videos", "macos-installers", "trash", "leftovers"] {
+                   "messages-attachments", "aerial-videos", "macos-installers", "trash", "leftovers",
+                   "project-build-files", "app-support-caches", "unused-apps", "test-browsers", "jetbrains-caches",
+                   "xcode-extras", "android-system-images", "go-module-cache", "spotify-storage",
+                   "downloads-installers"] {
             XCTAssertNotNil(catalog.culprit(id: id), "missing \(id)")
         }
     }
@@ -19,9 +22,86 @@ final class CatalogTests: XCTestCase {
     func testTheSafeListChangesOnlyOnPurpose() throws {
         let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
         let safe = Set(catalog.culprits.filter { $0.risk == .safe }.map(\.id))
-        XCTAssertEqual(safe, ["adobe-media-cache", "aerial-videos", "app-caches", "logs", "package-caches",
-                              "simulator-caches", "simulators-unavailable", "trash", "xcode-derived-data",
-                              "xcode-device-support"])
+        // 2026-12: app-support-caches (Chromium/Electron cache folders only, proven by the profile around them) and
+        // xcode-extras (previews, test simulator copies, documentation cache: all recreated by Xcode).
+        XCTAssertEqual(safe, ["adobe-media-cache", "aerial-videos", "app-caches", "app-support-caches", "logs",
+                              "package-caches", "simulator-caches", "simulators-unavailable", "trash",
+                              "xcode-derived-data", "xcode-device-support", "xcode-extras"])
+    }
+
+    func testNewDetectorsAreConfiguredCarefully() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        let projects = try XCTUnwrap(catalog.culprit(id: "project-build-files"))
+        XCTAssertEqual(projects.detector, .projectBuildFiles)
+        XCTAssertEqual(projects.risk, .review)
+        XCTAssertTrue(projects.paths.isEmpty, "it searches the home folder; a path would claim it")
+        let apps = try XCTUnwrap(catalog.culprit(id: "unused-apps"))
+        XCTAssertEqual(apps.detector, .unusedApps)
+        XCTAssertEqual(apps.risk, .review)
+        XCTAssertEqual(Set(apps.paths), ["/Applications", "~/Applications"])
+        let caches = try XCTUnwrap(catalog.culprit(id: "app-support-caches"))
+        XCTAssertEqual(caches.detector, .appSupportCaches)
+        for browser in ["Google", "BraveSoftware", "Microsoft Edge*", "Arc", "Firefox", "Kipple"] {
+            XCTAssertTrue(caches.excludePaths.contains("~/Library/Application Support/\(browser)"), browser)
+        }
+        let installers = try XCTUnwrap(catalog.culprit(id: "downloads-installers"))
+        XCTAssertTrue(installers.needsFullDiskAccess, "listing Downloads would make macOS ask")
+        XCTAssertEqual(installers.risk, .review)
+        // Playwright and Cypress are their own culprit now; app caches still leaves them out.
+        let appCaches = try XCTUnwrap(catalog.culprit(id: "app-caches"))
+        XCTAssertTrue(appCaches.excludePaths.contains("~/Library/Caches/ms-playwright"))
+        XCTAssertTrue(try XCTUnwrap(catalog.culprit(id: "test-browsers")).paths.contains("~/Library/Caches/ms-playwright"))
+    }
+
+    func testSearchingDetectorsDontClaimTheirRoots() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        let home = try TempHome()
+        let claimed = DiskScanner.claimedRoots(of: catalog, home: home.url)
+        XCTAssertFalse(claimed.contains("/Applications"), "unused apps looks there; it doesn't claim the folder")
+        XCTAssertFalse(claimed.contains(home.url.path))
+        XCTAssertTrue(claimed.contains(home.path(".cache/uv").path))
+        XCTAssertTrue(claimed.contains(home.path(".npm/_npx").path))
+    }
+
+    func testDownloadsGlobIsNotListedWithoutFullDiskAccess() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        let home = try TempHome()
+        try home.makeFile("Downloads/Old.dmg", bytes: 10)
+        let without = DiskScanner.claimedRoots(of: catalog, home: home.url, fullDiskAccess: false)
+        XCTAssertFalse(without.contains { $0.hasSuffix("/Downloads/Old.dmg") }, "listing Downloads would make macOS ask")
+        let with = DiskScanner.claimedRoots(of: catalog, home: home.url, fullDiskAccess: true)
+        XCTAssertTrue(with.contains { $0.hasSuffix("/Downloads/Old.dmg") })
+    }
+
+    func testSearchingDetectorsCantBeMadeOneClickOrPointedElsewhere() {
+        func validate(_ c: Culprit) throws {
+            try CatalogLoader.validate(CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [c]))
+        }
+        XCTAssertNoThrow(try validate(Culprit(id: "p", name: "P", summary: "s", risk: .review, detector: .projectBuildFiles)))
+        XCTAssertThrowsError(try validate(Culprit(id: "p", name: "P", summary: "s", risk: .safe, detector: .projectBuildFiles)))
+        XCTAssertThrowsError(try validate(Culprit(id: "p", name: "P", summary: "s", risk: .review, detector: .projectBuildFiles,
+                                                  paths: ["~/Documents"])), "a path would claim the folder")
+        XCTAssertNoThrow(try validate(Culprit(id: "a", name: "A", summary: "s", risk: .review, detector: .unusedApps,
+                                              paths: ["/Applications"])))
+        XCTAssertThrowsError(try validate(Culprit(id: "a", name: "A", summary: "s", risk: .safe, detector: .unusedApps,
+                                                  paths: ["/Applications"])))
+        XCTAssertThrowsError(try validate(Culprit(id: "a", name: "A", summary: "s", risk: .review, detector: .unusedApps,
+                                                  paths: ["~/Documents"])))
+        XCTAssertThrowsError(try validate(Culprit(id: "c", name: "C", summary: "s", detector: .appSupportCaches)),
+                             "needs a folder to look in")
+    }
+
+    func testOlderAppsSkipTheNewDetectors() throws {
+        // What an older Kipple sees: the new detectors are unknown names, so those culprits are skipped.
+        let json = """
+        {"schemaVersion": 1, "catalogVersion": 1, "culprits": [
+          {"id": "future", "name": "Future", "category": "developer", "summary": "s", "explanation": "e",
+           "risk": "review", "fix": "trash", "detector": "projectBuildFilesV2"},
+          {"id": "now", "name": "Now", "category": "developer", "summary": "s", "explanation": "e",
+           "risk": "review", "fix": "trash", "detector": "projectBuildFiles"}
+        ]}
+        """
+        XCTAssertEqual(try CatalogLoader.decode(Data(json.utf8)).culprits.map(\.id), ["now"])
     }
 
     func testBundledCatalogDecodesEveryEntry() throws {

@@ -10,7 +10,7 @@ let package = Package(
     targets: [
         .target(
             name: "KippleCore",
-            resources: [.copy("Resources/Culprits.json")]
+            resources: [.copy("Resources/Culprits.json"), .copy("Resources/AIPrompt.json")]
         ),
         .testTarget(
             name: "KippleCoreTests",

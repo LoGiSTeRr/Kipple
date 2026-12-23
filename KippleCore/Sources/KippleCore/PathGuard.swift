@@ -11,6 +11,10 @@ import Darwin
 /// 4. Never anything in a protected area (/System, Photos library, Messages, Mail, Keychains, …),
 ///    whatever the culprit list says. A few explicit exceptions exist (Mail Downloads).
 /// 5. Must be inside one of *this culprit's* own known paths.
+/// 6. For culprits whose detector searches (project build files, app caches in Application Support, unused apps):
+///    exactly as deep as one of its patterns (never something inside an item), and the item must still pass that
+///    detector's own test right now (a package.json beside node_modules, a Chromium profile around a cache, an
+///    app that isn't Apple's).
 public struct PathGuard: Sendable {
     public enum Verdict: Sendable, Equatable {
         case allowed
@@ -85,6 +89,10 @@ public struct PathGuard: Sendable {
     private let allowedByCulprit: [String: [[String]]]
     /// Each culprit's own excludePaths, enforced here too: what the scan leaves out can never be trashed under it.
     private let excludedByCulprit: [String: [[String]]]
+    /// Culprits whose detector searches: their items must match a pattern exactly and pass the detector's test.
+    private let searchingDetectorByCulprit: [String: DetectorKind]
+    /// The home folder, canonical (project build files must be inside it).
+    private let homeComponents: [String]
 
     public init(culprits: [Culprit], home: URL = FileManager.default.homeDirectoryForCurrentUser) {
         func canon(_ p: String) -> [String] { Self.canonicalPatternComponents(PathPattern.expandTilde(p, home: home)) }
@@ -93,17 +101,32 @@ public struct PathGuard: Sendable {
         never = Self.neverTrash.map(canon)
         var allowed: [String: [[String]]] = [:]
         var excluded: [String: [[String]]] = [:]
+        var searching: [String: DetectorKind] = [:]
         for c in culprits where c.fix == .trash {
             allowed[c.id] = Self.allowedPatterns(for: c).map(canon)
             excluded[c.id] = c.excludePaths.map(canon)
+            if c.detector.discoversItems { searching[c.id] = c.detector }
         }
         allowedByCulprit = allowed
         excludedByCulprit = excluded
+        searchingDetectorByCulprit = searching
+        homeComponents = Self.components(Self.canonicalPath(home.path))
     }
 
-    /// The raw allow-list patterns of one culprit: each path itself, or its children.
+    /// The raw allow-list patterns of one culprit: each path itself, or its children. Searching detectors have
+    /// their own: project build files anywhere in the home folder (narrowed by the detector's test), cache folders
+    /// by name inside app folders, apps inside the Applications folders.
     public static func allowedPatterns(for culprit: Culprit) -> [String] {
-        culprit.paths.map { culprit.itemsAreChildren ? ($0.hasSuffix("/") ? $0 + "*" : $0 + "/*") : $0 }
+        switch culprit.detector {
+        case .projectBuildFiles:
+            return ["~/*"]
+        case .appSupportCaches:
+            return culprit.paths.flatMap { AppSupportCaches.allowedPatterns(root: $0) }
+        case .unusedApps:
+            return culprit.paths.flatMap { UnusedApps.allowedPatterns(root: $0) }
+        default:
+            return culprit.paths.map { culprit.itemsAreChildren ? ($0.hasSuffix("/") ? $0 + "*" : $0 + "/*") : $0 }
+        }
     }
 
     public func check(_ url: URL, culprit: Culprit) -> Verdict {
@@ -142,6 +165,28 @@ public struct PathGuard: Sendable {
         }
         if let excluded = excludedByCulprit[culpritID], excluded.contains(where: { Self.prefixMatches(pattern: $0, path: comps) }) {
             return .denied("Kipple leaves this one alone on purpose.")
+        }
+        if let detector = searchingDetectorByCulprit[culpritID] {
+            // Never something inside an item: exactly as deep as a pattern (project build files are judged by their
+            // own test, which knows how deep a project can be).
+            if detector != .projectBuildFiles,
+               !allowed.contains(where: { $0.count == comps.count && Self.prefixMatches(pattern: $0, path: comps) }) {
+                return .denied("Kipple only moves the exact folders it listed.")
+            }
+            let stillMatches: Bool
+            switch detector {
+            case .projectBuildFiles:
+                stillMatches = ProjectBuildFiles.isArtifact(comps, home: homeComponents)
+            case .appSupportCaches:
+                stillMatches = AppSupportCaches.isCacheFolder(URL(fileURLWithPath: "/" + comps.joined(separator: "/")))
+            case .unusedApps:
+                stillMatches = UnusedApps.isListableApp(comps)
+            default:
+                stillMatches = false
+            }
+            guard stillMatches else {
+                return .denied("This no longer looks like something Kipple can safely remove.")
+            }
         }
         return .allowed
     }

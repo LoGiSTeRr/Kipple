@@ -20,10 +20,11 @@ echo
 echo "- macOS: $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m)"
 echo "- User: $(id -un), admin: $(id -Gn | tr ' ' '\n' | grep -qx admin && echo yes || echo no)"
 if [ -r "$HOME/Library/Application Support/com.apple.TCC/TCC.db" ] && head -c1 "$HOME/Library/Application Support/com.apple.TCC/TCC.db" >/dev/null 2>&1; then
-  echo "- Full Disk Access for this shell: **yes**"
+  FDA=yes
 else
-  echo "- Full Disk Access for this shell: **no**"
+  FDA=no
 fi
+echo "- Full Disk Access for this shell: **$FDA**"
 echo "- Date: $(date -u +%Y-%m-%dT%H:%MZ)"
 echo
 
@@ -35,7 +36,9 @@ function run(argv) {
   const out = [];
   for (const c of JSON.parse(s).culprits) {
     for (const p of (c.paths || [])) out.push([c.id, !!c.needsFullDiskAccess, !!c.needsAdmin, p].join('\t'));
-    if (!(c.paths || []).length) out.push([c.id, !!c.needsFullDiskAccess, !!c.needsAdmin, '(command)'].join('\t'));
+    // Searching detectors: their paths are where they look; projectBuildFiles has none (it searches the home folder).
+    if (c.detector === 'projectBuildFiles') out.push([c.id, !!c.needsFullDiskAccess, !!c.needsAdmin, '(search)'].join('\t'));
+    else if (!(c.paths || []).length) out.push([c.id, !!c.needsFullDiskAccess, !!c.needsAdmin, '(command)'].join('\t'));
   }
   return out.join('\n');
 }
@@ -79,6 +82,10 @@ while IFS=$'\t' read -r id fda admin pattern; do
   [ -z "$id" ] && continue
   if [ "$pattern" = "(command)" ]; then
     echo "| $id | (uses a command, see below) | | | | | $fda / $admin |"
+    continue
+  fi
+  if [ "$pattern" = "(search)" ]; then
+    echo "| $id | (searches the home folder, see below) | | | | | $fda / $admin |"
     continue
   fi
   expanded="${pattern/#\~/$HOME}"
@@ -143,4 +150,38 @@ echo
 echo "## Apple Intelligence assets (names vary by macOS version)"
 echo '```'
 ls /System/Library/AssetsV2 2>&1 | grep -iE 'UAF|Generative|Intelligence' | head -20 || echo "(none)"
+echo '```'
+
+# Detectors that search (code in KippleCore). Read-only listings of what they would look at on this Mac.
+echo
+echo "## Searching detectors"
+echo
+echo "### app-support-caches: Chromium/Electron cache folders in Application Support (first 40)"
+echo "Kipple also requires other Chromium profile files beside each cache; this listing doesn't check that."
+echo '```'
+for d in "$HOME/Library/Application Support"/*/; do
+  case "$d" in */Google/|*/Chromium/|*/BraveSoftware/|*"/Microsoft Edge"*|*/Arc/|*/Firefox/|*/Vivaldi/|*/Kipple/|*/com.apple.*) continue;; esac
+  for c in "Cache" "Code Cache" "GPUCache" "DawnCache" "CachedData" "CachedExtensionVSIXs" "Service Worker/CacheStorage" "Crashpad/completed"; do
+    if [ -d "$d$c" ] && [ ! -L "$d$c" ]; then
+      printf '%s\t%s\n' "$(tmo 30 du -sh "$d$c" 2>/dev/null | cut -f1)" "${d/#$HOME/~}$c"
+    fi
+  done
+done 2>/dev/null | head -40
+echo '```'
+echo
+echo "### unused-apps: Spotlight's last-used date per app (first 40; Kipple never lists Apple's apps)"
+echo '```'
+for app in /Applications/*.app "$HOME/Applications"/*.app; do
+  [ -d "$app" ] || continue
+  printf '%s\t%s\n' "$(mdls -raw -name kMDItemLastUsedDate "$app" 2>/dev/null)" "${app/#$HOME/~}"
+done | head -40
+echo '```'
+echo
+echo "### project-build-files: candidate build folders (first 40)"
+echo "Up to 7 folders deep, never ~/Library or hidden folders in the home folder; Desktop, Documents and Downloads only with"
+echo "Full Disk Access. Kipple also checks the project files beside each one (package.json, Cargo.toml, pyvenv.cfg…); this doesn't."
+echo '```'
+PRUNE=( -path "$HOME/Library" -o -path "$HOME/Applications" -o -path "$HOME/.*" )
+if [ "$FDA" != yes ]; then PRUNE+=( -o -path "$HOME/Desktop" -o -path "$HOME/Documents" -o -path "$HOME/Downloads" ); fi
+tmo 60 find "$HOME" -maxdepth 7 -type d \( "${PRUNE[@]}" \) -prune -o -type d \( -name node_modules -o -name .next -o -name target -o -name .venv -o -name Pods -o -name .dart_tool \) -print -prune 2>/dev/null | head -40
 echo '```'

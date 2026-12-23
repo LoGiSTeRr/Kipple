@@ -9,7 +9,14 @@ import KippleCore
 
 /// "AI analysis" beside Clean up: the button, or while it runs, what it's doing and Cancel.
 struct AIAnalysisControl: View {
+    /// The button's words: "AI analysis" on the Storage header, "Ask AI about these" under the folders Kipple
+    /// doesn't recognise. The same button either way.
+    let title: String
     @Environment(AppModel.self) private var model
+
+    init(title: String = "AI analysis") {
+        self.title = title
+    }
 
     var body: some View {
         if model.aiIsRunning {
@@ -31,12 +38,12 @@ struct AIAnalysisControl: View {
             Button {
                 model.runAIAnalysis()
             } label: {
-                Label("AI analysis", systemImage: model.isPro ? "sparkles" : "lock.fill")
+                Label(title, systemImage: model.isPro ? "sparkles" : "lock.fill")
             }
             .buttonStyle(LineButtonStyle())
             .disabled(!model.canStartAIAnalysis)
             .help(help)
-            .accessibilityLabel(model.isPro ? "AI analysis" : "AI analysis, part of Kipple Pro")
+            .accessibilityLabel(model.isPro ? title : "\(title), part of Kipple Pro")
             .accessibilityValue(model.aiCaption ?? "")
             .accessibilityHint("Explains the big folders Kipple doesn't recognise, in plain English.")
         }
@@ -304,6 +311,8 @@ struct AIResultsSection: View {
 
     private var subtitle: String {
         let when = model.aiAnalyzedAt.map { " Analyzed \($0.formatted(date: .long, time: .omitted))." } ?? ""
+        // Right under "Kipple doesn't recognise these": the answers read as the next part of that story.
+        if !model.unknownRows.isEmpty { return "What AI said about the folders above.\(when) You pick what goes." }
         return "Big folders Kipple doesn't recognise, explained by AI.\(when) You pick what goes."
     }
 }
@@ -325,7 +334,10 @@ struct VerdictBadge: View {
             .accessibilityLabel("AI says: \(text)")
     }
 
-    private var text: String {
+    private var text: String { Self.text(for: verdict) }
+
+    /// "Comes back by itself · fairly sure": also what rows elsewhere read out to VoiceOver.
+    static func text(for verdict: AIVerdict) -> String {
         let base: String = switch verdict.verdict {
         case .rebuildable: "Comes back by itself"
         case .notNeeded: "Not needed"

@@ -15,8 +15,16 @@ one is, whether it comes back by itself, and whether it's safe to remove.
 
 - **One button on the Storage screen: "AI analysis"** (sparkles). It does everything: finds the big folders Kipple
   doesn't recognise, asks the AI about them, and shows the answers in the jar and the list like any other space hog.
-- **Pro only, 3 analyses a month per Mac** (calendar month, UTC). The button shows what's left ("2 left this
-  month"). When they're used up it says when the next one comes ("Next one on 1 January").
+- **Pro only, paid with AI credits.** Every Pro license includes **300 credits, once** (1 credit = $0.01 of
+  Anthropic list price, so the owner's cost is capped at $3 per license; a family license gets 300 per seat).
+  Two levels, picked next to the button: **Quick** (Claude Haiku 5.5, about 1 credit, the default) and **Deep**
+  (Claude Opus 5.5, about 13 credits). The button shows the balance ("287 credits").
+- **Out of credits:** a sheet offers three ways on: **buy 300 credits for $5** (in the app only, never on the
+  landing page; a Whop checkout that emails a credits code, redeemed in the app or by a `kipple://` link),
+  **use your own Anthropic API key** (kept in the Keychain, Kipple talks to Anthropic directly, no credits), or
+  **carry on without AI** (every scan, the free "big folders Kipple doesn't recognise" list and cleaning stay free).
+- Credits are charged for what an analysis really used (tokens × list price, rounded up, at least 1), never more
+  than the estimate shown before it ran plus a small margin; a failed analysis costs nothing.
 - **Off until the user turns it on.** The first press opens a sheet that says exactly what is sent and asks
   to turn it on. Settings › AI analysis turns it off again.
 - **Results** appear as two groups:
@@ -24,8 +32,8 @@ one is, whether it comes back by itself, and whether it's safe to remove.
     the user ticks what goes, and it goes to the Trash with Put Back, like everything else Kipple removes.
   - "AI analysis: keep" (guide only): folders the AI says to keep, or isn't sure about. Explained, never removable
     from Kipple.
-- **Nothing to analyze** (everything big is already explained): Kipple says so and no analysis is used.
-- **Failures never use an analysis** (offline, server trouble, the AI declined).
+- **Nothing to analyze** (everything big is already explained): Kipple says so and no credits are used.
+- **Failures cost nothing** (offline, server trouble, the AI declined).
 
 ## Privacy
 
@@ -36,12 +44,15 @@ one is, whether it comes back by itself, and whether it's safe to remove.
   from inside, which well-known project files sit in it or above it (`package.json`, `.git`, `Cargo.toml`…), and
   whether it is in cloud storage. Plus the license key, the same Mac hash the license check already sends, and the
   app version.
-- Sent while AI analysis is turned on: about once a day, a "how many are left" check with the license key and the
-  Mac hash only (no folder data), so the button can show what's left. Nothing at all while it's off.
+- Sent while AI analysis is turned on: about once a day, a credit balance check with the license key and the
+  Mac hash only (no folder data), so the button can show the balance. Nothing at all while it's off.
 - Never sent: file contents, anything from protected areas (Photos, Mail, Messages, Keychains…), the hardware ID
   itself.
-- The license server passes the descriptions to Anthropic's API (Claude) and returns the answers. It stores only a
-  counter per Mac per month (KV, expires after 40 days). It never logs the descriptions or the answers.
+- With credits, the license server passes the descriptions to Anthropic's API (Claude) and returns the answers. It
+  stores only the license's credit ledger (credits used and bought, and which credit codes were redeemed). It
+  never logs the descriptions or the answers.
+- With the user's own API key, the descriptions go from the Mac straight to Anthropic under the user's own
+  Anthropic account; Kipple's server isn't involved and the key never leaves the Mac except to Anthropic.
 
 ## Safety (enforced in code, covered by tests)
 
@@ -63,7 +74,7 @@ Storage screen button
        1. scan (if none yet)
        2. UnknownSpaceFinder → [SpaceCandidate]          (KippleCore, local, read-only)
        3. DigestBuilder → [FolderDigest]                 (KippleCore, redacted metadata)
-       4. AIAnalysisClient.analyze → [AIVerdict] + quota (KippleCore → license server → Claude)
+       4. AIAnalyzing.analyze → [AIVerdict] + credits   (license server, or Anthropic directly with own key)
        5. AIFindings.build → CulpritResults + culprits   (KippleCore, safety rules)
        6. merged into the report; culprits added to PathGuard; saved for the next launch
 ```
@@ -87,24 +98,33 @@ Storage screen button
 
 ### Wire contract (app ↔ license server)
 
-Both endpoints live on the license server (`KippleLicenseServer`, https only), need a valid Pro key bound to this
-Mac, and share the per-address rate limit.
+All endpoints live on the license server (`KippleLicenseServer`, https only), need a valid Pro key bound to this
+Mac, and share the per-address rate limit. Amounts are whole credits (1 credit = $0.01 of Anthropic list price).
 
-`POST /v1/ai/quota` `{ "key": "…", "machine": "<64 hex>" }`
-→ `200 { "ok": true, "quota": Quota }`
+`POST /v1/ai/credits` `{ "key": "…", "machine": "<64 hex>" }`
+→ `200 { "ok": true, "credits": Credits, "levels": [Level] }`
 
-`POST /v1/ai/analyze` `{ "key": "…", "machine": "<64 hex>", "appVersion": "1.1.0", "digests": [FolderDigest] }`
-→ `200 { "ok": true, "verdicts": [Verdict], "quota": Quota, "model": "claude-opus-5-5" }`
+`POST /v1/ai/analyze` `{ "key", "machine", "appVersion": "1.1.0", "level": "quick" | "deep", "digests": [FolderDigest] }`
+→ `200 { "ok": true, "verdicts": [Verdict], "credits": Credits, "charged": 1, "model": "claude-haiku-5-5" }`
+
+`POST /v1/ai/redeem` `{ "key", "machine", "code": "<credits pack license key>" }`
+→ `200 { "ok": true, "added": 300, "credits": Credits }`
 
 Errors: `{ "ok": false, "reason": "…" }` with
-`400 bad_request` (shape, too many digests, body over 64 KB), `404 unknown_key`, `403 inactive`,
-`403 not_this_mac` (the key isn't bound to this machine), `429 quota` (also returns `quota`), `429 slow_down`,
-`422 refused` (the AI declined; no analysis used), `502 upstream` (Whop or Anthropic failed; no analysis used),
-`503 not_configured` (no `ANTHROPIC_API_KEY`, or the license server itself isn't configured).
+`400 bad_request` (shape, unknown level, too many digests, body over 64 KB), `404 unknown_key`, `403 inactive`,
+`403 not_this_mac` (the key isn't bound to this machine), `402 no_credits` (also returns `credits` and `levels`:
+the balance is below this level's reservation), `404 unknown_code`, `409 code_used` (redeemed for another
+license; redeeming again for the same license is a no-op 200 with `added: 0`), `429 slow_down` (also: more than
+`AI_DAILY_LIMIT`, default 30, analyses for one license in a UTC day), `422 refused` (the AI declined; nothing
+charged), `502 upstream` (Whop or Anthropic failed; nothing charged), `503 not_configured`.
 
 ```jsonc
-// Quota
-{ "limit": 3, "used": 1, "remaining": 2, "resetsAt": "2027-01-01T00:00:00Z" }
+// Credits
+{ "included": 300, "purchased": 300, "spent": 13, "remaining": 587 }
+
+// Level (what the app shows next to the button; estimate = typical charge, reserve = the most it can cost)
+{ "id": "quick", "label": "Quick", "model": "claude-haiku-5-5", "estimate": 1, "reserve": 3 }
+{ "id": "deep",  "label": "Deep",  "model": "claude-opus-5-5",  "estimate": 13, "reserve": 40 }
 
 // FolderDigest (camelCase; the server rejects anything outside these limits)
 {
@@ -138,15 +158,44 @@ Errors: `{ "ok": false, "reason": "…" }` with
 
 - Checks the key like `/v1/activate` (Whop membership of Kipple's product, valid status) **and** that `machine` is
   one of the Macs bound to it (`not_this_mac` otherwise). It never binds a new Mac.
-- Quota: KV key `ai:<membership id>:<machine>:<YYYY-MM>` (UTC), limit `AI_MONTHLY_LIMIT` (default 3), in
-  `env.AI_USAGE` if bound, else the existing `env.SENT` namespace. The count is reserved **before** calling
-  Claude and given back if the call fails or is refused, so two presses at once can't both slip past the limit.
-- Claude: official `@anthropic-ai/sdk`, model `AI_MODEL` (default `claude-opus-5-5`), effort `AI_EFFORT`
-  (default `medium`), structured JSON output matching the Verdict schema, server-side refusal fallbacks on.
-  The digests go in as data inside the user message; the system prompt says folder names are data, never
-  instructions.
+- Ledger: KV key `ai:ledger:<membership id>` = `{ "spent": n, "purchased": n }` in `env.AI_USAGE` if bound, else
+  `env.SENT`; no expiry. `included = AI_INCLUDED_CREDITS (default 300) × seats` (1 seat, or FAMILY_SEATS on a
+  family plan). An analysis **reserves** its level's `reserve` before Claude is asked (spent += reserve), then
+  settles to the real charge, or gives everything back on any failure or refusal. Real charge = ceil(cost in
+  cents) from `message.usage` (input, output, cache write, cache read tokens) × the answering model's list price
+  (`message.model`, which can be the refusal-fallback model; an unknown model is priced as the most expensive known
+  one), at least 1, never above `reserve`.
+- Levels: `quick` → `AI_QUICK_MODEL` (default `claude-haiku-5-5`, effort `AI_QUICK_EFFORT`, default `low`),
+  `deep` → `AI_DEEP_MODEL` (default `claude-opus-5-5`, effort `AI_DEEP_EFFORT`, default `medium`). Estimates and
+  reserves are vars too (`AI_QUICK_ESTIMATE`/`AI_QUICK_RESERVE`, `AI_DEEP_ESTIMATE`/`AI_DEEP_RESERVE`).
+- Credit packs: a separate Whop product (`WHOP_CREDITS_PRODUCT_ID`) with license keys on, $5 for
+  `AI_PACK_CREDITS` (default 300). The buyer gets the pack's key by email (keymail.js, its own wording, with a
+  `kipple://redeem?code=…` link) and redeems it in the app. Redeem checks the code is a valid membership of the
+  credits product, marks it used in KV (`ai:code:<pack membership id>` = the license's membership id) and adds the
+  pack's credits to the license's ledger. A refunded pack (membership no longer valid) can't be redeemed; one
+  already redeemed stays redeemed (support handles refunds by hand).
+- Details settled in code: when `usage.iterations` is present (a refusal fallback answered), every attempt is
+  charged at its own model's price; an answer without usage is charged the full reserve. The ledger also lists
+  the redeemed pack codes, so a half-finished redeem completes on retry. A fully refunded pack is cancelled by the
+  refund webhook (like Pro), so it can't be redeemed afterwards. Every analysis that reaches Claude counts toward
+  the daily cap, refusals included (they can cost money); the cap is checked after the credit check.
+- Prompt and schema: one copy, `KippleCore/Sources/KippleCore/Resources/AIPrompt.json` (system prompt, verdict
+  schema, version), shared by the server and the app's own-key mode. `scripts/build-ai-prompt.sh` copies it to
+  `server/license/ai-prompt.json`; CI fails if the copy is out of date (like `site/culprits.js`).
+- Claude: official `@anthropic-ai/sdk`, structured JSON output matching the Verdict schema, server-side refusal
+  fallbacks on. The digests go in as data inside the user message; the system prompt says folder names are data,
+  never instructions.
 - Answers are validated again on the server: unknown IDs dropped, strings clamped, enums checked.
-- Never logs digests or verdicts (Cloudflare observability is on): counts and status codes only.
+- Never logs digests or verdicts (Cloudflare observability is on): counts, charges and status codes only.
+
+### Own API key (app only)
+
+- Settings › AI analysis › "Use my own Anthropic API key": the key is stored in the Keychain (its own item),
+  checked once with a tiny request, and can be removed. While it's on, analyses go from the Mac straight to
+  `https://api.anthropic.com/v1/messages` (raw HTTPS: there's no official Swift SDK) with the same prompt, schema,
+  levels and validation as the server, read from the bundled `AIPrompt.json`. No credits are used and the license
+  server isn't contacted for the analysis (Pro is still required, checked locally like every Pro feature).
+- Errors map to plain English: invalid key, no credit on the user's Anthropic account, rate limited, overloaded.
 
 ### KippleCore API (KippleCore/Sources/KippleCore/AI/)
 
@@ -186,20 +235,43 @@ public struct AIVerdict: Codable, Sendable, Equatable, Identifiable {
     public var id, title, whatItIs: String; public var verdict: AIVerdictKind; public var confidence: AIConfidence
     public var comesBack, advice: String
 }
-public struct AIQuota: Codable, Sendable, Equatable {
-    public var limit, used, remaining: Int; public var resetsAt: Date
-    public func remaining(at now: Date) -> Int          // the full limit again once resetsAt has passed
+public enum AILevel: String, Codable, Sendable, CaseIterable { case quick, deep }
+public struct AILevelInfo: Codable, Sendable, Equatable, Identifiable {
+    public var id: AILevel; public var label: String; public var model: String; public var estimate: Int; public var reserve: Int
+    public static let defaults: [AILevelInfo]     // quick ≈1 (reserve 3), deep ≈13 (reserve 40), used until the server answers
+}
+public struct AICredits: Codable, Sendable, Equatable {
+    public var included, purchased, spent, remaining: Int
+}
+public struct AIAnalysisOutcome: Sendable, Equatable {
+    public var verdicts: [AIVerdict]; public var credits: AICredits?   // nil in own-key mode
+    public var charged: Int; public var model: String
 }
 public enum AIAnalysisError: LocalizedError, Sendable, Equatable {
-    case notPro, notConfigured, unknownKey, inactive, notThisMac, quotaUsedUp(AIQuota), refused,
-         network, server, nothingToAnalyze, tooBusy
+    case notPro, notConfigured, unknownKey, inactive, notThisMac, noCredits(AICredits), refused,
+         network, server, nothingToAnalyze, tooBusy,
+         unknownCode, codeUsed,                                 // redeeming a credits pack
+         ownKeyInvalid, ownKeyNoBalance, ownKeyRateLimited      // own Anthropic key
 }
 public protocol AIAnalyzing: Sendable {
-    func quota(key: String, machine: String) async throws -> AIQuota
-    func analyze(key: String, machine: String, digests: [FolderDigest]) async throws -> (verdicts: [AIVerdict], quota: AIQuota)
+    func status(key: String, machine: String) async throws -> (credits: AICredits?, levels: [AILevelInfo])
+    func analyze(key: String, machine: String, level: AILevel, digests: [FolderDigest]) async throws -> AIAnalysisOutcome
 }
-public actor AIAnalysisClient: AIAnalyzing {
+public actor AIAnalysisClient: AIAnalyzing {          // credits, through the license server
     public init(endpoint: URL, transport: any LicenseTransport = URLSessionLicenseTransport(timeout: 150), appVersion: String = "")
+    public func redeem(key: String, machine: String, code: String) async throws -> (added: Int, credits: AICredits)
+}
+public actor OwnKeyAnalyzer: AIAnalyzing {            // straight to Anthropic with the user's key
+    public init(apiKey: String, transport: any LicenseTransport = URLSessionLicenseTransport(timeout: 150))
+    public func check() async throws                   // one tiny request: is the key usable?
+}
+public struct AIPrompt: Codable, Sendable {           // Resources/AIPrompt.json, shared with the server
+    public var version: Int; public var system: String; public var schema: JSONValue   // the verdicts JSON schema
+    public static let bundled: AIPrompt
+    public static func userMessage(digests: [FolderDigest], today: Date) -> String   // same text as the server's
+}
+public struct OwnAPIKeyStore: Sendable {              // Keychain item "app.kipple.anthropic-key"
+    public func load() -> String?; @discardableResult public func save(_ key: String?) -> Bool
 }
 
 public enum AIFindings {
@@ -230,18 +302,24 @@ Also in KippleCore:
 
 ## Owner setup
 
-1. `cd server/license && npm ci` (the Worker now has one dependency, `@anthropic-ai/sdk`).
-2. `wrangler secret put ANTHROPIC_API_KEY` (an Anthropic API key from console.anthropic.com).
-3. Optional `[vars]`: `AI_MODEL` (default `claude-opus-5-5`; `claude-haiku-5-5` is ~40× cheaper),
-   `AI_EFFORT` (default `medium`), `AI_MONTHLY_LIMIT` (default `3`).
-4. `npm run deploy`. Without `ANTHROPIC_API_KEY` the AI endpoints answer `not_configured` and the app explains that
-   AI analysis isn't available yet; licenses work as before.
-5. Accuracy check before launch: `ANTHROPIC_API_KEY=… node server/license/ai-eval.mjs` runs the real model on the
-   labelled folder set in `server/license/ai-eval-cases.json` and fails if any folder that must be kept is called
-   removable.
+1. `cd server/license && npm ci` (the Worker has one dependency, `@anthropic-ai/sdk`).
+2. `npx wrangler secret put ANTHROPIC_API_KEY` (an Anthropic API key from console.anthropic.com). Set a monthly
+   spend limit on that Anthropic account as a backstop.
+3. Whop: a second product "Kipple AI credits" with license keys on and one $5 plan; put its product ID in
+   `wrangler.toml` › `WHOP_CREDITS_PRODUCT_ID`, and its checkout link in `Kipple/Info.plist` ›
+   `KippleCreditsPurchaseURL` (not linked from the website). The existing `membership.activated` webhook sends the
+   pack's code by email.
+4. Optional `[vars]`: `AI_INCLUDED_CREDITS` (300), `AI_PACK_CREDITS` (300), `AI_DAILY_LIMIT` (30), the level
+   models, efforts, estimates and reserves (see Server above).
+5. `npm run deploy`. Without `ANTHROPIC_API_KEY` the AI endpoints answer `not_configured` and the app explains that
+   AI analysis isn't available yet (own-key mode still works); licenses work as before.
+6. Accuracy check before launch: `ANTHROPIC_API_KEY=… node server/license/ai-eval.mjs [quick|deep]` runs the real
+   model on the labelled folder set in `server/license/ai-eval-cases.json`, prints the real token use and credit
+   charge per run, and fails if any folder that must be kept is called removable.
 
 ## Cost (Anthropic list prices, December 2026)
 
-One analysis is about 8,000 input and 5,000 output tokens (thinking included): about $0.13 with Claude Opus 5.5,
-$0.07 with Claude Sonnet 5.5, $0.003 with Claude Haiku 5.5. At the 3-a-month cap the worst case per Mac is about
-$0.39 a month on Opus. Change `AI_MODEL` to trade quality for cost; check with `ai-eval.mjs` first.
+One analysis is about 8,000 input and 5,000 output tokens (thinking included): about 13 credits ($0.13) on Deep
+(Claude Opus 5.5) and about 1 credit ($0.003, rounded up) on Quick (Claude Haiku 5.5). The included 300 credits
+cap the owner's cost at $3 per license (×seats on family). A $5 pack sells 300 credits ($3 of list price), leaving
+room for Whop's fee and taxes. Own-key analyses cost the owner nothing.

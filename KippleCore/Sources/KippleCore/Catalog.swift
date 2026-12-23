@@ -136,9 +136,27 @@ public enum CatalogLoader {
                 if comps.contains("..") || comps.contains(".") { throw bad("path can't contain . or ..: \(p)") }
                 if comps.dropLast().contains(where: PathPattern.hasGlob) { throw bad("glob only allowed in the last component: \(p)") }
             }
-            let pathDetectors: [DetectorKind] = [.paths, .appCaches, .iosBackups, .leftovers, .cloudStorage]
+            let pathDetectors: [DetectorKind] = [.paths, .appCaches, .iosBackups, .leftovers, .cloudStorage,
+                                                 .appSupportCaches, .unusedApps]
             if pathDetectors.contains(c.detector) && c.paths.isEmpty {
                 throw bad("this detector needs paths")
+            }
+            switch c.detector {
+            case .projectBuildFiles:
+                // It searches the home folder itself; a path here would claim (and hide) whole folders.
+                if !c.paths.isEmpty { throw bad("projectBuildFiles searches the home folder and takes no paths") }
+                // Removing build output means a reinstall or a rebuild: the user always picks.
+                if c.risk != .review || c.fix != .trash { throw bad("projectBuildFiles must be review + trash") }
+            case .unusedApps:
+                // Apps are never one-click, and only ever looked for in the Applications folders.
+                if c.risk != .review || c.fix != .trash { throw bad("unusedApps must be review + trash") }
+                if let other = c.paths.first(where: { $0 != "/Applications" && $0 != "~/Applications" }) {
+                    throw bad("unusedApps only looks in /Applications and ~/Applications: \(other)")
+                }
+            case .appSupportCaches:
+                if c.fix != .trash { throw bad("appSupportCaches must use the trash fix") }
+            default:
+                break
             }
             if c.fix == .trash {
                 // Defense in depth: a catalog may never point a trash fix into a protected area.

@@ -25,12 +25,23 @@ FAMILY_SEATS = "3"
 FOUNDER_EMAIL = "borodinplum@gmail.com"   # hears about any purchase whose key email couldn't go out
 MAIL_DOMAIN = "kippleclean.app"
 DOWNLOAD_URL = "https://kippleclean.app/thank-you"   # the key email's Download link (the page has the button)
-# AI analysis (ai.js), all optional: AI_MODEL (default "claude-opus-5-5"; "claude-haiku-5-5" is far cheaper, check with
-# ai-eval.mjs first), AI_EFFORT (default "medium"), AI_MONTHLY_LIMIT (analyses per Mac per month, default "3").
+# AI analysis (ai.js), paid with AI credits (1 credit = $0.01 of Anthropic list price). Credit packs are a second
+# Whop product with license keys on ($5 for AI_PACK_CREDITS); with it empty, /v1/ai/redeem answers not_configured.
+WHOP_CREDITS_PRODUCT_ID = ""   # "Kipple AI credits" on whop.com ("prod_..."); its checkout link goes in Kipple/Info.plist
+# Optional, with their defaults (check a model or effort change with `node ai-eval.mjs quick|deep` first):
+#   AI_INCLUDED_CREDITS = "300"   credits every Pro license gets once, per seat (a family license gets 3 × 300)
+#   AI_PACK_CREDITS = "300"       credits one pack adds
+#   AI_DAILY_LIMIT = "30"         analyses per license per UTC day (then 429 slow_down)
+#   AI_QUICK_MODEL = "claude-haiku-5-5"   AI_QUICK_EFFORT = "low"      AI_QUICK_ESTIMATE = "1"   AI_QUICK_RESERVE = "3"
+#   AI_DEEP_MODEL = "claude-opus-5-5"     AI_DEEP_EFFORT = "medium"    AI_DEEP_ESTIMATE = "13"   AI_DEEP_RESERVE = "40"
+# The estimate is what the app shows; the reserve is the most one analysis can cost (keep it at or above the
+# worst case of the model's price × max_tokens, or the owner pays the difference). A value that isn't a whole
+# number from 1 to 1000 is ignored, and the estimate is never above the reserve.
 
-# Remembers which purchases already got their key email (Whop can deliver a webhook twice), and counts AI analyses
-# per Mac per month unless a separate AI_USAGE namespace is bound (`wrangler kv namespace create AI_USAGE`, then a
-# second [[kv_namespaces]] entry with its real id; never a placeholder id, that breaks deploys).
+# Remembers which purchases already got their key email (Whop can deliver a webhook twice), and holds the AI credit
+# ledgers (ai:ledger:<membership id>), redeemed codes (ai:code:...) and daily counts (ai:day:...) unless a separate
+# AI_USAGE namespace is bound (`wrangler kv namespace create AI_USAGE`, then a second [[kv_namespaces]] entry with its
+# real id; never a placeholder id, that breaks deploys). Moving to AI_USAGE later would leave the ledgers behind.
 [[kv_namespaces]]
 binding = "SENT"
 id = "b9aa2a32d4fb4f998503aa606acc1420"
@@ -43,3 +54,4 @@ WHOP_API_BASE = "https://sandbox-api.whop.com/api/v1"
 WHOP_PRODUCT_ID = ""   # Kipple Pro's product ID on sandbox.whop.com (a different "prod_...")
 FAMILY_PLAN_IDS = ""   # the sandbox family plan's ID
 FAMILY_SEATS = "3"
+WHOP_CREDITS_PRODUCT_ID = ""   # the sandbox "Kipple AI credits" product ID

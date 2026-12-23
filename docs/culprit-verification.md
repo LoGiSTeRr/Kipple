@@ -20,11 +20,20 @@ Legend: **FDA** = needs Full Disk Access to read · **Admin** = needs an adminis
 | Logs | `~/Library/Logs/*` | no | no | High | |
 | Adobe media cache | `~/Library/Application Support/Adobe/Common/Media Cache Files`, `…/Media Cache` | no | no | High | Default location; users can move it inside Premiere. |
 | Homebrew | `~/Library/Caches/Homebrew` | no | no | High | |
-| npm | `~/.npm/_cacache` | no | no | High | **Changed from spec:** only `_cacache`, not all of `~/.npm`. |
-| pnpm | `~/Library/pnpm/store`, `~/Library/Caches/pnpm` | no | no | Medium | pnpm 7+ default store on macOS. |
-| Yarn | `~/Library/Caches/Yarn`, `~/.yarn/berry/cache` | no | no | High / Medium | Classic / Berry. |
+| npm | `~/.npm/_cacache`, `~/.npm/_npx` | no | no | High / Medium | **Changed from spec:** only `_cacache` and npx's `_npx`, not all of `~/.npm`. |
+| pnpm | `~/Library/pnpm/store`, `~/Library/Caches/pnpm` | no | no | Medium | pnpm 7+ default store on macOS. Projects' node_modules can share files with the store, so removing it may free less than shown (said in the explanation). |
+| Yarn | `~/Library/Caches/Yarn` | no | no | High | Classic. Berry's `~/.yarn/berry/cache` is **not** included: Plug'n'Play projects read their packages from it, so removing it breaks them until `yarn install`. |
 | pip | `~/Library/Caches/pip` | no | no | High | |
-| Gradle | `~/.gradle/caches` | no | no | High | |
+| Gradle | `~/.gradle/caches`, `~/.gradle/wrapper/dists` | no | no | High | |
+| Bun, uv | `~/.bun/install/cache`, `~/.cache/uv` | no | no | Medium | Documented defaults (uv uses `~/.cache/uv` on macOS too). Both can share files with projects (copy-on-write clones). |
+| Cargo, Dart, pre-commit | `~/.cargo/registry`, `~/.cargo/git`, `~/.pub-cache/hosted`, `~/.cache/pre-commit` | no | no | Medium | Only downloads: never `~/.cargo/bin` or Dart's globally activated tools. |
+| Test browsers | `~/Library/Caches/ms-playwright`, `~/Library/Caches/Cypress`, `~/.cache/puppeteer/{chrome,chrome-headless-shell,firefox}` | no | no | Medium | Review, one item per browser version. Still excluded from App caches. |
+| JetBrains caches | `~/Library/Caches/JetBrains/*` | no | no | Medium | Review, one item per product and version. The current version's folder holds Local History (said in the explanation). |
+| Xcode extras | `~/Library/Developer/Xcode/UserData/Previews`, `~/Library/Developer/XCTestDevices`, `~/Library/Developer/Xcode/DocumentationCache` | no | no | Medium | Safe: all recreated by Xcode. |
+| Android system images | `~/Library/Android/sdk/system-images/*` | no | no | Medium | Review. Emulators (`~/.android/avd`) are not listed: removing one by hand leaves a broken entry in Android Studio. |
+| Go module cache | `~/go/pkg/mod` | no | – | Medium | **Guide-only**: Go makes the files read-only, so it points to `go clean -modcache`. |
+| Spotify storage | `~/Library/Application Support/Spotify/PersistentCache` | no | no | Medium | Review (offline downloads come back only when downloaded again). |
+| Installers in Downloads | `~/Downloads/*.dmg`, `*.pkg`, `*.xip` | **yes** | no | High | Review, never ticked. Without Full Disk Access the glob isn't even expanded (listing Downloads would prompt). |
 | macOS installers | `/Applications/Install macOS *.app` | no | usually no | High | Admin users can trash from /Applications; standard users get a friendly error. |
 | Trash | `~/.Trash` | **yes** | no | High | Emptied by Finder (Apple Events permission prompt the first time). |
 | Aerial videos | `/Library/Application Support/com.apple.idleassetsd/Customer/4K*/*` | no | **yes** | Medium | macOS 14+. Files are owned by a system user, so Kipple trashes them through Finder, which asks for the password. CI prints the folder listing. |
@@ -36,6 +45,9 @@ Legend: **FDA** = needs Full Disk Access to read · **Admin** = needs an adminis
 | Hugging Face | `~/.cache/huggingface/hub` | no | no | High | |
 | Docker | `~/Library/Containers/com.docker.docker/Data/vms` + `docker system prune` | maybe | no | Medium | Docker Desktop isn't sandboxed; whether macOS 14+ shows an App Data prompt for this folder needs a real-Mac check. |
 | Steam | `~/Library/Application Support/Steam/steamapps/common/*` | no | no | High | |
+| Build files in code projects | code: `ProjectBuildFiles` (searches the home folder) | Desktop/Documents/Downloads: **yes** | no | Heuristic (tested on fixtures) | See "Detectors that search" below. |
+| App caches in Application Support | code: `AppSupportCaches`, root `~/Library/Application Support` | no | no | Heuristic (tested on fixtures) | Safe. See below. |
+| Apps not opened in months | code: `UnusedApps`, roots `/Applications`, `~/Applications` | no | sometimes | Medium | Review, never ticked. Trashed through Finder, which asks for a password only for apps installed for all users. |
 | Leftovers | `~/Library/Application Support/*`, `~/Library/Containers/*` | Containers: **yes** | no | Heuristic | Only bundle-ID-named folders, not Apple's, matching no installed app, unchanged for 30+ days. Containers are only checked with FDA. |
 | Time Machine snapshots | `tmutil listlocalsnapshots /`, `tmutil deletelocalsnapshots <date>` | no | **yes (assumed)** | Medium | Listing works without admin. CI runs a harmless delete of a nonexistent date *without* sudo to confirm whether admin is required. macOS doesn't report sizes. |
 | Cloud folders | `~/Library/CloudStorage/*`, `~/Library/Mobile Documents` | **yes** | – | High | Guide-only. Measures on-Mac vs cloud-only; never descends into dataless folders (that would trigger downloads). |
@@ -45,6 +57,24 @@ Legend: **FDA** = needs Full Disk Access to read · **Admin** = needs an adminis
 | Spotlight index | `/System/Volumes/Data/.Spotlight-V100` | root only | – | High | Shown as "macOS keeps this private". |
 | Swap & sleep image | `/System/Volumes/VM` | ? | – | Medium | Guide-only. |
 | Icon cache | `/Library/Caches/com.apple.iconservices.store` | root only | – | Medium | Guide-only. |
+
+## Detectors that search
+
+Three culprits find their items with code instead of fixed paths. Their `paths` are where they look, not folders they
+claim. PathGuard allows an item only if it is exactly as deep as the detector's pattern and still passes the
+detector's own test at the moment of the fix (not just at scan time). Items they find are left out of every other
+measurement (Apps, Your files, a leftover folder around a cache), so nothing is counted twice.
+
+| Detector | What counts | Never |
+|---|---|---|
+| `projectBuildFiles` | `node_modules` (package.json beside it), `.next`, `.next-stale-*`, `.nuxt`, `.svelte-kit`, `.turbo`, `.parcel-cache`, `.vite`, `.expo`, `.angular` (package.json beside), Remotion `out/bundle-*` (holds `bundle.js`/`*.bundle.js`, project depends on `remotion` or `@remotion/*`), Rust `target` (Cargo.toml + Cargo's own files inside), `.venv`/`venv` (holds pyvenv.cfg), `Pods` (Podfile), `.build` (Package.swift), project-local `DerivedData` (Xcode project + Build/Index folders), `.dart_tool` (pubspec.yaml), `.gradle` and `build` (Gradle file beside). Projects 1 to 6 folders below home; ticked when the project hasn't changed in 30 days. | Generic `dist`/`build`/`out`; the home folder itself as a project; ~/Library, ~/Applications, hidden folders, packages, media libraries, cloud-only folders, Python/conda environments, claimed paths; Desktop/Documents/Downloads without Full Disk Access. `__pycache__` isn't listed (tiny and scattered). |
+| `appSupportCaches` | `Cache`, `Code Cache`, `GPUCache`, `Dawn*Cache`, `GrShaderCache`, `ShaderCache`, `component_crx_cache`, `CachedData`, `CachedExtensionVSIXs`, `Service Worker/CacheStorage`, `Service Worker/ScriptCache`, `Crashpad/completed`, `Crashpad/pending`: in an app folder, one level below it, or in `Partitions`/`DesktopProfile`/`Profiles` one more level down, and only beside other Chromium profile files (Local Storage, Code Cache, GPUCache, Cookies…). | Browsers (Google, Chromium, Brave, Edge, Arc, Firefox, Vivaldi, Opera, Yandex, and any app with a `Login Data` file), Apple's folders, Kipple, protected areas, anything else in an app's folder. |
+| `unusedApps` | `.app` bundles in `/Applications` or `~/Applications` (and one vendor folder down) whose Spotlight `kMDItemLastUsedDate` is more than 180 days ago. | Apple's apps (`com.apple.*`), Kipple, running apps, apps without a last-used date, anything in /System, apps inside apps, macOS installers (their own culprit). |
+
+`scripts/verify-culprits.sh` prints a read-only listing of what each would look at (cache folders with sizes,
+Spotlight dates per app, candidate build folders). Real-Mac checks still to do: how often Spotlight has no
+last-used date for apps opened from the Dock, Figma's and Teams' profile layouts, and whether the 25,000-folder search
+budget is enough on big home folders.
 
 ## CI results
 

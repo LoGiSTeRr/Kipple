@@ -35,6 +35,12 @@ jobs:
           bash scripts/build-site-data.sh
           git diff --exit-code site/culprits.js || { echo "::error::Run scripts/build-site-data.sh and commit site/culprits.js"; exit 1; }
 
+      - name: License server AI prompt matches the app
+        run: |
+          bash scripts/build-ai-prompt.sh
+          git diff --exit-code server/license/ai-prompt.json || { echo "::error::Run scripts/build-ai-prompt.sh and commit server/license/ai-prompt.json"; exit 1; }
+          git ls-files --error-unmatch server/license/ai-prompt.json > /dev/null || { echo "::error::Commit server/license/ai-prompt.json"; exit 1; }
+
       - name: Server tests (license and support Workers, Whop, email and Claude faked)
         id: license
         run: |

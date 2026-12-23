@@ -812,6 +812,7 @@ struct JarSummary: View {
                             ForEach(rows, id: \.title) { LegendRow(row: $0) }
                         }
                         overlapNote
+                        explainedNote
                     }
                     scanningNote
                 }
@@ -821,6 +822,7 @@ struct JarSummary: View {
                     if model.report != nil {
                         ForEach(rows, id: \.title) { LegendRow(row: $0) }
                         overlapNote
+                        explainedNote
                     }
                     if model.phase == .scanning {
                         scanningNote.padding(.top, model.report == nil ? 0 : 14)
@@ -879,12 +881,33 @@ struct JarSummary: View {
 
     /// Shared and cloned files are measured in each place they show up, so the rows can add up to more than the
     /// disk holds. Said once, instead of leaving numbers that don't add up unexplained.
+    private var rowsOverlap: Bool {
+        guard let used = model.disk?.usedBytes else { return false }
+        return rows.reduce(Int64(0), { $0 + $1.bytes }) > used + used / 50
+    }
+
     @ViewBuilder private var overlapNote: some View {
-        if let used = model.disk?.usedBytes, rows.reduce(Int64(0), { $0 + $1.bytes }) > used + used / 50 {
+        if rowsOverlap {
             Text("Some files are shared between apps or cloned, and count in each place, so these add up to a bit more than what's used.")
                 .font(.caption).foregroundStyle(Paper.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
+        }
+    }
+
+    /// One calm line under the legend: how much of the disk Kipple can put a name to. Not while it looks, not
+    /// without a disk measurement, and not when the rows overlap (then it names everything, and the note says why).
+    @ViewBuilder private var explainedNote: some View {
+        if let fraction = model.explainedFraction, !rowsOverlap {
+            let line = AppModel.explainedLine(fraction)
+            Text(line)
+                .font(.caption).foregroundStyle(Paper.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+                .help(model.unexplainedUnknownRows.isEmpty
+                      ? "What Kipple found, your apps and files, and macOS itself. The rest is in the grey stones."
+                      : "What Kipple found, your apps and files, and macOS itself. The biggest folders it doesn't recognise are listed below the jar.")
+                .accessibilityLabel(line)
         }
     }
 }
@@ -1177,7 +1200,10 @@ struct PebbleTip: View {
             return stone.pebble.category == .aiAnalysis
                 ? "Click to read why AI analysis says to keep it."
                 : "Click to see how to clean it with Apple's tools."
-        case nil: return "Click to learn more."
+        case nil:
+            // The grey "Everything else" stones: the biggest folders in them are listed below the jar.
+            if stone.pebble.isPrivate && !model.unexplainedUnknownRows.isEmpty { return "Click to see what's in it." }
+            return "Click to learn more."
         }
     }
 }
@@ -1235,7 +1261,7 @@ struct JarInfoView: View {
         case .system:
             model.report?.macOSMessage ?? "The system itself. It lives on its own locked volume, so there's nothing here to clean."
         case .hidden:
-            model.report?.privateMessage ?? "Folders macOS keeps private until you allow Full Disk Access."
+            model.privateMessage
         }
     }
 
@@ -1245,7 +1271,9 @@ struct JarInfoView: View {
         case .apps: "Open Applications"
         case .files: "Tidy Downloads"
         case .system: nil
-        case .hidden: model.fullDiskAccess ? nil : "Let Kipple Look…"
+        case .hidden:
+            // Without access, letting Kipple look matters most; with it, the list of big folders is the next step.
+            !model.fullDiskAccess ? "Let Kipple Look…" : model.unexplainedUnknownRows.isEmpty ? nil : "Show the Biggest"
         }
     }
 
@@ -1258,8 +1286,13 @@ struct JarInfoView: View {
         case .system:
             break
         case .hidden:
-            // The same as the card under the list: first the explanation (and Look Again), then System Settings.
-            model.sheet = .fullDiskAccess
+            if model.fullDiskAccess {
+                // "Kipple doesn't recognise these", in the list below the jar.
+                model.jar.scrollRequest = "section-unknown"
+            } else {
+                // The same as the card under the list: first the explanation (and Look Again), then System Settings.
+                model.sheet = .fullDiskAccess
+            }
         }
     }
 }

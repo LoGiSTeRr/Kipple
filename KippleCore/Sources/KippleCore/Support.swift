@@ -241,12 +241,23 @@ public struct InstalledAppIndex: Sendable {
     private let vendorProduct: Set<String>
     /// Also ask Launch Services before calling something a leftover (the real index; tests use a fixed list).
     public let asksSystem: Bool
+    /// Installed apps by name (lowercased): file name without ".app", CFBundleName and CFBundleDisplayName.
+    /// The bundle IDs keep their case, so the app can find the app's icon.
+    public let bundleIDsByName: [String: String]
 
-    public init(bundleIDs: Set<String>, asksSystem: Bool = false) {
+    public init(bundleIDs: Set<String>, asksSystem: Bool = false, bundleIDsByName: [String: String] = [:]) {
         let lowered = Set(bundleIDs.map { $0.lowercased() })
         self.bundleIDs = lowered
         vendorProduct = Set(lowered.map { Self.firstComponents($0, 3) })
         self.asksSystem = asksSystem
+        var byName: [String: String] = [:]
+        for (name, id) in bundleIDsByName { byName[name.lowercased()] = id }
+        self.bundleIDsByName = byName
+    }
+
+    /// The installed app with this name ("Slack", "discord", "Code"), case doesn't matter.
+    public func bundleID(forName name: String) -> String? {
+        bundleIDsByName[name.lowercased()]
     }
 
     public static func build(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> InstalledAppIndex {
@@ -258,13 +269,14 @@ public struct InstalledAppIndex: Sendable {
             ("/Library/Application Support", 2),
         ]
         var ids = Set<String>()
-        for (root, depth) in roots { collect(in: root, depth: depth, into: &ids) }
-        return InstalledAppIndex(bundleIDs: ids, asksSystem: true)
+        var names: [String: String] = [:]
+        for (root, depth) in roots { collect(in: root, depth: depth, into: &ids, names: &names) }
+        return InstalledAppIndex(bundleIDs: ids, asksSystem: true, bundleIDsByName: names)
     }
 
-    private static func collect(in dir: String, depth: Int, into ids: inout Set<String>) {
-        guard depth > 0, let names = try? FileManager.default.contentsOfDirectory(atPath: dir) else { return }
-        for name in names {
+    private static func collect(in dir: String, depth: Int, into ids: inout Set<String>, names: inout [String: String]) {
+        guard depth > 0, let entries = try? FileManager.default.contentsOfDirectory(atPath: dir) else { return }
+        for name in entries {
             let path = (dir as NSString).appendingPathComponent(name)
             if name.hasSuffix(".app") {
                 let plist = path + "/Contents/Info.plist"
@@ -272,11 +284,16 @@ public struct InstalledAppIndex: Sendable {
                    let dict = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
                    let id = dict["CFBundleIdentifier"] as? String {
                     ids.insert(id)
+                    let appNames = [String(name.dropLast(4)), dict["CFBundleName"] as? String, dict["CFBundleDisplayName"] as? String]
+                    // The first app found keeps a name: /Applications is looked at before the rest.
+                    for appName in appNames.compactMap({ $0 }) where !appName.isEmpty && names[appName.lowercased()] == nil {
+                        names[appName.lowercased()] = id
+                    }
                 }
             } else if !name.hasPrefix("."), !name.contains(".") || name.hasSuffix(".localized") {
                 var isDir: ObjCBool = false
                 if FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue {
-                    collect(in: path, depth: depth - 1, into: &ids)
+                    collect(in: path, depth: depth - 1, into: &ids, names: &names)
                 }
             }
         }

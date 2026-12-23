@@ -35,6 +35,22 @@ struct AIItemInfo: Equatable {
     var memberCount: Int
 }
 
+/// One row of "Kipple doesn't recognise these": a big folder (or a set of look-alike folders in one place) that
+/// nothing on Kipple's list explains, and what AI analysis said about it, when it was asked.
+struct UnknownFolderRow: Identifiable, Equatable {
+    var candidate: SpaceCandidate
+    /// What's still there: folders cleaned since (through AI analysis) are left out.
+    var members: [URL]
+    var bytes: Int64
+    /// What the last AI analysis said, when it looked at these folders.
+    var ai: AIItemInfo?
+    /// The AI analysis result in the list that holds these folders now (Found by AI analysis, or keep).
+    var aiCulpritID: String?
+
+    var id: String { candidate.id }
+    var isGroup: Bool { candidate.kind == .group }
+}
+
 enum ActiveSheet: Identifiable {
     case detail(String)
     case confirm([FixPlan])
@@ -160,9 +176,34 @@ final class AppModel {
     /// The last analysis's results and the culprits the path guard gets for them.
     private(set) var aiFindings: AIFindingsResult? = nil
     /// Per analysed folder (by path): which candidate it came from and what the AI said, for the detail sheet.
-    private(set) var aiItemInfo: [String: AIItemInfo] = [:]
+    private(set) var aiItemInfo: [String: AIItemInfo] = [:] {
+        didSet { deriveUnknown() }
+    }
     /// When the findings on screen were analysed.
     private(set) var aiAnalyzedAt: Date? = nil
+
+    // MARK: Folders Kipple doesn't recognise
+
+    enum UnknownPhase: Equatable {
+        case idle
+        /// Looking for big folders nothing on Kipple's list explains (after a scan, in the background).
+        case looking
+        case done
+        case failed
+    }
+
+    private(set) var unknownPhase: UnknownPhase = .idle
+    /// The last search's folders, biggest first (at most 20, each at least 1 GB).
+    private(set) var unknownFolders: [SpaceCandidate] = [] {
+        didSet { deriveUnknown() }
+    }
+    /// What the Storage list shows: the folders above, minus what was cleaned since, with the AI's answers.
+    private(set) var unknownRows: [UnknownFolderRow] = []
+    /// Cleaned since the search (path → bytes), so their rows shrink or go; Put Back brings them back.
+    @ObservationIgnored private var unknownRemoved: [String: Int64] = [:]
+    @ObservationIgnored private var unknownTask: Task<Void, Never>?
+    /// The scan (its finish time) the folders above were found for.
+    @ObservationIgnored private var unknownReportDate: Date?
 
     var hasSeenWelcome: Bool {
         didSet { UserDefaults.standard.set(hasSeenWelcome, forKey: DefaultsKey.hasSeenWelcome) }
@@ -216,6 +257,9 @@ final class AppModel {
     @ObservationIgnored private var aiTask: Task<Void, Never>?
     /// True while the scan that AI analysis started first is running (Cancel stops it too).
     @ObservationIgnored private var aiStartedScan = false
+    /// Flow tests only (debug builds): the license key AI analysis sends, so the whole button path can run against
+    /// the fake server without a real key. Nothing else ever sets it.
+    @ObservationIgnored var aiKeyOverride: String? = nil
     var watcher: GrowthWatcher {
         if let cachedWatcher { return cachedWatcher }
         let w = GrowthWatcher(model: self)
@@ -292,6 +336,84 @@ final class AppModel {
         reviewResults = foundResults.filter { $0.culprit.risk == .review }
         aiResults = foundResults.filter { Self.isAI($0.culprit) }
             .sorted { ($0.culprit.risk == .review ? 0 : 1, -$0.totalBytes) < ($1.culprit.risk == .review ? 0 : 1, -$1.totalBytes) }
+        deriveUnknown()
+    }
+
+    /// The rows of "Kipple doesn't recognise these": the last search's folders, without what was cleaned since,
+    /// each with what AI analysis said about it (and where its answer sits in the list).
+    private func deriveUnknown() {
+        guard !unknownFolders.isEmpty else {
+            if !unknownRows.isEmpty { unknownRows = [] }
+            return
+        }
+        var holder: [String: String] = [:]
+        for result in aiResults {
+            for item in result.items {
+                if let url = item.url { holder[Self.normalizedPath(url)] = result.id }
+            }
+        }
+        let removed = unknownRemoved
+        var rows: [UnknownFolderRow] = []
+        for candidate in unknownFolders {
+            var gone: Int64 = 0
+            var members: [URL] = []
+            var info: AIItemInfo? = nil
+            var culpritID: String? = nil
+            for member in candidate.members {
+                let path = Self.normalizedPath(member)
+                if let bytes = removed[path] {
+                    gone += bytes
+                    continue
+                }
+                members.append(member)
+                if info == nil { info = aiItemInfo[path] }
+                if culpritID == nil { culpritID = holder[path] }
+            }
+            guard !members.isEmpty else { continue }
+            rows.append(UnknownFolderRow(candidate: candidate, members: members, bytes: max(0, candidate.bytes - gone),
+                                         ai: info, aiCulpritID: culpritID))
+        }
+        if rows != unknownRows { unknownRows = rows }
+    }
+
+    /// Rows nothing explains yet: no AI answer in the list for them. These are part of the grey "Everything else".
+    var unexplainedUnknownRows: [UnknownFolderRow] { unknownRows.filter { $0.aiCulpritID == nil } }
+
+    // MARK: How much Kipple can explain
+
+    /// What Kipple can name: what it found (its list, and AI analysis's answers), apps and your files, and macOS.
+    /// TODO: use ScanReport's own explained number once KippleCore has it.
+    nonisolated static func explainedBytes(of report: ScanReport) -> Int64 {
+        report.culpritBytes + report.contextBytes + report.macOSBytes
+    }
+
+    /// Share of the used space Kipple can name (0…1), or nil without a disk measurement.
+    nonisolated static func explainedFraction(of report: ScanReport) -> Double? {
+        guard let used = report.disk?.usedBytes, used > 0 else { return nil }
+        return min(1, max(0, Double(explainedBytes(of: report)) / Double(used)))
+    }
+
+    /// For the legend: nil while Kipple is looking, or when the disk couldn't be measured.
+    var explainedFraction: Double? {
+        guard phase != .scanning, let report else { return nil }
+        return Self.explainedFraction(of: report)
+    }
+
+    /// "Kipple can name 91% of what's on your Mac". Rounded down, so it never claims more than it can.
+    static func explainedLine(_ fraction: Double) -> String {
+        if fraction >= 0.995 { return "Kipple can name nearly everything on your Mac" }
+        return "Kipple can name \(Int((fraction * 100).rounded(.down)))% of what's on your Mac"
+    }
+
+    /// What a click on the grey "Everything else" (or "Private folders") pebble says. When Kipple found big
+    /// folders it doesn't recognise, it says they're listed below instead of calling everything small.
+    var privateMessage: String {
+        guard let report else { return "Folders macOS keeps private until you allow Full Disk Access." }
+        guard !unexplainedUnknownRows.isEmpty else { return report.privateMessage }
+        if report.fullDiskAccess {
+            return "App data across your Library, developer tools, shared system files, and big folders that aren't on Kipple's list. The biggest of these are listed below, under \"Kipple doesn't recognise these\"."
+        }
+        return report.privateMessage + " Some of it is big folders Kipple can see but doesn't recognise. The biggest are listed below."
     }
 
     /// Everything Kipple could remove (safe + review), with known sizes.
@@ -372,6 +494,10 @@ final class AppModel {
         // Not while files are moving: the scan would measure them mid-move and bring cleaned items back.
         guard phase != .scanning, !isFixing, !tidy.isBusy, !AutoTidyWatcher.isBusy else { return }
         scanTask?.cancel()
+        // The folder search belongs to the last scan: this one starts a fresh search when it's done.
+        unknownTask?.cancel()
+        unknownTask = nil
+        if unknownPhase == .looking { unknownPhase = .idle }
         refreshFullDiskAccess()
         phase = .scanning
         progress = .init()
@@ -403,6 +529,8 @@ final class AppModel {
                 AccessibilityNotification.Announcement("Done looking. \(free)" + (safe > 0 ? "; \(safe.byteString) is safe to clean." : ".")).post()
                 // Looked while the person did something else: one bounce in the Dock says the jar is ready.
                 if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
+                // Then, quietly: the big folders nothing on Kipple's list explains.
+                self.findUnknownFolders(for: report)
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
                 self.jar.endScan()
@@ -416,6 +544,44 @@ final class AppModel {
 
     func cancelScan() {
         scanTask?.cancel()
+    }
+
+    // MARK: Folders Kipple doesn't recognise
+
+    /// After every finished scan: the big folders nothing on Kipple's list explains, looked for quietly in the
+    /// background (low priority, read-only, on this Mac). A new scan cancels it; it never holds up the jar or Clean
+    /// up. Free: Kipple lists them, and only AI analysis (Pro) says what they are.
+    /// `home` and `minimumBytes` are for flow tests (a throwaway home with small folders).
+    func findUnknownFolders(for report: ScanReport, home: URL = FileManager.default.homeDirectoryForCurrentUser,
+                            minimumBytes: Int64 = UnknownSpaceFinder.defaultMinimumBytes) {
+        unknownTask?.cancel()
+        unknownPhase = .looking
+        let finder = UnknownSpaceFinder(home: home, catalog: catalog, report: withoutAI(report),
+                                        fullDiskAccess: fullDiskAccess, minimumBytes: minimumBytes)
+        let reportDate = report.finishedAt
+        // Background priority for the whole task: awaiting it never lifts it above the rest of the Mac.
+        unknownTask = Task(priority: .background) { [weak self] in
+            let found = try? await finder.find()
+            guard !Task.isCancelled, let self else { return }
+            if let found {
+                self.setUnknownFolders(found, reportDate: reportDate)
+                self.unknownPhase = .done
+            } else {
+                self.unknownPhase = .failed
+            }
+            self.unknownTask = nil
+        }
+    }
+
+    /// Waits for the search above, when one is running (flow tests).
+    func waitForUnknownFolders() async {
+        await unknownTask?.value
+    }
+
+    private func setUnknownFolders(_ found: [SpaceCandidate], reportDate: Date) {
+        unknownRemoved = [:]
+        unknownReportDate = reportDate
+        unknownFolders = found
     }
 
     func refreshDisk() {
@@ -720,6 +886,12 @@ final class AppModel {
             jar.enqueueTrashEmptied()
             lastClean = nil
         }
+        // Folders cleaned through AI analysis leave "Kipple doesn't recognise these" too (Put Back returns them).
+        let cleanedFolders = reports.flatMap(\.succeeded).compactMap { item in item.url.map { (Self.normalizedPath($0), item.bytes) } }
+        if !unknownFolders.isEmpty && !cleanedFolders.isEmpty {
+            for (path, bytes) in cleanedFolders { unknownRemoved[path] = bytes }
+            deriveUnknown()
+        }
         guard var report else { return }
         for fix in reports where !fix.succeeded.isEmpty {
             guard let i = report.results.firstIndex(where: { $0.id == fix.culprit.id }) else { continue }
@@ -798,6 +970,9 @@ final class AppModel {
             matches(key) || removed.item.url.map({ matches($0.path) }) == true ? key : nil
         }
         let ids = wanted.union(inside)
+        let removedBefore = unknownRemoved.count
+        unknownRemoved = unknownRemoved.filter { !matches($0.key) }
+        if unknownRemoved.count != removedBefore { deriveUnknown() }
         guard !ids.isEmpty else { return }
         logRevision += 1
         if var report {
@@ -1041,26 +1216,38 @@ final class AppModel {
         }
 
         // 2. The big folders Kipple doesn't recognise (on this Mac, read-only). Earlier AI answers are left out of
-        // what counts as explained, so this analysis looks at those folders again and replaces them.
-        let tracker = ScanProgress()
-        let finder = UnknownSpaceFinder(catalog: catalog, report: withoutAI(base), fullDiskAccess: fullDiskAccess)
-        aiPhase = .finding(tracker.snapshot)
-        let poller = Task { @MainActor [weak self] in
-            while !Task.isCancelled {
-                let now = tracker.snapshot
-                if let self, case .finding(let shown) = self.aiPhase, shown != now { self.aiPhase = .finding(now) }
-                try? await Task.sleep(for: .milliseconds(150))
-            }
-        }
+        // what counts as explained, so this analysis looks at those folders again and replaces them. When the list
+        // on screen was found for this very scan (and nothing was cleaned since), AI is asked about exactly those.
         let candidates: [SpaceCandidate]
-        do {
-            candidates = try await finder.find(progress: tracker)
-            poller.cancel()
-        } catch {
-            poller.cancel()
-            if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
-            aiPhase = .failed("Kipple couldn't look through your folders this time. No AI analysis was used. Try again in a moment.")
-            return
+        if unknownPhase == .done, unknownReportDate == base.finishedAt, unknownRemoved.isEmpty {
+            candidates = unknownFolders
+        } else {
+            unknownTask?.cancel()
+            unknownTask = nil
+            unknownPhase = .looking
+            let tracker = ScanProgress()
+            let finder = UnknownSpaceFinder(catalog: catalog, report: withoutAI(base), fullDiskAccess: fullDiskAccess)
+            aiPhase = .finding(tracker.snapshot)
+            let poller = Task { @MainActor [weak self] in
+                while !Task.isCancelled {
+                    let now = tracker.snapshot
+                    if let self, case .finding(let shown) = self.aiPhase, shown != now { self.aiPhase = .finding(now) }
+                    try? await Task.sleep(for: .milliseconds(150))
+                }
+            }
+            do {
+                candidates = try await finder.find(progress: tracker)
+                poller.cancel()
+            } catch {
+                poller.cancel()
+                unknownPhase = unknownFolders.isEmpty ? .idle : .done
+                if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
+                aiPhase = .failed("Kipple couldn't look through your folders this time. No AI analysis was used. Try again in a moment.")
+                return
+            }
+            // The list on screen is what AI is asked about.
+            setUnknownFolders(candidates, reportDate: base.finishedAt)
+            unknownPhase = .done
         }
         if Task.isCancelled { aiPhase = .idle; return }
         guard !candidates.isEmpty else {
@@ -1078,7 +1265,13 @@ final class AppModel {
             digests.append(await Task.detached(priority: .userInitiated) { DigestBuilder.digest(for: candidate) }.value)
         }
         if Task.isCancelled { aiPhase = .idle; return }
-        guard let key = await license.rememberedKey() else {
+        let rememberedKey: String?
+        if let override = aiKeyOverride {
+            rememberedKey = override
+        } else {
+            rememberedKey = await license.rememberedKey()
+        }
+        guard let key = rememberedKey else {
             aiPhase = .failed(AIAnalysisError.notPro.errorDescription ?? "AI analysis needs Kipple Pro on this Mac.")
             return
         }
@@ -1190,7 +1383,7 @@ final class AppModel {
         return withoutHidden(r)
     }
 
-    static func normalizedPath(_ url: URL) -> String {
+    nonisolated static func normalizedPath(_ url: URL) -> String {
         let path = url.standardizedFileURL.path
         return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
     }
@@ -1278,6 +1471,14 @@ final class AppModel {
         let merged = merging(results, into: report)
         self.report = merged
         jar.load(report: merged, disk: disk, animated: false, force: true)
+    }
+
+    /// "Kipple doesn't recognise these" for a screenshot: the folders a search found (or one still looking).
+    /// Call after loadPreview (and before previewAI, or after: the rows pick up AI answers either way).
+    func previewUnknown(_ folders: [SpaceCandidate], phase: UnknownPhase = .done) {
+        isPreview = true
+        setUnknownFolders(folders, reportDate: report?.finishedAt ?? Date())
+        unknownPhase = phase
     }
 
     /// The jar right after "Clean up": safe items in the Trash. Screenshots only; nothing is touched.

@@ -5,20 +5,27 @@
 //   PowerShell:  $s = Read-Host -AsSecureString "Whop webhook secret (ws_...)"
 //                $env:WHOP_WEBHOOK_SECRET = [Net.NetworkCredential]::new("", $s).Password
 //                node resend-key.mjs mem_XXXXXXXX
+//                node resend-key.mjs mem_XXXXXXXX --credits    (a pack of AI credits: sends the credits code email)
 //
 // It signs a membership.activated notice with the webhook's secret, as Whop does, and sends it to the
 // license server, which looks up the key and the buyer and emails them. Nothing is sent twice: a purchase
 // that already got its email is skipped by the server.
 import { readFileSync } from "node:fs";
 
-const membership = process.argv[2];
-const server = process.argv[3] ?? "https://license.kippleclean.app";
+const args = process.argv.slice(2);
+const credits = args.includes("--credits");
+const [membership, server = "https://license.kippleclean.app"] = args.filter((a) => a !== "--credits");
 const secret = process.env.WHOP_WEBHOOK_SECRET;
 if (!/^mem_\w+$/.test(membership ?? "") || !secret) {
-  console.error("Usage: WHOP_WEBHOOK_SECRET=ws_... node resend-key.mjs mem_XXXXXXXX [server]");
+  console.error("Usage: WHOP_WEBHOOK_SECRET=ws_... node resend-key.mjs mem_XXXXXXXX [server] [--credits]");
   process.exit(1);
 }
-const product = readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8").match(/WHOP_PRODUCT_ID = "(prod_\w+)"/)?.[1];
+const field = credits ? "WHOP_CREDITS_PRODUCT_ID" : "WHOP_PRODUCT_ID";
+const product = readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8").match(new RegExp(`^${field} = "(prod_\\w+)"`, "m"))?.[1];
+if (!product) {
+  console.error(`No ${field} in wrangler.toml.`);
+  process.exit(1);
+}
 
 const body = JSON.stringify({ type: "membership.activated", data: { id: membership, product: { id: product } } });
 const id = `msg_resend_${Date.now()}`, ts = String(Math.floor(Date.now() / 1000));

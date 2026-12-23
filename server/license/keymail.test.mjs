@@ -2,10 +2,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.js";
-import { verifyWebhook, keyEmail } from "./keymail.js";
+import { verifyWebhook, keyEmail, creditsEmail } from "./keymail.js";
 
 const SECRET = "ws_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 const PRODUCT = "prod_kipple";
+const CREDITS_PRODUCT = "prod_credits";
 
 test("Whop's published signature example verifies", async () => {
   const headers = new Headers({
@@ -52,6 +53,7 @@ function fakes({ memberEmail = "anna@example.com", resendOk = true } = {}) {
 const env = (kv) => ({
   WHOP_API_KEY: "k", WHOP_PRODUCT_ID: PRODUCT, WHOP_WEBHOOK_SECRET: SECRET, WHOP_API_BASE: "https://whop.test/api/v1",
   RESEND_API_KEY: "re", FOUNDER_EMAIL: "founder@example.com", FAMILY_PLAN_IDS: "plan_family", SENT: kv,
+  WHOP_CREDITS_PRODUCT_ID: CREDITS_PRODUCT,
 });
 const activated = (extra = {}) => ({
   type: "membership.activated",
@@ -158,4 +160,72 @@ test("a webhook that carries only plan_id still gets the Family wording", async 
   assert.equal(planOf({}), null);
   assert.match(keyEmail({ key: "K", family: true, downloadURL: "https://x" }).text, /up to 3 Macs/);
   assert.match(keyEmail({ key: "K", family: false, downloadURL: "https://x" }).text, /Enter License Key/);
+});
+
+// ---- AI credit packs ----
+
+const packBought = (extra = {}) => activated({ id: "mem_pack1", product: { id: CREDITS_PRODUCT }, license_key: "C-PACK-0001", ...extra });
+
+test("a credit pack emails its code with a kipple://redeem link and how to paste it, once", async () => {
+  const { emails, kv } = fakes();
+  const res = await worker.fetch(await signed(packBought()), env(kv));
+  assert.equal(res.status, 200);
+  assert.equal(emails.length, 1);
+  const mail = emails[0];
+  assert.deepEqual(mail.to, ["anna@example.com"]);
+  assert.equal(mail.from, "Daniel from Kipple <daniel@kippleclean.app>");
+  assert.equal(mail.subject, "Your Kipple AI credits");
+  for (const body of [mail.text, mail.html]) {
+    assert.match(body, /C-PACK-0001/);
+    assert.ok(body.includes("kipple://redeem?code=C-PACK-0001"));
+    assert.match(body, /Settings › AI analysis › Redeem credits/);
+    assert.match(body, /300 credits/);
+    assert.doesNotMatch(body, /License Key…|Download Kipple|license key:/, "not the Pro email");
+  }
+  assert.match(mail.html, /Open in Kipple/);
+  assert.match(mail.text, /^Hi,/);
+  assert.doesNotMatch(mail.text + mail.html, /Anna|Svensson/);
+
+  // Whop retries: no second email.
+  await worker.fetch(await signed(packBought()), env(kv));
+  assert.equal(emails.length, 1);
+});
+
+test("a credit pack's email says what AI_PACK_CREDITS adds; a code missing from the webhook is looked up", async () => {
+  const { emails, kv } = fakes();
+  await worker.fetch(await signed(packBought({ license_key: null })), { ...env(kv), AI_PACK_CREDITS: "500" });
+  assert.match(emails[0].text, /500 credits/);
+  assert.match(emails[0].text, /kipple:\/\/redeem\?code=K-LATE-KEY/);
+});
+
+test("a credit pack without a buyer email: Daniel is told how to send the code again", async () => {
+  const { emails, kv } = fakes({ memberEmail: null });
+  await worker.fetch(await signed(packBought()), env(kv));
+  assert.equal(emails.length, 1);
+  assert.deepEqual(emails[0].to, ["founder@example.com"]);
+  assert.match(emails[0].subject, /credits code sent by hand \(mem_pack1\)/);
+  assert.match(emails[0].text, /node resend-key\.mjs mem_pack1 --credits/);
+});
+
+test("without WHOP_CREDITS_PRODUCT_ID a credit pack is just another product", async () => {
+  const { emails, kv } = fakes();
+  const res = await worker.fetch(await signed(packBought()), { ...env(kv), WHOP_CREDITS_PRODUCT_ID: "" });
+  assert.deepEqual(await res.json(), { ok: true, ignored: "other_product" });
+  assert.equal(emails.length, 0);
+});
+
+test("the credits email escapes the code and links it encoded", () => {
+  const mail = creditsEmail({ code: "<b>C&D</b>", credits: 300 });
+  assert.ok(!mail.html.includes("<b>C&D</b>"));
+  assert.ok(mail.html.includes("&lt;b&gt;C&amp;D&lt;/b&gt;"));
+  assert.ok(mail.text.includes("kipple://redeem?code=%3Cb%3EC%26D%3C%2Fb%3E"));
+});
+
+test("a fully refunded credit pack is canceled, so its code can't be redeemed", async () => {
+  const { cancels, kv } = fakeRefundWhop({ id: "pay_2", product_id: CREDITS_PRODUCT, membership_id: "mem_pack1", total: usd("5.00"), refunded_amount: usd("5.00") });
+  assert.equal((await worker.fetch(await signed(refunded({ id: "rf_2", payment_id: "pay_2" })), env(kv))).status, 200);
+  assert.deepEqual(cancels, ["mem_pack1"]);
+  const other = fakeRefundWhop({ id: "pay_2", product_id: CREDITS_PRODUCT, membership_id: "mem_pack1", total: usd("5.00"), refunded_amount: usd("5.00") });
+  await worker.fetch(await signed(refunded({ id: "rf_3", payment_id: "pay_2" })), { ...env(other.kv), WHOP_CREDITS_PRODUCT_ID: "" });
+  assert.deepEqual(other.cancels, [], "not set up: left alone");
 });

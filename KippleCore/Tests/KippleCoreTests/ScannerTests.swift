@@ -270,7 +270,8 @@ final class CatalogCopyTests: XCTestCase {
         let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
         let home = try TempHome()
         let pathGuard = PathGuard(culprits: catalog.culprits, home: home.url)
-        for c in catalog.culprits where c.fix == .trash {
+        // Searching detectors' paths are where they look, not items; their own tests cover what the guard allows.
+        for c in catalog.culprits where c.fix == .trash && !c.detector.discoversItems {
             for pattern in c.paths {
                 var example = PathPattern.expandTilde(pattern, home: home.url).replacingOccurrences(of: "*", with: "Example")
                 if c.itemsAreChildren { example += "/Example" }

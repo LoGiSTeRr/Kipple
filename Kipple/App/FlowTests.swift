@@ -218,9 +218,25 @@ enum FlowTests {
         for name in ["Interview with Sam.mp4", "Studio take.mp4", "Holiday evening.mp4"] {
             try? Data(repeating: 9, count: 1_000_000).write(to: recordings.appendingPathComponent(name))
         }
+        // Finished videos in ~/Movies/Exports: big, and nothing on Kipple's list.
+        let exports = home.appendingPathComponent("Movies/Exports", isDirectory: true)
+        try? fm.createDirectory(at: exports, withIntermediateDirectories: true)
+        for name in ["Episode final.mov", "Trailer.mov", "Teaser cut.mov"] {
+            try? Data(repeating: 5, count: 1_000_000).write(to: exports.appendingPathComponent(name))
+        }
         let memberPaths = Set(members.map(norm))
         let recordingsPath = norm(recordings)
+        let exportsPath = norm(exports)
         func inRecordings(_ path: String) -> Bool { path == recordingsPath || path.hasPrefix(recordingsPath + "/") }
+
+        // 0. Free: after a scan, "Kipple doesn't recognise these" lists the folders, with sizes, and offers no way
+        // to remove them (Kipple doesn't know what they are). Ask AI about these leads to Pro.
+        let disk = DiskInfo.current() ?? DiskInfo(totalBytes: 500_000_000_000, availableBytes: 100_000_000_000)
+        let base = ScanReport(results: [], context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 20_000_000_000)],
+                              disk: disk, fullDiskAccess: true, duration: 1)
+        model.loadPreview(report: base, disk: disk, license: .free, phase: .finished, fullDiskAccess: true, welcome: false)
+        await unknownListFlow(model, base: base, home: home, root: root, memberPaths: memberPaths,
+                              recordingsPath: recordingsPath, exportsPath: exportsPath, out: out)
 
         // 1. The finder, on this home, with a tiny threshold (the real one is 1 GB).
         let finder = UnknownSpaceFinder(home: home, catalog: model.catalog, report: nil, fullDiskAccess: true,
@@ -281,9 +297,6 @@ enum FlowTests {
         check(!findings.culprits.flatMap(\.paths).contains { $0.contains("Recordings") }, "the path guard's list leaves the recordings out")
 
         // 5. Into the app: the list, the jar, and the path guard; never Clean up or emergency mode.
-        let disk = DiskInfo.current() ?? DiskInfo(totalBytes: 500_000_000_000, availableBytes: 100_000_000_000)
-        let base = ScanReport(results: [], context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 20_000_000_000)],
-                              disk: disk, fullDiskAccess: true, duration: 1)
         model.loadPreview(report: base, disk: disk, license: .pro(licensee: "Flow test"), phase: .finished,
                           fullDiskAccess: true, welcome: false)
         let record = AIAnalysisRecord(analyzedAt: findings.analyzedAt, candidates: candidates, verdicts: answer.verdicts)
@@ -348,6 +361,105 @@ enum FlowTests {
         check(!expired.results.contains { AppModel.isAI($0.culprit) }, "one older than 30 days doesn't come back")
         check(!fm.fileExists(atPath: storeURL.path), "…and its saved file is gone")
         model.aiStore = AIAnalysisStore()
+
+        await askAIFlow(model, base: base, disk: disk, home: home, root: root, out: out)
+    }
+
+    // MARK: Kipple doesn't recognise these (free), and Ask AI about these
+
+    /// Can a row of "Kipple doesn't recognise these" remove anything? No action may (listed without a default, so a
+    /// new action has to be decided here).
+    private static func removes(_ action: UnknownFolderAction) -> Bool {
+        switch action {
+        case .whatAISaid, .showInFinder: false
+        }
+    }
+
+    private static func unknownListFlow(_ model: AppModel, base: ScanReport, home: URL, root: URL, memberPaths: Set<String>,
+                                        recordingsPath: String, exportsPath: String, out: URL) async {
+        lines.append("    Kipple doesn't recognise these (free):")
+        model.findUnknownFolders(for: base, home: home, minimumBytes: 2_000_000)
+        check(model.unknownPhase == .looking, "after the scan, Kipple looks for folders it doesn't recognise, in the background")
+        await model.waitForUnknownFolders()
+        check(model.unknownPhase == .done, "the search finished (\(model.unknownPhase))")
+        let rows = model.unknownRows
+        for row in rows {
+            let place = row.candidate.url.path.replacingOccurrences(of: root.path, with: "…")
+            let group = row.candidate.pattern.map { " (\($0), \(row.members.count) members)" } ?? ""
+            lines.append("    - \(row.id): \(place)\(group), \(row.bytes.byteString)")
+        }
+        let bundles = rows.first { Set($0.members.map(norm)) == memberPaths }
+        check(bundles?.isGroup == true && (bundles?.bytes ?? 0) >= 6_000_000,
+              "it lists the four render bundles as one group with their size (\(bundles?.bytes.byteString ?? "missing"))")
+        let recordings = rows.first { norm($0.candidate.url) == recordingsPath }
+        check((recordings?.bytes ?? 0) >= 3_000_000, "…the recordings folder (\(recordings?.bytes.byteString ?? "missing"))")
+        let exports = rows.first { norm($0.candidate.url) == exportsPath }
+        check((exports?.bytes ?? 0) >= 3_000_000, "…and ~/Movies/Exports (\(exports?.bytes.byteString ?? "missing"))")
+        check(rows.allSatisfy { $0.ai == nil && $0.aiCulpritID == nil }, "no row claims to know what its folder is")
+        check(!rows.isEmpty && rows.allSatisfy { UnknownFolderRowView.actions(for: $0).allSatisfy { !removes($0) } },
+              "no row offers to remove anything (Show in Finder only)")
+        check(!model.safeCleanPlans.contains { plan in plan.items.contains { item in
+            item.url.map { url in rows.contains { $0.members.map(norm).contains(norm(url)) } } ?? false } },
+              "Clean up never includes them")
+        check(model.privateMessage.contains("listed below") || base.fullDiskAccess == false,
+              "the grey stone's message points at the list")
+        snapshot(MainView(), model, size: CGSize(width: 980, height: 1500), to: out.appendingPathComponent("flow-unknown-free.png"))
+
+        // Free presses Ask AI about these: the Pro sheet, saying why.
+        model.runAIAnalysis()
+        if case .license = model.sheet {
+            check(model.proReason == AppModel.aiProReason, "Ask AI about these opens Kipple Pro for Free, saying why")
+        } else {
+            check(false, "Ask AI about these opens Kipple Pro for Free")
+        }
+        model.sheet = nil
+        model.licenseSheetClosed()
+    }
+
+    /// Pro presses "Ask AI about these": the folders on screen go to the (fake) server, and the answers come back
+    /// onto the same rows and into AI analysis's section.
+    private static func askAIFlow(_ model: AppModel, base: ScanReport, disk: DiskInfo, home: URL, root: URL, out: URL) async {
+        lines += ["", "## Ask AI about these: the list's folders to the fake server, the answers back on the rows"]
+        model.loadPreview(report: base, disk: disk, license: .pro(licensee: "Flow test"), phase: .finished,
+                          fullDiskAccess: true, welcome: false)
+        model.findUnknownFolders(for: base, home: home, minimumBytes: 2_000_000)
+        await model.waitForUnknownFolders()
+        let listed = model.unknownRows.count
+        check(listed > 0 && model.unknownRows.allSatisfy { $0.ai == nil }, "before asking, \(listed) folders and no answers")
+
+        let fake = FakeAIAnalyzer()
+        model.aiAnalyzer = fake
+        model.aiStore = AIAnalysisStore(url: root.appendingPathComponent("ai-analysis-ask.json"))
+        model.aiKeyOverride = "flow-test"
+        model.aiEnabled = true   // a preview model: not saved
+        model.runAIAnalysis()
+        func settled() -> Bool {
+            switch model.aiPhase {
+            case .done, .failed, .idle: true
+            case .finding, .asking: false
+            }
+        }
+        let finished = await wait(90, until: settled)
+        var why = ""
+        if case .failed(let message) = model.aiPhase { why = " (\(message))" }
+        check(finished && model.aiPhase == .done, "the analysis finished\(why)")
+        let sent = await fake.received
+        check(sent.count == listed, "AI was asked about exactly the folders the list shows (\(sent.count) of \(listed))")
+        check(model.result(id: AIFindings.reviewCulpritID) != nil, "the answers are in AI analysis's section")
+        let bundles = model.unknownRows.first(where: \.isGroup)
+        check(bundles?.ai?.verdict?.title == "Remotion render bundles", "the bundles' row now says what AI called them")
+        check(bundles?.aiCulpritID == AIFindings.reviewCulpritID, "…and leads to Found by AI analysis, where you choose")
+        check(model.unknownRows.allSatisfy { UnknownFolderRowView.actions(for: $0).allSatisfy { !removes($0) } },
+              "the rows still offer no way to remove anything themselves")
+        if case .detail(let id) = model.sheet {
+            check(id == AIFindings.reviewCulpritID, "the results open on what may be removable")
+        }
+        model.sheet = nil
+        snapshot(MainView(), model, size: CGSize(width: 980, height: 2000), to: out.appendingPathComponent("flow-unknown-ai.png"))
+
+        model.aiKeyOverride = nil
+        model.aiStore = AIAnalysisStore()
+        model.aiEnabled = false
     }
 
     /// The same path, written the same way, for comparing (no trailing slash, no "/./").

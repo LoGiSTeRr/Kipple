@@ -15,6 +15,17 @@ struct MainView: View {
                 || r.items.contains { model.identity.displayName(for: $0).localizedCaseInsensitiveContains(q) }
         }
     }
+
+    /// The same search, for the folders Kipple doesn't recognise: their place, their name pattern, what AI called them.
+    private func matchingFolders(_ rows: [UnknownFolderRow]) -> [UnknownFolderRow] {
+        let q = query.trimmingCharacters(in: .whitespaces)
+        guard !q.isEmpty else { return rows }
+        return rows.filter { r in
+            r.candidate.url.path.localizedCaseInsensitiveContains(q)
+                || (r.candidate.pattern ?? "").localizedCaseInsensitiveContains(q)
+                || (r.ai?.verdict?.title ?? "").localizedCaseInsensitiveContains(q)
+        }
+    }
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -47,9 +58,11 @@ struct MainView: View {
                             // AI analysis has a section of its own, so its answers read as AI's, not the catalog's.
                             RiskSection(risk: .review, results: matching(model.reviewResults.filter { !AppModel.isAI($0.culprit) }))
                                 .id("section-review")
-                            AIResultsSection(results: matching(model.aiResults)).id("section-ai")
                             RiskSection(risk: .guideOnly, results: matching(model.guideResults.filter { !AppModel.isAI($0.culprit) }))
                                 .id("section-guide")
+                            // One story under the catalog: the big folders Kipple doesn't recognise, then what AI said.
+                            UnknownFoldersSection(rows: matchingFolders(model.unknownRows)).id("section-unknown")
+                            AIResultsSection(results: matching(model.aiResults)).id("section-ai")
                             UnexplainedCard().id("section-system")
                             ScanFooter(report: report)
                         }
@@ -377,17 +390,36 @@ struct UnexplainedCard: View {
                     VStack(spacing: 6) {
                         part("gearshape.fill", "macOS itself", report.macOSBytes, note: "locked, nothing to clean")
                         part(report.fullDiskAccess ? "square.stack.3d.up.fill" : "lock.fill", report.privateTitle, report.privateBytes,
-                             note: report.fullDiskAccess ? "app data and system files" : "hidden until you allow access")
+                             note: !report.fullDiskAccess ? "hidden until you allow access"
+                                : bigFolders ? "app data, system files and big folders" : "app data and system files")
                     }
-                    if !report.fullDiskAccess {
-                        Button("Let Kipple Look…") { model.sheet = .fullDiskAccess }
-                            .buttonStyle(LineButtonStyle(compact: true))
+                    if !report.fullDiskAccess || bigFolders {
+                        HStack(spacing: 14) {
+                            if !report.fullDiskAccess {
+                                Button("Let Kipple Look…") { model.sheet = .fullDiskAccess }
+                                    .buttonStyle(LineButtonStyle(compact: true))
+                            }
+                            // Part of the grey rest is big folders Kipple can see but doesn't recognise: listed above.
+                            if bigFolders {
+                                Button {
+                                    model.jar.scrollRequest = "section-unknown"
+                                } label: {
+                                    Label("See the biggest folders Kipple doesn't recognise", systemImage: "arrow.up")
+                                }
+                                .buttonStyle(.plain)
+                                .foregroundStyle(Paper.accent)
+                                .font(.callout)
+                            }
+                        }
                     }
                 }
             }
             .card()
         }
     }
+
+    /// Some of the grey rest is big folders nothing explains yet: listed under "Kipple doesn't recognise these".
+    private var bigFolders: Bool { !model.unexplainedUnknownRows.isEmpty }
 
     private func part(_ symbol: String, _ name: String, _ bytes: Int64, note: String) -> some View {
         HStack(spacing: 10) {

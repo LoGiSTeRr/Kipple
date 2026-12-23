@@ -77,13 +77,19 @@ public final class DiskScanner: Sendable {
         try Task.checkCancellation()
 
         // 2. Build measuring jobs.
+        // Searching detectors find items outside every claimed root (node_modules in ~/Documents, caches inside an
+        // app's Application Support folder, apps in /Applications). Those are left out of every other measurement,
+        // so nothing is counted twice: out of "Your files" and "Apps", and out of a leftover folder that holds a cache.
+        let discovered = Self.discoveredPaths(resolved)
+        let itemClaims = claimed.union(discovered.nestable)
+        let contextClaims = claimed.union(discovered.all)
         var jobs: [Job] = []
         for (ci, r) in resolved.enumerated() {
             for ii in r.toMeasure {
                 guard let url = r.result.items[ii].url else { continue }
                 jobs.append(Job(
                     target: .item(culprit: ci, item: ii), url: url,
-                    excluding: Self.nested(in: url.path, from: claimed),
+                    excluding: Self.nested(in: url.path, from: itemClaims),
                     trackPlaceholders: r.trackPlaceholders,
                     name: r.result.culprit.name
                 ))
@@ -94,10 +100,10 @@ public final class DiskScanner: Sendable {
             for (bi, bucket) in buckets.enumerated() {
                 for root in bucket.roots {
                     for child in PathPattern.children(of: root).urls
-                    where !claimed.contains(child.path) && !Self.asksForPermission(child, env: env) {
+                    where !contextClaims.contains(child.path) && !Self.asksForPermission(child, env: env) {
                         jobs.append(Job(
                             target: .context(bucket: bi), url: child,
-                            excluding: Self.nested(in: child.path, from: claimed),
+                            excluding: Self.nested(in: child.path, from: contextClaims),
                             trackPlaceholders: false, name: bucket.bucket.name
                         ))
                     }
@@ -200,20 +206,41 @@ public final class DiskScanner: Sendable {
     /// Every path any culprit points at, in every spelling macOS may report it
     /// (`/var/…` and `/private/var/…`, symlinks resolved). Used to avoid counting things twice.
     func claimedRoots() -> Set<String> {
-        Self.claimedRoots(of: catalog, home: environment.home)
+        Self.claimedRoots(of: catalog, home: environment.home, fullDiskAccess: environment.fullDiskAccess)
     }
 
     /// The same set for any catalog and home (AI analysis leaves these to the catalog).
-    public static func claimedRoots(of catalog: CulpritCatalog, home: URL) -> Set<String> {
+    /// Searching detectors' paths are where they look, not what they claim, so they're left out. Without Full Disk
+    /// Access a glob of a culprit that needs it isn't expanded: listing ~/Downloads would make macOS ask.
+    public static func claimedRoots(of catalog: CulpritCatalog, home: URL, fullDiskAccess: Bool = true) -> Set<String> {
         var set = Set<String>()
-        for c in catalog.culprits {
+        for c in catalog.culprits where !c.detector.discoversItems {
             for p in c.paths {
+                if !fullDiskAccess && c.needsFullDiskAccess && PathPattern.hasGlob((p as NSString).lastPathComponent) {
+                    continue
+                }
                 for path in PathPattern.claimedPaths(p, home: home) {
                     set.formUnion(PathKey.variants(of: path))
                 }
             }
         }
         return set
+    }
+
+    /// Every item path the searching detectors found, in every spelling. `nestable`: the ones that can sit inside
+    /// another culprit's item (caches inside an app's folder, which a leftover can be).
+    static func discoveredPaths(_ resolved: [Resolved]) -> (all: Set<String>, nestable: Set<String>) {
+        var all = Set<String>()
+        var nestable = Set<String>()
+        for r in resolved where r.result.culprit.detector.discoversItems {
+            for item in r.result.items {
+                guard let url = item.url else { continue }
+                let variants = PathKey.variants(of: url.path)
+                all.formUnion(variants)
+                if r.result.culprit.detector == .appSupportCaches { nestable.formUnion(variants) }
+            }
+        }
+        return (all, nestable)
     }
 
     static func nested(in path: String, from claimed: Set<String>) -> Set<String> {
@@ -251,6 +278,12 @@ public final class DiskScanner: Sendable {
             }
             r.trackPlaceholders = true
             return r
+        case .projectBuildFiles:
+            return resolveProjectBuildFiles(culprit, env: env, claimed: claimed)
+        case .appSupportCaches:
+            return resolveAppSupportCaches(culprit, env: env, installed: installed, claimed: claimed)
+        case .unusedApps:
+            return resolveUnusedApps(culprit, env: env, claimed: claimed)
         case .unavailableSimulators, .simulatorRuntimes, .timeMachineSnapshots:
             guard env.runCommands else {
                 return Resolved(result: CulpritResult(culprit: culprit, status: .unavailable("Not checked.")))
@@ -350,6 +383,91 @@ public final class DiskScanner: Sendable {
         return measured(culprit, items: items, denied: false)
     }
 
+    /// Build output in code projects (ProjectBuildFiles has the rules). Items of projects unchanged for 30 days are
+    /// pre-ticked; active projects are listed but left for the user to pick.
+    static func resolveProjectBuildFiles(
+        _ culprit: Culprit, env: ScanEnvironment, claimed: Set<String>, now: Date = Date()
+    ) -> Resolved {
+        let found = ProjectBuildFiles.find(home: env.home, fullDiskAccess: env.fullDiskAccess, claimed: claimed)
+        let cutoff = now.addingTimeInterval(-ProjectBuildFiles.inactiveDays * 86_400)
+        // Two projects with the same folder name ("web") are told apart by the folder they're in.
+        var projectsByName: [String: Set<String>] = [:]
+        for artifact in found { projectsByName[artifact.project.lastPathComponent, default: []].insert(artifact.project.path) }
+        let items = found.map { artifact -> ScanItem in
+            var name = artifact.project.lastPathComponent
+            if (projectsByName[name]?.count ?? 0) > 1 {
+                name = artifact.project.deletingLastPathComponent().lastPathComponent + "/" + name
+            }
+            let changed = artifact.projectChanged.map { "project last changed \($0.formatted(date: .long, time: .omitted))" }
+            // The project's date is in the subtitle; the row's own "changed" date would be the build output's.
+            return ScanItem(id: artifact.url.path, title: "\(name): \(artifact.label)",
+                            subtitle: [artifact.rebuild, changed].compactMap { $0 }.joined(separator: " · "),
+                            url: artifact.url, isSuggested: artifact.projectChanged.map { $0 < cutoff } ?? false)
+        }
+        return measured(culprit, items: items, denied: false)
+    }
+
+    /// Electron and Chromium caches inside app folders in Application Support (AppSupportCaches has the rules).
+    /// Each item carries its app's bundle ID, so the app shows its name and icon and asks to quit it first.
+    static func resolveAppSupportCaches(
+        _ culprit: Culprit, env: ScanEnvironment, installed: InstalledAppIndex, claimed: Set<String>
+    ) -> Resolved {
+        let rules = UnknownSpaceFinder.GuardRules(home: env.home)
+        var items: [ScanItem] = []
+        var denied = false
+        for pattern in culprit.paths {
+            let expansion = PathPattern.expand(pattern, home: env.home)
+            denied = denied || expansion.permissionDenied
+            for root in expansion.urls {
+                let found = AppSupportCaches.find(in: root, skipApp: { app in
+                    claimed.contains(app.path)
+                        || isExcluded(app, culprit: culprit, home: env.home)
+                        || rules.isProtected(PathGuard.canonicalComponents(ofItemAt: app.path))
+                }, claimed: claimed)
+                for cache in found {
+                    let folder = cache.appFolder.lastPathComponent
+                    items.append(ScanItem(
+                        id: cache.url.path, title: folder, subtitle: "\(cache.label) (\(cache.relativePath))",
+                        url: cache.url, bundleID: AppSupportCaches.bundleID(forFolder: folder, installed: installed),
+                        modified: modificationDate(cache.url), isSuggested: culprit.risk == .safe
+                    ))
+                }
+            }
+        }
+        return measured(culprit, items: items, denied: denied)
+    }
+
+    /// Apps not opened for six months (UnusedApps has the rules). Never pre-ticked.
+    static func resolveUnusedApps(
+        _ culprit: Culprit, env: ScanEnvironment, claimed: Set<String>, now: Date = Date(),
+        lastUsed: (URL) -> Date? = UnusedApps.spotlightLastUsed, running: [String]? = nil
+    ) -> Resolved {
+        let cutoff = now.addingTimeInterval(-UnusedApps.unusedDays * 86_400)
+        let executables = running ?? UnusedApps.runningExecutablePaths()
+        var items: [ScanItem] = []
+        var seen = Set<String>()
+        for pattern in culprit.paths {
+            for root in PathPattern.expand(pattern, home: env.home).urls {
+                for app in UnusedApps.candidates(in: root) where seen.insert(app.path).inserted {
+                    if Task.isCancelled { break }
+                    guard !claimed.contains(app.path), !isExcluded(app, culprit: culprit, home: env.home),
+                          let id = UnusedApps.bundleID(of: app), UnusedApps.mayBeListed(bundleID: id),
+                          !UnusedApps.isRunning(app, executables: executables),
+                          let used = lastUsed(app), used < cutoff else { continue }
+                    items.append(ScanItem(
+                        id: app.path, title: app.deletingPathExtension().lastPathComponent,
+                        subtitle: "Last opened \(used.formatted(date: .long, time: .omitted))",
+                        url: app, bundleID: id, isSuggested: false
+                    ))
+                }
+            }
+        }
+        return measured(culprit, items: items, denied: false)
+    }
+
+    /// Searching detectors' items smaller than this aren't listed: a 4 KB .turbo folder isn't worth a row.
+    public static let minimumDiscoveredItemBytes: Int64 = 100_000
+
     static func measured(_ culprit: Culprit, items: [ScanItem], denied: Bool) -> Resolved {
         if items.isEmpty {
             return Resolved(result: CulpritResult(culprit: culprit, status: denied ? .unreadable : .empty))
@@ -362,8 +480,10 @@ public final class DiskScanner: Sendable {
         var result = r.result
         guard result.status == .found else { return result }
         if result.sizeIsKnown {
+            let smallest: Int64 = result.culprit.detector == .projectBuildFiles || result.culprit.detector == .appSupportCaches
+                ? minimumDiscoveredItemBytes : 1
             result.items = result.items
-                .filter { $0.bytes > 0 || $0.placeholderBytes > 0 }
+                .filter { $0.bytes >= smallest || $0.placeholderBytes > 0 }
                 .sorted { $0.bytes > $1.bytes }
         }
         if result.items.isEmpty {

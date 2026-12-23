@@ -18,9 +18,12 @@ public struct SpaceCandidate: Codable, Sendable, Identifiable, Hashable {
     public var pattern: String?
     public var bytes: Int64
     public var newestModification: Date?
+    /// The size of each member, in the order of `members` (so a group can shrink exactly as members are cleaned).
+    /// Empty when unknown: records saved before this existed still decode.
+    public var memberBytes: [Int64]
 
     public init(id: String, kind: Kind, url: URL, members: [URL], pattern: String? = nil, bytes: Int64,
-                newestModification: Date? = nil) {
+                newestModification: Date? = nil, memberBytes: [Int64] = []) {
         self.id = id
         self.kind = kind
         self.url = url
@@ -28,6 +31,29 @@ public struct SpaceCandidate: Codable, Sendable, Identifiable, Hashable {
         self.pattern = pattern
         self.bytes = bytes
         self.newestModification = newestModification
+        self.memberBytes = memberBytes
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, kind, url, members, pattern, bytes, newestModification, memberBytes
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        kind = try c.decode(Kind.self, forKey: .kind)
+        url = try c.decode(URL.self, forKey: .url)
+        members = try c.decode([URL].self, forKey: .members)
+        pattern = try c.decodeIfPresent(String.self, forKey: .pattern)
+        bytes = try c.decode(Int64.self, forKey: .bytes)
+        newestModification = try c.decodeIfPresent(Date.self, forKey: .newestModification)
+        memberBytes = try c.decodeIfPresent([Int64].self, forKey: .memberBytes) ?? []
+    }
+
+    /// The size of one member, when known.
+    public func bytes(ofMember url: URL) -> Int64? {
+        guard memberBytes.count == members.count, let index = members.firstIndex(of: url) else { return nil }
+        return memberBytes[index]
     }
 }
 
@@ -158,7 +184,8 @@ public struct UnknownSpaceFinder: Sendable {
             found.append(SpaceCandidate(
                 id: "", kind: .group, url: folder.url, members: members.map(\.url), pattern: group.pattern,
                 bytes: members.reduce(0) { $0 + $1.bytes },
-                newestModification: newest > 0 ? Date(timeIntervalSince1970: newest) : nil
+                newestModification: newest > 0 ? Date(timeIntervalSince1970: newest) : nil,
+                memberBytes: members.map(\.bytes)
             ))
         }
         let big = sorted.filter { !grouped.contains($0.url.path) && $0.bytes >= minimumBytes }
@@ -170,7 +197,8 @@ public struct UnknownSpaceFinder: Sendable {
         guard node.eligible, node.bytes >= minimumBytes else { return }
         found.append(SpaceCandidate(
             id: "", kind: .folder, url: node.url, members: [node.url], bytes: node.bytes,
-            newestModification: node.newest > 0 ? Date(timeIntervalSince1970: node.newest) : nil
+            newestModification: node.newest > 0 ? Date(timeIntervalSince1970: node.newest) : nil,
+            memberBytes: [node.bytes]
         ))
     }
 
@@ -352,7 +380,7 @@ public struct UnknownSpaceFinder: Sendable {
     /// Every path left out: catalog claims, report items (not earlier AI findings: those are asked about again),
     /// protected areas in the home folder, ~/.Trash and Kipple's own folder. In every spelling macOS may use.
     func excludedPaths() -> Set<String> {
-        var paths = DiskScanner.claimedRoots(of: catalog, home: home)
+        var paths = DiskScanner.claimedRoots(of: catalog, home: home, fullDiskAccess: fullDiskAccess)
         func add(_ path: String) { paths.formUnion(PathKey.variants(of: path)) }
         for result in report?.results ?? [] where result.culprit.category != .aiAnalysis {
             for item in result.items {
@@ -427,7 +455,8 @@ public struct UnknownSpaceFinder: Sendable {
             var next = 0
             func enqueue(_ i: Int) {
                 let job = allJobs[i]
-                group.addTask(priority: .utility) {
+                // No fixed priority: the tasks inherit the caller's (the app runs this in a low-priority task).
+                group.addTask {
                     let m = SizeMeasurer.measure(job.url, excluding: job.excluding, progress: progress)
                     progress.completeJob(name: job.url.lastPathComponent)
                     return (i, m)

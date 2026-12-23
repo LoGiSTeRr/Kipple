@@ -7,7 +7,8 @@
 // POST /v1/activate   { key, machine }  -> { ok, status, expiresAt } or { ok: false, reason }
 // POST /v1/deactivate { key, machine }  -> { ok }
 // POST /v1/whop-webhook                  Whop, after a purchase: emails the buyer their key (keymail.js)
-// POST /v1/ai/quota, /v1/ai/analyze      AI analysis of folders Kipple doesn't recognise (ai.js)
+// POST /v1/ai/credits, /v1/ai/analyze, /v1/ai/redeem
+//                                        AI analysis of folders Kipple doesn't recognise, paid with AI credits (ai.js)
 //
 // `machine` is a SHA-256 hash of the Mac's hardware UUID (the app hashes it; the UUID itself never
 // leaves the Mac). A key is bound to the first Mac that activates it (the first three on the family plan),
@@ -48,7 +49,7 @@ export default {
     if (url.pathname === "/v1/whop-webhook") return handleWebhook(request, env, ctx, (path, init) => whop(env, path, init));
     if (limited(request)) return reply({ ok: false, reason: "slow_down" }, 429);
     if (url.pathname.startsWith("/v1/ai/")) {
-      return handleAI(url.pathname, request, env, { findMembership, machinesOf, validStatuses: VALID_STATUSES });
+      return handleAI(url.pathname, request, env, { findMembership, machinesOf, seatsFor, validStatuses: VALID_STATUSES });
     }
     if (url.pathname !== "/v1/activate" && url.pathname !== "/v1/deactivate") {
       return reply({ ok: false, reason: "not_found" }, 404);
@@ -130,15 +131,16 @@ async function deactivate(key, machine, env) {
 
 /// Whop accepts a license key in place of a membership ID. An unknown key is a 404, and so is a key
 /// for another product in the same Whop business (it says nothing about what else is sold there).
-async function findMembership(key, env) {
+/// `product` is Kipple Pro unless asked otherwise (AI analysis looks up credit packs, WHOP_CREDITS_PRODUCT_ID).
+async function findMembership(key, env, product = env.WHOP_PRODUCT_ID) {
   const res = await whop(env, `/memberships/${encodeURIComponent(key)}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`whop ${res.status}`);
   const membership = await res.json();
-  const product = membership?.product?.id ?? membership?.product_id ?? null;
+  const found = membership?.product?.id ?? membership?.product_id ?? null;
   // No product at all means Whop's answer changed shape, not that the key is bad: never tell the app "unknown key".
-  if (!product) throw new Error("whop answer without a product");
-  return product === env.WHOP_PRODUCT_ID ? membership : null;
+  if (!found) throw new Error("whop answer without a product");
+  return product && found === product ? membership : null;
 }
 
 function whop(env, path, init = {}) {
