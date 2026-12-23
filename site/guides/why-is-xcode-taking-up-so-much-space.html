@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Is Xcode Taking Up So Much Space? What Can Go</title>
+  <meta name="description" content="The app is 3 to 5 GB. The rest is simulators, build files and copies kept elsewhere. What each part is, what comes back, and what you can't replace.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/why-is-xcode-taking-up-so-much-space">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Why Is Xcode Taking Up So Much Space? What Can Go">
+  <meta property="og:description" content="The app is 3 to 5 GB. The rest is simulators, build files and copies kept elsewhere. What each part is, what comes back, and what you can't replace.">
+  <meta property="og:url" content="https://kippleclean.app/guides/why-is-xcode-taking-up-so-much-space">
+  <meta property="og:image" content="https://kippleclean.app/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is Xcode taking up so much space?","description":"The app is 3 to 5 GB. The rest is simulators, build files and copies kept elsewhere. What each part is, what comes back, and what you can't replace.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/og.png","mainEntityOfPage":"https://kippleclean.app/guides/why-is-xcode-taking-up-so-much-space","articleSection":"Developer files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Why is Xcode taking up so much space?","item":"https://kippleclean.app/guides/why-is-xcode-taking-up-so-much-space"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is Xcode big again after an update?","acceptedAnswer":{"@type":"Answer","text":"Because a new Xcode wants a new iOS version for the simulator, and the old one usually stays. When you update your iPhone, Xcode copies that phone's system files again too. So after each update, open Settings › Components and delete the version you no longer test on."}},{"@type":"Question","name":"Can I keep Xcode's files on an external disk?","acceptedAnswer":{"@type":"Answer","text":"Build files and archives, yes. In Xcode › Settings › Locations, set Derived Data or Archives to Custom and choose a folder. The disk then has to be connected when you build. For archives of old versions it's a good place. For build files it's simpler to clear old projects."}},{"@type":"Question","name":"Do I need the Command Line Tools if I have Xcode?","acceptedAnswer":{"@type":"Answer","text":"Usually not. Xcode comes with the same tools, and Homebrew accepts either when it builds something from source. But Terminal may be set to use them: xcode-select -p shows which it is. Apple's way to remove them is a command that skips the Trash, so for 1 to 2 GB we'd leave them."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#developer">Developer files</a></p>
+    <h1>Why is <span class="ac">Xcode</span> taking up so much space?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#today">What can you clear right now?</a><a href="#parts">Which part is which?</a><a href="#deriveddata">Is it safe to delete DerivedData?</a><a href="#archives">Which archives do you have to keep?</a><a href="#only-build">What if you only need Xcode for Flutter or React Native?</a><a href="#uninstall">What stays when you delete Xcode?</a><a href="#storage">Why does Storage settings show less?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Because the app, 3 to 5 GB, is only a small part of it. The rest is simulators, build files, system files copied from your iPhone, and a copy of every app version you archived. Your Mac counts most of that as Developer or System Data. Start with iOS versions you no longer test on and the build files of old projects. You can get both back. Keep the archives of apps you've published: nobody can give you those again, not even Apple.</p></div>
+    <dl class="gfacts"><div><dt>Look first</dt><dd><b>Xcode › Settings › Components</b>, then <code>~/<wbr>Library/<wbr>Developer</code></dd></div><div><dt>The app itself</dt><dd>4.6 to 5 GB for each copy on our test Macs, with Xcode 16 and 26. The App Store lists <a href="https://apps.apple.com/us/app/xcode/id497799835">3.2 GB</a> for 27.3</dd></div><div><dt>Comes back by itself</dt><dd>Build files, previews and caches</dd></div><div><dt>Never comes back</dt><dd>Archives of your apps, and test data inside simulators</dd></div></dl>
+
+<h2 id="today">What can you clear right now?</h2>
+<p>These three steps leave your source code alone, and an app that's in the App Store stays there.</p>
+<ol>
+<li><b>Old simulator versions.</b> Choose <b>Xcode › Settings</b> and click <b>Components</b>. Xcode shows <a href="https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components">how much space each part would give back</a>. Click the ⓘ next to an iOS, watchOS, tvOS or visionOS version you don't test on, then <b>Delete</b>. If you build for iPhone, keep the newest iOS. This step skips the Trash, but you can download a version again.</li>
+<li><b>Build files of old projects.</b> Move <a href="#deriveddata">their folders in DerivedData</a> to the Trash.</li>
+<li><b>A second Xcode.</b> Look in Applications for a beta or an old version. To find them all, open <b>Settings › Locations</b> in Xcode: the menu next to Command Line Tools <a href="https://developer.apple.com/documentation/xcode/configuring-command-line-tools-settings">lists every Xcode on your Mac</a>. Select the one you're keeping, and move the others to the Trash.</li>
+</ol>
+<p>Then empty the Trash.</p>
+
+<h2 id="parts">Which part is which?</h2>
+<p>Only the first row is the app itself. To open a folder, choose <b>Go › Go to Folder…</b> in Finder and paste its path.</p>
+<div class="gtable"><table>
+<caption>Sizes are from our test Macs or the reports linked here. They aren't typical values.</caption>
+<thead><tr><th>Part, and where it is</th><th>What it is</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="Part, and where it is">Xcode<br>Applications</th><td data-th="What it is">The app, 4.6 to 5 GB for each copy</td><td data-th="Can it go?"><span class="v v-care">Your call</span> A second one can go when no project needs it</td></tr>
+<tr><th data-th="Part, and where it is">Simulator versions<br><code>/<wbr>System/<wbr>Library/<wbr>AssetsV2</code></th><td data-th="What it is">Whole copies of iOS and Apple's other systems, 8 to 11 GB each for iOS. Often the biggest part</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> for versions you don't test on. Not in Finder: <a href="/guides/how-to-delete-old-ios-simulators">delete the version so it stays gone</a></td></tr>
+<tr><th data-th="Part, and where it is">Simulated iPhones and iPads<br><code>~/<wbr>Library/<wbr>Developer/<wbr>CoreSimulator</code></th><td data-th="What it is">Your apps and test data, about 1.4 GB each after the first start</td><td data-th="Can it go?"><span class="v v-care">Your call</span> The test data doesn't come back</td></tr>
+<tr><th data-th="Part, and where it is">DerivedData<br><code>~/<wbr>Library/<wbr>Developer/<wbr>Xcode/<wbr>DerivedData</code></th><td data-th="What it is">Build files, one folder for each project</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> Xcode <a href="#deriveddata">makes them again</a></td></tr>
+<tr><th data-th="Part, and where it is">Archives<br><code>~/<wbr>Library/<wbr>Developer/<wbr>Xcode/<wbr>Archives</code></th><td data-th="What it is">A copy of every version you archived to publish or share</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> unless you know <a href="#archives">which ones can go</a></td></tr>
+<tr><th data-th="Part, and where it is">iOS DeviceSupport<br><code>~/<wbr>Library/<wbr>Developer/<wbr>Xcode/<wbr>iOS DeviceSupport</code></th><td data-th="What it is">System files copied from every iPhone and iPad you connected</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Keep <a href="/guides/can-i-delete-ios-devicesupport">the version your phone runs now</a></td></tr>
+<tr><th data-th="Part, and where it is">SwiftUI previews<br><code>~/<wbr>Library/<wbr>Developer/<wbr>Xcode/<wbr>UserData/<wbr>Previews</code></th><td data-th="What it is">Extra simulators for the preview next to your code. The lists in Xcode don't show them</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> with <a href="/guides/how-to-delete-old-ios-simulators#sets">the command for previews</a>. Leave the rest of UserData: it holds <a href="https://bleepingswift.com/blog/free-up-xcode-disk-space">your snippets and key bindings</a></td></tr>
+<tr><th data-th="Part, and where it is">Test copies<br><code>~/<wbr>Library/<wbr>Developer/<wbr>XCTestDevices</code></th><td data-th="What it is">Clones of simulators, made when tests run side by side</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> with a similar command. They give back less than they show</td></tr>
+<tr><th data-th="Part, and where it is">Extras<br>Xcode › Settings › Components</th><td data-th="What it is">The Metal Toolchain (<a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">0.9 GB</a>), the model that completes your code (<a href="https://developer.apple.com/forums/thread/847014">2.25 GB</a>), coding agents</td><td data-th="Can it go?"><span class="v v-care">Your call</span> You can download them again</td></tr>
+<tr><th data-th="Part, and where it is">Caches<br><code>~/<wbr>Library/<wbr>Caches/<wbr>com.<wbr>apple.<wbr>dt.<wbr>Xcode</code> and <code>org.<wbr>swift.<wbr>swiftpm</code> beside it. <code>Documentation<wbr>Cache</code> and <code>Documentation<wbr>Index</code> next to DerivedData</th><td data-th="What it is">Swift packages, documentation and other things Xcode fetched once</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> with Xcode closed. Take the two documentation folders <a href="https://developer.apple.com/forums/thread/812408">together</a></td></tr>
+<tr><th data-th="Part, and where it is">Command Line Tools<br><code>/<wbr>Library/<wbr>Developer/<wbr>Command<wbr>Line<wbr>Tools</code></th><td data-th="What it is">Git and compilers for Terminal, <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">1.42 GB</a></td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> Other tools may depend on it</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="deriveddata">Is it safe to delete DerivedData?</h2>
+<p>Yes. It holds indexes, logs and build products, and Apple says it <a href="https://help.apple.com/xcode/mac/current/#/deva52afe8a4">"can be re-created at any time from your source files"</a>. The exception is the reports of tests you ran. If you need one, Control-click it in Xcode's Report navigator, choose <a href="https://help.apple.com/xcode/mac/current/#/devc38fc7392"><b>Show in Finder</b></a> and copy it somewhere else first.</p>
+<p>What you pay is one slow build. This is what it cost with a small Mac app of 44 Swift files:</p>
+<div class="gtable"><table>
+<caption>Measured on two test Macs. A big project takes longer and more space.</caption>
+<thead><tr><th></th><th>Xcode 16.4</th><th>Xcode 26.6</th></tr></thead>
+<tbody>
+<tr><th>Build with nothing changed</th><td data-th="Xcode 16.4" class="num">4 s</td><td data-th="Xcode 26.6" class="num">5 s</td></tr>
+<tr><th>Build after deleting DerivedData</th><td data-th="Xcode 16.4" class="num">78 s</td><td data-th="Xcode 26.6" class="num">62 s</td></tr>
+<tr><th>DerivedData before</th><td data-th="Xcode 16.4" class="num">439 MB</td><td data-th="Xcode 26.6" class="num">461 MB</td></tr>
+<tr><th>DerivedData after that one build</th><td data-th="Xcode 16.4" class="num">440 MB</td><td data-th="Xcode 26.6" class="num">457 MB</td></tr>
+</tbody>
+</table></div>
+<p>One build, and the folder was as big as before. So clearing it gains nothing for the project you're working on today. What you can win is the space of projects you no longer open:</p>
+<ol>
+<li>Choose <b>Xcode › Settings › Locations</b> and click the small arrow at the path under Derived Data. Finder opens the folder, wherever it is on your Mac.</li>
+<li>Quit Xcode, and stop any build running in Terminal.</li>
+<li>Choose <b>View › as List</b> and sort by <b>Date Modified</b>. Each project has a folder with its name and a row of random letters.</li>
+<li>Drag the ones you haven't touched for months to the Trash, and empty it.</li>
+</ol>
+<p>Several folders for the same project? The name <a href="https://help.apple.com/xcode/mac/current/#/deva52afe8a4">depends on where the project is</a>. If you moved or copied it, or you use git worktrees, <a href="https://developer.apple.com/videos/play/wwdc2026/8013/">each copy gets its own</a>. To see which is which, open the folder, click <code>info.plist</code> and press <kbd>Space</kbd>. The line after <a href="https://gist.github.com/brennanMKE/6a32a1e94ca44547cbe4eec4410c3399"><code>WorkspacePath</code></a> is the project it belongs to.</p>
+<p class="gnote">Xcode 27 also has <a href="https://www.kxcoding.com/en/article/xcode-27-release-highlights"><b>Product › Delete Derived Data…</b></a>. We found nothing from Apple that says whether it clears one project or all of them, so read what it asks before you confirm.</p>
+
+<h2 id="archives">Which archives do you have to keep?</h2>
+<p>The ones of every version people still use. When you choose <b>Product › Archive</b>, Xcode keeps a copy of that build <a href="https://developer.apple.com/documentation/xcode/creating-an-archive-of-your-app">with its debugging information</a>, the dSYM files. They turn the numbers in a crash report into the names and lines of your code. And they <a href="https://developer.apple.com/documentation/xcode/building-your-app-to-include-debugging-information">fit only the build they were made with</a>, so archiving the same code again with a newer Xcode doesn't replace them.</p>
+<p class="gnote gwarn">App Store Connect can't give them back. Its <b>Download dSYM</b> button is only for old apps uploaded with bitcode. For anything built with Xcode 14 (2022) or later, <a href="https://developer.apple.com/help/app-store-connect/manage-builds/view-builds-and-metadata">Apple offers no download</a>.</p>
+<p>Deleting an archive changes nothing for the people who use your app. Crash reports in Xcode's Organizer also stay readable, <a href="https://developer.apple.com/documentation/xcode/adding-identifiable-symbol-names-to-a-crash-report">if you uploaded the app with its symbols</a>. What you lose is the rest: in a crash file somebody sends you, the lines from your app stay numbers, and you can't export or upload that exact build again.</p>
+<div class="gtable"><table>
+<thead><tr><th>The archive</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="The archive">You never gave it to anyone: a trial run, a failed upload</th><td data-th="Can it go?"><span class="v v-safe">Safe</span> No crash reports will come from it</td></tr>
+<tr><th data-th="The archive">It was only in TestFlight, more than 90 days ago</th><td data-th="Can it go?"><span class="v v-care">Your call</span> Testers <a href="https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview">can't use it any more</a></td></tr>
+<tr><th data-th="The archive">An old version that hardly anyone has now</th><td data-th="Can it go?"><span class="v v-care">Your call</span> Copy it to another disk first</td></tr>
+<tr><th data-th="The archive">The version in the store, or one people still run</th><td data-th="Can it go?"><span class="v v-keep">Leave it</span></td></tr>
+</tbody>
+</table></div>
+<p>Apple's rule is stricter: keep the archive of <a href="https://developer.apple.com/documentation/xcode/building-your-app-to-include-debugging-information">each build you distribute</a>. If you need the space, move them instead:</p>
+<ol>
+<li>Choose <b>Window › Organizer</b>, pick your app and click <b>Archives</b>. You see version and date of each.</li>
+<li>Control-click one and choose <b>Show in Finder</b>.</li>
+<li>Copy the <code>.xcarchive</code> to an external disk. When the copy is there, move the original to the Trash.</li>
+</ol>
+<h3 id="flutter-archives">Flutter keeps its archives somewhere else</h3>
+<p><code>flutter build ipa</code> puts the archive inside your project, in <a href="https://docs.flutter.dev/deployment/ios"><code>build/<wbr>ios/<wbr>archive</code></a>. And <code>flutter clean</code> <a href="https://docs.flutter.dev/reference/flutter-cli">deletes the whole <code>build</code> folder</a>, without the Trash. Before you clean a project you've published, copy that archive out. If you built with <code><span class="opt">--split-debug-info</span></code>, keep <a href="https://docs.flutter.dev/deployment/obfuscate">that folder</a> as well.</p>
+
+<h2 id="only-build">What if you only need Xcode for Flutter or React Native?</h2>
+<p>Then one Xcode and one iOS version are enough. In <b>Settings › Components</b> you can do without:</p>
+<ul>
+<li>watchOS, tvOS and visionOS, if you don't build for them</li>
+<li>the code completion model and the coding agents, which only help you write code in Xcode itself</li>
+<li>the Metal Toolchain, unless your app or one of its packages has Metal code. A build that needs it stops and says so, and you can get it again.</li>
+</ul>
+<p>Before you delete an iOS version, check <a href="/guides/how-to-delete-old-ios-simulators#keep">which one your Xcode builds with</a>.</p>
+<p>A Flutter project fills two places. <code>flutter clean</code> empties its own <code>build</code> folder but <a href="https://github.com/flutter/flutter/blob/stable/packages/flutter_tools/lib/src/commands/clean.dart">leaves DerivedData alone</a>. There, Flutter projects are all called <code>Runner</code>. Use <code>info.plist</code> to tell them apart.</p>
+<h3 id="no-xcode">When you don't need Xcode at all</h3>
+<ul>
+<li><b>Flutter for Android or the web</b> doesn't need Xcode. Of Apple's tools, <a href="https://docs.flutter.dev/install/manual">the small Command Line Tools</a> are enough.</li>
+<li><b>React Native with a framework like Expo</b> <a href="https://reactnative.dev/docs/set-up-your-environment">can build the app for you</a>, without Xcode on your Mac.</li>
+<li><b>Git, Homebrew and compilers</b> run with the Command Line Tools. They have no simulator and no <code>xcodebuild</code>, so they can't build an iPhone app.</li>
+</ul>
+
+<h2 id="uninstall">What stays when you delete Xcode?</h2>
+<p>Nearly everything except the app. Simulator versions, build files, device files and archives are all outside it. The order matters, because the tool that deletes simulators is part of Xcode.</p>
+<ol>
+<li>Copy the archives of apps you've published to another disk. Step 4 takes away the originals.</li>
+<li>In <b>Settings › Components</b>, delete every simulator version. Then <a href="/guides/how-to-delete-old-ios-simulators#devices">delete the simulators themselves</a>, and <a href="/guides/how-to-delete-old-ios-simulators#sets">the hidden ones for previews and tests</a>.</li>
+<li>Quit Xcode and drag it to the Trash, with any second copy.</li>
+<li>In Finder, go to <code>~/<wbr>Library/<wbr>Developer</code> and drag the folder <b>Xcode</b> to the Trash. Take only that one: <a href="https://macpaw.com/how-to/uninstall-xcode-on-macos">other tools use the folder around it</a>. Your code snippets, key bindings and themes for Xcode go too.</li>
+<li>In <code>~/<wbr>Library/<wbr>Caches</code>, do the same with <code>com.<wbr>apple.<wbr>dt.<wbr>Xcode</code> and <code>org.<wbr>swift.<wbr>swiftpm</code>, if they're there.</li>
+<li>Empty the Trash.</li>
+</ol>
+<p>If Git stops working in Terminal afterwards, type <code>xcode-select <span class="opt">--install</span></code>. It opens Apple's installer for the Command Line Tools. If you had them already, <a href="https://developer.apple.com/documentation/xcode/configuring-command-line-tools-settings">this tells Terminal to use them</a>, and asks for your password:</p>
+<pre><code>sudo xcode-select --switch /Library/Developer/CommandLineTools</code></pre>
+
+<h2 id="storage">Why does Storage settings show less?</h2>
+<p>Because <b>System Settings › General › Storage</b> has no row for Xcode. It spreads the parts out:</p>
+<ul>
+<li><b>Applications:</b> the app.</li>
+<li><b>System Data:</b> simulator versions and caches. On another site's test Mac the Developer row said 1.74 GB, while <a href="https://computingforgeeks.com/mac-system-data-storage/">about 30 GB of simulators</a> were in here. Xcode isn't always the reason, so here's <a href="/guides/why-is-system-data-so-big-on-mac">what else makes System Data big</a>.</li>
+<li><b>Developer:</b> part of the rest. Apple doesn't say which part. On one developer's Mac the row was exactly as big as <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">the Command Line Tools alone</a>. Behind the ⓘ you can clear <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">some build and device support files</a>.</li>
+<li><b>Documents:</b> the <code>build</code> folders inside your own projects. This row counts <a href="/guides/mac-storage-full-but-cant-find-files#rows">nearly your whole home folder</a>.</li>
+</ul>
+<p>So go by the folders. Open <code>~/<wbr>Library/<wbr>Developer</code> in Finder, choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>. For the simulator versions, go by Xcode's Components.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists most of these parts with their sizes: DerivedData by project, device support files, archives, simulator versions and simulators that can't start any more. Build files count as safe to clean. To keep the project you're working on, open the list and untick it. Archives are listed by day under "Yours to decide", because Kipple can't know which ones you've published.</p>
+<p>Build files, device support files and archives go to the Trash. Simulators are deleted by Xcode's own tool, for good, and Kipple says so first. It doesn't list previews, test copies, a second Xcode or the archives inside Flutter projects. Looking is free, removing is part of Pro.</p>
+<p>If <code>~/<wbr>Library/<wbr>Developer</code> turns out small, your space is somewhere else. Go on with <a href="/guides/what-can-developers-delete-on-mac">Docker, package caches and the rest of a developer's disk</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Why is Xcode big again after an update?</summary><p>Because a new Xcode wants a new iOS version for the simulator, and the old one usually stays. When you update your iPhone, Xcode copies that phone's system files again too. So after each update, open <b>Settings › Components</b> and delete the version you no longer test on.</p></details>
+      <details><summary>Can I keep Xcode's files on an external disk?</summary><p>Build files and archives, yes. In <b>Xcode › Settings › Locations</b>, set Derived Data or Archives to Custom and <a href="https://help.apple.com/xcode/mac/current/#/deva52afe8a4">choose a folder</a>. The disk then has to be connected when you build. For archives of old versions it's a good place. For build files it's simpler to clear old projects.</p></details>
+      <details><summary>Do I need the Command Line Tools if I have Xcode?</summary><p>Usually not. Xcode <a href="https://developer.apple.com/documentation/xcode/installing-the-command-line-tools">comes with the same tools</a>, and Homebrew <a href="https://docs.brew.sh/Installation">accepts either</a> when it builds something from source. But Terminal may be set to use them: <code>xcode-select <span class="opt">-p</span></code> shows which it is. Apple's way to remove them is a command that skips the Trash, so for 1 to 2 GB we'd leave them.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On test Macs with macOS 15.8 (Xcode 16.4) and macOS 26.7 (Xcode 26.6) we built a small app, deleted DerivedData, built it again, and measured time and size. We also measured each Xcode app on them. We have no test Mac with Xcode 27: its menus come from Apple's documentation and from people who use it, read on December 24, 2026, with Apple's release notes up to Xcode 27.3. What App Store Connect still offers comes from Apple's help for it, what flutter clean deletes from Flutter's source code. Our test Macs had no archives, previews or connected iPhones, so those parts, and what info.plist shows, rest on the sources linked. Apple's developer forum was read only as quoted in search results.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See which part of Xcode is the big one</b><p>Kipple shows build files by project, simulator versions, device support files and archives, each with its size and what it costs to remove. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/what-can-developers-delete-on-mac"><b>What can a developer safely delete when a Mac is full?</b><span>One table for the whole developer disk: how big each part gets, what it costs to get back, and which parts have no second copy.</span></a>
+      <a class="gcard" href="/guides/how-to-delete-old-ios-simulators"><b>How do I delete old iOS simulators?</b><span>Versions, devices and caches: what each layer takes, the command for it, and what to do when a deleted iOS version comes back.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-ios-devicesupport"><b>Can I delete iOS DeviceSupport?</b><span>Which folders to keep, why an old iOS version can't be copied again, and the one kind of crash report that needs it.</span></a>
+      <a class="gcard" href="/guides/why-is-system-data-so-big-on-mac"><b>Why is System Data so big on my Mac?</b><span>What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

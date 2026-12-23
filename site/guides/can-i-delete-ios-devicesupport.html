@@ -100,7 +100,7 @@ UIKitCore   0x00000001b3da6230 0x1b3348000 + 10871344</code></pre>
 <li>Quit Xcode and disconnect your devices.</li>
 <li>In Finder, choose <b>Go › Go to Folder</b>, paste <code>~/<wbr>Library/<wbr>Developer/<wbr>Xcode</code> and press Return.</li>
 <li>Open <b>iOS DeviceSupport</b>. To see sizes, switch to list view, choose <b>View › Show View Options</b> and tick <a href="https://www.macrumors.com/how-to/reveal-finder-folder-sizes-macos/"><b>Calculate all sizes</b></a>.</li>
-<li>Drag the folders you don't need to the Trash. Leave <b>Archives</b>, one level up, where it is: it holds the app versions you've archived.</li>
+<li>Drag the folders you don't need to the Trash. Leave <b>Archives</b>, one level up, where it is: it holds the app versions you've archived, and <a href="/guides/why-is-xcode-taking-up-so-much-space#archives">not even Apple can replace those</a>.</li>
 <li>Look in <b>watchOS</b>, <b>tvOS</b> and <b>visionOS DeviceSupport</b> too, if you have them.</li>
 <li>Empty the Trash. Only then do you get the space. If the number doesn't move, here's <a href="/guides/mac-storage-still-full-after-deleting-files">why a Mac can stay full after you delete things</a>.</li>
 </ol>
@@ -115,7 +115,7 @@ UIKitCore   0x00000001b3da6230 0x1b3348000 + 10871344</code></pre>
 <li><code>/<wbr>Library/<wbr>Developer/<wbr>Developer<wbr>Disk<wbr>Images</code>, and a folder named DeviceSupport inside the Xcode app. Xcode needs these disk images to debug on a device.</li>
 </ul>
 <p>Kipple, a Mac app that shows what fills your disk, lists the device support folders one by one under "Old iPhone &amp; iPad support files", with those for Apple Watch, Apple TV and Vision Pro. Its Clean up button takes them all along. To keep some, open the list and untick the version your phone runs now and any you still read crash reports from. What you remove goes to the Trash. Looking is free, removing is part of Pro.</p>
-<p>These folders come from real devices. The simulated ones take space of their own: here's <a href="/guides/how-to-delete-old-ios-simulators">how to delete old iOS simulators so they stay gone</a>.</p>
+<p>These folders come from real devices. The simulated ones take space of their own: here's <a href="/guides/how-to-delete-old-ios-simulators">how to delete old iOS simulators so they stay gone</a>. For everything else, see <a href="/guides/what-can-developers-delete-on-mac">what a developer can clear on a full Mac</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">
@@ -141,9 +141,10 @@ UIKitCore   0x00000001b3da6230 0x1b3348000 + 10871344</code></pre>
   <section class="grelated" aria-label="Related guides">
     <h2>Read next</h2>
     <div class="gcards">
+      <a class="gcard" href="/guides/what-can-developers-delete-on-mac"><b>What can a developer safely delete when a Mac is full?</b><span>One table for the whole developer disk: how big each part gets, what it costs to get back, and which parts have no second copy.</span></a>
       <a class="gcard" href="/guides/how-to-delete-old-ios-simulators"><b>How do I delete old iOS simulators?</b><span>Versions, devices and caches: what each layer takes, the command for it, and what to do when a deleted iOS version comes back.</span></a>
+      <a class="gcard" href="/guides/why-is-xcode-taking-up-so-much-space"><b>Why is Xcode taking up so much space?</b><span>Every part of Xcode with its folder, what clearing it costs, and why an archive you delete can't be replaced, not even from App Store Connect.</span></a>
       <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
-      <a class="gcard" href="/guides/can-i-delete-claudevm-bundle-mac"><b>Can I delete claudevm.bundle on my Mac?</b><span>What Claude's 10 GB file is, how to delete it from Claude's own menu, and the setting that stops it coming back.</span></a>
     </div>
   </section>
 </main>
