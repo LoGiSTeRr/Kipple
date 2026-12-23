@@ -1,0 +1,299 @@
+// Builds the guides: guides/*.html (source: a JSON header and the article body) -> site/guides/*.html (finished pages),
+// plus the guides index, their lines in site/sitemap.xml and their section in site/llms.txt.
+//
+//   node scripts/build-guides.mjs           build everything
+//   node scripts/check-guides.mjs           then check it (links, titles, structured data)
+//
+// The site itself still has no build step: the finished pages are committed, like site/culprits.js.
+// How to write a guide: guides/README.md.
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = join(ROOT, "guides");
+const SITE = join(ROOT, "site");
+const OUT = join(SITE, "guides");
+export const ORIGIN = "https://kippleclean.app";
+
+export const CLUSTERS = JSON.parse(readFileSync(join(SRC, "clusters.json"), "utf8"));
+/// Every guide that is planned or written (docs/seo/TOPICAL_MAP.md explains the choice).
+export const PLAN = JSON.parse(readFileSync(join(SRC, "plan.json"), "utf8"));
+
+const esc = (s) => String(s).replace(/&(?!#?\w+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+  .replace(/&nbsp;/g, " ").replace(/&rsquo;/g, "’").replace(/&amp;/g, "&");
+export const plain = (html) => unescape(String(html).replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+export const slugify = (s) => plain(s).toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// "<" would end the script element early.
+const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
+const day = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
+
+export function readGuides() {
+  return readdirSync(SRC).filter((f) => f.endsWith(".html")).sort().map((file) => {
+    const raw = readFileSync(join(SRC, file), "utf8").replace(/\r\n/g, "\n");
+    const m = raw.match(/^<!--\s*(\{[\s\S]*?\n\})\s*-->\n?([\s\S]*)$/);
+    if (!m) throw new Error(`${file}: starts with <!-- { …JSON… } -->`);
+    let meta;
+    try { meta = JSON.parse(m[1]); } catch (e) { throw new Error(`${file}: header isn't valid JSON: ${e.message}`); }
+    for (const k of ["title", "h1", "description", "cluster", "published", "updated", "answer", "card", "related"]) {
+      if (meta[k] === undefined) throw new Error(`${file}: "${k}" is missing`);
+    }
+    if (!CLUSTERS[meta.cluster]) throw new Error(`${file}: unknown cluster "${meta.cluster}"`);
+    return { slug: file.replace(/\.html$/, ""), file, ...meta, body: m[2].trim() };
+  }).filter((g) => !g.draft);
+}
+
+const ICONS = `
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">`;
+
+function head({ title, description, url, type, extra = "", schema }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${esc(title)}</title>
+  <meta name="description" content="${esc(description)}">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="${url}">
+  <meta property="og:type" content="${type}">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${ORIGIN}/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">${extra}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">${ICONS}
+  ${schema.map(ld).join("\n  ")}
+</head>`;
+}
+
+const NAV = `
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>`;
+
+const FOOTER = `
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
+`;
+
+const PERSON = { "@type": "Person", name: "Daniel Borodin", url: `${ORIGIN}/about`, jobTitle: "Developer of Kipple", sameAs: ["https://x.com/danielborodin_"] };
+const ORG = { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "Kipple", url: `${ORIGIN}/`, logo: { "@type": "ImageObject", url: `${ORIGIN}/icon-512.png` } };
+
+/// Guides may link to guides that are planned but not live yet: until then only the words show. The link appears by
+/// itself the next time the site is built with that guide in it.
+function linkLive(html, live) {
+  return html.replace(/<a\b[^>]*href="\/guides\/([^"#\/]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g, (link, slug, words) => (live.has(slug) ? link : words));
+}
+
+/// Long paths and names may break after "/" and ".", never in the middle of a word. Commands in <pre> stay as they are.
+function softBreaks(html) {
+  return html.split(/(<pre>[\s\S]*?<\/pre>)/).map((part, i) => (i % 2 ? part
+    : part.replace(/<code>([^<]{12,})<\/code>/g, (_, t) => `<code>${t.replace(/([\/.])(?=[^\s\/.])/g, "$1<wbr>")}</code>`))).join("");
+}
+
+/// Each cell learns its column's heading, so phones can show a row as a small labelled card (guides.css).
+function labelCells(html) {
+  return html.replace(/<table>([\s\S]*?)<\/table>/g, (table) => {
+    const heads = [...(table.match(/<thead>([\s\S]*?)<\/thead>/)?.[1] ?? "").matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) => plain(m[1]));
+    return table.replace(/<tbody>[\s\S]*?<\/tbody>/g, (body) => body.replace(/<tr>([\s\S]*?)<\/tr>/g, (row) => {
+      let i = 0;
+      return row.replace(/<(th|td)\b/g, (cell) => { const label = heads[i++]; return label ? `${cell} data-th="${esc(label)}"` : cell; });
+    }));
+  });
+}
+
+/// Every h2 gets an id (its own, or one made from its text) and a line in "On this page".
+function withAnchors(body) {
+  const toc = [];
+  const html = body.replace(/<h2(?:\s+id="([^"]+)")?>([\s\S]*?)<\/h2>/g, (_, id, text) => {
+    const anchor = id || slugify(text);
+    toc.push([anchor, plain(text)]);
+    return `<h2 id="${anchor}">${text}</h2>`;
+  });
+  return { html, toc };
+}
+
+function card(g) {
+  return `<a class="gcard" href="/guides/${g.slug}"><b>${g.h1.replace(/<\/?span[^>]*>/g, "")}</b><span>${g.card}</span></a>`;
+}
+
+function article(g, all) {
+  const url = `${ORIGIN}/guides/${g.slug}`;
+  const cluster = CLUSTERS[g.cluster];
+  const bySlug = new Map(all.map((x) => [x.slug, x]));
+  const { html, toc } = withAnchors(labelCells(softBreaks(linkLive(g.body, bySlug))));
+  const faq = (g.faq ?? []).map(({ q, a }) => ({ q, a: softBreaks(linkLive(a, bySlug)) }));
+  const answer = linkLive(g.answer, bySlug);
+  if (faq.length) toc.push(["questions", "Common questions"]);
+  const related = g.related.map((s) => bySlug.get(s)).filter(Boolean);
+
+  const schema = [
+    {
+      "@context": "https://schema.org", "@type": "Article", headline: plain(g.h1), description: g.description,
+      datePublished: g.published, dateModified: g.updated, author: PERSON, publisher: ORG,
+      image: `${ORIGIN}/assets/og.png`, mainEntityOfPage: url, articleSection: cluster.name, inLanguage: "en",
+    },
+    {
+      "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Kipple", item: `${ORIGIN}/` },
+        { "@type": "ListItem", position: 2, name: "Guides", item: `${ORIGIN}/guides/` },
+        { "@type": "ListItem", position: 3, name: plain(g.h1), item: url },
+      ],
+    },
+  ];
+  if (faq.length) {
+    schema.push({ "@context": "https://schema.org", "@type": "FAQPage",
+      mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: plain(q), acceptedAnswer: { "@type": "Answer", text: plain(a) } })) });
+  }
+
+  const facts = (g.facts ?? []).length
+    ? `\n    <dl class="gfacts">${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${softBreaks(v)}</dd></div>`).join("")}</dl>` : "";
+  const cta = g.cta ?? { h: "See what's filling your Mac", p: "Kipple lists what takes up space in plain English and says what's safe to remove. Looking around is free." };
+
+  return `${head({ title: g.title, description: g.description, url, type: "article", schema,
+    extra: `\n  <meta property="article:published_time" content="${g.published}">\n  <meta property="article:modified_time" content="${g.updated}">` })}
+<body class="gpage">
+${NAV}
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#${g.cluster}">${cluster.name}</a></p>
+    <h1>${g.h1}</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="${g.updated}">${day(g.updated)}</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b>${toc.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join("")}</nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b>${/^\s*<p/.test(answer) ? answer : `<p>${answer}</p>`}</div>${facts}
+
+${html}
+${faq.length ? `
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">${faq.map(({ q, a }) => `\n      <details><summary>${q}</summary><p>${a}</p></details>`).join("")}
+    </div>` : ""}
+${g.checked ? `\n    <p class="gchecked"><b>How this was checked.</b> ${g.checked}</p>` : ""}
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>${cta.h}</b><p>${cta.p}</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+${related.length ? `
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">${related.map((r) => `\n      ${card(r)}`).join("")}
+    </div>
+  </section>` : ""}
+</main>
+${FOOTER}`;
+}
+
+function index(all) {
+  const url = `${ORIGIN}/guides/`;
+  const title = "Mac Storage and File Guides · Kipple";
+  const description = "Plain-English guides to what fills a Mac, from System Data to Xcode and iPhone backups: what each thing is, whether it's safe to delete, and how.";
+  const groups = Object.entries(CLUSTERS).map(([id, c]) => {
+    const list = all.filter((g) => g.cluster === id).sort((a, b) => (b.pillar ? 1 : 0) - (a.pillar ? 1 : 0) || (a.order ?? 99) - (b.order ?? 99) || a.slug.localeCompare(b.slug));
+    return { id, ...c, list };
+  }).filter((c) => c.list.length);
+  const schema = [
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: "Kipple guides", description, url, publisher: ORG,
+      mainEntity: { "@type": "ItemList", itemListElement: groups.flatMap((c) => c.list).map((g, i) => ({ "@type": "ListItem", position: i + 1, url: `${ORIGIN}/guides/${g.slug}`, name: plain(g.h1) })) } },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Kipple", item: `${ORIGIN}/` }, { "@type": "ListItem", position: 2, name: "Guides", item: url }] },
+  ];
+  return `${head({ title, description, url, type: "website", schema })}
+<body class="gpage">
+${NAV}
+
+<main class="gwrap">
+  <header class="ghead">
+    <span class="eyebrow">Guides</span>
+    <h1>What's filling your Mac, <span class="ac">explained.</span></h1>
+    <p class="lede">What each thing is, whether it's safe to delete, and how to do it by hand. No app needed, though Kipple does most of it for you.</p>
+  </header>
+${groups.map((c) => `
+  <section class="ggroup" id="${c.id}">
+    <h2>${c.name}</h2>
+    <p>${c.intro}</p>
+    <div class="gcards">${c.list.map((g) => `\n      ${card(g)}`).join("")}
+    </div>
+  </section>`).join("\n")}
+
+  <section class="ggroup ghow">
+    <h2>How these guides are made</h2>
+    <p>Kipple keeps a list of the folders that fill Macs, what makes them and whether they come back. These guides use that list. Commands and folder locations are checked against Apple's documentation or run on a real Mac, and each guide says which. When something can't be confirmed, it's left out. Kipple is a paid app, so where a guide mentions it, the free way to do the same thing is there too.</p>
+  </section>
+</main>
+${FOOTER}`;
+}
+
+/// Rewrites what's between two marker lines, adding the markers at `before` the first time.
+function between(text, open, close, content, before) {
+  const block = `${open}\n${content}\n${close}`;
+  const a = text.indexOf(open), b = text.indexOf(close);
+  if (a >= 0 && b > a) return text.slice(0, a) + block + text.slice(b + close.length);
+  const at = before ? text.indexOf(before) : text.length;
+  if (at < 0) throw new Error(`can't find where to add ${open}`);
+  return text.slice(0, at) + block + "\n" + text.slice(at);
+}
+
+export function build() {
+  const all = readGuides();
+  if (existsSync(OUT)) rmSync(OUT, { recursive: true });
+  mkdirSync(OUT, { recursive: true });
+  for (const g of all) writeFileSync(join(OUT, `${g.slug}.html`), article(g, all));
+  writeFileSync(join(OUT, "index.html"), index(all));
+
+  const newest = all.map((g) => g.updated).sort().at(-1);
+  const sitemap = readFileSync(join(SITE, "sitemap.xml"), "utf8").replace(/\r\n/g, "\n");
+  const urls = [`  <url><loc>${ORIGIN}/guides/</loc><lastmod>${newest}</lastmod></url>`,
+    ...all.map((g) => `  <url><loc>${ORIGIN}/guides/${g.slug}</loc><lastmod>${g.updated}</lastmod></url>`)];
+  writeFileSync(join(SITE, "sitemap.xml"), between(sitemap, "  <!-- guides -->", "  <!-- /guides -->", urls.join("\n"), "</urlset>"));
+
+  const llms = readFileSync(join(SITE, "llms.txt"), "utf8").replace(/\r\n/g, "\n");
+  const lines = ["## Guides", "", ...all.map((g) => `- [${plain(g.h1)}](${ORIGIN}/guides/${g.slug}): ${plain(g.card)}`)];
+  writeFileSync(join(SITE, "llms.txt"), between(llms.endsWith("\n") ? llms : llms + "\n", "<!-- guides -->", "<!-- /guides -->", lines.join("\n"), null));
+  return all;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  console.log(`Built ${build().length} guides.`);
+}

@@ -1,0 +1,87 @@
+<!--
+{
+  "title": "Can I Delete Mac Wallpaper Videos? (com.apple.idleassetsd)",
+  "h1": "Can I delete the <span class=\"ac\">Mac wallpaper videos?</span>",
+  "description": "Yes, you can delete the videos in com.apple.idleassetsd. Where they sit on macOS 14 to 27, and the two settings to change so they don't come back.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 2,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Yes. They're videos macOS downloads from Apple for its moving wallpapers and screen savers, which Apple calls aerials. Nothing of yours is in them, and your Mac can download them again. First set both the wallpaper and the screen saver to something that isn't an aerial, or they come back. If your Mac was updated to macOS 26 or 27, look in two folders: the old one isn't used any more, and the update doesn't empty it.",
+  "facts": [
+    ["Where on macOS 26 and 27", "<code>~/Library/Application Support/com.apple.wallpaper/aerials/videos</code>"],
+    ["Where on macOS 14 and 15", "<code>/Library/Application Support/com.apple.idleassetsd/Customer</code>"],
+    ["Password needed?", "Only for the <code>com.apple.idleassetsd</code> folder"],
+    ["Comes back?", "Yes, while the wallpaper or the screen saver is an aerial"]
+  ],
+  "card": "Where macOS keeps its 4K aerial videos, how to delete them, and the second setting that brings them back.",
+  "faq": [
+    { "q": "What is com.apple.idleassetsd?", "a": "The part of macOS 14 and 15 that downloads the aerial videos, and the name of the folder it keeps them in. It comes from Apple and isn't malware. In Activity Monitor it's called <code>idleassetsd</code>." },
+    { "q": "Can I delete the whole com.apple.idleassetsd folder?", "a": "There's no reason to. Without videos it holds the list of aerials and their previews, about 14 MB. Take the <code>.mov</code> files and leave the rest, so System Settings can still show you the choices." },
+    { "q": "Can I keep one aerial and delete the others?", "a": "Yes. Choose that single aerial, not a Shuffle, for the wallpaper and the screen saver, then delete the other files. Their names are codes, so select a file and press the space bar to see which video it is." }
+  ],
+  "related": ["why-is-system-data-so-big-on-mac", "mac-storage-still-full-after-deleting-files", "can-i-delete-purgeable-space-mac", "can-i-delete-application-support-folder"],
+  "checked": "Setting names were read in Apple's guides for macOS 13, 14, 15, 26 and 27 on December 24, 2026. The system folder's owner, permissions and size come from a clean test Mac with macOS 15.8, and that it's missing on a clean macOS 26 from one with 26.7. Apple doesn't document either folder, so the second location, what the update leaves behind and what happens after deleting come from the linked developers' code and tests. We haven't repeated the deletion ourselves.",
+  "cta": { "h": "See what else is filling your Mac", "p": "Open Kipple and the videos in the system folder appear with their size, beside caches, old backups and everything else on your disk. Looking is free." }
+}
+-->
+<h2>Which folder are the wallpaper videos in?</h2>
+<p>It depends on your macOS, which you can see in <b>Apple menu › About This Mac</b>. Mind the <code>~</code> at the start of one of the two: it stands for your own home folder, so every account on the Mac has its own. Without it you're in a different Library.</p>
+<div class="gtable"><table>
+<thead><tr><th>Your macOS</th><th>Folder</th><th>Delete the videos?</th></tr></thead>
+<tbody>
+<tr><th>14 Sonoma, 15 Sequoia</th><td><code>/Library/Application Support/com.apple.idleassetsd/Customer</code></td><td><span class="v v-safe">Safe</span> Change both settings first. Asks for an administrator's password.</td></tr>
+<tr><th>26 Tahoe, 27 Golden Gate</th><td><code>~/Library/Application Support/com.apple.wallpaper/aerials/videos</code></td><td><span class="v v-safe">Safe</span> Change both settings first. No password.</td></tr>
+<tr><th>26 or 27, updated from 14 or 15</th><td>Both of the above</td><td><span class="v v-safe">Safe</span> <code>com.apple.idleassetsd</code> holds leftovers.</td></tr>
+</tbody>
+</table></div>
+<p>Apple doesn't document these folders. The move in macOS 26 is confirmed by two developers whose tools work with the files, <a href="https://github.com/mikeswanson/WallGet">WallGet</a> and <a href="https://github.com/lejacobroy/aerials-downloader/pull/22">aerials-downloader</a>. The second one also notes that the update leaves the old files behind. Some pages say macOS 26 uses both folders, but the makers of Mint, another Mac storage app, <a href="https://mintstorage.app/build-journey/aerial-wallpapers-storage-mac/">tested macOS 26 and 27</a> and saw nothing use the old one.</p>
+<p>That explains the biggest numbers. WallGet puts all of Apple's aerials together at about 60 GB, so much more than that points to two sets. One developer found <a href="https://dev.to/frr149/apple-installed-84gb-of-jellyfish-on-my-mac-duplicated-nf4">the same 89 videos in both folders</a>, 42 GB each, and got 84 GB back.</p>
+<p>On macOS 15 the system folder itself belongs on your Mac: on a clean test Mac with macOS 15.8 it was 14 MB, too small for even one video. A clean test Mac with macOS 26.7 doesn't have that folder at all, so if yours does on macOS 26 or 27, it came from before the update.</p>
+
+<h2>How do I delete the wallpaper videos so they stay gone?</h2>
+<p>Change two settings, then delete. Do it the other way round and macOS downloads them again.</p>
+<h3>1. Choose something still, in both places</h3>
+<ol>
+<li><b>Wallpaper.</b> In <b>System Settings › Wallpaper</b>, pick something under <b>Pictures</b> or <b>Colors</b>, or a photo of your own. Everything under Landscape, Cityscape, Underwater, Earth and Shuffle Aerials is a video, even when it looks like a photo.</li>
+<li><b>Screen saver.</b> On macOS 26 and 27, click <b>Screen Saver</b> on that same page, choose <b>Custom</b>, then one of the screen savers under <b>Other</b>. On macOS 14 and 15 it has its own page: <b>System Settings › Screen Saver</b>, again under <b>Other</b>.</li>
+<li>If you use several displays or Spaces, turn on <b>Show on all Spaces</b>, so none of them keeps an aerial.</li>
+</ol>
+<h3>2. Delete the videos</h3>
+<p class="gnote">The videos go to the Trash first, so you can put them back until you empty it. Take only files that end in <code>.mov</code>. Leave the folders and the small files beside them: System Settings reads its list of aerials from those.</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder</b>, paste the folder for your macOS and press <kbd>Return</kbd>. If Finder can't find it, there's nothing to delete there. On macOS 26 and 27:
+<pre><code>~/Library/Application Support/com.apple.wallpaper/aerials/videos</code></pre>
+On macOS 14 and 15, and for leftovers on 26 and 27:
+<pre><code>/Library/Application Support/com.apple.idleassetsd/Customer</code></pre></li>
+<li>In the system folder the videos are one level down, mostly in <code>4KSDR240FPS</code>. Look in the folders beside it too.</li>
+<li>Select the <code>.mov</code> files and press <kbd>Command</kbd> <kbd>Delete</kbd>. In the system folder, Finder asks for an administrator's password, because the files belong to macOS and not to your account.</li>
+<li>Empty the Trash, then restart. The space comes back only when the Trash is empty, and a video that was on screen keeps its space until the restart.</li>
+<li>Look in the folder again after a week.</li>
+</ol>
+<p>There may be a shortcut on macOS 27. In Mint's test, Control-clicking <b>Shuffle All</b> in Wallpaper settings and choosing <b>Remove Download</b> deleted the downloaded aerials at once, without asking. Apple's guides stopped mentioning that command after <a href="https://support.apple.com/guide/mac-help/choose-your-desktop-picture-mchlp3013/13.0/mac/13.0">macOS 13</a>, so if you don't see it, use the folder.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists the videos in the system folder as "Moving wallpaper videos". Seeing them is free. Moving them to the Trash from the app is part of Pro, and macOS asks for your password first. Kipple doesn't check the one in your home folder, so on macOS 26 and 27 do that one by hand.</p>
+
+<h2>What changes after I delete the videos?</h2>
+<p>With a still wallpaper and screen saver, nothing you'd notice. The aerials stay listed in System Settings with a download arrow, and clicking one downloads it again. Until you restart, the list can still show a deleted video as downloaded.</p>
+<p>If you delete the aerial you're using, macOS downloads it again after you log in. On macOS 27, Mint's makers saw the default wallpaper, Golden Gate Sunset, return as well. The videos they measured were 0.24 to 0.92 GB each, so one coming back is no reason to worry.</p>
+
+<h2>Why did my Mac download videos I never asked for?</h2>
+<p>Because an aerial is chosen somewhere, and it's easy to miss. On the desktop an aerial stops moving after a moment and looks like a photo. Apple's own guide for <a href="https://support.apple.com/guide/mac-help/choose-your-desktop-wallpaper-mchlp3013/14.0/mac/14.0">macOS 14</a> calls them "still images". And on macOS 26 and 27, the aerial you pick as wallpaper <a href="https://support.apple.com/guide/mac-help/choose-your-desktop-picture-mchlp3013/mac">also becomes your screen saver</a> unless you change that.</p>
+<p>The screen saver is easy to forget. One Mac owner had a plain black desktop and still got <a href="https://github.com/G-Eskayo/marvin/issues/765">2 to 4 GB of new video a day</a>. The screen saver was set to aerials on all 16 combinations of display and Space on that Mac.</p>
+<p>Shuffle makes it worse, because it needs more than one video. On macOS 15, <a href="https://github.com/lbagic/regrow">one developer measured</a> at least four videos for each category chosen, about half a gigabyte each, and more every day or two.</p>
+
+<h2>Won't macOS delete the videos when space runs low?</h2>
+<p>Don't wait for it. Apple's guides say nothing about it. The notes with <a href="https://gist.github.com/akunzai/275242d3055925f579217af62786fcf2">one developer's cleanup script</a> say macOS counts these videos as <a href="/guides/can-i-delete-purgeable-space-mac">purgeable, space it may take back by itself</a>, but we found no test that shows it happening.</p>
+
+<h2>What if the videos come back, or the space doesn't?</h2>
+<h3>The videos came back</h3>
+<p>Check the screen saver again, then every display and Space. On macOS 14 and 15, check the other accounts on the Mac too: everyone shares that one folder.</p>
+<p>On those two versions, a still picture isn't always enough, and the reports disagree. On macOS 15.7, the developer of a tool called regrow found that <a href="https://github.com/lbagic/regrow/pull/35">aerials picked earlier stay picked</a> in a database macOS keeps, so the downloads went on. On another Mac, with macOS 15.8, switching to a still wallpaper and stopping the downloader ended them. Someone on Sonoma <a href="https://developer.apple.com/forums/thread/737074">reported the same</a> in Apple's developer forum.</p>
+<p>The first developer's cure is to edit that database as an administrator. Someone who changed it by hand <a href="https://developer.apple.com/forums/thread/741807">warns that Wallpaper settings can stop working</a>, so we'd rather delete the videos again. Also skip the tip to turn the downloader off with <code>launchctl disable</code>: in the regrow developer's test, <a href="https://github.com/lbagic/regrow/pull/19">macOS started it anyway</a>.</p>
+<h3>You got back less than you deleted</h3>
+<p>Restart, if you haven't. On one Mac with macOS 15.7, <a href="https://github.com/lbagic/regrow/pull/19">a third of the video data</a> was also held by a hidden temporary folder, and that space stayed taken until both were gone. If the numbers still don't match, the cause is something else: here's <a href="/guides/mac-storage-still-full-after-deleting-files">why a Mac can stay full after you delete files</a>.</p>
+<h3>System Data grows by gigabytes in hours</h3>
+<p>On macOS 15, a hidden temporary folder can fill with half-finished videos. On <a href="https://github.com/tw93/Mole/issues/1994">one Mac with macOS 15.8</a>, the downloader kept getting stopped and starting over, and left 136 GB in about 27 hours. <a href="https://github.com/tw93/Mole/issues/1253">Another report</a> says 221 GB. Finder doesn't show that folder, so all you see is <a href="/guides/why-is-system-data-so-big-on-mac">System Data getting bigger</a>.</p>
+<p>Choose something still in both settings and restart. The developer who traced it found that macOS empties the folder at every restart. Don't delete anything in <code>/private/var/folders</code> by hand, because your apps and macOS keep files in use there.</p>

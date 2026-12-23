@@ -1,0 +1,9 @@
+{
+  "storage": { "name": "System Data and storage", "intro": "What's behind the grey bar in Settings, and why the numbers don't add up." },
+  "safe": { "name": "Is it safe to delete?", "intro": "Straight answers about the folders people are nervous about, and rightly so." },
+  "apps": { "name": "Apps, backups and cloud", "intro": "iPhone backups, chats, photos, creative apps and cloud drives that quietly keep gigabytes." },
+  "developer": { "name": "Developer files", "intro": "Xcode, simulators, Docker and package caches: what's safe to clear and what it costs you." },
+  "cleaners": { "name": "Mac cleaners", "intro": "What the well-known tools do, what they cost and when you don't need one." },
+  "organize": { "name": "Organizing files", "intro": "Downloads, names and duplicates, sorted for good." },
+  "unknown": { "name": "What is this folder?", "intro": "How to find out what an unknown folder is before you touch it." }
+}
