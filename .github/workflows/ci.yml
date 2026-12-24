@@ -213,6 +213,23 @@ jobs:
           grep -q "All flows passed." ci-out/flow/flow.md 2>/dev/null || exit 1
           exit $status
 
+      # The promise that nothing leaves the Mac to name or sort a file: the same flows with every network call blocked.
+      - name: Flow tests without internet
+        id: offline
+        if: always() && steps.flow.outcome == 'success'
+        continue-on-error: true
+        run: |
+          APP=build/DebugData/Build/Products/Debug/Kipple.app
+          mkdir -p ci-out/flow-offline
+          sandbox-exec -p '(version 1)(allow default)(deny network*)' curl -sS -m 10 -o /dev/null https://www.apple.com 2>&1 | tee ci-out/flow-offline/blocked.txt
+          defaults delete app.kipple.Kipple > /dev/null 2>&1 || true
+          set +e
+          KIPPLE_FLOW_TEST="$PWD/ci-out/flow-offline" perl -e 'alarm 360; exec @ARGV' sandbox-exec -p '(version 1)(allow default)(deny network*)' \
+            "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES > ci-out/flow-offline.log 2>&1
+          rm -f ci-out/flow-offline/*.png
+          cat ci-out/flow-offline/flow.md 2>/dev/null || tail -40 ci-out/flow-offline.log
+          grep -q "All flows passed." ci-out/flow-offline/flow.md 2>/dev/null
+
       - name: Launch smoke test (app must start and sit idle, not spin)
         id: smoke
         if: always() && steps.build.outcome == 'success'
@@ -258,6 +275,7 @@ jobs:
             echo "- Test build for testers: ${{ steps.testbuild.outcome }}"
             echo "- Screenshots: ${{ steps.screenshots.outcome }}"
             echo "- Flow tests: ${{ steps.flow.outcome }}"
+            echo "- Flow tests without internet: ${{ steps.offline.outcome }}"
             echo "- Hero video: ${{ steps.video.outcome }}"
             echo "- Launch smoke test: ${{ steps.smoke.outcome }}"
             echo "- Real-disk scan: ${{ steps.benchmark.outcome }}"
