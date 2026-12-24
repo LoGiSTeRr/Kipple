@@ -62,6 +62,7 @@
   {"id": "A22", "slug": "find-large-files-on-mac", "cluster": "storage", "pillar": false, "batch": 13, "question": "How do I find the largest files on my Mac?"},
   {"id": "E14", "slug": "best-free-mac-cleaner", "cluster": "cleaners", "pillar": false, "batch": 14, "question": "What is the best free Mac cleaner?"},
   {"id": "E15", "slug": "is-ccleaner-safe-mac", "cluster": "cleaners", "pillar": false, "batch": 14, "question": "Is CCleaner safe for Mac?"},
+  {"id": "A11", "slug": "what-is-mediaanalysisd-mac", "cluster": "storage", "pillar": false, "batch": 14, "question": "What is mediaanalysisd, and why does it use so much space?"},
   {"id": "A25", "slug": "free-up-space-on-mac-without-deleting", "cluster": "storage", "pillar": false, "batch": 14, "question": "How do I free up space on my Mac without deleting anything?"},
   {"id": "A26", "slug": "is-256gb-enough-for-a-mac", "cluster": "storage", "pillar": false, "batch": 14, "question": "Is 256 GB enough for a MacBook Neo, or any Mac?"},
   {"id": "B14", "slug": "cant-empty-trash-mac", "cluster": "safe", "pillar": false, "batch": 11, "question": "Why can't I empty the Trash on my Mac?"},
