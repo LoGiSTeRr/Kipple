@@ -1,0 +1,260 @@
+[0/1] Planning build
+Test Suite 'Selected tests' started at 2026-12-24 09:39:06.778.
+Test Suite 'KippleCorePackageTests.xctest' started at 2026-12-24 09:39:06.780.
+Test Suite 'ClassifierTests' started at 2026-12-24 09:39:06.780.
+Test Case '-[KippleCoreTests.ClassifierTests testADocumentsHeadingIsNeverTheSender]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testADocumentsHeadingIsNeverTheSender]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testAmountsInManyFormats]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testAmountsInManyFormats]' passed (0.008 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testASavedDateIsNotTheDocumentsDate]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testASavedDateIsNotTheDocumentsDate]' passed (0.048 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testATotalNeedsEvidence]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testATotalNeedsEvidence]' passed (0.003 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testBoardingPassNeedsTwoSignals]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testBoardingPassNeedsTwoSignals]' passed (0.327 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testFileTypesWithoutReading]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testFileTypesWithoutReading]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testIgnoresFutureAndAncientDates]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testIgnoresFutureAndAncientDates]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testInvoicesByTheirOwnWords]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testInvoicesByTheirOwnWords]' passed (0.012 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testInvoiceWithTotalDateAndSender]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testInvoiceWithTotalDateAndSender]' passed (0.007 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testKeywordsMatchWholeWordsOnly]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testKeywordsMatchWholeWordsOnly]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testMonthNamesInOtherLanguages]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testMonthNamesInOtherLanguages]' passed (0.043 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testOneKeywordNeedsSomethingBackingIt]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testOneKeywordNeedsSomethingBackingIt]' passed (0.006 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testOrdinaryTextIsNotPaperwork]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testOrdinaryTextIsNotPaperwork]' passed (0.007 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testPaymentProcessorsAreNeverTheSender]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testPaymentProcessorsAreNeverTheSender]' passed (0.297 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testReceiptInEuropeanFormat]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testReceiptInEuropeanFormat]' passed (0.183 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testRowsPutALabelNextToItsAmount]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testRowsPutALabelNextToItsAmount]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testSenderFromDownloadSite]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testSenderFromDownloadSite]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testStatementsAndPayslipsGetNoAmount]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testStatementsAndPayslipsGetNoAmount]' passed (0.015 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testTheDateIsTheDocumentsOwn]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testTheDateIsTheDocumentsOwn]' passed (0.020 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testTheSenderNeedsEvidence]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testTheSenderNeedsEvidence]' passed (1.291 seconds).
+Test Case '-[KippleCoreTests.ClassifierTests testUnknownFileTypesAreNotSure]' started.
+Test Case '-[KippleCoreTests.ClassifierTests testUnknownFileTypesAreNotSure]' passed (0.002 seconds).
+Test Suite 'ClassifierTests' passed at 2026-12-24 09:39:09.060.
+	 Executed 21 tests, with 0 failures (0 unexpected) in 2.278 (2.280) seconds
+Test Suite 'DuplicateTests' started at 2026-12-24 09:39:09.060.
+Test Case '-[KippleCoreTests.DuplicateTests testACopyMadeInFinderFreesNothing]' started.
+Test Case '-[KippleCoreTests.DuplicateTests testACopyMadeInFinderFreesNothing]' passed (0.062 seconds).
+Test Suite 'DuplicateTests' passed at 2026-12-24 09:39:09.122.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.062 (0.062) seconds
+Test Suite 'FileReaderTests' started at 2026-12-24 09:39:09.122.
+Test Case '-[KippleCoreTests.FileReaderTests testOCRReadsInThePersonsLanguagesThenEnglish]' started.
+Test Case '-[KippleCoreTests.FileReaderTests testOCRReadsInThePersonsLanguagesThenEnglish]' passed (0.031 seconds).
+Test Case '-[KippleCoreTests.FileReaderTests testReadsDownloadSource]' started.
+Test Case '-[KippleCoreTests.FileReaderTests testReadsDownloadSource]' passed (0.003 seconds).
+Test Case '-[KippleCoreTests.FileReaderTests testReadsPDFText]' started.
+Test Case '-[KippleCoreTests.FileReaderTests testReadsPDFText]' passed (0.155 seconds).
+Test Case '-[KippleCoreTests.FileReaderTests testReadsTextInImagesOnDevice]' started.
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+Test Case '-[KippleCoreTests.FileReaderTests testReadsTextInImagesOnDevice]' passed (3.270 seconds).
+Test Case '-[KippleCoreTests.FileReaderTests testRecognisesScreenshotsByName]' started.
+Test Case '-[KippleCoreTests.FileReaderTests testRecognisesScreenshotsByName]' passed (0.001 seconds).
+Test Suite 'FileReaderTests' passed at 2026-12-24 09:39:12.581.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 3.459 (3.459) seconds
+Test Suite 'FixerActionTests' started at 2026-12-24 09:39:12.581.
+Test Case '-[KippleCoreTests.FixerActionTests testAdminTrashNeverHandsFinderALink]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testAdminTrashNeverHandsFinderALink]' passed (0.025 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testAdminTrashUsesFinderAndStillChecksTheGuard]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testAdminTrashUsesFinderAndStillChecksTheGuard]' passed (0.015 seconds).
+Test Case '-[KippleCoreTests.FixerActionTests testFinderScriptQuotesPaths]' started.
+Test Case '-[KippleCoreTests.FixerActionTests testFinderScriptQuotesPaths]' passed (0.000 seconds).
+Test Suite 'FixerActionTests' passed at 2026-12-24 09:39:12.622.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.040 (0.040) seconds
+Test Suite 'NamerTests' started at 2026-12-24 09:39:12.622.
+Test Case '-[KippleCoreTests.NamerTests testANameWithoutASenderStartsWithACapital]' started.
+Test Case '-[KippleCoreTests.NamerTests testANameWithoutASenderStartsWithACapital]' passed (0.003 seconds).
+Test Case '-[KippleCoreTests.NamerTests testASavedDateNeverGoesIntoTheName]' started.
+Test Case '-[KippleCoreTests.NamerTests testASavedDateNeverGoesIntoTheName]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.NamerTests testASharedWordIsSaidOnce]' started.
+Test Case '-[KippleCoreTests.NamerTests testASharedWordIsSaidOnce]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.NamerTests testGenericNames]' started.
+Test Case '-[KippleCoreTests.NamerTests testGenericNames]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.NamerTests testKeepsGoodNamesAndUnsureFiles]' started.
+Test Case '-[KippleCoreTests.NamerTests testKeepsGoodNamesAndUnsureFiles]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.NamerTests testNamesAPersonChoseAreKept]' started.
+Test Case '-[KippleCoreTests.NamerTests testNamesAPersonChoseAreKept]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.NamerTests testNoSenderGivesAPlainName]' started.
+Test Case '-[KippleCoreTests.NamerTests testNoSenderGivesAPlainName]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.NamerTests testOnlyInvoicesAndReceiptsCarryAnAmount]' started.
+Test Case '-[KippleCoreTests.NamerTests testOnlyInvoicesAndReceiptsCarryAnAmount]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.NamerTests testPaperworkNameReadsLikeASentence]' started.
+Test Case '-[KippleCoreTests.NamerTests testPaperworkNameReadsLikeASentence]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.NamerTests testSanitize]' started.
+Test Case '-[KippleCoreTests.NamerTests testSanitize]' passed (0.000 seconds).
+Test Suite 'NamerTests' passed at 2026-12-24 09:39:12.635.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'NamingTests' started at 2026-12-24 09:39:12.635.
+Test Case '-[KippleCoreTests.NamingTests testAContractWithoutASenderGetsItsOwnTitle]' started.
+Test Case '-[KippleCoreTests.NamingTests testAContractWithoutASenderGetsItsOwnTitle]' passed (0.001 seconds).
+Test Case '-[KippleCoreTests.NamingTests testArchives]' started.
+Test Case '-[KippleCoreTests.NamingTests testArchives]' passed (0.040 seconds).
+Test Case '-[KippleCoreTests.NamingTests testBooks]' started.
+Test Case '-[KippleCoreTests.NamingTests testBooks]' passed (0.015 seconds).
+Test Case '-[KippleCoreTests.NamingTests testBrokenArchivesAreHarmless]' started.
+Test Case '-[KippleCoreTests.NamingTests testBrokenArchivesAreHarmless]' passed (0.236 seconds).
+Test Case '-[KippleCoreTests.NamingTests testInvitesContactsMailAndTorrents]' started.
+Test Case '-[KippleCoreTests.NamingTests testInvitesContactsMailAndTorrents]' passed (0.006 seconds).
+Test Case '-[KippleCoreTests.NamingTests testLongNamesAreJudgedQuickly]' started.
+Test Case '-[KippleCoreTests.NamingTests testLongNamesAreJudgedQuickly]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.NamingTests testMedicalHeadingsStayOutOfNames]' started.
+Test Case '-[KippleCoreTests.NamingTests testMedicalHeadingsStayOutOfNames]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.NamingTests testNamesKippleGaveAreLeftAlone]' started.
+Test Case '-[KippleCoreTests.NamingTests testNamesKippleGaveAreLeftAlone]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.NamingTests testNamesRealPictures]' started.
+Test Case '-[KippleCoreTests.NamingTests testNamesRealPictures]' passed (9.242 seconds).
+Test Case '-[KippleCoreTests.NamingTests testNamesThatSayLittle]' started.
+Test Case '-[KippleCoreTests.NamingTests testNamesThatSayLittle]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.NamingTests testPDFs]' started.
+Test Case '-[KippleCoreTests.NamingTests testPDFs]' passed (0.091 seconds).
+Test Case '-[KippleCoreTests.NamingTests testPhotographedReceipts]' started.
+Test Case '-[KippleCoreTests.NamingTests testPhotographedReceipts]' passed (0.101 seconds).
+Test Case '-[KippleCoreTests.NamingTests testPictureLabelsExist]' started.
+Test Case '-[KippleCoreTests.NamingTests testPictureLabelsExist]' passed (0.004 seconds).
+Test Case '-[KippleCoreTests.NamingTests testPictures]' started.
+Test Case '-[KippleCoreTests.NamingTests testPictures]' passed (4.796 seconds).
+Test Case '-[KippleCoreTests.NamingTests testPresentations]' started.
+Test Case '-[KippleCoreTests.NamingTests testPresentations]' passed (0.048 seconds).
+Test Case '-[KippleCoreTests.NamingTests testReadsFilmFiles]' started.
+Test Case '-[KippleCoreTests.NamingTests testReadsFilmFiles]' passed (0.909 seconds).
+Test Case '-[KippleCoreTests.NamingTests testSoundAndVideo]' started.
+Test Case '-[KippleCoreTests.NamingTests testSoundAndVideo]' passed (0.005 seconds).
+Test Case '-[KippleCoreTests.NamingTests testSpreadsheets]' started.
+Test Case '-[KippleCoreTests.NamingTests testSpreadsheets]' passed (0.041 seconds).
+Test Case '-[KippleCoreTests.NamingTests testTextAndWordFiles]' started.
+Test Case '-[KippleCoreTests.NamingTests testTextAndWordFiles]' passed (0.050 seconds).
+Test Case '-[KippleCoreTests.NamingTests testTheHeadingOfAPageIsItsLargestText]' started.
+Test Case '-[KippleCoreTests.NamingTests testTheHeadingOfAPageIsItsLargestText]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.NamingTests testTheNamesOnTheHomepageAreReal]' started.
+Test Case '-[KippleCoreTests.NamingTests testTheNamesOnTheHomepageAreReal]' passed (1.230 seconds).
+Test Case '-[KippleCoreTests.NamingTests testTheTimeInTheOldNameIsKept]' started.
+Test Case '-[KippleCoreTests.NamingTests testTheTimeInTheOldNameIsKept]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.NamingTests testTitlesAreTidied]' started.
+Test Case '-[KippleCoreTests.NamingTests testTitlesAreTidied]' passed (0.003 seconds).
+Test Case '-[KippleCoreTests.NamingTests testWebPages]' started.
+Test Case '-[KippleCoreTests.NamingTests testWebPages]' passed (0.008 seconds).
+Test Suite 'NamingTests' passed at 2026-12-24 09:39:29.472.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 16.835 (16.837) seconds
+Test Suite 'TidyFlowTests' started at 2026-12-24 09:39:29.472.
+Test Case '-[KippleCoreTests.TidyFlowTests testChangingOnlyCapitalsKeepsTheName]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testChangingOnlyCapitalsKeepsTheName]' passed (0.035 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testCollidingNewNamesAreNumbered]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testCollidingNewNamesAreNumbered]' passed (0.000 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testNeverOverwritesAndRefusesOutsideFolders]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testNeverOverwritesAndRefusesOutsideFolders]' passed (0.027 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testPlainDocumentsDontLandInDocumentsDocuments]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testPlainDocumentsDontLandInDocumentsDocuments]' passed (0.029 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testPlanApplyAndUndo]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testPlanApplyAndUndo]' passed (0.163 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testPlanCanLeaveFilesOutBeforeReadingThem]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testPlanCanLeaveFilesOutBeforeReadingThem]' passed (0.009 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testRefusesProtectedLocations]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testRefusesProtectedLocations]' passed (0.008 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testSameFolderDestination]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testSameFolderDestination]' passed (0.015 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testUndoNeverOverwritesItComesBackUnderAFreeName]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testUndoNeverOverwritesItComesBackUnderAFreeName]' passed (0.016 seconds).
+Test Case '-[KippleCoreTests.TidyFlowTests testUnknownFilesStayPutUnderTheirOwnName]' started.
+Test Case '-[KippleCoreTests.TidyFlowTests testUnknownFilesStayPutUnderTheirOwnName]' passed (0.003 seconds).
+Test Suite 'TidyFlowTests' passed at 2026-12-24 09:39:29.779.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.305 (0.307) seconds
+Test Suite 'UnknownSpaceFinderTests' started at 2026-12-24 09:39:29.779.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testAClaimedFolderInsideIsSubtractedFromTheCandidate]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testAClaimedFolderInsideIsSubtractedFromTheCandidate]' passed (0.024 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testADominantChildReplacesItsFolderAllTheWayDown]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testADominantChildReplacesItsFolderAllTheWayDown]' passed (0.031 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testAtMostTwentyBiggestFirstEachAtLeastTheMinimum]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testAtMostTwentyBiggestFirstEachAtLeastTheMinimum]' passed (0.471 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testBigChildrenWithoutADominantOneAreCandidatesAndTheRestIsNot]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testBigChildrenWithoutADominantOneAreCandidatesAndTheRestIsNot]' passed (0.019 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testCancellationStopsTheSearch]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testCancellationStopsTheSearch]' passed (0.089 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testClaimedPathsAreSubtractedNotJustSkipped]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testClaimedPathsAreSubtractedNotJustSkipped]' passed (0.027 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testLookAlikeFoldersBecomeOneGroup]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testLookAlikeFoldersBecomeOneGroup]' passed (0.016 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testNamePatterns]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testNamePatterns]' passed (0.002 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testNothingBigMeansNoCandidates]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testNothingBigMeansNoCandidates]' passed (0.010 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testProgressCountsEveryMeasurement]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testProgressCountsEveryMeasurement]' passed (0.015 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testProtectedAndNeverTrashFoldersAreNeverCandidatesButTheirChildrenCanBe]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testProtectedAndNeverTrashFoldersAreNeverCandidatesButTheirChildrenCanBe]' passed (0.042 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testReportItemsAreLeftOutButEarlierAIFindingsAreNot]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testReportItemsAreLeftOutButEarlierAIFindingsAreNot]' passed (0.016 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testSymlinksAreNeverFollowed]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testSymlinksAreNeverFollowed]' passed (0.014 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testTwoLookAlikesAreNotAGroup]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testTwoLookAlikesAreNotAGroup]' passed (0.012 seconds).
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testWithoutFullDiskAccessPrivateFoldersAndLibrariesAreNeverOpened]' started.
+Test Case '-[KippleCoreTests.UnknownSpaceFinderTests testWithoutFullDiskAccessPrivateFoldersAndLibrariesAreNeverOpened]' passed (0.090 seconds).
+Test Suite 'UnknownSpaceFinderTests' passed at 2026-12-24 09:39:30.657.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.877 (0.878) seconds
+Test Suite 'KippleCorePackageTests.xctest' passed at 2026-12-24 09:39:30.657.
+	 Executed 89 tests, with 0 failures (0 unexpected) in 23.868 (23.878) seconds
+Test Suite 'Selected tests' passed at 2026-12-24 09:39:30.657.
+	 Executed 89 tests, with 0 failures (0 unexpected) in 23.868 (23.880) seconds
+clone: [("talk.key", 3581879, 2), ("talk copy.key", 3581879, 2)]
+clone and copy: [("talk.key", 3581879, 2), ("talk copy.key", 3581879, 2), ("talk (1).key", 3581881, 1)]
+pictures named:
+Flowers/Whiterose.heic: -
+Flowers/Yellow Daisy.heic: -
+Flowers/Lotus.heic: -
+Flowers/Poppy.heic: Tulips
+Flowers/Dahlia.heic: Flowers
+Flowers/Red Rose.heic: Roses
+Flowers/Flower.heic: Bee
+Flowers/Sunflower.heic: Sunflowers
+Flowers/Dandelion.heic: Food
+Fun/Smack.heic: -
+Fun/Yin-Yang.heic: -
+Fun/Gingerbread Man.heic: Dessert
+Fun/Medal.heic: -
+Fun/Chalk.heic: Blackboard
+Fun/Fortune Cookie.heic: -
+Nature/Nest.heic: -
+Nature/Snowflake.heic: -
+Nature/Lightning.heic: Lightning
+Nature/Earth.heic: -
+Nature/Leaf.heic: -
+Nature/Cactus.heic: -
+Nature/Sandollar.heic: -
+Nature/Zen.heic: -
+Sports/Football.heic: -
+Sports/Baseball.heic: -
+Sports/Basketball.heic: -
+Sports/Golf.heic: Golf
+Sports/Hockey.heic: -
+Sports/8ball.heic: -
+Sports/Tennis.heic: -
+Sports/Soccer.heic: -
+Sports/Bowling.heic: Bowling
+Sports/Target.heic: Archery
+Instruments/Violin.heic: Violin
+Instruments/Turntable.heic: -
+Instruments/Piano.heic: -
+Instruments/Drum.heic: -
+Instruments/Guitar.heic: Guitar
+Animals/Parrot.heic: -
+Animals/Owl.heic: Owl
+Animals/Eagle.heic: Eagle
+Animals/Zebra.heic: Zebra
+Animals/Penguin.heic: Penguin
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.
