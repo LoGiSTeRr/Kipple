@@ -84,5 +84,6 @@
   {"id": "E3", "slug": "is-cleanmymac-safe", "cluster": "cleaners", "pillar": false, "batch": 13, "question": "Is CleanMyMac safe, and is it worth paying for?"},
   {"id": "E12", "slug": "is-onyx-safe-mac", "cluster": "cleaners", "pillar": false, "batch": 13, "question": "Is OnyX safe to use on a Mac?"},
   {"id": "E13", "slug": "is-mackeeper-safe", "cluster": "cleaners", "pillar": false, "batch": 13, "question": "Is MacKeeper safe, and how do I remove it?"},
-  {"id": "F8", "slug": "best-free-duplicate-file-finder-mac", "cluster": "organize", "pillar": false, "batch": 12, "question": "What is the best free duplicate file finder for Mac?"}
+  {"id": "F8", "slug": "best-free-duplicate-file-finder-mac", "cluster": "organize", "pillar": false, "batch": 12, "question": "What is the best free duplicate file finder for Mac?"},
+  {"id": "A27", "slug": "why-is-documents-taking-up-so-much-space-mac", "cluster": "storage", "pillar": false, "batch": 12, "question": "Why is Documents taking up so much space on my Mac?"}
 ]

@@ -96,6 +96,7 @@
 - [What is this folder on my Mac, and can I delete it?](https://kippleclean.app/guides/what-is-this-folder-on-my-mac): Whose is it, and can it go? Five quick checks for any folder, and an A to Z of more than 60 names with a verdict for each.
 - [Why is WhatsApp taking up so much space on my Mac?](https://kippleclean.app/guides/whatsapp-taking-up-space-on-mac): What gets deleted on your phone when you clean up WhatsApp on the Mac, what doesn't, and how to free only the Mac.
 - [Which apps can I delete on my Mac?](https://kippleclean.app/guides/which-apps-can-i-delete-on-mac): Five of Apple's apps can go and the rest can't. How big each one is, how to find the ones you never open, and why some refuse to be deleted.
+- [Why is Documents taking up so much space on my Mac?](https://kippleclean.app/guides/why-is-documents-taking-up-so-much-space-mac): It isn't your Documents folder. We put files in a dozen places to see what the row counts, and what its own window keeps from you.
 - [Why is System Data so big on my Mac?](https://kippleclean.app/guides/why-is-system-data-so-big-on-mac): What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.
 - [Why is Xcode taking up so much space?](https://kippleclean.app/guides/why-is-xcode-taking-up-so-much-space): Every part of Xcode with its folder, what clearing it costs, and why an archive you delete can't be replaced, not even from App Store Connect.
 <!-- /guides -->
