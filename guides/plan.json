@@ -67,6 +67,7 @@
   {"id": "D14", "slug": "imovie-final-cut-library-too-big", "cluster": "apps", "pillar": false, "batch": 13, "question": "Why is my iMovie or Final Cut library so big?"},
   {"id": "D15", "slug": "move-photos-library-to-external-drive-mac", "cluster": "apps", "pillar": false, "batch": 13, "question": "How do I move my Photos library to an external drive?"},
   {"id": "D16", "slug": "move-apps-to-external-drive-mac", "cluster": "apps", "pillar": false, "batch": 13, "question": "Can I move apps to an external drive on a Mac?"},
+  {"id": "D17", "slug": "steam-games-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 14, "question": "How do I free the space Steam games take on my Mac?"},
   {"id": "C8", "slug": "clear-homebrew-cache-mac", "cluster": "developer", "pillar": false, "batch": 11, "question": "How do I clear the Homebrew cache?"},
   {"id": "E5", "slug": "cleanmymac-vs-daisydisk", "cluster": "cleaners", "pillar": false, "batch": 12, "question": "CleanMyMac or DaisyDisk: which one do I need?"},
   {"id": "E7", "slug": "appcleaner-vs-pearcleaner", "cluster": "cleaners", "pillar": false, "batch": 12, "question": "AppCleaner or Pearcleaner: which finds more?"},

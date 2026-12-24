@@ -1,0 +1,110 @@
+<!--
+{
+  "title": "Steam Games Taking Up Space on Your Mac: What Can Go",
+  "h1": "How do I free the space <span class=\"ac\">Steam games</span> take on my Mac?",
+  "description": "Uninstall in Steam, but check your saves first. What stays behind after a game is gone, how to move games to an external disk, and how to remove Steam.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 16,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Uninstall finished games in Steam itself, not in Finder. You still own them and can download them again. Your progress is another matter: Steam Cloud keeps it only for some games, so check that first. If a game is gone but the space isn't, look for Workshop mods and for saves outside Steam. Games you still play can move to an external SSD.",
+  "facts": [
+    ["Where they are", "<code>~/Library/<wbr>Application Support/<wbr>Steam/<wbr>steamapps/<wbr>common</code>"],
+    ["The big ones", "Baldur's Gate 3 asks for 150 GB, Cyberpunk 2077 for 80"],
+    ["Can you get a game back?", "Yes, it stays in your account"],
+    ["And your progress?", "Not always. <a href=\"#saves\">Check it game by game</a>"]
+  ],
+  "card": "Which games are big, how to see if your progress is safe, and what Steam leaves behind when a game is gone.",
+  "faq": [
+    { "q": "Do I lose a game when I uninstall it?", "a": "No. It stays in your Steam library, and you can install it again on any computer it runs on. What you can lose is your progress, if the game doesn't use Steam Cloud. Mods you added by hand don't come back by themselves either." },
+    { "q": "How much space does Steam take without any games?", "a": "Just under 1 GB. In our test on macOS 26, Steam had put 888 MB into Application Support after its first start. We hadn't even signed in." }
+  ],
+  "related": ["can-i-delete-application-support-folder", "find-leftovers-of-deleted-mac-apps", "mac-storage-still-full-after-deleting-files", "what-can-i-delete-on-mac-to-free-up-space"],
+  "checked": "On December 25, 2026, we read Valve's support pages, its guide to Steam Cloud for developers, the store pages of the games in the table, and Apple's pages on 32-bit and Intel apps. We haven't installed, moved or removed a game ourselves. On a test Mac with macOS 26.7.3 we started Steam once, without signing in, and that's where the 888 MB come from. The save folders are from PCGamingWiki. What stays after uninstalling comes from players in Steam's forums, some of them on Windows. Valve doesn't describe it. That Storage settings counts games under Applications is one developer's test on macOS 27.2.",
+  "cta": { "h": "See which games are the big ones", "p": "Kipple lists the games in Steam's own folder with their size, next to everything else that fills your Mac, and explains what you'd lose. Looking is free." }
+}
+-->
+<h2 id="where">Where are the games, and why can't you find them?</h2>
+<p>They aren't in Applications. Only the Steam app is. The games are in your Library folder, which Finder hides. Storage settings doesn't help much either. On macOS 27.2, one developer found that it <a href="https://github.com/1architect/macspace-releases/issues/35">adds the whole Application Support folder to <b>Applications</b></a>, but the list there shows only the apps. So Applications can be far bigger than the apps you see in it.</p>
+<p>Two ways to see your games:</p>
+<ul>
+<li><b>In Steam:</b> open <b>Steam › Settings › Storage</b> and choose a drive. The games on it are listed with their size.</li>
+<li><b>In Finder:</b> choose <b>Go › Go to Folder…</b> and enter <code>~/Library/Application Support/Steam/steamapps/common</code>. Every game has a folder there. To compare them, turn on <b>Calculate all sizes</b> under <b>View › Show View Options</b>.</li>
+</ul>
+<p>Kipple, a Mac app that shows what fills your disk, lists the games in this folder with their size. It doesn't look for games on external disks.</p>
+
+<h2 id="saves">Will you lose your progress?</h2>
+<p>That depends on the game, not on Steam. Developers decide whether to use Steam Cloud, and <a href="https://help.steampowered.com/en/faqs/view/68D2-35AB-09A9-7678">many don't</a>. Here are some well-known Mac games:</p>
+<div class="gtable"><table>
+<thead><tr><th>Game</th><th>Space it asks for</th><th>Steam Cloud</th><th>Where your saves are on the Mac</th></tr></thead>
+<tbody>
+<tr><th><a href="https://store.steampowered.com/app/1086940/">Baldur's Gate 3</a></th><td class="num">150 GB</td><td>Yes</td><td><a href="https://www.pcgamingwiki.com/wiki/Baldur%27s_Gate_3"><code>Documents/Larian Studios</code></a></td></tr>
+<tr><th><a href="https://store.steampowered.com/app/1091500/">Cyberpunk 2077</a></th><td class="num">80 GB</td><td>Yes</td><td><a href="https://www.pcgamingwiki.com/wiki/Cyberpunk_2077"><code>~/Library/Application Support/CD Projekt Red</code></a></td></tr>
+<tr><th><a href="https://store.steampowered.com/app/236390/">War Thunder</a></th><td class="num">70 to 95 GB</td><td>Not needed</td><td><a href="https://www.pcgamingwiki.com/wiki/War_Thunder">On the game's server</a></td></tr>
+<tr><th><a href="https://store.steampowered.com/app/1295660/">Civilization VII</a></th><td class="num">25 GB</td><td><b>Not listed</b></td><td><a href="https://www.pcgamingwiki.com/wiki/Civilization_VII"><code>~/Library/Application Support/Civilization VII</code></a></td></tr>
+<tr><th><a href="https://store.steampowered.com/app/108600/">Project Zomboid</a></th><td class="num">10 GB</td><td><b>Not listed</b></td><td><a href="https://www.pcgamingwiki.com/wiki/Project_Zomboid"><code>Zomboid</code></a>, in your home folder</td></tr>
+<tr><th><a href="https://store.steampowered.com/app/255710/">Cities: Skylines</a></th><td class="num">4 GB, plus mods</td><td><a href="https://www.pcgamingwiki.com/wiki/Cities:_Skylines">You choose</a> for each save</td><td><code>~/Library/Application Support/Colossal Order</code></td></tr>
+</tbody>
+<caption>Space and Steam Cloud as shown on Steam's store pages on December 25, 2026.</caption>
+</table></div>
+<p>For any other game, find out in this order:</p>
+<ol>
+<li><b>See what Steam really has.</b> Sign in at <a href="https://store.steampowered.com/account/remotestorage">Steam's cloud page</a>. It lists <a href="https://www.makeuseof.com/how-to-use-steam-cloud/">your games with the number of files and their size</a>, and you can download them. This is better than the Steam Cloud label in the store, which only says that a game can use it.</li>
+<li><b>Not in the list?</b> Then your Mac may have the only copy. Search for the game on PCGamingWiki, look under "Save game data location" for macOS, and copy that folder to Documents or another disk.</li>
+</ol>
+<p class="gnote gwarn">Do this before you uninstall. Many games keep saves outside Steam's folder, where they usually survive. But Valve says there can be <a href="https://help.steampowered.com/en/faqs/view/30EB-87BF-531F-512D">save files among the games too</a>, and that it most likely <a href="https://help.steampowered.com/en/faqs/view/68D2-35AB-09A9-7678">can't recover lost ones</a>.</p>
+
+<h2 id="uninstall">How do you uninstall a game?</h2>
+<ol>
+<li>In Steam, click <b>Library</b>.</li>
+<li>Right-click the game and choose <b>Manage › Uninstall</b>.</li>
+<li>Confirm. The files don't go to the Trash. <a href="https://steamcommunity.com/discussions/forum/2/1744482417431614244/">They're deleted at once.</a></li>
+</ol>
+<p>You can also uninstall in <b>Steam › Settings › Storage</b>, where you see the sizes.</p>
+<p>Did you already move a game's folder to the Trash in Finder? That works too, but Steam may still think the game is installed and <a href="https://steamcommunity.com/discussions/forum/1/2741975115071684202">keep downloading things for it</a>. So uninstall it in Steam as well.</p>
+
+<h2 id="still">Why is the space still gone after uninstalling?</h2>
+<p>First wait a day if you use Time Machine. It can <a href="/guides/mac-storage-still-full-after-deleting-files#snapshots">hold on to deleted files for 24 hours</a>. If nothing changes, look in the <code>Steam</code> folder. Steam removes <a href="https://steamcommunity.com/discussions/forum/1/4030224579608569599">only what it installed as the game</a>.</p>
+<div class="gtable"><table>
+<thead><tr><th>Look here</th><th>What it is</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th>Workshop mods<br><code>steamapps/workshop/content</code></th><td>One folder per game, named with a number. It's the number in the address of the game's store page. One player had <a href="https://steamcommunity.com/app/365960/discussions/0/3247565033766352542">72 GB for a single game</a>, on Windows</td><td><span class="v v-care">Your call</span> Unsubscribe from the mods in Steam, or they may be downloaded again</td></tr>
+<tr><th>A game's folder that stayed<br><code>steamapps/common</code></th><td>Files the game or you added, such as logs and mods</td><td><span class="v v-care">Your call</span> Look for saves first, then move it to the Trash</td></tr>
+<tr><th>Unfinished downloads<br><code>steamapps/downloading</code></th><td>A game or an update that never got done</td><td><span class="v v-care">Your call</span> Finish or cancel it on Steam's Downloads page</td></tr>
+<tr><th>Saves outside Steam</th><td>Usually small. But in 2023 one Mac had <a href="https://forums.larian.com/ubbthreads.php?ubb=printthread&amp;Board=89&amp;main=112990&amp;type=thread">saves of Baldur's Gate 3 with over 6 GB each</a></td><td><span class="v v-care">Your call</span> Delete old saves in the game, before you uninstall it</td></tr>
+<tr><th>Your own Steam files<br><code>userdata</code></th><td><a href="https://help.steampowered.com/en/faqs/view/68D2-35AB-09A9-7678">The Mac's copy of your cloud saves</a>, and <a href="https://www.slashgear.com/1622807/steam-screenshot-folder-where-find-macos-windows-linux/">your screenshots</a></td><td><span class="v v-keep">Leave it</span></td></tr>
+</tbody>
+</table></div>
+<p>Many guides also tell you to clear <code>steamapps/shadercache</code>. We found nobody who measured it on a Mac, so check its size before you bother.</p>
+<p class="gnote"><b>Is a game twice as big as it should be?</b> In 2022, Steam had a bug on the Mac: <a href="https://apple.stackexchange.com/questions/439227">a file of 37 GB took up 75</a>. Valve <a href="https://store.steampowered.com/news/138198">fixed it in May 2022</a>. If a game has been on your Mac since before that, select its folder and choose <b>File › Get Info</b>. If the size "on disk" is about double the other number, uninstall the game and install it again.</p>
+
+<h2 id="disk">Can you move games to an external disk?</h2>
+<p>Yes, with Steam's own button, and you don't have to download them again. Valve itself <a href="https://help.steampowered.com/en/faqs/view/4578-18A7-C819-8620">advises against external disks</a>, because they can be slow or disconnect at a bad moment. So use a fast SSD that stays plugged in while you play.</p>
+<ol>
+<li>Check the format: select the disk in Finder and choose <b>File › Get Info</b>. <b>APFS</b> is right. <b>APFS (Case-sensitive)</b> is something <a href="https://help.steampowered.com/en/faqs/view/0395-A862-13F3-6E82">Steam doesn't support</a>. Changing the format erases the disk.</li>
+<li>In <b>Steam › Settings › Storage</b>, open the list of drives, choose <a href="https://appleinsider.com/inside/macos/tips/how-to-install-macos-games-from-steam-or-the-app-store-on-an-external-drive"><b>Add Drive</b></a> and pick a folder on the disk.</li>
+<li>Go back to your Mac's drive in that list, select the games and click <a href="https://help.steampowered.com/en/faqs/view/4BD4-4528-6B2E-8327"><b>Move</b></a>.</li>
+<li>Start each game once from its new place.</li>
+</ol>
+<p>Don't drag the folders in Finder. One Mac owner did that with Baldur's Gate 3, and <a href="https://steamcommunity.com/discussions/forum/2/595137109171382721/">it wouldn't start</a>. Your saves usually stay on the Mac.<span data-when-live="move-apps-to-external-drive-mac"> For everything that isn't from Steam, see <a href="/guides/move-apps-to-external-drive-mac">which apps can move</a>.</span></p>
+<p><b>Without the disk,</b> its games look as if they weren't installed. Don't install them again. Quit Steam, connect the disk and open Steam. If they're still missing, <a href="https://help.steampowered.com/en/faqs/view/4578-18A7-C819-8620">add the same folder again</a> in Storage.</p>
+
+<h2 id="old">Which games take space but can't run?</h2>
+<ul>
+<li><b>32-bit games.</b> No macOS <a href="https://support.apple.com/en-us/103076">since 10.15 Catalina</a>, from 2019, can open them. Finder may show a crossed-out icon. Uninstall them. They <a href="https://help.steampowered.com/en/faqs/view/5E0D-522A-4E62-B6EF">stay in your Steam library</a> and may still run on a Windows PC.</li>
+<li><b>Games for Intel Macs.</b> They run on macOS 27 with Apple's Rosetta. From macOS 28 on, <a href="https://support.apple.com/en-us/102527">only certain older games will</a>. So there's no hurry, but finish them before you go to macOS 28.</li>
+<li><b>Windows games in CrossOver or Whisky.</b> These have a second Steam, with its own games, inside a "bottle". Uninstalling in your Mac's Steam doesn't touch them. Open the Steam in the bottle instead. Or <a href="https://support.codeweavers.com/en_US/deleting-a-windows-application">delete the whole bottle</a> in CrossOver, with everything in it, saves included.</li>
+</ul>
+<p>Whisky <a href="https://github.com/Whisky-App/Whisky">hasn't been developed since May 2025</a>. If you've already thrown away the app, its bottles may still be in <a href="https://docs.getwhisky.app/paths.html"><code>~/Library/Containers/com.isaacmarovitz.Whisky</code></a>.</p>
+
+<h2 id="remove">How do you remove Steam completely?</h2>
+<p>Putting the app in the Trash <a href="https://help.steampowered.com/en/faqs/view/30EB-87BF-531F-512D">isn't enough</a>. The games stay where they are.</p>
+<ol>
+<li><a href="#saves">Look after your saves</a>, and know your Steam name and password.</li>
+<li>Quit Steam and move the app from Applications to the Trash.</li>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, enter <code>~/Library/Application Support</code> and move the <code>Steam</code> folder to the Trash. All games go with it.</li>
+<li>Empty the Trash when you're sure. After that, only what's in the cloud or in your own copy comes back.</li>
+</ol>
+<p class="gnote gwarn"><b>Only reinstalling Steam to fix something?</b> Valve's page for the Mac says to delete everything in the <code>Steam</code> folder except <code>steamapps</code>. Keep <code>userdata</code> as well, as <a href="https://help.steampowered.com/en/faqs/view/4BD4-4528-6B2E-8327">its page about moving Steam</a> does. A save that hasn't reached the cloud may be in there, and so are your screenshots.</p>
+<p>Steam's folder isn't the only one like this. <a href="/guides/can-i-delete-application-support-folder">Its neighbors in Application Support</a> can be just as big, and <a href="/guides/find-leftovers-of-deleted-mac-apps">other apps you've deleted</a> leave things there too. If games weren't the problem, <a href="/guides/mac-storage-full-but-cant-find-files">find out what is</a>.</p>
