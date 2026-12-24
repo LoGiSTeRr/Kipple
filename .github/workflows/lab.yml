@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [apps27, compress26]
+        what: [docs27, capcut26, media27]
     runs-on: ${{ endsWith(matrix.what, '27') && 'xcode-27' || (endsWith(matrix.what, '15') && 'macos-15' || 'macos-26') }}
     timeout-minutes: 60
     steps:
