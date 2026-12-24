@@ -57,6 +57,8 @@
   {"id": "A20", "slug": "macos-27-system-data-huge", "cluster": "storage", "pillar": false, "batch": 11, "question": "Why is System Data so big after updating to macOS 27?"},
   {"id": "A7", "slug": "mac-storage-numbers-dont-add-up", "cluster": "storage", "pillar": false, "batch": 11, "question": "Why don't the numbers in my Mac's Storage settings add up?"},
   {"id": "A21", "slug": "not-enough-space-to-update-macos", "cluster": "storage", "pillar": false, "batch": 13, "question": "How do I update macOS when there isn't enough space?"},
+  {"id": "A23", "slug": "what-can-i-delete-on-mac-to-free-up-space", "cluster": "storage", "pillar": true, "batch": 14, "question": "What can I delete on my Mac to free up space?"},
+  {"id": "A24", "slug": "which-apps-can-i-delete-on-mac", "cluster": "storage", "pillar": false, "batch": 14, "question": "Which apps can I delete on my Mac?"},
   {"id": "A22", "slug": "find-large-files-on-mac", "cluster": "storage", "pillar": false, "batch": 13, "question": "How do I find the largest files on my Mac?"},
   {"id": "B14", "slug": "cant-empty-trash-mac", "cluster": "safe", "pillar": false, "batch": 11, "question": "Why can't I empty the Trash on my Mac?"},
   {"id": "D9", "slug": "delete-garageband-logic-sound-library", "cluster": "apps", "pillar": false, "batch": 11, "question": "What is \"Music Creation\" in Mac storage, and can I delete it?"},

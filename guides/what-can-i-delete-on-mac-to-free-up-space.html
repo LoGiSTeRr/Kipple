@@ -1,0 +1,102 @@
+<!--
+{
+  "title": "What Can I Delete on My Mac to Free Up Space?",
+  "h1": "What can I <span class=\"ac\">delete on my Mac</span> to free up space?",
+  "description": "28 things that fill a Mac: how big each one gets, what you lose and where the steps are. What can be replaced comes first, then what may be your only copy.",
+  "cluster": "storage",
+  "pillar": true,
+  "order": 2,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Start with what you can get again: things already in the Trash, used installers, apps and games you don't open, moving wallpapers, AI models and app caches. Then decide about your own things, such as iPhone backups, videos and chats, because there your Mac may hold the only copy. Leave alone macOS itself, whole folders in your Library, and anything you can't explain. Sort by size first: one big find beats fifty small ones.",
+  "facts": [
+    ["Look first", "System Settings › General › Storage, at the longest rows"],
+    ["Usually nothing to lose", "Trash, used installers, apps you can download again"],
+    ["Think first", "iPhone backups, videos, chats, cloud files"],
+    ["Never", "The System folder, or a whole Library folder"]
+  ],
+  "card": "The whole list on one page: what can go, how big it gets, what you lose, and which of the usual suspects give no space back at all.",
+  "faq": [
+    { "q": "Which apps can I delete on my Mac?", "a": "Any app you installed yourself, and Apple's extras such as GarageBand and iMovie, which you can get again in the App Store. Apps that belong to macOS stay: <a href=\"https://support.apple.com/en-us/102610\">Mail, Music, Books, Notes, Podcasts, Maps, News, Stocks</a> and others can't be deleted in Finder. An app's own files usually <a href=\"/guides/find-leftovers-of-deleted-mac-apps\">stay behind when it goes</a>." },
+    { "q": "Can I delete System Data?", "a": "Not as a whole. It's everything macOS couldn't put in another row, from snapshots to caches to old backups. Here's <a href=\"/guides/why-is-system-data-so-big-on-mac\">how to find out what yours is made of</a>." },
+    { "q": "Does deleting files make my Mac faster?", "a": "Only if the disk was nearly full. Above that, <a href=\"/guides/how-much-free-space-should-a-mac-have#faster\">more free space changes little</a>." }
+  ],
+  "related": ["mac-storage-full-but-cant-find-files", "why-is-system-data-so-big-on-mac", "how-much-free-space-should-a-mac-have", "mac-disk-full-cant-delete-files"],
+  "checked": "The sizes for installers, GarageBand's sounds, leftovers, iOS versions, node_modules and macOS installers are our own measurements on test Macs with macOS 15, 26 and 27 in December 2026, or Apple's published sizes. The others come from the owners and makers named in each guide. They show what has happened, not what you'll find. Every row links to the guide with the steps, and that page says how it was checked.",
+  "cta": { "h": "Which of these are on your Mac?", "p": "Kipple looks for 43 of the usual suspects and shows the ones you have, with their size and what you'd lose. Looking is free." }
+}
+-->
+<p>Two questions sort almost everything. Can I get it again? And is it big enough to bother? So the first list has things you can download or let an app make again. The second has your own things.</p>
+
+<h2 id="safe">What can I delete and get back later?</h2>
+<p>From these you lose time, not memories. Still, quit the app first, and take the steps from the guide, because a few have something worth keeping right next to them.</p>
+<div class="gtable"><table>
+<thead><tr><th>What</th><th>How big it gets</th><th>What you lose</th></tr></thead>
+<tbody>
+<tr><th>What's in the Trash</th><td>Whatever you've thrown away. It <a href="/guides/mac-storage-still-full-after-deleting-files#trash">takes space until you empty it</a></td><td><span class="v v-safe">Safe</span> Your last way back. Look inside once</td></tr>
+<tr><th>Used installers <small>.dmg and .pkg files in Downloads</small></th><td>12 to 578 MB each, for eight well-known apps</td><td><span class="v v-safe">Safe</span> Nothing, if <a href="/guides/can-i-delete-everything-in-downloads-folder-mac#only-copy">it really is an installer</a></td></tr>
+<tr><th>"Install macOS" apps</th><td>12 to 18 GB each</td><td><span class="v v-safe">Safe</span> Nothing. <a href="/guides/not-enough-space-to-update-macos">Normal updates don't need them</a></td></tr>
+<tr><th>Apps and games you don't open</th><td>Chrome takes 0.8 GB, Docker 2.3. Baldur's Gate 3 <a href="https://store.steampowered.com/app/1086940/Baldurs_Gate_3/">wants 150 GB</a></td><td><span class="v v-care">Your call</span> A download. With some games, your progress</td></tr>
+<tr><th>What deleted apps left behind</th><td>4 GB from 13 apps in our test</td><td><span class="v v-care">Your call</span> <a href="/guides/find-leftovers-of-deleted-mac-apps#sure">Check that it's really a leftover</a></td></tr>
+<tr><th>Sounds for GarageBand and Logic</th><td>2.7 GB to start with, about 26 with everything GarageBand offers</td><td><span class="v v-safe">Safe</span> Apple's sounds, not your songs. <a href="/guides/delete-garageband-logic-sound-library">Free to download again</a></td></tr>
+<tr><th>Moving wallpapers and screen savers</th><td>Up to about 60 GB, or <a href="/guides/mac-wallpaper-videos-taking-up-space">twice that if you have two sets</a></td><td><span class="v v-safe">Safe</span> Nothing. The one you use comes back</td></tr>
+<tr><th>AI models <small>Ollama, LM Studio and others</small></th><td>Several gigabytes each</td><td><span class="v v-safe">Safe</span> A download. <a href="/guides/delete-ai-models-on-mac#again">Models you made yourself are the exception</a></td></tr>
+<tr><th>Claude's virtual computer</th><td>10 to 14 GB</td><td><span class="v v-care">Your call</span> <a href="/guides/can-i-delete-claudevm-bundle-mac">Task files that were saved only there</a></td></tr>
+<tr><th>App caches</th><td>Often a few GB in all. They grow back</td><td><span class="v v-safe">Safe</span> A slower first start. <a href="/guides/is-it-safe-to-delete-caches-on-mac">Skip Apple's own</a></td></tr>
+<tr><th>Slack, Discord, Teams, Spotify</th><td>Hundreds of MB, more with music saved for offline</td><td><span class="v v-safe">Safe</span> A little time, if you <a href="/guides/clear-slack-teams-discord-spotify-cache-mac">take only the cache</a></td></tr>
+<tr><th>Cache of Adobe's video apps</th><td>One editor found <a href="/guides/is-adobe-media-cache-safe-to-delete">351 GB</a></td><td><span class="v v-safe">Safe</span> Time. Premiere makes it again</td></tr>
+<tr><th>Resolve's render cache</th><td>53 GB for an hour of HD video, in the format ProRes 422</td><td><span class="v v-safe">Safe</span> Time. <a href="/guides/davinci-resolve-cache-mac">Clear it inside Resolve</a></td></tr>
+<tr><th>Render files of iMovie and Final Cut</th><td>One editor had <a href="/guides/imovie-final-cut-library-too-big#stop">5 TB of them</a> for 1.7 TB of footage</td><td><span class="v v-safe">Safe</span> Time. <a href="/guides/imovie-final-cut-library-too-big#inside">There's a button for it</a></td></tr>
+</tbody>
+</table></div>
+
+<h3 id="code">You write code, or someone did on this Mac</h3>
+<p>Then look here before anywhere else. An old iOS version in Xcode's simulator gave us <a href="/guides/how-to-delete-old-ios-simulators#versions">about 15 GB back</a>, and it takes a minute. A single <a href="/guides/find-and-delete-node-modules-mac">node_modules folder</a> had 481 MB in a brand-new project. After that come <a href="/guides/why-is-xcode-taking-up-so-much-space#deriveddata">Xcode's build files</a> and <a href="/guides/clear-npm-pip-gradle-caches-mac">the caches of npm, pip and Gradle</a>. Databases and archives of your apps don't come back, so go by <a href="/guides/what-can-developers-delete-on-mac">the list for developers</a>.</p>
+
+<h2 id="yours">What could be my only copy?</h2>
+<p>These are often the biggest, and nobody can decide for you. Look inside, or copy them to another disk first. In some, deleting on the Mac also deletes on your iPhone.</p>
+<div class="gtable"><table>
+<thead><tr><th>What</th><th>Before you delete</th><th>Often better</th></tr></thead>
+<tbody>
+<tr><th>Old iPhone and iPad backups</th><td>May be the last copy of a phone you've sold. One Mac had 121 GB of them</td><td><a href="/guides/can-i-delete-old-iphone-backups-on-mac#which">See which phone and date it is</a>, then keep the newest</td></tr>
+<tr><th>Downloads</th><td>Signed forms, tickets and photos people sent you are in there too</td><td><a href="/guides/can-i-delete-everything-in-downloads-folder-mac#check">Sort it by size</a> and go through the ten biggest</td></tr>
+<tr><th>Photos library</th><td>With iCloud Photos, a photo you delete here <a href="/guides/photos-library-so-big-with-icloud-photos#danger">is gone from your iPhone too</a></td><td>Turn on Optimize Mac Storage</td></tr>
+<tr><th>Photos and videos in Messages</th><td>With Messages in iCloud, they go from every device</td><td><a href="/guides/can-i-delete-messages-attachments-mac#save">Save the ones you want</a>, then delete the biggest</td></tr>
+<tr><th>WhatsApp's photos and videos</th><td>What you delete inside WhatsApp goes from your phone as well</td><td><a href="/guides/whatsapp-taking-up-space-on-mac">Free the Mac and keep the chats on the phone</a></td></tr>
+<tr><th>Mail</th><td>Mailboxes under On My Mac exist nowhere else</td><td><a href="/guides/mac-mail-taking-up-space#edited">Empty Mail Downloads</a>. Your emails stay</td></tr>
+<tr><th>iMovie and Final Cut libraries</th><td>Your original videos are inside</td><td><a href="/guides/imovie-final-cut-library-too-big#move">Move the library to another disk</a></td></tr>
+<tr><th>Files in iCloud Drive, OneDrive, Google Drive or Dropbox</th><td>The Trash deletes them online too</td><td>Keep them online only: <a href="/guides/does-icloud-drive-take-up-space-on-mac#free">iCloud Drive</a>, <a href="/guides/onedrive-google-drive-dropbox-mac-storage#free">the others</a></td></tr>
+<tr><th>Docker's disk, virtual machines</th><td>One file with a whole computer in it, databases included</td><td><a href="/guides/can-i-delete-docker-raw-mac#prune">Clean up inside Docker</a> or the machine</td></tr>
+<tr><th>Time Machine's local snapshots</th><td>Older versions of your files. The backup disk isn't touched</td><td><a href="/guides/delete-time-machine-local-snapshots#which">Delete them only if you need room now</a></td></tr>
+</tbody>
+</table></div>
+<p class="gnote gwarn"><b>Use the Trash, not a command.</b> Until you empty it, you can put everything back. Work for a day or two first. If nothing is missing, empty it.</p>
+
+<h2 id="leave">What should I leave alone?</h2>
+<ul>
+<li><b>Whole folders in your Library.</b> Application Support, Containers and Group Containers hold your apps' data. Single folders in them can go, and <a href="/guides/what-can-i-delete-from-mac-library-folder">here's a verdict for each</a>.</li>
+<li><b>Swap files and sleepimage.</b> macOS makes them again. <a href="/guides/can-i-delete-swap-files-sleepimage-mac">A restart clears the swap files</a>, and it's free.</li>
+<li><b>"Other Volumes" in Disk Utility, and the folder AssetsV2.</b> That's mostly <a href="/guides/other-volumes-in-container-mac">macOS itself</a> and <a href="/guides/what-is-assetsv2-on-mac">what it has downloaded</a>.</li>
+<li><b>Apple Intelligence.</b> On macOS 27 <a href="/guides/apple-intelligence-storage-macos-27">there's no switch that removes it all</a>. Never delete its folder by hand.</li>
+<li><b>A folder you can't explain.</b> Look up <a href="/guides/what-is-this-folder-on-my-mac">whose it is</a> first. Until you know, take the next biggest thing.</li>
+</ul>
+
+<h2 id="nothing">What can I delete for hours and gain nothing?</h2>
+<p>Most lists leave this out, and it's where people lose an evening:</p>
+<ul>
+<li><b>Copies you made in Finder on the same disk.</b> The copy and the original share their data, so <a href="/guides/does-deleting-duplicates-free-up-space-mac">deleting one frees nothing</a>.</li>
+<li><b>Cloud files with a cloud and an arrow.</b> They're only online. On your Mac they take next to no space.</li>
+<li><b>Purgeable space.</b> macOS <a href="/guides/can-i-delete-purgeable-space-mac">clears it by itself</a> when an app needs room.</li>
+<li><b>Hundreds of documents.</b> A thousand letters of 100 KB make 0.1 GB. One forgotten movie is worth forty times that.</li>
+</ul>
+
+<h2 id="start">Where do I start if I have ten minutes?</h2>
+<ol>
+<li>Open <b>System Settings › General › Storage</b>, wait for the numbers and look for the longest row. If it's Photos, Messages or Documents, begin there.</li>
+<li>Click the ⓘ next to <b>Applications</b> and sort by size. Delete what you don't use.</li>
+<li>In Finder, choose <b>Go › Home</b> and <a href="/guides/mac-storage-full-but-cant-find-files#home">sort your home folder by size</a>, hidden folders included. Follow the biggest until you see a name from the lists above.</li>
+<li>Take that one thing, with the steps from its guide.</li>
+<li>Empty the Trash and look at Storage again. The number can take <a href="/guides/mac-storage-still-full-after-deleting-files#wait">up to a day to catch up</a>.</li>
+</ol>
+<p>You're done at about <a href="/guides/how-much-free-space-should-a-mac-have">50 GB free</a>. If your Mac is so full that it won't even delete, <a href="/guides/mac-disk-full-cant-delete-files">go here instead</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, does step 3 for you. It knows 43 of the usual suspects, and tells you for each whether it comes back. What you choose goes to the Trash, and the few things that can't go there say so first. Not everything on this page is among them: GarageBand's sounds, Resolve's cache and virtual machines other than Docker's and Claude's aren't. For those, use the guides. You don't need an app for any of this, only for doing it faster.</p>
