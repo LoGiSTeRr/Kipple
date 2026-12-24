@@ -13,10 +13,10 @@ app() {
   du -sk $A/Contents/* | sort -rn | head -6; }
 
 names() { # the folder names in the program itself
-  find /Applications/CapCut.app -type f \( -name "*.dylib" -o -perm +111 \) -size +200k 2>/dev/null | head -400 | while IFS= read -r f; do strings -a - "$f" 2>/dev/null | grep -E "User Data|com\.lveditor|draft_content|draft_info|^/?(Movies|Library)/|/Cache/|cache_size|CacheSize" | awk 'length($0)<140' | sort -u | sed "s|^|$(basename "$f"): |"; done | sort | uniq | head -160; }
+  find /Applications/CapCut.app -type f \( -name "*.dylib" -o -perm +111 \) -size +200k 2>/dev/null | head -400 | while IFS= read -r f; do strings -a - "$f" 2>/dev/null | grep -E "CapCut/|User Data/|com\.lveditor|draft_content\.json|draft_info\.json|Movies/|clear.{0,6}cache|cache.{0,12}days" | grep -v -E "ic_builder|\.cpp|\.h$|^_+Z|Contents/" | awk 'length($0)<140' | sort -u | sed "s|^|$(basename "$f"): |"; done | sort -t: -k2 -u | head -220; }
 
 start() { # what is there after opening it
-  touch "$W/mark"; sleep 1; open -a CapCut; sleep 25; screencapture -x shots/1.png; sleep 35; screencapture -x shots/2.png
+  touch "$W/mark"; sleep 1; open /Applications/CapCut.app; sleep 25; screencapture -x shots/1.png; sleep 35; screencapture -x shots/2.png
   pgrep -fl CapCut | cut -c1-160 | head -5
   echo "--- new folders"; find ~/Movies ~/Library ~/Documents ~/Downloads /Users/Shared -newer "$W/mark" -maxdepth 7 2>/dev/null | grep -i "capcut\|lemon\|lveditor\|bytedance\|22MMUN2RN5" | head -120
   for d in ~/Movies/CapCut ~/Library/Containers/com.lemon.lvoverseas ~/Library/Group\ Containers/22MMUN2RN5.lv ~/Library/Caches/*apcut* ~/Library/Caches/*apCut* ~/Library/Caches/*lemon* ~/Library/Application\ Support/*apCut* ~/Library/Preferences/com.lemon* ~/Library/Preferences/com.capcut*; do [ -e "$d" ] && echo "$(du -sh "$d" 2>/dev/null | cut -f1)  $d"; done
