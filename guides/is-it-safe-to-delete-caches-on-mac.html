@@ -67,6 +67,7 @@
 <p>If something is missing, quit the app and move its new folder to the Trash. Then select the old one there and choose <b>File › Put Back</b>.</p>
 <p>Clear a browser's cache in the browser. It knows which files it's using, and it lets you remove cached files without touching history or sign-ins. In Chrome that's <b>Delete browsing data</b> with only <a href="https://support.google.com/chrome/answer/2392709?hl=en&amp;co=GENIE.Platform%3DDesktop"><b>Cached images and files</b></a> ticked. In Safari it's <b>Develop › Empty Caches</b>, once you've turned on <b>Show features for web developers</b> in <b>Settings › Advanced</b>.</p>
 <p>Kipple, a Mac app that shows what fills your disk, lists app caches by size and explains them for free. Moving them to the Trash from the app is part of Pro. It leaves out everything named <code>com.apple</code>, CloudKit, JetBrains, Poetry, Playwright and Cypress. The other caches it lists start out selected, so if a name from the tables above shows up there, deselect it first.</p>
+<p>Mole, a free tool for Terminal, clears caches as well. It deletes them at once and empties your Trash along the way, so <a href="/guides/is-mole-safe-on-mac">read what it did in our test</a> before you run it.</p>
 
 <h2>Which Caches folder are you looking at?</h2>
 <p>A Mac has several, and only the one in your home folder is meant for you to clear. The <code>~</code> makes the difference: it stands for your home folder.</p>
@@ -77,7 +78,7 @@
 <tr><th><code>/Library/Caches</code></th><td>macOS and background services, for every account on the Mac</td><td><span class="v v-keep">Leave it</span> It held 14 MB on a clean test Mac.</td></tr>
 <tr><th><code>/System/Library/Caches</code></th><td>macOS alone</td><td><span class="v v-keep">Leave it</span> Apple counts <code>/System</code> among the <a href="https://support.apple.com/en-us/102149">parts of macOS it protects</a>.</td></tr>
 <tr><th><code>~/Library/Containers/…/Data/Library/Caches</code></th><td>Apps from the App Store and many of Apple's: each has a Caches folder of its own</td><td><span class="v v-care">Your call</span> Only that inner folder. <a href="/guides/is-it-safe-to-delete-containers-folder-mac">The rest of a container is your data</a>.</td></tr>
-<tr><th><code>~/Library/Application Support</code></th><td>Some apps keep a cache here, next to your data. Adobe's <a href="/guides/is-adobe-media-cache-safe-to-delete">media cache</a> are the big one</td><td><span class="v v-care">Your call</span> Clear it in the app's settings. <a href="/guides/can-i-delete-application-support-folder">What surrounds it</a> doesn't come back.</td></tr>
+<tr><th><code>~/Library/Application Support</code></th><td>Some apps keep a cache here, next to your data. Adobe's <a href="/guides/is-adobe-media-cache-safe-to-delete">media cache</a> is the big one</td><td><span class="v v-care">Your call</span> Clear it in the app's settings. <a href="/guides/can-i-delete-application-support-folder">What surrounds it</a> doesn't come back.</td></tr>
 <tr><th><code>/private/var/folders</code></th><td>Hidden temporary files and caches of apps that are running, 471 MB on the test Mac</td><td><span class="v v-keep">Leave it</span> macOS removes old temporary files there itself.</td></tr>
 </tbody>
 </table></div>
@@ -90,7 +91,7 @@
 
 <h2>Does clearing caches make a Mac faster?</h2>
 <p>No, it makes apps slower for a while. A cache is there to save an app from downloading or working something out twice. Apple's guide for developers says an app <a href="https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html">doesn't need its cache to work, only to work faster</a>. Take it away, and the next start or the next page takes longer until it's rebuilt.</p>
-<p>There are two exceptions. A disk that's almost full does slow a Mac down: it's the <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">first cause on Apple's list</a>, and any space you free helps, from caches or elsewhere. And a damaged cache can make one app stall or show old content. Clearing that app's cache is a fair thing to try.</p>
+<p>There are two exceptions. A disk that's almost full does slow a Mac down: it's the <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">first cause on Apple's list</a>, and any space you free helps, from caches or elsewhere. And a damaged cache can make one app stall or show old content. Clearing that app's cache is a fair thing to try. Neither is a reason to clean every week, and <a href="/guides/do-you-need-a-mac-cleaner">most Macs don't need a cleaner app</a>.</p>
 
 <h2>Does a restart or safe mode clear caches?</h2>
 <p>Not the ones in <code>~/Library/Caches</code>. macOS <a href="https://www.ctrl.blog/entry/darwin-user-cache-gigabytes/">doesn't clean that folder</a> on a schedule or when it starts, so what you see there today is still there tomorrow.</p>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is Mole Safe for Mac? We Tested What It Deletes</title>
+  <meta name="description" content="Mostly yes. But mo clean deletes at once and empties your Trash. What it removed and what it left on our test Mac, and three commands to run first.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/is-mole-safe-on-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Is Mole Safe for Mac? We Tested What It Deletes">
+  <meta property="og:description" content="Mostly yes. But mo clean deletes at once and empties your Trash. What it removed and what it left on our test Mac, and three commands to run first.">
+  <meta property="og:url" content="https://kippleclean.app/guides/is-mole-safe-on-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Is Mole safe to use on a Mac?","description":"Mostly yes. But mo clean deletes at once and empties your Trash. What it removed and what it left on our test Mac, and three commands to run first.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/og.png","mainEntityOfPage":"https://kippleclean.app/guides/is-mole-safe-on-mac","articleSection":"Mac cleaners","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Is Mole safe to use on a Mac?","item":"https://kippleclean.app/guides/is-mole-safe-on-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Mole a virus?","acceptedAnswer":{"@type":"Answer","text":"No. The Terminal version is open source, so anyone can read what it does, and Homebrew offers it in its own collection. A copy from another website is a different matter: the maker lists the official places and names several fakes."}},{"@type":"Question","name":"Should I run Mole with sudo?","acceptedAnswer":{"@type":"Answer","text":"No. mo clean refuses to start that way. Mole asks for your password itself when it gets to system files, and you can press Space to skip that part."}},{"@type":"Question","name":"Can I get files back after mo clean?","acceptedAnswer":{"@type":"Answer","text":"Not from the Trash, because they never went there. Look in Time Machine or another backup. mo history shows when Mole ran, and its log names each file it removed, so at least you know what to look for."}},{"@type":"Question","name":"Is the Mole Mac app the same as the mo command?","acceptedAnswer":{"@type":"Answer","text":"No. The app with a window is a separate product from the same maker. It costs $19 once for two Macs, scans for free, and has a setting that sends caches to the Trash. The mo command is free and has no such setting for mo clean."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#cleaners">Mac cleaners</a></p>
+    <h1>Is Mole safe <span class="ac">to use on a Mac?</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#test">What did Mole delete in our test?</a><a href="#trash">What goes to the Trash, and what's gone at once?</a><a href="#first">How do I run it without regret?</a><a href="#wrong">Has it ever deleted something it shouldn't have?</a><a href="#fake">How do I know I have the real Mole?</a><a href="#who">Who is it for, and who should leave it?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Yes, for most people, if you look before you clean. In our test it removed caches and left backups, AI models and documents alone. But <code>mo clean</code> deletes at once instead of using the Trash, and it empties the Trash too, so a mistake can't be undone. Run <code>mo clean --dry-run</code> first and read the list. Get it only from Homebrew, GitHub or mole.fit, because there are fake sites. We make a rival app, so check what we say.</p></div>
+    <dl class="gfacts"><div><dt>Your documents, backups and AI models</dt><dd>Left alone in our test</dd></div><div><dt>Files in your Trash</dt><dd>Deleted for good, unless you tell it not to</dd></div><div><dt>Way back after mo clean</dt><dd>Only your own backup</dd></div><div><dt>Price</dt><dd>Terminal version free. Mac app $19 once</dd></div></dl>
+
+<h2 id="test">What did Mole delete in our test?</h2>
+<p>We filled a test Mac with the kind of things people worry about, all dated four months back, and ran <code>mo clean</code>. It removed 160 items and freed 39 GB. From our own files, these were gone:</p>
+<div class="gtable"><table>
+<thead><tr><th>What we had planted</th><th>After mo clean</th><th>Does it come back?</th></tr></thead>
+<tbody>
+<tr><th data-th="What we had planted">A file in the Trash</th><td data-th="After mo clean"><b>Gone</b></td><td data-th="Does it come back?"><b>No</b></td></tr>
+<tr><th data-th="What we had planted">Cache and log of an app that's no longer installed</th><td data-th="After mo clean">Gone</td><td data-th="Does it come back?">Not needed any more</td></tr>
+<tr><th data-th="What we had planted">Download caches of npm, pip and uv</th><td data-th="After mo clean">Gone</td><td data-th="Does it come back?">Yes, they download again</td></tr>
+<tr><th data-th="What we had planted">Xcode's DerivedData</th><td data-th="After mo clean">Gone</td><td data-th="Does it come back?">Yes, at the next build</td></tr>
+</tbody>
+</table></div>
+<p>And this is what it left alone:</p>
+<ul>
+<li>the iPhone backup</li>
+<li>the AI models of Ollama and Hugging Face</li>
+<li>drawings and notes of apps we'd deleted</li>
+<li>Xcode's archives and iPhone support files</li>
+<li>the edit history and caches of a JetBrains app, Python environments, and Playwright's browsers</li>
+<li>a contract and an old installer in Downloads</li>
+<li>a project's node_modules folder</li>
+</ul>
+<p>That's careful work. The edit history and the Python environments sit in folders named "Caches" and still don't come back once deleted. Mole knew that.</p>
+<p>The 39 GB need a word too. 38 of them were one thing: a cache of Xcode's simulators, which macOS makes again when you use them. If you don't have Xcode, expect far less than that.</p>
+
+<h2 id="trash">What goes to the Trash, and what's gone at once?</h2>
+<p>It depends on the command. This is the part to know before your first run, and <a href="https://github.com/tw93/Mole#readme">it's in the manual</a>:</p>
+<div class="gtable"><table>
+<thead><tr><th>Command</th><th>What it's for</th><th>Where files go</th></tr></thead>
+<tbody>
+<tr><th data-th="Command"><code>mo&nbsp;clean</code></th><td data-th="What it's for">Caches, logs, leftovers of deleted apps</td><td data-th="Where files go"><b>Deleted at once.</b> Empties your Trash too</td></tr>
+<tr><th data-th="Command"><code>mo&nbsp;purge</code></th><td data-th="What it's for">Build folders in your projects, such as node_modules</td><td data-th="Where files go"><b>Deleted at once,</b> after you pick them</td></tr>
+<tr><th data-th="Command"><code>mo&nbsp;installer</code></th><td data-th="What it's for">Old installers, such as .dmg files</td><td data-th="Where files go"><b>Deleted at once,</b> after you pick them</td></tr>
+<tr><th data-th="Command"><code>mo&nbsp;uninstall</code></th><td data-th="What it's for">Apps with their data</td><td data-th="Where files go">Trash</td></tr>
+<tr><th data-th="Command"><code>mo&nbsp;analyze</code></th><td data-th="What it's for">Looking for big files yourself</td><td data-th="Where files go">Trash</td></tr>
+<tr><th data-th="Command">The Mac app ($19)</th><td data-th="What it's for">The same jobs, in a window</td><td data-th="Where files go">Apps go to the Trash. Caches are deleted at once, unless <a href="https://mole.fit/docs">you change that in Settings</a></td></tr>
+</tbody>
+</table></div>
+<p>There's a reason to delete caches at once: files in the Trash still take up space, so a cleaner that uses it frees nothing until you empty it. For a cache that's fine. The Trash itself is different. Many people keep things there until they're sure.</p>
+
+<h2 id="first">How do I run it without regret?</h2>
+<ol>
+<li><b>Look in your Trash.</b> Open it in the Dock and drag out anything you still want.</li>
+<li><b>Tell Mole to leave the Trash alone,</b> if you use it as a safety net. Run this, choose Trash in the list and press Return:
+<pre><code>mo clean --whitelist</code></pre></li>
+<li><b>Do a dry run.</b> It deletes nothing and shows what would go:
+<pre><code>mo clean --dry-run</code></pre></li>
+<li><b>Read the full list.</b> What you see in the window are totals. The names of the files are in here:
+<pre><code>open ~/.config/mole/clean-list.txt</code></pre>
+Look for names of your own projects and apps. In our test the real run kept to this list, with one addition: it also ran Homebrew's own clean-up, which removes old versions of what you installed with Homebrew.</li>
+<li><b>Check that you have a backup</b> from this week. It's the only way back.</li>
+<li><b>Then clean:</b>
+<pre><code>mo clean</code></pre>
+It doesn't ask again for each item. The one question is whether it may also clean system files, and for that it wants your password. Press Space to skip them, and it cleans only your own folders. The big simulator cache in our test was on the system side.</li>
+</ol>
+<p>Afterwards, <code>mo history</code> shows what each run removed. Every file is in the log at <code>~/<wbr>Library/<wbr>Logs/<wbr>mole/<wbr>operations.<wbr>log</code>.</p>
+
+<h2 id="wrong">Has it ever deleted something it shouldn't have?</h2>
+<p>Yes. Mole is developed in the open, so its mistakes are public too. These two matter most:</p>
+<ul>
+<li><b>May 2, 2026:</b> <a href="https://github.com/tw93/Mole/issues/823"><code>mo clean</code> deleted notes that Claude Code had saved</a> about eight projects. The user had no backup. The maker fixed it a day later, and today's version leaves that folder alone.</li>
+<li><b>May 28, 2026:</b> <a href="https://github.com/tw93/Mole/issues/993"><code>mo uninstall</code> removed the desktop app Claude and took the folder of the Terminal tool with the same name</a> along. That was fixed the same day. In September it happened to somebody else, who hadn't updated Mole since.</li>
+</ul>
+<p>Two lessons from that. Update before you clean: <code>brew upgrade mole</code> if you used Homebrew, otherwise <code>mo update</code>. And if you use AI tools for coding, look for their folders in the dry run, because those tools keep new kinds of files in new places, and every cleaner has to learn about them first.</p>
+<p>The maker publishes <a href="https://github.com/tw93/Mole/blob/main/SECURITY_AUDIT.md">a security review</a> that lists what Mole must never touch. It says itself that it isn't an independent one.</p>
+
+<h2 id="fake">How do I know I have the real Mole?</h2>
+<p>There are only three official places: <a href="https://formulae.brew.sh/formula/mole">Homebrew</a>, <a href="https://github.com/tw93/Mole">github.com/tw93/Mole</a> and <a href="https://mole.fit">mole.fit</a>. The maker warns about sites that look official and aren't: molemac.com, moleapp.net, molefit.com and macmole.fit.</p>
+<p>If you have Homebrew, this gets you the real one:</p>
+<pre><code>brew install mole</code></pre>
+<p>Be careful with a line to paste into Terminal that you found anywhere else. It's <a href="/guides/do-you-need-a-mac-cleaner#fake">how Macs get infected</a> these days, and a cleaner is a favorite disguise.</p>
+
+<h2 id="who">Who is it for, and who should leave it?</h2>
+<ul>
+<li><b>A good fit:</b> you use Terminal every day, you write software, and your space goes to caches and build files. The command is free, and it knows more developer tools than our own app does.</li>
+<li><b>Think twice:</b> you've never opened Terminal, or you want to decide about each thing. The dry run is a long list of names without explanations.</li>
+<li><b>Don't expect much:</b> your space goes to photos, videos, messages or phone backups. Mole leaves those alone, which is right. <a href="/guides/mac-storage-full-but-cant-find-files">Find the big files first</a>.</li>
+</ul>
+<p class="gnote"><b>We make Kipple,</b> so compare for yourself. Kipple has a window instead of a command. It says what each thing is, whether it comes back and what you'd lose, and it moves things to the Trash. The space is free once you empty that. It knows fewer developer tools than Mole, and cleaning with it costs $27 once, where Mole's command costs nothing. Mole's $19 app is closer to ours: it has a window too, and <a href="https://mole.fit/docs">its maker says</a> it explains more than 5,000 known folders. We haven't tried that one. Looking is free in all three.</p>
+<p>Have Mole already? Start with the dry run now. It takes a minute and deletes nothing.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Is Mole a virus?</summary><p>No. The Terminal version is open source, so anyone can read what it does, and Homebrew offers it in its own collection. A copy from another website is a different matter: <a href="https://github.com/tw93/Mole#readme">the maker lists the official places</a> and names several fakes.</p></details>
+      <details><summary>Should I run Mole with sudo?</summary><p>No. <code>mo clean</code> refuses to start that way. Mole asks for your password itself when it gets to system files, and you can press Space to skip that part.</p></details>
+      <details><summary>Can I get files back after mo clean?</summary><p>Not from the Trash, because they never went there. Look in Time Machine or another backup. <code>mo history</code> shows when Mole ran, and its log names each file it removed, so at least you know what to look for.</p></details>
+      <details><summary>Is the Mole Mac app the same as the mo command?</summary><p>No. The app with a window is a separate product from the same maker. It costs $19 once for two Macs, scans for free, and has a setting that sends caches to the Trash. The <code>mo</code> command is free and has no such setting for <code>mo clean</code>.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On the night of December 24, 2026, we ran Mole 1.77.0, installed with Homebrew, on a test Mac with macOS 26.7.3. We planted 22 files and folders dated 120 days back, ran a dry run and then a real one, and looked at what was left. It ran from a script, so nobody pressed a key. Version 1.78.0 came out the day before our test and we haven't run it. We didn't run the $19 app either: what we say about it comes from its own pages. We make Kipple, which competes with Mole.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Want to see it before it goes?</b><p>Kipple is a Mac app with a window. It explains each thing it finds in plain words and moves what you remove to the Trash. Looking costs nothing.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/do-you-need-a-mac-cleaner"><b>Do you need a Mac cleaner?</b><span>Most Macs don't. When one helps, what a well-known one once deleted by mistake, and five checks to run before you let any of them near your files.</span></a>
+      <a class="gcard" href="/guides/is-it-safe-to-delete-caches-on-mac"><b>Is it safe to delete caches on a Mac?</b><span>Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.</span></a>
+      <a class="gcard" href="/guides/what-can-developers-delete-on-mac"><b>What can a developer safely delete when a Mac is full?</b><span>One table for the whole developer disk: how big each part gets, what it costs to get back, and which parts have no second copy.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
