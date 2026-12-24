@@ -1,0 +1,25 @@
+#!/bin/bash
+# For the guide about finding large files, macOS 27: eleven big things in known places, and what each way of searching finds.
+[ "$GITHUB_ACTIONS" = "true" ] && [ "$(uname)" = "Darwin" ] || { echo "This only runs on a GitHub macOS runner."; exit 1; }
+cd "$(dirname "$0")" || exit 1
+OUT="$PWD/lab.md"; SRC="$PWD"; WORK="$HOME/lab"; SHOTS="$PWD/shots"; mkdir -p "$WORK" "$SHOTS"; UI="$WORK/ui"
+limit() { local t=$1; shift; perl -e 'alarm shift; exec @ARGV' "$t" "$@"; }
+shot() { screencapture -x "$SHOTS/$1.png" 2>/dev/null; }
+S="interview|backup.zip|model.gguf|data.db|cache.bin|clip.mov|Old.fcpbundle|game.pak|pack.bin|disk.img|Installer.dmg|scan"
+prepare() { swiftc -O -o "$UI" "$SRC/ui.swift" 2>&1 | grep error; sw_vers; local H="$HOME"
+  mkdir -p "$H/Documents/Projects" "$H/Downloads" "$H/.hiddenapp" "$H/Library/Application Support/LabApp" "$H/Library/Caches/net.lab.app" "$H/Movies/Old.fcpbundle" /Users/Shared/Games "$H/Documents/scans" "$H/VMs" "$H/Documents/old"; sudo mkdir -p "/Library/Application Support/LabApp"
+  mkfile 1100m "$H/Documents/Projects/interview.mov"; mkfile 1200m "$H/Downloads/backup.zip"; mkfile 1300m "$H/.hiddenapp/model.gguf"; mkfile 1400m "$H/Library/Application Support/LabApp/data.db"; mkfile 1500m "$H/Library/Caches/net.lab.app/cache.bin"
+  mkfile 1600m "$H/Movies/Old.fcpbundle/clip.mov"; mkfile 1700m /Users/Shared/Games/game.pak; sudo mkfile 1800m "/Library/Application Support/LabApp/pack.bin"; mkfile -n 20g "$H/VMs/disk.img"; mkfile 1050m "$H/Documents/old/Installer.dmg"; touch -t 202301010101 "$H/Documents/old/Installer.dmg"
+  for i in $(seq 1 2000); do head -c 1000000 /dev/zero > "$H/Documents/scans/scan-$i.tif"; done; ls -lhs "$H/VMs/disk.img"; sleep 60; mdutil -s /System/Volumes/Data; }
+terminal() { echo "### mdfind kMDItemFSSize > 1000000000"; mdfind "kMDItemFSSize > 1000000000" | sed "s|$HOME|~|" | head -40
+  echo "### find ~ -type f -size +1G"; time (find ~ -type f -size +1G 2>/dev/null | sed "s|$HOME|~|"); echo "### the same with sizes, biggest first"; find ~ -type f -size +1G -exec du -h {} + 2>/dev/null | sort -rh | sed "s|$HOME|~|" | head -20
+  echo "### whole Data volume"; time (sudo find -x /System/Volumes/Data -type f -size +1G 2>/dev/null | head -60); echo "### folders"; time (du -hd 1 ~ 2>/dev/null | sort -rh | head -15 | sed "s|$HOME|~|"); du -hd 1 ~/Documents | sort -rh | head -8 | sed "s|$HOME|~|"; }
+finder() { open -a Finder; osascript -e 'tell application "Finder" to make new Finder window to home' ; sleep 2; "$UI" key 3 c; sleep 2; "$UI" type "size:>1GB"; sleep 6; shot find-typed; echo "### typed size:>1GB in the search field"; limit 20 "$UI" texts Finder | grep -E "$S|items|item|Searching|This Mac" | head -40
+  for _ in 1 2 3 4 5 6 7 8 9 10; do "$UI" key 51; done; sleep 1; echo "### the same with a rule"; "$UI" popup Finder "^Kind" "Other"; sleep 2; shot find-other; limit 20 "$UI" texts Finder | head -60 | cut -c1-120; "$UI" type "File Size"; sleep 2; shot find-other-size; "$UI" press Finder "File Size"; "$UI" press Finder "^OK$"; sleep 1; "$UI" popup Finder "equals" "greater"; sleep 1; "$UI" popup Finder "^KB" "^GB"; sleep 1; "$UI" type "1"; "$UI" key 36; sleep 6; shot find-rule; limit 20 "$UI" texts Finder | grep -E "$S|items|item|Searching|This Mac|File Size" | head -40
+  osascript -e 'tell application "Finder" to close windows'
+  local F="$WORK/Big files.savedSearch"; plutil -create xml1 "$F"; for q in "(kMDItemFSSize > 1000000000)" "(kMDItemFSSize > 1000000000) && (kMDItemSupportFileType = *) "; do /usr/libexec/PlistBuddy -c "Clear dict" -c "Add :CompatibleVersion integer 1" -c "Add :RawQuery string $q" -c "Add :RawQueryDict dict" -c "Add :RawQueryDict:FinderFilesOnly bool false" -c "Add :RawQueryDict:RawQuery string $q" -c "Add :RawQueryDict:SearchScopes array" -c "Add :RawQueryDict:SearchScopes:0 string kMDQueryScopeComputer" "$F" 2>&1 | tail -1; open "$F"; sleep 8; echo "### smart folder: $q"; shot "smart-$RANDOM"; limit 20 "$UI" texts Finder | grep -E "$S|items|item" | head -40; osascript -e 'tell application "Finder" to close windows'; done; }
+settings() { open "x-apple.systempreferences:com.apple.settings.Storage"; sleep 75; shot storage; limit 20 "$UI" dump "System Settings" 400 | grep -i -E "button|document" | head -60; "$UI" press "System Settings" "(?i)documents.*(info|more|show)|(info|more|show).*documents"; sleep 4; shot storage-documents
+  limit 20 "$UI" texts "System Settings" | cut -c1-200 | head -80; for t in "Large Files" "Downloads" "File Browser"; do "$UI" press "System Settings" "^$t"; sleep 4; shot "storage-$(echo $t | tr -d ' ')"; echo "### tab $t"; limit 20 "$UI" texts "System Settings" | cut -c1-200 | grep -v "^window" | head -50; done; }
+echo "# Lab results, finding large files, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d) ${GITHUB_SHA::7}" > "$OUT"
+for n in prepare terminal finder settings; do echo "== $n $(date +%T)"; { echo; echo "## $n"; echo; $n 2>&1; } | tee -a "$OUT"; cd "$SRC"; done
+for f in "$SHOTS"/*.png; do sips -Z 1500 "$f" >/dev/null 2>&1; done
