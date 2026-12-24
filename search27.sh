@@ -1,0 +1,21 @@
+#!/bin/bash
+# Second part of the big-files test, macOS 27: does typing size:>1GB into Finder's search work, how is the File size rule set, and what
+# does the Documents row in Storage settings list? The first run's typing never reached the search field.
+[ "$GITHUB_ACTIONS" = "true" ] && [ "$(uname)" = "Darwin" ] || { echo "This only runs on a GitHub macOS runner."; exit 1; }
+cd "$(dirname "$0")" || exit 1
+OUT="$PWD/lab.md"; SRC="$PWD"; WORK="$HOME/lab"; SHOTS="$PWD/shots"; mkdir -p "$WORK" "$SHOTS"; UI="$WORK/ui"
+limit() { local t=$1; shift; perl -e 'alarm shift; exec @ARGV' "$t" "$@"; }
+shot() { screencapture -x "$SHOTS/$1.png" 2>/dev/null; }
+say() { limit 20 "$UI" texts Finder | grep -v -E 'AXRadioButton as|Go Back|Go Forward' | cut -c1-160 | head -${1:-60}; }
+prepare() { swiftc -O -o "$UI" "$SRC/ui.swift" 2>&1 | grep error; sw_vers; local H="$HOME"; mkdir -p "$H/Documents/Projects" "$H/Downloads" "$H/.hiddenapp" "$H/Library/Application Support/LabApp" "$H/Library/Caches/net.lab.app" "$H/Movies" /Users/Shared/Games "$H/Documents/scans"
+  mkfile 1100m "$H/Documents/Projects/interview.mov"; mkfile 1200m "$H/Downloads/backup.zip"; mkfile 1300m "$H/.hiddenapp/model.gguf"; mkfile 1400m "$H/Library/Application Support/LabApp/data.db"; mkfile 1500m "$H/Library/Caches/net.lab.app/cache.bin"; mkfile 1700m /Users/Shared/Games/game.pak; mkfile 300m "$H/Movies/short.mov"
+  for i in $(seq 1 1500); do head -c 1000000 /dev/zero > "$H/Documents/scans/scan-$i.tif"; done; sleep 45; mdfind "kMDItemFSSize > 1000000000" | grep -v -E "Xcode|Simulator" | sed "s|$HOME|~|"; }
+typed() { local n=0; for q in "size:>1GB" "size:>1000000000" "size:>1 GB"; do n=$((n+1)); osascript -e 'tell application "Finder" to close windows' -e 'tell application "Finder" to activate' -e 'tell application "Finder" to make new Finder window to home' >/dev/null; sleep 2; "$UI" key 3 c; sleep 3; printf '%s' "$q" | pbcopy; "$UI" key 9 c; sleep 2; "$UI" key 36; sleep 9; echo "### typed: $q"; shot "typed-$n"; say 40; done; }
+rule() { osascript -e 'tell application "Finder" to close windows' -e 'tell application "Finder" to activate' -e 'tell application "Finder" to make new Finder window to home' >/dev/null; sleep 2; "$UI" key 3 c; sleep 3; "$UI" popup Finder "^Kind" "Other"; sleep 3; printf 'File Size' | pbcopy; "$UI" key 9 c; sleep 3; shot rule-1; "$UI" press Finder "in menu"; sleep 1; shot rule-2; "$UI" press Finder "^OK$"; sleep 2; echo "### after ticking In Menu"; "$UI" popup Finder "^Kind" "^File [Ss]ize"; sleep 2; shot rule-3; say 40
+  "$UI" popup Finder "(?i)^(equals|is|matches)" "(?i)greater"; sleep 1; "$UI" popup Finder "^KB" "^GB"; sleep 1; shot rule-4; limit 20 "$UI" dump Finder 400 | grep -i -E "textfield|popup" | head; "$UI" key 48; "$UI" press Finder "AXTextField"; printf '1' | pbcopy; "$UI" key 9 c; "$UI" key 36; sleep 8; shot rule-5; echo "### the rule, filled in"; say 60; }
+documents() { osascript -e 'tell application "Finder" to close windows'; open "x-apple.systempreferences:com.apple.settings.Storage"; sleep 70; shot storage; limit 20 "$UI" dump "System Settings" 400 > "$WORK/d"; grep -n -E "Show Detail|StaticText \[[0-9,]*\] (Documents|Applications|Developer|macOS)" "$WORK/d"
+  local xy; xy=$(grep -E "AXStaticText \[[0-9]+,[0-9]+\] Documents" "$WORK/d" | tail -1 | sed -E 's/.*\[[0-9]+,([0-9]+)\].*/\1/'); echo "Documents row at y=$xy"; "$UI" click 842 "$xy"; sleep 8; shot documents-open; limit 20 "$UI" texts "System Settings" | cut -c1-200 | grep -v -E "AXButton (Wi-Fi|Bluetooth|Network|VPN|Energy)" | head -70
+  for t in "Large Files" "Downloads" "Unsupported Apps" "Containers" "File Browser"; do "$UI" press "System Settings" "^$t"; sleep 6; shot "documents-$(echo $t | tr -d ' ')"; echo "### tab $t"; limit 20 "$UI" texts "System Settings" | cut -c1-200 | awk -F, '$2+0 > 380' | head -50; done; }
+echo "# Lab results, searching for big files, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d) ${GITHUB_SHA::7}" > "$OUT"
+for n in prepare typed rule documents; do echo "== $n $(date +%T)"; { echo; echo "## $n"; echo; $n 2>&1; } | tee -a "$OUT"; cd "$SRC"; done
+for f in "$SHOTS"/*.png; do sips -Z 1500 "$f" >/dev/null 2>&1; done
