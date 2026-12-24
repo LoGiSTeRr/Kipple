@@ -50,5 +50,7 @@
   {"id": "F6", "slug": "change-screenshot-name-mac", "cluster": "organize", "pillar": false, "batch": 9, "question": "How do I change the name Mac screenshots get?"},
   {"id": "F4", "slug": "ai-file-organizer-mac", "cluster": "organize", "pillar": false, "batch": 9, "question": "Which AI file organizers for Mac keep files on the Mac?"},
   {"id": "B7", "slug": "can-i-delete-dot-cache-folder-mac", "cluster": "safe", "pillar": false, "batch": 9, "question": "Can I delete the .cache folder in my Mac's home folder?"},
-  {"id": "A4", "slug": "other-volumes-in-container-mac", "cluster": "storage", "pillar": false, "batch": 9, "question": "What is \"Other Volumes in Container\" in Disk Utility?"}
+  {"id": "A4", "slug": "other-volumes-in-container-mac", "cluster": "storage", "pillar": false, "batch": 9, "question": "What is \"Other Volumes in Container\" in Disk Utility?"},
+  { "id": "A13", "slug": "can-i-delete-swap-files-sleepimage-mac", "cluster": "safe", "pillar": false, "batch": 10, "question": "Can I delete swap files and sleepimage on a Mac?" },
+  { "id": "A14", "slug": "how-much-free-space-should-a-mac-have", "cluster": "storage", "pillar": false, "batch": 10, "question": "How much free space should a Mac have?" }
 ]
