@@ -5,7 +5,8 @@ import Foundation
 ///
 /// Only apps that keep their data online, or make it again. Apps whose folder can be the only copy of something stay out,
 /// even though they get big: Signal and Viber (messages), Steam (saved games), browsers (bookmarks, passwords), Evernote and
-/// Anki (notes), OBS (scenes), Element (keys), wallets. Names and IDs come from Homebrew's cask lists (Dec 2026).
+/// Anki (notes), OBS (scenes), Element (keys), VS Code (unsaved files, local history), Loom (recordings),
+/// wallets. Names and IDs come from Homebrew's cask lists (Dec 2026).
 enum LeftoverFolders {
     struct App: Sendable {
         /// What people call it, shown as the item's title.
@@ -19,7 +20,6 @@ enum LeftoverFolders {
             ("Asana", "Asana", ["com.electron.asana"]),
             ("Canva", "Canva", ["com.canva.CanvaDesktop"]),
             ("ClickUp", "ClickUp", ["com.clickup.desktop-app"]),
-            ("Code", "Visual Studio Code", ["com.microsoft.VSCode"]),
             ("Deezer", "Deezer", ["com.deezer.deezer-desktop"]),
             ("deezer-desktop", "Deezer", ["com.deezer.deezer-desktop"]),
             ("discord", "Discord", ["com.hnc.Discord"]),
@@ -28,7 +28,6 @@ enum LeftoverFolders {
             ("Framer", "Framer", ["com.framer.electron"]),
             ("GitHub Desktop", "GitHub Desktop", ["com.github.GitHubClient"]),
             ("GitKraken", "GitKraken", ["com.axosoft.gitkraken"]),
-            ("Loom", "Loom", ["com.loom.desktop", "com.loom.desktop.native"]),
             ("Mattermost", "Mattermost", ["Mattermost.Desktop"]),
             ("Notion", "Notion", ["notion.id"]),
             ("RealtimeBoard", "Miro", ["com.electron.realtimeboard"]),

@@ -102,18 +102,18 @@ final class ScannerTests: XCTestCase {
                 try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: home.path(p).path)
             }
         }
-        for name in ["Slack", "discord", "Notion", "Code", "Figma", "Signal", "Steam", "Google", "My Notes"] {
+        for name in ["Slack", "discord", "Notion", "GitHub Desktop", "Figma", "Code", "Signal", "Steam", "Google", "My Notes"] {
             try plant("Application Support/\(name)", old)
         }
         try plant("Application Support/Spotify", Date())  // deleted last week
         try plant("Containers/Todoist", old)              // not where such a name means anything
         let culprit = Culprit(id: "l", name: "L", summary: "s", risk: .review, detector: .leftovers,
                               paths: ["~/Library/Application Support", "~/Library/Containers"])
-        let installed = InstalledAppIndex(bundleIDs: ["com.microsoft.VSCode", "com.figma.other"],
+        let installed = InstalledAppIndex(bundleIDs: ["com.github.GitHubClient", "com.figma.other"],
                                           bundleIDsByName: ["Figma": "com.figma.other"])
         let items = DiskScanner.resolveLeftovers(culprit, env: env(home, fda: true), installed: installed, claimed: []).result.items
         XCTAssertEqual(items.map(\.title).sorted(), ["Discord", "Notion", "Slack"],
-                       "not the installed ones (Code by ID, Figma by name), not the only copy of someone's messages or saved games")
+                       "not the installed ones (GitHub Desktop by ID, Figma by name), not what may be the only copy of someone's files, messages or games")
         XCTAssertEqual(items.first { $0.title == "Discord" }?.bundleID, "com.hnc.Discord")
         XCTAssertFalse(items.contains(where: \.isSuggested))
     }
