@@ -21,7 +21,7 @@ Legend: **FDA** = needs Full Disk Access to read · **Admin** = needs an adminis
 | Adobe media cache | `~/Library/Application Support/Adobe/Common/Media Cache Files`, `…/Media Cache`, `…/Peak Files` | no | no | High | Default location; users can move it inside Premiere. |
 | Homebrew | `~/Library/Caches/Homebrew` | no | no | High | |
 | npm | `~/.npm/_cacache`, `~/.npm/_npx` | no | no | High / Medium | **Changed from spec:** only `_cacache` and npx's `_npx`, not all of `~/.npm`. |
-| pnpm | `~/Library/pnpm/store`, `~/Library/Caches/pnpm` | no | no | Medium | pnpm 7+ default store on macOS. Projects' node_modules can share files with the store, so removing it may free less than shown (said in the explanation). |
+| pnpm | `~/Library/Caches/pnpm` | no | no | Medium | Only the cache. The store `~/Library/pnpm/store` is shown with uv's cache and never moved (2026-12-25): tools installed with `pnpm add -g` are links into `{storeDir}/links` ([pnpm's docs](https://pnpm.io/global-packages)), so without it they stop working. `pnpm store prune` is the safe way. |
 | Yarn | `~/Library/Caches/Yarn` | no | no | High | Classic. Berry's `~/.yarn/berry/cache` is **not** included: Plug'n'Play projects read their packages from it, so removing it breaks them until `yarn install`. |
 | pip | `~/Library/Caches/pip` | no | no | High | |
 | Gradle | `~/.gradle/caches`, `~/.gradle/wrapper/dists` | no | no | High | |

@@ -41,6 +41,17 @@ final class CatalogTests: XCTestCase {
                               "xcode-derived-data", "xcode-device-support", "xcode-extras"])
     }
 
+    /// Tools installed with `pnpm add -g` are links into pnpm's store, and uv asks not to touch its cache: Kipple shows
+    /// both with the makers' own commands and never offers to move them.
+    func testStoresThatInstalledToolsLiveInAreNeverMoved() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        for path in ["~/Library/pnpm/store", "~/.cache/uv"] {
+            let owners = catalog.culprits.filter { $0.paths.contains(path) }
+            XCTAssertEqual(owners.map(\.id), ["uv-cache"], path)
+            XCTAssertEqual(owners.first?.risk, .guideOnly, path)
+        }
+    }
+
     func testNewDetectorsAreConfiguredCarefully() throws {
         let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
         let projects = try XCTUnwrap(catalog.culprit(id: "project-build-files"))
