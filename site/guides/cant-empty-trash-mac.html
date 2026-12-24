@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mac Trash Won't Empty? What Really Blocks It, Tested</title>
+  <meta name="description" content="We put locked, open and forbidden files in the Trash to see what blocks it. The usual suspects emptied fine. What's left, and what to do about each.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/cant-empty-trash-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Mac Trash Won't Empty? What Really Blocks It, Tested">
+  <meta property="og:description" content="We put locked, open and forbidden files in the Trash to see what blocks it. The usual suspects emptied fine. What's left, and what to do about each.">
+  <meta property="og:url" content="https://kippleclean.app/guides/cant-empty-trash-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/cant-empty-trash-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-25">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why won't my Mac's Trash empty?","description":"We put locked, open and forbidden files in the Trash to see what blocks it. The usual suspects emptied fine. What's left, and what to do about each.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/cant-empty-trash-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/cant-empty-trash-mac","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Why won't my Mac's Trash empty?","item":"https://kippleclean.app/guides/cant-empty-trash-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does holding Option force the Trash to empty?","acceptedAnswer":{"@type":"Answer","text":"No. Many guides say so, but Apple describes it differently: with the Option key pressed, the warning doesn't appear. That's all it does. What couldn't be deleted before can't be deleted that way either."}},{"@type":"Question","name":"The Trash is empty, but my disk is still full. Why?","acceptedAnswer":{"@type":"Answer","text":"Often a snapshot by Time Machine still holds the files, or the space takes a while to show. We have a guide for exactly that."}},{"@type":"Question","name":"Can I get something back after emptying the Trash?","acceptedAnswer":{"@type":"Answer","text":"Only from a copy: a Time Machine backup, or a cloud service that keeps deleted files for a while. Files from iCloud Drive, for example, stay on iCloud.com for up to 30 days."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#safe">Is it safe to delete?</a></p>
+    <h1>Why won't my Mac's <span class="ac">Trash empty</span>?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#case">What does your Trash do?</a><a href="#test">What blocks the Trash, and what doesn't?</a><a href="#one">How do I find the item that blocks?</a><a href="#long">What if it says &quot;pathname is too long&quot;?</a><a href="#back">Why do deleted files come back to the Trash?</a><a href="#hangs">What if it hangs or takes forever?</a><a href="#disk">Why is it only full with a disk connected?</a><a href="#terminal">Is there a command that empties it by force?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Restart, and empty the Trash before you open anything. If one item stays, Control-click it and choose Delete Immediately, so you see which one it is and what macOS says about it. In our tests on macOS 26 and 27, locked files, open files and running apps all emptied fine. What did block the Trash was a folder nested too deep. Other causes people run into are iCloud Drive and a damaged external disk.</p></div>
+    <dl class="gfacts"><div><dt>Try first</dt><dd>Restart, then empty it before you open an app</dd></div><div><dt>Find the one that blocks</dt><dd>Control-click it, <b>Delete Immediately</b></dd></div><div><dt>It comes back</dt><dd>It's <a href="#back">an iCloud file</a>. Recover it on iCloud.com</dd></div><div><dt>Holding Option</dt><dd>Only skips the question. It forces nothing</dd></div></dl>
+
+<h2 id="case">What does your Trash do?</h2>
+<div class="gtable"><table>
+<thead><tr><th>What you see</th><th>Go to</th></tr></thead>
+<tbody>
+<tr><th data-th="What you see">One or two items stay</th><td data-th="Go to"><a href="#one">Find the item that blocks</a></td></tr>
+<tr><th data-th="What you see">"Pathname is too long"</th><td data-th="Go to"><a href="#long">Shorten the path</a></td></tr>
+<tr><th data-th="What you see">It empties, and the items come back</th><td data-th="Go to"><a href="#back">Files from iCloud Drive</a></td></tr>
+<tr><th data-th="What you see">It hangs, or counts files for hours</th><td data-th="Go to"><a href="#hangs">When it takes forever</a></td></tr>
+<tr><th data-th="What you see">It's only full while a disk is connected</th><td data-th="Go to"><a href="#disk">The Trash of that disk</a></td></tr>
+<tr><th data-th="What you see">"The disk is full"</th><td data-th="Go to"><a href="/guides/mac-disk-full-cant-delete-files">What to do when the disk is full to the last byte</a></td></tr>
+</tbody>
+</table></div>
+<p>Before you go into any of this, <b>restart your Mac and empty the Trash first thing</b>. A restart closes every program that might be holding on to a file, also those without a window. If you're lucky, you can stop reading here.</p>
+
+<h2 id="test">What blocks the Trash, and what doesn't?</h2>
+<p>Guides usually blame a locked file, an open file or missing rights. So we made one of each, put them in the Trash and chose <b>Finder › Empty Trash</b>, like you would.</p>
+<div class="gtable"><table>
+<thead><tr><th>In the Trash</th><th>What happened when we emptied it</th></tr></thead>
+<tbody>
+<tr><th data-th="In the Trash">A locked file</th><td data-th="What happened when we emptied it"><span class="v v-safe">Gone</span> macOS had asked once before, when we moved it to the Trash. <b>Continue</b> was enough</td></tr>
+<tr><th data-th="In the Trash">A document that was still open</th><td data-th="What happened when we emptied it"><span class="v v-safe">Gone</span> TextEdit kept running as if nothing had happened</td></tr>
+<tr><th data-th="In the Trash">A file another program was reading</th><td data-th="What happened when we emptied it"><span class="v v-safe">Gone</span> No question, no "in use"</td></tr>
+<tr><th data-th="In the Trash">An app that was running</th><td data-th="What happened when we emptied it"><span class="v v-safe">Gone</span> The app stayed open until we quit it</td></tr>
+<tr><th data-th="In the Trash">A disk image that was open</th><td data-th="What happened when we emptied it"><span class="v v-safe">Gone</span> The disk it had opened stayed until we ejected it</td></tr>
+<tr><th data-th="In the Trash">Files that belong to the system's own user</th><td data-th="What happened when we emptied it"><span class="v v-safe">Gone</span> Your Mac may ask for an administrator's password here</td></tr>
+<tr><th data-th="In the Trash">A file nobody has the right to delete</th><td data-th="What happened when we emptied it"><span class="v v-safe">Gone</span> The same goes for this one</td></tr>
+<tr><th data-th="In the Trash">100,000 small files</th><td data-th="What happened when we emptied it"><span class="v v-safe">Gone</span> After 7 seconds on macOS 26, and 12 on macOS 27</td></tr>
+<tr><th data-th="In the Trash">Folders inside folders, 26 levels deep</th><td data-th="What happened when we emptied it"><span class="v v-keep">Blocked</span> "Its pathname is too long". <a href="#long">Here's the way out</a></td></tr>
+</tbody>
+</table></div>
+<p>That doesn't mean nobody ever sees "in use". People do, also on recent versions. But when it happens, there's usually something behind it that you can't see: a sync service, a background program, or a disk with errors. So don't lose time hunting for the open window.</p>
+
+<h2 id="one">How do I find the item that blocks?</h2>
+<p>Don't empty everything at once. One stubborn item can stop the rest, so go one by one:</p>
+<ol>
+<li>Open the Trash. Control-click the item you suspect and choose <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac"><b>Delete Immediately</b></a>. You can select several first.</li>
+<li>Read what macOS says about the one that won't go. "In use" means a program holds it. "Permission" means it isn't yours to delete.</li>
+<li><b>In use:</b> quit the program it belongs to. If you don't know which one, restart. If it's still "in use" after that, look at <a href="#disk">where it's stored</a>.</li>
+<li><b>Permission:</b> drag it out of the Trash to the desktop, select it and press <kbd>⌘</kbd> <kbd>I</kbd>. Under <b>Sharing &amp; Permissions</b>, give yourself <b>Read &amp; Write</b>, and take the tick from <b>Locked</b> if there is one. Then try again.</li>
+</ol>
+<p>Is it a part of macOS or an old Time Machine backup? Then the block is there on purpose. Put it back. For snapshots and backups, <a href="/guides/delete-time-machine-local-snapshots">there's a proper way to delete them</a>.</p>
+
+<h2 id="long">What if it says "pathname is too long"?</h2>
+<figure><img src="/assets/guides/trash-pathname-too-long.webp" alt="A Finder dialog: Can't move a-very-long-folder-name-number-23-of-many to the Trash because its pathname is too long, with the buttons Skip, Stop and Continue" width="672" height="225" loading="lazy"><figcaption>macOS 26. The folder was in the Trash already. The message comes up anyway.</figcaption></figure>
+<p>A path is the name of a file with all the folders around it. Finder stops at about 1,000 characters. You get there with backups inside backups, or with a folder that <a href="https://apple.stackexchange.com/questions/412996/folder-wont-delete-from-trash-for-cant-delete-imageitems-because-its-pathn">seems to contain itself over and over</a>.</p>
+<p>We built such a folder, 26 levels deep and 1,116 characters long, and tried every way we knew:</p>
+<div class="gtable"><table>
+<thead><tr><th>What we tried</th><th>Did it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="What we tried"><b>Continue</b> or <b>Skip</b> in that window</th><td data-th="Did it go?"><span class="v v-keep">No</span> The whole folder was still there</td></tr>
+<tr><th data-th="What we tried"><b>Delete Immediately</b></th><td data-th="Did it go?"><span class="v v-keep">No</span> The same message, this time with only an OK button</td></tr>
+<tr><th data-th="What we tried">Shorter names for the outer folders</th><td data-th="Did it go?"><span class="v v-safe">Yes</span> Six were enough. That made the path 873 characters long</td></tr>
+<tr><th data-th="What we tried">Moving an inner folder out, then deleting both parts</th><td data-th="Did it go?"><span class="v v-safe">Yes</span> Each half was short enough on its own</td></tr>
+<tr><th data-th="What we tried">One line in Terminal</th><td data-th="Did it go?"><span class="v v-safe">Yes</span> At once. <a href="#terminal">Here's how to do it safely</a></td></tr>
+</tbody>
+</table></div>
+<p>Without Terminal, it goes like this:</p>
+<ol>
+<li>Drag the folder from the Trash to the desktop.</li>
+<li>Click it once, press Return and call it <b>1</b>. Open it and call the folder inside <b>2</b>. Go on like that for a few more.</li>
+<li>Drag folder 1 back to the Trash and empty it. If the message comes up again, shorten a few more names.</li>
+</ol>
+
+<h2 id="back">Why do deleted files come back to the Trash?</h2>
+<p>Because they're from iCloud Drive, and iCloud and your Mac don't agree on whether they're gone. You can tell by the little cloud next to the name. Emptying the Trash again doesn't settle it.</p>
+<p>One person cleaned up their iCloud Drive on a bad connection, and <a href="https://apple.stackexchange.com/questions/479427/how-can-i-empty-the-always-filled-trash-on-my-mac">two folders kept coming back</a>. Emptying, Terminal, and signing out of iCloud all did nothing. This did:</p>
+<ol>
+<li>Open <a href="https://www.icloud.com">iCloud.com</a> in your browser, sign in and open <b>Drive</b>.</li>
+<li>Select <a href="https://support.apple.com/guide/icloud/recover-deleted-files-mmae56ea1ca5/icloud"><b>Recently Deleted</b></a> in the sidebar, then the items that keep coming back, then <b>Recover</b>.</li>
+<li>Look at the Trash on your Mac. For that person, the folders were gone ten seconds later.</li>
+<li>They're back in iCloud Drive now. Once you have a good connection, delete them again.</li>
+</ol>
+<p>If you can live with them, do nothing. What you delete from iCloud Drive leaves the Trash <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac">after 30 days by itself</a>.</p>
+
+<h2 id="hangs">What if it hangs or takes forever?</h2>
+<ul>
+<li><b>Give it a moment, if there are many files.</b> In our test, 100,000 small files were gone from the built-in disk after 7 to 12 seconds. A slow external disk takes far longer.</li>
+<li><b>Old Time Machine backups are the hard case.</b> They're huge numbers of files, and macOS protects them. They don't belong in the Trash at all. If the disk holds nothing else you need, erase it in Disk Utility. That takes seconds instead of hours.</li>
+<li><b>It hangs even with a single file?</b> One person <a href="https://apple.stackexchange.com/questions/465461/filecoordinationd-is-blocking-my-trash-from-emptying-it">looked at what held the Trash</a> and found <code>filecoordinationd</code>. That's a part of macOS that keeps programs, and cloud services such as iCloud or Dropbox, from getting in each other's way. After quitting it in Terminal, the Trash emptied. A restart does the same without Terminal.</li>
+<li><b>Try another user account.</b> Someone else waited ten minutes for a single picture to go, but <a href="https://apple.stackexchange.com/questions/455572/moving-to-trash-takes-too-long-emptying-trash-takes-more-than-10-minutes-even">in a new account on the same Mac it worked fine</a>. If that's you, the cause sits in your account and not in macOS.</li>
+</ul>
+
+<h2 id="disk">Why is it only full with a disk connected?</h2>
+<p>Each disk has a Trash of its own, and the icon in the Dock shows all of them together. In our test, a file from another disk left the Trash when we ejected the disk, and was back when we connected it. The space on that disk returned only after we had emptied the Trash with the disk connected.</p>
+<p>If items on such a disk won't go, its format may be damaged. One person had a file that survived a restart and Delete Immediately, until it turned out to be on <a href="https://apple.stackexchange.com/a/221110">an external disk with errors</a>. Another had <a href="https://apple.stackexchange.com/questions/479654/why-can-t-i-delete-an-old-and-empty-iphone-backup-folder">empty folders that were "in use"</a> on two different Macs, although Disk Utility saw nothing wrong. So:</p>
+<ol>
+<li>Open Disk Utility, select the disk and click <b>First Aid</b>.</li>
+<li>If that finds nothing and the items still stay, copy what you need to another disk.</li>
+<li>Erase the disk in Disk Utility and copy your things back. If it acts up again, stop trusting it with anything important.</li>
+</ol>
+<p>A disk from a Windows PC in the NTFS format is a different story. Your Mac can read it but can't delete from it. Use a Windows PC for that.</p>
+
+<h2 id="terminal">Is there a command that empties it by force?</h2>
+<p>Yes, and it's the last thing to try, because it asks nothing and nothing comes back. A typo in it can delete your own files. So let Terminal write the path for you:</p>
+<ol>
+<li>Open Terminal and type this, with a space at the end. Don't press Return yet.
+<pre><code>rm -rf </code></pre></li>
+<li>Open the Trash and drag the one stubborn item into the Terminal window. Its path appears.</li>
+<li>Read the whole line. It has to contain <code>.Trash</code> and the name of that item, and nothing else. Then press Return.</li>
+</ol>
+<p>If it says "Operation not permitted", Terminal isn't allowed to look into the Trash. Switch it on in <b>System Settings › Privacy &amp; Security › Full Disk Access</b>, open Terminal again, and switch it off when you're done.</p>
+<p class="gnote gwarn">Don't paste a line that begins with <code>sudo rm <span class="opt">-rf</span></code> from a website. It runs with the highest rights, and one wrong character sends it to the wrong folder. And don't turn off System Integrity Protection for this. If macOS guards an item that strongly, put it back instead.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, can't force a stuck Trash to empty either. What it can do is show you what else takes space, and move what you choose to the Trash. Looking is free, and moving things with it is part of Pro, $27 once.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Does holding Option force the Trash to empty?</summary><p>No. Many guides say so, but Apple describes it differently: with the Option key pressed, <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac">the warning doesn't appear</a>. That's all it does. What couldn't be deleted before can't be deleted that way either.</p></details>
+      <details><summary>The Trash is empty, but my disk is still full. Why?</summary><p>Often a snapshot by Time Machine still holds the files, or the space takes a while to show. We have <a href="/guides/mac-storage-still-full-after-deleting-files">a guide for exactly that</a>.</p></details>
+      <details><summary>Can I get something back after emptying the Trash?</summary><p>Only from a copy: a Time Machine backup, or a cloud service that keeps deleted files for a while. Files from iCloud Drive, for example, <a href="https://support.apple.com/guide/icloud/recover-deleted-files-mmae56ea1ca5/icloud">stay on iCloud.com for up to 30 days</a>.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> We put each of these things in the Trash and emptied it on macOS 26.7.3 and 27.0.1 on December 24, 2026. The ways out for a path that's too long we tried on macOS 27.0.1. The user on our test Macs is an administrator who's never asked for a password, and System Integrity Protection was off there. So your Mac may ask for a password, or refuse, where ours didn't. The single cases are reports by the people we link to.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Trash empty, disk still full?</b><p>Kipple shows what fills your Mac and explains each thing in plain words, so you know what to put in the Trash next. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
+      <a class="gcard" href="/guides/mac-disk-full-cant-delete-files"><b>What do I do when my Mac is so full it won't delete files?</b><span>What to save before you restart, what to delete first, and the way in through Recovery if your Mac no longer starts.</span></a>
+      <a class="gcard" href="/guides/delete-time-machine-local-snapshots"><b>How do I delete Time Machine local snapshots?</b><span>Which ones can go, which ones are really your backups, and what to do when macOS refuses to delete one.</span></a>
+      <a class="gcard" href="/guides/what-can-i-delete-on-mac-to-free-up-space"><b>What can I delete on my Mac to free up space?</b><span>The whole list on one page: what can go, how big it gets, what you lose, and which of the usual suspects give no space back at all.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
