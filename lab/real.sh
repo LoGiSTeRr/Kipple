@@ -31,30 +31,31 @@ documents() {
 
 photos() {
   python3 - "$WORK/photos" "$UA" <<'P'
-import json, sys, re, urllib.parse, urllib.request, concurrent.futures as cf
+import json, sys, time, urllib.error, urllib.parse, urllib.request
 out, ua = sys.argv[1:3]
 wanted = ["sandy beach sea", "mountain landscape alps", "city skyline", "birthday cake candles", "restaurant dish plate", "flower bouquet", "pizza", "sunset over sea",
           "domestic cat", "pet dog", "ski slope skiers", "rock concert stage", "waterfall", "old castle", "car parked street", "motorcycle", "bicycle", "wedding couple",
           "fireworks", "forest path", "group of people portrait", "office desk computer", "living room", "horse field", "bird on branch", "christmas tree lights",
           "football match", "till receipt", "airplane airport", "library books", "snow street winter", "cup of coffee"]
 def ask(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": ua}), timeout=40).read()
-def pictures(q):
+    for wait in (3, 10, 25, 0):
+        time.sleep(0.6)
+        try: return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": ua}), timeout=40).read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or not wait: raise
+            time.sleep(wait)
+for q in wanted:
     p = {"action": "query", "generator": "search", "gsrsearch": q + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": 4, "prop": "imageinfo",
          "iiprop": "url|mime", "iiurlwidth": 1280, "format": "json"}
-    try: pages = json.loads(ask("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))["query"]["pages"].values()
-    except Exception as e: return [f"missing {q}: {e}"]
-    got = []
-    for n, page in enumerate(pages):
+    try: reply = json.loads(ask("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))
+    except Exception as e: print("missing", q, e); continue
+    if "query" not in reply: print("missing", q, str(reply)[:200]); continue
+    for n, page in enumerate(reply["query"]["pages"].values()):
         info = page["imageinfo"][0]
         if info["mime"] != "image/jpeg": continue
         name = f"{q.replace(' ', '-')}-{n}.jpg"
-        try: open(f"{out}/{name}", "wb").write(ask(info.get("thumburl") or info["url"])); got.append(f"{name} = {page['title']}")
-        except Exception as e: got.append(f"missing {name}: {e}")
-    return got
-with cf.ThreadPoolExecutor(3) as pool:
-    for rows in pool.map(pictures, wanted):
-        for r in rows: print(r)
+        try: open(f"{out}/{name}", "wb").write(ask(info.get("thumburl") or info["url"])); print(f"{name} = {page['title']}")
+        except Exception as e: print(f"missing {name}: {e}")
 P
 }
 
@@ -78,8 +79,10 @@ S
   (cd "$WORK/tool" && swift build 2>&1 | tail -3)
 }
 
-documents; photos > "$OUT/photo-key.txt" 2>&1 &
-tool; wait
+# "fetch" gets the files, while the tests run. Without it: names them.
+if [ "$2" = fetch ]; then documents; photos > "$OUT/photo-key.txt" 2>&1; exit 0; fi
+tool
+swift "$REPO/lab/labels.swift" "$OUT" "$WORK/photos" > "$OUT/photos.txt" 2>&1
 n=0; : > "$WORK/key"
 for f in "$WORK"/docs/*; do n=$((n+1)); cp "$f" "$WORK/in/document ($n).${f##*.}"; printf 'document (%s).%s\t%s\n' "$n" "${f##*.}" "$(basename "$f")" >> "$WORK/key"; done
 n=1000; for f in "$WORK"/photos/*.jpg; do n=$((n+1)); cp "$f" "$WORK/in/IMG_$n.JPG"; printf 'IMG_%s.JPG\t%s\n' "$n" "$(basename "$f")" >> "$WORK/key"; done

@@ -371,6 +371,7 @@ final class AIAnalysisClientTests: XCTestCase {
             ((402, #"{"ok":false,"reason":"no_credits"}"#), .noCredits(AICredits(included: 0, purchased: 0, spent: 0, remaining: 0))),
             ((429, #"{"ok":false,"reason":"slow_down"}"#), .tooBusy),
             ((503, #"{"ok":false,"reason":"not_configured"}"#), .notConfigured),
+            ((404, #"{"ok":false,"reason":"not_found"}"#), .notConfigured),   // a server from before AI analysis
             ((422, #"{"ok":false,"reason":"refused"}"#), .refused),
             ((403, #"{"ok":false,"reason":"not_this_mac"}"#), .notThisMac),
             ((403, #"{"ok":false,"reason":"inactive"}"#), .inactive),

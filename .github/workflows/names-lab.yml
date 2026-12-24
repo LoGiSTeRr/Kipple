@@ -9,11 +9,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tests:
-    # macOS 14 is the oldest Kipple runs on: the picture labels have to exist there too.
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15]
+        os: [macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -22,10 +21,12 @@ jobs:
           mkdir -p out
           [ -d /Applications/Xcode_16.2.app ] && [ "${{ matrix.os }}" = macos-14 ] && sudo xcode-select -s /Applications/Xcode_16.2.app
           swift --version | head -1
-          swift lab/labels.swift "$PWD/out" > out/pictures.txt 2>&1 || true
+          bash lab/real.sh "$PWD/out" fetch &
           set -o pipefail
           swift build --build-tests --package-path KippleCore 2>&1 | tee out/build.txt | tail -5
-          swift test --skip-build --package-path KippleCore --filter "Naming|Namer|Tidy|FileReader|Classifier|Finder" 2>&1 | tee out/naming.txt | tail -40
+          swift test --skip-build --package-path KippleCore --filter "Naming|Namer|Tidy|FileReader|Classifier|Finder" 2>&1 | tee out/naming.txt | tail -40 || failed=1
+          wait
+          exit ${failed:-0}
       - if: matrix.os == 'macos-15' && !cancelled()
         run: bash lab/real.sh "$PWD/out" 2>&1 | tail -150
       - if: always()

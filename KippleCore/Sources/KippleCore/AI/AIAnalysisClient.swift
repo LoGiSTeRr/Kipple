@@ -142,7 +142,7 @@ public actor AIAnalysisClient: AIAnalyzing {
             // The server sends the balance along; without it, all that's known is that there isn't enough.
             return .noCredits(credits ?? AICredits(included: 0, purchased: 0, spent: 0, remaining: 0))
         case (429, _): return .tooBusy
-        case (503, _): return .notConfigured
+        case (503, _), (404, "not_found"?): return .notConfigured   // 404: a server from before AI analysis
         case (422, _): return .refused
         case (404, "unknown_key"?): return .unknownKey
         case (404, "unknown_code"?): return .unknownCode

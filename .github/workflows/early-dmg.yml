@@ -1,8 +1,8 @@
 name: Early DMG
 
 # A download for before the Apple Developer account is ready: the Release app, ad-hoc signed and not notarized, so the
-# first open goes through System Settings › Privacy & Security › Open Anyway. Real license keys work, AI analysis is
-# left out (KIPPLE_NO_AI), and its version is below 1.0.0, so the signed release arrives as an update.
+# first open goes through System Settings › Privacy & Security › Open Anyway. It's the full app: real license keys
+# work, and AI analysis is in it. Its version is below 1.0.0, so the signed release arrives as an update.
 #
 # Push to the branch `early-dmg`:
 #   1. An ordinary commit builds and tests the DMG and puts it, with logs and pictures, on the branch `early-dmg-out`.
@@ -16,8 +16,8 @@ permissions:
   contents: write
 
 env:
-  VERSION: "0.9.0"
-  BUILD_NUMBER: "900"
+  VERSION: "0.9.1"
+  BUILD_NUMBER: "901"
 
 jobs:
   build:
@@ -40,7 +40,6 @@ jobs:
           xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Release \
             -destination 'generic/platform=macOS' -derivedDataPath build/Early \
             CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO \
-            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) KIPPLE_NO_AI' \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" build > out/build.log 2>&1 \
             || { grep -E 'error:' out/build.log | sort -u | head -50; exit 1; }
           APP=build/Early/Build/Products/Release/Kipple.app
@@ -88,15 +87,15 @@ jobs:
           perl -e 'alarm 20; exec @ARGV' screencapture -x out/first-open.png || true
           pkill -x Kipple || true
 
-      - name: Pictures of the screens that change without AI analysis
+      - name: Pictures of the screens
         run: |
           xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Debug \
             -destination 'platform=macOS' -derivedDataPath build/DebugData \
             CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO \
-            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG KIPPLE_NO_AI' build > out/build-debug.log 2>&1 \
+            build > out/build-debug.log 2>&1 \
             || { grep -E 'error:' out/build-debug.log | sort -u | head -50; exit 1; }
           mkdir -p out/screens
-          KIPPLE_RENDER_ONLY="02-,03-,04-,04b,04e,13,25-,25b,24b" KIPPLE_RENDER_SCREENSHOTS="$PWD/out/screens" \
+          KIPPLE_RENDER_ONLY="02-,03-,04-,04b,04e,13,17-,18-,20-,24-,24b,24f,24j,25-,25b" KIPPLE_RENDER_SCREENSHOTS="$PWD/out/screens" \
             perl -e 'alarm 420; exec @ARGV' build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple \
             -ApplePersistenceIgnoreState YES > out/screens.log 2>&1
           ls out/screens

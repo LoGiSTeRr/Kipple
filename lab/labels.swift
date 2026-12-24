@@ -8,7 +8,7 @@ try labels.joined(separator: "\n").write(toFile: CommandLine.arguments[1] + "/la
 print("\(labels.count) labels")
 
 var pictures: [String] = []
-for root in ["/Library/User Pictures", "/System/Library/Desktop Pictures", "/System/Library/Screen Savers/Default Collections"] {
+for root in CommandLine.arguments.dropFirst(2) {
     guard let walk = FileManager.default.enumerator(atPath: root) else { continue }
     for case let path as String in walk where ["heic", "jpg", "jpeg", "png", "tif", "tiff"].contains((path as NSString).pathExtension.lowercased()) {
         pictures.append(root + "/" + path)
