@@ -21,7 +21,7 @@
     { "q": "Should I make a Time Machine backup first?", "a": "Not while the disk is full. Time Machine makes a snapshot on the Mac when it backs up, and in <a href=\"https://forums.macrumors.com/threads/time-machine-backup-filled-internal-disk.2412142/\">one report</a> the disk filled up during the first backup in a long time. Copy the important folders by hand. Run the backup as soon as there's room again." }
   ],
   "related": ["mac-storage-still-full-after-deleting-files", "delete-time-machine-local-snapshots", "why-is-system-data-so-big-on-mac", "mac-storage-full-but-cant-find-files"],
-  "checked": "On December 24, 2026, we read the steps and menu names in Apple's current articles and its guides for macOS 15, 26 and 27. Option-Command-Delete isn't in Apple's list of shortcuts, so that one comes from Macworld. The same day we filled a test Mac with macOS 26.7.3, and a small test disk, until not even one line of text could be saved, and tried what still works. It was a healthy Mac that had just been full for a minute, so yours may refuse more. We didn't restart it while it was full. What happens then comes from people it happened to, between 2018 and 2024, and from Eclectic Light's tests on macOS 26.6.2, all linked in the text. We haven't run the Terminal commands in Recovery.",
+  "checked": "On December 24, 2026, we read the steps and menu names in Apple's current articles and its guides for macOS 15, 26 and 27. Option-Command-Delete isn't in Apple's list of shortcuts, so that one comes from Macworld, and it worked in our test. The same day we filled a test Mac with macOS 26.7.3, and a small test disk, until not even one line of text could be saved, and tried what still works. It was a healthy Mac that had just been full for a minute, so yours may refuse more. Clicking Continue, Option-Command-Delete, emptying the Trash and copying files off were tried on the small disk only, while the Mac itself had room. We didn't restart the Mac while it was full. What happens then comes from people it happened to, between 2018 and 2024, and from Eclectic Light's tests on macOS 26.6.2, all linked in the text. We haven't run the Terminal commands in Recovery.",
   "cta": { "h": "For later: what filled it?", "p": "Don't install anything while the disk is full, not even Kipple. Once your Mac has a few gigabytes free, it shows what's taking the space and what can go. Looking is free." }
 }
 -->
@@ -47,7 +47,7 @@
 <p>Pause downloads, exports, game updates and a running Time Machine backup. Save open documents to an external disk if your own won't take them. Then quit every app you don't need. When memory runs short, macOS uses the disk instead, so this can give a little back.</p>
 
 <h3>2. Copy what you can't lose</h3>
-<p>This should work even with nothing free, because copying only reads from the full disk. One person in your spot moved <a href="https://news.ycombinator.com/item?id=39927311">everything onto a new SSD</a>, and it didn't seem to use any space on the Mac.</p>
+<p>This works even with nothing free, because copying only reads from the full disk. It did in our test, and one person in your spot moved <a href="https://news.ycombinator.com/item?id=39927311">everything onto a new SSD</a> that way.</p>
 <ul>
 <li><b>With an external disk:</b> drag the folders onto it in Finder. Open a few of the copies to be sure.</li>
 <li><b>Without one:</b> send the most important files to a phone or another Mac with AirDrop, or upload them in the browser.</li>
@@ -59,8 +59,8 @@
 
 <h3>4. Delete one big file</h3>
 <p><span class="v v-care">Can't be undone</span> Pick something you can get again, like an installer, a film or a game download. It should have 100 MB or more, because <a href="#works">a few small files don't help</a>. In Downloads, choose <b>View › as List</b> and click <b>Size</b> to bring the biggest to the top. Select one file, press <kbd>Option</kbd> <kbd>Command</kbd> <kbd>Delete</kbd> and confirm. That skips the Trash. You can also hold <kbd>Option</kbd> while you open the <b>File</b> menu and choose <a href="https://www.macworld.com/article/227017/how-to-delete-items-instantly-or-selectively-from-trash.html"><b>Delete Immediately</b></a>.</p>
-<p>The Trash is no safety net right now. On our full test Mac, Finder didn't move a file there. It asked if the file should be "deleted immediately", with the buttons <b>Stop</b> and <b>Continue</b>. Read the file's name before you click <b>Continue</b>. Eclectic Light, a site that has tested Mac disks for years, says macOS may also <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">delete at once what you move there</a>.</p>
-<p><b>If the Trash won't empty,</b> open it, Control-click a single item and choose <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac"><b>Delete Immediately</b></a>. The name is the same in macOS 15, 26 and 27. One item may get through where <b>Empty</b> fails.</p>
+<p>The Trash is no safety net right now. On our full test Mac, Finder didn't move a file there. It asked if the file should be "deleted immediately", with the buttons <b>Stop</b> and <b>Continue</b>. Read the file's name before you click <b>Continue</b>, because that deletes it for good. Eclectic Light, a site that has tested Mac disks for years, says macOS may also <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">delete at once what you move there</a>.</p>
+<p><b>If the Trash won't empty,</b> although it did on our full test disk, open it, Control-click a single item and choose <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac"><b>Delete Immediately</b></a>. The name is the same in macOS 15, 26 and 27. One item may get through where <b>Empty</b> fails.</p>
 <p><b>If a file goes but the free space doesn't move,</b> stop deleting. A snapshot is probably holding it, and that's the next step. Or it was only a copy that <a href="#works">shares its space</a> with another file.</p>
 
 <h3 id="snapshots">5. Delete old snapshots</h3>
@@ -146,8 +146,10 @@ ls -lhrS</code></pre>
 <div class="gtable"><table>
 <thead><tr><th>What we did</th><th>What happened</th></tr></thead>
 <tbody>
-<tr><th>Deleted a file at once, without the Trash</th><td><b>Worked</b> every time, for big and small files</td></tr>
-<tr><th>Moved a file to the Trash in Finder</th><td>Finder asked to <b>delete it immediately</b> instead</td></tr>
+<tr><th>Deleted a file at once, in Finder and in Terminal</th><td><b>Worked</b> every time, for big and small files</td></tr>
+<tr><th>Moved a file to the Trash in Finder</th><td>Finder asked to <b>delete it immediately</b> instead. After <b>Continue</b>, its space was free again</td></tr>
+<tr><th>Emptied the Trash, with a 300 MB file in it</th><td><b>Worked</b></td></tr>
+<tr><th>Copied files to another disk</th><td><b>Worked</b></td></tr>
 <tr><th>Let an app move a file to the Trash</th><td><b>Failed:</b> "there isn't enough space"</td></tr>
 <tr><th>Emptied a file from Terminal and kept its name</th><td><b>Failed:</b> "No space left on device"</td></tr>
 <tr><th>Deleted a copy that was made in Finder</th><td>Worked, but <b>freed nothing.</b> The copy <a href="/guides/does-deleting-duplicates-free-up-space-mac">shares its space with the original</a></td></tr>
