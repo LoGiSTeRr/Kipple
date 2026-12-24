@@ -22,7 +22,7 @@
     { "q": "Can I delete everything in Documents?", "a": "No. Nothing in this row is junk just because it's in this row. It's where your own files are, and some of the hidden folders hold settings and keys. Take it one folder at a time, biggest first." }
   ],
   "related": ["mac-storage-full-but-cant-find-files", "find-large-files-on-mac", "what-is-this-folder-on-my-mac", "can-i-delete-everything-in-downloads-folder-mac"],
-  "checked": "On December 24, 2026, we put files of a known size into 14 places on a test Mac with macOS 27.0.1, and read the rows in Storage settings before and after. The picture and what we say about the window come from another Mac with the same system. It had many programming tools on it, so your row is probably made of other things. What Apple says about the row is in its guide for macOS 27, read the same day. We haven't measured macOS 15 and 26.",
+  "checked": "On December 24, 2026, we put files of a known size into 14 places on a test Mac with macOS 27.0.1, and read the rows in Storage settings before and after. The picture and what we say about the window come from two more Macs with the same system, one of them on December 25. They had many programming tools on them, so your row is probably made of other things. What Apple says about the row is in its guide for macOS 27, read the same day. We haven't measured macOS 15 and 26.",
   "cta": { "h": "See the hidden part by name", "p": "Kipple goes through your home folder, hidden folders included, and says in plain words what the known ones are and whether they come back. Looking is free." }
 }
 -->
@@ -38,7 +38,7 @@
 <tr><th>Library, Application Support</th><td><span class="v v-keep">No</span> It went to the row Applications</td></tr>
 <tr><th>Library, Caches</th><td><span class="v v-keep">No</span> It went to the row System Data</td></tr>
 <tr><th>The Trash</th><td><span class="v v-keep">No</span> It has a row of its own</td></tr>
-<tr><th>Users, Shared</th><td><span class="v v-keep">No</span> That's the row Other Users &amp; Shared</td></tr>
+<tr><th>Users, Shared</th><td><span class="v v-keep">No</span> That's the row <a href="/guides/other-users-and-shared-mac-storage">Other Users &amp; Shared</a></td></tr>
 </tbody>
 </table></div>
 <p>So if you once installed something for programming or AI, or moved a video project to your Mac for a week, it's all in this row. It's also why tidying up the Documents folder often changes so little.</p>
@@ -46,7 +46,8 @@
 <h2 id="window">Why can't I find it in the window?</h2>
 <p>Because the window that opens behind the ⓘ shows less than the row counts. Here's one of our test Macs. The row says 19.87 GB. Everything in the list adds up to about 5.</p>
 <figure><img src="/assets/guides/storage-documents-file-browser.webp" alt="The Documents window in Storage settings on macOS 27 with the tab File Browser: 19.87 GB at the top, and below it Documents 2.66 GB, Downloads 1.26 GB, Movies 314.6 MB and other folders that together come to about 5 GB" width="879" height="691" loading="lazy"><figcaption>macOS 27. The other 15 GB are in folders this list doesn't mention.</figcaption></figure>
-<p>Most of the missing part was in folders whose names start with a dot, such as <code>.dotnet</code>. Finder hides those, and so does this list. One folder of almost 6 GB with a normal name wasn't there either, and we can't say why. So don't take the list as complete. <b>Large Files</b> has gaps of its own:</p>
+<p>Most of the missing part was in folders whose names start with a dot, such as <code>.dotnet</code>. Finder hides those, and so does this list. One folder of almost 6 GB with a normal name was missing too.</p>
+<p>On a second Mac we added everything up. The home folder without Library came to 25.83 GB, and the row said 25.82. The list showed 14.8 GB of that. This time the other 11 GB were only in folders with a dot. When we deleted one of them, 3.5 GB big, the row shrank by the same amount. So don't take the list as complete. <b>Large Files</b> has gaps of its own:</p>
 <ul>
 <li><b>It shows single files.</b> We had a folder with 1,500 scans of 1 MB each. That's 1.5 GB, and it wasn't there, because no single scan is large.</li>
 <li><b>It leaves out hidden folders too.</b> A file of 1.36 GB in one of them didn't show up.</li>

@@ -7,7 +7,7 @@
   "pillar": true,
   "order": 1,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "answer": "Because the big things are rarely in Documents, Desktop or Downloads. They're in places Finder hides, such as your Library folder, outside your own folder, or inside one item, like a photo library or Windows in Parallels. Finder's search can miss them, and folders show no size until you ask for it. Open System Settings › General › Storage, see which row is the biggest, and look where that row points.",
   "facts": [
     ["Look first", "The biggest row in <b>System Settings › General › Storage</b>"],
@@ -44,7 +44,7 @@
 <tr><th>iCloud Drive</th><td>Files in iCloud Drive, sometimes with your Desktop and Documents</td><td>Control-click what you don't need on this Mac and choose <a href="https://support.apple.com/guide/mac-help/work-with-folders-and-files-in-icloud-drive-mchl1a02d711/mac"><b>Remove Download</b></a>. It stays in iCloud. No such command? <a href="/guides/does-icloud-drive-take-up-space-on-mac#missing">Here's what to turn on first</a></td></tr>
 <tr><th>Music Creation</th><td>Sounds and loops for GarageBand, Logic and MainStage</td><td>Click ⓘ and <a href="/guides/delete-garageband-logic-sound-library">delete them there</a>. You can <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">download them again later</a></td></tr>
 <tr><th>Music, TV, Podcasts, Books</th><td>What you downloaded in those apps</td><td>Click ⓘ, or remove the downloads in the app</td></tr>
-<tr><th>Other Users &amp; Shared</th><td>Other people's accounts, and a folder everybody shares. You can't delete anything from this row</td><td><a href="#users">How to look in there</a></td></tr>
+<tr><th>Other Users &amp; Shared</th><td>Other people's accounts, and a folder everybody shares. Apps put big things in there too. You can't delete anything from this row</td><td><a href="/guides/other-users-and-shared-mac-storage">What's in it, and what can go</a></td></tr>
 <tr><th>System Data</th><td>Whatever is left over. There's no ⓘ to look inside</td><td><a href="/guides/why-is-system-data-so-big-on-mac">What people found behind that gray bar</a></td></tr>
 <tr><th>Developer</th><td>Part of what Xcode keeps</td><td><a href="/guides/how-to-delete-old-ios-simulators">Remove old iOS simulators</a>. Most of their space may sit in System Data</td></tr>
 <tr><th>macOS</th><td>The system itself, with Apple Intelligence</td><td>Leave it. On macOS 15 and 26 you can turn off Apple Intelligence. On macOS 27 there's no switch for it, and <a href="/guides/apple-intelligence-storage-macos-27">you may get only part of its space back</a></td></tr>
@@ -99,7 +99,7 @@
 </table></div>
 
 <h2 id="users">Could it be in someone else's account?</h2>
-<p>Yes, and you can't simply look. macOS keeps other people's folders closed to you, <a href="https://daisydiskapp.com/guide/4/en/Restricted/">even if you're the administrator</a>, so they can seem empty when they're full. The row Other Users &amp; Shared gives you the size. For the rest, open Macintosh HD and then <b>Users</b>:</p>
+<p>Yes, and you can't simply look. macOS keeps other people's folders closed to you, <a href="https://daisydiskapp.com/guide/4/en/Restricted/">even if you're the administrator</a>, so they can seem empty when they're full. The row Other Users &amp; Shared gives you the size, but only of accounts that still exist. When we deleted one and kept its folder, <a href="/guides/other-users-and-shared-mac-storage#moved">its files moved to System Data</a>. So open Macintosh HD and then <b>Users</b>, and look for these:</p>
 <ul>
 <li><b>A folder with a person's name.</b> If they still use the Mac, <a href="https://support.apple.com/en-us/102624">Apple's advice</a> is to ask them to log in and clean up there. If the account is gone and the folder isn't, somebody chose to keep it.</li>
 <li><b>Deleted Users.</b> When you delete an account, macOS offers to save its home folder, and <a href="https://support.apple.com/guide/mac-help/delete-a-user-or-group-mchlp1557/mac">the copy ends up here</a>. Someone deleted an account nobody used to make room, chose to save its folder, and <a href="https://forums.macrumors.com/threads/deleting-a-home-folder.2102935/">got no space back</a>.</li>

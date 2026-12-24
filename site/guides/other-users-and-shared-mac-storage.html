@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Is Other Users &amp; Shared in Mac Storage?</title>
+  <meta name="description" content="It's everyone else's files on your Mac, plus one folder that apps like to fill. What we measured, why Finder says zero, and how to get the space back.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/other-users-and-shared-mac-storage">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="What Is Other Users &amp; Shared in Mac Storage?">
+  <meta property="og:description" content="It's everyone else's files on your Mac, plus one folder that apps like to fill. What we measured, why Finder says zero, and how to get the space back.">
+  <meta property="og:url" content="https://kippleclean.app/guides/other-users-and-shared-mac-storage">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/other-users-and-shared-mac-storage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-25">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What is Other Users & Shared in my Mac's storage?","description":"It's everyone else's files on your Mac, plus one folder that apps like to fill. What we measured, why Finder says zero, and how to get the space back.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/other-users-and-shared-mac-storage.jpg","mainEntityOfPage":"https://kippleclean.app/guides/other-users-and-shared-mac-storage","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"What is Other Users & Shared in my Mac's storage?","item":"https://kippleclean.app/guides/other-users-and-shared-mac-storage"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do I have this row if I'm the only user?","acceptedAnswer":{"@type":"Answer","text":"Because apps use the Shared folder too. It's there on every Mac, and some apps put their big files in it so that every account can use them. Here are the usual ones."}},{"@type":"Question","name":"Why don't I see the row at all?","acceptedAnswer":{"@type":"Answer","text":"Because there's almost nothing to show. When there was no other account and we emptied the Shared folder on our test Macs, the whole row disappeared."}},{"@type":"Question","name":"Is it the same as Other Users on an older Mac?","acceptedAnswer":{"@type":"Answer","text":"It seems so. macOS 13 called it Other Users, and the Shared folder was already counted in it."}},{"@type":"Question","name":"Does it get smaller when I clear caches?","acceptedAnswer":{"@type":"Answer","text":"Not when you clear your own. The caches in your Library folder count as System Data. This row only has what lies outside your account."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
+    <h1>What is <span class="ac">Other Users &amp; Shared</span> in my Mac's storage?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#counts">What does this row really count?</a><a href="#look">How do I see what takes the space?</a><a href="#what">What's in the Shared folder, and can it go?</a><a href="#delete">How do I get the space of an old account back?</a><a href="#empty">The row is huge, but I can't find anything</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>It's what lies next to your own home folder: the other accounts on this Mac, and a folder called Shared that every account can use. Apps put big things in Shared, so you can have this row even if nobody else uses your Mac. You can't delete any of it in Storage settings, so look at Shared in Finder first. For another person's account, Finder may say zero bytes when it's full. One line in Terminal shows the real size.</p></div>
+    <dl class="gfacts"><div><dt>What it counts</dt><dd><a href="#counts">Other accounts, the Shared folder and saved accounts</a></dd></div><div><dt>Where that is</dt><dd>Macintosh HD › Users</dd></div><div><dt>Only you use this Mac?</dt><dd>Then it's most likely <a href="#what">something in Shared</a></dd></div><div><dt>What it leaves out</dt><dd><a href="#moved">The folder of a deleted account</a>. That's in System Data</dd></div></dl>
+
+<h2 id="counts">What does this row really count?</h2>
+<p>Apple says it contains <a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">files created and modified, or shared by other user accounts</a>. That leaves questions open, so we tried it. We made a second account on test Macs, put files of a known size in different places, and read the row.</p>
+<div class="gtable"><table>
+<thead><tr><th>What we put there</th><th>In this row?</th></tr></thead>
+<tbody>
+<tr><th data-th="What we put there">1 GB in the Shared folder</th><td data-th="In this row?"><span class="v v-safe">Yes</span> No matter which account it came from</td></tr>
+<tr><th data-th="What we put there">2 GB in another person's account</th><td data-th="In this row?"><span class="v v-safe">Yes</span></td></tr>
+<tr><th data-th="What we put there">1.6 GB in the folder Deleted Users</th><td data-th="In this row?"><span class="v v-safe">Yes</span> That's where macOS saves an account you remove, if you ask it to</td></tr>
+<tr><th data-th="What we put there">4 GB in a home folder whose account is gone</th><td data-th="In this row?"><span class="v v-keep">No</span> It was counted as <a href="/guides/why-is-system-data-so-big-on-mac">System Data, like many other things nobody expects there</a></td></tr>
+<tr><th data-th="What we put there">0.5 GB in Shared, in a folder that only the other person may open</th><td data-th="In this row?"><span class="v v-keep">No</span></td></tr>
+</tbody>
+</table></div>
+<h3 id="moved">The row can shrink without freeing anything</h3>
+<p>Then we deleted the second account and let macOS keep its home folder, which is one of the choices it offers. The row fell from 3.15 to 1.05 GB. It looked as if we'd won 2 GB, but the free space hadn't changed. The files were all still there, only now they were counted as System Data.</p>
+<p>So a small row doesn't mean that nobody else's files are on your Mac. If someone deleted an account here years ago, <a href="#look">look in the folder Users</a>.</p>
+
+<h2 id="look">How do I see what takes the space?</h2>
+<p>Not in Storage settings. Most rows there have an ⓘ to click, and this one doesn't. Go to the folder instead:</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, enter <code>/Users</code> and press Return.</li>
+<li>Look at the names. One is your own home folder, and it isn't part of this row. <b>Shared</b> is on every Mac. <b>Deleted Users</b> is only there if an account was saved. Every other name is an account, or what's left of one.</li>
+<li>Click <b>Shared</b> once and press <kbd>Command</kbd> <kbd>I</kbd>. Compare its size with the row. Almost the same? Then <a href="#what">everything is in there</a>.</li>
+<li>Much smaller than the row? Then the rest is in another account or in <b>Deleted Users</b>.</li>
+</ol>
+<h3 id="size">Don't trust Finder's size for another account</h3>
+<p>macOS keeps other people's folders closed to you, even if you're the administrator. Finder counts only what it can open. We asked it for the size of an account with 2.2 GB in it, and it said <b>Zero bytes</b>.</p>
+<figure><img src="/assets/guides/finder-other-account-closed.webp" alt="Finder window of another person's home folder on macOS 27: Desktop, Documents, Downloads, Library, Movies, Music and Pictures all carry a red sign, only Public doesn't" width="1168" height="373" loading="lazy"><figcaption>Another person's home folder on macOS 27. A red sign means it's closed to you.</figcaption></figure>
+<p>There are two ways to the real size. The simple one: take the size of the row and subtract Shared. What's left belongs to the other accounts, saved ones included. The exact one is a line in Terminal:</p>
+<pre><code>sudo du -sh /Users/*</code></pre>
+<p>It lists every folder in Users with its size, and it changes nothing. <code>sudo</code> means that it may look everywhere, so macOS asks for your password. Nothing appears while you type it. That's normal. It can take a few minutes. If you see <b>Operation not permitted</b>, macOS kept Terminal out of some folders, and those are missing from the number.</p>
+
+<h2 id="what">What's in the Shared folder, and can it go?</h2>
+<p>Open <b>Shared</b> and choose <b>View › as List</b>. Under <b>View › Show View Options</b>, tick <b>Calculate all sizes</b>, then click <b>Size</b> to sort. These are the usual finds:</p>
+<div class="gtable"><table>
+<thead><tr><th>What you find</th><th>What it is</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="What you find">Epic Games</th><td data-th="What it is">Unreal Engine and games. People went looking for <a href="https://forums.unrealengine.com/t/how-to-uninstall-ue5-on-mac/591202">18 GB</a> and <a href="https://forums.unrealengine.com/t/where-is-ue5-4-installed-on-macbook-pro-m2/1894091">54 GB</a> because it isn't in Applications</td><td data-th="Can it go?"><span class="v v-safe">Yes</span> if you don't use it. Remove it under <b>Library</b> in the Epic Games Launcher. You can download it again</td></tr>
+<tr><th data-th="What you find">Parallels</th><td data-th="What it is"><a href="https://kb.parallels.com/en/9303">A Windows or Linux computer</a> that several accounts share. Its name ends in <code>.pvm</code></td><td data-th="Can it go?"><span class="v v-care">Your call</span> Everything saved in that Windows goes with it. Start it and look first</td></tr>
+<tr><th data-th="What you find">Native Instruments, or names of instruments</th><td data-th="What it is">Sound libraries. Native Access <a href="https://community.native-instruments.com/discussion/comment/108924">puts them here</a></td><td data-th="Can it go?"><span class="v v-care">In the app</span> Your music projects need the ones they use. Remove or move them with Native Access, not in Finder</td></tr>
+<tr><th data-th="What you find">Relocated Items, Previously Relocated Items</th><td data-th="What it is"><a href="https://support.apple.com/en-us/101400">What a macOS update couldn't put back</a>. Mostly a few small settings. Someone else found <a href="https://www.macrumors.com/guide/relocated-items/">about 300 GB of their own files</a> in it</td><td data-th="Can it go?"><span class="v v-care">Look first</span> There's a PDF inside that explains it. Tiny? Then leave it. Big? Then it's something of yours</td></tr>
+<tr><th data-th="What you find">Adobe, Red Giant and other app names</th><td data-th="What it is"><a href="https://everywherefast.com/blog/users-shared-folder-mac">Licenses and shared settings</a>, rarely big</td><td data-th="Can it go?"><span class="v v-keep">Keep</span> while you use the app, or it may ask you to sign in again</td></tr>
+<tr><th data-th="What you find">Photos, videos, documents</th><td data-th="What it is">Someone on this Mac put them there for the others</td><td data-th="Can it go?"><span class="v v-care">Ask first</span> It may be the only copy</td></tr>
+</tbody>
+</table></div>
+<p>Put things in the Trash rather than deleting them for good, and open your apps once before you empty it. Leave the folder <b>Shared</b> itself where it is. It's part of macOS, and apps expect it.</p>
+
+<h2 id="delete">How do I get the space of an old account back?</h2>
+<p class="gnote gwarn"><b>First make sure nothing in it is needed.</b> Log in to that account, look through it, and copy what matters to an external disk. Photos, messages and documents that aren't in iCloud may exist nowhere else.</p>
+<ol>
+<li>Log out of the old account. macOS won't delete one that's in use.</li>
+<li>In your own account, open <b>System Settings › Users &amp; Groups</b> and click the ⓘ next to the name. You have to be an administrator.</li>
+<li>Click <b>Delete User</b>. macOS asks <a href="https://support.apple.com/guide/mac-help/delete-a-user-or-group-mchlp1557/mac">what should happen to the home folder</a>. This choice decides whether you get any space:</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>Your choice</th><th>Do you get space?</th><th>What stays</th></tr></thead>
+<tbody>
+<tr><th data-th="Your choice">Save the home folder in a disk image</th><td data-th="Do you get space?"><span class="v v-keep">Hardly</span> One person deleted an account to make room and <a href="https://forums.macrumors.com/threads/deleting-a-home-folder.2102935/">got nothing back</a></td><td data-th="What stays">One big file in <b>Deleted Users</b>, still in this row</td></tr>
+<tr><th data-th="Your choice">Don't change the home folder</th><td data-th="Do you get space?"><span class="v v-keep">No</span></td><td data-th="What stays">The whole folder in <b>Users</b>, now under System Data</td></tr>
+<tr><th data-th="Your choice">Delete the home folder</th><td data-th="Do you get space?"><span class="v v-safe">Yes</span> All of it</td><td data-th="What stays">Nothing. It can't be undone</td></tr>
+</tbody>
+</table></div>
+<p>Was the account deleted long ago, but its folder or a disk image is still there? Then somebody made one of the first two choices. Apple also says to <a href="https://support.apple.com/en-us/102624">check the Users folder for data of deleted users</a>. When you're sure nobody needs it, put it in the Trash. macOS asks for your password, because it isn't yours. The space comes back when you empty the Trash.</p>
+<p>If the other person still uses the Mac, don't delete anything for them. Ask them to log in and tidy up in their own account. <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">The same list works there</a>.</p>
+
+<h2 id="empty">The row is huge, but I can't find anything</h2>
+<p>Then Finder is probably hiding it from you, as above. In 2024, somebody's row said 261 GB while <a href="https://apple.stackexchange.com/questions/475338">Finder counted about 1 GB in Users</a>. They had moved everything over from an old Mac, and that can bring old accounts along. They erased the new Mac without ever finding out what it was. You don't have to: <a href="#size">the line for Terminal</a> would probably have shown whose folder it was. And if nothing in Users is big, <a href="/guides/mac-storage-full-but-cant-find-files">here's where else to look</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, is no help with this row. It looks at your own account, and doesn't open other people's folders or the Shared one. For the big things in your own home folder it's quick: it lists them by name and says which come back. Looking is free. Cleaning up with it is part of Pro, $27 once.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Why do I have this row if I'm the only user?</summary><p>Because apps use the Shared folder too. It's there on every Mac, and some apps put their big files in it so that every account can use them. Here are <a href="#what">the usual ones</a>.</p></details>
+      <details><summary>Why don't I see the row at all?</summary><p>Because there's almost nothing to show. When there was no other account and we emptied the Shared folder on our test Macs, the whole row disappeared.</p></details>
+      <details><summary>Is it the same as Other Users on an older Mac?</summary><p>It seems so. macOS 13 called it <a href="https://apple.stackexchange.com/a/465074">Other Users</a>, and the Shared folder was already counted in it.</p></details>
+      <details><summary>Does it get smaller when I clear caches?</summary><p>Not when you clear your own. The caches in your Library folder count as System Data. This row only has what lies outside your account.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 25, 2026, we measured this on test Macs with macOS 15.8.3, 26.7.3 and 27.0.1. We put files of a known size in each place and read the rows after every step. Not every step ran on every Mac: Deleted Users was measured on macOS 15.8.3 and 27.0.1; the leftover home folder, the closed folder in Shared and the deleted account on macOS 15.8.3 and 26.7.3. An account that we made after Storage settings had already been open stayed out of the row, and we couldn't restart those Macs to see whether that changes it. Apple's pages on Storage settings, on deleting users and on the Shared folder were read the same day. We didn't install the apps in the second table: where they keep their files comes from the linked pages.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Now the part that's yours</b><p>Kipple goes through your own account and says in plain words what the big things are and whether they come back. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/mac-storage-full-but-cant-find-files"><b>Why is my Mac's storage full when I can't find the files?</b><span>What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.</span></a>
+      <a class="gcard" href="/guides/why-is-system-data-so-big-on-mac"><b>Why is System Data so big on my Mac?</b><span>What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.</span></a>
+      <a class="gcard" href="/guides/why-is-documents-taking-up-so-much-space-mac"><b>Why is Documents taking up so much space on my Mac?</b><span>It isn't your Documents folder. We put files in a dozen places to see what the row counts, and what its own window keeps from you.</span></a>
+      <a class="gcard" href="/guides/what-is-this-folder-on-my-mac"><b>What is this folder on my Mac, and can I delete it?</b><span>Whose is it, and can it go? Five quick checks for any folder, and an A to Z of more than 60 names with a verdict for each.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
