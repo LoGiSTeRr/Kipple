@@ -30,9 +30,11 @@ jobs:
         run: |
           TAG=$(gh release view --json tagName -q .tagName) || { echo "::error::No release yet: tag v1.0.0 first"; exit 1; }
           echo "Newest release: $TAG"
+          # The early version (tag early-…) isn't signed: only a v… release counts.
+          case "$TAG" in v*) ;; *) echo "::error::The newest release is $TAG, not a signed one: tag v1.0.0 first"; exit 1 ;; esac
           gh release view "$TAG" --json assets -q '.assets[].name' | grep -qx 'Kipple.dmg' \
             || { echo "::error::$TAG has no Kipple.dmg"; exit 1; }
-          [ -f site/appcast.xml ] || { echo "::error::site/appcast.xml is missing: the release didn't publish its update feed"; exit 1; }
+          grep -q 'sparkle:version' site/appcast.xml || { echo "::error::site/appcast.xml lists no version: the release didn't publish its update feed"; exit 1; }
 
       - name: Switch the site to live
         run: |
@@ -43,7 +45,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 -X utf8 scripts/site-seo.py   # the offers become "in stock" for search engines
           sed -i '/<!-- prelaunch -->/d' site/llms.txt
-          git add site/config.js site/index.html site/llms.txt
+          # The first-open notes were for the early, unsigned version.
+          perl -0pi -e 's/<!-- early -->.*?<!-- \/early -->//sg' site/index.html site/thank-you.html
+          git add site/config.js site/index.html site/thank-you.html site/llms.txt
           # The site may be live already (switched by hand): then there's nothing to commit.
           if ! git diff --cached --quiet; then
             git commit -q -m "Kipple is live: Buy opens the checkout, Download serves the signed release"

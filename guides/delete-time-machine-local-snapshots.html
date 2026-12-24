@@ -86,7 +86,7 @@
 <pre><code>tmutil deletelocalsnapshots /</code></pre>
 <p>Now run the first command again. On a test Mac with macOS 15.8 we asked <code>tmutil</code> to delete a snapshot that didn't exist. It printed "Failed to delete", but told the system that all went well. A script or an app that only looks at the second answer will say it worked. The list shows what's really gone.</p>
 <p>If you'd rather let Time Machine choose, <code>tmutil thinlocalsnapshots / 20000000000 4</code> asks it to free about 20 GB. The long number is in bytes, and the last one is how urgent it is, from 1 to 4.</p>
-<p>Kipple, a Mac app that shows what fills your disk, lists Time Machine's snapshots by date for free. Deleting them there is part of Pro. Before you do, make sure the newest isn't ticked. Kipple warns you that this can't be undone, and macOS wants an administrator's password. Afterwards Kipple reads the list again and tells you if macOS kept one.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists Time Machine's snapshots by date for free. Deleting them there is part of Pro. The newest one isn't ticked, because your next backup needs it for comparison. Kipple warns you that this can't be undone, and macOS wants an administrator's password. Afterwards Kipple reads the list again and tells you if macOS kept one.</p>
 <figure><img src="/assets/guides/kipple-snapshots-confirm.webp" alt="Kipple asking to confirm that two Time Machine snapshots will be removed for good, with their dates and a note that backups on the backup disk stay" width="580" height="620" loading="lazy"><figcaption>Kipple with sample data: the question it asks before snapshots are deleted.</figcaption></figure>
 
 <h2 id="stuck">What if a snapshot won't delete?</h2>
