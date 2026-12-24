@@ -1,0 +1,126 @@
+<!--
+{
+  "title": "Can I Delete Purgeable Space on a Mac? When to Bother",
+  "h1": "Can I delete <span class=\"ac\">purgeable space</span> on a Mac?",
+  "description": "Usually you don't have to: macOS clears it when it needs room. How to find the part that's big, when it won't go by itself, and which tricks to skip.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 8,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Not as a whole, and usually you don't need to. Purgeable space is filled with things macOS may throw away when it needs room, and 20 to 30 GB of it is normal. What you can delete is the part that makes it huge: old Time Machine snapshots, or downloaded copies of files that are safely in the cloud. Do that when something needs the space now and macOS isn't making room. Don't fill up the disk to force it.",
+  "facts": [
+    ["What it is", "Space in use, by things macOS may clear when it needs room"],
+    ["Normal size", "Up to about 30 GB, even without snapshots"],
+    ["When it's huge", "Look for Time Machine snapshots first, then cloud files"],
+    ["Comes back?", "Much of it, within hours or days"]
+  ],
+  "card": "When to leave it alone, how to find out what the big part is, and what really happens with the tricks that promise to clear it.",
+  "faq": [
+    { "q": "Is purgeable space the same as DaisyDisk's hidden space?", "a": "No, it's one item inside it. <a href=\"https://daisydiskapp.com/guide/hidden-space\">Hidden space</a> is everything DaisyDisk couldn't look into: purgeable space, other volumes and a remainder it calls still hidden. Snapshots from other backup apps, such as Carbon Copy Cloner, are in that remainder. macOS doesn't clear those, so <a href=\"/guides/delete-time-machine-local-snapshots#which\">delete them in the app that made them</a>." },
+    { "q": "Why does iStat Menus show a different number?", "a": "It depends on a setting. By default iStat Menus <a href=\"https://bjango.com/help/istatmenus7/disks/\">hides purgeable space, so that its values match Finder's</a>. There's a purgeable space setting on its disks tab if you'd rather have Disk Utility's numbers." },
+    { "q": "I cleared it and it's back. Did I do something wrong?", "a": "No. Your Mac makes a new snapshot about every hour and rebuilds its caches as you work. One developer cleared a system cache of 1.55 GB on macOS 27.2, and it <a href=\"https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md\">was that big again within a day</a>. So look at the number a day or two later before you decide whether it was worth it." }
+  ],
+  "related": ["delete-time-machine-local-snapshots", "mac-says-not-enough-disk-space-but-there-is", "photos-library-so-big-with-icloud-photos", "is-it-safe-to-delete-caches-on-mac"],
+  "checked": "On December 24, 2026, we read Apple's current guides for macOS 27, its notes for developers, and what the makers of DaisyDisk, iStat Menus, Dropbox and OneDrive say about purgeable space. The tests of what macOS clears and when are Eclectic Light's, on macOS 13, 15 and 26, and the sizes of the smaller parts come from the published notes of MacSpace's developer, measured on one Mac with macOS 27.2. Our own two test Macs, with macOS 15.8 and 26.7, had about 1 GB of purgeable space and couldn't make snapshots. So we haven't cleared a large amount ourselves. When we filled the disk of the one with macOS 26.7 to the last byte, macOS cleared about 0.7 GB by itself.",
+  "cta": { "h": "Find out what the big part is", "p": "Open Kipple and see Time Machine's snapshots by date, and how much of each cloud folder is really stored on this Mac, next to everything else on your disk. Looking is free." }
+}
+-->
+<h2 id="when">When should I leave it alone?</h2>
+<p>Most of the time. Start with the number in Disk Utility, because the one in Finder can be badly wrong. You're only reading, so don't click <b>Erase</b>.</p>
+<ol>
+<li>Open Disk Utility and choose <b>View › Show All Devices</b>.</li>
+<li>In the sidebar, click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>.</li>
+<li>Read the line <b>Available</b>. The number in brackets is your purgeable space, for example <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">"1.13 TB (38.39 GB purgeable)"</a>. No brackets means that macOS sees nothing to clear right now. <b>Free</b>, under the bar, is what you have without it.</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th>Nothing on your Mac complains about space</th><td>Leave it, whatever the size. Only if a macOS update or a very big copy is coming up, <a href="#snapshots">delete old snapshots first</a></td></tr>
+<tr><th>It's under about 30 GB</th><td>Leave it. That much <a href="https://eclecticlight.co/2026/11/29/last-week-on-my-mac-can-purgeable-space-help/">seems unavoidable, and it soon comes back</a>. If you need space, look at <a href="/guides/why-is-system-data-so-big-on-mac">what else is filling the disk</a></td></tr>
+<tr><th>Finder says it's huge, Disk Utility says it isn't</th><td>Restart. After an update to macOS 15.3.1, one Mac had <a href="https://eclecticlight.co/2025/02/28/friday-magic-how-to-make-disk-space-unpurgeable/">228 GB of purgeable space in Finder and none in Disk Utility</a>. After a restart it was gone from Finder too. It had never been there</td></tr>
+<tr><th>It's more than 30 GB, and an update, a copy or an app says there's no room</th><td><a href="#clear">Find the big part and clear that</a></td></tr>
+<tr><th>It's been huge for days</th><td>Most snapshots should be gone after 24 hours. <a href="#snapshots">See if an old one is still there</a></td></tr>
+</tbody>
+</table></div>
+<p>Looking for the striped part of the bar? That's how macOS <a href="https://sixcolors.com/post/2016/10/purgeable-storage-sierra/">drew it from 2016 on</a>, in the Storage tab of About This Mac. Today's Storage settings <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">have no color for it</a>. They normally <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">count it as free</a>, and so does the "available" in Finder. If you want to know which number to trust before a big download, read <a href="/guides/mac-says-not-enough-disk-space-but-there-is#check">how much space your Mac really has</a>.</p>
+
+<h2 id="what">What is purgeable space made of?</h2>
+<p>Mostly copies: of older versions of your disk, of files that are also in the cloud, and of things your Mac can work out or download again. Only a few of them get big.</p>
+<div class="gtable"><table>
+<caption>Sizes without a link of their own were <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">measured by the developer of MacSpace</a> on one Mac with macOS 27.2. Yours will differ.</caption>
+<thead><tr><th>Part</th><th>How big</th><th>Can you clear it yourself?</th></tr></thead>
+<tbody>
+<tr><th>Time Machine snapshots</th><td><b>Can pass 100 GB.</b> In <a href="https://eclecticlight.co/2026/08/24/arent-snapshots-purgeable/">a test</a>, all 95 GB of deleted files stayed as purgeable space</td><td><a href="#snapshots">Yes, in Disk Utility</a></td></tr>
+<tr><th>Files from iCloud Drive, OneDrive or Dropbox that are on your Mac too</th><td><b>Can pass 100 GB</b>, if you keep that much there. 21 GB of OneDrive files on the measured Mac</td><td><a href="#cloud">Yes, in Finder</a></td></tr>
+<tr><th>Full-size photos that are also in iCloud</th><td>Depends on your library. Several articles count them, but we found no test that shows they're in the number</td><td><a href="#photos">Only in a roundabout way</a></td></tr>
+<tr><th>Movies and shows you've watched in the Apple TV app</th><td>What you downloaded. macOS removes them when space is needed, if <a href="https://support.apple.com/guide/mac-help/optimize-storage-space-sysp4ee93ca4/mac"><b>Optimize Storage</b></a> is on</td><td>Yes, in <b>System Settings › General › Storage</b>, under <b>TV</b></td></tr>
+<tr><th>Caches, and other files that apps have marked as replaceable</th><td>6 GB</td><td><a href="#caches">Partly, app by app</a></td></tr>
+<tr><th>Previews, Spotlight, and fonts, dictionaries and other extras from Apple</th><td>0.35 GB together</td><td>Don't bother</td></tr>
+</tbody>
+</table></div>
+<p>So the fonts and dictionaries that many articles mention don't explain 50 GB. If your number is high, look at the first two rows.</p>
+<h3 id="systemdata">Is it the same as System Data?</h3>
+<p>No, but they overlap. Storage settings takes off what macOS says it can clear, and whatever has no other place after that is System Data. A cache or a cloud file can be on either side, depending on whether macOS has noticed that it can go. On the Mac above, 21 GB of OneDrive files were marked as purgeable, and about 14 GB of them still counted as used. On another Mac there was <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">21 GB of purgeable space and 73 GB of System Data</a>. A big number in one says little about the other.</p>
+
+<h2 id="copy">Could it hold the only copy of something?</h2>
+<p>Yes, in a snapshot. If you deleted or changed a file since your last backup, the old version may exist only there. In 2017 Apple wrote that purgeable files <a href="https://web.archive.org/web/20171224180930/https://support.apple.com/en-us/HT202867">"can always be downloaded again"</a>. For snapshots that isn't true. So if you're missing something, <a href="/guides/delete-time-machine-local-snapshots#lose">get it back first</a>.</p>
+<p>Cloud files are safer. macOS isn't meant to remove a file from your Mac while it still has <a href="https://developer.apple.com/documentation/fileprovider/nsfileprovidermanager/evictitem(identifier:completionhandler:)">changes that haven't been uploaded</a>. But once it's gone from your Mac, the copy in the cloud is the only one, and that matters in three cases:</p>
+<ul>
+<li><b>Your backup.</b> Time Machine <a href="https://eclecticlight.co/2024/07/05/how-time-machine-backs-up-icloud-drive-in-sonoma/">can't back up a file that's only in iCloud</a>. To keep one on your Mac, Control-click it and choose <a href="https://support.apple.com/guide/mac-help/work-with-folders-and-files-in-icloud-drive-mchl1a02d711/mac"><b>Keep Downloaded</b></a>.</li>
+<li><b>Your iCloud is full.</b> What you save now <a href="https://support.apple.com/guide/mac-help/store-files-in-icloud-drive-mchle5a61431/mac">stays on your Mac until there's room</a>. Files that say <a href="https://support.apple.com/guide/mac-help/check-icloud-drive-file-folder-status-mac-mchlc994344b/mac"><b>Waiting to Upload</b> or <b>Out of Space</b></a> aren't in iCloud yet, so don't delete them to save space.</li>
+<li><b>You sign out.</b> Your Mac asks whether to keep copies. If you say no, <a href="https://support.apple.com/guide/mac-help/sign-appleaccount-settings-mac-mh36825/mac">the files leave your Mac</a> and stay on iCloud.com. Download what you need before you sign out.</li>
+</ul>
+
+<h2 id="clear">How do I clear the part that's big?</h2>
+<p>Go in this order, and look at <b>Free</b> in Disk Utility after each step. Stop when it's enough.</p>
+<h3 id="snapshots">1. Look for old snapshots</h3>
+<p>With <b>Data</b> selected in Disk Utility, choose <b>View › Show APFS Snapshots</b>. The list at the bottom shows every snapshot with its date. If one is days old, or there are many and <a href="/guides/mac-storage-still-full-after-deleting-files">you've just deleted something big</a>, this is probably it.</p>
+<p class="gnote gwarn">Deleting a snapshot can't be undone. Your backup disk isn't touched, but you lose the older versions of files that were only kept on the Mac.</p>
+<p>Check that your last backup is recent, then read <a href="/guides/delete-time-machine-local-snapshots">which snapshots can go and how to delete them</a>. Keep the newest. If you can wait a day, let a backup finish instead: Time Machine <a href="https://support.apple.com/en-us/102154">removes snapshots after 24 hours</a> by itself.</p>
+<h3 id="cloud">2. Send cloud files back to the cloud</h3>
+<p>In <b>System Settings › General › Storage</b>, the row <b>iCloud Drive</b> tells you <a href="/guides/does-icloud-drive-take-up-space-on-mac">how much of it is on your Mac</a>. If that's a lot:</p>
+<ol>
+<li>Open iCloud Drive in Finder. Choose <b>View › as List</b>, then <b>View › Show View Options</b> and tick <b>iCloud Status</b>.</li>
+<li>Find a big folder you don't need offline. Check that nothing in it is waiting to upload.</li>
+<li>Control-click it and choose <b>Remove Download</b>. Don't choose <b>Move to Trash</b>: that deletes it from iCloud and your other devices.</li>
+</ol>
+<p>The files stay in the folder with a cloud icon, and you need the internet to open them. <a href="/guides/onedrive-google-drive-dropbox-mac-storage">OneDrive, Google Drive and Dropbox can do the same</a>. macOS may also do it for you: Dropbox warns that files can <a href="https://help.dropbox.com/installs/macos-support-for-expected-changes">become online-only when the disk is low</a>, unless you've marked them to be available offline. Microsoft describes <a href="https://techcommunity.microsoft.com/blog/onedriveblog/inside-the-new-files-on-demand-experience-on-macos/3058922">the same for OneDrive</a>.</p>
+<h3 id="photos">3. Check Photos</h3>
+<p>There's no button for this. With <b>Optimize Mac Storage</b> on, Photos swaps full-size pictures for smaller ones only when the disk runs short. If your library is still huge, find out <a href="/guides/photos-library-so-big-with-icloud-photos">what keeps it big, and how to shrink it safely</a>. Never delete photos just to make room on the Mac: they'd go from iCloud and your iPhone too.</p>
+<h3 id="caches">4. Clear one or two big caches</h3>
+<p>This is for a few gigabytes, not for 50. Quit the app first, and check <a href="/guides/is-it-safe-to-delete-caches-on-mac">which cache folders hold more than a cache</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, can help with the looking. It lists Time Machine's snapshots by date, and with Full Disk Access it says for each cloud folder how much is stored on this Mac and how much is only in the cloud. It doesn't show purgeable space as a number, and what it calls "free" includes it. So after you've deleted snapshots, check <b>Free</b> in Disk Utility: Kipple's number may hardly move.</p>
+
+<h2 id="auto">Why doesn't macOS clear it by itself?</h2>
+<p>It does, but only at certain moments: when snapshots are a day old, when Finder copies something that doesn't fit, while <a href="https://eclecticlight.co/2026/09/02/caches-and-purging-in-macos-tahoe/">a macOS update is being installed</a>, and when the disk is almost full. At other times it leaves everything where it is, which is what you want, because these things make your Mac quicker or save your files.</p>
+<p>It fails when macOS hasn't noticed yet what it could clear. In <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">a test on macOS 26.6.2</a>, a copy was refused 24 minutes after 95 GB had been deleted, because the space held by snapshots still counted as zero. About seven minutes later the same copy worked. Some apps also never ask macOS to clear anything. If that's your problem, go to <a href="/guides/mac-says-not-enough-disk-space-but-there-is#fix">what to do when something needs the space right now</a>.</p>
+
+<h2 id="tricks">Do the well-known tricks work?</h2>
+<p>Some do a little. None of them clears everything, and the most popular one is the one to avoid.</p>
+<div class="gtable"><table>
+<thead><tr><th>Trick</th><th>What happens</th><th>Worth it?</th></tr></thead>
+<tbody>
+<tr><th>Restart</th><td>Finder gets fresh numbers. Snapshots and cloud files stay</td><td><span class="v v-safe">Yes, first</span> Unless the disk is nearly full: then <a href="/guides/mac-disk-full-cant-delete-files#running">copy your files before you restart</a></td></tr>
+<tr><th>Set Time Machine to <b>Manually</b> for a few minutes</th><td><a href="https://support.apple.com/en-us/102154">Apple's own way</a> to remove its snapshots, the newest included. Set it back afterwards, or your Mac isn't backed up</td><td><span class="v v-care">If it's snapshots</span></td></tr>
+<tr><th>Safe mode</th><td>Clears some caches. On a nearly full test system, Free <a href="https://eclecticlight.co/2026/09/08/what-does-safe-mode-do-and-when-to-use-it/">went from 136 to 341 MB</a>. Snapshots and cloud files stay</td><td><span class="v v-care">For a little room</span></td></tr>
+<tr><th><code>tmutil thinlocalsnapshots</code> in Terminal</th><td>Only removes Time Machine's snapshots. You give an amount, and <a href="https://keith.github.io/xcode-man-pages/tmutil.8.html">it tries to free that much</a>. Copy a number that's far too big, and the newest can go too</td><td><span class="v v-keep">Skip it</span> In Disk Utility you see what you delete</td></tr>
+<tr><th>Copy a big file with Finder</th><td>Finder has macOS make room first, and refuses if it can't, so the disk doesn't fill up. In <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">the test above</a>, a 13 GB file made 95 GB of snapshots go, the newest included, but only on the second try</td><td><span class="v v-care">A gamble</span> Pick the snapshots yourself</td></tr>
+<tr><th>Fill the disk with <code>dd</code> or <code>mkfile</code></th><td>macOS clears an amount it picks itself, often far from all</td><td><span class="v v-keep">Don't</span> <a href="#fill">Here's why</a></td></tr>
+<tr><th>Turn off <b>Optimize Mac Storage</b></th><td>The number may drop, but nothing is freed. It tells your Mac to keep every file, so it may download the ones that were <a href="https://eclecticlight.co/2024/07/05/how-time-machine-backs-up-icloud-drive-in-sonoma/">only in iCloud</a></td><td><span class="v v-keep">Skip it</span></td></tr>
+<tr><th>A cleaner app</th><td>Can clear a part. DaisyDisk's guide says <a href="https://daisydiskapp.com/guide/purgeable-space">7 to 10 GB will stay</a>, and the App Store version can't do it. One developer's experiment got <a href="https://github.com/rajscode/rsiFreeUp">5.1 of 13.5 GB</a> on macOS 27.2.1, with a function Apple doesn't document</td><td><span class="v v-care">Rarely</span> What it clears is mostly made again</td></tr>
+</tbody>
+</table></div>
+<h3 id="fill">Why shouldn't I fill the disk to force it?</h3>
+<p>You take a real risk for an amount nobody can predict. The idea is to write a giant file until macOS has to clear up, then delete the file. Several guides, <a href="https://macpaw.com/how-to/purgeable-space-on-macos">MacPaw's among them</a>, give you the commands. Here's what can happen:</p>
+<ul>
+<li><b>You get little back.</b> Eclectic Light calls the result <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">unpredictable, and in many cases minimal</a>. In <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">one test on a 100 GB system</a>, macOS was aiming for 14.8 GB free, not for everything it could clear.</li>
+<li><b>Your apps can't save.</b> With about 1 GB left, <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">even making a new folder fails</a>. If the Mac restarts at that moment, it may not come up again, and you'd need <a href="/guides/mac-disk-full-cant-delete-files">the steps for a Mac that's too full to work</a>.</li>
+<li><b>macOS clears the wrong things.</b> When this was traced on macOS 13, it <a href="https://eclecticlight.co/2023/04/19/ventura-space-management-what-gets-purged-and-how/">tried caches first and snapshots last</a>. And some years ago, a script filled one person's disk by mistake, and macOS <a href="https://eclecticlight.co/2023/04/19/ventura-space-management-what-gets-purged-and-how/#comment-85200">removed every iCloud Drive file from the Mac</a>, although Optimize Mac Storage was off. Only the names with a cloud icon were left.</li>
+<li><b>The giant file gets stuck.</b> If Time Machine makes its hourly snapshot in the meantime, the snapshot <a href="https://eclecticlight.co/2026/11/16/when-deleting-files-may-disappoint/">holds on to the file you delete</a>. You end up with more purgeable space than before, for up to a day.</li>
+</ul>
+<p>And if the command you found is <code>mkfile -n</code>, it can't work: the <code>-n</code> means that <a href="https://keith.github.io/xcode-man-pages/mkfile.8.html">no space is really taken</a>.</p>
+
+<h2 id="slow">Does purgeable space slow down my Mac?</h2>
+<p>We found no test that says so. Caches are there to make things quicker, so right after clearing them your Mac has more to do, not less. What can slow it down is having too little that's really free. That's <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">the first cause on Apple's list</a> for a slow Mac, and Eclectic Light says the disk itself does best with <a href="https://eclecticlight.co/2026/11/29/last-week-on-my-mac-can-purgeable-space-help/">at least 10% free</a>. With less, it writes slower and wears out sooner.</p>
+<p>So watch <b>Free</b>, not <b>Purgeable</b>. On a 500 GB Mac, 50 GB free is a good goal. If you're far below it, clearing purgeable space only buys time. Move something big to an external disk, or find out <a href="/guides/mac-storage-full-but-cant-find-files">which files are really filling it</a>.</p>

@@ -140,7 +140,7 @@
 
 <h2 id="tips">Which popular tips can I skip?</h2>
 <ul>
-<li><b>Filling the disk with a giant file</b>, so that macOS has to clear up. What you get back is <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">unpredictable, and can be next to nothing</a>. Meanwhile, with about 1 GB left, <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">even making a new folder fails</a>, and your apps can't save.</li>
+<li><b>Filling the disk with a giant file</b>, so that macOS has to clear up. What you get back is <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">unpredictable, and can be next to nothing</a>. Meanwhile, with about 1 GB left, <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">even making a new folder fails</a>, and your apps can't save. Another guide answers <a href="/guides/can-i-delete-purgeable-space-mac">whether you can clear purgeable space yourself</a>.</li>
 <li><b>Pasting <code>tmutil thinlocalsnapshots</code> with a made-up number.</b> The number is <a href="https://keith.github.io/xcode-man-pages/tmutil.8.html">how many bytes to free</a>. Ask for far too many and you can lose every snapshot, the newest included. Our two test Macs had no snapshots, and there the command just reported that it had failed.</li>
 <li><b>Turning off Optimize Mac Storage.</b> <a href="https://iboysoft.com/howto/mac-says-not-enough-disk-space-but-there-is.html">iBoysoft recommends it</a>, but it works against you. While it's on, macOS <a href="https://support.apple.com/guide/mac-help/store-files-in-icloud-drive-mchle5a61431/mac">can move older files to iCloud</a> when space is needed. Turn it off, and your Mac <a href="https://www.macrumors.com/how-to/enable-disable-optimize-mac-storage/">may download files again</a>.</li>
 <li><b>Rebuilding Spotlight's index.</b> It was 1.6 GB on one of our test Macs and 1.3 GB on the other, and macOS makes it again.</li>
@@ -175,6 +175,7 @@
       <a class="gcard" href="/guides/delete-time-machine-local-snapshots"><b>How do I delete Time Machine local snapshots?</b><span>Which ones can go, which ones are really your backups, and what to do when macOS refuses to delete one.</span></a>
       <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
       <a class="gcard" href="/guides/mac-disk-full-cant-delete-files"><b>What do I do when my Mac is so full it won't delete files?</b><span>What to save before you restart, what to delete first, and the way in through Recovery if your Mac no longer starts.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-purgeable-space-mac"><b>Can I delete purgeable space on a Mac?</b><span>When to leave it alone, how to find out what the big part is, and what really happens with the tricks that promise to clear it.</span></a>
     </div>
   </section>
 </main>
