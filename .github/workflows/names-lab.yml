@@ -1,0 +1,36 @@
+name: Naming tests
+on:
+  push:
+    branches: [ci-verify-naming]
+permissions:
+  contents: write
+concurrency:
+  group: naming-tests
+  cancel-in-progress: true
+jobs:
+  tests:
+    # macOS 14 is the oldest Kipple runs on: the picture labels have to exist there too.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out
+          [ -d /Applications/Xcode_16.2.app ] && [ "${{ matrix.os }}" = macos-14 ] && sudo xcode-select -s /Applications/Xcode_16.2.app
+          swift --version | head -1
+          swift lab/labels.swift "$PWD/out" > out/pictures.txt 2>&1 || true
+          set -o pipefail
+          swift build --build-tests --package-path KippleCore 2>&1 | tee out/build.txt | tail -5
+          swift test --skip-build --package-path KippleCore --filter "Naming|Namer|Tidy|FileReader|Classifier|Finder" 2>&1 | tee out/naming.txt | tail -40
+      - if: matrix.os == 'macos-15' && !cancelled()
+        run: bash lab/real.sh "$PWD/out" 2>&1 | tail -150
+      - if: always()
+        run: |
+          cd out && echo "tests from ${GITHUB_SHA::7}: ${{ job.status }}" | tee RESULT.txt
+          git init -q -b ci-verify-names-out-${{ matrix.os }} && git add -A
+          git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "Naming tests from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-verify-names-out-${{ matrix.os }}
