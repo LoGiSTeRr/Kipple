@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Use Your Own Anthropic Key in Kipple</title>
+  <meta name="description" content="How to get an Anthropic API key, what an AI analysis costs with it, and how to add it to Kipple on your Mac. It takes about five minutes.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/help/own-key">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:title" content="How to Use Your Own Anthropic Key in Kipple">
+  <meta property="og:description" content="How to get an Anthropic API key, what an AI analysis costs with it, and how to add it to Kipple on your Mac. It takes about five minutes.">
+  <meta property="og:url" content="https://kippleclean.app/help/own-key">
+  <meta property="og:image" content="https://kippleclean.app/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <meta name="robots" content="noindex">
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <span class="eyebrow">Help</span>
+    <h1>Your own key, <span class="ac">your own bill.</span></h1>
+    <p class="lede">AI analysis can run on your own Anthropic account. It takes about five minutes to set up, and then no Kipple credits are used.</p>
+  </header>
+
+  <article class="gbody">
+    <h2>What you need</h2>
+    <ul>
+      <li>Kipple Pro. AI analysis is part of it, with your own key too.</li>
+      <li>An account at Anthropic, the company that makes Claude, and a card. You pay Anthropic in advance, and the smallest amount is <a href="https://platform.claude.com/docs/en/about-claude/pricing">$5</a>.</li>
+    </ul>
+    <p>A Claude subscription isn't the same thing. The key uses its own prepaid credit.</p>
+
+    <h2>Get the key</h2>
+    <ol>
+      <li>Go to <a href="https://platform.claude.com">platform.claude.com</a> and sign in, or make an account.</li>
+      <li>Open <a href="https://platform.claude.com/spending/billing"><b>Billing</b></a> and choose <b>Buy credits</b>. Five dollars is plenty to start with.</li>
+      <li>Open <a href="https://platform.claude.com/keys/api-keys"><b>API keys</b></a> and click <b>Create key</b>. If you're asked how you want to connect, choose <b>Somewhere else</b>. Name it "Kipple", so you know later what it's for.</li>
+      <li>Copy the key. <a href="https://platform.claude.com/docs/en/get-api-key">Anthropic shows it only once</a>. If you lose it, make a new one.</li>
+    </ol>
+
+    <h2>Add it to Kipple</h2>
+    <ol>
+      <li>In Kipple, open <b>Settings</b> and scroll to <b>AI analysis</b>.</li>
+      <li>Turn on <b>Use my own Anthropic API key</b>.</li>
+      <li>Paste the key and click <b>Check Key</b>. When it says "Your key works", you're done.</li>
+    </ol>
+
+    <h2>What does an analysis cost?</h2>
+    <p>Quick costs less than a cent, Deep about 13 cents. That's what a typical analysis comes to at <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic's prices</a> of December 2026. Yours depends on how many folders there are to look at. Anthropic's Billing page shows what was really used.</p>
+    <p>To be safe, set a <b>Monthly spend limit</b> under <a href="https://platform.claude.com/spending/spend-limits"><b>Spend limits</b></a>. Credit you don't use <a href="https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage">runs out after a year and isn't refunded</a>, so buy little at a time.</p>
+
+    <h2>Where does the key go?</h2>
+    <p>Into your Mac's Keychain. Kipple sends it only to Anthropic, together with short descriptions of the folders you want looked at. The <a href="/privacy#ai-analysis">privacy page</a> lists what's in them. What's inside your files is never sent.</p>
+    <p>Treat the key like a password: whoever has it can spend your credit. To stop using it, click <b>Remove Key</b> in Kipple and delete it on Anthropic's page as well.</p>
+
+    <h2>If the check fails</h2>
+    <ul>
+      <li><b>Anthropic didn't accept the key.</b> Usually a part is missing. Copy it again in full, or make a new one.</li>
+      <li><b>Your account is out of credit.</b> Buy some under Billing. It works right away.</li>
+      <li><b>Something else?</b> In Kipple, choose <b>Help › Talk to Daniel</b>, or write to <a href="mailto:hello@kippleclean.app">hello@kippleclean.app</a>. Don't send the key.</li>
+    </ul>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

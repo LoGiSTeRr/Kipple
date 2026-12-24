@@ -1,5 +1,7 @@
 An early version of Kipple, out before Apple has finished setting up the developer account that signs it. It's the full app: a license key from kippleclean.app works in it.
 
+Every kind of file gets a clear name now, not only papers: slides, spreadsheets, ebooks, music, videos, archives, and photos by what they show. A file whose name already says something keeps it.
+
 **Because Apple hasn't checked this version yet, macOS stops it the first time you open it:**
 
 1. Open the download and drag Kipple to Applications.
