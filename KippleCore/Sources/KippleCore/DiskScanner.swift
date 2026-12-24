@@ -305,7 +305,8 @@ public final class DiskScanner: Sendable {
                     let kids = PathPattern.children(of: url)
                     denied = denied || kids.permissionDenied
                     for kid in kids.urls where !isExcluded(kid, culprit: culprit, home: env.home) {
-                        items.append(ScanItem(id: kid.path, title: kid.lastPathComponent,
+                        let name = culprit.id == "mail-downloads" ? attachmentName(in: kid) : nil
+                        items.append(ScanItem(id: kid.path, title: name ?? kid.lastPathComponent,
                                               subtitle: culprit.pathLabels[pattern], url: kid,
                                               bundleID: bundleIDGuess(kid.lastPathComponent),
                                               modified: modificationDate(kid),
@@ -319,6 +320,14 @@ public final class DiskScanner: Sendable {
             }
         }
         return measured(culprit, items: items, denied: denied)
+    }
+
+    /// Mail keeps each attachment you opened in a folder with a code for a name. The file inside says what it is.
+    static func attachmentName(in folder: URL) -> String? {
+        guard UUID(uuidString: folder.lastPathComponent) != nil else { return nil }
+        let names = PathPattern.children(of: folder).urls.map(\.lastPathComponent)
+        guard let first = names.first else { return nil }
+        return names.count == 1 ? first : "\(first) and \(names.count - 1) more"
     }
 
     static func resolveChildren(
