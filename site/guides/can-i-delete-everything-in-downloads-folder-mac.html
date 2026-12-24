@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can I Delete Everything in My Mac's Downloads Folder?</title>
+  <meta name="description" content="Yes, macOS doesn't need it. But some files in there may be the only copy. How to find those in a few minutes, then delete the rest so you can undo it.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/can-i-delete-everything-in-downloads-folder-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Can I Delete Everything in My Mac's Downloads Folder?">
+  <meta property="og:description" content="Yes, macOS doesn't need it. But some files in there may be the only copy. How to find those in a few minutes, then delete the rest so you can undo it.">
+  <meta property="og:url" content="https://kippleclean.app/guides/can-i-delete-everything-in-downloads-folder-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/can-i-delete-everything-in-downloads-folder-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I delete everything in my Downloads folder?","description":"Yes, macOS doesn't need it. But some files in there may be the only copy. How to find those in a few minutes, then delete the rest so you can undo it.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/can-i-delete-everything-in-downloads-folder-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/can-i-delete-everything-in-downloads-folder-mac","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Can I delete everything in my Downloads folder?","item":"https://kippleclean.app/guides/can-i-delete-everything-in-downloads-folder-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"I already deleted it all and emptied the Trash. Can I get a file back?","acceptedAnswer":{"@type":"Answer","text":"If you use Time Machine, open Downloads and restore it from there. Try today, even without the backup disk: Time Machine also keeps copies on the Mac itself for up to 24 hours. No backup? Then go back to where the file came from: the website, the email, the chat, or the person who sent it."}},{"@type":"Question","name":"I've imported the pictures into Photos. Can I delete them from Downloads?","acceptedAnswer":{"@type":"Answer","text":"Yes, if Photos made its own copies, which is what it does by default. Check under Photos › Settings › General that Copy items to the Photos library is on. If it's off, Photos only points to the files in Downloads."}},{"@type":"Question","name":"What about files that are in there twice?","acceptedAnswer":{"@type":"Answer","text":"One of the two can go once you've opened both and they really are the same. A file you downloaded twice takes the space twice. A copy made with Finder's Duplicate command doesn't, so here's when deleting a double gives you space back."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#safe">Is it safe to delete?</a></p>
+    <h1>Can I delete everything in my <span class="ac">Downloads folder?</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#only-copy">Which files might be the only copy?</a><a href="#check">How do I check the folder in a few minutes?</a><a href="#delete">How do I delete the rest so I can still undo it?</a><a href="#list">Does deleting a download delete the file?</a><a href="#icloud">Is there another copy in iCloud?</a><a href="#folder">Can I delete the Downloads folder itself?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Yes, your Mac keeps working: macOS stores nothing it needs there. But you might lose something. Photos sent by AirDrop, forms you filled in, tickets, and apps you never moved to Applications may exist only in that folder, and iCloud doesn't copy it. Take those out first, then move the rest to the Trash. You can put files back until you empty the Trash, and only emptying it frees the space.</p></div>
+    <dl class="gfacts"><div><dt>Does macOS need it?</dt><dd>No</dd></div><div><dt>Is there a copy in iCloud?</dt><dd>No. iCloud can keep Desktop and Documents, not Downloads</dd></div><div><dt>Can you undo it?</dt><dd>Yes, until you empty the Trash</dd></div><div><dt>When is the space free?</dt><dd>After you empty the Trash</dd></div></dl>
+
+<h2 id="only-copy">Which files might be the only copy?</h2>
+<p>Mostly the ones that didn't come from a website. Downloads is also where your Mac puts <a href="https://support.apple.com/guide/mac-help/use-folders-in-the-dock-mchl231f08fb/mac">attachments and what you accept with AirDrop</a>. Look for these before you delete anything. <a href="#check">The steps below</a> show how to sort and search:</p>
+<div class="gtable"><table>
+<thead><tr><th>Look for</th><th>How to find it</th><th>If you delete it</th></tr></thead>
+<tbody>
+<tr><th data-th="Look for">Photos and videos from other people</th><td data-th="How to find it">Search for <code>kind:image</code> and <code>kind:movie</code>. AirDrop <a href="https://support.apple.com/guide/mac-help/use-airdrop-to-send-items-to-nearby-devices-mh35868/mac">saves some things here by itself</a>, and so can WhatsApp: <a href="https://www.idownloadblog.com/2026/10/16/stop-whatsapp-saving-files-mac/">those names start with "WhatsApp"</a></td><td data-th="If you delete it">Gone, unless the sender or the chat still has it</td></tr>
+<tr><th data-th="Look for">Forms you filled in or signed</th><td data-th="How to find it">Date Modified is later than Date Added</td><td data-th="If you delete it">The website only has the empty form</td></tr>
+<tr><th data-th="Look for">Tickets, tax papers, license files</th><td data-th="How to find it">Search for <code>kind:pdf</code>, then press <kbd>Space</kbd> to look inside</td><td data-th="If you delete it">You can't download it again if the link or your account is gone</td></tr>
+<tr><th data-th="Look for">Apps you open from here</th><td data-th="How to find it">Search for <code>kind:application</code></td><td data-th="If you delete it">That was the app itself. Drag it to Applications first</td></tr>
+<tr><th data-th="Look for">Video, music and photos you use in a project</th><td data-th="How to find it">Think of what you've edited. Final Cut Pro can <a href="https://support.apple.com/guide/final-cut-pro/organize-files-during-import-ver392f50c2/mac">use a file where it is</a>, without copying it</td><td data-th="If you delete it">It's missing in the project. Lightroom Classic says <a href="https://helpx.adobe.com/lightroom-classic/desktop/manage-catalogs-and-files/locate-missing-photos.html">"Photo is missing"</a></td></tr>
+<tr><th data-th="Look for">A virtual machine, such as Linux in Parallels</th><td data-th="How to find it">Sort by Size and look for names ending in <code>.pvm</code>. Parallels from the App Store <a href="https://kb.parallels.com/en/117333">saves the free systems it offers in Downloads</a></td><td data-th="If you delete it">The whole system goes, with every file in it</td></tr>
+<tr><th data-th="Look for">A <code>.dmg</code> you don't recognize</th><td data-th="How to find it">Sort by Kind and open it</td><td data-th="If you delete it">Most are installers, but one can hold somebody's backup.</td></tr>
+</tbody>
+</table></div>
+<p>Names ending in <a href="https://fileinfo.com/extension/download"><code>.download</code></a>, <code>.crdownload</code> or <code>.part</code> are downloads that never finished. If nothing is downloading right now and you've given up on them, they can go. Files a torrent app is still sharing should stay until you stop sharing them.</p>
+
+<h2 id="check">How do I check the folder in a few minutes?</h2>
+<p>Let Finder sort it for you, so you don't have to open every file.</p>
+<ol>
+<li>In Finder, choose <b>Go › Downloads</b>, then <b>View › as List</b>.</li>
+<li><a href="https://support.apple.com/guide/mac-help/sort-and-arrange-items-in-the-finder-on-mac-mchlp1745/mac">Control-click a column heading</a> and turn on <b>Date Added</b>, <b>Date Modified</b>, <b>Size</b> and <b>Kind</b>.</li>
+<li>Click <b>Size</b> and look at the ten biggest. A folder shows no size until you choose <b>View › Show View Options</b> and tick <b>Calculate all sizes</b>.</li>
+<li>Compare the two dates. <b>Date Added</b> is <a href="https://macmost.com/using-date-added-in-the-mac-finder.html">the day the file landed here</a>. If <b>Date Modified</b> is days later, the file was changed after that, most likely by you. This only works for files that have stayed here since they arrived.</li>
+<li>Type <a href="https://support.apple.com/guide/mac-help/narrow-search-results-in-finder-mh15155/mac"><code>kind:application</code></a> in the search field and press <kbd>Return</kbd>. Finder searches the whole Mac at first, so click <b>Downloads</b> next to <b>This Mac</b>. Do the same with the other words from the table.</li>
+<li>Drag what you want to keep to Documents or another folder, and apps to Applications.</li>
+</ol>
+
+<h3 id="where-from">Don't recognize a file? See where it came from</h3>
+<p>Select it, choose <b>File › Get Info</b> and open <b>More Info</b>. The line <b>Where from</b> tells you whom to ask for another copy:</p>
+<ul>
+<li><b>A web address:</b> it <a href="https://eshop.macsales.com/blog/45417-quick-tip-find-out-where-downloaded-files-come-from/">came from that website</a>. Check that you can still get it there. A link from an email may have expired, or you may have closed that account.</li>
+<li><b>A name or a device:</b> somebody sent it. When Mac writer Howard Oakley checked in 2019, AirDrop <a href="https://eclecticlight.co/2019/10/24/airdrop-and-quarantine-flags/">noted the sender's name and Mac</a> there.</li>
+<li><b>No such line:</b> nothing was noted. Treat the file as the only copy.</li>
+</ul>
+<p>If most names are like <code>document(3).<wbr>pdf</code>, this gets slow. Kipple, a Mac app that names files by what's in them, lists your downloads with a clear name for each paper it can read. It also shows the installers in Downloads once they add up to 100 MB. Nothing is ticked for you, and it needs Full Disk Access for that part.</p>
+<figure><img src="/assets/guides/kipple-tidy-downloads.webp" alt="Kipple's view of a Downloads folder: a file called document.pdf is listed as an Indus Airways ticket, and scan0004.pdf as a contract, each with the old name below the new one" width="972" height="966" loading="lazy"><figcaption>Kipple with sample data. <code>document.<wbr>pdf</code> was a plane ticket, and <code>scan0004.<wbr>pdf</code> a contract.</figcaption></figure>
+
+<h2 id="delete">How do I delete the rest so I can still undo it?</h2>
+<p>Use the Trash, and wait before you empty it.</p>
+<p class="gnote gwarn">Emptying the Trash <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac">deletes the files for good</a>, along with anything else that was already in there. Only a backup can bring them back.</p>
+<ol>
+<li>Let running downloads finish, or cancel them in the browser.</li>
+<li>Close the window you searched in, because its results can come from your whole Mac. Choose <b>Go › Downloads</b> again, press <kbd>Command</kbd> <kbd>A</kbd> to select everything, then <kbd>Command</kbd> <kbd>Delete</kbd>. If Finder says they will be deleted immediately, click <b>Stop</b>, because they'd skip the Trash. In our test that happened on a completely full disk. In that case, <a href="/guides/mac-disk-full-cant-delete-files">make a little room first</a>.</li>
+<li>Go on as usual for two weeks, and open your apps and projects. Is something missing? Open the Trash, select it and choose <b>File › Put Back</b>.</li>
+<li>Look through the Trash once more and click <b>Empty</b>. Now the space is free. If it isn't, <a href="/guides/mac-storage-still-full-after-deleting-files">something else is still holding the files</a>.</li>
+</ol>
+<p>Your Mac may do the last step without you. Look in <b>Finder › Settings › Advanced</b> for <b>Remove items from the Trash after 30 days</b>.</p>
+
+<h2 id="list">Does deleting a download delete the file?</h2>
+<p>In Finder, yes. In the browser's list, no.</p>
+<ul>
+<li><b>Safari:</b> <a href="https://support.apple.com/guide/safari/download-items-from-the-web-sfri40598/mac"><b>Clear</b> and <b>Remove From List</b></a> only tidy the list. Safari also drops each entry after a day by itself. So the list can be empty while the folder holds years of files.</li>
+<li><b>Chrome:</b> what you remove goes <a href="https://support.google.com/chrome/answer/95759?hl=en&amp;co=GENIE.Platform%3DDesktop">"from your Downloads page on Chrome, not from your computer"</a>.</li>
+</ul>
+<p>It's the same the other way round. Delete a file in Finder and its name can stay in the browser's list, but clicking it won't find anything.</p>
+
+<h2 id="icloud">Is there another copy in iCloud?</h2>
+<p>No. iCloud Drive can keep your <a href="https://support.apple.com/en-us/109344">Desktop and Documents folders</a>, but Downloads isn't part of that. A copy exists only if you made one, or if a backup has it. Time Machine does, if you use it. Dropbox <a href="https://www.dropbox.com/features/cloud-storage/computer-backup">can back up Downloads too</a>, but it follows what you delete, and keeps deleted files only for a time that depends on your plan.</p>
+<p class="gnote gwarn">You may have a second folder called Downloads, inside iCloud Drive. That's where <a href="https://support.apple.com/en-us/102440">your iPhone usually puts its downloads</a>. What you delete in there disappears from the iPhone as well. <b>Go › Downloads</b> always opens the Mac's own folder.</p>
+
+<h2 id="folder">Can I delete the Downloads folder itself?</h2>
+<p>No, and you don't need to. macOS <a href="https://eclecticlight.co/2025/02/20/permissions-privacy-and-security-whos-in-control/">protects its standard folders</a> from being deleted. That covers only the folder, not the files in it. If it bothers you in the Dock, drag it out until you see <b>Remove</b>: <a href="https://support.apple.com/guide/mac-help/open-apps-from-the-dock-mh35859/mac">the folder and its files stay on your Mac</a>.</p>
+<p>To stop it from filling up again, <a href="/guides/organize-downloads-folder-automatically-mac">let a free shortcut clear out old downloads</a>, and give what you keep <a href="/guides/how-to-organize-files-on-mac">a folder where you'll find it again</a>. And if Downloads was small all along, your space went somewhere else: here's <a href="/guides/mac-storage-full-but-cant-find-files">where large files hide on a Mac</a>, starting with <a href="/guides/what-can-i-delete-from-mac-library-folder">the Library folder, part by part</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>I already deleted it all and emptied the Trash. Can I get a file back?</summary><p>If you use Time Machine, <a href="https://support.apple.com/guide/mac-help/restore-files-mh11422/mac">open Downloads and restore it from there</a>. Try today, even without the backup disk: Time Machine also <a href="https://support.apple.com/guide/mac-help/back-up-files-mh35860/mac">keeps copies on the Mac itself for up to 24 hours</a>. No backup? Then go back to where the file came from: the website, the email, the chat, or the person who sent it.</p></details>
+      <details><summary>I've imported the pictures into Photos. Can I delete them from Downloads?</summary><p>Yes, if Photos made its own copies, which is <a href="https://support.apple.com/guide/photos/overview-of-importing-phta58cd90d3/mac">what it does by default</a>. Check under <b>Photos › Settings › General</b> that <a href="https://support.apple.com/guide/photos/photos-settings-pht5156cc968/mac"><b>Copy items to the Photos library</b></a> is on. If it's off, Photos only points to the files in Downloads.</p></details>
+      <details><summary>What about files that are in there twice?</summary><p>One of the two can go once you've opened both and they really are the same. A file you downloaded twice takes the space twice. A copy made with Finder's Duplicate command doesn't, so here's <a href="/guides/does-deleting-duplicates-free-up-space-mac">when deleting a double gives you space back</a>.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we read Apple's current guides for Finder, Safari, AirDrop, iCloud Drive, Photos, Time Machine and Final Cut Pro, and the help pages of Google Chrome, Adobe, Parallels and Dropbox. That AirDrop notes the sender in Get Info, and that macOS protects the Downloads folder, comes from Howard Oakley's articles of 2019 and 2025. WhatsApp's habit of saving to Downloads comes from an article of October 2026. We tested what Finder does with a completely full disk on a Mac with macOS 26.7.3. We haven't tried the date comparison or Get Info on a real person's Downloads folder. What we say about Kipple comes from its code.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Find the ticket called document.pdf first</b><p>Open Kipple and click Downloads. Each file it can read gets a line that says what it is, such as a ticket, a contract or an invoice, so you know what you'd be throwing away. Nothing moves until you click Sort, and looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/organize-downloads-folder-automatically-mac"><b>How do I organize my Downloads folder automatically?</b><span>A free shortcut that keeps Downloads to the last 30 days, what to clear out first, and the point where sorting by type stops helping.</span></a>
+      <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
+      <a class="gcard" href="/guides/what-can-i-delete-from-mac-library-folder"><b>What can I safely delete from the Mac Library folder?</b><span>The whole map of ~/Library: a verdict for each folder, what you'd lose, and how big each one is on a clean Mac.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

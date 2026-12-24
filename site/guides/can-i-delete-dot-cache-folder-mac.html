@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can I Delete the .cache Folder on My Mac?</title>
+  <meta name="description" content="Not in one go. What huggingface, uv, puppeteer and other folders in ~/.cache are, which ones come back, and which can hold your chats.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/can-i-delete-dot-cache-folder-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Can I Delete the .cache Folder on My Mac?">
+  <meta property="og:description" content="Not in one go. What huggingface, uv, puppeteer and other folders in ~/.cache are, which ones come back, and which can hold your chats.">
+  <meta property="og:url" content="https://kippleclean.app/guides/can-i-delete-dot-cache-folder-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/can-i-delete-dot-cache-folder-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I delete the .cache folder in my Mac's home folder?","description":"Not in one go. What huggingface, uv, puppeteer and other folders in ~/.cache are, which ones come back, and which can hold your chats.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/can-i-delete-dot-cache-folder-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/can-i-delete-dot-cache-folder-mac","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Can I delete the .cache folder in my Mac's home folder?","item":"https://kippleclean.app/guides/can-i-delete-dot-cache-folder-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"I already deleted .cache. What now?","acceptedAnswer":{"@type":"Answer","text":"Don't empty the Trash yet. Open it, and press Command Shift . if you don't see the folder. Select it and choose File › Put Back. If the Trash is empty, use your tools as usual while you're online: most of them download what they need. For LM Studio's chats, look in your backup."}},{"@type":"Question","name":"Why does .cache keep coming back?","acceptedAnswer":{"@type":"Answer","text":"Because you still use a tool that keeps its downloads there. It makes the folder again the next time it runs. Nothing is wrong."}},{"@type":"Question","name":"Why is LibreOfficeDev in my Open With menu?","acceptedAnswer":{"@type":"Answer","text":"It's most likely in .cache/codex-runtimes. OpenAI's app keeps a copy of LibreOffice there, and macOS lists it like any other app. You didn't install it by mistake."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#safe">Is it safe to delete?</a></p>
+    <h1>Can I delete the <span class="ac">.cache folder</span> in my Mac's home folder?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#inside">Which folders in .cache can go?</a><a href="#keep">Which ones hold more than a cache?</a><a href="#open">How do I open .cache and see what's big?</a><a href="#clear">How do I clear it without breaking anything?</a><a href="#library-caches">How is .cache different from ~/Library/Caches?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Not the whole folder in one go. Many tools share <code>~/.cache</code>, and most of what they keep there is downloads they can fetch again. A few keep more: LM Studio can have all your chats in it if you've used it since before 2025, and Hugging Face has your sign-in. So open the folder, see which folder inside is big, and clear only that one, with the tool's own command if it has one.</p></div>
+    <dl class="gfacts"><div><dt>Where it is</dt><dd><code>~/.cache</code>, hidden in your home folder</dd></div><div><dt>Made by</dt><dd>Tools somebody installed. A brand-new Mac account has none</dd></div><div><dt>Comes back?</dt><dd>Most of it, by downloading again</dd></div><div><dt>More than a cache</dt><dd><code>lm-studio</code>, <code>codex-runtimes</code>, the file <code>token</code> in <code>huggingface</code></dd></div></dl>
+
+<h2 id="inside">Which folders in .cache can go?</h2>
+<p>Go by the name. Each tool has its own folder inside <code>.cache</code>, usually named after itself. <span class="v v-safe">Safe</span> means the tool fetches or makes it again when it needs it.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>What's in it</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="Folder"><code>huggingface</code></th><td data-th="What's in it">AI models in <code>hub</code>, <a href="https://huggingface.co/docs/datasets/cache">converted data sets</a> in <code>datasets</code>. 356.8 GB <a href="https://simonwillison.net/2026/Sep/1/codex-libreoffice/">on one developer's Mac</a></td><td data-th="Can it go?"><span class="v v-care">Your call</span> It's a long download. <a href="/guides/delete-ai-models-on-mac#hugging-face">Remove models one by one</a>, and keep the file <code>token</code></td></tr>
+<tr><th data-th="Folder"><code>uv</code></th><td data-th="What's in it">Python packages. 82.5 GB on the same Mac</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> But only with <code>uv cache prune</code> (what's unused) or <code>uv cache clean</code> (everything). Its makers say it's <a href="https://docs.astral.sh/uv/concepts/cache/">"never safe"</a> to change this folder by hand</td></tr>
+<tr><th data-th="Folder"><code>codex-runtimes</code></th><td data-th="What's in it">Programs that OpenAI's ChatGPT app works with. 1.7 GB on that Mac</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> as long as you use the app. <a href="#codex">What we know about it</a></td></tr>
+<tr><th data-th="Folder"><code>lm-studio</code></th><td data-th="What's in it">Everything LM Studio has: models, settings, chats</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> Only <code>models</code> inside it can go. <a href="#lm-studio">More below</a></td></tr>
+<tr><th data-th="Folder"><code>puppeteer</code></th><td data-th="What's in it"><a href="https://pptr.dev/guides/configuration">Whole browsers</a>, such as Chrome, for automated tests</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Tests fail until you install the browser again. In a project that uses it: <a href="https://pptr.dev/browsers-api"><code>npx puppeteer browsers clear</code></a></td></tr>
+<tr><th data-th="Folder"><code>selenium</code></th><td data-th="What's in it"><a href="https://www.selenium.dev/documentation/selenium_manager/">Browsers and drivers</a> for automated tests</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> It already deletes versions you haven't used for 30 days. Keep <code>se-config.<wbr>toml</code> if it's there: those are settings somebody wrote</td></tr>
+<tr><th data-th="Folder"><code>pre-commit</code></th><td data-th="What's in it">Checks that run before a programmer's changes are saved</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> <a href="https://pre-commit.com/#pre-commit-gc"><code>pre-commit gc</code></a> clears what's unused, <code>pre-commit clean</code> everything. The next run downloads them again</td></tr>
+<tr><th data-th="Folder"><code>torch</code>, <code>whisper</code></th><td data-th="What's in it">AI models for <a href="https://github.com/pytorch/pytorch/blob/main/torch/hub.py">PyTorch</a> and for <a href="https://github.com/openai/whisper/blob/main/whisper/__init__.py">OpenAI's whisper command</a></td><td data-th="Can it go?"><span class="v v-safe">Safe</span> Downloaded again the next time a program asks for them</td></tr>
+<tr><th data-th="Folder"><code>node</code></th><td data-th="What's in it">Copies of Yarn and pnpm, <a href="https://github.com/nodejs/corepack#readme">fetched by Corepack</a></td><td data-th="Can it go?"><span class="v v-safe">Safe</span> <code>corepack cache clean</code></td></tr>
+<tr><th data-th="Folder"><code>gem</code></th><td data-th="What's in it"><a href="https://github.com/ruby/rubygems/blob/master/lib/rubygems/defaults.rb">RubyGems'</a> lists of Ruby packages. 28.5 MB on our test Mac</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> Fetched again when you next install one</td></tr>
+<tr><th data-th="Folder"><code>claude</code></th><td data-th="What's in it">In <code>staging</code>: updates of Claude Code, some <a href="https://github.com/anthropics/claude-code/issues/85046">never finished</a>. The program itself <a href="https://code.claude.com/docs/en/setup">is elsewhere</a></td><td data-th="Can it go?"><span class="v v-safe">Safe</span> <code>staging</code> can go when Claude Code is closed</td></tr>
+<tr><th data-th="Folder"><code>zsh</code></th><td data-th="What's in it">Depends on how your Terminal was set up</td><td data-th="Can it go?"><span class="v v-care">Your call</span> It can hold <a href="#zsh">the commands you typed</a></td></tr>
+<tr><th data-th="Folder"><code>p10k-…</code>, <code>gitstatus</code>, <code>starship</code>, <code>gh</code>, <code>nvim</code>, <code>fontconfig</code>, <code>powershell</code></th><td data-th="What's in it">Working files of Terminal tools: <a href="https://github.com/romkatv/powerlevel10k#how-do-i-uninstall-powerlevel10k">Powerlevel10k</a>, <a href="https://starship.rs/config/">Starship</a>, <a href="https://cli.github.com/manual/gh_config_clear-cache">GitHub's</a>, <a href="https://neovim.io/doc/user/starting/#base-directories">Neovim</a>, <a href="https://www.freedesktop.org/software/fontconfig/fontconfig-user.html">fontconfig</a>, <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables">PowerShell</a></td><td data-th="Can it go?"><span class="v v-safe">Safe</span> Look at the size first. PowerShell's was 0.5 MB on our test Mac</td></tr>
+</tbody>
+</table></div>
+<p>Is yours not in the list? Open it. If the files look like something you made, or you can't tell whose they are, leave the folder. <a href="/guides/what-is-this-folder-on-my-mac#find">These checks help you find the owner</a>.</p>
+
+<h2 id="keep">Which ones hold more than a cache?</h2>
+<h3 id="lm-studio">lm-studio: your chats</h3>
+<p>Older versions of LM Studio put everything in <code>~/.<wbr>cache/<wbr>lm-studio</code>. Version 0.3.6, from January 2025, switched to <code>~/.lmstudio</code>, but its release notes say <a href="https://lmstudio.ai/blog/lmstudio-v0.3.6">it doesn't move what you already have</a>. So if you've had the app for longer, this can still be the folder it uses. A Mac owner found <a href="https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/230">conversations, presets and logs</a> in it. Take only <code>models</code>, or better, <a href="/guides/delete-ai-models-on-mac#lm-studio">delete models inside the app</a>.</p>
+<h3 id="codex">codex-runtimes: programs the ChatGPT app uses</h3>
+<p>OpenAI's desktop app, first called Codex and now ChatGPT, keeps <a href="https://simonwillison.net/2026/Sep/1/codex-libreoffice/">Python, Node.js and a full copy of LibreOffice</a> here and uses them for its work. One Mac user saw the folder appear <a href="https://news.ycombinator.com/item?id=49527396">the first time the app ran</a>. Does it download them again if you delete the folder? OpenAI's guides don't mention it, and we couldn't confirm it. One user reports that without the LibreOffice part <a href="https://github.com/openai/codex/issues/42359">the app's documents plugin breaks</a>. If you use neither the app nor Codex in Terminal any more, the folder can go to the Trash.</p>
+<h3 id="token">huggingface: your sign-in</h3>
+<p>The file <code>token</code>, next to <code>hub</code>, <a href="https://huggingface.co/docs/huggingface_hub/en/package_reference/environment_variables">keeps you signed in</a>. Without it you sign in again, and that's all. The models are the bigger question: one that has been taken offline since can't be downloaded again.</p>
+<h3 id="zsh">zsh: the commands you typed</h3>
+<p>Your Mac normally keeps this history in <code>~/.<wbr>zsh_history</code>. But some setups you can copy from the web, <a href="https://github.com/LukeSmithxyz/voidrice/blob/master/.config/zsh/.zshrc">like this one made for Linux</a>, keep it in <code>~/.<wbr>cache/<wbr>zsh/<wbr>history</code>. To check yours, type <code>echo $HISTFILE</code> in Terminal. It only prints the place.</p>
+
+<h2 id="open">How do I open .cache and see what's big?</h2>
+<p>In Finder. These steps change nothing.</p>
+<ol>
+<li>Choose <a href="https://support.apple.com/guide/mac-help/go-directly-to-a-specific-folder-on-mac-mchlp1236/mac"><b>Go › Go to Folder…</b></a>, type <code>~/.cache</code> and press <kbd>Return</kbd>. If Finder can't find it, you have none, and your space is somewhere else.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <a href="https://www.macrumors.com/how-to/reveal-finder-folder-sizes-macos/"><b>Calculate all sizes</b></a>. Click <b>Size</b> to put the biggest on top.</li>
+</ol>
+<p>You can also open your home folder with <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). That shows everything hidden, and the same keys hide it again.</p>
+<p>If you're used to Terminal, one line does it. It measures each folder and sorts them, with the total first:</p>
+<pre><code>du -hd 1 ~/.cache | sort -rh</code></pre>
+<p>For <code>uv</code>, both numbers can be too high: it <a href="/guides/clear-npm-pip-gradle-caches-mac#less">shares files with your projects</a>, and those stay on the disk.</p>
+
+<h2 id="clear">How do I clear it without breaking anything?</h2>
+<p>One folder at a time, and never <code>.cache</code> itself.</p>
+<p class="gnote gwarn">The commands in the table delete for good. Nothing goes to the Trash, so check the name before you press <kbd>Return</kbd>.</p>
+<ol>
+<li>Quit the tool the folder belongs to, and any Terminal window or code editor it's running in.</li>
+<li>If the table gives a command, type it in Terminal.</li>
+<li>If it doesn't, drag that one folder to the Trash in Finder. For <code>huggingface</code>, take only <code>hub</code> or <code>datasets</code>.</li>
+<li>Use the tool once while you're online. If it works, empty the Trash. Only then does the space come back.</li>
+</ol>
+<p>If a guide gives you an <code>rm <span class="opt">-rf</span></code> line for the whole folder, don't use it. It deletes everything at once, chats and sign-in included, and there's no way to undo it.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, covers five places in <code>.cache</code>: Hugging Face's <code>hub</code>, LM Studio's <code>models</code>, Puppeteer's browsers, pre-commit and uv. For uv it only shows you the command to use. It doesn't list the other folders in <code>.cache</code>, so check those with the steps above.</p>
+<p>The folder is small, or free space hasn't moved? Then look for <a href="/guides/mac-storage-still-full-after-deleting-files">what still holds on to deleted files</a>, or go through <a href="/guides/what-can-i-delete-from-mac-library-folder">the folders in your Library</a>.</p>
+
+<h2 id="library-caches">How is .cache different from ~/Library/Caches?</h2>
+<p><code>~/<wbr>Library/<wbr>Caches</code> is <a href="https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html">Apple's place for caches</a>, and Mac apps use it. <code>~/.cache</code> comes from a standard used on Linux, meant for <a href="https://specifications.freedesktop.org/basedir/latest/">"non-essential (cached) data"</a>, and tools made for both systems bring it along.</p>
+<p>macOS doesn't create it. On our test Mac, a brand-new account had no <code>.cache</code> at all, so everything in yours comes from something that was installed later.</p>
+<p>That's also why instructions written for Linux often don't fit. pip, Playwright and Cypress use <code>.cache</code> there, but <code>~/<wbr>Library/<wbr>Caches</code> on a Mac. See <a href="/guides/clear-npm-pip-gradle-caches-mac">where each package tool keeps its downloads</a>, and <a href="/guides/is-it-safe-to-delete-caches-on-mac">which app caches in Library to leave alone</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>I already deleted .cache. What now?</summary><p>Don't empty the Trash yet. Open it, and press <kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd> if you don't see the folder. Select it and choose <a href="https://support.apple.com/guide/mac-help/mchlp1093/mac"><b>File › Put Back</b></a>. If the Trash is empty, use your tools as usual while you're online: most of them download what they need. For LM Studio's chats, look in your backup.</p></details>
+      <details><summary>Why does .cache keep coming back?</summary><p>Because you still use a tool that keeps its downloads there. It makes the folder again the next time it runs. Nothing is wrong.</p></details>
+      <details><summary>Why is LibreOfficeDev in my Open With menu?</summary><p>It's most likely in <code>.<wbr>cache/<wbr>codex-runtimes</code>. OpenAI's app keeps a copy of LibreOffice there, and <a href="https://github.com/openai/codex/issues/42359">macOS lists it like any other app</a>. You didn't install it by mistake.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we looked up each folder in its maker's documentation or source code. Two come from elsewhere: codex-runtimes from a developer's article and users' reports, because OpenAI's guides don't mention it, and the unfinished updates in claude from bug reports. On test Macs with macOS 15.8 and 26.7 we saw the folders of uv, Hugging Face, RubyGems and PowerShell, ran uv's and Hugging Face's commands, and found no .cache in a brand-new account. We didn't run the other tools or delete their folders to see what breaks. The two biggest sizes are from one developer's screenshot, so yours will differ.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Is .cache really your big folder?</b><p>Kipple shows what fills your disk, by size. From .cache it knows the models of Hugging Face and LM Studio, uv's packages, Puppeteer's browsers and pre-commit. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/is-it-safe-to-delete-caches-on-mac"><b>Is it safe to delete caches on a Mac?</b><span>Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.</span></a>
+      <a class="gcard" href="/guides/delete-ai-models-on-mac"><b>How do I delete AI models stored on my Mac?</b><span>Which hidden folder belongs to which AI tool, the right way to remove a model from each, and the chats and pictures to leave alone.</span></a>
+      <a class="gcard" href="/guides/clear-npm-pip-gradle-caches-mac"><b>How do I clear npm, pip, Gradle and other package caches on a Mac?</b><span>A lookup table for 23 tools: the folder, the command that clears it, what it costs, and what sits next to it that you must keep.</span></a>
+      <a class="gcard" href="/guides/what-is-this-folder-on-my-mac"><b>What is this folder on my Mac, and can I delete it?</b><span>Whose is it, and can it go? Five quick checks for any folder, and an A to Z of more than 60 names with a verdict for each.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
