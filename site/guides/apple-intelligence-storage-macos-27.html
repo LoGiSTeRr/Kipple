@@ -115,7 +115,7 @@
 </table></div>
 
 <h2 id="folder">Can you delete the Apple Intelligence folder in Finder?</h2>
-<p>No, macOS won't let you. The models are in <code>/<wbr>System/<wbr>Library/<wbr>AssetsV2</code>, mostly in <a href="https://github.com/omlahore/RemoveMacAI/blob/main/Sources/removemacai/Catalog.swift"><code>com_apple_MobileAsset_UAF_FM_Generative<wbr>Models</code></a>. It holds what Siri, Writing Tools and summaries run on. Smaller folders beside it are for Image Playground, Genmoji and Clean Up in Photos.</p>
+<p>No, macOS won't let you. The models are in <code>/<wbr>System/<wbr>Library/<wbr>AssetsV2</code>, mostly in <a href="https://github.com/omlahore/RemoveMacAI/blob/main/Sources/removemacai/Catalog.swift"><code>com_apple_MobileAsset_UAF_FM_Generative<wbr>Models</code></a>. It holds what Siri, Writing Tools and summaries run on. Smaller folders beside it are for Image Playground, Genmoji and Clean Up in Photos. Here is <a href="/guides/what-is-assetsv2-on-mac">what else is in AssetsV2</a>.</p>
 <p>That part of the disk is guarded by System Integrity Protection, which lets <a href="https://support.apple.com/en-us/102149">only Apple's own software change it</a>. An administrator's password doesn't help.</p>
 <p class="gnote gwarn">Some pages tell you to turn System Integrity Protection off. Don't. It helps keep malware out of all of macOS, and this folder is a tiny part of that. The same place also holds dictation, translation, <a href="https://eclecticlight.co/2026/09/18/how-did-golden-gate-affect-free-disk-space/">fonts</a> and <a href="/guides/how-to-delete-old-ios-simulators#layers">Xcode's simulators</a>, so one wrong name can break something else.</p>
 
