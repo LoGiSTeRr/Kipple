@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [maps]
+        what: [full]
     runs-on: macos-26
     timeout-minutes: 70
     steps:
