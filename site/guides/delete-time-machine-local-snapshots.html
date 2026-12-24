@@ -115,7 +115,7 @@
 <h3>4. Use Terminal</h3>
 <p>Terminal does the same job with less to see, so use it only if you're at home there. <code>tmutil</code> is Apple's own tool for Time Machine, and all of this is in <a href="https://keith.github.io/xcode-man-pages/tmutil.8.html">its manual</a>. First list the snapshots, which changes nothing. The slash stands for your startup disk:</p>
 <pre><code>tmutil listlocalsnapshots /</code></pre>
-<p>You get one name per line, such as <code>com.<wbr>apple.<wbr>TimeMachine.<wbr>2026-12-24-101530.<wbr>local</code>. If a <code>com.<wbr>apple.<wbr>os.<wbr>update-</code> line shows up too, leave that one alone. To delete a Time Machine snapshot, type only the date and time from its name:</p>
+<p>You get one name per line, such as <code>com.<wbr>apple.<wbr>TimeMachine.<span class="opt">2026-12-24</span>-101530.<wbr>local</code>. If a <code>com.<wbr>apple.<wbr>os.<wbr>update-</code> line shows up too, leave that one alone. To delete a Time Machine snapshot, type only the date and time from its name:</p>
 <pre><code>tmutil deletelocalsnapshots 2026-12-24-101530</code></pre>
 <p>To delete all of Time Machine's snapshots on the startup disk, the newest included, use the slash instead of a date:</p>
 <pre><code>tmutil deletelocalsnapshots /</code></pre>

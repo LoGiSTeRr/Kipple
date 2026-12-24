@@ -116,12 +116,13 @@ function linkLive(html, live) {
     .replace(/<a\b[^>]*href="\/guides\/([^"#\/]+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g, (link, slug, words) => (live.has(slug) ? link : words));
 }
 
-/// Long paths and names may break after "/" and ".", and a very long name like DropboxFileProviderExtension between its words. Options like -a and --volumes stay in one piece. Commands in <pre> stay as they are.
+/// Long paths and names may break after "/" and ".", and a very long name like DropboxFileProviderExtension between its words. Options like -a and --volumes, amounts, dates and the ending of a file name stay in one piece. Commands in <pre> stay as they are.
 function softBreaks(html) {
   return html.split(/(<pre>[\s\S]*?<\/pre>)/).map((part, i) => (i % 2 ? part
     : part.replace(/<code>((?:[^<]*\s)?--?[a-zA-Z][^<]*)<\/code>/g, (_, t) => `<code>${t.replace(/(^|\s)(--?[a-zA-Z][\w-]*)/g, '$1<span class="opt">$2</span>')}</code>`)
-      .replace(/<code>([^<]{12,})<\/code>/g, (_, t) => `<code>${t.replace(/([\/.])(?=[^\s\/.])/g, "$1<wbr>")
-      .replace(/[A-Za-z0-9-]{15,}/g, w => w.replace(/([a-z0-9])(?=[A-Z][a-z])/g, "$1<wbr>"))}</code>`))).join("");
+      .replace(/<code>([^<]{12,})<\/code>/g, (_, t) => `<code>${t.replace(t.includes(" ") && !t.includes("/") ? /(\.(?!\d|\w{2,5}$))(?=[^\s\/.])/g : /(\/|\.(?!\d))(?=[^\s\/.])/g, "$1<wbr>")
+      .replace(/[A-Za-z0-9-]{15,}/g, w => w.replace(/([a-z0-9])(?=[A-Z][a-z])/g, "$1<wbr>"))
+      .replace(/\b\d{4}-\d{2}-\d{2}(?:\.\w{2,5}$)?/g, '<span class="opt">$&</span>')}</code>`))).join("");
 }
 
 /// Each cell learns its column's heading, so phones can show a row as a small labelled card (guides.css).

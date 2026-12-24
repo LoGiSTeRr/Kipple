@@ -1,0 +1,125 @@
+<!--
+{
+  "title": "How to Rename PDFs by Content on a Mac",
+  "h1": "How do I rename PDFs by <span class=\"ac\">what's inside</span> them?",
+  "description": "Free with Finder on macOS 27, one file at a time. For a pile: a shortcut or an app. With a test on ten invoices, and the three things to check in every name.",
+  "cluster": "organize",
+  "pillar": false,
+  "order": 3,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "On macOS 27, Finder can read a PDF and suggest a name, free, one file at a time. For a whole pile you need a shortcut you build yourself, or an app. Whatever makes the name, compare three things with the paper before you accept it: who sent it, the date, and the total. When we let our own app name ten invoices, every total was right, but one date was wrong and one was missing.",
+  "facts": [
+    ["Free, one at a time", "Finder's suggestions on macOS 27"],
+    ["Free, for a pile", "A shortcut with Use Model, on macOS 26 and 27"],
+    ["Goes wrong most often", "The date and the sender"],
+    ["Your PDF itself", "Stays as it is. Only its name changes"]
+  ],
+  "card": "Free in Finder on macOS 27, one by one. For a pile of invoices or scans: what works, how often the name was wrong in our test, and what to check before you trust a name.",
+  "faq": [
+    { "q": "Does renaming change the PDF?", "a": "No. The name isn't part of the file, so the pages, a digital signature and the data inside an electronic invoice stay exactly as they were. If the PDF is in iCloud Drive or another synced folder, the new name appears on your other devices too." },
+    { "q": "Can I undo it?", "a": "In Finder, press <kbd>Command-Z</kbd> right after renaming. That works for a batch as well, but only until you do something else. A shortcut has no undo of its own, so try it on copies." },
+    { "q": "Why does the name matter if Spotlight finds words inside PDFs?", "a": "Because Spotlight shows you a list of files, and you still have to pick one. Ten results called <code>document.pdf</code> have to be opened one by one. It also needs text in the file, which many scans don't have." }
+  ],
+  "related": ["organize-downloads-folder-automatically-mac", "how-to-organize-files-on-mac", "does-deleting-duplicates-free-up-space-mac", "mac-storage-full-but-cant-find-files"],
+  "checked": "On December 24, 2026, we ran the naming part of Kipple, our own app, on 26 PDFs on a Mac with macOS 26.7.3 set to English: ten sample invoices from the open-source project invoice2data, seven papers and four scans we made ourselves, two more scans of sample invoices, and three PDFs that should be left alone or are hard to name. For the ten, we compared the names with the answers that project publishes. We couldn't test Finder's suggestions or Use Model, because our test Macs have no Apple Intelligence. What we say about those comes from Apple, Six Colors and 1DOT. We haven't tried Hazel, NameQuick or Zush. Their prices are from their own sites on the same day.",
+  "cta": { "h": "See what your PDFs would be called", "p": "Kipple reads the PDFs in a folder on your Mac and shows each new name next to the old one. Looking is free, and nothing changes until you click Sort." }
+}
+-->
+<h2 id="ways">Which way fits your pile?</h2>
+<p>It depends on how many you have, and on whether they're scans.</p>
+<div class="gtable"><table>
+<thead><tr><th>Way</th><th>Good for</th><th>Reads scans?</th><th>Where the text goes</th><th>Price</th></tr></thead>
+<tbody>
+<tr><th><a href="#finder">Finder's suggestions</a><br>macOS 27</th><td>A few files, one at a time</td><td>Yes</td><td>Stays on your Mac</td><td>Free</td></tr>
+<tr><th><a href="#shortcut">A shortcut</a><br>macOS 26 and 27</th><td>A pile, if you like building things</td><td>Only with an extra step</td><td>You choose the model: your Mac, Apple or ChatGPT</td><td>Free</td></tr>
+<tr><th><a href="https://www.noodlesoft.com/">Hazel</a></th><td>The same bill every month</td><td><a href="https://www.noodlesoft.com/?p=1871">Yes, since version 6</a></td><td>Stays on your Mac</td><td><a href="https://www.noodlesoft.com/store/">$42 once</a></td></tr>
+<tr><th>AI renaming apps, such as <a href="https://www.namequick.app/pricing">NameQuick</a> or <a href="https://zushapp.com/pricing">Zush</a></th><td>Many different papers, names in your own pattern</td><td>Yes</td><td>To a server, unless you set up a model on your Mac</td><td>$69 or $48 once, or monthly</td></tr>
+<tr><th>Kipple, our own app</th><td>A messy folder of all sorts of files</td><td>Yes</td><td>Stays on your Mac</td><td>Looking is free, renaming $27 once</td></tr>
+</tbody>
+</table></div>
+<p>Hazel works differently from the rest. You write a rule for each sender, with <a href="https://talk.macpowerusers.com/t/hazel-help-with-rename-dates-next-last-previous-etc/7889">a pattern that says where the date is</a>. That's work, but the rule then does the same thing every month and never guesses. If your PDFs pile up in Downloads, <a href="/guides/organize-downloads-folder-automatically-mac">sort that folder first</a>. Most of what's in there doesn't need a good name.</p>
+
+<h2 id="finder">How do I do it in Finder?</h2>
+<p>You need macOS 27 with Apple Intelligence turned on. <a href="https://support.apple.com/en-us/121115">Any Mac with an M1 or newer</a> can run it, though not in every language.</p>
+<ol>
+<li>In <b>Finder › Settings › General</b>, check that <a href="https://support.apple.com/guide/mac-help/rename-files-folders-and-disks-on-mac-mchlp1144/mac"><b>Suggest File Names</b></a> is on.</li>
+<li>Select a PDF and press <kbd>Return</kbd>, as if you wanted to type a new name.</li>
+<li>Wait a second or two. A short list of names drops down. Click the one you want, or type your own.</li>
+</ol>
+<p>If no list appears, that's normal. Finder <a href="https://sixcolors.com/post/2026/10/get-a-handle-on-finder-file-and-folder-names/">doesn't always have a suggestion and doesn't say why</a>. And if you select several files, <b>Rename</b> only offers to replace text, add text or number them. It doesn't look inside.</p>
+<p>The suggestions describe the document, and you can't tell Finder which details you want. For a manual or an article that's fine. For the third phone bill this quarter, add the month yourself.</p>
+
+<h2 id="shortcut">How do I do a whole pile for free?</h2>
+<p>With a shortcut that asks Apple Intelligence for each name. The pieces are all in Shortcuts on macOS 26 and 27: <b>Repeat with Each</b>, <b>Get Text from PDF</b>, <b><a href="https://support.apple.com/guide/shortcuts-mac/use-apple-intelligence-in-shortcuts-mchl91750563/mac">Use Model</a></b> and <b>Rename File</b>. MacMost <a href="https://macmost.com/using-apple-intelligence-and-shortcuts-to-rename-files.html">shows how to put one together</a>. We haven't built it ourselves. These four points decide whether it's any use:</p>
+<ul>
+<li><b>Choose On-Device</b> in Use Model. Then the text doesn't leave your Mac. Cloud sends it to Apple's servers, and Extension Model to ChatGPT.</li>
+<li><b>Say exactly what you want.</b> For example: "Write a file name for this document: sender, kind of document, total with currency, date as YYYY-MM-DD. Take the sender, not the customer. Take the date of the document, not the due date. Leave out what isn't there. Answer with the name only."</li>
+<li><b>Put Ask for Input before Rename File,</b> with the model's answer as the default answer. Then you see each name and can correct it. Without that step, the shortcut renames everything straight away, and <a href="https://1dot.ai/blog/apple-intelligence-file-renaming-mac">there's no undo button</a>.</li>
+<li><b>Try it on copies of five PDFs.</b> Check that the new names still end in <code>.pdf</code>.</li>
+</ul>
+<h3 id="scans">What about scans?</h3>
+<p>A scan can be a mere picture of the page. Get Text from PDF finds nothing in it, and the shortcut may <a href="https://1dot.ai/blog/apple-intelligence-file-renaming-mac">skip it without telling you</a>. To find out, open the PDF in Preview and choose <b>File › Export</b>. If you see <a href="https://support.apple.com/guide/preview/prvw1ddb1cdf/mac"><b>Embed Text</b></a>, Preview found no text in the file so far. Tick it and save. From then on Spotlight can find words in it, too.</p>
+
+<h2 id="test">How often is the name wrong?</h2>
+<p>We can answer that for our own app, because we could check it. The open-source project <a href="https://github.com/invoice-x/invoice2data/tree/master/tests/compare">invoice2data</a> publishes ten sample invoices and receipts together with the right answers. We called them <code>document(1).pdf</code> to <code>document(10).pdf</code> and let Kipple name them:</p>
+<div class="gtable"><table>
+<thead><tr><th>Invoice from</th><th>The name it got</th><th>Is it right?</th></tr></thead>
+<tbody>
+<tr><th>Amazon Web Services, US</th><td><code>Amazon Web Services invoice $4.11 2014-08-03.pdf</code></td><td>Yes</td></tr>
+<tr><th>Coolblue, Netherlands</th><td><code>Coolblue invoice €717.97 2014-04-19.pdf</code></td><td>Yes</td></tr>
+<tr><th>Free, France</th><td><code>Free invoice €29.99 2015-07-02.pdf</code></td><td>Yes</td></tr>
+<tr><th>Netpresse, France</th><td><code>Netpresse invoice €56.02 2022-11-28.pdf</code></td><td>Yes</td></tr>
+<tr><th>QualityHosting, Germany</th><td><code>QualityHosting invoice €34.73 2014-05-07.pdf</code></td><td>Yes</td></tr>
+<tr><th>Flipkart, India</th><td><code>WS Retail Services invoice ₹319.00 2015-10-20.pdf</code></td><td>Yes, but that's the company behind the sale. You'd look for "Flipkart"</td></tr>
+<tr><th>OYO, India</th><td><code>Oravel Stays receipt ₹1,939.00 2017-12-31.pdf</code></td><td>Yes, but again the legal name. You'd look for "OYO"</td></tr>
+<tr><th>Azure Interior, a made-up shop</th><td><code>Azure Interior invoice $279.84 2023-04-04.pdf</code></td><td><b>Wrong date.</b> The invoice is from March 20. April 4 is when it's due</td></tr>
+<tr><th>Coolblue, a second one</th><td><code>Coolblue invoice €4,904.94.pdf</code></td><td><b>No date.</b> It says "29 maart 2014", and our Mac was set to English</td></tr>
+<tr><th>Saeco webshop, Netherlands</th><td><code>Invoice €49.99 2022-09-08.pdf</code></td><td><b>No sender.</b> The name is only in the logo, as a picture</td></tr>
+</tbody>
+</table></div>
+<p>So all ten totals were right, eight of ten dates, and nine senders if you accept the legal names. Two of the three misses are the harmless kind: something is missing, and you can see that. The wrong date is worse, because the name looks perfect.</p>
+<h3>And with scans?</h3>
+<p>Those were less reliable. A clean scan of an invoice came out right, and so did a receipt lying on its side. The same receipt at a slight angle lost its total, and <code>12/08/2026</code> turned from August 12 into December 8. A scanned German invoice wasn't recognized at all and kept its old name.</p>
+<p>A tax form got a silly name: <code>An tax document.pdf</code>. A PDF with a password was left alone, which is right. Nothing can read that without the password.</p>
+<p>Another tool will make other mistakes, but the difficult spots are the same for all of them: two dates on one page, a logo instead of a name, and a crooked scan.</p>
+
+<h2 id="check">What should I check before I accept a name?</h2>
+<p>Keep the PDF open in Quick Look next to the name (select it and press the space bar), and look at three things:</p>
+<ol>
+<li><b>The sender, not the customer.</b> An invoice has two companies on it, and one of them may be yours. The right one is the one that gets the money.</li>
+<li><b>The date of the paper,</b> not the due date, the order date or the day you downloaded it. If day and month are both 12 or less, look twice.</li>
+<li><b>The total with tax,</b> not the subtotal. On a bill with an old balance, there may be a third number: what you owe altogether.</li>
+</ol>
+<p>With fifty files, don't check fifty names. Sort them by name, and the odd ones stand out: no sender, no date, a year that can't be right. Check those, then every tenth of the rest.</p>
+
+<h2 id="name">What makes a good name?</h2>
+<p>One you'd recognize in a list two years from now. For papers, four parts are enough: <b>who, what, how much, when</b>.</p>
+<div class="gtable"><table>
+<thead><tr><th>Paper</th><th>A name that works</th></tr></thead>
+<tbody>
+<tr><th>Invoice or receipt</th><td><code>Western Power invoice £84.20 2026-10-29.pdf</code></td></tr>
+<tr><th>Bank statement</th><td><code>Harbour Bank statement 2026-11-30.pdf</code></td></tr>
+<tr><th>Ticket</th><td><code>Northline train ticket Leeds London 2027-03-12.pdf</code></td></tr>
+<tr><th>Contract</th><td><code>Mill Lane lease 2026-06-01.pdf</code></td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Write dates as year, month, day.</b> <code>2026-10-29</code> sorts correctly, and nobody has to guess whether 03/04 is March or April.</li>
+<li><b>Date first or last?</b> With the date first, a folder is in order of time. With the sender first, everything from one company stays together. Pick one and stay with it.</li>
+<li><b>No colon.</b> Finder doesn't allow one, and <a href="https://support.apple.com/guide/mac-help/rename-files-folders-and-disks-on-mac-mchlp1144/mac">a slash causes trouble in some apps</a>.</li>
+<li><b>Leave out account numbers,</b> tax numbers and diagnoses. The name shows up in emails and shared folders, where the page itself isn't open.</li>
+</ul>
+<p>With names like these you need only a few folders. Here's <a href="/guides/how-to-organize-files-on-mac#folders">which ones to make</a>.</p>
+<h3>Which PDFs should keep their name?</h3>
+<p>Files that belong to an app. Reference managers, accounting programs and note apps often remember a PDF by its name and place, and show it as missing once you change that. Rename those inside the app. The same goes for anything you've already sent to your accountant: if you both use the old name, keep it.</p>
+
+<h2 id="kipple">What does Kipple do with them?</h2>
+<p>It reads the PDFs, scans included, in the folder you choose. On your Mac, without sending them anywhere. For invoices, receipts, statements, payslips, contracts, tickets and medical letters it suggests a name with the sender, the kind of paper and the date. The total is added only for invoices and receipts, because the number on a payslip is nobody else's business. It also suggests a folder for each file.</p>
+<ul>
+<li><b>It replaces only names a machine made,</b> such as <code>document(3).pdf</code> or <code>168623.pdf</code>. If you named a file yourself, the name stays.</li>
+<li><b>If it isn't sure, the file keeps its name.</b> That's what happened to the scanned German invoice above. A manual and a research paper kept theirs too.</li>
+<li><b>You see every new name first</b> and can take files out. Nothing changes until you click <b>Sort</b>, and there's an <b>Undo</b>.</li>
+<li><b>You can't choose the pattern.</b> If your accountant wants the date first, Hazel or one of the AI apps suits you better.</li>
+</ul>
+<p>Looking at the suggestions is free. Renaming and sorting is part of Pro, $27 once.</p>

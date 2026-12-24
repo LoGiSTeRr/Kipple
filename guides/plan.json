@@ -37,6 +37,6 @@
   {"id": "D11", "slug": "onedrive-google-drive-dropbox-mac-storage", "cluster": "apps", "pillar": false, "batch": 7, "question": "Do OneDrive, Google Drive and Dropbox take up space on a Mac?"},
   {"id": "D10", "slug": "does-icloud-drive-take-up-space-on-mac", "cluster": "apps", "pillar": false, "batch": 7, "question": "Does iCloud Drive take up space on my Mac?"},
   {"id": "B11", "slug": "find-leftovers-of-deleted-mac-apps", "cluster": "safe", "pillar": false, "batch": 7, "question": "How do I find leftovers of apps I deleted?"},
-  {"id": "G1", "slug": "what-is-this-folder-on-my-mac", "cluster": "unknown", "pillar": true, "batch": 8, "question": "How do I find out what an unknown folder on my Mac is?", "hold": "AI version"},
-  {"id": "G2", "slug": "is-it-safe-to-let-ai-clean-your-mac", "cluster": "unknown", "pillar": false, "batch": 8, "question": "Is it safe to let Claude or ChatGPT clean up a Mac?", "hold": "AI version"}
+  {"id": "G1", "slug": "what-is-this-folder-on-my-mac", "cluster": "safe", "pillar": false, "batch": 8, "question": "How do I find out what an unknown folder on my Mac is?"},
+  {"id": "G2", "slug": "is-it-safe-to-let-ai-clean-your-mac", "cluster": "cleaners", "pillar": false, "batch": 8, "question": "Is it safe to let Claude or ChatGPT clean up a Mac?"}
 ]

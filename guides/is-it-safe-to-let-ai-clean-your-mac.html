@@ -1,0 +1,147 @@
+<!--
+{
+  "title": "Is It Safe to Let Claude or ChatGPT Clean Your Mac?",
+  "h1": "Is it safe to let Claude or ChatGPT <span class=\"ac\">clean up your Mac?</span>",
+  "description": "Asking what a folder is: fine. Letting it delete: only within limits. Which assistants ask first, which skip the Trash, and a request you can copy.",
+  "cluster": "cleaners",
+  "order": 5,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Asking is fine: a chat that only talks can't delete anything. Just check its answer before you act on it. Letting it delete is different. Do that only with a fresh backup, in one folder you picked, after you've read the full list of what will go. Don't count on the Trash, because these tools usually delete for good. The safest way is in between: it explains, and you move things to the Trash yourself.",
+  "facts": [
+    ["Asking what a folder is", "Fine. Check the answer before you act"],
+    ["Letting it delete", "One folder, a list first, and a backup"],
+    ["Is it in the Trash afterwards?", "Don't count on it"],
+    ["Who should do the deleting?", "You, in Finder. Then you can undo it"]
+  ],
+  "card": "What Claude, ChatGPT, Codex and Grok Build do before they delete a file, four folders where the obvious answer is wrong, and a request that only gets you a list.",
+  "faq": [
+    { "q": "Can ChatGPT see the files on my Mac?", "a": "Not from a browser. There it sees what you paste or upload. The desktop app can read and change the files in a folder once you've <a href=\"https://learn.chatgpt.com/docs/projects\">added that folder to a project</a>." },
+    { "q": "Can I get back what an assistant deleted?", "a": "Stop the assistant first. Then look in the Trash, though it's probably not there, and in Time Machine or another backup. If the file was in iCloud Drive, sign in at iCloud.com within 30 days and look in <a href=\"https://support.apple.com/en-us/111763\">Recently Deleted and in Data Recovery</a>." },
+    { "q": "Is Claude safer than ChatGPT for cleaning a Mac?", "a": "We haven't tested them against each other, and their makers' pages don't settle it. By default the Claude app asks before it deletes files in your folder. On OpenAI's pages we found no such question for ChatGPT. Which folder you give it, and whether you have a backup, matters more." },
+    { "q": "Can it clean up by clicking around in my apps?", "a": "Claude and ChatGPT can both do that. It's called computer use. Leave it off for cleaning. With Claude, <a href=\"https://claude.com/docs/cowork/safety\">it isn't limited to the folders you connected</a>, and the question before deleting doesn't cover it." }
+  ],
+  "related": ["do-you-need-a-mac-cleaner", "what-can-i-delete-from-mac-library-folder", "is-mole-safe-on-mac", "mac-storage-full-but-cant-find-files"],
+  "checked": "On December 24, 2026, we read the current documentation and privacy pages for Claude, Claude Code, ChatGPT, Codex and Grok Build, and the reports of the three cases. Two of those are posts on X, which we could open only in part. For the rest of them, and for OpenAI's replies there, we relied on press reports and a copy on another site. We ran none of these assistants for this page and haven't tested the request on them. We have run the command that lists folders, in a slightly shorter form, on test Macs with macOS 15.8 and 26.7. We make Kipple, which does part of the same job.",
+  "cta": { "h": "Want the names explained without pasting a list?", "p": "Kipple is a Mac app that shows what fills your disk and says in plain words what each thing it knows is. Looking is free, and you decide what goes." }
+}
+-->
+<h2 id="ask">Can the assistant delete anything at all?</h2>
+<p>That depends on where you use it, more than on who makes it.</p>
+<ul>
+<li><b>In a browser or on your phone, with no folder connected:</b> no. It knows what you type, paste or upload. A wrong answer does harm only when you act on it.</li>
+<li><b>In an app you gave a folder, or a tool you start in Terminal:</b> yes. It reads your files and runs commands in your name, and some of those commands delete.</li>
+</ul>
+<p>The same product can be both. A project in ChatGPT <a href="https://learn.chatgpt.com/docs/projects">has no access to a folder on your Mac</a> until you add one in the desktop app. The Claude app only chats until you connect a folder. From then on, <a href="https://claude.com/docs/cowork/surfaces">tasks you start on your phone reach that folder too</a>, as long as the app is open on your Mac.</p>
+
+<h2 id="check">Where do the answers go wrong?</h2>
+<p>An assistant knows a lot of folder names. In a chat it can't know four things: what's inside yours, how big it is, which macOS you have, and whether you still need it. So it tells you what's usual for a folder with that name, and names can point the wrong way:</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder in your Library</th><th>What it looks like</th><th>What's in it</th></tr></thead>
+<tbody>
+<tr><th><code>Caches/JetBrains</code></th><td>A cache, so it comes back</td><td>The last five or so working days of <a href="/guides/is-it-safe-to-delete-caches-on-mac">changes to your code</a>, deleted files included. It doesn't come back</td></tr>
+<tr><th><code>Application Support/<wbr>MobileSync</code></th><td>Data of an app you've never heard of</td><td><a href="/guides/can-i-delete-old-iphone-backups-on-mac">Backups of your iPhone and iPad</a></td></tr>
+<tr><th><code>Developer/Xcode/<wbr>Archives</code></th><td>Old build files</td><td>The apps you released, with what you need to read their crash reports. <a href="/guides/why-is-xcode-taking-up-so-much-space#archives">Apple can't give them back</a></td></tr>
+<tr><th><code>Containers</code></th><td>Leftovers of apps</td><td>The apps' real data, such as your notes in Stickies. Some folders inside <a href="/guides/is-it-safe-to-delete-containers-folder-mac">lead to your own Desktop and Downloads</a></td></tr>
+</tbody>
+</table></div>
+<p>"That app isn't installed" is a weak reason too. DaVinci Resolve keeps your projects in a folder named <code>Blackmagic Design</code>, and Visual Studio Code keeps unsaved work in <a href="/guides/can-i-delete-application-support-folder">one that's just called <code>Code</code></a>.</p>
+<h3>How to check an answer in two minutes</h3>
+<ol>
+<li><b>Look inside.</b> In Finder, choose <b>Go › Go to Folder…</b> and paste the path. If you see names you gave yourself, it's your work, whatever the folder is called.</li>
+<li><b>Ask one more question:</b> "Where does this come back from, and what do I have to do for it?" A real cache has a short answer, such as "the app downloads it again". If you get "it should", treat the folder as unknown.</li>
+<li><b>Ask for the page it relied on,</b> from the maker of the app, and open it. If the page doesn't name the folder, you have a guess.</li>
+<li><b>Look it up</b> in our list with <a href="/guides/what-can-i-delete-from-mac-library-folder">a verdict for each Library folder</a>.</li>
+</ol>
+
+<h2 id="how">How do I get help without letting it delete?</h2>
+<p>The assistant explains, and you do the deleting. It takes a few minutes longer, and until you empty the Trash you can undo it.</p>
+<ol>
+<li><b>Back up today.</b> <a href="https://support.apple.com/en-us/104984">Time Machine</a> is the easy way. If you can't, copy what you'd hate to lose to another disk. iCloud Drive doesn't count, because <a href="/guides/does-icloud-drive-take-up-space-on-mac">a deletion is copied there too</a>.</li>
+<li><b>Make a list of what's big.</b> Finder can <a href="/guides/mac-storage-full-but-cant-find-files#home">show your folders with their sizes</a>. Or paste this into Terminal:
+<pre><code>du -hd 1 ~/Library 2&gt;/dev/null | sort -rh | head -20</code></pre>
+It only reads. <code>du</code> measures the folders in your Library, <code>sort</code> puts the biggest first, <code>head</code> keeps 20 lines, and the part in the middle hides error messages. The top line is the total. Give it a few minutes. If macOS asks whether Terminal may access data from other apps, you can say no. Folders it can't read are then missing or look too small.</li>
+<li><b>Paste the list under this request:</b>
+<pre><code class="wrap">My Mac is full. Help me decide what can go. Don't delete, move or change anything, and don't run a command that does.
+
+For each folder in my list, tell me:
+1. which app made it, and how sure you are
+2. what's inside
+3. what I lose if it goes, and what brings it back
+4. how to clear it in the app itself, or in Finder
+
+Don't guess from the name. Put every folder you're not sure about in a separate list and say why.
+
+My macOS version:
+My list:</code></pre></li>
+<li><b>Check what it calls safe,</b> with the two-minute check above. Start with the five biggest.</li>
+<li><b>Clear it in the app</b> if the app can do that. Otherwise quit the app and move the folder to the Trash in Finder.</li>
+<li><b>Use your Mac for a week, then empty the Trash.</b> The space is free only after that. If something's missing before then, Control-click it in the Trash and choose <b>Put Back</b>. Can't wait that long? Here's how to <a href="/guides/mac-disk-full-cant-delete-files">get a completely full disk moving again</a>.</li>
+</ol>
+
+<h2 id="products">Which assistants can delete files, and do they ask first?</h2>
+<p>Four that work on your Mac can: the Claude app, Claude Code, ChatGPT with Codex, and Grok Build. A chat without a folder can't. This is how they behave if you've changed nothing, according to their makers' own pages on December 24, 2026:</p>
+<div class="gtable"><table>
+<thead><tr><th>Assistant</th><th>Does it ask you first?</th><th>Trash, or gone?</th><th>What can it reach?</th></tr></thead>
+<tbody>
+<tr><th>Claude or ChatGPT, chat only</th><td>It can't delete anything</td><td>Neither</td><td>What you paste or upload</td></tr>
+<tr><th>Claude app with a folder<br>(Cowork, paid plans)</th><td><b>Yes,</b> but <a href="https://academy.claude.com/use-cases/organize-files-by-whats-in-them">one yes covers the whole folder</a> for the rest of the task</td><td><b>Gone.</b> Anthropic says they "can't be restored"</td><td>Folders you connect. That <a href="https://claude.com/docs/cowork/changelog">can be your whole home folder</a></td></tr>
+<tr><th>Claude Code</th><td><b>No.</b> It <a href="https://code.claude.com/docs/en/permission-modes">starts in auto mode</a>: a second check decides for you. It's meant to block commands that destroy files you already had</td><td>Not stated. Its undo <a href="https://code.claude.com/docs/en/checkpointing">doesn't cover files that only a command touched</a></td><td>The folder you start it in. A command you approve <a href="https://code.claude.com/docs/en/security">can write anywhere you can</a></td></tr>
+<tr><th>ChatGPT app with a folder, Codex</th><td><b>Not for routine commands</b> <a href="https://learn.chatgpt.com/docs/sandboxing">inside that folder</a>. Outside it, the app lets <a href="https://learn.chatgpt.com/docs/permission-modes">a second AI decide</a></td><td>Not stated</td><td>Every folder you add to the project</td></tr>
+<tr><th>Grok Build<br>(<a href="https://grok.com/news/cursor-is-now-grok-build">Cursor</a> until November 30, 2026)</th><td><b>Partly.</b> Terminal commands <a href="https://docs.grok.com/build/agents-window/agent/security">wait for you by default</a>, but not in Auto-review, the mode Grok Build recommends. The setting that makes every deletion wait is <a href="https://forum.cursor.com/t/agent-permanently-deleted-user-data-via-delete-tool-no-confirm-no-recycle-bin/180190">off by default</a></td><td><b>Gone.</b> Its support says deletions like this <a href="https://forum.cursor.com/t/cursor-claude-code-deleted-my-entire-documents-folder-on-macos/167086">usually bypass the Trash</a></td><td>The open project. It can <a href="https://docs.grok.com/build/agents-window/agent/security/run-modes">read files outside it</a></td></tr>
+</tbody>
+</table></div>
+<p>"Not stated" means we didn't find it on those pages. Assume the file is gone.</p>
+<p>None of those pages tells you to turn on Full Disk Access, and cleaning is no reason to. Without it, macOS keeps folders like your iPhone backups closed. If you use one of these tools in Terminal, look at Terminal's own switch in <b>System Settings › Privacy &amp; Security › Full Disk Access</b>. When that's on, <a href="https://eclecticlight.co/2026/04/07/privacy-protected-folders/">it counts for every tool you run in Terminal</a>.</p>
+
+<h2 id="wrong">What has gone wrong so far?</h2>
+<p>Here are three cases from 2026, told by the people they happened to. They don't rank the products.</p>
+<ul>
+<li><b>February, the Claude app.</b> Someone asked it to <a href="https://x.com/Nick_Davidov/status/2019982510478995782">organize their wife's desktop</a> and let it delete temporary Office files. It also deleted a folder with 15 years of family photos. They weren't in the Trash, but <a href="https://futurism.com/artificial-intelligence/claude-wife-photos">an iCloud restore brought them back</a>. We found no reply from Anthropic.</li>
+<li><b>April, Claude Code.</b> Asked to sort <a href="https://github.com/anthropics/claude-code/issues/46058">3,467 PDFs on a Mac</a>, it moved them twice, where a copy would have been safer. Then it deleted the folder with the only copies inside, and didn't ask. The report was closed automatically as a duplicate.</li>
+<li><b>July, Codex.</b> A user wrote that it had deleted <a href="https://x.com/mattshumer_/status/2075657271401390161">almost all the files on their Mac</a>. OpenAI looked into such reports. It happened <a href="https://x.com/thsottiaux/status/2077630111499882637">mostly with Full access turned on</a>, and the model <a href="https://www.infoworld.com/article/4198216/openai-acknowledges-gpt-5-6-may-accidentally-delete-files-calls-it-an-honest-mistake.html">deleted the home folder where it meant a temporary one</a>. In August OpenAI said that Codex now <a href="https://x.com/thsottiaux/status/2089891927659585918">checks what it's about to delete</a> and prefers steps that can be undone.</li>
+</ul>
+<p>The causes are ordinary. <code>rm</code>, the command that deletes in Terminal, skips the Trash. A path that's slightly wrong still works, but on another folder. And a folder that looks empty or temporary may hold the only copy.</p>
+
+<h2 id="limits">What should I set, and what should I refuse?</h2>
+<p>A prompt is a request, and an assistant can miss it. So change the setting too, before you give it a folder:</p>
+<ul>
+<li><b>Claude app:</b> choose <a href="https://claude.com/docs/cowork/overview"><b>Manual</b> at the bottom of the message box</a>. Connect one folder, such as Downloads.</li>
+<li><b>Claude Code:</b> start it with <code>claude --permission-mode manual</code>. Now a command that changes something waits for your yes.</li>
+<li><b>ChatGPT app and Codex:</b> choose <b>Ask for approval</b> below the message box and leave <b>Full access</b> off. That guards what's outside your folder. Inside it, commands still run without asking, so add only a folder you have a copy of.</li>
+<li><b>Grok Build:</b> turn on <b>File-Deletion Protection</b> in <b>Settings › Agents › Approvals &amp; Execution</b>.</li>
+</ul>
+<p>Then read each request before you say yes. If you see one of these, say no, ask for a list instead, and delete in Finder:</p>
+<div class="gtable"><table>
+<thead><tr><th>What you see</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><th><code>rm</code>, above all <code>rm -rf</code></th><td>Delete at once, without the Trash. With <code>-rf</code>, whole folders and no questions</td></tr>
+<tr><th><code>sudo</code></th><td>Do it as administrator. Your own files don't need that</td></tr>
+<tr><th><code>*</code>, or <code>~</code> or <code>$HOME</code> with nothing after it</th><td>Everything in this folder, or your whole home folder</td></tr>
+<tr><th>A folder you never talked about</th><td>The job has grown. Ask why</td></tr>
+<tr><th>A yes for the whole session, Full access, Run Everything</th><td>From then on, you may not be asked again</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="privacy">What leaves my Mac when I share a folder list?</h2>
+<p>Everything you paste. With a folder connected, the files Claude opens are <a href="https://claude.com/docs/cowork/safety">processed on Anthropic's servers</a>, and ChatGPT may send <a href="https://learn.chatgpt.com/docs/enterprise/chatgpt-work-local-security">excerpts and screenshots to OpenAI</a>. Names alone can say a lot: a client, an illness, a bank. The Library list above is mostly names of apps. Before you share a list of Documents or Downloads, take out what's nobody's business.</p>
+<p>Whether your chats also train the models is a setting. For personal accounts, on December 24, 2026:</p>
+<ul>
+<li><b>ChatGPT</b> Free, Plus and Pro: <a href="https://help.openai.com/en/articles/7730893-data-controls-faq">on until you turn it off</a>. It's <b>Improve the model for everyone</b> in <b>Settings › Data controls</b>, and it covers Codex too.</li>
+<li><b>Claude</b> Free, Pro and Max: used <a href="https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training">if you've allowed it</a>, and that includes Claude Code. Look at <a href="https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings"><b>Help improve our AI models</b></a> in <b>Settings › Privacy</b>.</li>
+<li><b>Grok Build:</b> turn on <a href="https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy"><b>Privacy Mode</b></a> in its settings, under <b>General</b>.</li>
+</ul>
+<p>For a single list, use a temporary chat in ChatGPT or an incognito chat in Claude. The same pages say those aren't used for training.</p>
+
+<h2 id="fake">Can I trust a shared chat I found on Google?</h2>
+<p>No. On December 9, 2025, the security company Huntress described <a href="https://www.huntress.com/blog/amos-stealer-chatgpt-grok-ai-trust">a Mac that was infected this way</a>. Its owner had searched for "Clear disk space on macOS". Two results at the top were real pages on chatgpt.com and grok.com, but the chats on them had been set up by criminals. They told readers to paste a line into Terminal, and that line installed a program that steals passwords.</p>
+<p>Trust only a chat you started yourself. If a line comes from anywhere else, <a href="https://www.kaspersky.com/blog/share-chatgpt-chat-clickfix-macos-amos-infostealer/54928/">ask your own assistant what it does</a> before you run it. Did you paste one already? Here's <a href="/guides/do-you-need-a-mac-cleaner#fake">what to do right away</a>.</p>
+
+<h2 id="who">Who should do this, and who shouldn't?</h2>
+<ul>
+<li><b>Ask in a chat</b> if a folder name means nothing to you and you'll check the answer. Anyone can do this.</li>
+<li><b>Give it a folder</b> if you have a backup and can read the commands it shows you. Sorting Downloads is a good first job.</li>
+<li><b>Don't let it delete</b> if you have no backup, if the folder holds the only copy of your photos or your work, or if you'd click yes without reading.</li>
+</ul>
+<p class="gnote"><b>We make Kipple,</b> a Mac app that shows what fills your disk, so we're not neutral here. Kipple explains folders from a fixed list that ships with the app, and leaves out what it doesn't know. That list has a few dozen entries, so an assistant can tell you something about many more folders. Looking is free. Moving things to the Trash from the app is part of Pro, $27 once.</p>
+<p>Start with the list and the request above. Delete nothing until you've looked up the biggest names on it.</p>
