@@ -77,6 +77,11 @@ rules below are the ones to have in mind while writing.
     live the builder shows only the words, and the link appears by itself later. Sources that back a claim
     (Apple Support, vendor docs) are linked too.
 
+## The picture for shared links
+
+`python -X utf8 scripts/make-guide-cards.py` draws `site/assets/guides/og/<slug>.jpg` with the guide's headline for every guide
+that has none. Changed a headline? Run it with the slug. Then build again.
+
 ## Pictures you can use
 
 In `site/assets/guides/`. All of them are real Kipple screens with sample data: say so in the caption ("Kipple with sample

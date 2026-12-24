@@ -55,7 +55,7 @@ const ICONS = `
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">`;
 
-function head({ title, description, url, type, extra = "", schema }) {
+function head({ title, description, url, type, extra = "", schema, picture = "/assets/og.png" }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,7 +74,7 @@ function head({ title, description, url, type, extra = "", schema }) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${ORIGIN}/assets/og.png">
+  <meta property="og:image" content="${ORIGIN}${picture}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">${extra}
   <meta name="twitter:card" content="summary_large_image">
@@ -165,11 +165,14 @@ function article(g, all) {
     if (related.length < 3 && x.slug !== g.slug && !related.includes(x)) related.push(x);
   }
 
+  // Its own picture for shared links, drawn by scripts/make-guide-cards.py
+  const own = `/assets/guides/og/${g.slug}.jpg`;
+  const picture = existsSync(join(SITE, own)) ? own : "/assets/og.png";
   const schema = [
     {
       "@context": "https://schema.org", "@type": "Article", headline: plain(g.h1), description: g.description,
       datePublished: g.published, dateModified: g.updated, author: PERSON, publisher: ORG,
-      image: `${ORIGIN}/assets/og.png`, mainEntityOfPage: url, articleSection: cluster.name, inLanguage: "en",
+      image: `${ORIGIN}${picture}`, mainEntityOfPage: url, articleSection: cluster.name, inLanguage: "en",
     },
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -188,7 +191,7 @@ function article(g, all) {
     ? `\n    <dl class="gfacts">${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${softBreaks(v)}</dd></div>`).join("")}</dl>` : "";
   const cta = g.cta ?? { h: "See what's filling your Mac", p: "Kipple lists what takes up space in plain English and says what's safe to remove. Looking around is free." };
 
-  return `${head({ title: g.title, description: g.description, url, type: "article", schema,
+  return `${head({ title: g.title, description: g.description, url, type: "article", schema, picture,
     extra: `\n  <meta property="article:published_time" content="${g.published}">\n  <meta property="article:modified_time" content="${g.updated}">` })}
 <body class="gpage">
 ${NAV}

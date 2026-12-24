@@ -59,6 +59,7 @@ for (const g of guides) {
 
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 60) error(slug, `slug: lowercase words and hyphens, up to 60 characters`);
   if (g.title.length > 60) error(slug, `title is ${g.title.length} characters (up to 60): ${g.title}`);
+  if (!existsSync(join(SITE, "assets/guides/og", `${slug}.jpg`))) warn(slug, "no picture for shared links: run scripts/make-guide-cards.py, then build again");
   if (g.title.length < 25) warn(slug, `title is short (${g.title.length}): ${g.title}`);
   if (g.description.length > 160 || g.description.length < 90) error(slug, `description is ${g.description.length} characters (90 to 160)`);
   for (const k of ["title", "description", "h1"]) {
