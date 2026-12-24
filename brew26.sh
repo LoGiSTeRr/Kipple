@@ -1,0 +1,20 @@
+#!/bin/bash
+# For the guide about Homebrew's cache: what it keeps, what each cleanup command really removes, and whether anything breaks.
+[ "$GITHUB_ACTIONS" = "true" ] && [ "$(uname)" = "Darwin" ] || { echo "This only runs on a GitHub macOS runner."; exit 1; }
+cd "$(dirname "$0")" || exit 1
+OUT="$PWD/lab.md"; SRC="$PWD"; mkdir -p shots; export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_COLOR=1; unset HOMEBREW_NO_INSTALL_CLEANUP HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS
+limit() { local t=$1; shift; perl -e 'alarm shift; exec @ARGV' "$t" "$@"; }
+C=$(brew --cache); P=$(brew --prefix)
+size() { echo "   cache now: $(du -sh "$C" 2>/dev/null | cut -f1), files in downloads: $(ls "$C/downloads" 2>/dev/null | wc -l | tr -d ' '); Cellar $(du -sh "$P/Cellar" | cut -f1), Caskroom $(du -sh "$P/Caskroom" | cut -f1)"; }
+start() { sw_vers; brew --version; echo "cache: $C"; echo "prefix: $P"; echo "installed here before: $(brew list --formula | wc -l | tr -d ' ') formulae, $(brew list --cask | wc -l | tr -d ' ') casks"; size; ls -la "$C" 2>/dev/null | head -20; env | grep HOMEBREW; }
+fill() { for f in node ffmpeg postgresql@17 imagemagick go; do limit 300 brew install "$f" >/dev/null 2>&1 && echo "$f $(brew list --versions "$f")"; done; for k in firefox vlc; do limit 300 brew install --cask "$k" >/dev/null 2>&1 && echo "$k in"; done; size
+  echo "### biggest downloads"; du -h "$C"/downloads/* 2>/dev/null | sort -rh | head -12 | sed 's#/.*/##'; echo "### folders in the cache"; du -hd 1 "$C" | sort -rh; echo "### how it looks in Finder: links beside the downloads"; ls -la "$C" "$C/Cask" 2>/dev/null | head -30; }
+old() { local v; v=$(ls "$P/Cellar/go" | head -1); cp -R "$P/Cellar/go/$v" "$P/Cellar/go/1.20.1"; echo "made an old go 1.20.1 beside $v: $(du -sh "$P/Cellar/go/1.20.1" | cut -f1)"; local a b; a=$(ls "$C"/downloads/*firefox* 2>/dev/null | head -1); [ -n "$a" ] && { touch -t 202607010101 "$a"; echo "made 6 months old: $(basename "$a")"; }
+  echo "### brew cleanup -n"; brew cleanup -n 2>&1 | tail -30; }
+clean() { echo "### brew cleanup"; brew cleanup 2>&1 | tail -30; size; ls "$P/Cellar/go"; echo "### left in downloads"; ls "$C/downloads" | sed 's/^[0-9a-f]*--//' | head -40; echo "### brew cleanup -s (scrub)"; brew cleanup -s 2>&1 | tail -30; size; ls "$C/downloads" | sed 's/^[0-9a-f]*--//' | head -40; }
+all() { limit 200 brew fetch node ffmpeg go >/dev/null 2>&1; limit 200 brew fetch --cask firefox >/dev/null 2>&1; echo "fetched node, ffmpeg, go and firefox again"; size; echo "### brew cleanup --prune=all -n"; brew cleanup --prune=all -n 2>&1 | tail -20; echo "### brew cleanup --prune=all"; brew cleanup --prune=all 2>&1 | tail -20; size; ls -la "$C" | head; }
+byhand() { limit 200 brew fetch node ffmpeg >/dev/null 2>&1; size; echo "### the whole folder to the Trash"; mv "$C" ~/.Trash/Homebrew-cache && echo moved; for t in "node --version" "ffmpeg -version" "go version" "psql --version" "$P/opt/postgresql@17/bin/psql --version"; do echo "$t -> $(limit 20 $t 2>&1 | head -1 | cut -c1-90)"; done; limit 200 brew install jq 2>&1 | tail -3; jq --version; size; brew doctor 2>&1 | head -12; }
+auto() { echo "### brew autoremove -n after removing ffmpeg"; brew uninstall ffmpeg 2>&1 | tail -8; brew autoremove -n 2>&1 | head -40; brew autoremove 2>&1 | tail -5; size; echo "### biggest in the Cellar"; du -hd 1 "$P/Cellar" | sort -rh | head -12; echo "### leaves"; brew leaves | head -40; echo "### postgres data stays?"; ls -la "$P/var" ; du -sh "$P/var/postgresql@17"; brew uninstall postgresql@17 2>&1 | tail -6; du -sh "$P/var/postgresql@17"; }
+other() { ls -d ~/Library/Logs/Homebrew "$P/Homebrew" "$P/Library/Taps" 2>/dev/null; du -sh ~/Library/Logs/Homebrew "$P/Library" "$P/.git" 2>/dev/null; brew cleanup --help | head -30; }
+echo "# Lab results, Homebrew, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d) ${GITHUB_SHA::7}" > "$OUT"
+for n in start fill old clean all byhand auto other; do echo "== $n $(date +%T)"; { echo; echo "## $n"; echo; $n 2>&1; } | tee -a "$OUT"; cd "$SRC"; done
