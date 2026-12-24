@@ -15,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [settings27, finder27, chat27, tools26]
-    runs-on: ${{ endsWith(matrix.what, '27') && 'xcode-27' || 'macos-26' }}
+        what: [update27, update26, update15]
+    runs-on: ${{ endsWith(matrix.what, '27') && 'xcode-27' || (endsWith(matrix.what, '15') && 'macos-15' || 'macos-26') }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
