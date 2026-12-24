@@ -733,7 +733,7 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 @media (min-width: 960px) { .gcards:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, 1fr); } }
 .gcard { display: block; padding: 22px 24px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-sm); text-decoration: none; transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
 .gcard:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.gcard b { display: block; font-family: var(--serif); font-weight: 600; font-size: 19px; line-height: 1.28; letter-spacing: -0.012em; }
+.gcard b { display: block; font-family: var(--serif); font-weight: 600; font-size: 19px; line-height: 1.28; letter-spacing: -0.012em; text-wrap: balance; }
 .gcard span { display: block; margin-top: 8px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 
 /* ---------- FAQ ---------- */
