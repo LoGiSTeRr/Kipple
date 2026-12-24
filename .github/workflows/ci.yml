@@ -6,6 +6,8 @@ name: CI
 on:
   push:
     branches-ignore: [ci-logs, "ci-verify-*", "early-dmg*"]
+    # Guides are checked by scripts/check-guides.mjs before they're pushed. Nothing here looks at them, and Macs are scarce.
+    paths-ignore: ["guides/**", "site/guides/**", "site/assets/guides/**", site/sitemap.xml, site/llms.txt]
   pull_request:
   workflow_dispatch:
 
