@@ -16,9 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { what: folders, os: macos-26 }
-          - { what: finder, os: macos-26 }
-          - { what: folders, os: macos-15 }
+          - { what: nodes, os: macos-26 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 70
     steps:
