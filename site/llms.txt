@@ -7,7 +7,7 @@
 - Explains "System Data" in plain English: app caches, iPhone and iPad backups, Xcode and simulator files, Docker, Time Machine snapshots, old macOS installers, AI models, app leftovers and more, each with its size and whether it is safe to remove.
 - Shows the disk as a jar of pebbles, one pebble per thing, sized by how much space it takes.
 - Cleans safely: removals go to the Trash first, with Put Back. Photos, Messages, mailboxes and passwords are never touched. The few things that can only be deleted for good (emptying the Trash, Time Machine snapshots, old simulators, Docker leftovers) need their own confirmation.
-- Tidies folders such as Downloads and Desktop: reads each file on the Mac with Apple's on-device tools, names it by what is inside (who it is from, what it is, amount, date) and sorts it into folders. Auto-tidy sorts new downloads about ten minutes after they arrive. Every rename and move can be undone.
+- Tidies folders such as Downloads and Desktop: reads each file on the Mac with Apple's on-device tools, names it by what is inside (who it is from, what it is, amount, date) and sorts it into folders. Auto-tidy sorts new downloads about ten minutes after they arrive, while Kipple is open. Every rename and move can be undone.
 - Finds duplicate files by content and keeps one.
 - Watches from the menu bar and warns before the disk fills up.
 - Nothing is uploaded. No account. The app goes online only for license and update checks, and for messages the user sends to the developer.

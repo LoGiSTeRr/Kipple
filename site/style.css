@@ -361,10 +361,8 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .dn { display: grid; justify-items: center; width: 92px; margin-top: 5px; text-align: center; font-size: 9.5px; line-height: 1.25; color: #3a352d; transition: opacity 0.3s; }
 .dn > span { grid-area: 1 / 1; max-width: 92px; padding: 1px 4px; border-radius: 4px; background: rgba(245, 238, 226, 0.92); box-shadow: 0 0 0 0.5px rgba(66, 48, 20, 0.08); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; transition: opacity 0.35s, transform 0.35s var(--ease), color 0.8s 0.5s; }
 .dn .n { opacity: 0; transform: translateY(5px); color: var(--accent); font-weight: 600; }
-.dn .n.gone { color: var(--red); }
 .df.read .dn .o { opacity: 0; transform: translateY(-5px); }
 .df.read .dn .n { opacity: 1; transform: none; color: #2b2721; }
-.df.read .dn .n.gone { color: var(--red); }
 .df.reading .dn .n { color: var(--accent); }
 .df.fly .dn { opacity: 0; }
 .df .dt { transition: box-shadow 0.25s, transform 0.25s var(--ease); }
@@ -438,7 +436,6 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .folders { position: absolute; left: 92px; right: 92px; top: 366px; height: 80px; display: flex; justify-content: space-between; z-index: 2; transform: scale(1.18); transform-origin: 50% 100%; }
 .fd { position: relative; width: 96px; height: 80px; flex: none; }
 .fd svg { position: absolute; left: 0; top: 0; width: 96px; height: 80px; overflow: visible; }
-.fd .fbin { height: 84px; top: -4px; }
 .fd .in { position: absolute; inset: 0; }
 .pp { position: absolute; transform: rotate(var(--r)); transform-origin: 50% 100%; transition: transform 0.4s cubic-bezier(.3, 1.4, .5, 1) var(--d); }
 .pp .dt { transform-origin: 0 0; }
@@ -447,9 +444,6 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .fd .fl b { display: block; font-size: 12.5px; font-weight: 600; color: #3a352d; }
 .fd .fl .fc { font-size: 11px; color: #9a9184; font-variant-numeric: tabular-nums; }
 .fd.has .fl .fc { color: var(--accent); font-weight: 600; }
-.fd.trash.has .fl .fc { color: var(--red); }
-.fd .blid { transform-box: view-box; transform-origin: 18px 15px; transition: transform 0.45s var(--spring); }
-.fd .blid.open { transform: rotate(-26deg); }
 .stip { z-index: 30; }
 
 /* scenes keep their desktop drawing and scale down as a whole on narrow screens */
