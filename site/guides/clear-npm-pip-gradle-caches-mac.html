@@ -162,7 +162,7 @@
 
 <h2 id="projects">What frees space for longer than a cache?</h2>
 <p>The packages inside your old projects. A cache is shared, and it fills up again. <code>node_modules</code> is there once per project, and stays until you delete it.</p>
-<p>We measured it on a test Mac with macOS 15.8: one new Next.js app, before writing a line of code, had a <code>node_modules</code> folder of 514 MB with 22,063 files. A Python environment with PyTorch, pandas and JupyterLab took 1.11 GB. Installing the app's packages again took 5 seconds with npm's cache and 8 without, on a data center's internet. At home it takes longer.</p>
+<p>We measured it on a test Mac with macOS 15.8: one new Next.js app, before writing a line of code, had a <code>node_modules</code> folder of 514 MB with 22,063 files. A Python environment with PyTorch, pandas and JupyterLab took 1.11 GB. Installing the app's packages again took 5 seconds with npm's cache and 8 without, on a data center's internet. At home it takes longer. To clear them all in one go, see <a href="/guides/find-and-delete-node-modules-mac">how to find every node_modules folder</a>, and which ones to leave.</p>
 <p>This lists such folders with their sizes, and changes nothing. Put the folder you keep your projects in where it says <code>~/Projects</code>:</p>
 <pre><code>find ~/Projects -type d \( -name node_modules -o -name .venv -o -name target \) \
   -prune -exec du -sh {} + | sort -rh</code></pre>

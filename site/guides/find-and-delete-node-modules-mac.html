@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find and Delete Every node_modules Folder on a Mac</title>
+  <meta name="description" content="One command lists every node_modules folder by size. Which ones belong to VS Code or npm and have to stay, and how to use the Trash instead of rm -rf.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/find-and-delete-node-modules-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Find and Delete Every node_modules Folder on a Mac">
+  <meta property="og:description" content="One command lists every node_modules folder by size. Which ones belong to VS Code or npm and have to stay, and how to use the Trash instead of rm -rf.">
+  <meta property="og:url" content="https://kippleclean.app/guides/find-and-delete-node-modules-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/find-and-delete-node-modules-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-25">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to find and delete every node_modules folder on a Mac","description":"One command lists every node_modules folder by size. Which ones belong to VS Code or npm and have to stay, and how to use the Trash instead of rm -rf.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/find-and-delete-node-modules-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/find-and-delete-node-modules-mac","articleSection":"Developer files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How to find and delete every node_modules folder on a Mac","item":"https://kippleclean.app/guides/find-and-delete-node-modules-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I delete package-lock.json too?","acceptedAnswer":{"@type":"Answer","text":"No. Plenty of old tips remove both in one line. The lockfile is what brings back the same versions as before. Without it, npm ci refuses to run, and npm install picks whatever is new enough today."}},{"@type":"Question","name":"There's a node_modules in my home folder. Is that mine?","acceptedAnswer":{"@type":"Answer","text":"Probably from a day when you ran npm install without going into a project first. Look at the package.json next to it. If you don't know the packages it lists and no project of yours sits directly in your home folder, both can go to the Trash. Then start your projects once before you empty it, because Node also looks for packages in the folders above a project."}},{"@type":"Question","name":"Why did deleting them free less than the list said?","acceptedAnswer":{"@type":"Answer","text":"If you use pnpm, most of the files are shared with one common store, and each project only looks full size. Run pnpm store prune afterwards. With npm, check that you've emptied the Trash. After that, a Time Machine snapshot may still hold the files for a day."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#developer">Developer files</a></p>
+    <h1>How to find and delete every <span class="ac">node_modules folder</span> on a Mac</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#find">How do I list them all?</a><a href="#leave">Which ones do I have to leave alone?</a><a href="#before">What can I lose?</a><a href="#delete">How do I delete them so I can still go back?</a><a href="#back">How do I get one back?</a><a href="#tools">Is there a tool for this?</a><a href="#next">Was that enough?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Search the folder your projects are in, not the whole Mac. <code>find ~/Projects -name node_modules -type d -prune -exec du -sh {} +</code> lists each one with its size and deletes nothing. Then move the ones from projects you're done with to the Trash. <code>npm ci</code> brings one back, as long as the project still has its lockfile. Leave the ones inside apps and in <code>.vscode</code>: those programs need them.</p></div>
+    <dl class="gfacts"><div><dt>What's in it</dt><dd>Copies of packages. None of your own code</dd></div><div><dt>How big</dt><dd>481 MB in a brand-new Next.js project</dd></div><div><dt>Comes back?</dt><dd>Yes, with <code>npm ci</code> and the lockfile</dd></div><div><dt>Leave</dt><dd>Those inside apps, <code>.vscode</code> and npm itself</dd></div></dl>
+
+<h2 id="find">How do I list them all?</h2>
+<p>Open Terminal and paste this. Change <code>~/Projects</code> to the folder your code is in. If there are several, write them one after the other.</p>
+<pre><code>find ~/Projects -name node_modules -type d -prune -exec du -sh {} + | sort -rh</code></pre>
+<p>It only reads. <code>find</code> looks for folders with that name, <code>du</code> measures them, and <code>sort</code> puts the biggest first.</p>
+<p>Keep <code><span class="opt">-prune</span></code> in, because packages bring <code>node_modules</code> folders of their own. It tells <code>find</code> not to look inside one it has already found. On our test Mac there were three projects. With <code><span class="opt">-prune</span></code> the list had 3 lines, and without it 38.</p>
+<p>Not sure where your projects are? Search your home folder, and leave out the Library and the hidden folders, where the ones that aren't yours live:</p>
+<pre><code>find ~ \( -path ~/Library -o -path "$HOME/.*" \) -prune -o \
+  -name node_modules -type d -prune \
+  -exec du -sh {} + 2>/dev/null | sort -rh</code></pre>
+<p>macOS may ask whether Terminal can open Documents, Desktop or Downloads. Say yes if you keep code there. Otherwise those folders are skipped.</p>
+
+<h2 id="leave">Which ones do I have to leave alone?</h2>
+<p>Every one that's part of a program. Many tips you'll find search the whole disk and delete all the results in the same line. On our test Mac, a search like that also turned up these:</p>
+<div class="gtable"><table>
+<thead><tr><th>Where it is</th><th>What it belongs to</th><th>If you delete it</th></tr></thead>
+<tbody>
+<tr><th data-th="Where it is"><code>/Applications/<wbr>Visual Studio Code.app/…</code></th><td data-th="What it belongs to">The editor itself. Other apps built like it have one too</td><td data-th="If you delete it">Install the app again</td></tr>
+<tr><th data-th="Where it is"><code>~/.vscode/<wbr>extensions/…</code></th><td data-th="What it belongs to">Your extensions, Python's for example</td><td data-th="If you delete it">Install the extension again</td></tr>
+<tr><th data-th="Where it is"><code>/opt/homebrew/<wbr>lib/node_modules</code></th><td data-th="What it belongs to">npm, and tools you installed with <code>npm install <span class="opt">-g</span></code></td><td data-th="If you delete it">Commands stop working. <code>npm root <span class="opt">-g</span></code> shows where yours is</td></tr>
+<tr><th data-th="Where it is"><code>~/.<wbr>npm/<wbr>_npx/<wbr>…</code></th><td data-th="What it belongs to">What <code>npx</code> fetched. A few megabytes</td><td data-th="If you delete it">Nothing bad. It's fetched again</td></tr>
+</tbody>
+</table></div>
+<p>If a line in your list starts with <code>/<wbr>Applications</code>, <code>/opt</code> or <code>/usr</code>, or has a hidden folder like <code>.vscode</code> or <code>.nvm</code> in it, skip it.</p>
+
+<h2 id="before">What can I lose?</h2>
+<p>Normally only time: the packages are downloaded again. Before you delete one, look for these four things. Each takes a few seconds.</p>
+<ul>
+<li><b>The lockfile.</b> Next to <code>node_modules</code> there should be a <code>package-lock.<wbr>json</code>, <code>pnpm-lock.<wbr>yaml</code>, <code>yarn.lock</code> or <code>bun.lock</code>. It holds the exact versions. If there's none and the project still matters, keep the folder: in an old project, newer versions may not work together.</li>
+<li><b>Changes made by hand.</b> If you once fixed something inside a package, that fix exists only there, unless a tool like <code>patch-package</code> saved it in the project.</li>
+<li><b>Packages from work.</b> If some came from a company's private registry and you no longer have a login for it, you can't fetch them again.</li>
+<li><b>A running server.</b> Stop it first. When we deleted the folder while <code>next dev</code> was running, the page went from working to error 500.</li>
+</ul>
+<p>Git doesn't mind. In both starter projects we made, <code>node_modules</code> was already in <code>.gitignore</code>, and <code>git status</code> was empty before and after.</p>
+
+<h2 id="delete">How do I delete them so I can still go back?</h2>
+<p>Use the Trash. You don't need <code>rm <span class="opt">-rf</span></code> for this, and one wrong space in that command can cost you a project.</p>
+<ol>
+<li>Take the first line of your list that belongs to a project you're done with, for example the one in <code>old-shop</code>.</li>
+<li>In Terminal, type <code>trash</code>, a space, and the path as it stands in the list. If there are spaces in the path, put quotation marks around it:
+<pre><code>trash /Users/anna/Projects/old-shop/node_modules</code></pre>
+Our test folder had 22,025 files and was in the Trash in under a second. macOS 26 has this command built in. If Terminal answers "command not found", choose <b>Go › Go to Folder…</b> in Finder, paste the path of the project, and drag <code>node_modules</code> to the Trash.</li>
+<li>Do the same with the others. Start with the biggest: after five or six you've usually got most of the space.</li>
+<li>Open the projects you still work on, to see that you didn't pick a wrong one. Then empty the Trash. The space is free only now.</li>
+</ol>
+<p>While you're there, look for <code>.next</code>, <code>dist</code> or <code>build</code> beside it. In a Next.js project <code>.next</code> can go too, because the next build makes it again. It had 26 MB in our new project and grows as you work. <code>dist</code> and <code>build</code> are usually made by a tool as well, but check that nobody keeps files there by hand.</p>
+
+<h2 id="back">How do I get one back?</h2>
+<p>Go into the project and run the command that fits its lockfile:</p>
+<div class="gtable"><table>
+<thead><tr><th>Lockfile</th><th>Command</th></tr></thead>
+<tbody>
+<tr><th data-th="Lockfile"><code>package-lock.<wbr>json</code></th><td data-th="Command"><code>npm ci</code></td></tr>
+<tr><th data-th="Lockfile"><code>pnpm-lock.<wbr>yaml</code></th><td data-th="Command"><code>pnpm install</code></td></tr>
+<tr><th data-th="Lockfile"><code>yarn.lock</code></th><td data-th="Command"><code>yarn install</code></td></tr>
+<tr><th data-th="Lockfile"><code>bun.lock</code></th><td data-th="Command"><code>bun install</code></td></tr>
+<tr><th data-th="Lockfile">None</th><td data-th="Command"><code>npm install</code>. It may fetch newer versions than you had</td></tr>
+</tbody>
+</table></div>
+<p><a href="https://docs.npmjs.com/cli/v11/commands/npm-ci"><code>npm ci</code></a> installs exactly what the lockfile says and never changes it. For our Next.js project it took 7 seconds, and the project built as before. The packages were still in npm's cache, though, and the test Mac is in a data center. At home, on an old project, count on minutes.</p>
+<p>How do you recognize a project whose packages are gone? Its commands fail with something like <code>sh: tsc: command not found</code>. Nothing is broken. It only needs that one command.</p>
+
+<h2 id="tools">Is there a tool for this?</h2>
+<p>Yes, <a href="https://github.com/voidcosmos/npkill">npkill</a> is the best known. In your projects folder, run <code>npx npkill</code>. You get a list with sizes and the date you last worked on each project, and you pick with the arrow keys. It hides folders that installed apps need, and marks doubtful ones with a warning sign if you ask to see them. But the <kbd>Space</kbd> key deletes the selected folder, and its page doesn't mention the Trash. So press it only when you're sure.</p>
+<p>With pnpm, <a href="https://pnpm.io/cli/clean"><code>pnpm clean</code></a> empties the folders of a whole workspace. And pnpm is worth a look if you have many projects: it keeps <a href="https://pnpm.io/motivation">one copy of each package</a> for all of them, so twenty projects don't take twenty times the space.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists the <code>node_modules</code> of your projects by size as well, next to the rest: simulators, Docker, caches. It moves the ones you tick to the Trash.</p>
+
+<h2 id="next">Was that enough?</h2>
+<p>If the space is gone again in a month, the folder isn't the cause. Each new project brings hundreds of megabytes. So make it a habit: when a project is finished, push it and throw its <code>node_modules</code> away. npm also keeps a second copy of everything in <code>~/.npm</code>, and <a href="/guides/clear-npm-pip-gradle-caches-mac">you can clear that one with a single command</a>. For anything bigger, see <a href="/guides/what-can-developers-delete-on-mac">what else a developer can delete</a>, sorted by what it costs to get back.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Should I delete package-lock.json too?</summary><p>No. Plenty of old tips remove both in one line. The lockfile is what brings back the same versions as before. Without it, <code>npm ci</code> refuses to run, and <code>npm install</code> picks whatever is new enough today.</p></details>
+      <details><summary>There's a node_modules in my home folder. Is that mine?</summary><p>Probably from a day when you ran <code>npm install</code> without going into a project first. Look at the <code>package.<wbr>json</code> next to it. If you don't know the packages it lists and no project of yours sits directly in your home folder, both can go to the Trash. Then start your projects once before you empty it, because Node also looks for packages in the folders above a project.</p></details>
+      <details><summary>Why did deleting them free less than the list said?</summary><p>If you use pnpm, most of the files are shared with <a href="/guides/clear-npm-pip-gradle-caches-mac#less">one common store</a>, and each project only looks full size. Run <code>pnpm store prune</code> afterwards. With npm, check that you've emptied the Trash. After that, a <a href="/guides/mac-storage-still-full-after-deleting-files">Time Machine snapshot may still hold the files</a> for a day.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> We ran the search, the trash command, npm ci and the builds on December 24, 2026, on a test Mac with macOS 26.7 and an Apple chip, with Node 24 and npm 11 and three new projects. It's a build machine on fast internet, so your sizes and times will differ. Sizes are as du shows them. What npm, pnpm and npkill do comes from their own documentation, read on December 25. We didn't try pnpm, Yarn, Bun or npkill for this page.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Rather see them in a list?</b><p>Kipple finds node_modules, .next, .venv and Rust's target in your projects, shows the size of each and says which command brings it back. Projects you changed in the last 30 days aren't ticked.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/what-can-developers-delete-on-mac"><b>What can a developer safely delete when a Mac is full?</b><span>One table for the whole developer disk: how big each part gets, what it costs to get back, and which parts have no second copy.</span></a>
+      <a class="gcard" href="/guides/clear-npm-pip-gradle-caches-mac"><b>How do I clear npm, pip, Gradle and other package caches on a Mac?</b><span>A lookup table for 23 tools: the folder, the command that clears it, what it costs, and what sits next to it that you must keep.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-docker-raw-mac"><b>Can I delete Docker.raw on a Mac?</b><span>What the file really takes, how to tell if your database is in it, what each prune deletes, and what to do when the space doesn't come back.</span></a>
+      <a class="gcard" href="/guides/why-is-xcode-taking-up-so-much-space"><b>Why is Xcode taking up so much space?</b><span>Every part of Xcode with its folder, what clearing it costs, and why an archive you delete can't be replaced, not even from App Store Connect.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
