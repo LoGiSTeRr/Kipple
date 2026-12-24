@@ -75,9 +75,13 @@
 <p>Optimize Mac Storage is in <b>Photos › Settings › iCloud</b>. It needs an iCloud plan that holds everything, and it frees space only when your Mac runs short. The full-size photos are then in iCloud alone, and your backup <a href="https://support.apple.com/guide/photos/restore-from-time-machine-pht6d60348f/mac">may not have them</a>. If you've had it on for a while and the library is still huge, <a href="/guides/photos-library-so-big-with-icloud-photos">there's usually a reason you can fix</a>.</p>
 <p>What can go wrong with a laptop? In 2023 a MacBook owner who sometimes traveled without the disk found <a href="https://talk.tidbits.com/t/opinions-on-external-photo-library/21306">a second, nearly identical library</a> in Pictures. iCloud was syncing with that one, no longer with the one on the disk.</p>
 
+<h3 id="spotlight">What do you lose on macOS 27?</h3>
+<p>Spotlight. It doesn't find the photos in a library on an external disk, even while the disk is connected. Photos says so in its settings: <b>This Library isn't searchable in Spotlight due to its location.</b> We saw it on every disk we tried, and making the library your System Photo Library didn't change it. The message is only about Spotlight, not about the search field in Photos.</p>
+<figure><img src="/assets/guides/photos-library-external-macos-27.webp" alt="The settings of Photos on macOS 27. Library Location shows a library on a disk called Outside, and below it: This Library isn't searchable in Spotlight due to its location" width="878" height="270" loading="lazy"><figcaption>Photos on our test Mac with macOS 27.0.1. The disk is called Outside, and the library on it is already the System Photo Library.</figcaption></figure>
+
 <h2 id="before">What should you check before you copy?</h2>
 <ol>
-<li><b>The format of the disk.</b> Select it in Finder and choose <b>File › Get Info</b>. Apple accepts <a href="https://support.apple.com/en-us/108345">APFS or Mac OS Extended (Journaled)</a>. If it says ExFAT, <a href="https://support.apple.com/guide/disk-utility/erase-and-reformat-a-storage-device-dskutl14079/mac">reformat it as APFS in Disk Utility</a>. That erases everything on the disk.</li>
+<li><b>The format of the disk.</b> Select it in Finder and choose <b>File › Get Info</b>. Apple accepts <a href="https://support.apple.com/en-us/108345">APFS or Mac OS Extended (Journaled)</a>. If it says ExFAT, <a href="https://support.apple.com/guide/disk-utility/erase-and-reformat-a-storage-device-dskutl14079/mac">reformat it as APFS in Disk Utility</a>. That erases everything on the disk. Don't wait for Photos to warn you: on our test Mac with macOS 27 it opened a library on an ExFAT disk without a word.</li>
 <li><b>The kind of disk.</b> Apple rules out your Time Machine disk, USB sticks, SD cards, network disks and cloud folders. Take an SSD if you can. When one owner tried a hard disk from 2011, Photos needed <a href="https://forums.macrumors.com/threads/photos-database-on-external-ssd-and-time-machine-compatibility-edit-samsung-t7-ssd-benchmarks-inside.2287386/">20 minutes to open the library</a> for the first time. On their SSD it was seconds.</li>
 <li><b>The size.</b> Click Photos Library in your Pictures folder and choose <b>File › Get Info</b>. If you want the full-size photos from iCloud on the disk too, it needs room for what Photos takes up in iCloud. Leave space for the coming years.</li>
 <li><b>The number of photos.</b> In Photos, click <b>Library</b>, then <b>All Photos</b>, and scroll to the very bottom. <a href="https://support.apple.com/en-us/119921">There you see how many photos and videos you have.</a> Take a picture of it with your phone. You'll need it later.</li>
@@ -92,7 +96,7 @@
 <li>Quit Photos. In Finder, choose <b>Go › Home</b> and open <b>Pictures</b>.</li>
 <li>Drag <b>Photos Library</b> to the external disk. Keep the Mac plugged in and awake until the copy is done.</li>
 <li>Double-click <b>Photos Library</b> <b>on the disk</b>.</li>
-<li>In <b>Photos › Settings › General</b>, click <b>Show in Finder</b> next to Library Location. It has to show the external disk. Both libraries have the same name, so this is how you know which one is open.</li>
+<li>In <b>Photos › Settings › General</b>, click <b>Show in Finder</b> next to Library Location. It has to show the external disk. On macOS 27 you can also read the place right there. Both libraries have the same name, so this is how you know which one is open.</li>
 <li>In the same window, click <a href="https://support.apple.com/en-us/104946"><b>Use as System Photo Library</b></a>. That's the one iCloud and other apps use. If the button is gray, it already is.</li>
 <li>If you use iCloud Photos, open the <b>iCloud</b> tab and turn it on again. Switching libraries <a href="https://support.apple.com/guide/photos/create-additional-libraries-pht6d60b524/mac">turns it off</a>.</li>
 </ol>
@@ -138,7 +142,7 @@
 <div class="gtable"><table>
 <thead><tr><th>What</th><th>Without the disk</th></tr></thead>
 <tbody>
-<tr><th data-th="What">The Photos app</th><td data-th="Without the disk">It <a href="https://support.apple.com/en-us/108345">makes a new, empty library</a> in Pictures</td></tr>
+<tr><th data-th="What">The Photos app</th><td data-th="Without the disk">It <a href="https://support.apple.com/en-us/108345">makes a new, empty library</a> in Pictures. On our test Mac with macOS 27, it did so without a message</td></tr>
 <tr><th data-th="What">New photos from your iPhone</th><td data-th="Without the disk">With iCloud Photos, they wait in iCloud until the disk is back</td></tr>
 <tr><th data-th="What">Other apps where you pick a photo</th><td data-th="Without the disk">They use the System Photo Library, so they need the disk too</td></tr>
 <tr><th data-th="What">The Photos widget</th><td data-th="Without the disk">One owner saw <a href="https://forums.macrumors.com/threads/system-photo-library-on-external-and-unable-to-eject-new-since-moving-to-sonoma.2407657/">"No Photos Available"</a></td></tr>
@@ -155,7 +159,7 @@
       <details><summary>How do I move the library back to my Mac?</summary><p>The same way, in the other direction. Make sure your Mac has room for it, quit Photos and drag the library from the disk to Pictures. If there's already a Photos Library in there, don't replace it: open it first and see what's in it. Then open the copy and click <b>Use as System Photo Library</b>. With iCloud Photos, the long check starts again.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On December 25, 2026, we read Apple's article about moving the library, from June 16, 2026, and its pages on the System Photo Library, library status, backups, repair and Time Machine. We haven't moved a library ourselves. The times, the messages, the widget and the disk that won't eject come from people who did it between 2016 and 2025, and each is one person's Mac. We found nobody who timed it on macOS 27, and the messages may be worded differently there. That Time Machine skips external disks at first is from Eclectic Light and from users. Apple's page doesn't mention it.</p>
+    <p class="gchecked"><b>How this was checked.</b> On December 25, 2026, we read Apple's article about moving the library, from June 16, 2026, and its pages on the System Photo Library, library status, backups, repair and Time Machine. On a test Mac with macOS 27.0.1, we moved a small library to three virtual disks, formatted as APFS, Mac OS Extended and ExFAT, and opened it there. We haven't moved a big one, or one with iCloud Photos. The times, the messages, the widget and the disk that won't eject come from people who did it between 2016 and 2025, and each is one person's Mac. We found nobody who timed it on macOS 27, and the iCloud messages may be worded differently there. That Time Machine skips external disks at first is from Eclectic Light and from users. Apple's page doesn't mention it.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Is Photos really what fills your Mac?</b><p>Kipple lists every Photos library in your Pictures folder with its size, next to everything else it finds, such as old iPhone backups, chats and caches. Looking is free, and Kipple never changes a photo library.</p></div>

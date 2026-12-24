@@ -1,0 +1,99 @@
+<!--
+{
+  "title": "CleanMyMac vs Mole: Is Mole Really the Free One?",
+  "h1": "CleanMyMac or Mole: <span class=\"ac\">which one should I use?</span>",
+  "description": "Mole is free only as a command for Terminal. Its app costs $19 once. The same jobs side by side, what each one picks for you, and which fits whom.",
+  "cluster": "cleaners",
+  "pillar": false,
+  "order": 10,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Mole, if you only want to clean up and remove apps. CleanMyMac, if you also want a malware scan and a company behind it. But Mole is \"the free CleanMyMac\" only in Terminal, where you type commands. Its app with a window costs $19 once, for two Macs. CleanMyMac costs $39.95 a year for one. If you've never used Terminal, leave the free command alone: it deletes at once and empties your Trash. We make a rival to both.",
+  "facts": [
+    ["Mole in Terminal", "Free"],
+    ["Mole's Mac app", "$19 once, for two Macs"],
+    ["CleanMyMac", "$39.95 a year or $119.95 once, for one Mac"],
+    ["Malware scan", "Only in CleanMyMac"]
+  ],
+  "card": "There are two Moles, and only one is free. What both makers sell and give away, the same jobs side by side, and what you'd miss without CleanMyMac.",
+  "faq": [
+    { "q": "Which one frees more space?", "a": "We found no fair test of the two, and we haven't run CleanMyMac. The number depends on your Mac more than on the cleaner: Mole's command removed 39 GB on one of our test Macs and found 1.64 GB on another. If a cleaner shows a huge number, open its list and look at what it counts." },
+    { "q": "Should I use both?", "a": "No. They look for the same caches, so the second one finds little that's new. If you're changing over, <a href=\"/guides/cleanmymac-alternatives#cancel\">cancel the CleanMyMac plan first</a> and then let it remove itself." },
+    { "q": "I bought Mole's app. Do I need the command too?", "a": "No. The app does the cleaning, the uninstalling and the disk map on its own. The command adds <a href=\"https://mole.fit/docs\">a few jobs for Terminal</a>, such as clearing the build folders of many projects in one go." }
+  ],
+  "related": ["is-mole-safe-on-mac", "is-cleanmymac-safe", "cleanmymac-alternatives", "mac-cleaner-without-subscription"],
+  "checked": "On December 25, 2026, we read both makers' own pages: versions, prices, what each one picks and where the files go. We ran only Mole's free command, version 1.77.0: a real cleaning on a test Mac with macOS 26.7.3 and 22 planted files, and a dry run on a Mac with macOS 27.0.1. Version 1.78.0 is out now, and we haven't run that one. We didn't run CleanMyMac, Mole's $19 app or MacPaw's command either. We make Kipple, which competes with all of them.",
+  "cta": { "h": "Not sure you need a cleaner?", "p": "Look at what fills your Mac first. Kipple shows it and explains it in plain words. Looking is free, and you can delete most of it yourself." }
+}
+-->
+<h2 id="free">Is Mole the free CleanMyMac?</h2>
+<p>Half of it is. There are two Moles from the same maker, a free one without a window and a paid one with a window. And since July 2026 it's the same at MacPaw, the maker of CleanMyMac. Few people know that one: Homebrew counted <a href="https://formulae.brew.sh/cask/cleanmymac-cli">121 installs in 30 days</a>, against <a href="https://formulae.brew.sh/formula/mole">almost 61,000</a> of Mole's command.</p>
+<div class="gtable"><table>
+<thead><tr><th>Name</th><th>What it is</th><th>Price</th><th>Version, and the macOS it needs</th></tr></thead>
+<tbody>
+<tr><th>Mole<br><small>the <code>mo</code> command</small></th><td>You type commands in Terminal. Open source</td><td><a href="https://github.com/tw93/Mole#readme"><b>Free</b></a></td><td>1.78.0, macOS 12</td></tr>
+<tr><th>Mole for Mac</th><td>An app with a window. Not open source</td><td><a href="https://mole.fit/pricing"><b>$19 once</b></a> for two Macs. Scanning is free, and each tool works twice before you pay</td><td><a href="https://mole.fit/releases">1.26.0</a>, macOS 14</td></tr>
+<tr><th>CleanMyMac</th><td>An app with a window. Not open source</td><td><a href="https://cleanmymac.com/blog/cleanmymac-vs-cleanmymac-x"><b>$39.95 a year or $119.95 once</b></a> for one Mac. The 7-day trial <a href="https://macpaw.com/legal/cleanmymac-terms-of-service">turns into the paid plan</a></td><td><a href="https://cleanmymac.com/">5.8.0</a>, macOS 11</td></tr>
+<tr><th>CleanMyMac CLI<br><small>the <code>cleanmymac</code> command</small></th><td>You type commands in Terminal. Not open source, and <a href="https://macpaw.com/news/cleanmymac-cli">still a beta</a></td><td><a href="https://github.com/MacPaw/cleanmymac-cli"><b>Free</b></a></td><td>1.0.0, macOS 11</td></tr>
+</tbody>
+</table></div>
+<p>So when somebody tells you Mole is free, they mean the first line. If what you saw was a window with planets in it, that was the second. And <code>brew install mole</code>, the line you'll find everywhere, <a href="https://github.com/tw93/Mole#readme">gets you only the command</a>.</p>
+<p>Compare the two apps, and it's a question of price: three years of CleanMyMac are $119.85 for one Mac, and Mole stays at $19 for two. What you get for the difference is in the next table.</p>
+
+<h2 id="jobs">How does each of them do the same job?</h2>
+<div class="gtable"><table>
+<thead><tr><th>Job</th><th>Mole in Terminal <small>free</small></th><th>Mole for Mac <small>$19 once</small></th><th>CleanMyMac <small>$39.95 a year</small></th></tr></thead>
+<tbody>
+<tr><th>Clear caches</th><td><code>mo clean</code> takes everything on its list in one go</td><td><a href="https://mole.fit/docs">Shows the files first</a>, and you untick what should stay</td><td>Shows groups first, with <a href="https://macpaw.com/support/cleanmymac/knowledgebase/smart-care">Review to look inside</a></td></tr>
+<tr><th>Remove an app with its files</th><td><code>mo uninstall</code> takes the app's own data and <a href="https://github.com/tw93/Mole#readme">keeps other personal data</a>, unless you say so</td><td>Ticks the app's own settings and chats. Shared data stays unticked</td><td><a href="https://macpaw.com/support/cleanmymac/knowledgebase/uninstaller">Takes the related files along</a>. Also lists apps you haven't opened for six months</td></tr>
+<tr><th>See what fills the disk</th><td><code>mo analyze</code>, a list you walk through with the arrow keys</td><td>A map of the whole disk, with a sentence about each of 5,000 known folders</td><td>A map, called Space Lens</td></tr>
+<tr><th>Developer files</th><td>Clears npm, pip and Xcode's DerivedData. For build folders there's <code>mo purge</code>, where you pick them</td><td>Lists npm, Gradle and build folders, but doesn't tick them</td><td>Ticks Xcode's files, <a href="https://macpaw.com/support/cleanmymac/knowledgebase/system-junk">except archives and module caches</a></td></tr>
+<tr><th>Update your apps</th><td>No</td><td>Yes. For some App Store apps it opens the App Store</td><td>Yes, but <a href="https://macpaw.com/support/cleanmymac/knowledgebase/updater">none from the App Store</a></td></tr>
+<tr><th>Find duplicates</th><td>No</td><td>No</td><td>Yes</td></tr>
+<tr><th>Scan for malware</th><td>No</td><td><a href="https://mole.fit/blog/cleanmymac-alternative">No, says its maker</a></td><td>Yes, and it can keep watch</td></tr>
+<tr><th>Who answers you</th><td>The community <a href="https://github.com/tw93/Mole/issues">on GitHub</a></td><td><a href="https://mole.fit/help">The developer, by email</a></td><td><a href="https://macpaw.com/support/contact">MacPaw's support team</a></td></tr>
+</tbody>
+</table></div>
+<p>The two apps are closer than their prices. For cleaning, uninstalling, updating and looking at the disk, both have a tool. It's the malware scan, the duplicates and the company that you pay more for.</p>
+
+<h2 id="picks">What does each one pick for you?</h2>
+<p>This matters more than the number of tools. If you click the big button without opening the lists, whatever was picked for you goes.</p>
+<div class="gtable"><table>
+<thead><tr><th>Cleaner</th><th>Your Trash</th><th>Old iPhone backups</th><th>Can you get cleaned files back?</th></tr></thead>
+<tbody>
+<tr><th>Mole in Terminal</th><td><span class="v v-care">Emptied</span> unless you <a href="/guides/is-mole-safe-on-mac#first">switch that off</a></td><td><span class="v v-safe">Left alone</span> in our test</td><td>No. <a href="https://github.com/tw93/Mole#readme">Deleted at once</a>. Apps you remove do go to the Trash</td></tr>
+<tr><th>Mole for Mac</th><td>On the list, at the end. Its manual doesn't say if it's ticked</td><td><span class="v v-safe">Kept apart</span> <a href="https://mole.fit/docs">outside the cleaning</a></td><td>Removed apps, yes, from the Trash. Caches only if you've set <b>Move to Trash</b> first</td></tr>
+<tr><th>CleanMyMac</th><td><span class="v v-care">Ticked</span> <a href="https://macpaw.com/support/cleanmymac/knowledgebase/trash-bins">in Smart Care</a></td><td><span class="v v-care">Ticked,</span> <a href="https://macpaw.com/support/cleanmymac/knowledgebase/system-junk">all but the newest</a></td><td>Don't count on it. <a href="/guides/is-cleanmymac-safe#ticked">Its help doesn't promise it</a></td></tr>
+</tbody>
+</table></div>
+<p>The iPhone backups are what we'd look at first. If you keep a backup of an old phone on your Mac, CleanMyMac offers to delete it as part of the normal cleaning, and neither Mole does. <a href="/guides/can-i-delete-old-iphone-backups-on-mac#which">See which backups you have</a> before you run Smart Care, and untick what you want to keep. Only the App Store version of CleanMyMac <a href="https://macpaw.com/support/cleanmymac/knowledgebase/missing-features">doesn't touch them</a>.</p>
+<p>Mole's command has a different catch: it doesn't give you a list to tick first. You type <code>mo clean</code>, and it starts. The one question it asks is about system files. In our test with 22 planted files it was <a href="/guides/is-mole-safe-on-mac#test">careful about what it took</a>, but the file in the Trash was gone for good.</p>
+<p>MacPaw's free command is the gentler one here: it shows what it found, lets you untick things and <a href="https://github.com/MacPaw/cleanmymac-cli/wiki/Safety-and-Privacy">deletes only after you confirm</a>. It has no uninstaller and no malware scan, and its manual doesn't say whether files go to the Trash.</p>
+
+<h2 id="terminal">I've never used Terminal. Is the free one for me?</h2>
+<p>No. The command isn't hard to type, but it's hard to judge. Its preview is a long list of file names without explanations, and there's no way back after the cleaning except a backup. These three are better, and the first two don't ask for a card:</p>
+<ol>
+<li><b>Let your Mac show you.</b> Open <b>System Settings › General › Storage</b> and look for the longest bar. If that's photos, videos or documents, no cleaner will help, and <a href="/guides/mac-storage-full-but-cant-find-files">this is how to find the big ones</a>.</li>
+<li><b>Let Mole's app scan.</b> Get it from <a href="https://mole.fit">mole.fit</a>. The scan is free, and so are two cleanings. For those, set <b>Settings › General › Cleaning › Cache removal</b> to <b>Move to Trash</b>. Then you can <a href="https://mole.fit/help">take back what you miss</a>. The space is free once you empty the Trash.</li>
+<li><b>Try CleanMyMac for a week,</b> if you want the malware scan. It asks for a way to pay before the trial starts, so put the day before it ends in your calendar.</li>
+</ol>
+<p class="gnote gwarn">Never paste a line into Terminal because a website tells you it cleans your Mac. That's <a href="/guides/do-you-need-a-mac-cleaner#fake">how Macs get infected</a>, and Mole's maker <a href="https://github.com/tw93/Mole#readme">names four fake Mole sites</a>.</p>
+
+<h2 id="leave">What do I give up if I leave CleanMyMac?</h2>
+<ul>
+<li><b>The malware scan.</b> No Mole has one. macOS <a href="https://support.apple.com/guide/security/protecting-against-malware-sec469d47bd8/web">blocks and removes the malware it knows</a> by itself. If you install things from all over the web, or share the Mac with someone who does, a second scan is a good reason to stay.</li>
+<li><b>A company to write to.</b> MacPaw has sold CleanMyMac since 2008. Mole is mostly the work of one developer, who also answers the email. If that person stopped one day, the command's code would still be public. The app's isn't.</li>
+<li><b>Duplicates and similar photos.</b> For photos, <a href="https://support.apple.com/guide/photos/pht5a3157c1d/mac">the Photos app finds duplicates</a> too.</li>
+<li><b>Updates for your apps,</b> but only if you change to the free command. Mole's app has them.</li>
+</ul>
+<p>You don't give up the cleaning, the uninstaller or the disk map. Before you go, <a href="/guides/cleanmymac-alternatives#cancel">cancel the plan</a>, because deleting the app doesn't end it. And if all you need is one of those jobs, there's <a href="/guides/cleanmymac-alternatives#jobs">a free app with a window for each</a>.</p>
+
+<h2 id="which">So which one?</h2>
+<ul>
+<li><b>You write software and live in Terminal:</b> the <code>mo</code> command. Start with <code>mo clean --dry-run</code>, which deletes nothing. If you'd rather tick things yourself, try MacPaw's command.</li>
+<li><b>You want a window, and to pay once:</b> Mole for Mac, if you have macOS 14 or newer. Here's <a href="/guides/mac-cleaner-without-subscription#pick">how it compares with others you buy once</a>.</li>
+<li><b>You want cleaning, malware scan and support in one app:</b> CleanMyMac. Take <a href="/guides/is-cleanmymac-safe#first">the Trash and the iPhone backups out of Smart Care</a> before the first run.</li>
+<li><b>Your disk is full and you don't know why:</b> neither, for now. Caches are often the small part. <a href="/guides/do-you-need-a-mac-cleaner">Find out if you need a cleaner at all</a>.</li>
+</ul>
+<p class="gnote"><b>We make Kipple,</b> so it isn't in the tables. It's a Mac app with a window that shows what fills the disk, says what each thing is and what you'd lose, and moves what you remove to the Trash. The few things that can't go there say so first. It has no malware scan, no app updates and no uninstaller for an app's data, so it does fewer jobs than CleanMyMac or Mole's app, and it knows fewer developer tools than Mole. Kipple is an early version and isn't signed by Apple yet. Looking is free, and cleaning costs $27 once for one Mac.</p>
+<p>Still torn between the two apps? Let Mole scan first, since that costs nothing and asks for no card. If its list has all you wanted to clear, you have your answer.</p>
