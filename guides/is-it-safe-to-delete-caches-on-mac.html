@@ -8,7 +8,7 @@
   "order": 2,
   "published": "2026-12-24",
   "updated": "2026-12-24",
-  "answer": "Mostly yes. Nearly everything in ~/Library/Caches is a copy that apps make again, so with an app closed you can move its cache to the Trash. Go folder by folder, never all at once. A few folders hold more than a cache: unsaved InDesign work, progress in some old games, edit history in programming apps. Leave those, and everything that starts with com.apple.",
+  "answer": "Mostly yes. Nearly everything in ~/Library/Caches is a copy that apps make again, so with an app closed you can move its cache to the Trash. Go folder by folder, never all at once. A few folders hold more than a cache: unsaved InDesign work, progress in some old games, edit history in programming apps. Leave those, and what starts with com.apple.",
   "facts": [
     ["Where it is", "<code>~/Library/Caches</code>, in your home folder"],
     ["Comes back?", "Yes, if you keep using the app"],
@@ -34,9 +34,10 @@
 <thead><tr><th>Folder in ~/Library/Caches</th><th>What else is in it</th><th>What to do</th></tr></thead>
 <tbody>
 <tr><th>Adobe InDesign<br><code>Adobe InDesign</code></th><td>The <a href="https://community.adobe.com/t5/indesign-discussions/recovery-folders/m-p/10296348">InDesign Recovery</a> folder. InDesign <a href="https://helpx.adobe.com/indesign/kb/indesign-document-recovery.html">saves your changes there every minute</a> and uses them after a crash</td><td><span class="v v-care">Your call</span> Open InDesign first, save whatever it recovers, then quit it. Delete the folder before that, and work you hadn't saved is gone.</td></tr>
+<tr><th>After Effects<br><code>Adobe</code></th><td>Rendered frames, which it makes again. Since version 27 also Object Mattes you haven't frozen, and those are your work</td><td><span class="v v-care">Your call</span> <a href="/guides/is-adobe-media-cache-safe-to-delete#project">Freeze the mattes and save</a> first.</td></tr>
 <tr><th>Older games<br><code>unity.</code> and a company name</th><td>Your progress. Older versions of Unity, the engine behind many games, <a href="https://docs.unity3d.com/2019.4/Documentation/ScriptReference/Application-persistentDataPath.html">stored players' data here</a>. The game Never Alone <a href="https://gog.com/forum/never_alone_arctic_collection/save_file_location_for_never_alone">is one of them</a></td><td><span class="v v-keep">Leave it</span> You'd start the game from the beginning.</td></tr>
 <tr><th>iCloud<br><code>CloudKit</code></th><td>Working files of apps that sync through iCloud. Apple doesn't say what they are, so nobody can promise you that no upload is waiting there</td><td><span class="v v-keep">Leave it</span></td></tr>
-<tr><th>macOS and Apple's apps<br><code>com.apple.…</code>, <code>GeoServices</code>, <code>PassKit</code></th><td>Caches of parts of macOS that are running right now, so you can't close them first</td><td><span class="v v-keep">Leave it</span> There's little to gain: on a clean test Mac the biggest of them was 40 MB.</td></tr>
+<tr><th>macOS and Apple's apps<br><code>com.apple.…</code>, <code>GeoServices</code>, <code>PassKit</code></th><td>Caches of parts of macOS that are running right now, so you can't close them first</td><td><span class="v v-keep">Leave it</span> There's little to gain: on a clean test Mac the biggest of them was 40 MB. The exception is <code>com.apple.dt.Xcode</code>, <a href="/guides/why-is-xcode-taking-up-so-much-space">safe with Xcode closed</a>.</td></tr>
 </tbody>
 </table></div>
 <h3>If you write code or work in Terminal</h3>
@@ -95,5 +96,5 @@
 
 <h2>Does a restart or safe mode clear caches?</h2>
 <p>Not the ones in <code>~/Library/Caches</code>. macOS <a href="https://www.ctrl.blog/entry/darwin-user-cache-gigabytes/">doesn't clean that folder</a> on a schedule or when it starts, so what you see there today is still there tomorrow.</p>
-<p>Safe mode clears <a href="https://support.apple.com/en-us/116946">some system caches</a>, such as the ones for fonts, and macOS makes them again. It's meant for finding out why a Mac misbehaves, and it frees very little: about 170 MB in <a href="https://eclecticlight.co/2026/09/08/what-does-safe-mode-do-and-when-to-use-it/">a test on a virtual Mac with macOS 26.6</a>.</p>
+<p>Safe mode clears <a href="https://support.apple.com/en-us/116946">some system caches</a>, such as the ones for fonts, and macOS makes them again. It's meant for finding out why a Mac misbehaves, and it frees very little: about 170 MB, once the Mac had started normally again, in <a href="https://eclecticlight.co/2026/09/08/what-does-safe-mode-do-and-when-to-use-it/">a test on a virtual Mac with macOS 26.6</a>.</p>
 <p>If Caches turns out to be small, your space is in another folder. Next, go through <a href="/guides/what-can-i-delete-from-mac-library-folder">the rest of your Library, folder by folder</a>.</p>

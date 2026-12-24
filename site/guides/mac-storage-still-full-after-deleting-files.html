@@ -58,7 +58,7 @@
   <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#which-case-is-yours">Which case is yours?</a><a href="#check">How do I know if the space really came back?</a><a href="#wait">How long should I wait?</a><a href="#trash">Is it still in one of the Trashes?</a><a href="#restart">Why does restarting help?</a><a href="#snapshots">Is Time Machine still holding the files?</a><a href="#nothing">When does deleting give nothing back?</a><a href="#less">Why did only part of the space come back?</a><a href="#growing">What if the space comes back and disappears again?</a><a href="#questions">Common questions</a></nav>
 
   <article class="gbody">
-    <div class="ganswer"><b>Short answer</b><p>Because something still holds them. Most often it's a Trash: the one in the Dock, or the separate ones in Photos, Mail and Messages. If you use Time Machine, its snapshots can keep deleted files for another 24 hours. And some files never give space back: a copy whose original you kept, or a file that was only in iCloud. Empty every Trash and restart, then check Free in Disk Utility, because Finder's number can be old.</p></div>
+    <div class="ganswer"><b>Short answer</b><p>Something still holds them. Often it's a Trash: the one in the Dock, or those in Photos, Mail and Messages. If you use Time Machine, its snapshots can keep deleted files for another 24 hours. And some files never give space back: a copy whose original you kept, or a file that was only in iCloud. Empty every Trash and restart, unless the disk is nearly full: then copy your files first. After that, check Free in Disk Utility, because Finder's number can be old.</p></div>
     <dl class="gfacts"><div><dt>Try first</dt><dd>Empty the Trash with your external disks connected, then restart</dd></div><div><dt>Normal wait</dt><dd>Seconds, or up to 24 hours if you use Time Machine</dd></div><div><dt>Number to trust</dt><dd><b>Free</b> in Disk Utility</dd></div><div><dt>Gives nothing back</dt><dd>A copy whose original you kept, a file that was only in iCloud</dd></div></dl>
 
 <h2 id="which-case-is-yours">Which case is yours?</h2>
@@ -117,6 +117,7 @@
 <p>If the Mac is so full that the Trash won't empty, start with <a href="/guides/mac-disk-full-cant-delete-files">what to do when a full Mac refuses to delete</a>.</p>
 
 <h2 id="restart">Why does restarting help?</h2>
+<p class="gnote gwarn">If less than about 1 GB is free, don't restart yet. A full Mac may not start again, so <a href="/guides/mac-disk-full-cant-delete-files#running">copy the files you can't lose first</a>.</p>
 <p>It clears up two causes at once. Finder <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">gets fresh numbers</a> shortly after you log in. And a file that an app still has open <a href="https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/unlink.2.html">isn't really removed until the app lets go of it</a>. Quitting that app is enough, but a restart saves you guessing which one it is. Save your work first.</p>
 
 <h2 id="snapshots">Is Time Machine still holding the files?</h2>
@@ -131,7 +132,7 @@
 <li>Note what <b>Backup Frequency</b> says, change it to <b>Manually</b> and click <b>Done</b>.</li>
 <li>Wait a few minutes, then set it back to what it was. The next backup may take longer than usual.</li>
 </ol>
-<p>That's Apple's own method. It leaves snapshots made by other backup apps, such as Carbon Copy Cloner. For those, or to <a href="/guides/delete-time-machine-local-snapshots">remove snapshots one at a time</a>, use the list in Disk Utility.</p>
+<p>That's Apple's own method. It leaves snapshots made by other backup apps, such as Carbon Copy Cloner. Delete those in the app that made them. If you'd rather <a href="/guides/delete-time-machine-local-snapshots">remove Time Machine's one at a time</a>, use the list in Disk Utility.</p>
 
 <h2 id="nothing">When does deleting give nothing back?</h2>
 <p>When the file had no space of its own. There are two common kinds.</p>

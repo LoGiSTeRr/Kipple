@@ -140,7 +140,7 @@
 <tr><th data-th="The big one is"><code>Group Containers</code></th><td data-th="What's in it">WhatsApp, Telegram, Outlook, Podcasts</td><td data-th="Before you delete anything"><a href="/guides/can-i-delete-group-containers-mac">Which odd name belongs to which app</a></td></tr>
 <tr><th data-th="The big one is"><code>Developer</code></th><td data-th="What's in it"><a href="/guides/why-is-xcode-taking-up-so-much-space">Xcode's build files, simulators and archives</a></td><td data-th="Before you delete anything"><a href="/guides/what-can-developers-delete-on-mac">Most of it is rebuilt, but archives of your apps aren't</a></td></tr>
 <tr><th data-th="The big one is"><code>CloudStorage</code></th><td data-th="What's in it">OneDrive, Google Drive and Dropbox files</td><td data-th="Before you delete anything"><a href="/guides/onedrive-google-drive-dropbox-mac-storage">Keep them online, don't delete them here</a></td></tr>
-<tr><th data-th="The big one is"><code>Metadata</code></th><td data-th="What's in it">What Spotlight has stored about your apps' content</td><td data-th="Before you delete anything">Restart and give it a day. If it stays huge, try <a href="https://support.apple.com/en-us/102321">rebuilding Spotlight's index</a></td></tr>
+<tr><th data-th="The big one is"><code>Metadata</code></th><td data-th="What's in it">What Spotlight has stored about your apps' content</td><td data-th="Before you delete anything">Restart and give it a day. If it stays huge, <a href="/guides/what-can-i-delete-from-mac-library-folder#whats-in-each-library-folder-and-can-it-go">update macOS before you delete anything in it</a></td></tr>
 </tbody>
 </table></div>
 <p>Then do the same with <code>/Library</code>, without the <code>~</code>. That one serves everybody who uses the Mac, and it's where a technician found <a href="https://forums.macrumors.com/threads/tahoe-endlessly-consumes-all-free-space-270-gb-on-macbook-pro.2465906/">a backup app's file that kept growing</a>. Finder can miss things, too: <a href="https://osxdaily.com/2025/05/14/huge-system-data-on-mac-why-how-fix/">one reader</a> found 27 GB of Safari's page pictures inside a folder that claimed to be a couple of gigabytes.</p>
@@ -150,7 +150,7 @@
 <p>Choose <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). Folders whose names start with a dot appear. Set this window to a list with sizes as well. The big ones usually belong to tools you once tried:</p>
 <ul>
 <li><code>.ollama</code>, <code>.lmstudio</code> and <code>.cache</code> can hold <a href="/guides/delete-ai-models-on-mac">AI models of several gigabytes each</a>.</li>
-<li><code>.npm</code> and <code>.gradle</code> are <a href="/guides/clear-npm-pip-gradle-caches-mac">downloads for programmers' tools</a>.</li>
+<li><code>.npm</code> and <code>.gradle</code> hold <a href="/guides/clear-npm-pip-gradle-caches-mac">downloads for programmers' tools</a>. In <code>.gradle</code> there are settings and passwords as well, so don't delete all of it.</li>
 </ul>
 <p>Don't throw one away because the name means nothing to you. Some hold settings and keys, such as <code>.ssh</code>. Here's <a href="/guides/what-is-this-folder-on-my-mac#dot">what the common hidden folders are for</a>. Press the same keys again to hide them all.</p>
 

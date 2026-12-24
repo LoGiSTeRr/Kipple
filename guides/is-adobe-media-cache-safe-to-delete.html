@@ -11,7 +11,7 @@
   "answer": "Yes. Media Cache Files, Media Cache and Peak Files only hold helper files that Premiere and After Effects make from your clips. Your footage, projects and exports aren't in them, and the apps make them again when you open a project. On a big project that can take hours, so don't clear everything just before a deadline. And leave the folders beside them alone: one, Team Projects Local Hub, can be just as big and isn't cache.",
   "facts": [
     ["Where they are", "<code>~/Library/Application Support/Adobe/Common</code>"],
-    ["What you lose", "Time, no work"],
+    ["What you lose", "Time. In After Effects, freeze your Object Mattes first"],
     ["Comes back?", "Yes, by itself, for the projects you open"],
     ["Deadline tomorrow?", "Only delete the unused part"]
   ],
@@ -33,7 +33,7 @@
 <tbody>
 <tr><th><code>Media Cache Files</code> and <code>Peak Files</code></th><td>Sound converted so it plays right away, drawings of the waveforms, and details about each clip</td><td><span class="v v-safe">Safe</span> Adobe says they're <a href="https://helpx.adobe.com/premiere/desktop/troubleshooting/media-issues/automatically-manage-your-media-cache-files.html">recreated automatically</a>.</td></tr>
 <tr><th><code>Media Cache</code></th><td>The list that <a href="https://community.adobe.com/questions-729/faq-how-to-clear-your-media-cache-in-premiere-pro-1361435">links each of those files to its clip</a></td><td><span class="v v-safe">Safe</span> Premiere builds a new one.</td></tr>
-<tr><th>After Effects' disk cache<br>in <code>~/Library/Caches/Adobe</code></th><td>Frames After Effects has already rendered, from all your projects</td><td><span class="v v-safe">Safe</span> It <a href="https://community.adobe.com/questions-529/disk-cache-piling-up-63883">renders a frame again</a> when it needs it.</td></tr>
+<tr><th>After Effects' disk cache<br>in <code>~/Library/Caches/Adobe</code></th><td>Frames After Effects has already rendered, from all your projects</td><td><span class="v v-safe">Safe</span> It <a href="https://community.adobe.com/questions-529/disk-cache-piling-up-63883">renders a frame again</a> when it needs it. The one exception: <a href="#project">Object Mattes you haven't frozen</a>.</td></tr>
 <tr><th><code>Adobe Premiere Pro Video Previews</code> and <code>…Audio Previews</code><br>beside your project</th><td>Parts of the timeline you've rendered. In older versions the folder is called <a href="https://community.adobe.com/t5/premiere-pro-discussions/where-are-the-render-files/td-p/4556530"><code>Adobe Premiere Pro Preview Files</code></a></td><td><span class="v v-care">Your call</span> They don't come back by themselves. <a href="#previews">You'd render again</a>.</td></tr>
 </tbody>
 </table></div>

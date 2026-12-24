@@ -8,7 +8,7 @@
   "order": 3,
   "published": "2026-12-24",
   "updated": "2026-12-24",
-  "answer": "Because something still holds them. Most often it's a Trash: the one in the Dock, or the separate ones in Photos, Mail and Messages. If you use Time Machine, its snapshots can keep deleted files for another 24 hours. And some files never give space back: a copy whose original you kept, or a file that was only in iCloud. Empty every Trash and restart, then check Free in Disk Utility, because Finder's number can be old.",
+  "answer": "Something still holds them. Often it's a Trash: the one in the Dock, or those in Photos, Mail and Messages. If you use Time Machine, its snapshots can keep deleted files for another 24 hours. And some files never give space back: a copy whose original you kept, or a file that was only in iCloud. Empty every Trash and restart, unless the disk is nearly full: then copy your files first. After that, check Free in Disk Utility, because Finder's number can be old.",
   "facts": [
     ["Try first", "Empty the Trash with your external disks connected, then restart"],
     ["Normal wait", "Seconds, or up to 24 hours if you use Time Machine"],
@@ -82,6 +82,7 @@
 <p>If the Mac is so full that the Trash won't empty, start with <a href="/guides/mac-disk-full-cant-delete-files">what to do when a full Mac refuses to delete</a>.</p>
 
 <h2 id="restart">Why does restarting help?</h2>
+<p class="gnote gwarn">If less than about 1 GB is free, don't restart yet. A full Mac may not start again, so <a href="/guides/mac-disk-full-cant-delete-files#running">copy the files you can't lose first</a>.</p>
 <p>It clears up two causes at once. Finder <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">gets fresh numbers</a> shortly after you log in. And a file that an app still has open <a href="https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/unlink.2.html">isn't really removed until the app lets go of it</a>. Quitting that app is enough, but a restart saves you guessing which one it is. Save your work first.</p>
 
 <h2 id="snapshots">Is Time Machine still holding the files?</h2>
@@ -96,7 +97,7 @@
 <li>Note what <b>Backup Frequency</b> says, change it to <b>Manually</b> and click <b>Done</b>.</li>
 <li>Wait a few minutes, then set it back to what it was. The next backup may take longer than usual.</li>
 </ol>
-<p>That's Apple's own method. It leaves snapshots made by other backup apps, such as Carbon Copy Cloner. For those, or to <a href="/guides/delete-time-machine-local-snapshots">remove snapshots one at a time</a>, use the list in Disk Utility.</p>
+<p>That's Apple's own method. It leaves snapshots made by other backup apps, such as Carbon Copy Cloner. Delete those in the app that made them. If you'd rather <a href="/guides/delete-time-machine-local-snapshots">remove Time Machine's one at a time</a>, use the list in Disk Utility.</p>
 
 <h2 id="nothing">When does deleting give nothing back?</h2>
 <p>When the file had no space of its own. There are two common kinds.</p>

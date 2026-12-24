@@ -94,7 +94,7 @@ docker run --rm -v my-volume:/data -v ~/docker-backup:/backup alpine tar xzf /ba
 <tr><th><code>docker system prune -a</code></th><td>The same, plus every image no running container uses</td><td><span class="v v-care">Your call</span> Downloads, and images you built and can't build again. Volumes stay</td></tr>
 <tr><th><code>docker system prune -a --volumes</code></th><td>The same, plus unused volumes without a name of their own</td><td><span class="v v-care">Your call</span> A database started without <code>-v</code>. Named volumes stay</td></tr>
 <tr><th><code>docker volume prune -a</code></th><td>Every volume that belongs to no container, named or not</td><td><span class="v v-keep">Leave it</span> The database of any project whose containers are gone</td></tr>
-<tr><th>Delete Docker.raw, lower its limit, <b>Clean up data</b>, uninstall</th><td>Everything</td><td><span class="v v-keep">Leave it</span> Every database in Docker, unless you saved it</td></tr>
+<tr><th>Delete Docker.raw, lower its limit, <b>Clean up data</b>, uninstall</th><td>Everything</td><td><span class="v v-care">Your call</span> Only if you need nothing in it. Every database in Docker is gone, unless you saved it</td></tr>
 </tbody>
 </table></div>
 <p class="gnote gwarn">Watch the order. <code>docker system prune</code> removes stopped containers, and so does <code>docker compose down</code>. The named volumes they used then belong to no container, and <code>docker volume prune -a</code> deletes them. Before Docker 23, <code>--volumes</code> took named volumes <a href="https://docs.docker.com/engine/release-notes/23.0/#2300">as well</a>.</p>
