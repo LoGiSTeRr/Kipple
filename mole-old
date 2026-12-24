@@ -1,0 +1,512 @@
+[DEBUG] Debug logging enabled. Session log: /Users/runner/Library/Logs/mole/mole_debug_session.log
+
+Clean Your Mac
+
+Dry Run Mode, Preview only, no deletions
+
+✓ Admin access available, system preview included
+
+⚙ Apple Silicon | Free space: 95.71GB
+⚙ Whitelist: 29 core patterns active
+
+➤ System
+[DEBUG] Finding, sudo, in /Library/Caches: *.cache, age: -mtime +7, type: f
+[DEBUG] Finding, sudo, in /Library/Logs/DiagnosticReports: *, age: -mtime +7, type: f
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/shutdown_stall_2026-12-15-044953_Ankas-Virtual-Machine.shutdownStall, 1.7MB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/mds_stores_2026-12-15-060755_Ankas-Virtual-Machine.diag, 98KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/curl_2026-12-15-055907_Ankas-Virtual-Machine.diag, 12KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/shutdown_stall_2026-12-13-201956_Ankas-Virtual-Machine.shutdownStall, 1.0MB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/curl_2026-12-15-045504_Ankas-Virtual-Machine.diag, 16KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/JetsamEvent-2026-12-13-200348.ips, 295KB, 9 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/system_installd_2026-12-14-204713_Ankas-Virtual-Machine.diag, 29KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/.com.apple.StreamingUnzipService.privileged_2026-12-13-200432_Ankas-Virtual-Machine.diag, 9 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/STExtractionService.privileged_2026-12-15-053203_Ankas-Virtual-Machine.diag, 12KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/shutdown_stall_2026-12-13-201552_Ankas-Virtual-Machine.shutdownStall, 1.1MB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/shutdown_stall_2026-12-13-200456_Ankas-Virtual-Machine.shutdownStall, 1.1MB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/update_dyld_sim_shared_cache_2026-12-15-051516_Ankas-Virtual-Machine.diag, 12KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/bsdtar_2026-12-15-055657_Ankas-Virtual-Machine.diag, 25KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/STExtractionService.privileged_2026-12-15-051148_Ankas-Virtual-Machine.diag, 49KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/shutdown_stall_2026-12-13-200705_Ankas-Virtual-Machine.shutdownStall, 1.0MB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/shutdown_stall_2026-12-15-055616_Ankas-Virtual-Machine.shutdownStall, 1.3MB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/cp_2026-12-15-045407_Ankas-Virtual-Machine.diag, 4KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/ditto_2026-12-15-060310_Ankas-Virtual-Machine.diag, 29KB, 8 days old
+[DEBUG] [DRY RUN] Would remove:   * /Library/Logs/DiagnosticReports/unxip_2026-12-15-050553_Ankas-Virtual-Machine.diag, 8KB, 8 days old
+  ✓ System crash reports
+[DEBUG] Finding, sudo, in /private/var/log: *.log, age: -mtime +7, type: f
+  ✓ System logs
+[DEBUG] Directory does not exist, skipping: /Library/Logs/Adobe
+[DEBUG] Directory does not exist, skipping: /Library/Logs/CreativeCloud
+[DEBUG] Finding, sudo, in /Library/Logs: adobegc.log, age: -mtime +7, type: f
+[DEBUG] Keeping /Library/Updates: managed by Software Update
+Path validation: protected path skipped: /Library/Caches/com.apple.iconservices.store
+[DEBUG] Skipped sudo remove for protected path: /Library/Caches/com.apple.iconservices.store
+[DEBUG] Accessible rebuildable GPU caches cleanup incomplete (status 1)
+[DEBUG] Finding, sudo, in /private/var/db/diagnostics: *, age: -mtime +7, type: f
+[DEBUG] Finding, sudo, in /private/var/db/DiagnosticPipeline: *, age: -mtime +7, type: f
+[DEBUG] Path validation: in-use SQLite database kept: /private/var/db/DiagnosticPipeline/DRSTaskingDataModel.sqlite
+[DEBUG] Path validation: in-use SQLite database kept: /private/var/db/DiagnosticPipeline/DRSCKConfigModel.sqlite
+[DEBUG] Path validation: in-use SQLite database kept: /private/var/db/DiagnosticPipeline/DRSTaskingDataModel.sqlite-wal
+[DEBUG] Path validation: in-use SQLite database kept: /private/var/db/DiagnosticPipeline/DRSDataModel.sqlite-wal
+[DEBUG] Path validation: in-use SQLite database kept: /private/var/db/DiagnosticPipeline/DRSDataModel.sqlite
+  ✓ System diagnostic logs
+[DEBUG] Finding, sudo, in /private/var/db/powerlog: *, age: -mtime +7, type: f
+  ✓ Power logs
+[DEBUG] Directory does not exist, skipping: /private/var/db/reportmemoryexception/MemoryLimitViolations
+[DEBUG] PERF [cleanup step: clean_deep_system] 9.551s
+[DEBUG] PERF [cleanup step: clean_local_snapshots] 0.126s
+
+➤ User essentials
+[DEBUG] PERF [User app cache: path scan] 0.485s
+[DEBUG] Cleaning: User app cache, 14 items
+[DEBUG] === User app cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 14
+[DEBUG] Files to be removed: Showing first 10 of 14 files
+[DEBUG] PERF [User app cache: size calc] 0.388s
+[DEBUG] PERF [User app cache: deletion] 0.931s
+  ○ User app cache · 14 items, 311.5MB dry
+[DEBUG] PERF [User app logs: path scan] 0.059s
+[DEBUG] Cleaning: User app logs, 13 items
+[DEBUG] === User app logs ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 13
+[DEBUG] Files to be removed: Showing first 10 of 13 files
+[DEBUG] PERF [User app logs: size calc] 0.260s
+[DEBUG] PERF [User app logs: deletion] 0.203s
+  ○ User app logs · 13 items, 516KB dry
+  ○ Trash · would empty, 1 item
+[DEBUG] PERF [cleanup step: clean_user_essentials] 2.613s
+[DEBUG] PERF [cleanup step: clean_finder_metadata] 0.007s
+
+➤ App caches
+[DEBUG] PERF [Apple ID cache: path scan] 0.012s
+[DEBUG] Cleaning: Apple ID cache, 0 items
+[DEBUG] PERF [Siri suggestions cache: path scan] 0.055s
+[DEBUG] Cleaning: Siri suggestions cache, 19 items
+[DEBUG] === Siri suggestions cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 19
+[DEBUG] Files to be removed: Showing first 10 of 19 files
+[DEBUG] PERF [Siri suggestions cache: size calc] 0.395s
+[DEBUG] PERF [Siri suggestions cache: deletion] 1.225s
+  ○ Siri suggestions cache · 9 items, 16KB dry
+[DEBUG] Finding in /Users/runner/Library/Application Support/CrashReporter: *, age: 30d, type: f
+[DEBUG] PERF [Wallpaper agent cache: path scan] 0.011s
+[DEBUG] Cleaning: Wallpaper agent cache, 1 items
+[DEBUG] === Wallpaper agent cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Wallpaper agent cache: size calc] 0.006s
+[DEBUG] PERF [Wallpaper agent cache: deletion] 0.229s
+  ○ Wallpaper agent cache · 3.1MB dry
+[DEBUG] PERF [Media analysis cache: path scan] 0.018s
+[DEBUG] Cleaning: Media analysis cache, 0 items
+[DEBUG] PERF [Media analysis temp files: path scan] 0.018s
+[DEBUG] Cleaning: Media analysis temp files, 2 items
+[DEBUG] === Media analysis temp files ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 2
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Media analysis temp files: size calc] 0.011s
+[DEBUG] PERF [Media analysis temp files: deletion] 0.099s
+[DEBUG] PERF [Wallpaper aerials temp files: path scan] 0.009s
+[DEBUG] Cleaning: Wallpaper aerials temp files, 1 items
+[DEBUG] === Wallpaper aerials temp files ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Wallpaper aerials temp files: size calc] 0.009s
+[DEBUG] PERF [Wallpaper aerials temp files: deletion] 0.048s
+[DEBUG] PERF [Geod temp files: path scan] 0.035s
+[DEBUG] Cleaning: Geod temp files, 8 items
+[DEBUG] === Geod temp files ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 8
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Geod temp files: size calc] 0.183s
+[DEBUG] PERF [Geod temp files: deletion] 0.077s
+  ○ Geod temp files · 8 items, 1.0MB dry
+[DEBUG] PERF [macOS Help system cache: path scan] 0.031s
+[DEBUG] Cleaning: macOS Help system cache, 9 items
+[DEBUG] === macOS Help system cache ===
+[DEBUG] Risk Level: HIGH, System files or requires admin access
+[DEBUG] Item count: 9
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [macOS Help system cache: size calc] 0.209s
+[DEBUG] PERF [macOS Help system cache: deletion] 0.771s
+  ○ macOS Help system cache · 9 items, 39.0MB dry
+[DEBUG] PERF [Maps geo tile cache: path scan] 0.029s
+[DEBUG] Cleaning: Maps geo tile cache, 5 items
+[DEBUG] === Maps geo tile cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 5
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Maps geo tile cache: size calc] 0.102s
+[DEBUG] PERF [Maps geo tile cache: deletion] 0.048s
+  ○ Maps geo tile cache · 5 items, 58.8MB dry
+[DEBUG] PERF [Memoji picker cache: path scan] 0.010s
+[DEBUG] Cleaning: Memoji picker cache, 1 items
+[DEBUG] === Memoji picker cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Memoji picker cache: size calc] 0.007s
+[DEBUG] PERF [Memoji picker cache: deletion] 0.209s
+  ○ Memoji picker cache · 40.4MB dry
+[DEBUG] PERF [Apple Media Services cache: path scan] 0.030s
+[DEBUG] Cleaning: Apple Media Services cache, 6 items
+[DEBUG] === Apple Media Services cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 6
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Apple Media Services cache: size calc] 0.130s
+[DEBUG] PERF [Apple Media Services cache: deletion] 0.107s
+  ○ Apple Media Services cache · 6 items, 5.3MB dry
+[DEBUG] PERF [Duet Expert cache: path scan] 0.016s
+[DEBUG] Cleaning: Duet Expert cache, 0 items
+[DEBUG] PERF [Parsecd cache: path scan] 0.046s
+[DEBUG] Cleaning: Parsecd cache, 15 items
+[DEBUG] === Parsecd cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 15
+[DEBUG] Files to be removed: Showing first 10 of 15 files
+[DEBUG] PERF [Parsecd cache: size calc] 0.327s
+[DEBUG] PERF [Parsecd cache: deletion] 0.282s
+  ○ Parsecd cache · 15 items, 17.6MB dry
+  ○ Group Containers logs/caches · 82KB dry
+[DEBUG] PERF [cleanup step: clean_app_caches] 6.258s
+
+➤ Browsers
+[DEBUG] PERF [Safari cache: path scan] 0.010s
+[DEBUG] Cleaning: Safari cache, 1 items
+[DEBUG] === Safari cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Safari cache: size calc] 0.007s
+[DEBUG] Live user cache owner running, keep: /Users/runner/Library/Caches/com.apple.Safari/WebKitCache (com.apple.Safari)
+[DEBUG] PERF [Safari cache: deletion] 0.138s
+[DEBUG] Chrome old versions: nothing to remove in /Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions (Current=159.0.8154.59)
+[DEBUG] Edge old versions: nothing to remove in /Applications/Microsoft Edge.app/Contents/Frameworks/Microsoft Edge Framework.framework/Versions (Current=159.0.4402.55)
+[DEBUG] PERF [cleanup step: clean_browsers] 0.340s
+  ✓ Nothing to clean
+
+➤ Cloud & Office
+[DEBUG] Cleaning cloud storage caches...
+[DEBUG] Cleaning office application caches...
+[DEBUG] Cleaning Word container cache...
+[DEBUG] Cleaning Excel container cache...
+[DEBUG] PERF [cleanup step: run_cloud_and_office_cleanup] 0.077s
+[DEBUG] PERF [cleanup step: run_cloud_and_office_cleanup] 0.101s
+  ✓ Nothing to clean
+
+➤ Developer tools
+[DEBUG] Starting developer cleanup step: clean_dev_npm
+  ○ npm cache · would clean
+[DEBUG] PERF [npm logs: path scan] 0.025s
+[DEBUG] Cleaning: npm logs, 3 items
+[DEBUG] === npm logs ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 3
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [npm logs: size calc] 0.008s
+[DEBUG] PERF [npm logs: deletion] 0.137s
+  ○ npm logs · 3 items, 12KB dry
+[DEBUG] pnpm is unavailable, leaving global pnpm store for manual review: /Users/runner/Library/pnpm/store
+  ○ Corepack cache · would clean
+[DEBUG] PERF [Yarn v1 cache: path scan] 0.010s
+[DEBUG] Cleaning: Yarn v1 cache, 1 items
+[DEBUG] === Yarn v1 cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Yarn v1 cache: size calc] 0.008s
+[DEBUG] PERF [Yarn v1 cache: deletion] 0.055s
+[DEBUG] PERF [developer cleanup step: clean_dev_npm] 1.219s
+[DEBUG] Starting developer cleanup step: clean_dev_python
+  ○ pip cache · would clean
+[DEBUG] PERF [developer cleanup step: clean_dev_python] 0.521s
+[DEBUG] Starting developer cleanup step: clean_dev_go
+[DEBUG] PERF [developer cleanup step: clean_dev_go] 0.009s
+[DEBUG] Starting developer cleanup step: clean_dev_mise
+[DEBUG] PERF [developer cleanup step: clean_dev_mise] 0.010s
+[DEBUG] Starting developer cleanup step: clean_dev_rust
+[DEBUG] PERF [developer cleanup step: clean_dev_rust] 0.012s
+[DEBUG] Starting developer cleanup step: check_rust_toolchains
+[DEBUG] PERF [developer cleanup step: check_rust_toolchains] 0.022s
+[DEBUG] Starting developer cleanup step: clean_dev_ruby
+[DEBUG] PERF [developer cleanup step: clean_dev_ruby] 0.007s
+[DEBUG] Starting developer cleanup step: clean_dev_perl
+[DEBUG] PERF [developer cleanup step: clean_dev_perl] 0.008s
+[DEBUG] Starting developer cleanup step: clean_dev_docker
+[DEBUG] PERF [developer cleanup step: clean_dev_docker] 0.010s
+[DEBUG] Starting developer cleanup step: clean_dev_cloud
+[DEBUG] PERF [Azure CLI logs: path scan] 0.010s
+[DEBUG] Cleaning: Azure CLI logs, 1 items
+[DEBUG] === Azure CLI logs ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Azure CLI logs: size calc] 0.007s
+[DEBUG] PERF [Azure CLI logs: deletion] 0.053s
+  ○ Azure CLI logs · 8KB dry
+[DEBUG] PERF [developer cleanup step: clean_dev_cloud] 0.142s
+[DEBUG] Starting developer cleanup step: clean_dev_nix
+[DEBUG] PERF [developer cleanup step: clean_dev_nix] 0.008s
+[DEBUG] Starting developer cleanup step: clean_dev_shell
+[DEBUG] PERF [developer cleanup step: clean_dev_shell] 0.007s
+[DEBUG] Starting developer cleanup step: clean_dev_frontend
+[DEBUG] PERF [developer cleanup step: clean_dev_frontend] 0.010s
+[DEBUG] Starting developer cleanup step: clean_project_caches
+[DEBUG] PERF [developer cleanup step: clean_project_caches] 0.167s
+[DEBUG] Starting developer cleanup step: clean_dev_mobile
+  ⊙ Android NDK versions · 3 · 27.3.13750724 and 28.2.13676358 besides 29.0.14206865 · ~/Library/Android/sdk/ndk
+  ○ Xcode Simulator system cache · would remove 1 entries (38.05GB)
+[DEBUG] Checking for unavailable Xcode simulators
+[DEBUG] Resolved simctl DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+[DEBUG] Xcode unavailable simulators already clean
+[DEBUG] PERF [Android SDK cache: path scan] 0.128s
+[DEBUG] Cleaning: Android SDK cache, 42 items
+[DEBUG] === Android SDK cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 42
+[DEBUG] Files to be removed: Showing first 10 of 42 files
+[DEBUG] PERF [Android SDK cache: size calc] 0.054s
+[DEBUG] PERF [Android SDK cache: deletion] 0.571s
+  ○ Android SDK cache · 42 items, 3.8MB dry
+[DEBUG] PERF [Swift package manager library cache: path scan] 0.017s
+[DEBUG] Cleaning: Swift package manager library cache, 1 items
+[DEBUG] === Swift package manager library cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Swift package manager library cache: size calc] 0.014s
+[DEBUG] PERF [Swift package manager library cache: deletion] 0.668s
+  ○ Swift package manager library cache · 53KB dry
+[DEBUG] PERF [developer cleanup step: clean_dev_mobile] 4.656s
+[DEBUG] Starting developer cleanup step: clean_dev_jvm
+[DEBUG] Starting Gradle candidate listing
+[DEBUG] PERF [Gradle candidate listing] 0.047s
+[DEBUG] Gradle eligible targets: build=0, notifications=1, daemon/workers=0
+[DEBUG] Checking Gradle daemon state
+[DEBUG] Starting Gradle notifications cleanup
+[DEBUG] PERF [Gradle notifications cache: path scan] 0.018s
+[DEBUG] Cleaning: Gradle notifications cache, 1 items
+[DEBUG] === Gradle notifications cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Gradle notifications cache: size calc] 0.010s
+[DEBUG] PERF [Gradle notifications cache: deletion] 0.133s
+[DEBUG] PERF [developer cleanup step: clean_dev_jvm] 0.425s
+[DEBUG] Starting developer cleanup step: clean_dev_jetbrains_toolbox
+[DEBUG] PERF [developer cleanup step: clean_dev_jetbrains_toolbox] 0.007s
+[DEBUG] Starting developer cleanup step: clean_dev_jetbrains_logs
+[DEBUG] PERF [developer cleanup step: clean_dev_jetbrains_logs] 0.013s
+[DEBUG] Starting developer cleanup step: clean_dev_ai_agents
+[DEBUG] PERF [developer cleanup step: clean_dev_ai_agents] 0.012s
+[DEBUG] Starting developer cleanup step: clean_dev_automation_browsers
+[DEBUG] PERF [developer cleanup step: clean_dev_automation_browsers] 0.105s
+[DEBUG] Starting developer cleanup step: clean_dev_orphan_servers
+[DEBUG] PERF [developer cleanup step: clean_dev_orphan_servers] 0.116s
+[DEBUG] Starting developer cleanup step: clean_dev_other_langs
+[DEBUG] PERF [Clang module cache: path scan] 0.011s
+[DEBUG] Cleaning: Clang module cache, 1 items
+[DEBUG] === Clang module cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Clang module cache: size calc] 0.008s
+[DEBUG] PERF [Clang module cache: deletion] 0.211s
+  ○ Clang module cache · 94.2MB dry
+[DEBUG] PERF [developer cleanup step: clean_dev_other_langs] 0.423s
+[DEBUG] Starting developer cleanup step: clean_dev_cicd
+[DEBUG] PERF [developer cleanup step: clean_dev_cicd] 0.011s
+[DEBUG] Starting developer cleanup step: clean_dev_database
+[DEBUG] PERF [developer cleanup step: clean_dev_database] 0.012s
+[DEBUG] Starting developer cleanup step: clean_dev_api_tools
+[DEBUG] PERF [developer cleanup step: clean_dev_api_tools] 0.012s
+[DEBUG] Starting developer cleanup step: clean_dev_network
+[DEBUG] PERF [developer cleanup step: clean_dev_network] 0.012s
+[DEBUG] Starting developer cleanup step: clean_dev_misc
+[DEBUG] PERF [developer cleanup step: clean_dev_misc] 0.014s
+[DEBUG] Starting developer cleanup step: clean_dev_elixir
+[DEBUG] PERF [developer cleanup step: clean_dev_elixir] 0.009s
+[DEBUG] Starting developer cleanup step: clean_dev_ocaml
+[DEBUG] PERF [developer cleanup step: clean_dev_ocaml] 0.008s
+[DEBUG] Starting developer cleanup step: clean_xcode_tools
+[DEBUG] PERF [CoreSimulator logs: path scan] 0.012s
+[DEBUG] Cleaning: CoreSimulator logs, 1 items
+[DEBUG] === CoreSimulator logs ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [CoreSimulator logs: size calc] 0.007s
+[DEBUG] PERF [CoreSimulator logs: deletion] 0.273s
+  ○ CoreSimulator logs · 250KB dry
+[DEBUG] PERF [developer cleanup step: clean_xcode_tools] 4.971s
+[DEBUG] Starting developer cleanup step: clean_instruments_unsaved_traces
+[DEBUG] PERF [developer cleanup step: clean_instruments_unsaved_traces] 0.020s
+[DEBUG] Starting developer cleanup step: clean_code_editors
+[DEBUG] PERF [VS Code cache: path scan] 0.021s
+[DEBUG] Cleaning: VS Code cache, 4 items
+[DEBUG] === VS Code cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 4
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [VS Code cache: size calc] 0.082s
+[DEBUG] PERF [VS Code cache: deletion] 0.215s
+  ○ VS Code cache · 4 items, 17.1MB dry
+[DEBUG] PERF [developer cleanup step: clean_code_editors] 0.399s
+[DEBUG] Starting developer cleanup step: safe_clean
+[DEBUG] PERF [Homebrew cache: path scan] 0.056s
+[DEBUG] Cleaning: Homebrew cache, 16 items
+[DEBUG] === Homebrew cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 16
+[DEBUG] Files to be removed: Showing first 10 of 16 files
+[DEBUG] PERF [Homebrew cache: size calc] 0.300s
+[DEBUG] PERF [Homebrew cache: deletion] 0.153s
+  ○ Homebrew cache · 16 items, 2.38GB dry
+[DEBUG] PERF [developer cleanup step: safe_clean] 0.588s
+[DEBUG] Starting developer cleanup step: clean_homebrew
+[DEBUG] PERF [developer cleanup step: clean_homebrew] 5.654s
+[DEBUG] Starting developer cleanup step: clean_homebrew_service_logs
+[DEBUG] PERF [developer cleanup step: clean_homebrew_service_logs] 0.081s
+[DEBUG] PERF [cleanup step: clean_developer_tools] 20.619s
+
+➤ Apps & utilities
+[DEBUG] PERF [Discord cache: path scan] 0.016s
+[DEBUG] Cleaning: Discord cache, 2 items
+[DEBUG] === Discord cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 2
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Discord cache: size calc] 0.007s
+[DEBUG] PERF [Discord cache: deletion] 0.266s
+  ○ Discord cache · 2 items, 11.3MB dry
+[DEBUG] PERF [Slack cache: path scan] 0.016s
+[DEBUG] Cleaning: Slack cache, 2 items
+[DEBUG] === Slack cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 2
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Slack cache: size calc] 0.007s
+[DEBUG] PERF [Slack cache: deletion] 0.195s
+  ○ Slack cache · 2 items, 2.1MB dry
+[DEBUG] PERF [Telegram cache: path scan] 0.018s
+[DEBUG] Cleaning: Telegram cache, 3 items
+[DEBUG] === Telegram cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 3
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Telegram cache: size calc] 0.007s
+[DEBUG] PERF [Telegram cache: deletion] 1.195s
+  ○ Telegram cache · 3 items, 127KB dry
+[DEBUG] PERF [WhatsApp cache: path scan] 0.015s
+[DEBUG] Cleaning: WhatsApp cache, 0 items
+  ○ Notion Service Worker, would clean 448.3MB, 0 protected
+[DEBUG] PERF [Notion web cache: path scan] 0.026s
+[DEBUG] Cleaning: Notion web cache, 5 items
+[DEBUG] === Notion web cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 5
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Notion web cache: size calc] 0.238s
+[DEBUG] PERF [Notion web cache: deletion] 0.259s
+  ○ Notion web cache · 5 items, 74.2MB dry
+[DEBUG] PERF [Figma cache: path scan] 0.086s
+[DEBUG] Cleaning: Figma cache, 27 items
+[DEBUG] === Figma cache ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 27
+[DEBUG] Files to be removed: Showing first 10 of 27 files
+[DEBUG] PERF [Figma cache: size calc] 0.474s
+[DEBUG] PERF [Figma cache: deletion] 3.086s
+  ○ Figma cache · 27 items, 2.7MB dry
+[DEBUG] PERF [VLC cache: path scan] 0.016s
+[DEBUG] Cleaning: VLC cache, 0 items
+[DEBUG] PERF [Steam logs: path scan] 0.012s
+[DEBUG] Cleaning: Steam logs, 1 items
+[DEBUG] === Steam logs ===
+[DEBUG] Risk Level: LOW, Cache/log files, automatically regenerated
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Steam logs: size calc] 0.009s
+[DEBUG] PERF [Steam logs: deletion] 0.057s
+  ○ Steam logs · 16KB dry
+[DEBUG] PERF [cleanup step: clean_user_gui_applications] 7.058s
+
+➤ Virtualization
+[DEBUG] PERF [cleanup step: clean_virtualization_tools] 0.010s
+  ✓ Nothing to clean
+
+➤ Application Support
+  ○ Application Support logs/caches · 86.3MB dry
+[DEBUG] PERF [cleanup step: clean_application_support_logs] 4.861s
+
+➤ App leftovers
+[DEBUG] Using cached app list, age: 214s
+[DEBUG] Found 126 active/installed apps
+[DEBUG] PERF [Orphaned Caches: org.whispersystems.signal-desktop.ShipIt: path scan] 0.010s
+[DEBUG] Cleaning: Orphaned Caches: org.whispersystems.signal-desktop.ShipIt, 1 items
+[DEBUG] === Orphaned Caches: org.whispersystems.signal-desktop.ShipIt ===
+[DEBUG] Risk Level: HIGH, System files or requires admin access
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Orphaned Caches: org.whispersystems.signal-desktop.ShipIt: size calc] 0.008s
+[DEBUG] PERF [Orphaned Caches: org.whispersystems.signal-desktop.ShipIt: deletion] 0.733s
+  ○ Orphaned Caches: org.whispersystems.signal-desktop.ShipIt · 8KB dry
+[DEBUG] PERF [Orphaned Caches: io.branch.network.cache: path scan] 0.010s
+[DEBUG] Cleaning: Orphaned Caches: io.branch.network.cache, 1 items
+[DEBUG] === Orphaned Caches: io.branch.network.cache ===
+[DEBUG] Risk Level: MEDIUM, Backup or downloaded files
+[DEBUG] Item count: 1
+[DEBUG] Files to be removed: All files listed below
+[DEBUG] PERF [Orphaned Caches: io.branch.network.cache: size calc] 0.007s
+[DEBUG] PERF [Orphaned Caches: io.branch.network.cache: deletion] 0.659s
+  ○ Orphaned Caches: io.branch.network.cache · 184KB dry
+  ○ Would clean 2 items, about 193KB
+[DEBUG] PERF [cleanup step: clean_orphaned_app_data] 1.888s
+[DEBUG] Found 2 orphaned system services
+Path validation: protected path skipped: /Library/LaunchAgents/us.zoom.updater.login.check.plist
+[DEBUG] Skipping protected orphaned service: /Library/LaunchAgents/us.zoom.updater.login.check.plist
+Path validation: protected path skipped: /Library/LaunchAgents/us.zoom.updater.plist
+[DEBUG] Skipping protected orphaned service: /Library/LaunchAgents/us.zoom.updater.plist
+  ○ Orphaned services · 2 found dry
+  ◎ Orphaned services · skipped 2 protected
+[DEBUG] PERF [cleanup step: clean_orphaned_system_services] 2.253s
+[DEBUG] PERF [cleanup step: clean_orphaned_container_stubs] 0.013s
+[DEBUG] PERF [cleanup step: show_user_launch_agent_hint_notice] 0.138s
+
+➤ Apple Silicon updates
+  ✓ Nothing to clean
+[DEBUG] PERF [cleanup step: clean_apple_silicon_caches] 0.009s
+
+➤ Device backups & firmware
+[DEBUG] PERF [cleanup step: clean_cached_device_firmware] 0.011s
+  ✓ Nothing to clean
+
+➤ Time Machine
+[DEBUG] Time Machine: no incomplete backups found
+[DEBUG] PERF [cleanup step: clean_time_machine_failed_backups] 0.058s
+  ✓ Nothing to clean
+
+➤ Large files
+[DEBUG] Large files: no candidates above threshold
+[DEBUG] PERF [cleanup step: check_large_file_candidates] 0.353s
+  ✓ Nothing to clean
+
+➤ Project artifacts
+[DEBUG] PERF [cleanup step: show_project_artifact_hint_notice] 0.264s
+  ✓ Nothing to clean
+
+
+======================================================================
+Dry run complete - no changes made
+Potential space: 41.77GB · 367 items
+Detailed file list: /Users/runner/.config/mole/clean-list.txt
+======================================================================
+Debug session log saved to: /Users/runner/Library/Logs/mole/mole_debug_session.log
+
