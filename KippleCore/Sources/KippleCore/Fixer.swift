@@ -400,6 +400,10 @@ public final class Fixer: Sendable {
                 return "It's already gone."
             case NSFeatureUnsupportedError:
                 return "This drive has no Trash, so Kipple won't remove things from it."
+            case NSFileWriteOutOfSpaceError:
+                // Moving to the Trash writes to the disk first. Measured on macOS 26.7 with a disk filled to the
+                // last byte: every move failed with this error, while deleting at once still worked.
+                return "The disk is too full to move anything to the Trash. In Finder, select one big file you can download again and press Option-Command-Delete. Then try this once more."
             default: break
             }
         }

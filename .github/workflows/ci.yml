@@ -76,14 +76,16 @@ jobs:
           APP=build/DerivedData/Build/Products/Release/Kipple.app
           {
             lipo -info "$APP/Contents/MacOS/Kipple"
-            echo "App bundle: $(du -sh "$APP" | cut -f1)"
+            echo "App bundle: $(du -sh "$APP" | cut -f1), $(du -sk "$APP" | cut -f1) KB. The biggest files, in KB:"
+            find "$APP" -type f -size +100k -exec du -k {} + | sort -rn | head -12 | sed "s|$APP/||"
           } | tee ci-out/binary.txt
           lipo -info "$APP/Contents/MacOS/Kipple" | grep -q arm64
           lipo -info "$APP/Contents/MacOS/Kipple" | grep -q x86_64
           SIZE_KB=$(du -sk "$APP" | cut -f1)
-          # A universal build of Kipple is about 20 MB (December 2026). The guard catches a stray asset or framework,
-          # not ordinary code growth.
-          if [ "$SIZE_KB" -gt 25600 ]; then echo "::error::App bundle is over 25 MB: check for a stray asset"; exit 1; fi
+          # A universal build of Kipple is about 25 MB (December 24, 2026): it was 20 before AI analysis and the smarter Tidy.
+          # No file in the app's folders is over 150 KB, so it's all code. The guard catches a stray asset or framework,
+          # not ordinary code growth: binary.txt lists the biggest files.
+          if [ "$SIZE_KB" -gt 30720 ]; then echo "::error::App bundle is over 30 MB: check for a stray asset"; exit 1; fi
 
       # A test build for testers (until launch): the Release code, but Pro unlocks with the test key shown in the
       # license sheet and it never checks for updates. Ad-hoc signed, not notarized, so the first open goes through

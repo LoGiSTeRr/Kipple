@@ -311,6 +311,12 @@ final class FixerActionTests: XCTestCase {
         XCTAssertEqual(report.failed.first?.reason, "macOS didn't allow this. Try moving it to the Trash in Finder.")
     }
 
+    func testAFullDiskIsExplainedWithAWayOut() {
+        let reason = Fixer.friendly(CocoaError(.fileWriteOutOfSpace))
+        XCTAssertTrue(reason.hasPrefix("The disk is too full to move anything to the Trash."), reason)
+        XCTAssertTrue(reason.contains("Option-Command-Delete"), "says how to make the first bit of room")
+    }
+
     // MARK: AppleScript (runs as admin: escaping must be airtight)
 
     func testAppleScriptQuotingCannotBreakOut() {
