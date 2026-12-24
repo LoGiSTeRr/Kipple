@@ -65,7 +65,7 @@ rules below are the ones to have in mind while writing.
    it can't be undone.
 6. **The free way comes first.** Every guide can be followed without Kipple. Mention Kipple where it truly helps, once or
    twice, by what it does today. The card at the end is added by the template.
-7. **Kipple facts** come from README.md, site/index.html and Culprits.json (41 space hogs). They describe version 0.9.1, an
+7. **Kipple facts** come from README.md, site/index.html and Culprits.json (43 space hogs). They describe version 0.9.1, an
    early version that isn't signed by Apple yet. Free: scan, explanations, previews, duplicate finding. Pro ($27 once): cleaning,
    renaming, sorting, Auto-tidy, removing duplicates, emergency mode, menu bar, AI analysis of big folders it doesn't know.
    Nothing is cleaned without your click, and files go to the Trash; the few things that can't (Time Machine snapshots, for
