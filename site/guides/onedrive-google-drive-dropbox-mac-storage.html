@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Do OneDrive, Google Drive and Dropbox Take Up Mac Space?</title>
+  <meta name="description" content="Yes, for every file that's downloaded. How to see which ones are, the right command in each app, and why freeing up space sometimes gives nothing back.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/onedrive-google-drive-dropbox-mac-storage">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Do OneDrive, Google Drive and Dropbox Take Up Mac Space?">
+  <meta property="og:description" content="Yes, for every file that's downloaded. How to see which ones are, the right command in each app, and why freeing up space sometimes gives nothing back.">
+  <meta property="og:url" content="https://kippleclean.app/guides/onedrive-google-drive-dropbox-mac-storage">
+  <meta property="og:image" content="https://kippleclean.app/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Do OneDrive, Google Drive and Dropbox take up space on a Mac?","description":"Yes, for every file that's downloaded. How to see which ones are, the right command in each app, and why freeing up space sometimes gives nothing back.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/og.png","mainEntityOfPage":"https://kippleclean.app/guides/onedrive-google-drive-dropbox-mac-storage","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Do OneDrive, Google Drive and Dropbox take up space on a Mac?","item":"https://kippleclean.app/guides/onedrive-google-drive-dropbox-mac-storage"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does moving files into OneDrive or Dropbox free up space?","acceptedAnswer":{"@type":"Answer","text":"Not by itself. The files stay on your Mac as well, until you tell the app to keep them online only. One person who copied 120 GB from a USB disk into OneDrive saw 120 GB disappear from their Mac. Work in smaller batches: wait until one is uploaded, free it, then do the next."}},{"@type":"Question","name":"Are online-only files in my Time Machine backup?","acceptedAnswer":{"@type":"Answer","text":"No. Time Machine can't back up what isn't on your Mac. The cloud is then your only copy, and somebody you share the folder with could delete it. Keep what you can't lose on your Mac, or copy it to an external disk."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#apps">Apps, backups and cloud</a></p>
+    <h1>Do OneDrive, Google Drive and Dropbox <span class="ac">take up space</span> on a Mac?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#which">Which files are really on my Mac?</a><a href="#free">How do I free the space and keep my files?</a><a href="#nothing">Why did Free Up Space give me nothing back?</a><a href="#leave">I stopped using one. How do I remove it safely?</a><a href="#restore">I put something in the Trash. Can I get it back?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Yes, for every file that's really on your Mac. Files that are only online take next to nothing, even if Finder shows their full size. To get space back, right-click what you don't need offline and choose Free Up Space in OneDrive, Remove Download in Google Drive or Make online-only in Dropbox. The files stay in the cloud. Don't use the Trash for this: it deletes them online too.</p></div>
+    <dl class="gfacts"><div><dt>Where the files are</dt><dd><code>~/<wbr>Library/<wbr>CloudStorage</code></dd></div><div><dt>Takes space</dt><dd>What you've opened, added or marked to keep offline</dd></div><div><dt>Takes next to none</dt><dd>Files with a cloud icon</dd></div><div><dt>Don't use</dt><dd>The Trash. It deletes the files online too</dd></div></dl>
+
+<p class="gnote gwarn"><b>Don't move these files to the Trash to make room.</b> They'd go from the cloud and your other devices as well, and people you share them with can lose them too. If it has already happened, don't empty the Trash. <a href="#restore">Get the files back first</a>.</p>
+
+<h2 id="which">Which files are really on my Mac?</h2>
+<p>Open the service in Finder's sidebar, under Locations, and look at the small icons next to the names. If <a href="https://support.google.com/drive/answer/12178485?hl=en">Google Drive</a> or <a href="https://help.dropbox.com/installs/dropbox-for-macos-support">Dropbox</a> is only under Favorites, you have an old set-up. Update the app first, or the icons and commands may not match.</p>
+<div class="gtable"><table>
+<thead><tr><th>The file is</th><th>OneDrive</th><th>Google Drive</th><th>Dropbox</th></tr></thead>
+<tbody>
+<tr><th data-th="The file is">Only online. Takes next to no space</th><td data-th="OneDrive"><a href="https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-mac">Cloud</a></td><td data-th="Google Drive"><a href="https://support.google.com/drive/answer/12178485?hl=en">Cloud</a></td><td data-th="Dropbox"><a href="https://help.dropbox.com/sync/macos-sync-icons">White cloud with a down arrow</a></td></tr>
+<tr><th data-th="The file is">On your Mac, because you opened or added it</th><td data-th="OneDrive">No cloud</td><td data-th="Google Drive">No cloud</td><td data-th="Dropbox">No icon</td></tr>
+<tr><th data-th="The file is">On your Mac to stay, because you chose that</th><td data-th="OneDrive">Circle with a check mark</td><td data-th="Google Drive"><a href="https://support.google.com/drive/answer/2375012?hl=en&amp;co=GENIE.Platform%3DDesktop">Green check mark</a></td><td data-th="Dropbox">Green circle with a white check mark</td></tr>
+</tbody>
+</table></div>
+<p>Two other clouds in Dropbox mean something else. A plain white one is a file that's still uploading, and a dotted one is waiting or stuck. Your Mac may have the only copy, so leave those alone.</p>
+<p>For a number, select a file or folder and choose <b>File › Get Info</b>. The first size is what it would take if everything in it were here. What it takes now is the number before "on disk". The first one is easy to fall for: one person cleared 400 GB from OneDrive, and <a href="https://learn.microsoft.com/en-us/answers/questions/5789721/files-on-demand-status-on-onedrive-for-mac-is-conf">Get Info and a disk app still said 400 GB</a>, though the Mac had 400 GB more available.</p>
+<p>Kipple, a Mac app that shows what fills your disk, does this sum for you. Once you allow Full Disk Access, it lists each account with what's stored on this Mac and what's only online. It never deletes anything there. It doesn't count the second places in the next table, or a Google Drive folder you mirror.</p>
+
+<h2 id="free">How do I free the space and keep my files?</h2>
+<p>Wait until the app's menu bar icon says everything is up to date. Then use its own command. The file keeps its place in Finder and downloads again when you open it, so you'll need the internet for it.</p>
+<div class="gtable"><table>
+<thead><tr><th>What you want</th><th>OneDrive</th><th>Google Drive</th><th>Dropbox</th></tr></thead>
+<tbody>
+<tr><th data-th="What you want">Free a file or folder</th><td data-th="OneDrive">Right-click › <a href="https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-mac"><b>Free Up Space</b></a></td><td data-th="Google Drive">Right-click › <a href="https://github.com/gafiegarcia/drivespace"><b>Remove Download</b></a>. If it has a green check mark, choose <a href="https://stolafcarleton.teamdynamix.com/TDClient/2092/Carleton/KB/Article/160387/Google-Drive-for-Desktop-Making-Files-and-Folders-Online-Only?SIDs=11637"><b>Make available online only</b></a> first</td><td data-th="Dropbox">Right-click › <a href="https://help.dropbox.com/sync/make-files-online-only"><b>Make online-only</b></a></td></tr>
+<tr><th data-th="What you want">Free everything</th><td data-th="OneDrive">Open the OneDrive folder, press <kbd>⌘ A</kbd> and use the same command</td><td data-th="Google Drive">The same way. If you mirror your Drive, switch to streaming instead</td><td data-th="Dropbox">Menu bar icon › your picture or initials › <a href="https://help.dropbox.com/sync/make-files-online-only"><b>Sync &amp; storage › Manage hard drive space</b></a>. Tick the files and click <b>Move to online-only</b></td></tr>
+<tr><th data-th="What you want">Keep something on your Mac</th><td data-th="OneDrive"><b>Always Keep on This Device</b></td><td data-th="Google Drive"><b>Available offline</b></td><td data-th="Dropbox"><b>Make available offline</b></td></tr>
+<tr><th data-th="What you want">Stop it filling up again</th><td data-th="OneDrive">Nothing to switch on: files from other devices arrive online only. Just don't click <b>Download all OneDrive files now</b> in Preferences</td><td data-th="Google Drive">Drive's menu › <a href="https://support.google.com/drive/answer/13401938?hl=en"><b>Settings › Preferences › Folders from Drive › Stream files</b></a>. <b>Mirror files</b> keeps your whole My Drive on the Mac</td><td data-th="Dropbox">Your picture or initials › <a href="https://help.dropbox.com/sync/make-files-online-only"><b>Preferences › Sync › Default sync preference › Online-only</b></a>. It counts for new files only</td></tr>
+<tr><th data-th="What you want">Second place on your Mac</th><td data-th="OneDrive">A hidden folder in <code>~/<wbr>Library/<wbr>Group Containers</code>, <a href="#twice">explained below</a></td><td data-th="Google Drive"><code>~/<wbr>Library/<wbr>Application Support/<wbr>Google/<wbr>DriveFS</code>, for <a href="https://knowledge.workspace.google.com/admin/drive/advanced-drive-for-desktop-configuration">files that still have to upload</a>. Leave it. If you mirror, also the folder you picked</td><td data-th="Dropbox">A folder in <code>~/<wbr>Library/<wbr>Group Containers</code> for files on their way. Dropbox <a href="https://help.dropbox.com/delete-restore/cache-folder">clears it every three days</a></td></tr>
+</tbody>
+</table></div>
+<p><b>Do you mirror Google Drive?</b> That's where you win the most. Wait until everything has synced, choose <b>Stream files</b> and close Drive. The old folder stays and still takes its full space. It no longer syncs, and <a href="https://support.google.com/drive/answer/13401938?hl=en">Google's own last step</a> is to delete it. Check on drive.google.com that your newest files are there before you do.</p>
+<p>In all three, files you open or save there yourself stay on your Mac. When the disk runs low, macOS can clear the ones you've only opened. <a href="https://help.dropbox.com/installs/macos-support-for-expected-changes">Dropbox</a> and <a href="https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-mac">Microsoft</a> both say so. What you've marked to keep isn't cleared.</p>
+<p><b>Is the command missing?</b> For OneDrive, hold <kbd>Control</kbd> and <kbd>Option</kbd>, click Finder in the Dock and choose <b>Relaunch</b>. For Dropbox, update the app: a free account <a href="https://help.dropbox.com/storage-space/low-disk-space">only gets online-only files in the current version</a>. Some people <a href="https://community.dropbox.com/en/discussion/861755/we-no-longer-see-the-available-offline-and-online-only-options-on-macos">lost the Dropbox commands in September 2026</a>. <b>Manage hard drive space</b> does the same job.</p>
+
+<h2 id="nothing">Why did Free Up Space give me nothing back?</h2>
+<p>Often it did, and you're looking at the wrong number. The "available" in Finder includes what macOS could clear by itself. In Disk Utility, <b>Free</b> on the line that starts with Container is <a href="/guides/mac-says-not-enough-disk-space-but-there-is">the space you really have</a>.</p>
+<div class="gtable"><table>
+<thead><tr><th>What you see</th><th>Why</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th data-th="What you see">The files have a cloud icon, but "available" didn't move</th><td data-th="Why">You had opened them, not marked them to keep. Microsoft says macOS <a href="https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-mac">doesn't count such files as used</a>, because it can clear them when it has to</td><td data-th="What to do">Nothing. The space was already in "available". Free in Disk Utility is what goes up</td></tr>
+<tr><th data-th="What you see">Some files stay on the Mac</th><td data-th="Why">They're marked to keep, still uploading, or open somewhere. A <a href="https://community.dropbox.com/en/discussion/861771/online-only-files-still-use-disk-space-and-keep-re-downloading-on-my-mac">preview in Finder was enough</a> for one Dropbox file. And one such file can <a href="https://developer.apple.com/documentation/fileprovider/nsfileprovidermanager/evictitem(identifier:completionhandler:)">stop the rest of the folder</a></td><td data-th="What to do">Take off the mark, close the app that uses the file, and close its Finder window. Then go folder by folder instead of all at once</td></tr>
+<tr><th data-th="What you see">The files go, then download again</th><td data-th="Why">Another program reads them, and reading means downloading. It was <a href="https://community.dropbox.com/en/discussion/861771/online-only-files-still-use-disk-space-and-keep-re-downloading-on-my-mac">a disk copying app</a> for one person and <a href="https://github.com/pingdotgg/t3code/issues/49728">a coding app</a> for another</td><td data-th="What to do">Think of what looks through your files: backup, sync, security and coding apps. Leave the cloud folder out in that app's settings</td></tr>
+<tr><th data-th="What you see">The files have a cloud icon, but Free is still low</th><td data-th="Why">A Time Machine snapshot can hold on to what was there, <a href="https://support.apple.com/en-us/102154">for up to 24 hours</a></td><td data-th="What to do">Wait a day, or read <a href="/guides/delete-time-machine-local-snapshots">which snapshots you can delete</a></td></tr>
+<tr><th data-th="What you see">None of this fits</th><td data-th="Why">An older folder of the same service may still be there. It <a href="https://tidbits.com/2023/03/10/apples-file-provider-forces-mac-cloud-storage-changes/">no longer syncs</a>, so nothing you free elsewhere changes it</td><td data-th="What to do"><a href="#old">Check if it's still connected</a></td></tr>
+</tbody>
+</table></div>
+
+<h3 id="twice">OneDrive shows up twice</h3>
+<p>Disk apps can find the same files in CloudStorage and in Group Containers. The second is OneDrive's hidden working copy. Microsoft says both <a href="https://support.microsoft.com/en-us/onedrive/save-disk-space-with-onedrive-files-on-demand-for-mac">share the same space</a> until one of them changes. Not everyone believes that: one person with <a href="https://learn.microsoft.com/en-us/answers/questions/5416940/my-onedrive-folder-is-duplicated-on-my-mac">960 GB in both places</a> is sure it was really used twice. The hidden copy can also make Get Info say too little: on <a href="https://learn.microsoft.com/en-us/answers/questions/5789721/files-on-demand-status-on-onedrive-for-mac-is-conf">one Mac</a>, a 230 GB folder that was marked to stay showed 11 MB "on disk".</p>
+<p>The doubling is ending. A new version of OneDrive, <a href="https://learn.microsoft.com/en-us/sharepoint/sync-release-notes">handed out in steps since October 19, 2026</a>, keeps your files <a href="https://techcommunity.microsoft.com/blog/onedriveblog/making-mac-onedrive-faster-and-more-reliable/4516506">only in the folder you use</a>, apart from uploads in progress and a few special types such as GarageBand projects. You have it if the version number in OneDrive's Preferences ends in something like "(26K)". Until then, <b>Free Up Space</b> clears both copies. Don't delete the hidden one by hand. It's one of <a href="/guides/can-i-delete-group-containers-mac">several folders in Group Containers that look like leftovers and aren't</a>.</p>
+
+<h2 id="leave">I stopped using one. How do I remove it safely?</h2>
+<p>Don't start with the folder. As long as you're signed in, deleting it empties your cloud too. Go in this order.</p>
+<ol>
+  <li><b>Check that everything is online.</b> Look for your newest files and your biggest folders on the service's website. The app should say it's up to date. If Google Drive has told you about files in <b>Lost &amp; Found</b>, copy them somewhere else now: it couldn't upload them, and they're <a href="https://support.google.com/drive/answer/2565956?hl=en">deleted when you disconnect</a>.</li>
+  <li><b>Copy out what you want on your Mac.</b> Hold <kbd>Option</kbd> while you drag it to an ordinary folder. Without Option you move it, and <a href="https://support.google.com/drive/answer/12178485?hl=en">it leaves the cloud</a>. Files that are only online won't stay on your Mac when you sign out.</li>
+  <li><b>Check your Desktop and Documents.</b> If the service syncs them, the files on your desktop really live in its folder. In OneDrive, look under <b>Preferences › Backup › Manage backup</b>. For any service on macOS 15 or later, look in Finder under <a href="https://support.apple.com/guide/mac-help/store-your-folders-with-a-third-party-mchl81f43c68/mac"><b>Settings › General</b></a>. After you turn it off, the files <a href="https://support.microsoft.com/en-us/onedrive/back-up-your-folders-with-onedrive">stay in the cloud folder</a> and your desktop looks empty. Move them back before you go on.</li>
+  <li><b>Sign out in the app.</b> Click its icon in the menu bar.
+    <ul>
+      <li>OneDrive: <a href="https://support.microsoft.com/en-us/onedrive/turn-off-disable-or-uninstall-onedrive"><b>Help &amp; Settings › Preferences › Account › Unlink this Mac</b></a></li>
+      <li>Google Drive: <a href="https://support.google.com/drive/answer/13470231?hl=en"><b>Settings › Preferences › Advanced Settings › Disconnect account</b></a></li>
+      <li>Dropbox: your picture or initials › <a href="https://help.dropbox.com/installs/dropbox-for-macos-support"><b>Preferences › Accounts › Sign out</b></a></li>
+    </ul>
+  </li>
+  <li><b>Quit the app</b> and move it from Applications to the Trash.</li>
+  <li><b>See what's left.</b> In Finder, choose <b>Go › Go to Folder</b> and type <code>~/<wbr>Library/<wbr>CloudStorage</code>. Look in your home folder too.
+    <ul>
+      <li>OneDrive leaves what was downloaded in <a href="https://techcommunity.microsoft.com/blog/onedriveblog/inside-the-new-files-on-demand-experience-on-macos/3058922">an ordinary folder</a>.</li>
+      <li>Google Drive removes what it had downloaded. <a href="https://support.google.com/drive/answer/2375012?hl=en&amp;co=GENIE.Platform%3DDesktop">A mirrored folder stays</a>.</li>
+      <li>Dropbox leaves what was downloaded. If Finder's sidebar still has a Dropbox that says "This is an unlinked Dropbox", the button <a href="https://help.dropbox.com/installs/dropbox-for-macos-support"><b>Delete "Dropbox"</b></a> at the top right removes it.</li>
+    </ul>
+  </li>
+</ol>
+
+<h3 id="old">Can I delete an old folder in CloudStorage?</h3>
+<p>Only if it's no longer connected, and you can test that. Put a small new file in it, wait a few minutes and look on the website, signed in to the same account.</p>
+<ul>
+  <li><b>The file shows up:</b> the folder is connected. Deleting it would delete your files online. Go back to step 1.</li>
+  <li><b>It doesn't, and nothing is paused or offline:</b> the folder is only on this Mac. Compare its newest files with the website, because changes since it was cut off were never uploaded. Then move it to the Trash, use your Mac for a week, and empty it.</li>
+</ul>
+
+<h2 id="restore">I put something in the Trash. Can I get it back?</h2>
+<p>Usually, if you're in time. Restore it on the service's website, and leave the Mac's Trash alone until you have: for files from these folders, emptying it can <a href="https://github.com/gafiegarcia/drivespace">delete them from the cloud for good</a>.</p>
+<div class="gtable"><table>
+<thead><tr><th>Service</th><th>Where to look</th><th>How long it's kept</th><th>People you shared it with</th></tr></thead>
+<tbody>
+<tr><th data-th="Service">OneDrive</th><td data-th="Where to look">Recycle bin on onedrive.com</td><td data-th="How long it's kept"><a href="https://support.microsoft.com/en-us/onedrive/restore-your-onedrive-files">30 days</a>. With a work or school account 93 days, unless your organization changed that</td><td data-th="People you shared it with"><a href="https://support.microsoft.com/en-us/onedrive/delete-files-or-folders-in-onedrive">Lose it at once</a></td></tr>
+<tr><th data-th="Service">Google Drive</th><td data-th="Where to look">Trash on drive.google.com</td><td data-th="How long it's kept"><a href="https://support.google.com/drive/answer/2375102?hl=en">30 days</a></td><td data-th="People you shared it with">Can still open it until it's deleted for good. A file that isn't yours only goes from your own Drive</td></tr>
+<tr><th data-th="Service">Dropbox</th><td data-th="Where to look">Deleted files on dropbox.com</td><td data-th="How long it's kept"><a href="https://help.dropbox.com/delete-restore/deleted-files">30 days</a> with Basic, Plus and Family. 180 days with Professional, Essentials, Standard and Business. 365 days with Business Plus, Advanced, Enterprise and Education</td><td data-th="People you shared it with">It goes from the shared folder, but any member can restore it</td></tr>
+</tbody>
+</table></div>
+<p>Apple's own service has different commands and settings: see <a href="/guides/does-icloud-drive-take-up-space-on-mac">what iCloud Drive keeps on your Mac</a>. If the cloud folders turn out to be small, look at <a href="/guides/mac-storage-full-but-cant-find-files">the other places where big files hide</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Does moving files into OneDrive or Dropbox free up space?</summary><p>Not by itself. The files stay on your Mac as well, until you tell the app to keep them online only. One person who copied 120 GB from a USB disk into OneDrive saw <a href="https://learn.microsoft.com/en-us/answers/questions/5350767/mac-os-onedrive-uses-up-system-drive-storage-even">120 GB disappear from their Mac</a>. Work in smaller batches: wait until one is uploaded, free it, then do the next.</p></details>
+      <details><summary>Are online-only files in my Time Machine backup?</summary><p>No. <a href="https://tidbits.com/2023/03/10/apples-file-provider-forces-mac-cloud-storage-changes/">Time Machine can't back up what isn't on your Mac</a>. The cloud is then your only copy, and somebody you share the folder with could delete it. Keep what you can't lose on your Mac, or copy it to an external disk.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we read the help pages of Microsoft, Google, Dropbox and Apple. The current versions were OneDrive 26.228 and Google Drive 135. Google's page doesn't name the commands that undo Available offline: those come from a developer's test on macOS 27.2 and a university's help page. That emptying the Trash deletes files online comes from the same developer and from Apple's documentation for developers. That a snapshot can hold on to a cloud file you've freed follows from how snapshots work. We found no test of it. The stories are single reports by the people linked. We didn't try these steps on a Mac with the three apps.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See what each account keeps on your Mac</b><p>Kipple lists your cloud accounts with what's stored here and what's only online, next to everything else that fills your disk. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/mac-storage-full-but-cant-find-files"><b>Why is my Mac's storage full when I can't find the files?</b><span>What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.</span></a>
+      <a class="gcard" href="/guides/does-icloud-drive-take-up-space-on-mac"><b>Does iCloud Drive take up space on my Mac?</b><span>Which cloud icon means a file is still on your Mac, why Remove Download is sometimes missing, and what can really delete your files.</span></a>
+      <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
+      <a class="gcard" href="/guides/why-is-system-data-so-big-on-mac"><b>Why is System Data so big on my Mac?</b><span>What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

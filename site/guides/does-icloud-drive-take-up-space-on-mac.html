@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Does iCloud Drive Take Up Space on My Mac? How to Tell</title>
+  <meta name="description" content="Yes, until you remove the download. How to see what's really on your Mac, get the space back without losing a file, and what Optimize Mac Storage does.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/does-icloud-drive-take-up-space-on-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Does iCloud Drive Take Up Space on My Mac? How to Tell">
+  <meta property="og:description" content="Yes, until you remove the download. How to see what's really on your Mac, get the space back without losing a file, and what Optimize Mac Storage does.">
+  <meta property="og:url" content="https://kippleclean.app/guides/does-icloud-drive-take-up-space-on-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Does iCloud Drive take up space on my Mac?","description":"Yes, until you remove the download. How to see what's really on your Mac, get the space back without losing a file, and what Optimize Mac Storage does.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/og.png","mainEntityOfPage":"https://kippleclean.app/guides/does-icloud-drive-take-up-space-on-mac","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Does iCloud Drive take up space on my Mac?","item":"https://kippleclean.app/guides/does-icloud-drive-take-up-space-on-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"A guide tells me to paste a brctl command. Do I need it?","acceptedAnswer":{"@type":"Answer","text":"No. brctl is a tool for finding faults in iCloud Drive, and Remove Download in Finder frees the space without it. The command may not even work: on macOS 27.2 one developer found that its command for removing downloads is gone."}},{"@type":"Question","name":"Are my photos and messages in iCloud Drive?","acceptedAnswer":{"@type":"Answer","text":"No. They're in iCloud, but they don't appear in iCloud Drive and Remove Download doesn't work on them. Photos has its own setting: see why a photo library stays big with iCloud Photos on. For Messages, read what happens on your iPhone when you delete attachments first."}},{"@type":"Question","name":"Can I keep iCloud Drive on an external disk?","acceptedAnswer":{"@type":"Answer","text":"Apple doesn't offer a setting for it. In October 2026 Howard Oakley of Eclectic Light wrote that it's technically possible now, but that he isn't aware of Apple having switched it on."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#apps">Apps, backups and cloud</a></p>
+    <h1>Does <span class="ac">iCloud Drive</span> take up space on my Mac?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#see">How do I see which files are on my Mac?</a><a href="#free">How do I get the space back and keep my files?</a><a href="#optimize">What does Optimize Mac Storage really do?</a><a href="#still">Why is my Mac still full, or full again?</a><a href="#danger">What could make my files disappear?</a><a href="#plan">Is this the same space as my iCloud plan?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Yes. iCloud Drive is a folder on your Mac that's copied to iCloud, so a file you put there takes its full size here too, until you remove the download. To do that, turn on Optimize Mac Storage, then Control-click the file or folder in Finder and choose Remove Download. It stays in iCloud and comes back when you open it. Don't put it in the Trash: that deletes it from iCloud and all your devices.</p></div>
+    <dl class="gfacts"><div><dt>Takes no space here</dt><dd>A file with a cloud and a down arrow. A plain cloud means it's on your Mac</dd></div><div><dt>How to free it</dt><dd><b>Remove Download</b>, with <b>Optimize Mac Storage</b> turned on</dd></div><div><dt>What not to use</dt><dd>The Trash. It deletes the file on every device</dd></div><div><dt>Deleted by mistake?</dt><dd>You have 30 days, in Recently Deleted on iCloud.com</dd></div></dl>
+
+<h2 id="see">How do I see which files are on my Mac?</h2>
+<p>Turn on the status column. The steps are the same in macOS 27, 26 and 15:</p>
+<ol>
+<li>Open <b>iCloud Drive</b> in Finder and choose <b>View › as List</b>.</li>
+<li>Choose <b>View › Show View Options</b> and select <a href="https://support.apple.com/guide/mac-help/check-icloud-drive-file-folder-status-mac-mchlc994344b/mac"><b>iCloud Status</b></a>.</li>
+</ol>
+<p>The clouds look alike, so read them carefully. A plain one means the file <b>is</b> on your Mac.</p>
+<div class="gtable"><table>
+<thead><tr><th>Icon</th><th>Takes space here?</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><th data-th="Icon">Cloud with a down arrow<br><b>In iCloud</b></th><td data-th="Takes space here?"><a href="https://eclecticlight.co/2023/10/29/last-week-on-my-mac-dataless-files-arrive/">About 3 KB</a></td><td data-th="What it means">Only in iCloud. You need the internet to open it</td></tr>
+<tr><th data-th="Icon">Plain cloud<br><b>Downloaded</b></th><td data-th="Takes space here?">Yes, its full size</td><td data-th="What it means">In both places, so you can remove the download. This icon only shows in the column, not beside the name</td></tr>
+<tr><th data-th="Icon">White arrow in a gray circle<br><b>Keep Downloaded</b></th><td data-th="Takes space here?">Yes, and it stays</td><td data-th="What it means">It was marked to stay on this Mac</td></tr>
+<tr><th data-th="Icon">Dotted cloud<br><b>Waiting to Upload</b></th><td data-th="Takes space here?">Yes</td><td data-th="What it means">Not in iCloud yet. This may be the only copy, so leave it alone</td></tr>
+<tr><th data-th="Icon">Cloud with an exclamation mark<br><b>Out of Space</b></th><td data-th="Takes space here?">Yes</td><td data-th="What it means">Also not in iCloud, because your iCloud storage is full</td></tr>
+<tr><th data-th="Icon">Crossed-out cloud<br><b>Ineligible</b></th><td data-th="Takes space here?">Yes</td><td data-th="What it means">It won't upload. Usually it's over 50 GB, or it's <a href="https://support.apple.com/en-us/109344">a Photos or iMovie library</a> in your Desktop or Documents folder. iCloud Drive has no copy, so back it up yourself</td></tr>
+</tbody>
+</table></div>
+<h3 id="much">How much space is it?</h3>
+<p>Finder's list shows the full size of every file, even of one that isn't here. For the real number, select a file or folder and choose <b>File › Get Info</b>. What counts is the number before "on disk". For a file that's only in iCloud, that's <a href="https://eclecticlight.co/2026/11/16/when-deleting-files-may-disappoint/">nothing</a>.</p>
+<p>For all of it, look at the row <b>iCloud Drive</b> in <b>System Settings › General › Storage</b>. It counts <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">what's really on the disk</a>. If you turned on <b>Desktop &amp; Documents Folders</b> in iCloud, everything in those two folders <a href="https://macpaw.com/how-to/icloud-drive-taking-up-space">counts as iCloud Drive</a> too. Some of it can also end up under System Data. For one person that row <a href="https://osxdaily.com/2025/05/14/huge-system-data-on-mac-why-how-fix/">went from 680 to 72 GB</a> once iCloud Drive kept less on the Mac, but there are <a href="/guides/why-is-system-data-so-big-on-mac">other things that make System Data big</a>.</p>
+<p>A disk app may show you a big folder called <code>Mobile Documents</code>. That is iCloud Drive. Your own files are in <code>com~apple~CloudDocs</code> inside it, and <a href="https://eclecticlight.co/2023/10/30/how-macos-sonoma-has-changed-icloud-even-more/">the folders beside that</a> belong to apps. Don't delete anything there: it's one of the <a href="/guides/what-can-i-delete-from-mac-library-folder">Library folders to leave alone</a>, because what you delete goes from all your devices.</p>
+<p>Kipple, a Mac app that shows what fills your disk, measures that folder if you allow Full Disk Access: how much is stored on this Mac, and how much is only in the cloud. The second number can be too low, because Kipple doesn't open folders that are only in iCloud, and Desktop and Documents may be counted with your other files. Kipple never deletes anything there. It shows you the steps, and you do them in Finder.</p>
+
+<h2 id="free">How do I get the space back and keep my files?</h2>
+<p>Remove the downloads. The files keep their place in Finder and stay in iCloud and on your other devices.</p>
+<ol>
+<li>Open <b>System Settings</b>, click your name, then <b>iCloud</b>, then <b>Drive</b>. Turn on <a href="https://support.apple.com/guide/mac-help/store-files-in-icloud-drive-mchle5a61431/mac"><b>Optimize Mac Storage</b></a> and click <b>Done</b>. Without it, downloads can't be removed. If the switch <a href="https://eclecticlight.co/2024/03/11/icloud-drive-in-sonoma-optimise-mac-storage-or-not/">jumps back after a few seconds</a>, turn it on once more.</li>
+<li>In Finder, open iCloud Drive and find a big folder you don't need offline. If your Desktop and Documents are in iCloud, <a href="https://support.apple.com/en-us/109344">it works there too</a>. Nothing in the folder should be waiting to upload.</li>
+<li>Control-click it and choose <a href="https://support.apple.com/guide/mac-help/work-with-folders-and-files-in-icloud-drive-mchl1a02d711/mac"><b>Remove Download</b></a>. The icon changes to the cloud with a down arrow.</li>
+</ol>
+<p>To get a file back, open it, or Control-click it and choose <b>Download Now</b>. You need the internet for that, so do it before a trip.</p>
+<p class="gnote gwarn">Time Machine <a href="https://eclecticlight.co/2024/07/05/how-time-machine-backs-up-icloud-drive-in-sonoma/">can't back up a file that's only in iCloud</a>. If you couldn't bear to lose something, keep it downloaded, or put a copy on an external disk.</p>
+
+<h3 id="missing">Why is Remove Download missing?</h3>
+<div class="gtable"><table>
+<thead><tr><th>What you see</th><th>Why</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th data-th="What you see">It isn't there for any file</th><td data-th="Why">Optimize Mac Storage is off. Since macOS 14, your Mac then has to <a href="https://eclecticlight.co/2026/08/25/an-icloud-primer/">keep a full copy of everything</a></td><td data-th="What to do">Turn it on (step 1)</td></tr>
+<tr><th data-th="What you see">It's there for one file, but not when you select all</th><td data-th="Why">In a test on macOS 15 it <a href="https://eclecticlight.co/2024/10/06/last-week-on-my-mac-the-finder-is-growing-less-consistent/">disappeared with more than ten items</a>. We found no word on newer versions</td><td data-th="What to do">Use it on the folder they're in, or on ten at a time</td></tr>
+<tr><th data-th="What you see">A folder only offers <b>Download Now</b></th><td data-th="Why">Part of it is already only in iCloud. On macOS 26 the command <a href="https://sixcolors.com/post/2026/05/dont-let-your-macs-storage-fill-up/">needs a folder that's fully downloaded</a></td><td data-th="What to do">Open the folder and use it on what's inside</td></tr>
+<tr><th data-th="What you see">You see <b>Show Downloaded Folder</b> instead</th><td data-th="Why">Seen on macOS 15: a folder above it is <a href="https://eclecticlight.co/2024/10/02/pinning-icloud-drive-in-sequoia-is-bizarre-and-an-update-to-cirrus/">marked Keep Downloaded</a></td><td data-th="What to do">Go to that folder, Control-click it and choose <b>Keep Downloaded</b>, so the check mark goes away</td></tr>
+<tr><th data-th="What you see">You used it, but part of the folder stays</th><td data-th="Why">Something in there hasn't uploaded or is open in an app. Apple tells developers that <a href="https://developer.apple.com/documentation/fileprovider/nsfileprovidermanager/evictitem(identifier:completionhandler:)">removing stops at such a file</a></td><td data-th="What to do">Close the app, wait for the upload, try again</td></tr>
+</tbody>
+</table></div>
+<p>There's no button for the whole of iCloud Drive. Go through its biggest folders one by one.</p>
+<p><b>Keep Downloaded</b> is the opposite: it keeps a file on your Mac whatever happens. Mark a folder, and everything you add to it later stays here too. macOS doesn't show you how much you've marked, or where, so if space is short, look for gray circles in the status column. Files you marked one by one also come back by themselves. In a test on macOS 27 they left with their folder's download and <a href="https://eclecticlight.co/2026/10/13/pin-files-in-icloud-drive/">were there again minutes later</a>.</p>
+
+<h2 id="optimize">What does Optimize Mac Storage really do?</h2>
+<p>It allows your Mac to remove downloads. It doesn't remove them right away, and it's no guarantee that your Mac won't fill up.</p>
+<p><b>When it's on</b>, macOS removes older files once it needs room. Apple says: "If space is not needed, <a href="https://support.apple.com/guide/mac-help/store-files-in-icloud-drive-mchle5a61431/mac">the full contents of iCloud Drive remain on your Mac</a>." It doesn't say how full the disk has to be, and we found nobody who knows. In 2024 Howard Oakley of the Mac blog Eclectic Light saw files go from a Mac that wasn't short of space, apparently because <a href="https://eclecticlight.co/2024/03/11/icloud-drive-in-sonoma-optimise-mac-storage-or-not/#comment-93862">they hadn't been opened for a long time</a>. In 2026 a Six Colors reader with almost 4 TB in iCloud wrote that his laptops kept filling up. One suspect was that macOS <a href="https://sixcolors.com/post/2026/05/dont-let-your-macs-storage-fill-up/">doesn't remove files quickly enough</a>.</p>
+<p>So leave it on, but don't wait for it. Before a macOS update or a big import, remove some downloads yourself.</p>
+<p><b>When you turn it off</b>, your Mac downloads everything that was only in iCloud. That can take hours. If it's more than your free space, <a href="https://eclecticlight.co/2024/03/11/icloud-drive-in-sonoma-optimise-mac-storage-or-not/">it can't be turned off at all</a>. So never turn it off to make room.</p>
+<p>Two other settings are easy to mix up with it. Photos has an <b>Optimize Mac Storage</b> of its own, for <a href="/guides/photos-library-so-big-with-icloud-photos">your photo library</a>. And <a href="https://support.apple.com/guide/mac-help/optimize-storage-space-sysp4ee93ca4/mac"><b>Optimize Storage</b></a> in Storage settings is only about movies you've watched and old mail attachments.</p>
+
+<h2 id="still">Why is my Mac still full, or full again?</h2>
+<ul>
+<li><b>You're looking at the wrong number.</b> The "available" in Finder already includes files macOS could clear by itself, and cloud files can be among them. On one Mac, removing 21 GB of OneDrive downloads <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">lowered the used space by only 14 GB</a>. Read <b>Free</b> in Disk Utility instead: that's <a href="/guides/mac-says-not-enough-disk-space-but-there-is#check">the space you really have</a>.</li>
+<li><b>A snapshot still has them.</b> If you use Time Machine, your Mac also keeps <a href="https://support.apple.com/en-us/102154">hourly snapshots of the disk for 24 hours</a>. What you removed today can take space until tomorrow. <a href="/guides/mac-storage-still-full-after-deleting-files">Other things can hold on to deleted files</a> too.</li>
+<li><b>An app downloads them again.</b> <a href="https://developer.apple.com/documentation/technotes/tn3150-getting-ready-for-data-less-files">Any app that reads a file</a> brings it back. Some backup apps can <a href="https://eclecticlight.co/2024/07/05/how-time-machine-backs-up-icloud-drive-in-sonoma/">do that on purpose</a>, and WhatsApp may fetch <a href="https://eclecticlight.co/2024/09/30/how-icloud-has-changed-in-sequoia-pinning-and-more/">its whole iCloud backup</a>. Just looking at a file's preview <a href="https://eclecticlight.co/2026/05/12/what-gets-synced-in-icloud-drive/">no longer does</a>.</li>
+<li><b>You're moving an archive to iCloud.</b> What you drag in from an external disk <a href="https://eclecticlight.co/2026/10/13/pin-files-in-icloud-drive/#comment-117397">first takes its full size on your Mac</a>. Only when it's uploaded can you remove the download. So move 500 GB in portions, not at once.</li>
+<li><b>The upload is stuck.</b> Hold the pointer over iCloud Drive in Finder's sidebar and click the small icon to see how far it is. If your iCloud storage is full, nothing more goes up. If not, shut the Mac down and start it again. Don't keep switching iCloud settings off and on: that <a href="https://eclecticlight.co/2026/04/06/understanding-and-testing-icloud/">can make things worse and take days to settle</a>.</li>
+</ul>
+<h3 id="clouddocs">Can I delete the CloudDocs folder in Application Support?</h3>
+<p>Not to save space. <code>~/<wbr>Library/<wbr>Application Support/<wbr>CloudDocs</code> has almost the same name as the folder with your files, but it holds iCloud Drive's own notes: what has been uploaded and what's still waiting. It grows when a lot is waiting, or stuck. For someone who was uploading 800 GB in 2020, it was <a href="https://forum.macbidouille.com/index.php?showtopic=416662">33 GB, and shrank to 6 GB by itself</a>.</p>
+<p>So let the uploads finish. Some people remove the folder to repair a stuck iCloud Drive, but then <a href="https://glyph.sh/posts/unwedging-a-stuck-icloud-drive-sync-on-macos">changes that never reached iCloud can be lost</a>. If it stays big and nothing uploads, even after a restart, ask Apple Support before you touch it.</p>
+
+<h2 id="danger">What could make my files disappear?</h2>
+<p>iCloud Drive keeps your devices the same. It isn't a backup, so a deletion is copied too. Two settings can also make files seem to vanish.</p>
+<h3 id="trash">You put something in the Trash</h3>
+<p>Then the file is gone from <a href="https://support.apple.com/en-us/109344">every device with your Apple Account</a>. The same goes for your Desktop and Documents if they're in iCloud. You can get it back:</p>
+<ol>
+<li>Open the Trash on your Mac, Control-click the file and choose <b>Put Back</b>. macOS empties iCloud files from the Trash <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac">after 30 days, whatever you've set in Finder</a>.</li>
+<li>Not there? Go to iCloud.com, open Drive and select <a href="https://support.apple.com/guide/icloud/recover-deleted-files-mmae56ea1ca5/icloud"><b>Recently Deleted</b></a> in the sidebar. Files stay there for 30 days too.</li>
+</ol>
+<p>Dragging a file from iCloud Drive to another folder on your Mac also <a href="https://support.apple.com/guide/mac-help/work-with-folders-and-files-in-icloud-drive-mchl1a02d711/mac">takes it away from your other devices</a>. Hold <kbd>Option</kbd> while you drag, and you make <a href="https://eclecticlight.co/2026/08/25/an-icloud-primer/">a copy instead</a>.</p>
+<h3 id="desktop">You turned off Desktop &amp; Documents Folders, and both are empty</h3>
+<p>Nothing was deleted. macOS made two new, empty folders and <a href="https://support.apple.com/en-us/126628">left your files in iCloud Drive</a>. Open iCloud Drive in Finder, and there are your old Desktop and Documents folders. Drag what you want into the new ones.</p>
+<p>Files that were downloaded never even left your disk. In a test they were <a href="https://eclecticlight.co/2024/03/13/desktop-documents-folders-in-icloud-drive/">the same files all along</a>, and moving them back took no download. Just don't delete the ones in iCloud Drive as duplicates. They're the originals.</p>
+<h3 id="off">You turn off iCloud Drive, or sign out</h3>
+<p>Your Mac asks whether you want to keep a copy.</p>
+<ul>
+<li><b>If you do</b>, it goes into a folder called <a href="https://support.apple.com/en-us/126628"><b>iCloud Drive (Archive)</b></a> in your home folder. It takes space like any other folder, and it no longer syncs.</li>
+<li><b>If you don't</b>, your files <a href="https://support.apple.com/guide/mac-help/sign-appleaccount-settings-mac-mh36825/mac">leave this Mac</a>. They stay on iCloud.com and on your other devices.</li>
+</ul>
+<p class="gnote gwarn">Before you do either, wait until nothing is uploading, and download what you need. Apple's pages don't say what happens to a file that's only in iCloud when you keep a copy. In 2023 a technology writer whose files hadn't all synced found <a href="https://tidbits.com/2023/10/12/cloudy-with-a-chance-of-insanity-unsticking-icloud-drive/">some with 0 KB in that archive</a>.</p>
+
+<h2 id="plan">Is this the same space as my iCloud plan?</h2>
+<p>No. They're two separate storages, and a bigger plan doesn't add a single gigabyte to your Mac.</p>
+<div class="gtable"><table>
+<thead><tr><th>What you do</th><th>On your Mac</th><th>In your iCloud plan</th></tr></thead>
+<tbody>
+<tr><th data-th="What you do">Save a file in iCloud Drive</th><td data-th="On your Mac">Takes its full size</td><td data-th="In your iCloud plan">Takes its full size</td></tr>
+<tr><th data-th="What you do">Remove its download</th><td data-th="On your Mac">The space comes back</td><td data-th="In your iCloud plan">No change</td></tr>
+<tr><th data-th="What you do">Delete the file</th><td data-th="On your Mac">The space comes back once the Trash is empty, if the file was downloaded</td><td data-th="In your iCloud plan"><a href="https://support.apple.com/guide/icloud/delete-files-mm3b7fcd0c10/icloud">The space comes back</a></td></tr>
+<tr><th data-th="What you do">Move it out of iCloud Drive</th><td data-th="On your Mac">No change, if it was downloaded</td><td data-th="In your iCloud plan">The space comes back</td></tr>
+<tr><th data-th="What you do">Buy a bigger plan</th><td data-th="On your Mac">No change</td><td data-th="In your iCloud plan">More room</td></tr>
+</tbody>
+</table></div>
+<p>To see what fills your plan, open <b>System Settings</b>, click your name, then <b>iCloud</b> and <a href="https://support.apple.com/guide/mac-help/manage-icloud-storage-mh36833/mac"><b>Manage</b></a>. To see what fills your Mac, open <b>General › Storage</b>. If iCloud Drive is only a small part there, look at <a href="/guides/mac-storage-full-but-cant-find-files">what the other rows are and where their files hide</a>. And if you also use <a href="/guides/onedrive-google-drive-dropbox-mac-storage">OneDrive, Google Drive or Dropbox</a>, each has its own command for removing downloads.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>A guide tells me to paste a brctl command. Do I need it?</summary><p>No. <code>brctl</code> is a tool for <a href="https://eclecticlight.co/2026/12/04/icloud-drive-file-provider-and-fpck/">finding faults in iCloud Drive</a>, and Remove Download in Finder frees the space without it. The command may not even work: on macOS 27.2 one developer found that <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">its command for removing downloads is gone</a>.</p></details>
+      <details><summary>Are my photos and messages in iCloud Drive?</summary><p>No. They're in iCloud, but they don't appear in iCloud Drive and Remove Download doesn't work on them. Photos has its own setting: see <a href="/guides/photos-library-so-big-with-icloud-photos">why a photo library stays big with iCloud Photos on</a>. For Messages, read <a href="/guides/can-i-delete-messages-attachments-mac">what happens on your iPhone when you delete attachments</a> first.</p></details>
+      <details><summary>Can I keep iCloud Drive on an external disk?</summary><p>Apple doesn't offer a setting for it. In October 2026 Howard Oakley of Eclectic Light wrote that it's <a href="https://eclecticlight.co/2026/10/13/pin-files-in-icloud-drive/#comment-117397">technically possible now</a>, but that he isn't aware of Apple having switched it on.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we read Apple's guides to iCloud Drive for macOS 27, 26 and 15, its articles on Desktop and Documents, and its notes for developers. The settings and menu names are the same in all three. The icons are described from Apple's pages for macOS 27 and 15. How removing downloads works in practice comes from Eclectic Light's tests on macOS 14 to 27 and from Six Colors, and the article says where a test was only done on an older version. Our own test Macs aren't signed in to iCloud, so we haven't tried any of this ourselves. What Kipple counts was read in its source code.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See what iCloud Drive keeps on your Mac</b><p>Open Kipple, allow Full Disk Access, and iCloud Drive is listed with two numbers: what's stored on this Mac, and what's only in the cloud. Looking is free, and Kipple never deletes anything there.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/photos-library-so-big-with-icloud-photos"><b>Why is my Photos library so big with iCloud Photos on?</b><span>What Optimize Mac Storage waits for, why an old iPhoto library can cancel it out, and what to check before you move or delete anything.</span></a>
+      <a class="gcard" href="/guides/onedrive-google-drive-dropbox-mac-storage"><b>Do OneDrive, Google Drive and Dropbox take up space on a Mac?</b><span>Which files are really on your Mac, the three apps' commands side by side, and how to leave a service without losing anything.</span></a>
+      <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
+      <a class="gcard" href="/guides/mac-storage-full-but-cant-find-files"><b>Why is my Mac's storage full when I can't find the files?</b><span>What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
