@@ -99,8 +99,9 @@ public enum FileReader {
                     if needsName { facts.title = TitleFinder.title(in: read.lines, standsOut: 1.35, orFirstLine: false) }
                 } else if needsName {
                     facts.subject = PictureReader.subject(of: image)
-                    // A poster, a slide, a photographed page: its heading says more than "Document".
-                    if read.text.count >= 40 || facts.subject == nil { facts.title = TitleFinder.title(in: read.lines, orFirstLine: false) }
+                    // A poster or a slide with a page of text: its heading says more. The few words on a plane or a pizza
+                    // box don't: that picture is a plane.
+                    if read.text.count >= 120 || facts.subject == nil { facts.title = TitleFinder.title(in: read.lines, orFirstLine: false) }
                 }
             }
         } else if let type, type.conforms(to: .plainText) || type.conforms(to: .commaSeparatedText) {

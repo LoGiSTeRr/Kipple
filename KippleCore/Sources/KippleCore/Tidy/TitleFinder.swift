@@ -76,6 +76,7 @@ enum TitleFinder {
     /// The title as it can stand in a file name, or nil when it says nothing.
     static func clean(_ raw: String) -> String? {
         var text = raw.components(separatedBy: .controlCharacters).joined(separator: " ")
+        text = text.replacingOccurrences(of: #"[®™©℠]"#, with: "", options: .regularExpression)
         text = text.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
         // "Microsoft Word - Lease agreement.doc" is what Word's PDFs call themselves.
         text = text.replacingOccurrences(of: #"^microsoft (office )?(word|excel|powerpoint|publisher)\s*[-–:]\s*"#, with: "",

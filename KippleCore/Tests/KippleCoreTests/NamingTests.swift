@@ -155,6 +155,7 @@ final class NamingTests: XCTestCase {
         XCTAssertEqual(TitleFinder.clean("Microsoft Word - Garden plan.docx"), "Garden plan")
         XCTAssertEqual(TitleFinder.clean("  A   plan\nfor spring. "), "A plan for spring")
         XCTAssertEqual(TitleFinder.clean("garden_plan_spring"), "garden plan spring")
+        XCTAssertEqual(TitleFinder.clean("Harbour® Garden™ guide"), "Harbour Garden guide")
         for nothing in ["Document1", "PowerPoint Presentation", "Untitled", "Page 1 of 3", "14.11.2026 10:22", "www.example.com", "anna@example.com",
                         "https://example.com/x", "Slide 1", "", "---", "INV-2026-0042"] {
             XCTAssertNil(TitleFinder.clean(nothing), nothing)
