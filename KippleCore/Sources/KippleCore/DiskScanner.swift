@@ -266,7 +266,9 @@ public final class DiskScanner: Sendable {
             return resolveChildren(culprit, env: env, claimed: claimed) { url in
                 let name = url.lastPathComponent
                 let id = InstalledAppIndex.looksLikeBundleID(name) ? name : nil
-                return ScanItem(id: url.path, title: name, url: url, bundleID: id)
+                // After Effects 27 keeps Object Mattes in its disk cache in here until they're frozen into the project:
+                // someone's work, so it's listed but never ticked for them.
+                return ScanItem(id: url.path, title: name, url: url, bundleID: id, isSuggested: name != "Adobe")
             }
         case .iosBackups:
             return resolveChildren(culprit, env: env, claimed: claimed, makeItem: backupItem)

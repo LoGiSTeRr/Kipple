@@ -174,6 +174,20 @@ final class ScannerTests: XCTestCase {
         XCTAssertEqual(report.results.first?.items.map(\.title), ["com.example.app"])
     }
 
+    func testAdobesCacheIsListedButNotTicked() async throws {
+        let home = try TempHome()
+        try home.makeFile("Library/Caches/Adobe/After Effects/x", bytes: 5_000)
+        try home.makeFile("Library/Caches/com.example.app/x", bytes: 5_000)
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [
+            Culprit(id: "c", name: "C", summary: "s", detector: .appCaches, paths: ["~/Library/Caches"]),
+        ])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        let items = try XCTUnwrap(report.results.first?.items)
+        XCTAssertEqual(Set(items.map(\.title)), ["Adobe", "com.example.app"])
+        XCTAssertEqual(items.filter(\.isSuggested).map(\.title), ["com.example.app"],
+                       "After Effects can keep unfrozen Object Mattes in there")
+    }
+
     func testXcodeArchivesAreListedByAppNotByDay() async throws {
         let home = try TempHome()
         let archives = "Library/Developer/Xcode/Archives"
