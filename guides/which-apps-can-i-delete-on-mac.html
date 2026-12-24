@@ -1,0 +1,82 @@
+<!--
+{
+  "title": "Which Apps Can I Delete on My Mac?",
+  "h1": "Which <span class=\"ac\">apps can I delete</span> on my Mac?",
+  "description": "GarageBand, iMovie and Apple's office apps can go. Mail, Photos and Chess can't. The size of each, and what to do when macOS says an app is still open.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 13,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Every app you installed yourself, plus five that Apple puts on new Macs: GarageBand, iMovie, Keynote, Numbers and Pages. They're free to download again. The rest of Apple's apps, such as Mail, Photos, News and Chess, are part of macOS and can't be deleted. You don't miss much space there. Look for big apps you haven't opened in months, and check first whether an app keeps your work inside it.",
+  "facts": [
+    ["Can go", "GarageBand, iMovie, Keynote, Numbers, Pages, and all you installed"],
+    ["Can't go", "Mail, Photos, Music, Safari, News, Chess and the rest of macOS"],
+    ["Won't delete?", "Mostly it's still open. <a href=\"#wont\">Quit it, or restart</a>"],
+    ["What stays behind", "The app's own files, often bigger than the app"]
+  ],
+  "card": "Five of Apple's apps can go and the rest can't. How big each one is, how to find the ones you never open, and why some refuse to be deleted.",
+  "faq": [
+    { "q": "Can I delete GarageBand and iMovie and get them back later?", "a": "Yes, both are free in the App Store. Your songs and movies aren't inside the apps, so they stay: songs in the GarageBand folder in Music, the iMovie library in Movies. If your macOS is older, the App Store may offer you the last version that runs on it." },
+    { "q": "Does deleting an app cancel my subscription?", "a": "No. <a href=\"https://support.apple.com/en-us/102610\">Apple says so itself</a>. Cancel first: for App Store subscriptions in the App Store, under your name, and for the others on the maker's website. Some apps have to be installed for you to find the way there." },
+    { "q": "Can I hide Apple's apps if I can't delete them?", "a": "You can take them out of the Dock: drag the icon out until you see <b>Remove</b>. They stay in the Applications folder, where they cost you next to nothing." }
+  ],
+  "related": ["find-leftovers-of-deleted-mac-apps", "what-can-i-delete-on-mac-to-free-up-space", "delete-garageband-logic-sound-library", "how-much-free-space-should-a-mac-have"],
+  "checked": "On December 24, 2026, on a test Mac with macOS 27.0.1, we measured the 47 apps that belong to the system and tried to delete Chess, in Finder and in Terminal. The sizes of Apple's other apps come from their App Store pages and from our test Macs. How to delete apps was checked against Apple's support page.",
+  "cta": { "h": "Which apps haven't you opened in months?", "p": "Kipple lists apps you haven't opened for half a year, with their size, next to everything else that fills your Mac. Looking is free." }
+}
+-->
+<h2 id="apple">Which of Apple's own apps can go?</h2>
+<div class="gtable"><table>
+<thead><tr><th>App</th><th>Size</th><th>If you delete it</th></tr></thead>
+<tbody>
+<tr><th>iMovie</th><td>3.6 GB</td><td><span class="v v-safe">Safe</span> Your films are in the iMovie Library, in Movies. That stays, and it's <a href="/guides/imovie-final-cut-library-too-big">often bigger than the app</a></td></tr>
+<tr><th>GarageBand</th><td>0.7 GB, plus its sounds</td><td><span class="v v-safe">Safe</span> But 2.7 to 26 GB of sounds stay on the disk. <a href="/guides/delete-garageband-logic-sound-library#remove">Remove them in Storage settings</a></td></tr>
+<tr><th>Keynote, Numbers, Pages</th><td>0.7 GB each</td><td><span class="v v-care">Your call</span> Your documents stay, but you need the app to open them. They also open PowerPoint, Excel and Word files</td></tr>
+<tr><th>Xcode</th><td>3.6 to 5 GB, plus far more in other folders</td><td><span class="v v-care">Your call</span> Only for people who make apps. <a href="/guides/why-is-xcode-taking-up-so-much-space#uninstall">What stays when you delete it</a></td></tr>
+<tr><th>Final Cut Pro, Logic Pro, Motion</th><td>6.5, 2.5 and 3.2 GB</td><td><span class="v v-care">Your call</span> You bought them or pay for them. With the same Apple Account you can download them again</td></tr>
+<tr><th>Mail, Photos, Music, TV, Books, Notes, Podcasts, Maps, News, Stocks, Chess, Safari and the others</th><td>About 0.6 GB for all 47 together</td><td><span class="v v-keep">Can't go</span> They belong to macOS</td></tr>
+</tbody>
+</table></div>
+<p>Deleting them wouldn't get you far anyway. On a test Mac with macOS 27, all 47 together took less space than GarageBand alone. The biggest was Music with 68 MB, and Stocks took 2 MB. They sit on a part of the disk that macOS has sealed. Finder wouldn't move Chess to the Trash, and Terminal, as administrator, answered "Read-only file system".</p>
+<p class="gnote gwarn">Some websites tell you to switch off System Integrity Protection first. It's one of the locks that keep malware out of macOS, so leave it on. On our test Mac it was off, and Chess still couldn't be deleted.</p>
+
+<h2 id="mine">Which of my own apps should go?</h2>
+<p>The big ones you never open. macOS shows you both:</p>
+<ol>
+<li>Open <b>System Settings › General › Storage</b> and wait for the numbers.</li>
+<li>Click the ⓘ next to <b>Applications</b>.</li>
+<li>Click <b>Size</b>, so the biggest come first, and look at <b>Last Accessed</b>.</li>
+</ol>
+<p>The sizes there are of the app alone. Its files are counted elsewhere, so a small app can be a big one in disguise. Discord takes 18 MB in that list, but <a href="/guides/clear-slack-teams-discord-spotify-cache-mac">over 800 MB in your Library</a>. A game launcher such as Steam looks tiny as well, and the games are in Library too.</p>
+<p>Before you delete one, ask three things:</p>
+<ul>
+<li><b>Is my work inside?</b> A note app, a password manager, a crypto wallet or a messenger may keep the only copy of your things on this Mac. Open it and export them, or check that they're in your account online.</li>
+<li><b>Does something else need it?</b> Printer and scanner software, drivers for a sound card, a VPN from work. You never open these, and still miss them.</li>
+<li><b>Can I get it again?</b> Note the license key. A version you once paid for may no longer be on the maker's website.</li>
+</ul>
+<p>Old apps that can't start anymore are an easy pick. Finder puts a crossed-out circle over their icon.</p>
+
+<h2 id="how">How do I delete an app properly?</h2>
+<ol>
+<li><b>Quit it.</b> Look in the menu bar too: some keep running up there.</li>
+<li><b>Look for its own uninstaller.</b> It may be in the same folder in Applications, or in a menu of the app. Apple calls this <a href="https://support.apple.com/en-us/102610">the best way</a>, because it also takes the files the app put elsewhere. Adobe, antivirus and VPN apps usually have one.</li>
+<li><b>No uninstaller?</b> Drag the app from <b>Applications</b> to the Trash. macOS may ask for an administrator's password.</li>
+<li><b>Empty the Trash.</b> Only now you get the space.</li>
+<li><b>Look for what's left.</b> In our test, 13 apps left 4 GB behind, and five folders held nearly all of it. Here's <a href="/guides/find-leftovers-of-deleted-mac-apps#find">how to find those folders</a>.</li>
+</ol>
+
+<h2 id="wont">Why won't an app delete?</h2>
+<div class="gtable"><table>
+<thead><tr><th>What macOS says or does</th><th>Why</th><th>What helps</th></tr></thead>
+<tbody>
+<tr><th>It can't be moved because it's open</th><td>The app or a helper of it is still running</td><td>Quit it. If it doesn't show anywhere, press <kbd>Option</kbd> <kbd>Command</kbd> <kbd>Esc</kbd>, select it and click <b>Force Quit</b>. Still no luck? Restart, and delete it before you open anything. Apple's last resort is <a href="https://support.apple.com/en-us/102610">safe mode</a></td></tr>
+<tr><th>It "can't be modified or deleted because it's required by macOS"</th><td>It's one of Apple's own</td><td>Nothing. It stays, and it costs you next to no space</td></tr>
+<tr><th>It asks for a name and password</th><td>The app was installed for everybody on this Mac</td><td>Enter those of an administrator</td></tr>
+<tr><th>It comes back</th><td>Another program installs it again: the maker's updater, or your company or school</td><td>Remove the updater too. On a Mac from work or school, ask the people who manage it</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="worth">How much space will I get?</h2>
+<p>Less than you hope, unless there's a giant among them. Of eight well-known apps we measured, most took 0.2 to 0.8 GB. Docker, with 2.3 GB, was the exception. Games, video apps and virtual machines are the ones that reach ten and more. If yours are all small, your space is somewhere else. Go through <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what else can go</a>, or <a href="/guides/mac-storage-full-but-cant-find-files">find the biggest folders first</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, lists apps you haven't opened for six months, once they come to 50 MB. It goes by the date macOS notes for each app, leaves out Apple's, and ticks none of them for you. It moves the app to the Trash and not the files it leaves behind, so it doesn't replace an uninstaller. Looking is free, and moving things to the Trash with it is part of Pro, $27 once.</p>

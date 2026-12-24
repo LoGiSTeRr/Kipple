@@ -68,7 +68,7 @@
 <tbody>
 <tr><th data-th="Folder"><code>Media Cache Files</code> and <code>Peak Files</code></th><td data-th="What's in it">Sound converted so it plays right away, drawings of the waveforms, and details about each clip</td><td data-th="If you delete it"><span class="v v-safe">Safe</span> Adobe says they're <a href="https://helpx.adobe.com/premiere/desktop/troubleshooting/media-issues/automatically-manage-your-media-cache-files.html">recreated automatically</a>.</td></tr>
 <tr><th data-th="Folder"><code>Media Cache</code></th><td data-th="What's in it">The list that <a href="https://community.adobe.com/questions-729/faq-how-to-clear-your-media-cache-in-premiere-pro-1361435">links each of those files to its clip</a></td><td data-th="If you delete it"><span class="v v-safe">Safe</span> Premiere builds a new one.</td></tr>
-<tr><th data-th="Folder">After Effects' disk cache<br>in <code>~/<wbr>Library/<wbr>Caches/<wbr>Adobe</code></th><td data-th="What's in it">Frames After Effects has already rendered, from all your projects</td><td data-th="If you delete it"><span class="v v-safe">Safe</span> It <a href="https://community.adobe.com/questions-529/disk-cache-piling-up-63883">renders a frame again</a> when it needs it. The one exception: <a href="#project">Object Mattes you haven't frozen</a>.</td></tr>
+<tr><th data-th="Folder">After Effects' disk cache<br>in <code>~/<wbr>Library/<wbr>Caches/<wbr>Adobe</code></th><td data-th="What's in it">Frames After Effects has already rendered, from all your projects</td><td data-th="If you delete it"><span class="v v-care">Your call</span> It <a href="https://community.adobe.com/questions-529/disk-cache-piling-up-63883">renders a frame again</a> when it needs it. But <a href="#project">Object Mattes you haven't frozen</a> are your work, and they go too.</td></tr>
 <tr><th data-th="Folder"><code>Adobe Premiere Pro Video Previews</code> and <code>…Audio Previews</code><br>beside your project</th><td data-th="What's in it">Parts of the timeline you've rendered. In older versions the folder is called <a href="https://community.adobe.com/t5/premiere-pro-discussions/where-are-the-render-files/td-p/4556530"><code>Adobe Premiere Pro Preview Files</code></a></td><td data-th="If you delete it"><span class="v v-care">Your call</span> They don't come back by themselves. <a href="#previews">You'd render again</a>.</td></tr>
 </tbody>
 </table></div>
@@ -111,10 +111,10 @@
 <h3 id="finder">Can you delete it in Finder?</h3>
 <p>Yes, and it's the way to go when Premiere won't open or you've ended your subscription.</p>
 <ol>
-<li>Quit every Adobe app. Premiere, After Effects and Media Encoder <a href="https://helpx.adobe.com/media-encoder/using/media-cache-database.html">share this cache</a>.</li>
+<li>If you use Object Matte, open After Effects first and <a href="#project">freeze your mattes</a>. Then quit every Adobe app. Premiere, After Effects and Media Encoder <a href="https://helpx.adobe.com/media-encoder/using/media-cache-database.html">share this cache</a>.</li>
 <li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>~/<wbr>Library/<wbr>Application Support/<wbr>Adobe/<wbr>Common</code>.</li>
 <li>Drag only <code>Media Cache Files</code>, <code>Media Cache</code> and <code>Peak Files</code> to the Trash. You may not have all three.</li>
-<li>For After Effects, do the same with the folders inside <code>~/<wbr>Library/<wbr>Caches/<wbr>Adobe/<wbr>After Effects</code>. There's one per version. If you use Object Matte, freeze your mattes before you delete the current one.</li>
+<li>For After Effects, do the same with the folders inside <code>~/<wbr>Library/<wbr>Caches/<wbr>Adobe/<wbr>After Effects</code>. There's one per version. Mattes you haven't frozen go with the current one.</li>
 <li>Empty the Trash. Only then do you get the space. If you'd rather be sure first, open a project and wait until the sound and the waveforms are back.</li>
 </ol>
 <p>If there's hardly anything in them, the cache may have been moved to another disk. Premiere's Media Cache settings show where it is.</p>
@@ -136,7 +136,7 @@
 
 <h2 id="uninstalled">What can go if you no longer use Adobe's apps?</h2>
 <p>All the cache in the first table. Uninstalling can leave it behind: one person still had <a href="https://community.adobe.com/questions-529/can-i-delete-this-cache-folder-62474">over 25 GB from After Effects</a>. Keep your project files and footage, in case that job ever has to be opened again. The rest of the <code>Adobe</code> folder holds settings and presets, and other Adobe apps may still use it, so read <a href="/guides/can-i-delete-application-support-folder">what else is in Application Support</a> first. There's also a guide to <a href="/guides/find-leftovers-of-deleted-mac-apps">finding what deleted apps leave behind</a>.</p>
-<p>If Adobe's cache was smaller than you hoped, other apps keep caches too, and <a href="/guides/is-it-safe-to-delete-caches-on-mac">most of them can go, with a few exceptions</a>. If you also edit in DaVinci Resolve, <a href="/guides/davinci-resolve-cache-mac">clear its render cache</a> first: it's likely the biggest. Or start from the other end, with <a href="/guides/mac-storage-full-but-cant-find-files">a full disk and no idea what's on it</a>.</p>
+<p>If Adobe's cache was smaller than you hoped, other apps keep caches too, and <a href="/guides/is-it-safe-to-delete-caches-on-mac">most of them can go, with a few exceptions</a>. If you also edit in DaVinci Resolve, <a href="/guides/davinci-resolve-cache-mac">clear its render cache</a> too. Or start from the other end, with <a href="/guides/mac-storage-full-but-cant-find-files">a full disk and no idea what's on it</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">

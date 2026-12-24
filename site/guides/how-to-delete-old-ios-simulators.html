@@ -114,7 +114,7 @@
 
 <h2 id="devices">How do you delete the simulators themselves?</h2>
 <p class="gnote gwarn">Everything inside goes with them: apps, databases, test accounts. Need something? Start that simulator and run <code>xcrun simctl get_app_container booted com.<wbr>example.<wbr>MyApp data</code> with your app's bundle ID. It prints the folder with the app's data. Copy it somewhere else first.</p>
-<p>Once the old versions are gone, this lists the simulators that can't start any more:</p>
+<p>Once the old versions are gone, this lists the simulators that can't start anymore:</p>
 <pre><code>xcrun simctl list devices unavailable</code></pre>
 <p>And this deletes all of them. It prints nothing when it works. If you keep two versions of Xcode, read <a href="#unavailable">what "unavailable" means</a> first:</p>
 <pre><code>xcrun simctl delete unavailable</code></pre>

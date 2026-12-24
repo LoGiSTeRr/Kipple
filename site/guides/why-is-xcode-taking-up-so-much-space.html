@@ -121,7 +121,7 @@
 <thead><tr><th>The archive</th><th>Can it go?</th></tr></thead>
 <tbody>
 <tr><th data-th="The archive">You never gave it to anyone: a trial run, a failed upload</th><td data-th="Can it go?"><span class="v v-safe">Safe</span> No crash reports will come from it</td></tr>
-<tr><th data-th="The archive">It was only in TestFlight, more than 90 days ago</th><td data-th="Can it go?"><span class="v v-care">Your call</span> Testers <a href="https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview">can't use it any more</a></td></tr>
+<tr><th data-th="The archive">It was only in TestFlight, more than 90 days ago</th><td data-th="Can it go?"><span class="v v-care">Your call</span> Testers <a href="https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview">can't use it anymore</a></td></tr>
 <tr><th data-th="The archive">An old version that hardly anyone has now</th><td data-th="Can it go?"><span class="v v-care">Your call</span> Copy it to another disk first</td></tr>
 <tr><th data-th="The archive">The version in the store, or one people still run</th><td data-th="Can it go?"><span class="v v-keep">Leave it</span></td></tr>
 </tbody>
@@ -173,7 +173,7 @@
 <li><b>Documents:</b> the <code>build</code> folders inside your own projects. This row counts <a href="/guides/mac-storage-full-but-cant-find-files#rows">nearly your whole home folder</a>.</li>
 </ul>
 <p>So go by the folders. Open <code>~/<wbr>Library/<wbr>Developer</code> in Finder, choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>. For the simulator versions, go by Xcode's Components.</p>
-<p>Kipple, a Mac app that shows what fills your disk, lists most of these parts with their sizes: DerivedData by project, device support files, archives, simulator versions and simulators that can't start any more. Build files count as safe to clean. To keep the project you're working on, open the list and untick it. Archives are listed by app under "Yours to decide", because Kipple can't know which ones you've published.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists most of these parts with their sizes: DerivedData by project, device support files, archives, simulator versions and simulators that can't start anymore. Build files count as safe to clean. To keep the project you're working on, open the list and untick it. Archives are listed by app under "Yours to decide", because Kipple can't know which ones you've published.</p>
 <p>Build files, device support files and archives go to the Trash. Simulators are deleted by Xcode's own tool, for good, and Kipple says so first. Previews, test copies and the documentation cache are one entry of three folders. They go to the Trash too, so quit Xcode first. It doesn't list a second Xcode or the archives inside Flutter projects. Looking is free, removing is part of Pro.</p>
 <p>If <code>~/<wbr>Library/<wbr>Developer</code> turns out small, your space is somewhere else. Go on with <a href="/guides/what-can-developers-delete-on-mac">Docker, package caches and the rest of a developer's disk</a>.</p>
 

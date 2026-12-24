@@ -127,16 +127,16 @@
 <li><code>/<wbr>Library/<wbr>LaunchAgents</code></li>
 <li><code>/<wbr>Library/<wbr>LaunchDaemons</code></li>
 </ul>
-<p>The last two want your password. In our test, three of the 13 apps left something that could still start: Zoom a service with administrator rights, Dropbox its updater, and Figma a helper app inside its folder in Application Support. For MacKeeper, <a href="/guides/is-mackeeper-safe#remove">here's the whole removal</a>.</p>
+<p>The last two want your password. In our test, three of the 13 apps left something that could still start: Zoom a service with administrator rights, Dropbox its updater, and Figma a helper app inside its folder in Application Support. For MacKeeper, <a href="/guides/is-mackeeper-safe#remove">here's the whole removal</a>. CCleaner <a href="/guides/is-ccleaner-safe-mac#remove">has a helper to remove as well</a>.</p>
 
 <h2 id="tools">Can an app find them for me?</h2>
 <p>Only partly. It has to guess that an app is gone and that a folder was its own, and a careful tool leaves out what it isn't sure of. We let two tools look for the leftovers above, after setting their dates back by six months. A third isn't made for that:</p>
 <ul>
 <li><b>Mole 1.77</b>, a free cleaner for Terminal, listed two of the 112 places as leftovers, 193 KB together. Another part of it would have cleared 522 MB from Notion's folder, as a cache. Here's <a href="/guides/is-mole-safe-on-mac">what else it does</a>.</li>
-<li><b>Pearcleaner 5.4.3</b> has a search for this. Its Terminal version gave us nothing in two and a half minutes, so we can't judge it. Its maker has <a href="https://github.com/alienator88/Pearcleaner">put the project on hold</a>.</li>
+<li><b>Pearcleaner 5.4.3</b> has a search for this. Its Terminal version gave us nothing in two and a half minutes, so we can't judge it. Its maker has <a href="https://github.com/alienator88/Pearcleaner">put the project on hold</a>. That's one reason <a href="/guides/best-free-mac-cleaner#pearcleaner">we don't recommend it</a>.</li>
 <li><b>AppCleaner</b> is made for apps you still have. That's why the <a href="#again">trick with installing again</a> helps.</li>
 </ul>
-<p>So for old leftovers, your own look at the biggest folders beats all three. Here's <a href="/guides/what-can-i-delete-from-mac-library-folder">what each folder in Library is for</a>. For the next app you delete, use an uninstaller from the start. GarageBand is a case of its own: <a href="/guides/delete-garageband-logic-sound-library">its sounds stay in the shared Library</a>, and you remove them in Storage settings.</p>
+<p>So for old leftovers, your own look at the biggest folders beats all three. Here's <a href="/guides/what-can-i-delete-from-mac-library-folder">what each folder in Library is for</a>. For the next app you delete, <a href="/guides/which-apps-can-i-delete-on-mac#how">use an uninstaller from the start</a>. GarageBand is a case of its own: <a href="/guides/delete-garageband-logic-sound-library">its sounds stay in the shared Library</a>, and you remove them in Storage settings.</p>
 <p class="gnote"><b>We make Kipple,</b> so judge for yourself. It lists folders in Application Support and Containers whose app it can't find and that haven't changed in 90 days, once they come to 50 MB together. It knows them by names like <code>com.<wbr>company.<wbr>app</code>, and about 20 popular apps by their ordinary name, such as Slack, Discord and Notion. Of the five big folders in our test, it lists Discord's and Notion's as leftovers, and VS Code's under App caches in Application Support. Signal's and Steam's it leaves out on purpose, because messages and saved games may exist nowhere else. Looking is free. Moving things to the Trash with it costs $27 once.</p>
 
     <h2 id="questions">Common questions</h2>

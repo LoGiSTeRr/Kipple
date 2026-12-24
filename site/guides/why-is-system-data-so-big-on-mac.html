@@ -73,6 +73,7 @@
 <tr><th data-th="Suspect">Cloud files kept on the Mac</th><td data-th="What someone found"><a href="https://osxdaily.com/2025/05/14/huge-system-data-on-mac-why-how-fix/">From 680 to 72 GB</a> once iCloud Drive kept fewer files on the Mac</td><td data-th="Where to look">Is <a href="/guides/does-icloud-drive-take-up-space-on-mac"><b>Optimize Mac Storage</b> on for iCloud Drive</a>? OneDrive and others: <a href="#library">Library</a>, CloudStorage</td></tr>
 <tr><th data-th="Suspect">AI models and other tools in hidden folders</th><td data-th="What someone found"><a href="https://news.ycombinator.com/item?id=47219568">Over 100 GB</a> for one virtual machine made by Podman</td><td data-th="Where to look"><a href="#hidden">Your home folder</a></td></tr>
 <tr><th data-th="Suspect">Moving wallpapers</th><td data-th="What someone found"><a href="https://dev.to/frr149/apple-installed-84gb-of-jellyfish-on-my-mac-duplicated-nf4">84 GB</a>, the same videos stored twice</td><td data-th="Where to look"><a href="/guides/mac-wallpaper-videos-taking-up-space">The two wallpaper folders</a></td></tr>
+<tr><th data-th="Suspect">The program that reads your pictures</th><td data-th="What someone found"><a href="https://web.archive.org/web/20261114070632/https://discussions.apple.com/thread/255835917?page=4">Over 240 GB</a> of half-finished files, a bug since macOS 15.1</td><td data-th="Where to look"><a href="/guides/what-is-mediaanalysisd-mac">Its cache in Containers</a></td></tr>
 <tr><th data-th="Suspect">What Spotlight stores for search</th><td data-th="What someone found"><a href="https://forums.macrumors.com/threads/why-is-sequoia-taking-154gb-of-system-data-need-to-clear-it.2453366/">104 GB</a> on macOS 15</td><td data-th="Where to look"><a href="#library">Library</a>, Metadata</td></tr>
 <tr><th data-th="Suspect">Memory parked on the disk</th><td data-th="What someone found"><a href="https://forums.macrumors.com/threads/tahoe-endlessly-consumes-all-free-space-270-gb-on-macbook-pro.2465906/">23 files of 1 GB each</a>, gone after a restart</td><td data-th="Where to look"><a href="#unseen">Activity Monitor</a></td></tr>
 <tr><th data-th="Suspect">Temporary system files</th><td data-th="What someone found">System Data fell <a href="https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/">from 163 to 17 GB</a> without old clipboard files</td><td data-th="Where to look"><a href="#unseen">A folder Finder hides</a></td></tr>
@@ -82,7 +83,7 @@
 <p>Is the disk completely full right now, so full that you can't even delete things? <a href="/guides/mac-disk-full-cant-delete-files">Make some room first</a>, then come back for the cause.</p>
 
 <h2 id="elsewhere">What isn't in System Data?</h2>
-<p>Several of the biggest things on a Mac have a row of their own. Cleaning them frees space, but the grey bar won't move. <a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">Apple's guide</a> puts them here:</p>
+<p>Several of the biggest things on a Mac have a row of their own. Cleaning them frees space, but the gray bar won't move. <a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">Apple's guide</a> puts them here:</p>
 <ul>
 <li><b>iOS Files:</b> <a href="/guides/can-i-delete-old-iphone-backups-on-mac">backups of your iPhone and iPad</a>. Many articles list them under System Data. Apple doesn't.</li>
 <li><b>Photos, Mail and Messages:</b> your photo library, <a href="/guides/photos-library-so-big-with-icloud-photos">which can stay big with iCloud Photos on</a>, your mail <a href="/guides/mac-mail-taking-up-space">with its attachments</a>, and <a href="/guides/can-i-delete-messages-attachments-mac">the pictures and videos people sent you</a>.</li>
@@ -112,7 +113,7 @@
 <p>Not in Settings: System Data is <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">the only row without a button to open it</a>. The five steps below only look. They delete nothing, and you can stop as soon as you've found something big.</p>
 
 <h3 id="restart">1. Restart and let it count</h3>
-<p>Save your work and restart. That clears the memory your Mac has parked on the disk, and lets go of deleted files an app still had open. Then open <b>System Settings › General › Storage</b> and wait until it stops calculating, which <a href="https://computingforgeeks.com/mac-system-data-storage/">can take a minute or two</a>. If you updated macOS this week and still have room, give it a few more days before you go looking.</p>
+<p>Is less than about 1 GB free? Then <a href="/guides/mac-disk-full-cant-delete-files#running">copy the files you can't lose first</a>, because a full Mac may not start again. Otherwise save your work and restart. That clears the memory your Mac has parked on the disk, and lets go of deleted files an app still had open. Then open <b>System Settings › General › Storage</b> and wait until it stops calculating, which <a href="https://computingforgeeks.com/mac-system-data-storage/">can take a minute or two</a>. If you updated macOS this week and still have room, give it a few more days before you go looking.</p>
 
 <h3 id="snapshots">2. Look for snapshots</h3>
 <p>A snapshot is a record of your whole disk at one moment, so it also holds files you've deleted since. Time Machine makes them. They have no row of their own, and Eclectic Light calls huge ones <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">the most common reason for a sudden loss of space</a>.</p>
@@ -147,12 +148,14 @@
 <p>If you use Xcode, note that the simulators it downloads aren't in your Library at all. <a href="https://computingforgeeks.com/mac-system-data-storage/">On one test Mac</a> the Developer row said 1.74 GB, while about 30 GB of simulators sat in System Data. <a href="/guides/how-to-delete-old-ios-simulators">Old iOS versions are removed in Xcode</a>.</p>
 
 <h3 id="hidden">4. Show the hidden folders in your home folder</h3>
-<p>Choose <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). Folders whose names start with a dot appear. Set this window to a list with sizes as well. The big ones usually belong to tools you once tried:</p>
+<p>Choose <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the period). Folders whose names start with a dot appear. Set this window to a list with sizes as well. The big ones usually belong to tools you once tried:</p>
 <ul>
 <li><code>.ollama</code>, <code>.lmstudio</code> and <a href="/guides/can-i-delete-dot-cache-folder-mac"><code>.cache</code></a> can hold <a href="/guides/delete-ai-models-on-mac">AI models of several gigabytes each</a>.</li>
 <li><code>.npm</code> and <code>.gradle</code> hold <a href="/guides/clear-npm-pip-gradle-caches-mac">downloads for programmers' tools</a>. In <code>.gradle</code> there are settings and passwords as well, so don't delete all of it.</li>
 </ul>
 <p>Don't throw one away because the name means nothing to you. Some hold settings and keys, such as <code>.ssh</code>. Here's <a href="/guides/what-is-this-folder-on-my-mac#dot">what the common hidden folders are for</a>. Press the same keys again to hide them all.</p>
+
+<p>Would you rather have a list of single files? See <a href="/guides/find-large-files-on-mac">which searches find every large file, and which leave some out</a>.</p>
 
 <h3 id="unseen">5. Check what Finder can't show</h3>
 <ul>
@@ -182,7 +185,7 @@
 <li>Select your disk, hold <kbd>Shift</kbd> and click <b>Continue in Safe Mode</b>. On an Intel Mac, hold <kbd>Shift</kbd> while it starts.</li>
 <li>Log in, leave it alone for a few minutes, then restart normally.</li>
 </ol>
-<p>If the space is still missing, the cause may not be in System Data at all. <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">The other things worth deleting</a> are on one page. Continue with <a href="/guides/mac-storage-full-but-cant-find-files">a full disk when you can't find the files</a>.</p>
+<p>If the space is still missing, the cause may not be in System Data at all. <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">The other things worth deleting</a> are on one page, and there are <a href="/guides/free-up-space-on-mac-without-deleting">ways to get space without deleting anything</a>. Continue with <a href="/guides/mac-storage-full-but-cant-find-files">a full disk when you can't find the files</a>.</p>
 <h3>Would reinstalling macOS fix it?</h3>
 <p>Probably not. Reinstalling <a href="https://support.apple.com/en-us/102655">leaves your apps and personal data in place</a>, and the big things are usually among those. Erasing the Mac first does clear everything. But if you then bring it all back from Time Machine, <a href="https://www.macworld.com/article/676493/how-to-delete-system-data-mac.html">you may bring the cause back with it</a>. Keep that for the very end, and only with a backup you've opened to check.</p>
 
@@ -196,7 +199,7 @@
     <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, Apple's description of each row in Storage settings was read in its guides for macOS 15, 26 and 27: the text is the same in all three. How Settings arrives at the number comes from Eclectic Light and from the published notes of the developer of MacSpace, a free cleaner, who tested it on one Mac with macOS 27.2. We haven't repeated those tests. The sizes in the first table were reported by the people linked there. The size of the search index was measured on our own test Mac with macOS 15.8.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
-      <div><b>Give the grey bar some names</b><p>Kipple shows your disk as a jar with a pebble for each thing in it: caches, WhatsApp media, Docker, AI models, old backups. It says what each one is and what happens if it goes. Looking is free.</p></div>
+      <div><b>Give the gray bar some names</b><p>Kipple shows your disk as a jar with a pebble for each thing in it: caches, WhatsApp media, Docker, AI models, old backups. It says what each one is and what happens if it goes. Looking is free.</p></div>
       <a class="btn btn-ink" href="/">See Kipple</a>
     </aside>
 

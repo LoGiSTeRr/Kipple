@@ -8,14 +8,14 @@
   "order": 10,
   "published": "2026-12-25",
   "updated": "2026-12-25",
-  "answer": "It isn't a thing you can delete. Your Mac's disk is divided into several volumes, and Disk Utility calls every volume except the one you clicked Other Volumes. If you clicked Macintosh HD, the big grey part is mostly Data, the volume with your own files and apps. Click the line that starts with Container to see them one by one. Only a volume that you or somebody else added can go.",
+  "answer": "It isn't a thing you can delete. Your Mac's disk is divided into several volumes, and Disk Utility calls every volume except the one you clicked Other Volumes. If you clicked Macintosh HD, the big gray part is mostly Data, the volume with your own files and apps. Click the line that starts with Container to see them one by one. Only a volume that you or somebody else added can go.",
   "facts": [
     ["With Macintosh HD selected", "Mostly your own files and apps"],
     ["With Data selected", "macOS itself. 21.7 GB on our test Mac"],
     ["Can it be deleted?", "No. Clean up your files instead"],
     ["The exception", "A volume you added, such as a second macOS"]
   ],
-  "card": "A huge grey bar in Disk Utility that's mostly your own files. How to see what's in it, and the one kind of volume you can really delete.",
+  "card": "A huge gray bar in Disk Utility that's mostly your own files. How to see what's in it, and the one kind of volume you can really delete.",
   "faq": [
     { "q": "Why is my Mac's disk split into volumes at all?", "a": "For safety. macOS sits on a volume of its own that's <a href=\"https://support.apple.com/guide/security/signed-system-volume-security-secd698747c9/web\">sealed and read-only</a>, and your files are on another. They share one pool of free space, so the split costs you nothing." },
     { "q": "Disk Utility says 1 Not Mounted. Is something broken?", "a": "No. A volume that isn't mounted is one your Mac doesn't need right now. On our test Mac it was macOS Recovery, which you start when the normal system doesn't work." },
@@ -70,7 +70,7 @@
 <li>Read the name in the question again, then click <b>Delete</b>. If it was a second macOS, Disk Utility offers to delete <a href="https://support.apple.com/en-us/118282">the whole volume group</a>. Choose that, or its Data volume stays behind.</li>
 </ol>
 <p>The space is free right away for everything else, because all volumes draw on the same pool. You don't have to resize anything.</p>
-<p>Is the minus sign grey? Then you've selected a volume your Mac is running from, or a line that isn't a volume, and Disk Utility won't let you delete it. Don't try to get around that with a Terminal command: without Preboot or its system volume, a Mac doesn't start.</p>
+<p>Is the minus sign gray? Then you've selected a volume your Mac is running from, or a line that isn't a volume, and Disk Utility won't let you delete it. Don't try to get around that with a Terminal command: without Preboot or its system volume, a Mac doesn't start.</p>
 
 <h2 id="kipple">Is there a quicker way to see what's on Data?</h2>
 <p>An app that goes through the disk. <a href="/guides/daisydisk-vs-omnidisksweeper-vs-grandperspective">Three of them draw a map or a list of all folders</a>, and two are free. Kipple, a Mac app of ours, takes another way: it lists the usual big things by name and says what each one is and whether it comes back. Neither kind touches the other volumes. Without an app, go by <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">our list of what usually gets big, and what each costs you</a>.</p>

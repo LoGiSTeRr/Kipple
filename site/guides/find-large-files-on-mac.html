@@ -58,7 +58,7 @@
   <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#finder">How do I find them with Finder?</a><a href="#missed">What does each way miss?</a><a href="#terminal">How do I get a complete list?</a><a href="#folders">What if it's many small files?</a><a href="#wrong">Why is the size sometimes wrong?</a><a href="#what">I found one. What is it, and can it go?</a><a href="#questions">Common questions</a></nav>
 
   <article class="gbody">
-    <div class="ganswer"><b>Short answer</b><p>In Finder, press Command F, click This Mac and type size:>1000000000 to list what's over 1 GB. The shorter size:>1GB, which many guides give, found nothing on our Mac with macOS 27. Finder also skips most of your Library and all hidden folders. For the full list, open Terminal and run find ~ -type f -size +1G. It only looks. On our test Mac it took 21 seconds and found every one we'd hidden there.</p></div>
+    <div class="ganswer"><b>Short answer</b><p>In Finder, press Command F, click This Mac and type size:>1000000000 to list what's over 1 GB. The shorter size:>1GB, which many guides give, found nothing on our Mac with macOS 27. Finder also skips most of your Library and all hidden folders. For a fuller list, open Terminal and run find ~ -type f -size +1G. It only looks. On our test Mac it took 21 seconds and found every one in our home folder, hidden ones included.</p></div>
     <dl class="gfacts"><div><dt>Quickest</dt><dd>Finder search: <code>size:>1000000000</code></dd></div><div><dt>Most complete</dt><dd>One line in Terminal. It changes nothing</dd></div><div><dt>What both miss</dt><dd>A folder with thousands of small files</dd></div><div><dt>Before you delete</dt><dd>Find out what it is. <a href="#what">Eleven common ones</a></dd></div></dl>
 
 <h2 id="finder">How do I find them with Finder?</h2>
@@ -104,7 +104,7 @@
 <p>macOS may ask whether Terminal can see your Downloads, Photos or other apps' data. If you don't allow it, those folders are left out. For files over 100 MB, write <code>+100M</code> instead.</p>
 <p><b>The whole disk,</b> other people's folders included. This one asks for your password, and you won't see it while you type:</p>
 <pre><code>sudo find -x /System/Volumes/Data -type f -size +1G 2>/dev/null</code></pre>
-<p>That took almost two minutes. Most of what it adds is in <code>/Library</code> and <code>/System</code>. Look at it, but don't delete anything there by hand, because it belongs to macOS or to an app.</p>
+<p>That took almost two minutes. Every line starts with <code>/<wbr>System/<wbr>Volumes/<wbr>Data</code>, even for your own files, so read what comes after it. If that's <code>/Users</code>, it's a file of yours or of somebody else on this Mac. Most of what this list adds is in <code>/Library</code> and <code>/System</code>. Look at it, but don't delete anything there by hand, because it belongs to macOS or to an app.</p>
 <p class="gnote gwarn">Only paste lines you can read. If a page tells you to paste one full of random letters, or one that starts with <code>curl</code>, close it. <a href="/guides/do-you-need-a-mac-cleaner#fake">That's how some malware gets onto Macs</a>.</p>
 
 <h2 id="folders">What if it's many small files?</h2>
@@ -117,6 +117,7 @@
 <p>So before you get excited about a huge <code>.img</code>, <code>.raw</code> or <code>.<wbr>sparseimage</code> file, select it and choose <b>File › Get Info</b>. The number followed by <b>on disk</b> is what you'd get back. The first line above already shows that number.</p>
 
 <h2 id="what">I found one. What is it, and can it go?</h2>
+<p>Not everything big has to go. You can also <a href="/guides/free-up-space-on-mac-without-deleting">move it or make it smaller</a>.</p>
 <div class="gtable"><table>
 <thead><tr><th>It ends in</th><th>What it is</th><th>Can it go?</th></tr></thead>
 <tbody>

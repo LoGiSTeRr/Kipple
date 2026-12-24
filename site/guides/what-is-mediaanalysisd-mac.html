@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mediaanalysisd on Mac: Why It Fills the Disk, What Can Go</title>
+  <meta name="description" content="It's the part of macOS that reads your pictures. When its folder grows to 20 or 200 GB, one cache inside can go. How to clear it, and stop it coming back.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/what-is-mediaanalysisd-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="mediaanalysisd on Mac: Why It Fills the Disk, What Can Go">
+  <meta property="og:description" content="It's the part of macOS that reads your pictures. When its folder grows to 20 or 200 GB, one cache inside can go. How to clear it, and stop it coming back.">
+  <meta property="og:url" content="https://kippleclean.app/guides/what-is-mediaanalysisd-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/what-is-mediaanalysisd-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-25">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What is mediaanalysisd, and why does it use so much space?","description":"It's the part of macOS that reads your pictures. When its folder grows to 20 or 200 GB, one cache inside can go. How to clear it, and stop it coming back.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/what-is-mediaanalysisd-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/what-is-mediaanalysisd-mac","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"What is mediaanalysisd, and why does it use so much space?","item":"https://kippleclean.app/guides/what-is-mediaanalysisd-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does clearing the cache delete photos, or the people I've named?","acceptedAnswer":{"@type":"Answer","text":"No. Your photos and the names are in your Photos library, in the Pictures folder. There's another folder called com.apple.mediaanalysisd inside that library. Leave that one alone: Apple says not to change anything in there."}},{"@type":"Question","name":"Does mediaanalysisd send my photos to Apple?","acceptedAnswer":{"@type":"Answer","text":"We found no evidence of it. In January 2023 it was caught contacting Apple's servers. Two security researchers looked inside those messages and found them empty, and Apple stopped them with macOS 13.2. Something does go to Apple when you click a Visual Look Up symbol to ask what a plant or a building is."}},{"@type":"Question","name":"What are photoanalysisd and ANECompilerService?","acceptedAnswer":{"@type":"Answer","text":"Its helpers and neighbors, all part of macOS. photoanalysisd goes through your Photos library for people, scenes and Memories. ANECompilerService prepares AI models for the chip in your Mac. You may see all three at once after you've added many photos."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
+    <h1>What is <span class="ac">mediaanalysisd</span>, and why does it use so much space?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#what">What does it do all day?</a><a href="#big">Why is its folder so big?</a><a href="#clear">How do you clear it?</a><a href="#back">What if it fills up again?</a><a href="#cpu">Why does it keep my Mac busy for days?</a><a href="#off">Can you turn it off?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>It's the part of macOS that looks at your pictures, so you can search them and copy text from them. Its folder should be small. If it has gigabytes, a cache in it has filled up with half-finished files, a bug people have met since macOS 15.1. You can move that one cache folder to the Trash, and your photos aren't in it. If your disk is nearly full, free some space first, or it may fill up again.</p></div>
+    <dl class="gfacts"><div><dt>What it is</dt><dd>A part of macOS. It's not a virus</dd></div><div><dt>Normal size</dt><dd>Under 200 MB. On our test Mac, 40 MB</dd></div><div><dt>Largest one reported</dt><dd>Over 240 GB</dd></div><div><dt>What can go</dt><dd>Only the folder in <b>Data › Library › Caches</b></dd></div></dl>
+
+<h2 id="what">What does it do all day?</h2>
+<p>It looks at pictures and videos, and it does that on your Mac. If you type "cat" in Spotlight and get a photo, or select a phone number in a screenshot, <a href="https://eclecticlight.co/2025/08/19/what-happens-to-images-when-you-disable-live-text/">that's mediaanalysisd's work</a>. It goes through your Photos library, and through pictures in your other folders too.</p>
+<p>It waits until you leave the Mac alone. That's why you find it at the top of Activity Monitor when you come back, or notice that the Mac got warm on its own.</p>
+
+<h2 id="big">Why is its folder so big?</h2>
+<p>Because of a bug, not because you have many photos. One person with a 27 GB library <a href="https://mjtsai.com/blog/2025/07/07/fixing-mediaanalysisd-storage-and-cpu-use/">had 143 GB</a>, and others <a href="https://web.archive.org/web/20261114070544/https://discussions.apple.com/thread/255835917">don't use Photos at all</a>.</p>
+<p>What piles up isn't what your Mac has learned about your pictures. It's the tool it uses for looking. When somebody opened one of the files, <a href="https://news.ycombinator.com/item?id=50211022">there was an AI model in it</a>. macOS prepares that model for your Mac's chip, something goes wrong, the half-finished copy stays, and at the next try it starts over. <b>That's how you recognize the bug:</b> <a href="https://web.archive.org/web/20261118025841/https://discussions.apple.com/thread/256058302">hundreds of files of the same size</a>, 68 to 70 MB each, with <code>.tmp.</code> in the name.</p>
+<div class="gtable"><table>
+<thead><tr><th>macOS</th><th>What people saw</th></tr></thead>
+<tbody>
+<tr><th data-th="macOS">15.1</th><td data-th="What people saw"><a href="https://web.archive.org/web/20261114070544/https://discussions.apple.com/thread/255835917">A new file about every hour</a> when the Mac wasn't in use. 17 GB after a week</td></tr>
+<tr><th data-th="macOS">15.2</th><td data-th="What people saw">For one person, the update <a href="https://web.archive.org/web/20261114070544/https://discussions.apple.com/thread/255835917">shrank it from 18 GB to 344 MB</a>. Others still had 70 GB</td></tr>
+<tr><th data-th="macOS">15.3</th><td data-th="What people saw"><a href="https://web.archive.org/web/20261114070557/https://discussions.apple.com/thread/255835917?page=2">Down to 8 GB</a> on one Mac, while <a href="https://web.archive.org/web/20261114070632/https://discussions.apple.com/thread/255835917?page=4">another gained 48 GB in a week</a> with 15.3.1. The largest, over 240 GB, was reported in those days too</td></tr>
+<tr><th data-th="macOS">15.5</th><td data-th="What people saw"><a href="https://web.archive.org/web/20261114070544/https://discussions.apple.com/thread/255835917">Mostly under 200 MB</a>, says someone who'd had the problem for months</td></tr>
+<tr><th data-th="macOS">27.0.1</th><td data-th="What people saw">One person with about 12 GB of free space: <a href="https://news.ycombinator.com/item?id=50211022">a new file every six minutes</a>, 2 to 5 GB before they cleared it</td></tr>
+<tr><th data-th="macOS">27.0.1, our test Mac</th><td data-th="What people saw">40 MB, with no half-finished files. There were 47 GB free, and nothing grew in the few minutes we watched</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="clear">How do you clear it?</h2>
+<ol>
+<li><b>Update macOS</b> in <b>System Settings › General › Software Update</b>, at least to the newest version of the macOS you have. On some Macs that emptied the folder by itself.</li>
+<li><b>Make room first if your disk is nearly full.</b> For the person with macOS 27, <a href="https://news.ycombinator.com/item?id=50211022">about 20 GB of free space</a> was part of the cure. <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">Here's what can go quickly</a>.</li>
+<li>Quit Photos. In Finder, choose <b>Go › Go to Folder…</b> and enter <code>~/<wbr>Library/<wbr>Containers/<wbr>com.<wbr>apple.<wbr>mediaanalysisd/<wbr>Data/<wbr>Library/<wbr>Caches</code></li>
+<li>Select the <code>com.<wbr>apple.<wbr>mediaanalysisd</code> folder and choose <b>File › Get Info</b>. If it's less than 1 GB, leave it. That isn't what fills your disk.</li>
+<li>Move that one folder to the Trash, restart the Mac and empty the Trash.</li>
+</ol>
+<figure><img src="/assets/guides/mediaanalysisd-cache-folder.webp" alt="A Finder window named Caches on macOS 27, with a single folder in it called com.apple.mediaanalysisd" width="1088" height="342" loading="lazy"><figcaption>This is the window after step 3. The folder in it is the one to move to the Trash.</figcaption></figure>
+<p>On our test Mac, Finder moved it without asking anything, and the Mac kept running normally. The 7 MB around it stayed.</p>
+<p class="gnote gwarn"><b>Take only the folder in Caches,</b> not all of <code>com.<wbr>apple.<wbr>mediaanalysisd</code>. Next to Library you'll find Desktop, Downloads and Pictures, and <a href="/guides/is-it-safe-to-delete-containers-folder-mac#which-files-inside-a-container-are-your-own">those lead to your own folders</a>.</p>
+<p>In the days after, your Mac may be busy with pictures again. macOS also makes a new, small cache as soon as it needs one.</p>
+
+<h2 id="back">What if it fills up again?</h2>
+<p>Look at the folder again after a week. If it has grown by gigabytes, the bug still bites on your Mac, and clearing alone won't end it. Try these in order:</p>
+<ol>
+<li><b>Give your disk more room.</b> macOS throws away prepared AI models <a href="https://github.com/argmaxinc/argmax-oss-swift/issues/560">when space runs out</a>, then has to prepare them again. That may be why it goes in circles on a full disk. <a href="/guides/how-much-free-space-should-a-mac-have">How much space to keep free</a>.</li>
+<li><b>Look for the folder it's stuck on,</b> as described below.</li>
+<li><b>Clear it now and then</b> until an update helps. It's tedious, but it does no harm.</li>
+</ol>
+<p>Forums also offer a trick with <code>ln <span class="opt">-s</span> /dev/null</code>, which makes the cache lead nowhere, and another that locks the folder. A few people were happy with them. We'd leave it: the lock or link stays when the bug is long gone, and by then nobody remembers why Live Text acts up.</p>
+
+<h2 id="cpu">Why does it keep my Mac busy for days?</h2>
+<p>After you've added many photos, or after a macOS update, that's normal. It has a lot to look at, and it's done after a while. <a href="https://9to5mac.com/2026/06/03/mac-beachballs-or-lagging-performance-ai-photo-scanning-may-be-the-reason/">Leave the Mac plugged in overnight</a> and let it work.</p>
+<p>If it goes on for more than a week, it may be stuck: it opens a file, fails, and tries the same one again. One developer <a href="https://zerosleeps.com/blog/2025/6/15/mediaanalysisd-has-gone-rogue/">watched it for three hours</a>. It opened files 271,375 times, but only 675 different ones, most of them pictures in a folder for a website.</p>
+<p>What helped them, and <a href="https://apple.stackexchange.com/a/486537">two</a> <a href="https://apple.stackexchange.com/a/486673">others</a> on macOS 26, was to keep Spotlight out of that folder:</p>
+<ol>
+<li><b>Find the folder.</b> Leave the Mac alone for a few minutes, so mediaanalysisd gets going. Then open Terminal, enter the line below and your password, and wait a minute or two. It only looks. If the same folder comes up again and again, that's the one. Stop with <kbd>Control</kbd>-<kbd>C</kbd>.<pre><code>sudo fs_usage -w -f filesys mediaanalysisd | grep --line-buffered /Users/</code></pre></li>
+<li><b>Exclude it.</b> In <b>System Settings › Spotlight</b>, click <a href="https://support.apple.com/guide/mac-help/prevent-spotlight-searches-in-files-mchl1bb43b84/mac"><b>Search Privacy</b></a> and add the folder. Spotlight won't find anything in it anymore.</li>
+<li><b>Restart the Mac.</b></li>
+</ol>
+<p>It can move on to the next folder, so you may have to do this twice. Good suspects are folders with screen recordings, camera videos, or thousands of small pictures that belong to a website or an app you're building.</p>
+<p class="gnote"><b>You write apps with Xcode?</b> A simulated iPhone runs <a href="https://apple.stackexchange.com/a/486801">its own mediaanalysisd</a>, and that one may be the busy one. Shut the simulator down.</p>
+
+<h2 id="off">Can you turn it off?</h2>
+<p>There's no switch for it. What people suggest does less than they promise, or costs more:</p>
+<div class="gtable"><table>
+<thead><tr><th>Idea</th><th>What it really does</th><th>Our advice</th></tr></thead>
+<tbody>
+<tr><th data-th="Idea">Quit it in Activity Monitor</th><td data-th="What it really does">macOS starts it again</td><td data-th="Our advice"><span class="v v-safe">Harmless</span> Helps for a moment</td></tr>
+<tr><th data-th="Idea">Turn off <b>Live Text</b><br><small>General › Language &amp; Region</small></th><td data-th="What it really does">You can't select text in pictures anymore. Your Mac <a href="https://eclecticlight.co/2025/08/19/what-happens-to-images-when-you-disable-live-text/">still looks at pictures you open</a>, just less thoroughly</td><td data-th="Our advice"><span class="v v-care">Your call</span> If you never copy text from pictures</td></tr>
+<tr><th data-th="Idea">Turn off Apple Intelligence</th><td data-th="What it really does">For <a href="https://news.ycombinator.com/item?id=45596596">one person in October 2025</a> it went quiet at once. macOS 27 <a href="/guides/apple-intelligence-storage-macos-27#switch">no longer has that switch</a></td><td data-th="Our advice"><span class="v v-care">Your call</span> On macOS 15 and 26</td></tr>
+<tr><th data-th="Idea">Switch it off with Terminal commands</th><td data-th="What it really does">Works only <a href="https://forums.macrumors.com/threads/com-apple-mediaanalysisd-taking-space.2446697/">while System Integrity Protection is off</a>. That protects macOS from being changed by malware</td><td data-th="Our advice"><span class="v v-keep">Don't</span></td></tr>
+</tbody>
+</table></div>
+<p>If this folder turns out to be small, something else fills your disk. It's counted in System Data, <a href="/guides/why-is-system-data-so-big-on-mac#suspects">and so are the usual suspects</a>. Other <a href="/guides/is-it-safe-to-delete-containers-folder-mac">big folders in Containers</a> hold real data, so look before you delete there.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Does clearing the cache delete photos, or the people I've named?</summary><p>No. Your photos and the names are in your Photos library, in the Pictures folder. There's another folder called com.apple.mediaanalysisd inside that library. Leave that one alone: Apple says not to change anything in there.</p></details>
+      <details><summary>Does mediaanalysisd send my photos to Apple?</summary><p>We found no evidence of it. In January 2023 it was caught contacting Apple's servers. Two security researchers <a href="https://mjtsai.com/blog/2023/01/25/network-connections-from-mediaanalysisd/">looked inside those messages and found them empty</a>, and Apple stopped them with macOS 13.2. Something <a href="https://eclecticlight.co/2025/08/19/what-happens-to-images-when-you-disable-live-text/">does go to Apple</a> when you click a Visual Look Up symbol to ask what a plant or a building is.</p></details>
+      <details><summary>What are photoanalysisd and ANECompilerService?</summary><p>Its helpers and neighbors, all part of macOS. photoanalysisd <a href="https://forums.macrumors.com/threads/mediaanalysisd-photoanalysisd-and-photolibraryd.2445597/">goes through your Photos library</a> for people, scenes and Memories. ANECompilerService prepares AI models for the chip in your Mac. You may see all three at once after you've added many photos.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, on a test Mac with macOS 27.0.1, we measured the folder, opened and imported pictures, and moved the cache to the Trash with Finder. The bug didn't show up there, so we can't say from our own experience how well the cure works. Apple has no page about this program, so what it does is from The Eclectic Light Company, who read its log. Sizes and fixes come from the people linked beside them, each with one Mac. The report about macOS 27 is from a single person. We read all of it on December 25, 2026, and found nothing from Apple about the growing cache.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Not this folder? Find the one that is big</b><p>Kipple shows what fills your Mac and explains it in plain words, from old iPhone backups to app caches. It doesn't clean this folder, because it keeps out of what macOS uses for itself. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/is-it-safe-to-delete-containers-folder-mac"><b>Is it safe to delete the Containers folder?</b><span>It looks like a cache and it isn't. How to find the app that fills it, what to clean instead and which folders can go.</span></a>
+      <a class="gcard" href="/guides/why-is-system-data-so-big-on-mac"><b>Why is System Data so big on my Mac?</b><span>What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.</span></a>
+      <a class="gcard" href="/guides/apple-intelligence-storage-macos-27"><b>How do I get back the space Apple Intelligence takes on macOS 27?</b><span>Where Apple's switch went, which workarounds have really freed space for someone, and why 30 GB in Storage settings isn't 30 GB you can get back.</span></a>
+      <a class="gcard" href="/guides/photos-library-so-big-with-icloud-photos"><b>Why is my Photos library so big with iCloud Photos on?</b><span>What Optimize Mac Storage waits for, why an old iPhoto library can cancel it out, and what to check before you move or delete anything.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

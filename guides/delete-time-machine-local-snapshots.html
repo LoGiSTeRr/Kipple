@@ -53,7 +53,7 @@
 <p>Four ways, the easiest first. If you don't know yet whether snapshots are taking the space, <a href="/guides/mac-storage-still-full-after-deleting-files#check">two numbers in Disk Utility will tell you</a>.</p>
 
 <h3>1. Back up and wait a day</h3>
-<p>Connect your backup disk and choose <b>Back Up Now</b> from the Time Machine menu in the menu bar. Snapshots more than 24 hours old <a href="https://eclecticlight.co/2023/11/02/time-machine-in-sonoma-automatic-backups/">are removed as a backup starts</a>, and once it's done, the old one from your previous backup isn't needed any more.</p>
+<p>Connect your backup disk and choose <b>Back Up Now</b> from the Time Machine menu in the menu bar. Snapshots more than 24 hours old <a href="https://eclecticlight.co/2023/11/02/time-machine-in-sonoma-automatic-backups/">are removed as a backup starts</a>, and once it's done, the old one from your previous backup isn't needed anymore.</p>
 <p>If nothing on your Mac is complaining about space, stop here. Apple counts what snapshots take as available. macOS is supposed to clear them when it needs room, but in Eclectic Light's tests on macOS 26.6.2 <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">that was unreliable</a>. So if a big copy or <a href="/guides/not-enough-space-to-update-macos#space">a macOS update has to fit today</a>, delete them yourself.</p>
 
 <h3>2. Switch automatic backups off for a few minutes</h3>
@@ -90,7 +90,7 @@
 <figure><img src="/assets/guides/kipple-snapshots-confirm.webp" alt="Kipple asking to confirm that two Time Machine snapshots will be removed for good, with their dates and a note that backups on the backup disk stay" width="580" height="620" loading="lazy"><figcaption>Kipple with sample data: the question it asks before snapshots are deleted.</figcaption></figure>
 
 <h2 id="stuck">What if a snapshot won't delete?</h2>
-<p>Restart your Mac and let one backup finish. That cleared <a href="https://eclecticlight.co/2020/02/06/orphaned-snapshots-a-growing-problem/">two stuck ones</a> for Eclectic Light's author. If yours is still there, look for your case.</p>
+<p>Is less than about 1 GB free? Then <a href="/guides/mac-disk-full-cant-delete-files#running">copy your files before you restart</a>, because a full Mac may not start again. Otherwise restart and let one backup finish. That cleared <a href="https://eclecticlight.co/2020/02/06/orphaned-snapshots-a-growing-problem/">two stuck ones</a> for Eclectic Light's author. If yours is still there, look for your case.</p>
 <h3>Terminal says "Failed to delete"</h3>
 <p>Type only the date and time, exactly as in the list, without <code>com.apple.TimeMachine</code> or <code>.local</code>. If it still fails, put <code>sudo</code> and a space in front of the command. That runs it as an administrator and asks for your Mac's password, which stays invisible while you type. Or delete that snapshot in Disk Utility.</p>
 <p>On macOS 26 the message can end with <b>Stale NFS file handle</b>, which sounds like trouble with a network drive. It doesn't have to be. We got the same words from <code>thinlocalsnapshots</code> on a test Mac with macOS 26.7 that had no snapshots at all.</p>
@@ -108,4 +108,4 @@
 <h3>Can I turn local snapshots off?</h3>
 <p>Only together with automatic backups. Apple says snapshots are kept <a href="https://support.apple.com/guide/mac-help/about-time-machine-local-snapshots-mh35933/mac">only while those are on</a>. With <b>Manually</b>, your Mac is backed up when you remember to click <b>Back Up Now</b>, and at no other time. If the disk fails, everything since then is gone. Don't make that trade unless another backup runs by itself.</p>
 <p>Leaving a big folder out of your backups doesn't shrink them: a snapshot <a href="https://eclecticlight.co/2026/09/09/take-control-of-snapshots/">always covers the whole volume</a>. If a virtual machine or video projects make yours huge, keep those on another disk that Time Machine doesn't back up, and back it up some other way.</p>
-<p>Snapshots come back every hour, so they're only a quick fix. For space that stays free, look at <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">the bigger things you may not need any more</a>.</p>
+<p>Snapshots come back every hour, so they're only a quick fix. For space that stays free, look at <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">the bigger things you may not need anymore</a>.</p>

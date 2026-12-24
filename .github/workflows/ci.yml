@@ -223,6 +223,8 @@ jobs:
           mkdir -p ci-out/flow-offline
           sandbox-exec -p '(version 1)(allow default)(deny network*)' curl -sS -m 10 -o /dev/null https://www.apple.com 2>&1 | tee ci-out/flow-offline/blocked.txt
           defaults delete app.kipple.Kipple > /dev/null 2>&1 || true
+          # The run above removed the same files, and its entries stay in the Removal Log: start with a fresh one.
+          rm -f "$HOME/Library/Application Support/Kipple/RemovalLog.json"
           set +e
           KIPPLE_FLOW_TEST="$PWD/ci-out/flow-offline" perl -e 'alarm 360; exec @ARGV' sandbox-exec -p '(version 1)(allow default)(deny network*)' \
             "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES > ci-out/flow-offline.log 2>&1

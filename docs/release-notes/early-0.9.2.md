@@ -3,6 +3,7 @@ An early version of Kipple, out before Apple has finished setting up the develop
 New in 0.9.2:
 
 - Attachments you opened in Mail are listed by their own file name, not by a folder code. Kipple also warns that a form you filled in may exist only there.
+- pnpm's store isn't offered for cleaning anymore. Tools you installed with `pnpm add -g` live in it, so Kipple now shows its size and pnpm's own command instead.
 - Old macOS installers: the size in the explanation is up to date.
 
 **Because Apple hasn't checked this version yet, macOS stops it the first time you open it:**

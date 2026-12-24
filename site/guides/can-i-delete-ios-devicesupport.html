@@ -75,7 +75,7 @@
 
 <h2 id="why">Why are there so many?</h2>
 <p>Because Xcode makes one for each model and each version. Apple says the files are <a href="https://developer.apple.com/documentation/xcode/acquiring-operating-system-symbol-information">specific to the iOS release, the model and its processor</a>: even iOS 26 and 26.2 on the same iPhone need separate ones. So every update adds a folder, and the one before it stays. A developer with a single iPhone 12 had <a href="https://dev.to/sujitneoconcepts/how-i-reclaimed-44-gib-47-gb-on-my-256gb-mac-without-breaking-my-flutter-ios-or-web-dev-30ok">three of them, 17.6 GB together</a>: iOS 26.7, 26.7.1 and 27.0.1.</p>
-<p>You may read that iPhones with iOS 17 or later don't use this folder any more. They do, as that last one shows.</p>
+<p>You may read that iPhones with iOS 17 or later don't use this folder anymore. They do, as that last one shows.</p>
 
 <h2 id="again">What happens when you connect the iPhone again?</h2>
 <p>Xcode copies the files for the version that's on it now. The iPhone has to be connected and unlocked. Use a cable: one developer waited <a href="https://hongcheung.com/post/how-to-fix-copying-shared-cache-symbols-from-iphone-taking-too-long/">more than 15 minutes over Wi-Fi</a> and was still at 45%, then finished in a few minutes with a cable.</p>
@@ -83,7 +83,7 @@
 <pre><code>xcodebuild -prepareDeviceSupport -destination "name=My iPhone"</code></pre>
 
 <h2 id="lost">What can't you get back?</h2>
-<p>The files for an iOS version that none of your devices runs any more. For iPhone and iPad, Apple describes only one source: a device with that version on it.</p>
+<p>The files for an iOS version that none of your devices runs anymore. For iPhone and iPad, Apple describes only one source: a device with that version on it.</p>
 <p>You'd notice when you open a crash report file (<code>.ips</code> or <code>.crash</code>) from that version, or read one your app sent you <a href="https://recoursive.com/2024/09/04/symbolicating-MetricKit-crashDiagnostic-MXCrashDiagnostic/">through MetricKit</a>. Lines from Apple's own frameworks then stay numbers. Here's one line with the files and one without, both from <a href="https://developer.apple.com/documentation/xcode/adding-identifiable-symbol-names-to-a-crash-report">Apple's examples</a>:</p>
 <pre><code>UIKitCore   0x1a6cff6ec forwardMethod1 + 108
 UIKitCore   0x00000001b3da6230 0x1b3348000 + 10871344</code></pre>

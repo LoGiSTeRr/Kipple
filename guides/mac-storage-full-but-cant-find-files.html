@@ -30,13 +30,13 @@
 <ol>
 <li>Open <b>System Settings › General › Storage</b> and wait until the numbers stop changing.</li>
 <li>Find the row with the biggest number, and look it up below.</li>
-<li>If that row has an ⓘ, click it. You'll see what's inside, biggest things included.</li>
+<li>If that row has an ⓘ, click it. You'll see what's inside, biggest things included. Only look for now: under Documents, Messages and iOS Files, the Delete button there skips the Trash.</li>
 </ol>
 <div class="gtable"><table>
 <thead><tr><th>Biggest row</th><th>What it really counts</th><th>Where to go</th></tr></thead>
 <tbody>
 <tr><th>Documents</th><td><a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">Everything in your home folder that no other row claims</a>: movies, downloads, Windows in Parallels, a second photo library, even hidden folders</td><td>Click ⓘ, then <b>Large Files</b>, then <b>File Browser</b>. Nothing there? <a href="#home">Show the whole home folder</a></td></tr>
-<tr><th>Applications</th><td>Your apps and, in one developer's test, also <a href="https://github.com/1architect/macspace-releases/issues/35">what they store in your Library</a>. That part isn't in the list you see</td><td>If the apps in the list don't add up to the total, look at <a href="/guides/can-i-delete-application-support-folder">the folder where apps keep their data</a></td></tr>
+<tr><th>Applications</th><td><a href="/guides/which-apps-can-i-delete-on-mac">Your apps</a> and, in one developer's test, also <a href="https://github.com/1architect/macspace-releases/issues/35">what they store in your Library</a>. That part isn't in the list you see</td><td>If the apps in the list don't add up to the total, look at <a href="/guides/can-i-delete-application-support-folder">the folder where apps keep their data</a></td></tr>
 <tr><th>Photos</th><td>One library only, the one Apple calls your System Photo Library</td><td><a href="/guides/photos-library-so-big-with-icloud-photos">Why it stays big with iCloud Photos on</a></td></tr>
 <tr><th>Messages</th><td>Chats, with every picture and video in them</td><td><a href="/guides/can-i-delete-messages-attachments-mac">What deleting them does to your iPhone</a></td></tr>
 <tr><th>Mail</th><td>Emails with their attachments</td><td>Delete old mail <a href="/guides/mac-mail-taking-up-space">with big attachments</a> in Mail. It usually goes from your phone too</td></tr>
@@ -45,9 +45,9 @@
 <tr><th>Music Creation</th><td>Sounds and loops for GarageBand, Logic and MainStage</td><td>Click ⓘ and <a href="/guides/delete-garageband-logic-sound-library">delete them there</a>. You can <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">download them again later</a></td></tr>
 <tr><th>Music, TV, Podcasts, Books</th><td>What you downloaded in those apps</td><td>Click ⓘ, or remove the downloads in the app</td></tr>
 <tr><th>Other Users &amp; Shared</th><td>Other people's accounts, and a folder everybody shares. You can't delete anything from this row</td><td><a href="#users">How to look in there</a></td></tr>
-<tr><th>System Data</th><td>Whatever is left over. It's the one row without an ⓘ</td><td><a href="/guides/why-is-system-data-so-big-on-mac">What people found behind that grey bar</a></td></tr>
+<tr><th>System Data</th><td>Whatever is left over. There's no ⓘ to look inside</td><td><a href="/guides/why-is-system-data-so-big-on-mac">What people found behind that gray bar</a></td></tr>
 <tr><th>Developer</th><td>Part of what Xcode keeps</td><td><a href="/guides/how-to-delete-old-ios-simulators">Remove old iOS simulators</a>. Most of their space may sit in System Data</td></tr>
-<tr><th>macOS</th><td>The system itself, with Apple Intelligence</td><td>Leave it. Only <a href="/guides/apple-intelligence-storage-macos-27">the Apple Intelligence part</a> is up to you</td></tr>
+<tr><th>macOS</th><td>The system itself, with Apple Intelligence</td><td>Leave it. On macOS 15 and 26 you can turn off Apple Intelligence. On macOS 27 there's no switch for it, and <a href="/guides/apple-intelligence-storage-macos-27">you may get only part of its space back</a></td></tr>
 <tr><th>Trash</th><td>Things you deleted that still take up space</td><td>Look through it once more, then empty it</td></tr>
 </tbody>
 </table></div>
@@ -59,7 +59,7 @@
 <ol>
 <li>In Finder, choose <b>Go › Home</b>, then <b>View › as List</b>.</li>
 <li>Choose <b>View › Show View Options</b>. Tick <b>Calculate all sizes</b> and <a href="https://support.apple.com/guide/mac-help/library-folder-glos5b6dba24/mac"><b>Show Library Folder</b></a>. Then click <a href="https://support.apple.com/guide/mac-help/change-folders-displayed-finder-mac-mchldaafb302/mac"><b>Use as Defaults</b></a>, so other lists show sizes too.</li>
-<li>Press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). Now you also see the folders whose names start with a dot.</li>
+<li>Press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the period). Now you also see the folders whose names start with a dot.</li>
 <li>Click <b>Size</b> at the top until the biggest is first. Two dashes mean there's no number yet, so give a big folder time.</li>
 <li>Open the biggest one and look again. A few levels down there's usually a name you know.</li>
 </ol>
@@ -84,11 +84,14 @@
 <tr><th>Windows or another system in a virtual machine</th><td><a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/advanced-topics/working-with-virtual-machines/about-virtual-machines/set-where-virtual-machines-are-stored">Parallels</a>: a folder called Parallels in your home folder, or in Shared. VMware Fusion: <a href="https://web.archive.org/web/20231107014558/https://docs.vmware.com/en/VMware-Fusion/12/com.vmware.fusion.using.doc/GUID-ECE9C823-8EE2-44AB-A72B-3C37B76F5193.html">one called Virtual Machines</a>. UTM: <a href="/guides/is-it-safe-to-delete-containers-folder-mac">Library › Containers</a></td><td>One file of many gigabytes, named after a system</td><td>Remove it in the app, once you've saved your files out of it. Everything inside goes with it</td></tr>
 <tr><th>iMovie and Final Cut Pro</th><td>Movies, as one item such as iMovie Library</td><td>You edited holiday videos once</td><td><a href="https://support.apple.com/en-us/102186">Move the library to an external disk</a>. Before that, <a href="/guides/imovie-final-cut-library-too-big#inside">delete what the app can make again</a></td></tr>
 <tr><th>Adobe's video apps</th><td>Library › Application Support and Caches</td><td>You use Premiere Pro or After Effects</td><td><a href="/guides/is-adobe-media-cache-safe-to-delete">Empty the media cache</a></td></tr>
+<tr><th>Lightroom Classic</th><td>Pictures, a folder that ends in Previews.lrdata</td><td>You edit photos with it</td><td><a href="/guides/can-i-delete-lightroom-previews-mac">The previews can go</a>. The two catalog files beside them can't</td></tr>
 <tr><th>DaVinci Resolve</th><td>A folder called CacheClip, often in Movies</td><td>You edited or colored video with it</td><td><a href="/guides/davinci-resolve-cache-mac">Clear the render cache</a>, project by project</td></tr>
 <tr><th>AI models</th><td>Hidden folders such as <code>.ollama</code> and <code>.lmstudio</code></td><td>Somebody tried a chatbot that runs on the Mac</td><td><a href="/guides/delete-ai-models-on-mac">Remove a model the right way</a></td></tr>
 <tr><th>GarageBand and Logic</th><td>The shared Library, not yours</td><td>You deleted GarageBand and <a href="https://talk.macpowerusers.com/t/44213">the space didn't come back</a></td><td><a href="/guides/delete-garageband-logic-sound-library#remove">Storage settings, Music Creation</a></td></tr>
 <tr><th>Games</th><td>Steam: Library › Application Support. Epic and Unreal Engine: <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/offline-installer-of-unreal-engine">Epic Games, in Shared</a></td><td>You play, or a child does</td><td>Uninstall games in the launcher, not in Finder. <a href="/guides/steam-games-taking-up-space-mac">With Steam, check your saves first</a></td></tr>
 <tr><th>Podcasts</th><td>Library › Group Containers</td><td>The app shows no downloads, but someone found <a href="https://news.ycombinator.com/item?id=47237939">about 250 GB</a></td><td><a href="/guides/can-i-delete-group-containers-mac">What to do with the Podcasts folder</a></td></tr>
+<tr><th>Chrome, Edge, Safari</th><td>Library › Application Support, Caches and Containers</td><td>You have several profiles, or work in web apps all day</td><td><a href="/guides/chrome-safari-taking-up-space-mac">Find out which part is big</a> and remove only that</td></tr>
+<tr><th>Slack, Teams, Discord, Spotify</th><td>Library › Application Support, Caches and Containers</td><td>One of them is always open</td><td><a href="/guides/clear-slack-teams-discord-spotify-cache-mac">Clear the cache the way each app wants it</a></td></tr>
 <tr><th>OneDrive, Google Drive, Dropbox</th><td>Library › CloudStorage</td><td>You stopped using one. A forgotten OneDrive folder in Library held <a href="https://forums.macrumors.com/threads/very-large-library-folder.2235165/">about 100 GB</a></td><td><a href="/guides/onedrive-google-drive-dropbox-mac-storage">Keep files online only</a>. Don't delete them in Finder while you're signed in: that deletes them online too. If you've left the service, check on its website that everything is there first</td></tr>
 <tr><th>Tools for programmers</th><td>Library › Developer, and Docker in Containers</td><td>Xcode or Docker is installed</td><td>Xcode makes its build files again. <a href="/guides/why-is-xcode-taking-up-so-much-space">Archives of your own apps</a> and the data in Docker don't come back<span data-when-live="what-can-developers-delete-on-mac">. <a href="/guides/what-can-developers-delete-on-mac">What a developer can delete</a></span></td></tr>
 <tr><th>Moving wallpapers</th><td>One folder in your Library, one in the shared one</td><td>Your lock screen shows landscapes that move</td><td><a href="/guides/mac-wallpaper-videos-taking-up-space">Find both and stop them coming back</a></td></tr>

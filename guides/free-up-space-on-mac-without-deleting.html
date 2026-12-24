@@ -1,0 +1,116 @@
+<!--
+{
+  "title": "Free Up Space on a Mac Without Deleting Anything",
+  "h1": "How to free up space on a Mac <span class=\"ac\">without deleting</span> your files",
+  "description": "Move it, let iCloud keep it, or make it smaller. What each way saves on a Mac, measured, and why zipping your photos and videos gets you nothing.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 17,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Move big things to an external disk, or let iCloud keep the full-size files. Photos, films, games and old iPhone backups are usually the biggest, and all of them can move. Making files smaller helps less than you'd think. In our test, zipping saved nothing on photos and videos, but about 80 percent on tables and plain text. Before any of that, clear what your Mac can make again, such as caches.",
+  "facts": [
+    ["Biggest win", "Photos, films and games <a href=\"#move\">on an external disk</a>"],
+    ["Least work", "<b>Optimize Mac Storage</b>, for <a href=\"#cloud\">Photos and iCloud Drive</a>"],
+    ["Zipping photos", "Saved 0 to 1% <a href=\"#zip\">in our test</a>"],
+    ["Halving an app", "Possible, <a href=\"#apps\">with one line in Terminal</a>"]
+  ],
+  "card": "Three ways to keep everything and still get space: move it, let iCloud hold it, or shrink it. What each one saved in our tests.",
+  "faq": [
+    { "q": "Should Optimize Mac Storage be on or off?", "a": "On, if your disk is small and you're online most of the time. Off, if you work without internet a lot, or want your Time Machine backup to have every photo and file at full size. There are two switches with this name, one in Photos and one for iCloud Drive." },
+    { "q": "Does a bigger iCloud plan give my Mac more space?", "a": "Not by itself. The plan is room at Apple. Your Mac gets space only when full-size files leave it, and for that you need <a href=\"#cloud\">the switches above</a>." },
+    { "q": "Can I compress the whole disk?", "a": "No, macOS has no switch for that. It wouldn't help much either, because photos, videos and music are compressed already." }
+  ],
+  "related": ["what-can-i-delete-on-mac-to-free-up-space", "does-icloud-drive-take-up-space-on-mac", "move-photos-library-to-external-drive-mac", "how-much-free-space-should-a-mac-have"],
+  "checked": "On December 24, 2026, on a test Mac with macOS 26.7.3, we zipped nine kinds of files, made a PDF and a photo smaller with macOS's own tools, and compressed two apps and a folder of code. How much you save depends on your files. Apple's steps are from its current guides for macOS 27.",
+  "cta": { "h": "What could go without touching your files?", "p": "Kipple shows what fills your Mac and marks what comes back by itself. Your own files stay where they are. Looking is free." }
+}
+-->
+<h2 id="ways">What are my options?</h2>
+<div class="gtable"><table>
+<thead><tr><th>Way</th><th>What you get</th><th>The catch</th></tr></thead>
+<tbody>
+<tr><th><a href="#move">External disk</a></th><td>The full size of what you move</td><td>You need the disk at hand, and a second copy somewhere, because disks break</td></tr>
+<tr><th><a href="#cloud">iCloud</a></th><td>Most of what your photos and documents take</td><td>A plan that's big enough, internet, and some patience</td></tr>
+<tr><th>Dropbox, OneDrive, Google Drive</th><td>The full size of the files in them</td><td>You need internet to open them. <a href="/guides/onedrive-google-drive-dropbox-mac-storage#free">How it's done in each</a></td></tr>
+<tr><th><a href="#smaller">Smaller PDFs and photos</a></th><td>About half per file in our test</td><td>A bit of quality</td></tr>
+<tr><th><a href="#zip">Zip files</a></th><td>A lot for text and tables, nothing for photos and videos</td><td>You have to unzip before you can use them</td></tr>
+<tr><th><a href="#apps">Smaller apps</a></th><td>Half the size of two apps we tried</td><td>Terminal, and it lasts until the next update</td></tr>
+</tbody>
+</table></div>
+<p>Some of the space isn't taken by your files at all. Caches, old installers and things already in the Trash can go, and you won't miss them. If you haven't looked there yet, <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">start with that list</a>.</p>
+
+<h2 id="move">What can I move to an external disk?</h2>
+<p>These are often the biggest, and each needs its own way of moving:</p>
+<ul>
+<li><b>Your photo library.</b> Photos can use it from there. The disk has to be in the right format, and <a href="/guides/move-photos-library-to-external-drive-mac">these are the steps</a>.</li>
+<li><b>iMovie and Final Cut libraries.</b> You <a href="/guides/imovie-final-cut-library-too-big#move">drag the whole library over</a> and open it from the disk.</li>
+<li><b>Steam games.</b> Steam moves them itself, so <a href="/guides/steam-games-taking-up-space-mac#disk">you don't download them again</a>.</li>
+<li><b>Old iPhone backups.</b> You can <a href="/guides/can-i-delete-old-iphone-backups-on-mac#move">store them on the disk</a> and bring them back when you need one.</li>
+<li><b>Big apps from the App Store.</b> A setting there <a href="https://support.apple.com/guide/app-store/download-install-large-apps-a-separate-disk-fir06754f864/mac">puts apps over 1 GB on another disk</a>.</li>
+</ul>
+<p>Folders with finished work, films and old downloads are simpler. Drag them to the disk, open a few files there, then put the ones on your Mac in the Trash and empty it. Dragging to another disk makes a copy, so nothing is free before that.</p>
+<p class="gnote gwarn">Apart from those games and backups, leave everything in the Library folder where it is. Apps look for their files there and nowhere else. And once the disk holds the only copy, it needs a backup too.</p>
+
+<h2 id="cloud">How do I let iCloud keep the big files?</h2>
+<p>With two switches that have the same name:</p>
+<ol>
+<li><b>For photos:</b> open Photos, then <b>Photos › Settings › iCloud</b>. Turn on <b>iCloud Photos</b> and select <b>Optimize Mac Storage</b>.</li>
+<li><b>For documents:</b> open <b>System Settings</b>, click your name, then <b>iCloud › Drive</b>, and turn on <b>Optimize Mac Storage</b>.</li>
+</ol>
+<p>Now your Mac may replace full-size files with small stand-ins, once the originals are in iCloud. It does that <a href="https://support.apple.com/guide/mac-help/optimize-storage-space-sysp4ee93ca4/mac">when space is needed</a>, so don't expect a change on the same day. For documents, you can speed it up: Control-click a folder and choose <a href="/guides/does-icloud-drive-take-up-space-on-mac#free"><b>Remove Download</b></a>. For photos there's no such button, and <a href="/guides/photos-library-so-big-with-icloud-photos">sometimes the library doesn't shrink at all</a>.</p>
+<p class="gnote gwarn">Don't confuse this with deleting. What you delete in Photos or put in the Trash from iCloud Drive disappears from iCloud and your iPhone as well.</p>
+
+<h2 id="zip">Does zipping files save space?</h2>
+<p>Only for some. We put different files through <b>Compress</b>, the command you get when you Control-click a file in Finder:</p>
+<div class="gtable"><table>
+<thead><tr><th>Files</th><th class="num">Saved</th><th>Worth it?</th></tr></thead>
+<tbody>
+<tr><th>Photos (JPEG, HEIC, PNG)</th><td class="num">0 to 1%</td><td>No</td></tr>
+<tr><th>Videos</th><td class="num">0%</td><td>No</td></tr>
+<tr><th>PDF files</th><td class="num">6%</td><td>No. <a href="#smaller">There's a better way</a></td></tr>
+<tr><th>Word files</th><td class="num">8%</td><td>No</td></tr>
+<tr><th>Sound recordings (WAV)</th><td class="num">14%</td><td>Hardly</td></tr>
+<tr><th>Tables (CSV)</th><td class="num">74%</td><td>Yes</td></tr>
+<tr><th>Plain text and logs</th><td class="num">83%</td><td>Yes</td></tr>
+</tbody>
+</table></div>
+<p>Photos, videos and Office files are compressed from the start, so there's nothing left to squeeze out. Zipping helps with exported data, logs and old projects full of text. The original stays next to the zip, so you first use more space, and get some back only when you delete the original. Open the zip once before you do.</p>
+
+<h2 id="smaller">How do I make PDFs and photos smaller?</h2>
+<h3>PDFs with scans or photos</h3>
+<ol>
+<li>Open the PDF in <b>Preview</b> and choose <b>File › Export</b>.</li>
+<li>Next to <b>Quartz Filter</b>, choose <a href="https://support.apple.com/guide/preview/reduce-the-size-of-a-pdf-prvw1509/mac"><b>Reduce File Size</b></a>.</li>
+<li>Give it a new name and click <b>Save</b>.</li>
+</ol>
+<p>Our PDF with eight photos went from 11.3 to 6.5 MB. Look at the new file closely before you delete the old one, above all at small print, because the pictures inside lose quality.</p>
+<h3>JPEG photos</h3>
+<p>Since the iPhone 7, <a href="https://support.apple.com/en-us/116944">iPhones take pictures in HEIC</a>, which needs less room than JPEG. Older pictures and those from most cameras are JPEG. You can convert them: select them in Finder, Control-click, and choose <b>Quick Actions › Convert Image</b>, then the format <b>HEIF</b>. A photo of 1.8 MB came out at 0.85 MB in our test. The new pictures land next to the old ones, so nothing is lost if you don't like them.</p>
+<p>Do this with folders of pictures, not with your photo library. And keep the originals of the pictures that matter to you. A conversion costs a little quality, and some programs, above all on older PCs, can't open HEIC.</p>
+<h3>Videos</h3>
+<p>Films from a newer iPhone are compact already. For older ones, open the film in QuickTime Player, choose <b>File › Export As</b> and pick <a href="https://support.apple.com/en-us/116944"><b>Smaller File Size (HEVC)</b></a>. It takes a while, and here too you lose a little quality. If you have a lot of video, an external disk is less work and costs none.</p>
+
+<h2 id="apps">Can I make apps smaller?</h2>
+<p>Yes, some of them. macOS can store a file compressed and unpack it each time it's read, and you won't notice. The command for it, <code>ditto</code>, comes with macOS. <a href="https://keith.github.io/xcode-man-pages/ditto.1.html">Apple made this option for installing system files</a>, but it worked on the apps we tried:</p>
+<div class="gtable"><table>
+<thead><tr><th>What we compressed</th><th class="num">Before</th><th class="num">After</th></tr></thead>
+<tbody>
+<tr><th>Firefox</th><td class="num">556 MB</td><td class="num">246 MB</td></tr>
+<tr><th>VLC</th><td class="num">154 MB</td><td class="num">73 MB</td></tr>
+<tr><th>A folder of code (<code>node_modules</code>)</th><td class="num">404 MB</td><td class="num">177 MB</td></tr>
+</tbody>
+</table></div>
+<p>It took a few seconds. Both apps opened normally afterwards, and macOS still accepted their signatures. Here's how, with Firefox as the example:</p>
+<ol>
+<li>Quit the app.</li>
+<li>Open <b>Terminal</b> and paste this line. It writes a compressed copy to your desktop and doesn't change the app itself.
+<pre><code>ditto --hfsCompression /Applications/Firefox.app ~/Desktop/Firefox.app</code></pre></li>
+<li>Drag the old app from <b>Applications</b> to the Trash, and the copy from your desktop to <b>Applications</b>.</li>
+<li>Open it. If all is well, empty the Trash.</li>
+</ol>
+<p>Expect the next big update to bring back the full size, because it replaces those files. So it's for apps that rarely change, and for old projects you keep but don't work on. We tried it with apps from the makers' websites, not from the App Store. Is it worth the trouble? For one large app and a disk that's nearly full, yes. For ten small ones, no.</p>
+
+<h2 id="first">Where should I start?</h2>
+<p>With the biggest thing you own. Open <b>System Settings › General › Storage</b>. If Photos is at the top, start with iCloud or a disk. If it's Documents, <a href="/guides/find-large-files-on-mac">look for the large files in it</a>. If it's System Data, most of this page won't help you, because <a href="/guides/why-is-system-data-so-big-on-mac">that's mostly not your files</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, helps with the part that isn't yours. It finds caches, leftovers and old installers, and says for each whether it comes back by itself. It doesn't move files to other disks and doesn't compress anything. Looking is free, and moving things to the Trash with it is part of Pro, $27 once.</p>

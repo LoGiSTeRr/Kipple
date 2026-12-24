@@ -109,8 +109,9 @@ final class PowerUserTests: XCTestCase {
         // Videos and photos.
         try home.makeFile("Movies/Vacation/clip.mp4", bytes: kb)
         try home.makeFile("Videos/render.mp4", bytes: kb)
-        // A uv cache and an old installer.
+        // A uv cache, a pnpm store with a tool installed for the whole Mac, and an old installer.
         try home.makeFile(".cache/uv/archive-v0/abc/numpy.so", bytes: kb)
+        try home.makeFile("Library/pnpm/store/v11/links/@/tool/1.0.0/abc/node_modules/tool/cli.js", bytes: kb)
         try home.makeFile("Downloads/OldApp-1.2.dmg", bytes: kb)
         try home.makeFile("Downloads/notes.txt", bytes: kb)
         // An Electron app: caches, and its data beside them.
@@ -182,7 +183,8 @@ final class PowerUserTests: XCTestCase {
         XCTAssertTrue(caches.allSatisfy { $0.bundleID == "com.tinyspeck.slackmacgap" })
         XCTAssertTrue(caches.allSatisfy(\.isSuggested))
 
-        XCTAssertEqual(items("uv-cache").map(\.title), ["uv"], "explained, never moved: uv's docs ask for its own command")
+        XCTAssertEqual(Set(items("uv-cache").map(\.title)), ["uv", "pnpm"], "explained, never moved: each has its own command")
+        XCTAssertFalse(items("package-caches").contains { rel($0.url, home).contains("pnpm/store") }, "global pnpm tools live in it")
         XCTAssertEqual(items("downloads-installers").map(\.title), ["OldApp-1.2"])
         XCTAssertFalse(items("downloads-installers").contains { $0.isSuggested }, "never pre-ticked")
 

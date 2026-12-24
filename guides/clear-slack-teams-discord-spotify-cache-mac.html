@@ -54,7 +54,7 @@
 <p>In the version from the App Store, the command is called <b>Clear Cache and Exit</b>, and you open Slack again yourself. That version also keeps its data in another place, <a href="https://everywherefast.com/blog/slack-cache-location-mac"><code>~/Library/Containers/com.tinyspeck.slackmacgap</code></a>.</p>
 <p class="gnote gwarn">Right below it is <b>Reset App Data…</b>. That signs you out of every workspace. Don't use it for space, only when Slack is broken and you know how to get back in everywhere.</p>
 <h3 id="slack-hand">What if Slack won't open?</h3>
-<p>Quit it, open its folder and move <code>Cache</code>, <code>Code Cache</code>, <code>GPUCache</code> and <code>Service Worker</code> to the Trash. Leave the rest, above all <code>Cookies</code>, <code>Local Storage</code> and <code>IndexedDB</code>. They hold your sign-in and what Slack remembers on this Mac.</p>
+<p>Quit it, open its folder and move <code>Cache</code>, <code>Code Cache</code> and <code>GPUCache</code> to the Trash. In the folder <code>Service Worker</code> there's one more, <code>CacheStorage</code>, and it can go too. Leave the rest, above all <code>Cookies</code>, <code>Local Storage</code> and <code>IndexedDB</code>. They hold your sign-in and what Slack remembers on this Mac.</p>
 
 <h2 id="discord">Why is Discord's folder so big?</h2>
 <p>Because Discord itself is in it. The Discord in your Applications folder is now only a small starter of 18 MB. The first time you open it, it puts the real app in <code>~/Library/Application Support/discord</code>, right beside the cache. These are the folders worth knowing, as we found them after one start:</p>
