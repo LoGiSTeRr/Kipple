@@ -1,0 +1,198 @@
+2026-12-24 21:54:23.012 Kipple[14659:44628] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/app.kipple.Kipple.savedState
+screenshot renderer starting: /Users/runner/work/Kipple/Kipple/out/screens
+rendering…
+building sample data
+sample data ready: 43 culprits
+02-scanning-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 02-scanning-light
+03-results-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 03-results-free-light
+04-emergency-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04-emergency-pro-light
+04b-storage-cleaned-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04b-storage-cleaned-light
+04e-storage-compact-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04e-storage-compact-light
+13b-settings-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13b-settings-free-light
+13-settings-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13-settings-light
+17-tidy-read-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 17-tidy-read-light
+18-tidy-ready-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18-tidy-ready-light
+20-history-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 20-history-light
+24-ai-storage-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24-ai-storage-pro-light
+24b-ai-storage-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b-ai-storage-free-light
+24f-ai-results-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24f-ai-results-light
+24j-ai-settings-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24j-ai-settings-light
+25-unknown-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25-unknown-pro-light
+25b-unknown-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25b-unknown-free-light
+02-scanning-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 02-scanning-dark
+03-results-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 03-results-free-dark
+04-emergency-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04-emergency-pro-dark
+04b-storage-cleaned-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04b-storage-cleaned-dark
+04e-storage-compact-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04e-storage-compact-dark
+13b-settings-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13b-settings-free-dark
+13-settings-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13-settings-dark
+17-tidy-read-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 17-tidy-read-dark
+18-tidy-ready-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18-tidy-ready-dark
+20-history-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 20-history-dark
+24-ai-storage-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24-ai-storage-pro-dark
+24b-ai-storage-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b-ai-storage-free-dark
+24f-ai-results-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24f-ai-results-dark
+24j-ai-settings-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24j-ai-settings-dark
+25-unknown-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25-unknown-pro-dark
+25b-unknown-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25b-unknown-free-dark
+done

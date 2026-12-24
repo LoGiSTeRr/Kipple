@@ -1,0 +1,2 @@
+Kipple 0.9.2 (902) from 4a85073: success
+a643c11ff8745496dec84ce9c6d999ef6836eb19698c1c70bbd9351bbad5e4dc  out/Kipple.dmg

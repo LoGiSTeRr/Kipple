@@ -1,0 +1,16 @@
+CFBundleShortVersionString: 0.9.2
+CFBundleVersion: 902
+CFBundleIdentifier: app.kipple.Kipple
+LSMinimumSystemVersion: 14.0
+SUFeedURL: https://kippleclean.app/appcast.xml
+KippleLicenseServer: https://license.kippleclean.app
+Executable=/Applications/Kipple.app/Contents/MacOS/Kipple
+Identifier=app.kipple.Kipple
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20400 size=91626 flags=0x2(adhoc) hashes=2857+3 location=embedded
+Signature=adhoc
+Info.plist entries=34
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=13
+Internal requirements count=0 size=12
+running after 15 s, CPU 0.0%

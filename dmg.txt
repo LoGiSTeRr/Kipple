@@ -1,0 +1,8 @@
+window: drag to Applications, with the first-open steps
+total 32
+drwxr-xr-x  6 runner  staff    272 Dec 24 21:52 .
+drwxrwxrwt  5 root    wheel    160 Dec 24 21:52 ..
+drwxr-xr-x  3 runner  staff    102 Dec 24 21:51 .background
+-rw-r--r--@ 1 runner  staff  10244 Dec 24 21:52 .DS_Store
+lrwxr-xr-x  1 runner  staff     13 Dec 24 21:51 Applications -> /Applications
+drwxr-xr-x  3 runner  staff    102 Dec 24 21:51 Kipple.app
