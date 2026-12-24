@@ -28,11 +28,15 @@ go() { shot "$1"; "$UI" press Finder "^Rename$"; sleep 3; now; shot "$1-after"; 
 
 index() { fresh; ren; pick "Format"; "$UI" popup Finder "^Name and (Index|Counter|Date)" "Name and Index" | tail -1; sleep 1; go index; "$UI" key 6 c; sleep 3; echo "after Command-Z:"; ls -1 "$P"; }
 counter() { fresh; ren; pick "Format"; "$UI" popup Finder "^Name and (Index|Counter|Date)" "Name and Counter" | tail -1; sleep 1; go counter; }
-order() { fresh; ren "modification date"; shot order-list; pick "Format"; "$UI" popup Finder "^Name and (Index|Counter|Date)" "Name and Index" | tail -1; sleep 1; go order; }
-replace() { fresh; ren; pick "Replace Text"; "$UI" type "IMG_"; "$UI" key 48; "$UI" type "Rome 2023 "; sleep 1; go replace; }
-add() { fresh; ren; pick "Add Text"; "$UI" type "Rome "; sleep 1; go add; }
+order() { # sorted by date, newest first or oldest first: which photo becomes number 1?
+  fresh; touch -t 202606010801 "$P/IMG_0001.MOV"; touch -t 202606010803 "$P/IMG_0003.MOV"; touch -t 202606010802 "$P/DSC_0004.NEF" "$P/DSC_0004.xmp"
+  for t in 1 2; do rm -rf "$W/keep"; cp -Rp "$P" "$W/keep"; fin "close windows" >/dev/null; open "$P"; sleep 3; fin "set current view of front Finder window to list view"; sleep 1; for k in $(seq 1 $t); do "$UI" press Finder "^Date Modified"; sleep 2; done
+    "$UI" key 0 c; sleep 1; shot "order-list-$t"; "$UI" menu Finder "^Rename" >/dev/null; sleep 2; pick "Format"; "$UI" popup Finder "^Name and (Index|Counter|Date)" "Name and Index" | tail -1; sleep 1; echo "sorted by date, header clicked $t times"; go "order-$t"; rm -rf "$P"; cp -Rp "$W/keep" "$P"; done; }
+words2() { "$UI" key 48; sleep 1; "$UI" type "$1"; sleep 1; }
+replace() { fresh; ren; pick "Replace Text"; "$UI" type " "; words2 "Rome 2023 "; words2 "IMG_"; go replace; }
+add() { fresh; ren; pick "Add Text"; "$UI" type " "; words2 " Rome"; go add; }
 clash() { # one name is taken already
-  fresh; ren; pick "Replace Text"; "$UI" type "IMG_0001"; "$UI" key 48; "$UI" type "IMG_0002"; sleep 1; go clash; "$UI" texts Finder | grep -i -E "already|name|choose|taken|OK" | head -8; "$UI" key 53; }
+  fresh; ren; pick "Replace Text"; "$UI" type " "; words2 "IMG_0002"; words2 "IMG_0001"; go clash; "$UI" texts Finder | grep -i -E "already|taken|choose|in use|AXButton" | head -12; "$UI" key 53; }
 exif() { fresh; cd "$P" || return; exiftool '-FileName<DateTimeOriginal' -d '%Y-%m-%d %H.%M.%S%%-c.%%e' . 2>&1; now
   fresh; cd "$P" || return; echo "--- with the file that belongs to it"; exiftool -ext heic -ext jpg '-FileName<DateTimeOriginal' -d '%Y-%m-%d %H.%M.%S%%-c.%%e' . 2>&1; now; }
 photos_names() { mdls -name kMDItemContentCreationDate -name kMDItemFSContentChangeDate -name kMDItemFSCreationDate "$P/IMG_0001.HEIC" 2>/dev/null; }
@@ -40,5 +44,5 @@ same() { # two photos taken in the same second
   fresh; one IMG_0005.HEIC "2023:07:14 10:22:31" 202606010809; one IMG_0006.HEIC "2023:07:14 10:22:31" 202606010810; cd "$P" || return; exiftool -ext heic '-FileName<DateTimeOriginal' -d '%Y-%m-%d %H.%M.%S%%-c.%%e' . 2>&1; ls -1; }
 
 echo "# Lab results, renaming many files on macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d) ${GITHUB_SHA::7}" > "$OUT"
-for n in prepare index counter order replace add clash exif same; do echo "== $n $(date +%T)"; { echo; echo "## $n"; $n 2>&1; } | tee -a "$OUT"; cd "$SRC"; done
+for n in prepare order replace add clash; do echo "== $n $(date +%T)"; { echo; echo "## $n"; $n 2>&1; } | tee -a "$OUT"; cd "$SRC"; done
 for f in "$SHOTS"/*.png; do sips -Z 1500 "$f" >/dev/null 2>&1; done
