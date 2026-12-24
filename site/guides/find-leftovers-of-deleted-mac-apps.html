@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find Leftover Files of Deleted Mac Apps</title>
+  <meta name="description" content="We deleted 13 popular apps and looked at what stayed: 4 GB, nearly all of it in five folders. How to find yours, and how to tell if one can go.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/find-leftovers-of-deleted-mac-apps">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Find Leftover Files of Deleted Mac Apps">
+  <meta property="og:description" content="We deleted 13 popular apps and looked at what stayed: 4 GB, nearly all of it in five folders. How to find yours, and how to tell if one can go.">
+  <meta property="og:url" content="https://kippleclean.app/guides/find-leftovers-of-deleted-mac-apps">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/find-leftovers-of-deleted-mac-apps.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to find what deleted apps left on your Mac","description":"We deleted 13 popular apps and looked at what stayed: 4 GB, nearly all of it in five folders. How to find yours, and how to tell if one can go.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/find-leftovers-of-deleted-mac-apps.jpg","mainEntityOfPage":"https://kippleclean.app/guides/find-leftovers-of-deleted-mac-apps","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How to find what deleted apps left on your Mac","item":"https://kippleclean.app/guides/find-leftovers-of-deleted-mac-apps"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do leftovers slow down my Mac?","acceptedAnswer":{"@type":"Answer","text":"Files that only lie there don't. A part that still starts with your Mac can, and you can switch that off. If your disk is nearly full, a big leftover matters too."}},{"@type":"Question","name":"Can I just install the app again to remove it properly?","acceptedAnswer":{"@type":"Answer","text":"Yes, and it's often the easiest way. Install it from its maker, don't sign in, and use its own uninstaller. If it has none, AppCleaner finds what belongs to it."}},{"@type":"Question","name":"Why did the app remember me when I installed it again?","acceptedAnswer":{"@type":"Answer","text":"Because its folder was still in your Library, with your settings and often your sign-in. That's the good side of leftovers. If you might come back to an app, keep its folder."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#safe">Is it safe to delete?</a></p>
+    <h1>How to find what deleted apps <span class="ac">left on your Mac</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#how-much">What do apps leave behind?</a><a href="#find">How do I find them?</a><a href="#sure">Is it really a leftover?</a><a href="#delete">How do I delete them safely?</a><a href="#start">Is a deleted app still running something?</a><a href="#tools">Can an app find them for me?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Look in the Library folder of your home folder, and sort by size. When you drag an app to the Trash, its data stays there. We deleted 13 popular apps and 4 GB were left, 95 percent of it in only five folders. So look for the few big ones in Application Support and Caches, and ignore the many tiny files. Before you delete a folder, make sure that nothing else uses it and that nothing of yours is inside.</p></div>
+    <dl class="gfacts"><div><dt>Where most of it is</dt><dd>Application Support and Caches, in your Library</dd></div><div><dt>How much</dt><dd>4 GB from 13 apps in our test</dd></div><div><dt>Worth your time</dt><dd>Only the big folders</dd></div><div><dt>Don't touch</dt><dd>Names that start with com.apple</dd></div></dl>
+
+<h2 id="how-much">What do apps leave behind?</h2>
+<p>We installed 13 popular apps on a test Mac with macOS 26.7.3, opened each one for less than a minute without signing in, put it in the Trash and emptied that. This is what stayed:</p>
+<div class="gtable"><table>
+<thead><tr><th>App we deleted</th><th>What it left</th><th>Where the big part was, in <code>~/Library</code></th></tr></thead>
+<tbody>
+<tr><th data-th="App we deleted">Visual Studio Code</th><td data-th="What it left">1.37 GB</td><td data-th="Where the big part was, in ~/Library"><code>Caches/<wbr>com.<wbr>microsoft.<wbr>VSCode.<wbr>ShipIt</code>, an update it had downloaded</td></tr>
+<tr><th data-th="App we deleted">Steam</th><td data-th="What it left">888 MB</td><td data-th="Where the big part was, in ~/Library"><code>Application Support/<wbr>Steam</code>. Most of the program is in there, and later your games</td></tr>
+<tr><th data-th="App we deleted">Discord</th><td data-th="What it left">853 MB</td><td data-th="Where the big part was, in ~/Library"><code>Application Support/<wbr>discord</code>. The app we deleted was only 18 MB</td></tr>
+<tr><th data-th="App we deleted">Notion</th><td data-th="What it left">548 MB</td><td data-th="Where the big part was, in ~/Library"><code>Application Support/<wbr>Notion</code></td></tr>
+<tr><th data-th="App we deleted">Signal</th><td data-th="What it left">156 MB</td><td data-th="Where the big part was, in ~/Library"><code>Application Support/<wbr>Signal</code>. Once you've signed in, your messages are in there too</td></tr>
+<tr><th data-th="App we deleted">Spotify</th><td data-th="What it left">98 MB</td><td data-th="Where the big part was, in ~/Library"><code>Caches/<wbr>com.<wbr>spotify.<wbr>client</code></td></tr>
+<tr><th data-th="App we deleted">Dropbox, Figma, Slack</th><td data-th="What it left">39, 23 and 10 MB</td><td data-th="Where the big part was, in ~/Library">A folder with the app's name in Application Support</td></tr>
+<tr><th data-th="App we deleted">Zoom, Telegram, WhatsApp</th><td data-th="What it left">4 to 6 MB each</td><td data-th="Where the big part was, in ~/Library">Nothing big, but 15 to 22 files and folders each</td></tr>
+<tr><th data-th="App we deleted">VLC</th><td data-th="What it left">Nearly nothing</td><td data-th="Where the big part was, in ~/Library">Two tiny files</td></tr>
+</tbody>
+<caption>Measured on December 24, 2026. Files that macOS or Safari made meanwhile aren't counted.</caption>
+</table></div>
+<p>Together that's 4 GB in 112 places, and five folders hold 95 percent of it. So don't chase every file: find the big folders, and you're nearly done. After months of real use they'd be bigger, because chats, games and downloads go there as well.</p>
+
+<h2 id="find">How do I find them?</h2>
+<h3 id="big">You don't remember which apps you had</h3>
+<p>Start with size. That's what gives you space back, and it's the shortest list.</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, type <code>~/<wbr>Library/<wbr>Application Support</code> and press Return.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>. Click <b>Size</b> to put the biggest first. The sizes take a few minutes to appear.</li>
+<li>Go down the list to about 100 MB, and ask for each folder: do I still have this app? The smaller ones aren't worth the risk of being wrong.</li>
+<li>Do the same in <code>~/<wbr>Library/<wbr>Caches</code>, then in <code>~/<wbr>Library/<wbr>Containers</code> and <code>~/<wbr>Library/<wbr>Group Containers</code>. Apps from the App Store keep their files in the last two.</li>
+</ol>
+<p>A name you can't place? Here's <a href="/guides/what-is-this-folder-on-my-mac#find">how to find out whose folder it is</a>.</p>
+
+<h3 id="name">You know the app's name</h3>
+<p>Many guides tell you to search Library in Finder. That misses a lot: Finder skips system folders, and the setting that included them <a href="https://forums.macrumors.com/threads/after-updating-to-sequoia-finder-does-not-find-system-files-anymore.2445615/">has stopped working for people since macOS 15</a>. Terminal searches all of it. Put your app's name in place of slack:</p>
+<pre><code>find ~/Library /Library -maxdepth 2 -iname "*slack*" 2>/dev/null</code></pre>
+<p>This only looks and prints a list. It deletes nothing. It goes two folders deep, which is where apps put theirs.  To open a folder from the list, copy its path, choose <b>Go › Go to Folder…</b> in Finder and paste it there.</p>
+<p>This would have found the big folder of 12 of our 13 apps. The one it misses is Visual Studio Code, which calls itself <code>VSCode</code> in one place and <code>Code</code> in another. So try short names and the maker's name too.</p>
+<p>If you want to be sure, look the app up on <a href="https://formulae.brew.sh/cask/">Homebrew</a>, a site many people install Mac apps from. On the app's page, click the link next to <b>Cask code</b>. Under <code>zap trash:</code> is a list of the places this app writes to, kept up by volunteers. You don't need to install Homebrew for that. For all 13 apps, the biggest leftover was on that list.</p>
+
+<h3 id="again">You want it gone without searching</h3>
+<p>Install the app again, from its maker or the App Store, and remove it the proper way. If it comes with <a href="https://support.apple.com/en-us/102610">an uninstaller, that's the best way</a>, says Apple. If not, drop it on <a href="https://freemacsoft.net/appcleaner/">AppCleaner</a>, which is free: it shows what belongs to the app, and you delete all of it together. This works for old leftovers too, because the names are the same.</p>
+
+<h2 id="sure">Is it really a leftover?</h2>
+<p>A folder without an app isn't always one. Three questions, and you want a yes to each:</p>
+<ol>
+<li><b>Is the app really gone?</b> Search for it with Spotlight. It may be in another folder, on an external disk, or have a new name. <code>Code</code> belongs to Visual Studio Code.</li>
+<li><b>Is nothing else from the same maker left?</b> Folders like <code>Google</code>, <code>Adobe</code> and <code>Microsoft</code> are shared. If you deleted Google Drive but use Chrome, that folder is still in use.</li>
+<li><b>Has nothing inside changed for a while?</b> Three months is a good rule. Look at the dates of the files inside, not of the folder. A file from last week means something still writes there.</li>
+</ol>
+<p>And one about you: <b>is there anything in it you made?</b> Some apps keep the only copy of your things in Library: messages, notes, game progress, a wallet. Look inside before you decide. Here are <a href="/guides/can-i-delete-application-support-folder">the folders where that happens most</a>.</p>
+
+<h2 id="delete">How do I delete them safely?</h2>
+<ol>
+<li>Drag the folder to the Trash. Only that one, never the folder around it.</li>
+<li>Use your Mac for a week. If an app complains or forgets its settings, open the Trash, select the folder and choose <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac"><b>File › Put Back</b></a>.</li>
+<li>Empty the Trash. The space comes back now, not before.</li>
+</ol>
+<p>Leave everything that starts with <code>com.apple</code>. It belongs to macOS, even if you've never heard of the name.</p>
+
+<h2 id="start">Is a deleted app still running something?</h2>
+<p>Some apps install a small helper that starts with your Mac, and it can outlive the app. This is the only kind of leftover that does something, so check it even if you don't need the space.</p>
+<p>Open <b>System Settings › General › <a href="https://support.apple.com/guide/mac-help/mtusr003/mac">Login Items &amp; Extensions</a></b>. Look through the list of what may run in the background, and switch off what belongs to an app you no longer have. You <a href="https://eclecticlight.co/2025/12/03/manage-login-and-background-items/">can only switch things off there</a>, not remove them.</p>
+<p>To remove one, open these three folders with <b>Go › Go to Folder…</b> and look for a file with the app's name or its maker's. Move that file to the Trash, and restart:</p>
+<ul>
+<li><code>~/<wbr>Library/<wbr>LaunchAgents</code></li>
+<li><code>/<wbr>Library/<wbr>LaunchAgents</code></li>
+<li><code>/<wbr>Library/<wbr>LaunchDaemons</code></li>
+</ul>
+<p>The last two want your password. In our test, three of the 13 apps left something that could still start: Zoom a service with administrator rights, Dropbox its updater, and Figma a helper app inside its folder in Application Support.</p>
+
+<h2 id="tools">Can an app find them for me?</h2>
+<p>Only partly. It has to guess that an app is gone and that a folder was its own, and a careful tool leaves out what it isn't sure of. We let two tools look for the leftovers above, after setting their dates back by six months. A third isn't made for that:</p>
+<ul>
+<li><b>Mole 1.77</b>, a free cleaner for Terminal, listed two of the 112 places as leftovers, 193 KB together. Another part of it would have cleared 522 MB from Notion's folder, as a cache. Here's <a href="/guides/is-mole-safe-on-mac">what else it does</a>.</li>
+<li><b>Pearcleaner 5.4.3</b> has a search for this. Its Terminal version gave us nothing in two and a half minutes, so we can't judge it. Its maker has <a href="https://github.com/alienator88/Pearcleaner">put the project on hold</a>.</li>
+<li><b>AppCleaner</b> is made for apps you still have. That's why the <a href="#again">trick with installing again</a> helps.</li>
+</ul>
+<p>So for old leftovers, your own look at the biggest folders beats all three. For the next app you delete, use an uninstaller from the start.</p>
+<p class="gnote"><b>We make Kipple,</b> so judge for yourself. It lists folders in Application Support and Containers whose app it can't find and that haven't changed in 90 days, once they come to 50 MB together. It only knows them by names like <code>com.<wbr>company.<wbr>app</code>. None of the big folders in our test has such a name in those two places, so its list of leftovers would have been empty too. It does show big folders in Caches, whether the app is still there or not. Looking is free. Moving things to the Trash with it costs $27 once.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Do leftovers slow down my Mac?</summary><p>Files that only lie there don't. A part that still starts with your Mac can, and <a href="#start">you can switch that off</a>. If your disk is nearly full, a big leftover matters too.</p></details>
+      <details><summary>Can I just install the app again to remove it properly?</summary><p>Yes, and it's often the easiest way. Install it from its maker, don't sign in, and use its own uninstaller. If it has none, <a href="#again">AppCleaner finds what belongs to it</a>.</p></details>
+      <details><summary>Why did the app remember me when I installed it again?</summary><p>Because its folder was still in your Library, with your settings and often your sign-in. That's the good side of leftovers. If you might come back to an app, keep its folder.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we installed 13 apps with Homebrew on a rented test Mac with macOS 26.7.3, opened each for about 40 seconds, moved it to the Trash with Finder (Zoom by hand) and emptied the Trash. We compared the places apps write to before and after, and left out what belongs to macOS and Safari. An app you've used for years leaves more. The search line and Homebrew's lists were compared with those results on paper. So was Kipple's rule. We didn't try AppCleaner or the way over installing again.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Looking for space, not for leftovers?</b><p>Kipple shows the big things on your Mac, such as caches and iPhone backups, and says which can go. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/what-is-this-folder-on-my-mac"><b>What is this folder on my Mac, and can I delete it?</b><span>Whose is it, and can it go? Five quick checks for any folder, and an A to Z of more than 60 names with a verdict for each.</span></a>
+      <a class="gcard" href="/guides/is-it-safe-to-delete-containers-folder-mac"><b>Is it safe to delete the Containers folder?</b><span>It looks like a cache and it isn't. How to find the app that fills it, what to clean instead and which folders can go.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-group-containers-mac"><b>Can I delete Group Containers on a Mac?</b><span>Whose folder is UBF8T346G9.Office? The big ones by name, what each holds, what comes back and how to shrink it safely.</span></a>
+      <a class="gcard" href="/guides/do-you-need-a-mac-cleaner"><b>Do you need a Mac cleaner?</b><span>Most Macs don't. When one helps, what a well-known one once deleted by mistake, and five checks to run before you let any of them near your files.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
