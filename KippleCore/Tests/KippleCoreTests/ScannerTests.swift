@@ -92,6 +92,32 @@ final class ScannerTests: XCTestCase {
         XCTAssertNotNil(resolved.result.items.first?.modified)
     }
 
+    /// On a test Mac with 13 deleted apps, none of the big folders had a bundle ID for a name.
+    func testLeftoversWithAnOrdinaryFolderName() throws {
+        let home = try TempHome()
+        let old = Date().addingTimeInterval(-120 * 86_400)
+        func plant(_ path: String, _ date: Date) throws {
+            try home.makeFile("Library/\(path)/data.bin", bytes: 1_000)
+            for p in ["Library/\(path)/data.bin", "Library/\(path)"] {
+                try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: home.path(p).path)
+            }
+        }
+        for name in ["Slack", "discord", "Notion", "Code", "Figma", "Signal", "Steam", "Google", "My Notes"] {
+            try plant("Application Support/\(name)", old)
+        }
+        try plant("Application Support/Spotify", Date())  // deleted last week
+        try plant("Containers/Todoist", old)              // not where such a name means anything
+        let culprit = Culprit(id: "l", name: "L", summary: "s", risk: .review, detector: .leftovers,
+                              paths: ["~/Library/Application Support", "~/Library/Containers"])
+        let installed = InstalledAppIndex(bundleIDs: ["com.microsoft.VSCode", "com.figma.other"],
+                                          bundleIDsByName: ["Figma": "com.figma.other"])
+        let items = DiskScanner.resolveLeftovers(culprit, env: env(home, fda: true), installed: installed, claimed: []).result.items
+        XCTAssertEqual(items.map(\.title).sorted(), ["Discord", "Notion", "Slack"],
+                       "not the installed ones (Code by ID, Figma by name), not the only copy of someone's messages or saved games")
+        XCTAssertEqual(items.first { $0.title == "Discord" }?.bundleID, "com.hnc.Discord")
+        XCTAssertFalse(items.contains(where: \.isSuggested))
+    }
+
     func testAFolderWithAFreshFileDeepInsideIsNotALeftover() throws {
         let home = try TempHome()
         let old = Date().addingTimeInterval(-200 * 86_400)

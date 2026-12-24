@@ -365,11 +365,13 @@ public final class DiskScanner: Sendable {
             for url in PathPattern.expand(pattern, home: env.home).urls {
                 for kid in PathPattern.children(of: url).urls {
                     let name = kid.lastPathComponent
-                    guard InstalledAppIndex.looksLikeBundleID(name),
+                    // "Slack", "discord", "Notion": the big ones have an ordinary name (only in Application Support).
+                    let known = url.lastPathComponent == "Application Support"
+                        ? LeftoverFolders.deletedApp(folder: name, installed: installed) : nil
+                    guard known != nil || (InstalledAppIndex.looksLikeBundleID(name) && !installed.isInstalled(name)),
                           !name.lowercased().hasPrefix("com.apple."),
                           !claimed.contains(kid.path),
-                          !isExcluded(kid, culprit: culprit, home: env.home),
-                          !installed.isInstalled(name) else { continue }
+                          !isExcluded(kid, culprit: culprit, home: env.home) else { continue }
                     var modified = modificationDate(kid)
                     // Recently used folders are probably still used by something (a helper, a CLI).
                     if let modified, modified > cutoff { continue }
@@ -382,12 +384,12 @@ public final class DiskScanner: Sendable {
                         modified = max(modified ?? deep, deep)
                     }
                     // Second opinion: macOS knows the app somewhere Kipple didn't look (another drive, a custom folder).
-                    if installed.asksSystem && InstalledAppIndex.knownToSystem(name) { continue }
+                    if installed.asksSystem && (known?.bundleIDs ?? [name]).contains(where: InstalledAppIndex.knownToSystem) { continue }
                     // The row shows the date once, from `modified` ("changed 29 Jul 2022").
                     // Which part of the Library it's in, so "com.vendor.app" has some context.
                     let place = url.lastPathComponent == "Containers" ? "App container" : url.lastPathComponent
-                    items.append(ScanItem(id: kid.path, title: name, subtitle: place, url: kid,
-                                          bundleID: name, modified: modified, isSuggested: false))
+                    items.append(ScanItem(id: kid.path, title: known?.name ?? name, subtitle: place, url: kid,
+                                          bundleID: known?.bundleIDs.first ?? name, modified: modified, isSuggested: false))
                 }
             }
         }
