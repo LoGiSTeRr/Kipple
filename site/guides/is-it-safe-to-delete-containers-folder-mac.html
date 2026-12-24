@@ -55,7 +55,7 @@
   </header>
 
   <div class="gcols">
-  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#what-is-the-containers-folder">What is the Containers folder?</a><a href="#which-app-is-taking-the-space">Which app is taking the space?</a><a href="#what-should-you-clean-instead">What should you clean instead?</a><a href="#which-files-inside-a-container-are-your-own">Which files inside a container are your own?</a><a href="#what-happens-if-you-delete-the-container-of-an-app-you-still-use">What happens if you delete the container of an app you still use?</a><a href="#can-you-delete-containers-of-apps-you-no-longer-have">Can you delete containers of apps you no longer have?</a><a href="#why-does-macos-say-operation-not-permitted-or-ask-about-other-apps-data">Why does macOS say &quot;Operation not permitted&quot; or ask about other apps' data?</a><a href="#questions">Common questions</a></nav>
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#what-is-the-containers-folder">What is the Containers folder?</a><a href="#which-app-is-taking-the-space">Which app is taking the space?</a><a href="#what-should-you-clean-instead">What should you clean instead?</a><a href="#which-files-inside-a-container-are-your-own">Which files inside a container are your own?</a><a href="#what-happens-if-you-delete-the-container-of-an-app-you-still-use">What happens if you delete the container of an app you still use?</a><a href="#can-you-delete-containers-of-apps-you-no-longer-have">Can you delete containers of apps you no longer have?</a><a href="#not-permitted">Why does macOS say &quot;Operation not permitted&quot; or ask about other apps' data?</a><a href="#questions">Common questions</a></nav>
 
   <article class="gbody">
     <div class="ganswer"><b>Short answer</b><p>No. The Containers folder isn't a cache. It holds your apps' real data, and sometimes the only copy: Stickies notes, virtual machines, a Word document you hadn't saved yet. If it's huge, find the app behind the space and clean up inside that app. The folders of apps you've already deleted can go to the Trash, after a look inside.</p></div>
@@ -122,7 +122,7 @@
 <p>Matching hundreds of names by hand is slow. Kipple, a Mac app that explains what fills your disk, lists the containers whose app it can't find on your Mac and that haven't changed in three months. It needs Full Disk Access for this, never lists Apple's folders and selects nothing for you. Seeing the list is free, and Show in Finder takes you to each folder. A deleted app usually has <a href="/guides/find-leftovers-of-deleted-mac-apps">leftovers in other Library folders</a> too.</p>
 <figure><img src="/assets/guides/kipple-app-leftovers.webp" alt="Kipple's list of leftovers: one folder named com.oldvendor.photoeditor, last changed in February 2024, with nothing selected" width="660" height="629" loading="lazy"><figcaption>Leftovers in Kipple, with sample data. The date shows when anything inside last changed.</figcaption></figure>
 
-<h2 id="why-does-macos-say-operation-not-permitted-or-ask-about-other-apps-data">Why does macOS say "Operation not permitted" or ask about other apps' data?</h2>
+<h2 id="not-permitted">Why does macOS say "Operation not permitted" or ask about other apps' data?</h2>
 <p>It's protecting your containers, and nothing is broken. Finder can open them, other apps can't without your say. How they're stopped depends on your macOS:</p>
 <div class="gtable"><table>
 <thead><tr><th>macOS</th><th>When an app opens another app's container</th></tr></thead>

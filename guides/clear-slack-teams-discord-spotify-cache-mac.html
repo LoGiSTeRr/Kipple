@@ -100,6 +100,9 @@
 <p>Want to keep your settings? Then open <code>~/Library/Containers/com.microsoft.teams2/Data/Library/Caches</code> instead, and move only what's in there to the Trash. On our new installation that was half of the folder.</p>
 <p>Microsoft's page does this with two Terminal commands. We'd use Finder. The commands delete at once, without the Trash. And the first one has a mistake: the space in <code>Group Containers</code> isn't marked as part of the name, so Terminal looks in the wrong places and leaves that folder where it is, without an error.</p>
 
+<h3 id="not-permitted">Terminal says "Operation not permitted". What now?</h3>
+<p>Then macOS is keeping Terminal out of another app's folder. Teams isn't broken, and neither is your Mac. Don't put <code>sudo</code> in front, and don't switch off any protection for this. Delete the two folders in Finder as described above. Here's <a href="/guides/is-it-safe-to-delete-containers-folder-mac#not-permitted">what macOS allows, and since when</a>.</p>
+
 <h2 id="other">What about other apps?</h2>
 <p>Notion, Figma, VS Code and many more are built like Slack and Discord, with the same three cache folders <a href="/guides/can-i-delete-application-support-folder">in Application Support</a>. Others use <code>~/Library/Caches</code>, where <a href="/guides/is-it-safe-to-delete-caches-on-mac">most folders can go, but not all</a>.</p>
 <p>Kipple, a Mac app that shows what fills your disk and explains it, finds these for you. It lists the cache folders of Slack, Discord and similar apps, never the app or your sign-in next to them. Spotify's storage is a separate entry, because your downloads are in it. Teams isn't on its list, so use the steps above for that.</p>

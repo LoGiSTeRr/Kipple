@@ -1,8 +1,8 @@
 <!--
 {
-  "title": "Not Enough Space to Update macOS? What to Do First",
+  "title": "Not Enough Space to Update macOS 27? What It Really Needs",
   "h1": "How do I update macOS when there <span class=\"ac\">isn't enough space</span>?",
-  "description": "What each macOS update needs in December 2026, the 3 GB update that's easy to miss below the big one, and the quickest ways to make 20 GB of room.",
+  "description": "How much space macOS 27 needs, the 3 GB update that's easy to miss below the big one, and the quickest ways to make 20 GB of room.",
   "cluster": "storage",
   "pillar": false,
   "order": 12,
@@ -11,7 +11,7 @@
   "answer": "First check which update you need. Software Update puts macOS 27 at the top, but further down there's often a security update of about 3 GB for the macOS you have. For that, 20 GB free is usually enough. For macOS 27, plan with 40 GB. The quickest room comes from a restart, old Install macOS apps, the Trash and old snapshots. Still short? Move one big folder to an external disk for a day.",
   "facts": [
     ["Security update", "About 3 GB to download, 20 GB free to be safe"],
-    ["A new macOS", "12 to 31 GB to download, 40 GB free"],
+    ["macOS 27", "12 to 13 GB to download, 40 GB free"],
     ["Don't download", "The full installer. It needs the most room"],
     ["Afterwards", "Most of the space comes back within a day or two"]
   ],
@@ -22,7 +22,7 @@
     { "q": "Is it bad to skip macOS 27 for now?", "a": "No, as long as you take the security updates for the macOS you have. In December 2026, <a href=\"https://osxdaily.com/2026/12/22/macos-tahoe-26-7-5-macos-sequoia-15-8-5-macos-sonoma-14-8-10-security-updates-released/\">macOS 26, 15 and 14 all got one</a>. If yours is older than that, make the room and move up." }
   ],
   "related": ["how-much-free-space-should-a-mac-have", "mac-says-not-enough-disk-space-but-there-is", "delete-time-machine-local-snapshots", "apple-intelligence-storage-macos-27"],
-  "checked": "On December 24, 2026, we asked a Mac with an Apple chip and macOS 26.7.3 what Apple offers it. The download sizes and the picture on this page are from there. The test Mac is a virtual one, so yours may be offered other sizes. We haven't started an update with too little space to see what happens. For that we rely on Eclectic Light's measurements and on reports from owners, linked where we use them.",
+  "checked": "On December 24, 2026, we looked at what Apple offers three test Macs with macOS 15.8.3, 26.7.3 and 27.0.1. On the last one we also downloaded the full installer, measured it and deleted it again. These are virtual Macs with Apple chips, but the sizes fit the ones Mr. Macintosh reads from Apple's servers. We didn't install an update with too little space to see what happens. For that we rely on Eclectic Light's measurements and on reports from owners, linked where we use them.",
   "cta": { "h": "Find 20 GB before the update", "p": "Kipple lists old macOS installers, Time Machine's snapshots, iPhone backups and big caches with their sizes, and says what you'd lose. You decide what goes. Looking is free." }
 }
 -->
@@ -31,15 +31,15 @@
 <div class="gtable"><table>
 <thead><tr><th>What you install</th><th>Download</th><th>Have this much free</th></tr></thead>
 <tbody>
-<tr><th>Safari only</th><td class="num">0.3 GB</td><td>A few gigabytes</td></tr>
-<tr><th>Security update for macOS 26</th><td class="num">3.0 GB</td><td><b>20 GB.</b> For one of 3.7 GB, macOS itself <a href="https://eclecticlight.co/2026/08/12/why-do-macos-update-sizes-vary-so-much/">reckoned with almost 17</a></td></tr>
-<tr><th>macOS 27.3 to 27.3.1</th><td class="num"><a href="https://osxdaily.com/2026/12/21/macos-golden-gate-27-3-1-update-with-important-security-fixes-released/">about 3 GB</a></td><td><b>20 GB</b></td></tr>
-<tr><th>An older macOS 27 to 27.3</th><td class="num"><a href="https://eclecticlight.co/2026/12/14/what-has-changed-in-macos-golden-gate-27-3/">19 to 24 GB</a></td><td><b>40 GB.</b> Below 30, <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">it may not go in</a></td></tr>
-<tr><th>macOS 26 to 27</th><td class="num">12 to <a href="https://www.klaritydisk.com/blog/how-much-space-for-macos-27">31 GB</a></td><td><b>40 GB.</b> Two makers of storage apps <a href="https://cleanmymac.com/blog/not-enough-space-to-update-mac">arrive at that</a> too</td></tr>
-<tr><th>With the full installer app</th><td class="num">18 GB</td><td><b>50 GB.</b> <a href="#more">Here's why</a></td></tr>
+<tr><th>Security update for macOS 26 or 15</th><td class="num">2.3 to 3 GB</td><td><b>20 GB.</b> For one of 3.7 GB, macOS itself <a href="https://eclecticlight.co/2026/08/12/why-do-macos-update-sizes-vary-so-much/">reckoned with almost 17</a></td></tr>
+<tr><th>macOS 27.3 to 27.3.1</th><td class="num"><a href="https://mrmacintosh.com/macos-golden-gate-27-3-1-update-everything-you-need-to-know">3.1 GB</a></td><td><b>20 GB</b></td></tr>
+<tr><th>An older macOS 27 to 27.3.1</th><td class="num"><a href="https://mrmacintosh.com/macos-golden-gate-27-3-1-update-everything-you-need-to-know">6.4</a> to 7.7 GB</td><td><b>30 GB.</b> With less, <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">it may not go in</a></td></tr>
+<tr><th>macOS 26 or 15 to 27.3.1</th><td class="num">12 to 13 GB</td><td><b>40 GB.</b> Two makers of storage apps, <a href="https://cleanmymac.com/blog/not-enough-space-to-update-mac">MacPaw</a> and <a href="https://www.klaritydisk.com/blog/how-much-space-for-macos-27">Klarity</a>, arrive at that too</td></tr>
+<tr><th>Any of them with the full installer app</th><td class="num">18 GB</td><td><b>50 GB.</b> <a href="#more">Here's why</a></td></tr>
 </tbody>
-<caption>Sizes without a link are what Apple offered our test Mac on December 24, 2026.</caption>
+<caption>Sizes without a link are what Apple offered our test Macs on December 24, 2026.</caption>
 </table></div>
+<p>Your Mac may show another size. macOS 27.3 was <a href="https://eclecticlight.co/2026/12/14/what-has-changed-in-macos-golden-gate-27-3/">19 to 24 GB</a> for many people in mid-December, and somebody who had used the full installer before was offered <a href="https://eclecticlight.co/2026/12/21/apple-has-just-released-security-updates-to-macos-27-3-1-26-7-5-15-8-5-and-14-8-10/">13.9 GB for 27.3.1</a>. So if yours is far bigger than in the table, take that number and add 25 GB. That's our own rule of thumb, with some room to spare.</p>
 <p>To see what you have, open Disk Utility, click <b>Data</b> and read <b>Free</b>. Finder's "available" is often higher, because it counts space that macOS only hopes to clear. If Free is fine and the update still complains, <a href="/guides/mac-says-not-enough-disk-space-but-there-is">these are the reasons</a>.</p>
 
 <h2 id="small">Is there a smaller update I can take?</h2>
@@ -47,7 +47,7 @@
 <figure><img src="/assets/guides/software-update-macos-26.webp" alt="Software Update on macOS 26: macOS 27.3.1 with 11.84 GB fills the window with the buttons Upgrade Tonight and Upgrade Now, and the heading Also Available is only just visible at the bottom" width="721" height="623" loading="lazy"><figcaption>Our test Mac with macOS 26. The small update starts where the window ends.</figcaption></figure>
 <ol>
 <li>Open <b>System Settings › General › Software Update</b>.</li>
-<li>Scroll past macOS 27 to <b>Also Available</b>. Under <b>Other Updates</b>, look for the name of your macOS. On ours it said "macOS Tahoe 26.7.5 and 1 more". The other one was Safari.</li>
+<li>Scroll past macOS 27 to <b>Also Available</b>. Under <b>Other Updates</b>, look for the name of your macOS. On ours it said "macOS Tahoe 26.7.5 and 1 more". The other one was Safari. macOS 15 looks the same.</li>
 <li>Click <b>Update Now</b> there. Don't click <b>Upgrade Now</b> at the top.</li>
 </ol>
 <p class="gnote gwarn">If you click ⓘ to choose what gets installed, look at the ticks before you go on. OSXDaily warns that <a href="https://osxdaily.com/2026/12/22/macos-tahoe-26-7-5-macos-sequoia-15-8-5-macos-sonoma-14-8-10-security-updates-released/">macOS 27 can be ticked in that list</a> although you didn't choose it.</p>
@@ -80,15 +80,15 @@
 <p>Until step 4 is done, the external disk may hold your only copy. Put it somewhere safe, or keep a second copy.</p>
 
 <h2 id="more">Why does it ask for even more after the download?</h2>
-<p>Because you're using the full installer. That's an app called <b>Install macOS</b>, and it comes from the App Store or from a download link. It takes 18 GB on your disk, and then it needs room for everything it unpacks. An owner with a 2020 MacBook Pro ran into this <a href="https://discussions.apple.com/thread/255972951">in February 2025</a>: the download was announced with 19.7 GB, 23 GB were free, and when it was done, the installer asked for another 28 GB.</p>
-<p>Software Update works in a different way. For most steps it <a href="https://eclecticlight.co/2025/10/02/why-did-that-macos-upgrade-take-so-much-space/">fetches only the files that have changed</a>, and Apple says it <a href="https://support.apple.com/en-us/102662">can use less space</a> than the other methods. On our test Mac, macOS 27.3.1 was 11.8 GB there and 18 GB as an installer.</p>
-<p>So if you're stuck at that second message, quit the installer, move <b>Install macOS</b> to the Trash and empty it. You have your 18 GB back. Then try <b>System Settings › General › Software Update</b>.</p>
+<p>Because you're using the full installer. That's an app called <b>Install macOS</b>, and it comes from the App Store or from a download link. On our test Mac it was 18.0 GB, and that's before it unpacks anything. An owner with a 2020 MacBook Pro ran into this <a href="https://web.archive.org/web/20261118142815/https://discussions.apple.com/thread/255972951">in February 2025</a>: the download was announced with 19.7 GB, 23 GB were free, and when it was done, the installer asked for another 28 GB.</p>
+<p>Software Update works in a different way. For most steps it <a href="https://eclecticlight.co/2025/10/02/why-did-that-macos-upgrade-take-so-much-space/">fetches only the files that have changed</a>, and Apple says it <a href="https://support.apple.com/en-us/102662">can use less space</a> than the other methods. For our test Mac with macOS 26, the step to 27.3.1 was 11.8 GB there and 18 GB as an installer.</p>
+<p>So if you're stuck at that second message, quit the installer, move <b>Install macOS</b> to the Trash and empty it. In our test, all 18 GB came back at once. Then try <b>System Settings › General › Software Update</b>.</p>
 
 <h2 id="dont">What should I not do?</h2>
 <ul>
 <li><b>Don't start with barely enough.</b> When updates go wrong, it's <a href="https://eclecticlight.co/2026/09/10/prepare-to-update-or-upgrade-macos/">mostly on Macs with little free space</a>. Get a few gigabytes more than you need, and make a backup first.</li>
 <li><b>Don't look for a way around the check.</b> In early 2021, the installer of macOS Big Sur started without checking the space. That <a href="https://www.macrumors.com/2021/02/15/macos-big-sur-11-2-1-revised/">could cost people their data</a>.</li>
-<li><b>Don't fight with a folder called macOS Install Data.</b> It belongs to an update that's getting ready or was broken off. An owner with macOS 26.2 <a href="https://discussions.apple.com/thread/256210860">couldn't delete theirs</a>, which had about 3 GB, even as an administrator. Some tips have you switch off a protection of the whole Mac for that. It isn't worth it.</li>
+<li><b>Don't fight with a folder called macOS Install Data.</b> It belongs to an update that's getting ready or was broken off, and macOS may refuse to delete it, even if you're an administrator. Some tips have you switch off a protection of the whole Mac to get rid of it. It isn't worth it.</li>
 <li><b>Don't clean your whole Library folder for this.</b> Most caches come back, and one wrong folder costs you more than an update. If you want to look there, <a href="/guides/what-can-i-delete-from-mac-library-folder">check each folder first</a>.</li>
 </ul>
 
