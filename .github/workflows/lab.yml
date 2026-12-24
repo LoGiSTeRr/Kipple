@@ -11,21 +11,21 @@ permissions:
 
 jobs:
   lab:
-    name: Lab (${{ matrix.os }})
+    name: Lab (${{ matrix.what }})
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+        what: [names, leftovers, full]
+    runs-on: macos-26
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - name: Experiments
-        run: bash lab.sh > lab.log 2>&1; tail -c 3000 lab.log
+        run: bash ${{ matrix.what }}.sh > lab.log 2>&1; tail -c 3000 lab.log
       - name: Publish the results
         if: always()
         run: |
-          mkdir -p /tmp/lab && cp -R lab.md lab.log shots /tmp/lab/
-          cd /tmp/lab && git init -q -b "ci-verify-cleaners-${{ matrix.os }}" && git add -A
+          mkdir -p /tmp/lab; for f in lab.md lab.log got.json shots pear-* mole-* kipple-*; do [ -e "$f" ] && cp -R "$f" /tmp/lab/; done
+          cd /tmp/lab && git init -q -b "ci-verify-${{ matrix.what }}-2" && git add -A
           git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "lab ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-verify-cleaners-${{ matrix.os }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-verify-${{ matrix.what }}-2"
