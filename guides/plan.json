@@ -60,6 +60,7 @@
   {"id": "A23", "slug": "what-can-i-delete-on-mac-to-free-up-space", "cluster": "storage", "pillar": true, "batch": 14, "question": "What can I delete on my Mac to free up space?"},
   {"id": "A24", "slug": "which-apps-can-i-delete-on-mac", "cluster": "storage", "pillar": false, "batch": 14, "question": "Which apps can I delete on my Mac?"},
   {"id": "A22", "slug": "find-large-files-on-mac", "cluster": "storage", "pillar": false, "batch": 13, "question": "How do I find the largest files on my Mac?"},
+  {"id": "A25", "slug": "free-up-space-on-mac-without-deleting", "cluster": "storage", "pillar": false, "batch": 14, "question": "How do I free up space on my Mac without deleting anything?"},
   {"id": "A26", "slug": "is-256gb-enough-for-a-mac", "cluster": "storage", "pillar": false, "batch": 14, "question": "Is 256 GB enough for a MacBook Neo, or any Mac?"},
   {"id": "B14", "slug": "cant-empty-trash-mac", "cluster": "safe", "pillar": false, "batch": 11, "question": "Why can't I empty the Trash on my Mac?"},
   {"id": "D9", "slug": "delete-garageband-logic-sound-library", "cluster": "apps", "pillar": false, "batch": 11, "question": "What is \"Music Creation\" in Mac storage, and can I delete it?"},
