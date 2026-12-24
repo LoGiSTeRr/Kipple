@@ -1,0 +1,42 @@
+name: Names lab
+on:
+  push:
+    branches: [ci-verify-names]
+permissions:
+  contents: write
+concurrency:
+  group: names-lab
+  cancel-in-progress: true
+jobs:
+  labels:
+    if: ${{ contains(github.event.head_commit.message, '[labels]') }}
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir out
+          swift lab/labels.swift "$PWD/out" 2>&1 | tee out/pictures.txt
+      - if: always()
+        run: |
+          cd out && git init -q -b ci-verify-names-labels && git add -A
+          git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "Labels from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-verify-names-labels
+  tests:
+    if: ${{ contains(github.event.head_commit.message, '[tests]') }}
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p out
+          set -o pipefail
+          swift build --build-tests --package-path KippleCore 2>&1 | tee out/build.txt | tail -5
+          # The naming tests first: their answer is what this run is for. The whole suite after that.
+          swift test --skip-build --package-path KippleCore --filter "TidyTests|NamingTests|Naming|Namer|Tidy|FileReader|Classifier" 2>&1 | tee out/naming.txt | tail -40
+      - if: always()
+        run: |
+          cd out && echo "tests from ${GITHUB_SHA::7}: ${{ job.status }}" | tee RESULT.txt
+          git init -q -b ci-verify-names-out && git add -A
+          git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "Naming tests from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-verify-names-out
