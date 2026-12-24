@@ -125,7 +125,7 @@
 <figure><img src="/assets/guides/kipple-snapshots-confirm.webp" alt="Kipple asking to confirm that two Time Machine snapshots will be removed for good, with their dates and a note that backups on the backup disk stay" width="580" height="620" loading="lazy"><figcaption>Kipple with sample data: the question it asks before snapshots are deleted.</figcaption></figure>
 
 <h2 id="stuck">What if a snapshot won't delete?</h2>
-<p>Restart your Mac and let one backup finish. That cleared <a href="https://eclecticlight.co/2020/02/06/orphaned-snapshots-a-growing-problem/">two stuck ones</a> for Eclectic Light's author. If yours is still there, look for your case.</p>
+<p>Is less than about 1 GB free? Then <a href="/guides/mac-disk-full-cant-delete-files#running">copy your files before you restart</a>, because a full Mac may not start again. Otherwise restart and let one backup finish. That cleared <a href="https://eclecticlight.co/2020/02/06/orphaned-snapshots-a-growing-problem/">two stuck ones</a> for Eclectic Light's author. If yours is still there, look for your case.</p>
 <h3>Terminal says "Failed to delete"</h3>
 <p>Type only the date and time, exactly as in the list, without <code>com.<wbr>apple.<wbr>TimeMachine</code> or <code>.local</code>. If it still fails, put <code>sudo</code> and a space in front of the command. That runs it as an administrator and asks for your Mac's password, which stays invisible while you type. Or delete that snapshot in Disk Utility.</p>
 <p>On macOS 26 the message can end with <b>Stale NFS file handle</b>, which sounds like trouble with a network drive. It doesn't have to be. We got the same words from <code>thinlocalsnapshots</code> on a test Mac with macOS 26.7 that had no snapshots at all.</p>

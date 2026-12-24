@@ -18,7 +18,7 @@
   "card": "The whole list on one page: what can go, how big it gets, what you lose, and which of the usual suspects give no space back at all.",
   "faq": [
     { "q": "Which apps can I delete on my Mac?", "a": "Any app you installed yourself, and Apple's extras such as GarageBand and iMovie, which you can get again in the App Store. Apps that belong to macOS stay: <a href=\"https://support.apple.com/en-us/102610\">Mail, Music, Books, Notes, Podcasts, Maps, News, Stocks</a> and others can't be deleted in Finder. An app's own files usually <a href=\"/guides/find-leftovers-of-deleted-mac-apps\">stay behind when it goes</a>." },
-    { "q": "Can I delete System Data?", "a": "Not as a whole. It's everything macOS couldn't put in another row, from snapshots to caches to old backups. Here's <a href=\"/guides/why-is-system-data-so-big-on-mac\">how to find out what yours is made of</a>." },
+    { "q": "Can I delete System Data?", "a": "Not as a whole. It's everything macOS couldn't put in another row, from snapshots to caches to files your apps keep. Here's <a href=\"/guides/why-is-system-data-so-big-on-mac\">how to find out what yours is made of</a>." },
     { "q": "Does deleting files make my Mac faster?", "a": "Only if the disk was nearly full. Above that, <a href=\"/guides/how-much-free-space-should-a-mac-have#faster\">more free space changes little</a>." }
   ],
   "related": ["mac-storage-full-but-cant-find-files", "why-is-system-data-so-big-on-mac", "how-much-free-space-should-a-mac-have", "mac-disk-full-cant-delete-files"],
@@ -42,7 +42,7 @@
 <tr><th>Moving wallpapers and screen savers</th><td>Up to about 60 GB, or <a href="/guides/mac-wallpaper-videos-taking-up-space">twice that if you have two sets</a></td><td><span class="v v-safe">Safe</span> Nothing. The one you use comes back</td></tr>
 <tr><th>AI models <small>Ollama, LM Studio and others</small></th><td>Several gigabytes each</td><td><span class="v v-safe">Safe</span> A download. <a href="/guides/delete-ai-models-on-mac#again">Models you made yourself are the exception</a></td></tr>
 <tr><th>Claude's virtual computer</th><td>10 to 14 GB</td><td><span class="v v-care">Your call</span> <a href="/guides/can-i-delete-claudevm-bundle-mac">Task files that were saved only there</a></td></tr>
-<tr><th>App caches</th><td>Often a few GB in all. They grow back</td><td><span class="v v-safe">Safe</span> A slower first start. <a href="/guides/is-it-safe-to-delete-caches-on-mac">Skip Apple's own</a></td></tr>
+<tr><th>App caches</th><td>Often a few GB in all. They grow back</td><td><span class="v v-safe">Safe</span> A slower first start. <a href="/guides/is-it-safe-to-delete-caches-on-mac">Skip Apple's own, and the few with unsaved work or game progress in them</a></td></tr>
 <tr><th>Slack, Discord, Teams, Spotify</th><td>Hundreds of MB, more with music saved for offline</td><td><span class="v v-safe">Safe</span> A little time, if you <a href="/guides/clear-slack-teams-discord-spotify-cache-mac">take only the cache</a></td></tr>
 <tr><th>Cache of Adobe's video apps</th><td>One editor found <a href="/guides/is-adobe-media-cache-safe-to-delete">351 GB</a></td><td><span class="v v-safe">Safe</span> Time. Premiere makes it again</td></tr>
 <tr><th>Resolve's render cache</th><td>53 GB for an hour of HD video, in the format ProRes 422</td><td><span class="v v-safe">Safe</span> Time. <a href="/guides/davinci-resolve-cache-mac">Clear it inside Resolve</a></td></tr>
@@ -58,12 +58,12 @@
 <div class="gtable"><table>
 <thead><tr><th>What</th><th>Before you delete</th><th>Often better</th></tr></thead>
 <tbody>
-<tr><th>Old iPhone and iPad backups</th><td>May be the last copy of a phone you've sold. One Mac had 121 GB of them</td><td><a href="/guides/can-i-delete-old-iphone-backups-on-mac#which">See which phone and date it is</a>, then keep the newest</td></tr>
+<tr><th>Old iPhone and iPad backups</th><td>May be the last copy of a phone you've sold. One Mac had 121 GB of them</td><td><a href="/guides/can-i-delete-old-iphone-backups-on-mac#which">See which phone and date it is</a>, then keep the newest of each phone</td></tr>
 <tr><th>Downloads</th><td>Signed forms, tickets and photos people sent you are in there too</td><td><a href="/guides/can-i-delete-everything-in-downloads-folder-mac#check">Sort it by size</a> and go through the ten biggest</td></tr>
 <tr><th>Photos library</th><td>With iCloud Photos, a photo you delete here <a href="/guides/photos-library-so-big-with-icloud-photos#danger">is gone from your iPhone too</a></td><td>Turn on Optimize Mac Storage, or <a href="/guides/move-photos-library-to-external-drive-mac#which">move the library to an external disk</a></td></tr>
 <tr><th>Photos and videos in Messages</th><td>With Messages in iCloud, they go from every device</td><td><a href="/guides/can-i-delete-messages-attachments-mac#save">Save the ones you want</a>, then delete the biggest</td></tr>
 <tr><th>WhatsApp's photos and videos</th><td>What you delete inside WhatsApp goes from your phone as well</td><td><a href="/guides/whatsapp-taking-up-space-on-mac">Free the Mac and keep the chats on the phone</a></td></tr>
-<tr><th>Mail</th><td>Mailboxes under On My Mac exist nowhere else</td><td><a href="/guides/mac-mail-taking-up-space#edited">Empty Mail Downloads</a>. Your emails stay</td></tr>
+<tr><th>Mail</th><td>Mailboxes under On My Mac exist nowhere else</td><td><a href="/guides/mac-mail-taking-up-space#edited">Clear the big files in Mail Downloads</a>. Your emails stay, but a form you filled in may exist only there</td></tr>
 <tr><th>iMovie and Final Cut libraries</th><td>Your original videos are inside</td><td><a href="/guides/imovie-final-cut-library-too-big#move">Move the library to another disk</a></td></tr>
 <tr><th>Files in iCloud Drive, OneDrive, Google Drive or Dropbox</th><td>The Trash deletes them online too</td><td>Keep them online only: <a href="/guides/does-icloud-drive-take-up-space-on-mac#free">iCloud Drive</a>, <a href="/guides/onedrive-google-drive-dropbox-mac-storage#free">the others</a></td></tr>
 <tr><th>Docker's disk, virtual machines</th><td>One file with a whole computer in it, databases included</td><td><a href="/guides/can-i-delete-docker-raw-mac#prune">Clean up inside Docker</a> or the machine</td></tr>
@@ -76,7 +76,7 @@
 <ul>
 <li><b>Whole folders in your Library.</b> Application Support, Containers and Group Containers hold your apps' data. Single folders in them can go, and <a href="/guides/what-can-i-delete-from-mac-library-folder">here's a verdict for each</a>.</li>
 <li><b>Swap files and sleepimage.</b> macOS makes them again. <a href="/guides/can-i-delete-swap-files-sleepimage-mac">A restart clears the swap files</a>, and it's free.</li>
-<li><b>"Other Volumes" in Disk Utility, and the folder AssetsV2.</b> That's mostly <a href="/guides/other-volumes-in-container-mac">macOS itself</a> and <a href="/guides/what-is-assetsv2-on-mac">what it has downloaded</a>.</li>
+<li><b>"Other Volumes" in Disk Utility, and the folder AssetsV2.</b> The first is only <a href="/guides/other-volumes-in-container-mac">a name for the parts you didn't click</a>, often your own files. The second is <a href="/guides/what-is-assetsv2-on-mac">what macOS has downloaded</a>.</li>
 <li><b>Apple Intelligence.</b> On macOS 27 <a href="/guides/apple-intelligence-storage-macos-27">there's no switch that removes it all</a>. Never delete its folder by hand.</li>
 <li><b>A folder you can't explain.</b> Look up <a href="/guides/what-is-this-folder-on-my-mac">whose it is</a> first. Until you know, take the next biggest thing.</li>
 </ul>
@@ -86,7 +86,7 @@
 <ul>
 <li><b>Copies you made in Finder on the same disk.</b> The copy and the original share their data, so <a href="/guides/does-deleting-duplicates-free-up-space-mac">deleting one frees nothing</a>.</li>
 <li><b>Cloud files with a cloud and an arrow.</b> They're only online. On your Mac they take next to no space.</li>
-<li><b>Purgeable space.</b> macOS <a href="/guides/can-i-delete-purgeable-space-mac">clears it by itself</a> when an app needs room.</li>
+<li><b>Purgeable space.</b> macOS <a href="/guides/can-i-delete-purgeable-space-mac">usually clears it by itself</a> when the disk gets full, and much of it soon comes back.</li>
 <li><b>Hundreds of documents.</b> A thousand letters of 100 KB make 0.1 GB. One forgotten movie is worth forty times that.</li>
 </ul>
 
