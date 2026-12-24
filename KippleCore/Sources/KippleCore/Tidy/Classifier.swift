@@ -140,15 +140,17 @@ public enum Classifier {
         if typeKind == .other { insight.reasons.append("Kipple doesn't know this kind of file") }
 
         // Paperwork: decide by what the text says.
-        let canBePaperwork = typeKind == .document || typeKind == .image
+        let canBePaperwork = typeKind == .document || typeKind == .image || typeKind == .photo
         let total = canBePaperwork ? TotalFinder.total(in: text, rows: facts.rows) : nil
         if canBePaperwork, !lower.isEmpty,
-           let found = paperworkKind(lower, name: facts.baseName, hasTotal: total?.isStated == true) {
+           let found = paperworkKind(lower, name: facts.baseName, hasTotal: total?.isStated == true),
+           // A receipt photographed with a phone is a receipt. A holiday photo with a sign in it stays a photo.
+           typeKind != .photo || (found.1 >= 3 && text.count >= 60) {
             insight.kind = found.0
             insight.confidence = min(1, 0.45 + 0.2 * Double(found.1))
             insight.reasons.append("Mentions \(hitWords(lower, for: found.0).prefix(2).map { "\"\($0)\"" }.joined(separator: " and "))")
         } else if insight.kind == .document {
-            insight.confidence = text.isEmpty ? 0.3 : 0.55
+            insight.confidence = text.isEmpty && facts.title == nil ? 0.3 : 0.55
         }
 
         if insight.kind.isPaperwork {
@@ -165,6 +167,9 @@ public enum Classifier {
             if insight.organization != nil { insight.reasons.append("Found who it's from") }
         } else if insight.kind == .photo || insight.kind == .screenshot {
             insight.date = facts.photoDate ?? facts.created
+        } else if insight.kind == .video || insight.kind == .audio {
+            // Only the recorder's own time: a downloaded film was "created" when it was downloaded.
+            insight.date = facts.photoDate
         }
         if insight.date == nil, insight.kind.isPaperwork {
             insight.date = facts.created
@@ -180,7 +185,7 @@ public enum Classifier {
         let ext = facts.fileExtension
         if facts.isScreenshot { return .screenshot }
         switch ext {
-        case "dmg", "pkg", "mpkg": return .installer
+        case "dmg", "pkg", "mpkg", "xip": return .installer
         case "zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz": return .archive
         case "epub", "mobi", "azw3": return .ebook
         case "key", "ppt", "pptx", "odp": return .presentation

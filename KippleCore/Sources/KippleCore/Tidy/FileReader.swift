@@ -19,13 +19,21 @@ public struct FileFacts: Sendable, Equatable {
     /// The same text row by row, as it stands on the page: "Total" and its amount share a line even when the file
     /// stores them far apart. Empty when the file has no pages (plain text, Word).
     public var rows: String
-    /// When a photo was taken (from the camera's own record).
+    /// When a photo or video was taken, or a sound recorded (from the camera's or recorder's own record).
     public var photoDate: Date?
     public var isScreenshot: Bool
     public var pageCount: Int?
+    /// What the file calls itself: a page's heading, a song's or book's title, the folder in a zip.
+    /// Only looked for when the file's name says nothing.
+    public var title: String?
+    /// Who made a song, recording or book.
+    public var author: String?
+    /// What a photo, picture or video shows: "Beach", "Dog". Only looked for when the file's name says nothing.
+    public var subject: String?
 
     public init(url: URL, size: Int64 = 0, created: Date? = nil, modified: Date? = nil, downloadedFrom: [String] = [],
-                text: String = "", rows: String = "", photoDate: Date? = nil, isScreenshot: Bool = false, pageCount: Int? = nil) {
+                text: String = "", rows: String = "", photoDate: Date? = nil, isScreenshot: Bool = false, pageCount: Int? = nil,
+                title: String? = nil, author: String? = nil, subject: String? = nil) {
         self.url = url
         self.size = size
         self.created = created
@@ -36,6 +44,9 @@ public struct FileFacts: Sendable, Equatable {
         self.photoDate = photoDate
         self.isScreenshot = isScreenshot
         self.pageCount = pageCount
+        self.title = title
+        self.author = author
+        self.subject = subject
     }
 
     public var fileExtension: String { url.pathExtension.lowercased() }
@@ -43,7 +54,7 @@ public struct FileFacts: Sendable, Equatable {
     public var type: UTType? { UTType(filenameExtension: fileExtension) }
 }
 
-/// Reads files with Apple's on-device frameworks only (PDFKit, Vision, ImageIO).
+/// Reads files with Apple's on-device frameworks only (PDFKit, Vision, ImageIO, AVFoundation).
 public enum FileReader {
     /// How much text to keep per file. Enough to find dates, totals and names.
     static let maxTextLength = 6_000
@@ -61,17 +72,21 @@ public enum FileReader {
         guard readContents else { return facts }
 
         let type = facts.type
+        let needsName = Namer.saysLittle(facts.baseName)
         if type?.conforms(to: .pdf) == true {
-            let (text, rows, pages) = pdfText(url)
-            facts.text = text
-            facts.rows = rows
-            facts.pageCount = pages
+            let pdf = pdfText(url)
+            var lines = pdf.lines
+            facts.text = pdf.text
+            facts.rows = pdf.rows
+            facts.pageCount = pdf.pages
             // A scanned PDF has no text layer: read the first page as an image.
-            if text.trimmingCharacters(in: .whitespacesAndNewlines).count < 20, let image = pdfFirstPageImage(url) {
+            if pdf.text.trimmingCharacters(in: .whitespacesAndNewlines).count < 20, let image = pdfFirstPageImage(url) {
                 let read = readImage(image)
                 facts.text = read.text
                 facts.rows = read.rows
+                lines = read.lines
             }
+            if needsName { facts.title = pdfTitle(pdf.ownTitle, text: facts.text) ?? TitleFinder.title(in: lines) }
         } else if type?.conforms(to: .image) == true {
             facts.photoDate = photoDate(url)
             // A giant image (a 300 MB TIFF, a panorama) is fully decoded just to shrink it: not worth it for a name.
@@ -79,11 +94,29 @@ public enum FileReader {
                 let read = readImage(image)
                 facts.text = read.text
                 facts.rows = read.rows
+                if facts.isScreenshot {
+                    // A screenshot is full of text: only a line clearly larger than the rest says what it shows.
+                    if needsName { facts.title = TitleFinder.title(in: read.lines, standsOut: 1.35, orFirstLine: false) }
+                } else if needsName {
+                    facts.subject = PictureReader.subject(of: image)
+                    // A poster, a slide, a photographed page: its heading says more than "Document".
+                    if read.text.count >= 40 || facts.subject == nil { facts.title = TitleFinder.title(in: read.lines, orFirstLine: false) }
+                }
             }
         } else if let type, type.conforms(to: .plainText) || type.conforms(to: .commaSeparatedText) {
             facts.text = plainText(url)
+            // Notes start with a heading. Program code and data don't.
+            if needsName, ["txt", "text", "md", "markdown", ""].contains(facts.fileExtension) {
+                facts.title = facts.text.split(whereSeparator: \.isNewline).lazy.map(String.init)
+                    .first { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.flatMap(TitleFinder.heading)
+            }
         } else if let type, type.conforms(to: .rtf) || ["docx", "doc", "odt", "rtfd"].contains(facts.fileExtension) {
-            facts.text = richText(url)
+            let (text, lines) = richText(url)
+            facts.text = text
+            if needsName { facts.title = TitleFinder.title(in: lines) }
+        }
+        if needsName, facts.title == nil {
+            (facts.title, facts.author) = titleInside(facts)
         }
         facts.text = String(facts.text.prefix(maxTextLength))
         facts.rows = String(facts.rows.prefix(maxTextLength * 2))
@@ -107,6 +140,8 @@ public enum FileReader {
         let name = url.lastPathComponent.lowercased()
         return ["screenshot ", "screen shot ", "cleanshot ", "screenshot_", "bildschirmfoto ", "capture d’écran "]
             .contains { name.hasPrefix($0) }
+            // A name Kipple gave: "Flight status screenshot 2026-11-13 at 10.15.02.png"
+            || name.range(of: #" screenshot \d{4}-\d{2}-\d{2}"#, options: .regularExpression) != nil
     }
 
     static func xattr(_ url: URL, _ name: String) -> Data? {
@@ -122,25 +157,50 @@ public enum FileReader {
 
     // MARK: Text
 
-    static func pdfText(_ url: URL, maxPages: Int = 3) -> (text: String, rows: String, pages: Int?) {
-        guard let document = PDFDocument(url: url) else { return ("", "", nil) }
+    struct PDFText {
         var text = "", rows = ""
-        for index in 0..<min(document.pageCount, maxPages) {
-            guard let page = document.page(at: index) else { continue }
-            text += (page.string ?? "") + "\n"
-            rows += pageRows(page) + "\n"
-            if text.count > maxTextLength { break }
-        }
-        return (text, rows, document.pageCount)
+        /// The first page's lines from top to bottom, with the height of their letters.
+        var lines: [TitleFinder.Line] = []
+        var pages: Int?
+        /// The title in the PDF's own properties, true or not.
+        var ownTitle: String?
     }
 
-    /// The page's text in the order a person reads it: row by row, left to right.
-    static func pageRows(_ page: PDFPage) -> String {
+    static func pdfText(_ url: URL, maxPages: Int = 3) -> PDFText {
+        guard let document = PDFDocument(url: url) else { return PDFText() }
+        var pdf = PDFText(pages: document.pageCount, ownTitle: document.documentAttributes?[PDFDocumentAttribute.titleAttribute] as? String)
+        for index in 0..<min(document.pageCount, maxPages) {
+            guard let page = document.page(at: index) else { continue }
+            pdf.text += (page.string ?? "") + "\n"
+            let pieces = pagePieces(page)
+            pdf.rows += joinRows(pieces) + "\n"
+            if index == 0 {
+                pdf.lines = pieces.sorted { $0.frame.midY > $1.frame.midY }.map { TitleFinder.Line($0.text, $0.frame.height) }
+                // A page stored sideways: its text without sizes.
+                if pieces.isEmpty { pdf.lines = pdf.text.split(whereSeparator: \.isNewline).map { TitleFinder.Line(String($0), 1) } }
+            }
+            if pdf.text.count > maxTextLength { break }
+        }
+        return pdf
+    }
+
+    /// The page's text line by line, with where each line stands. Joined with `joinRows` it's in the order a person
+    /// reads it: row by row, left to right.
+    static func pagePieces(_ page: PDFPage) -> [(text: String, frame: CGRect)] {
         // On a page stored sideways, "same height" would mean "same column". The plain text has to do there.
-        guard page.rotation == 0, let everything = page.selection(for: page.bounds(for: .mediaBox)) else { return "" }
-        return joinRows(everything.selectionsByLine().compactMap { line in
+        guard page.rotation == 0, let everything = page.selection(for: page.bounds(for: .mediaBox)) else { return [] }
+        return everything.selectionsByLine().compactMap { line in
             line.string.map { (text: $0, frame: line.bounds(for: page)) }
-        })
+        }
+    }
+
+    /// A PDF's own title is often left over from a template or another document: it counts when the pages say it too.
+    static func pdfTitle(_ raw: String?, text: String) -> String? {
+        guard let title = raw.flatMap(TitleFinder.clean) else { return nil }
+        let words = title.lowercased().split(whereSeparator: { !($0.isLetter || $0.isNumber) }).filter { $0.count >= 3 }
+        let page = text.lowercased()
+        let found = words.filter { page.contains($0) }.count
+        return !words.isEmpty && found * 3 >= words.count * 2 ? title : nil
     }
 
     /// Pieces of text at the same height become one line, with a wide gap between them. Heights grow upwards.
@@ -188,16 +248,21 @@ public enum FileReader {
     /// so a German, French or Japanese receipt isn't read as garbled English.
     public static func recognizeText(in image: CGImage) -> String { readImage(image).text }
 
-    /// The text of a scan or photo, and the same text row by row.
-    static func readImage(_ image: CGImage) -> (text: String, rows: String) {
+    /// The text of a scan or photo, the same text row by row, and its lines from top to bottom.
+    struct ReadImage {
+        var text = "", rows = ""
+        var lines: [TitleFinder.Line] = []
+    }
+
+    static func readImage(_ image: CGImage) -> ReadImage {
         let languages = recognitionLanguages
         if let read = try? recognize(image, languages: languages) { return read }
         // If Vision refuses that language list, read the way it does by default rather than not at all.
         if !languages.isEmpty, let read = try? recognize(image, languages: []) { return read }
-        return ("", "")
+        return ReadImage()
     }
 
-    static func recognize(_ image: CGImage, languages: [String]) throws -> (text: String, rows: String) {
+    static func recognize(_ image: CGImage, languages: [String]) throws -> ReadImage {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
@@ -206,7 +271,7 @@ public enum FileReader {
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         try handler.perform([request])
         let read = (request.results ?? []).compactMap { line in
-            line.topCandidates(1).first.map { (text: $0.string, line: line) }
+            line.topCandidates(1).first.map { (text: $0.string, line: line, isSure: $0.confidence >= 0.5) }
         }
         let width = CGFloat(image.width), height = CGFloat(image.height)
         // A page that lies at an angle: turn every line back by the tilt most of them share, so rows stay rows.
@@ -214,14 +279,18 @@ public enum FileReader {
             atan2((piece.line.topRight.y - piece.line.topLeft.y) * height, (piece.line.topRight.x - piece.line.topLeft.x) * width)
         }.sorted()
         let tilt = tilts.isEmpty ? 0 : tilts[tilts.count / 2]
-        let rows = joinRows(read.map { piece in
+        let pieces = read.map { piece in
             let middle = CGPoint(x: (piece.line.topLeft.x + piece.line.bottomLeft.x) / 2 * width,
                                  y: (piece.line.topLeft.y + piece.line.bottomLeft.y) / 2 * height)
             let tall = hypot((piece.line.topLeft.x - piece.line.bottomLeft.x) * width, (piece.line.topLeft.y - piece.line.bottomLeft.y) * height)
             let x = middle.x * cos(tilt) + middle.y * sin(tilt), y = middle.y * cos(tilt) - middle.x * sin(tilt)
-            return (text: piece.text, frame: CGRect(x: x, y: y - tall / 2, width: 1, height: tall))
-        })
-        return (read.map(\.text).joined(separator: "\n"), rows)
+            return (text: piece.text, frame: CGRect(x: x, y: y - tall / 2, width: 1, height: tall), isSure: piece.isSure)
+        }
+        return ReadImage(
+            text: read.map(\.text).joined(separator: "\n"),
+            rows: joinRows(pieces.map { (text: $0.text, frame: $0.frame) }),
+            // Lines Vision wasn't sure of never become a name.
+            lines: pieces.filter(\.isSure).sorted { $0.frame.midY > $1.frame.midY }.map { TitleFinder.Line($0.text, $0.frame.height) })
     }
 
     /// The languages Vision reads in, worked out once: the Mac's preferred languages Vision supports, then English.
@@ -257,8 +326,22 @@ public enum FileReader {
         return String(decoding: data, as: UTF8.self)
     }
 
-    static func richText(_ url: URL) -> String {
-        (try? NSAttributedString(url: url, options: [:], documentAttributes: nil))?.string ?? ""
+    /// The text of a Word or rich text file, and its first paragraphs with the size of their letters.
+    static func richText(_ url: URL) -> (text: String, lines: [TitleFinder.Line]) {
+        guard let document = try? NSAttributedString(url: url, options: [:], documentAttributes: nil) else { return ("", []) }
+        let text = document.string as NSString
+        var lines: [TitleFinder.Line] = []
+        var at = 0
+        while at < text.length, lines.count < 60 {
+            let paragraph = text.paragraphRange(for: NSRange(location: at, length: 0))
+            let words = text.substring(with: paragraph).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !words.isEmpty {
+                let font = document.attribute(.font, at: paragraph.location, effectiveRange: nil) as? NSFont
+                lines.append(TitleFinder.Line(words, Double(font?.pointSize ?? 12)))
+            }
+            at = max(paragraph.upperBound, at + 1)
+        }
+        return (document.string, lines)
     }
 
     // MARK: Photos
