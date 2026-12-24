@@ -31,6 +31,16 @@ enum DateFinder {
                   let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: month, day: day, hour: 12)) else { continue }
             found.append((date, match.range))
         }
+        // "29 maart 2014", "1er août 2026": macOS only reads month names in the Mac's own language.
+        for match in writtenDate.matches(in: head, range: whole) {
+            let name = ns.substring(with: match.range(at: 2)).lowercased().precomposedStringWithCanonicalMapping
+            guard let month = monthNumbers[name],
+                  let day = Int(ns.substring(with: match.range(at: 1))), (1...31).contains(day),
+                  let year = Int(ns.substring(with: match.range(at: 3))),
+                  let date = Calendar(identifier: .gregorian).date(from: DateComponents(year: year, month: month, day: day, hour: 12)) else { continue }
+            numeric.append(match.range)
+            found.append((date, match.range))
+        }
         if let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue) {
             for match in detector.matches(in: head, range: whole) {
                 // Only real dates: the text must show a year that matches. Phrases like "until 3" or "10:30"
@@ -41,13 +51,15 @@ enum DateFinder {
             }
         }
         found = found.filter { $0.date > earliest && $0.date < latest }.sorted { $0.range.location < $1.range.location }
-        let ranked = found.map { (date: $0.date, rank: rank(of: $0.range, in: ns)) }
+        let places = found.map(\.range)
+        let ranked = found.map { (date: $0.date, rank: rank(of: $0.range, in: ns, dates: places)) }
         guard let best = ranked.map(\.rank).max() else { return nil }
         return ranked.first { $0.rank == best }?.date
     }
 
     /// 1 when the words before a date call it the document's date, -1 when they call it something else.
-    private static func rank(of range: NSRange, in text: NSString) -> Int {
+    private static func rank(of range: NSRange, in text: NSString, dates: [NSRange]) -> Int {
+        if let label = labelAbove(range, in: text, dates: dates) { return label }
         let start = max(0, range.location - 60)
         var before = text.substring(with: NSRange(location: start, length: range.location - start))
         // Its own line, or the one above when the date starts its line.
@@ -56,6 +68,19 @@ enum DateFinder {
         let ns = before as NSString
         guard let label = labels.matches(in: before, range: NSRange(location: 0, length: ns.length)).last else { return 0 }
         return label.range(at: 1).location != NSNotFound ? 1 : -1
+    }
+
+    /// Labels side by side with their dates side by side below them ("Invoice Date:   Due Date:" over two dates):
+    /// the first label belongs to the first date. nil when the lines aren't laid out like that.
+    private static func labelAbove(_ range: NSRange, in text: NSString, dates: [NSRange]) -> Int? {
+        let line = text.lineRange(for: NSRange(location: range.location, length: 0))
+        let row = dates.filter { NSLocationInRange($0.location, line) }
+        guard row.count > 1, line.location > 0, let column = row.firstIndex(of: range) else { return nil }
+        guard labels.firstMatch(in: text as String, range: line) == nil else { return nil }
+        let above = text.lineRange(for: NSRange(location: line.location - 1, length: 0))
+        let named = labels.matches(in: text as String, range: above)
+        guard named.count == row.count else { return nil }
+        return named[column].range(at: 1).location != NSNotFound ? 1 : -1
     }
 
     nonisolated(unsafe) private static let labels = NSRegularExpression.fixed("(?<!\\w)(?:("
@@ -71,6 +96,31 @@ enum DateFinder {
 
     nonisolated(unsafe) private static let numericDate = NSRegularExpression.fixed(
         "(?<![\\w.,/-])(\\d{1,2})([./-])(\\d{1,2})\\2((?:19|20)\\d{2}|\\d{2})(?![\\w/-]|[.,]\\d)")
+
+    /// January to December in the languages Kipple knows invoices in. English is left to macOS, which reads it on every Mac.
+    private static let monthNumbers: [String: Int] = {
+        let names: [[String]] = [
+            ["januar", "jänner", "januari", "janvier", "enero", "gennaio", "janeiro", "stycznia"],
+            ["februar", "februari", "février", "febrero", "febbraio", "fevereiro", "lutego"],
+            ["märz", "maart", "mars", "marts", "marzo", "março", "marca"],
+            ["avril", "abril", "aprile", "kwietnia"],
+            ["mai", "mei", "maj", "mayo", "maggio", "maio", "maja"],
+            ["juni", "juin", "junio", "giugno", "junho", "czerwca"],
+            ["juli", "juillet", "julio", "luglio", "julho", "lipca"],
+            ["augustus", "augusti", "août", "agosto", "sierpnia"],
+            ["septembre", "septiembre", "setiembre", "settembre", "setembro", "września"],
+            ["oktober", "octobre", "octubre", "ottobre", "outubro", "października"],
+            ["novembre", "noviembre", "novembro", "listopada"],
+            ["dezember", "desember", "décembre", "diciembre", "dicembre", "dezembro", "grudnia"],
+        ]
+        var out: [String: Int] = [:]
+        for (i, month) in names.enumerated() { for name in month { out[name] = i + 1 } }
+        return out
+    }()
+
+    nonisolated(unsafe) private static let writtenDate = NSRegularExpression.fixed(
+        "(?<![\\w.,/-])(\\d{1,2})(?:er|\\.)?\\s+(?:de\\s+)?(\\p{L}{3,12})\\.?,?\\s+(?:de\\s+)?((?:19|20)\\d{2})(?![\\w/-]|[.,]\\d)",
+        options: [.caseInsensitive])
 
     /// Whether "08/12/2026" is 8 December in this document. Another date with a number above 12 settles it, then the
     /// currency (dollars: month first), then the Mac's own region.

@@ -204,8 +204,17 @@ public enum Classifier {
     /// Very common words ("education", "skills", "premium", "platform", "train", "seat") are left out on purpose:
     /// they turned newsletters and manuals into CVs, insurance papers and tickets.
     static let keywords: [(FileKind, [String])] = [
-        (.invoice, ["invoice", "invoice number", "invoice no", "invoice date", "amount due", "bill to", "tax invoice",
-                    "rechnung", "rechnungsnummer", "facture", "factura", "fattura", "factuur", "faktura", "fatura"]),
+        // German writes the kind of invoice as one word. They are listed, not matched by their ending: "Berechnung",
+        // "Abrechnung" and "Kostenrechnung" (cost accounting) aren't invoices.
+        (.invoice, ["invoice", "invoice number", "invoice no", "invoice #", "invoice date", "amount due", "bill to", "tax invoice",
+                    "rechnung", "rechnungsnummer", "rechnungsnr", "rechnungs-nr", "rechnungsdatum", "rechnungsempfänger",
+                    "rechnungsbetrag", "rechnungssumme", "handelsrechnung", "warenrechnung", "mietrechnung", "teilrechnung",
+                    "schlussrechnung", "abschlagsrechnung", "sammelrechnung", "monatsrechnung", "stromrechnung", "gasrechnung",
+                    "wasserrechnung", "telefonrechnung", "handyrechnung", "mobilfunkrechnung", "hotelrechnung", "arztrechnung",
+                    "handwerkerrechnung", "beitragsrechnung", "honorarrechnung",
+                    "facture", "date de facture", "numéro de facture", "n° de facture", "facture n°",
+                    "factura", "número de factura", "fecha de factura", "fattura", "numero fattura", "data fattura",
+                    "factuur", "factuurnummer", "factuurdatum", "faktura", "fatura"]),
         (.receipt, ["receipt", "order confirmation", "thank you for your order", "thank you for your purchase", "total paid",
                     "payment received", "quittung", "kassenbon", "reçu", "recibo", "ricevuta", "kvitto", "kwitantie"]),
         (.bankStatement, ["account statement", "bank statement", "opening balance", "closing balance", "iban", "statement period",
@@ -228,7 +237,9 @@ public enum Classifier {
 
     /// Phrases specific enough to settle the kind on their own: they count as two hits.
     static let strongKeywords: Set<String> = [
-        "invoice number", "invoice no", "invoice date", "tax invoice", "rechnungsnummer",
+        "invoice number", "invoice no", "invoice #", "invoice date", "tax invoice",
+        "rechnungsnummer", "rechnungsnr", "rechnungs-nr", "rechnungsdatum", "date de facture", "numéro de facture", "n° de facture",
+        "facture n°", "número de factura", "fecha de factura", "numero fattura", "data fattura", "factuurnummer", "factuurdatum",
         "order confirmation",
         "account statement", "bank statement", "kontoauszug", "relevé de compte", "extracto bancario", "estratto conto",
         "rekeningafschrift",
@@ -252,8 +263,9 @@ public enum Classifier {
     /// invoices and receipts, by a total.
     static func paperworkKind(_ lower: String, name: String = "", hasTotal: Bool = false) -> (FileKind, Int)? {
         guard !lower.isEmpty else { return nil }
-        let flat = collapsingWhitespace(lower)
-        let headings = headingLines(lower)
+        let joined = joiningSpacedLetters(lower)
+        let flat = collapsingWhitespace(joined)
+        let headings = headingLines(joined)
         let nameLower = name.lowercased()
         var best: (FileKind, Int)?
         for (kind, words) in keywords {
@@ -274,18 +286,20 @@ public enum Classifier {
     }
 
     static func hitWords(_ lower: String, for kind: FileKind) -> [String] {
-        let flat = collapsingWhitespace(lower)
+        let flat = collapsingWhitespace(joiningSpacedLetters(lower))
         return keywords.first { $0.0 == kind }?.1.filter { containsWord($0, in: flat) } ?? []
     }
 
     /// Whether `phrase` appears in `text` as whole words: "gate" is in "the gate", not in "navigate".
     /// Case-insensitive; letters and digits of every script count as word characters.
     static func containsWord(_ phrase: String, in text: String) -> Bool {
-        guard !phrase.isEmpty, !text.isEmpty else { return false }
+        guard !text.isEmpty, let last = phrase.last else { return false }
+        // "invoice #" and "facture n°" are followed by their number straight away.
+        let endsInSign = !isWordCharacter(last)
         var searchRange = text.startIndex..<text.endIndex
         while let found = text.range(of: phrase, options: [.caseInsensitive], range: searchRange) {
             let startsWord = found.lowerBound == text.startIndex || !isWordCharacter(text[text.index(before: found.lowerBound)])
-            let endsWord = found.upperBound == text.endIndex || !isWordCharacter(text[found.upperBound])
+            let endsWord = endsInSign || found.upperBound == text.endIndex || !isWordCharacter(text[found.upperBound])
             if startsWord && endsWord { return true }
             guard found.lowerBound < text.endIndex else { break }
             searchRange = text.index(after: found.lowerBound)..<text.endIndex
@@ -299,6 +313,17 @@ public enum Classifier {
     static func collapsingWhitespace(_ s: String) -> String {
         s.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
     }
+
+    /// "R E C H N U N G" → "RECHNUNG": a heading set with a space between its letters. Five letters or more.
+    static func joiningSpacedLetters(_ s: String) -> String {
+        let text = NSMutableString(string: s)
+        for match in spacedLetters.matches(in: s, range: NSRange(location: 0, length: text.length)).reversed() {
+            text.replaceCharacters(in: match.range, with: text.substring(with: match.range).filter { !$0.isWhitespace })
+        }
+        return text as String
+    }
+    nonisolated(unsafe) private static let spacedLetters = NSRegularExpression.fixed(
+        "(?<![\\p{L}\\p{N}])(?:\\p{L}[ \\t\\x{00A0}]){4,}\\p{L}(?![\\p{L}\\p{N}])")
 
     /// Short lines at the top of a document, where its heading is: "INVOICE", "Quittung", "Bank statement".
     static func headingLines(_ lower: String) -> [String] {
@@ -410,7 +435,7 @@ public enum Classifier {
         "page", "subtotal", "vat", "from", "to", "the", "original", "copy", "duplicate", "retail", "commercial", "proforma",
         "customer", "account", "summary", "details", "agreement", "contract", "payslip", "salary", "letter", "form", "user", "manual",
         "guide", "policy", "certificate", "report", "e-ticket", "boarding", "welcome", "hello", "dear", "thank", "thanks",
-        "name", "address", "guest", "your", "our", "my", "this", "passenger", "employee", "period", "terms", "conditions",
+        "name", "address", "guest", "your", "our", "my", "this", "an", "passenger", "employee", "period", "terms", "conditions",
         "rechnung", "rechnungen", "rechnungsnr", "rechnungsdatum", "quittung", "lieferschein", "angebot", "gutschrift", "mahnung", "seite",
         "kopie", "kunde", "kunden", "factuur", "factuurnummer", "factuuradres", "kwitantie", "bon", "facture", "factures", "avoir", "reçu",
         "devis", "factura", "recibo", "fattura", "ricevuta", "fatura", "faktura", "kvitto",

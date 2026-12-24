@@ -225,6 +225,18 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(Classifier.insight(for: facts("Guide.pdf", text: manual)).kind, .document)
     }
 
+    /// 56 of 150 sample invoices weren't recognised: one-word German kinds, letter-spaced headings, "Invoice #".
+    func testInvoicesByTheirOwnWords() {
+        XCTAssertEqual(Classifier.joiningSpacedLetters("W A R E N R E C H N U N G Seite 1"), "WARENRECHNUNG Seite 1")
+        XCTAssertEqual(Classifier.joiningSpacedLetters("Plan A B C and 1 2 3 4 5 6"), "Plan A B C and 1 2 3 4 5 6")
+        XCTAssertEqual(Classifier.paperworkKind("w a r e n r e c h n u n g seite 1\nbeleg-nr : 87")?.0, .invoice, "a heading")
+        XCTAssertEqual(Classifier.paperworkKind("max muster\nmusterstr. 1\n12345 ort\n\nhandelsrechnung (380) 05.06.2018", hasTotal: true)?.0, .invoice)
+        XCTAssertEqual(Classifier.paperworkKind("theodor est\nbahnstr. 42\n88802 spielkreis\ninvoice #507 issued at 2019-06-10")?.0, .invoice)
+        XCTAssertEqual(Classifier.paperworkKind("lyon\nfrance\nclient\ndate de facture conditions de paiement")?.0, .invoice)
+        XCTAssertNil(Classifier.paperworkKind("die berechnung der heizkosten\nabrechnung und kostenrechnung im überblick", hasTotal: true))
+        XCTAssertNil(Classifier.cleanedOrganization("An"))
+    }
+
     func testOneKeywordNeedsSomethingBackingIt() {
         XCTAssertEqual(Classifier.paperworkKind("quittung\nvielen dank")?.0, .receipt, "the document's heading")
         let order = "thank you for your order, we hope you enjoy it."
@@ -333,6 +345,24 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(day("12/08/2026 14:22\nTotal £33.49"), "2026-8-12", "pounds: the day comes first")
         XCTAssertEqual(day("Rechnung vom 05.03.2018"), "2018-3-5")
         XCTAssertEqual(day("Order date: 2 March 2026\nInvoice 77, 5 March 2026"), "2026-3-5")
+        XCTAssertEqual(day("Invoice Date:    Due Date:    Reference:\n03/20/2023    04/04/2023    CUSTREF123"), "2023-3-20",
+                       "labels side by side: the first belongs to the first date")
+        XCTAssertEqual(day("Due Date:    Invoice Date:\n04/04/2023    03/20/2023"), "2023-3-20")
+    }
+
+    /// A Dutch invoice got no date on a Mac set to English: macOS reads month names in the Mac's own language only.
+    func testMonthNamesInOtherLanguages() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        for (text, wanted) in [("29 maart 2014\nFactuurdatum:", "2014-3-29"), ("Rechnungsdatum: 5. März 2018", "2018-3-5"),
+                               ("Paris, le 1er août 2025", "2025-8-1"), ("Fecha: 3 de octubre de 2024", "2024-10-3"),
+                               ("Data: 12 dicembre 2023", "2023-12-12"), ("9 września 2022", "2022-9-9")] {
+            let found = Classifier.documentDate(in: text, now: now).map { date in
+                let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: date)
+                return "\(c.year!)-\(c.month!)-\(c.day!)"
+            }
+            XCTAssertEqual(found, wanted, text)
+        }
+        XCTAssertNil(Classifier.documentDate(in: "12 pakketten 2024", now: now), "a word that isn't a month")
     }
 
     func testRowsPutALabelNextToItsAmount() {
@@ -368,6 +398,15 @@ final class NamerTests: XCTestCase {
         let insight = Insight(kind: .invoice, confidence: 0.9, date: date, organization: "Kitepost",
                               amount: Money(amount: Decimal(string: "1511.52")!, currency: "$"))
         XCTAssertEqual(Namer.newName(for: facts, insight: insight), "Kitepost invoice $1,511.52 2026-10-09.pdf")
+    }
+
+    func testASharedWordIsSaidOnce() {
+        let facts = FileFacts(url: URL(fileURLWithPath: "/tmp/168623.pdf"))
+        let date = DateComponents(calendar: .init(identifier: .gregorian), year: 2026, month: 11, day: 30, hour: 12).date!
+        let statement = Insight(kind: .bankStatement, confidence: 0.9, date: date, organization: "Harbour Bank")
+        XCTAssertEqual(Namer.newName(for: facts, insight: statement), "Harbour Bank statement 2026-11-30.pdf")
+        let policy = Insight(kind: .insurance, confidence: 0.9, date: date, organization: "Mill Lane Insurance")
+        XCTAssertEqual(Namer.newName(for: facts, insight: policy), "Mill Lane Insurance 2026-11-30.pdf")
     }
 
     /// Found by the CI flow test: with no sender the name began "invoice $96.00…".

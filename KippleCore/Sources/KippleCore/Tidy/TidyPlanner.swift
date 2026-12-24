@@ -120,7 +120,12 @@ public enum Namer {
             // Totals only for invoices and receipts: a statement's or payslip's largest number is a balance or a salary.
             let shownAmount = kind.namesAmount ? insight.amount : nil
             if let org = insight.organization { parts.append(org) }
-            parts.append(kind.label)
+            // "Harbour Bank" and "bank statement" share a word: say it once.
+            var kindWords = kind.label.split(separator: " ").map(String.init)
+            if let last = insight.organization?.split(separator: " ").last, kindWords.first?.lowercased() == last.lowercased() {
+                kindWords.removeFirst()
+            }
+            parts += kindWords
             if let shownAmount { parts.append(shownAmount.formatted) }
             if let date { parts.append(date) }
             // "Invoice" alone says nothing, and "Invoice 2026-03-14" alone is barely better than a name with a
