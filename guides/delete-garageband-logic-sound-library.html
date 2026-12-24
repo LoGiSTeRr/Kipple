@@ -1,0 +1,100 @@
+<!--
+{
+  "title": "Music Creation in Mac Storage: Can I Delete It?",
+  "h1": "Can I delete <span class=\"ac\">Music Creation</span> in my Mac's storage?",
+  "description": "Music Creation is Apple's sounds for GarageBand and Logic, not your songs. How to remove it, which folders it fills, and what to keep.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 11,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Yes, if you don't make music on this Mac. Music Creation is Apple's instruments, loops and lessons for GarageBand, Logic Pro and MainStage. Your own songs are kept elsewhere. Open System Settings › General › Storage, click ⓘ next to Music Creation and remove the sounds there. Deleting only the GarageBand app leaves them behind. Downloading them again is free. If you use Logic Pro or MainStage, check first which sounds they still need.",
+  "facts": [
+    ["Whose files", "Apple's. Your songs are in <code>~/Music/GarageBand</code>: keep that folder"],
+    ["How big", "2.7 GB to start with, about 26 GB with everything GarageBand offers"],
+    ["Goes with the app?", "No. The sounds stay when you delete GarageBand"],
+    ["Getting it back", "Free, from GarageBand's own menu"]
+  ],
+  "card": "Apple's sounds for GarageBand and Logic, why many of them sit in a folder called Logic, and what to keep when you clear them.",
+  "faq": [
+    { "q": "Is Music Creation the same as Music?", "a": "No. <a href=\"https://support.apple.com/guide/mac-help/mchl3d437fbc/mac\">Music is a row of its own</a>, for what you bought in the Music app. Clearing Music Creation doesn't touch your songs or playlists there." },
+    { "q": "What does it cost to get GarageBand back?", "a": "Nothing. It's <a href=\"https://apps.apple.com/us/app/garageband/id682658836\">free in the App Store</a>, and so are the sounds. But the current version needs macOS 15.6 or later. If your Mac is on an older macOS and you might want GarageBand again, keep the app and remove only the sounds." },
+    { "q": "Can I remove only the guitar and piano lessons?", "a": "Yes, if Storage settings lists <b>Basic Lessons</b> as a line of its own. If it doesn't, they're in <code>/Library/Application Support/GarageBand/Learn to Play</code>. The ones that come with the starter set take about 640 MB." }
+  ],
+  "related": ["mac-storage-full-but-cant-find-files", "can-i-delete-application-support-folder", "mac-storage-still-full-after-deleting-files", "find-leftovers-of-deleted-mac-apps"],
+  "checked": "On December 24, 2026, we read Apple's pages on Storage settings in macOS 27, GarageBand, Logic Pro 11 to 13 and Final Cut Pro. The sizes are our own sums from Apple's download list for GarageBand 10.4.12: the starter set is what the list marks as mandatory, and \"everything GarageBand offers\" leaves out packs marked for download only when missing. TidBITS gives nearly the same two sizes. We haven't clicked through this on a Mac with GarageBand. What the Music Creation window shows comes from TidBITS (2024), MakeUseOf (2022) and an older Logic guide by Apple. That deleting one of two copies with shared data frees nothing was tested with Finder copies on macOS 15.8 and 26.7, not with Logic's library.",
+  "cta": { "h": "Not the sounds? See what else is big", "p": "Kipple doesn't handle GarageBand's sounds. It lists the other big things on your disk, such as iPhone backups, app caches and AI models, with sizes and what happens if you delete them. Looking is free." }
+}
+-->
+<h2 id="why">Why is it there if I never made music?</h2>
+<p>Because of GarageBand, which <a href="https://www.apple.com/macbook-air/specs/">comes with new Macs</a>. The app itself is about 730 MB. Its sounds are a separate download, and <a href="https://tidbits.com/2024/03/18/follow-these-steps-to-clear-space-on-your-mac/">GarageBand offers you a starter set</a> when it sets itself up. Opening it once and clicking through is enough.</p>
+<p>We found no size from Apple for all these sounds. But the list GarageBand downloads from is public, so we added it up:</p>
+<div class="gtable"><table>
+<thead><tr><th>Sounds on your Mac</th><th class="num">Packs</th><th class="num">On disk</th><th class="num">Of that, in a folder called Logic</th></tr></thead>
+<tbody>
+<tr><th>The starter set</th><td class="num">38</td><td class="num">2.7 GB</td><td class="num">1.1 GB</td></tr>
+<tr><th>Everything GarageBand offers</th><td class="num">409</td><td class="num">26.3 GB</td><td class="num">18.2 GB</td></tr>
+<tr><th>That, plus packs it only fetches when a song lacks them</th><td class="num">748</td><td class="num">57.6 GB</td><td class="num">31.4 GB</td></tr>
+</tbody>
+<caption>From <a href="https://audiocontentdownload.apple.com/lp10_ms3_content_2016/garageband10412.plist">Apple's download list for GarageBand 10.4.12</a> (a 4 MB technical file), dated January 13, 2026, the newest we found. Each pack is counted in the folder where the list looks for it.</caption>
+</table></div>
+<p>The last column explains a lot of confusion. <b>GarageBand keeps many of its sounds in a folder named Logic, even on a Mac that never had Logic Pro.</b> It's about 40 percent of the starter set and 70 percent of everything. If you delete the GarageBand folder and leave Logic alone because you never had it, that part stays on your disk.</p>
+
+<h2 id="lose">What do I lose, and what should I keep?</h2>
+<p>You lose only Apple's sounds. If you later open a GarageBand song that needs one, GarageBand <a href="https://support.apple.com/guide/garageband/get-more-sounds-and-loops-gbnd9ed77587/mac">says so and offers to download it</a>. To get them all back, choose <b>GarageBand › Sound Library › Download All Available Sounds</b>. By Apple's list, that's a download of about 20 GB.</p>
+<p>These four don't come back that way, and they're easy to mix up with GarageBand's sounds:</p>
+<ul>
+<li><b>Your songs</b>, in <code>~/Music/GarageBand</code> unless you chose another place. Once you've emptied the Trash, <a href="https://support.apple.com/guide/garageband/create-save-and-delete-projects-gbndd0893c9b/mac">a deleted project can't be recovered</a>.</li>
+<li><b>Loops you made yourself</b>, in <a href="https://support.apple.com/en-us/101933"><code>~/Library/Audio/Apple Loops</code></a>. The name sounds like Apple's, but the <code>~</code> means it's in your home folder. Some guides tell you to delete it with the rest. Don't.</li>
+<li><b>Final Cut Pro's sound effects</b>, more than 1,300 of them. They sit <a href="https://support.apple.com/guide/final-cut-pro/access-external-audio-files-ver5fb43c4b4/mac">among Apple's loops</a>, in <code>/Library/Audio/Apple Loops/Apple/Final Cut Pro Sound Effects</code>. If they disappear, <a href="https://support.apple.com/guide/final-cut-pro/download-sound-effects-and-pro-video-formats-ver927c79852/mac"><b>Help › Download Additional Content</b></a> in Final Cut brings back Apple's, but not what you put in that folder.</li>
+<li><b>Sounds from other companies.</b> GarageBand can't download those again. You'd need the maker's installer.</li>
+</ul>
+
+<h2 id="remove">How do I remove Music Creation?</h2>
+<p class="gnote gwarn">Is Logic Pro or MainStage on this Mac? They can use the same sounds. Read <a href="#logic">the part about Logic</a> before you delete anything.</p>
+<ol>
+<li>Quit GarageBand. Open <b>System Settings › General › Storage</b> and wait until the list has loaded.</li>
+<li>Click ⓘ next to <b>Music Creation</b>.</li>
+<li>What you see depends on the music apps you have. It can be one button, <a href="https://tidbits.com/2024/03/18/follow-these-steps-to-clear-space-on-your-mac/"><b>Remove GarageBand Sound Library</b></a>, or separate lines such as <a href="https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpf77e757d.html"><b>Instrument Library</b> and <b>Apple Loops</b></a> that you select and delete. Read the names, then confirm.</li>
+<li>If you don't want GarageBand either, drag it from <b>Applications</b> to the Trash and empty the Trash.</li>
+</ol>
+<p>Did you delete the app first? That's fine. The sounds are still there, and so is the row.</p>
+
+<h2 id="stays">What if the row stays, or the button does nothing?</h2>
+<p>Empty the Trash and restart your Mac first. If the row is gone but the disk is as full as before, <a href="/guides/mac-storage-still-full-after-deleting-files">something else is holding the space</a>, such as a Time Machine snapshot.</p>
+<p>If the sounds are really still there, remove them in Finder.</p>
+<p class="gnote gwarn">If Logic Pro or MainStage is on this Mac, see <a href="#versions">which versions still need these folders</a> first. Did you ever use Logic with instruments you bought or made? Copy the <code>Logic</code> folder to another disk before you start.</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, type <code>/Library/Application Support</code> and press Return. Start with the slash. With a <code>~</code> in front you'd be in your own Library, <a href="/guides/can-i-delete-application-support-folder">where your apps keep your data</a>.</li>
+<li>Drag the folders <code>GarageBand</code> and <code>Logic</code> to the Trash. Your Mac asks for an administrator's password. Leave everything else in there alone.</li>
+<li>Go to <code>/Library/Audio/Apple Loops/Apple</code> the same way and move what's inside to the Trash. If you use Final Cut Pro, keep <code>Final Cut Pro Sound Effects</code>.</li>
+<li>Until you empty the Trash, you can put it all back. So open what you still use, such as Final Cut, and check that nothing is missing. Then empty it.</li>
+</ol>
+
+<h2 id="logic">What if I use Logic Pro or MainStage?</h2>
+<p>Then it depends on the version, because Apple changed the library in January 2026. Since Logic Pro 12 and MainStage 4, <a href="https://support.apple.com/en-us/125036">all sounds are in one file</a>, <code>Logic Pro Library.bundle</code>, in your Music folder. On its first start, the app copies the old folders into that file and leaves them where they are.</p>
+<p>Apple says the copy takes no extra space, so you don't have to delete the old files. That's true: both sets share the same space on the disk. But if you want space <em>back</em>, it works against you. A sound that's gone from one set and still in the other keeps its space, just like <a href="/guides/does-deleting-duplicates-free-up-space-mac">a copy made in Finder</a>. So deleting packs in Logic, or moving the new file to another disk, can free much less than you expect.</p>
+<h3 id="versions">Which versions still need the old folders?</h3>
+<div class="gtable"><table>
+<thead><tr><th>On this Mac</th><th>What you can do</th></tr></thead>
+<tbody>
+<tr><th>Logic Pro 11, MainStage 3 or older</th><td>These share one set of sounds with GarageBand. Delete parts of it in Storage settings, or <a href="#disk">move it to another disk</a>. Is a newer version installed too? Keep the old folders: the older one can't use the new file.</td></tr>
+<tr><th>Logic Pro 12, MainStage 4 or newer, and you use GarageBand</th><td>Keep the old folders for GarageBand: Apple's list for it, from January 2026, names no other place. Only packs you added to Logic since the change give their space back when you delete them.</td></tr>
+<tr><th>Logic Pro 12, MainStage 4 or newer, without GarageBand and older versions</th><td>The old folders can go, <a href="#stays">in Finder as above</a>. Apple doesn't say which set the Storage button removes. Then delete the packs you don't need in Logic.</td></tr>
+</tbody>
+</table></div>
+<p>Before the old folders go, open a few projects and listen. Version 12.0 left some older sounds behind, and since 12.2 you can <a href="https://support.apple.com/en-us/126542">download them as three "Logic Pro Legacy" packs</a>. One owner also wrote that <a href="https://talk.tidbits.com/t/logic-pro-12-0/32814">several gigabytes of their own Sampler instruments didn't come along</a>.</p>
+<p>To delete packs, choose <b>Logic Pro › Sound Library</b> and click <a href="https://support.apple.com/guide/logicpro/download-additional-sound-packs-lgcp8b3abc1c/mac"><b>Manage Packs</b></a>. Each one is listed with its size.</p>
+
+<h2 id="smaller">Can I keep GarageBand and make it smaller?</h2>
+<p>Yes, by starting over. GarageBand's menu can download sounds and repair them, but it can't delete single packs. So remove the whole library in Storage settings, open GarageBand and accept the starter set. After that, get only what you play: in the Library and the Loop Browser, each missing sound has its own download button. If you had everything, you go from about 26 GB to about 3.</p>
+
+<h3 id="disk">Can the sounds go on an external disk?</h3>
+<p>Not with GarageBand alone. It has no command for it, and we found no way that Apple supports.</p>
+<ul>
+<li><b>With Logic Pro 11.2.2 or MainStage 3.7.1, or older:</b> <a href="https://support.apple.com/en-us/111094"><b>Sound Library › Relocate Sound Library</b></a> moves the instruments, and <a href="https://help.apple.com/logicpro/mac/10.4/en.lproj/lgcpf77e757d.html">GarageBand follows</a>. Apple Loops stay on your Mac.</li>
+<li><b>With newer versions:</b> quit Logic, copy <code>Logic Pro Library.bundle</code> to the disk, and choose the copy with <a href="https://support.apple.com/guide/logicpro/sound-library-settings-lgcp725c6d3d/mac"><b>Locate</b> in Logic's General settings</a>. When Logic plays from it, delete the original. This moves Logic's sounds only, not GarageBand's.</li>
+</ul>
+
+<h2 id="else">It was only 3 GB. What else is big?</h2>
+<p>With just the starter set, Music Creation isn't why your disk is full. Look at the biggest row in Storage settings instead, and check <a href="/guides/mac-storage-full-but-cant-find-files#rows">what that row really counts</a>. If it's Documents or System Data, the name won't tell you much. Kipple, a Mac app that shows what fills your disk and explains it, names what it knows there: old iPhone backups with the device and date, app caches, AI models. GarageBand's sounds aren't on its list, so use the steps above for those.</p>
