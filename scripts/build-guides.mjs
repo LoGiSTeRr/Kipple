@@ -281,10 +281,10 @@ ${FOOTER}`;
 const HOMEPAGE = [
   "why-is-system-data-so-big-on-mac",
   "mac-storage-full-but-cant-find-files",
-  "mac-storage-still-full-after-deleting-files",
   "what-can-i-delete-from-mac-library-folder",
-  "delete-time-machine-local-snapshots",
-  "is-it-safe-to-delete-caches-on-mac",
+  "how-to-organize-files-on-mac",
+  "do-you-need-a-mac-cleaner",
+  "what-can-developers-delete-on-mac",
 ];
 
 /// Rewrites what's between two marker lines, adding the markers at `before` the first time.

@@ -26,6 +26,7 @@ function fileFor(path) {
   }
   return null;
 }
+const styledIds = new Set(["style.css", "guides.css"].flatMap((f) => [...readFileSync(join(SITE, f), "utf8").matchAll(/#([a-zA-Z][\w-]*)[^{};]*\{/g)].map((m) => m[1])));
 const idsIn = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 
 const VOID = new Set(["br", "hr", "img", "input", "meta", "link", "path", "circle", "rect", "source", "wbr", "col"]);
@@ -68,6 +69,8 @@ for (const g of guides) {
     seen[k].set(v, slug);
   }
   const answerWords = plain(g.answer).split(/\s+/).length;
+  for (const id of idsIn(g.body)) if (styledIds.has(id)) error(slug, `id "${id}" is taken by a style for the homepage, which could hide it: use another`);
+  if (/href="https:\/\/discussions\.apple\.com/.test(g.body + JSON.stringify(g.faq ?? []).replaceAll('\\"', '"'))) error(slug, "Apple's forum is closed, its links open an empty page: link a copy on web.archive.org");
   if (answerWords > 85 || answerWords < 20) error(slug, `the short answer is ${answerWords} words (20 to 85)`);
   if (words < 450) error(slug, `only ${words} words in the body: is this a page of its own?`);
   if (words > 2600) warn(slug, `${words} words in the body: is it more than one question?`);

@@ -23,11 +23,11 @@
   ],
   "related": ["why-is-xcode-taking-up-so-much-space", "how-to-delete-old-ios-simulators", "can-i-delete-docker-raw-mac", "clear-npm-pip-gradle-caches-mac"],
   "checked": "Build times, installs, simulators, Homebrew and the Android SDK were measured on test Macs with macOS 15.8 and 26.7 on December 23, 2026. Those are build machines with fast internet, so expect other times and sizes. The other sizes come from the people linked. On December 24, 2026, we checked the steps for Android, Homebrew, nvm, pyenv, rbenv and JetBrains in each maker's current documentation, but we haven't run them. We tried the Git commands on a test project, on Windows. Where VS Code keeps its chats comes from a report on its GitHub page. That Cursor's file grows without a limit comes from its forum, which we could read only as quoted in search results.",
-  "cta": { "h": "See which part is the big one", "p": "Kipple shows Xcode's files, simulator versions, Docker, AI models and package caches by size, and says what each one costs to remove. Looking is free." }
+  "cta": { "h": "See which part is the big one", "p": "Kipple shows Xcode's files, simulator versions, Docker, AI models, package caches and each project's node_modules by size, and says what each one costs to remove. Looking is free." }
 }
 -->
 <h2 id="first">What do you clear first when you need space now?</h2>
-<p>Go down this list, skip what you don't have, and stop when there's enough room. None of it touches your code, and today's project still builds.</p>
+<p>Go down this list, skip what you don't have, and stop when there's <a href="/guides/how-much-free-space-should-a-mac-have">enough room</a>. None of it touches your code, and today's project still builds.</p>
 <ol>
 <li><b>An iOS version you don't test on.</b> In <b>Xcode › Settings › Components</b>, click the ⓘ next to it, then <b>Delete</b>. First check <a href="/guides/how-to-delete-old-ios-simulators#keep">which version your Xcode builds with</a>, and keep that one.</li>
 <li><b>Docker's build cache.</b> With Docker running, <code>docker builder prune -a</code> clears it and leaves your databases alone. The next image build is slower.</li>
@@ -45,7 +45,7 @@
 <caption>Measured on our test Macs, or by the people linked. None of these is a typical size.</caption>
 <thead><tr><th>Part, and where it is</th><th>How big</th><th>What it costs</th></tr></thead>
 <tbody>
-<tr><th>Old simulator versions<br><code>/System/Library/AssetsV2</code></th><td>8 to 11 GB each for iOS</td><td><span class="v v-safe">Safe</span> A download, if you ever need it again. Not in Finder: <a href="/guides/how-to-delete-old-ios-simulators#versions">use Xcode or its command</a></td></tr>
+<tr><th>Old simulator versions<br><a href="/guides/what-is-assetsv2-on-mac"><code>/System/Library/AssetsV2</code></a></th><td>8 to 11 GB each for iOS</td><td><span class="v v-safe">Safe</span> A download, if you ever need it again. Not in Finder: <a href="/guides/how-to-delete-old-ios-simulators#versions">use Xcode or its command</a></td></tr>
 <tr><th>Caches of npm, pip, uv, Homebrew<br><code>~/.npm</code>, <code>~/.cache/uv</code>, <code>~/Library/Caches</code></th><td>npm's was 574 MB after one new app. uv's <a href="https://simonwillison.net/2025/Jul/8/uv-cache-prune/">reached 63.4 GB</a> on one developer's Mac</td><td><span class="v v-safe">Safe</span> A slower install: 8 seconds instead of 5 in our test, more on home internet. <a href="/guides/clear-npm-pip-gradle-caches-mac#table">The command for each of 23 tools</a></td></tr>
 <tr><th>Xcode's build files<br><code>~/Library/Developer/Xcode/DerivedData</code></th><td>439 MB for one small app</td><td><span class="v v-safe">Safe</span> One slow build. Worth it only for <a href="/guides/why-is-xcode-taking-up-so-much-space#deriveddata">projects you no longer open</a></td></tr>
 <tr><th>Packages in old projects<br><code>node_modules</code>, <code>.venv</code></th><td>514 MB in an empty Next.js app, 1.11 GB with PyTorch</td><td><span class="v v-care">Your call</span> One install, if the project has <a href="/guides/clear-npm-pip-gradle-caches-mac#projects">the file that lists its packages</a></td></tr>
@@ -87,7 +87,7 @@ git log --branches --not --remotes --oneline</code></pre>
 <li><b>The second</b> lists stashes. A normal push doesn't send them, so they're only here.</li>
 <li><b>The third</b> lists commits that aren't on a server. If the project was never pushed, that's all of them.</li>
 </ul>
-<p>If the last two print nothing, and the first shows nothing you'd miss, open the project on GitHub or wherever it is, to be sure it's still there. Then the whole folder can go to the Trash. But often <code>node_modules</code>, <code>.venv</code> or <code>target</code> is nearly all of it, and you can keep the code.</p>
+<p>If the last two print nothing, and the first shows nothing you'd miss, open the project on GitHub or wherever it is, to be sure it's still there. Then the whole folder can go to the Trash. But often <code>node_modules</code>, <code>.venv</code> or <code>target</code> is nearly all of it, and you can keep the code.<span data-when-live="find-and-delete-node-modules-mac"> <a href="/guides/find-and-delete-node-modules-mac">Finding every node_modules at once</a> takes one command.</span></p>
 <p>Tempted to let Claude Code, Codex or Grok Build clear it all? They usually skip the Trash. See <a href="/guides/is-it-safe-to-let-ai-clean-your-mac#limits">what to set and what to refuse</a> first.</p>
 
 <h2 id="android">How do you clear Android's files?</h2>
@@ -119,7 +119,7 @@ git log --branches --not --remotes --oneline</code></pre>
   ~/.gradle ~/.m2 ~/.cargo ~/go ~/.nvm ~/.pyenv ~/.rbenv \
   /opt/homebrew 2&gt;/dev/null | sort -rh</code></pre>
 <p>If Docker's folder is missing from the result, macOS is protecting it: use <code>docker system df</code>. Two more things aren't in it. For simulator versions, use <code>xcrun simctl runtime list</code>. For packages inside projects, there's <a href="/guides/clear-npm-pip-gradle-caches-mac#projects">a command that finds every <code>node_modules</code> and <code>.venv</code></a>.</p>
-<p>Kipple, a Mac app that shows what fills your disk, lists the common ones with sizes: Xcode's build files by project, archives, device files, simulator versions, Docker's disk, models from Ollama, LM Studio and Hugging Face, and the caches of Homebrew, npm, Yarn, pip, Gradle and CocoaPods. For uv's cache and Claude's bundle it shows the size and how to remove them the makers' way. It doesn't look for <code>node_modules</code>, Maven, Android's files or old language versions. Looking is free, removing is part of Pro.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists the common ones with sizes: Xcode's build files by project, archives, device files, simulator versions, Docker's disk, models from Ollama, LM Studio and Hugging Face, and the caches of Homebrew, npm, pnpm, pip, Cargo, Gradle and others. It also goes through your projects for <code>node_modules</code>, <code>.next</code>, <code>.venv</code> and Rust's <code>target</code>, and says what brings each one back. Projects you changed in the last 30 days aren't ticked. For uv, Go's modules and Claude's bundle it shows the size and how to remove them the makers' way. Of Android's files it knows only the system images, and it doesn't look for Maven or old language versions. Looking is free, removing is part of Pro.</p>
 
 <h2 id="traps">Which commands do more, or less, than they promise?</h2>
 <div class="gtable"><table>

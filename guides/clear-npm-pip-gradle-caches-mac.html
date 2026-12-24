@@ -21,9 +21,9 @@
     { "q": "Can I delete the whole .npm, .gradle, .m2 or .cargo folder?", "a": "<code>.npm</code>, yes: on our test Macs it held only caches and logs. The other three, no. They also hold settings, passwords or installed programs. Take only the folders named in the table." },
     { "q": "I don't write code. Why do I have these?", "a": "Probably because you once followed setup steps for an AI tool or an app, and they used Homebrew, npm or Python. You can clear everything marked Safe. If an AI app starts a helper with <code>npx</code> or <code>uvx</code>, it may have to download it again the next time, so be online." }
   ],
-  "related": ["what-can-developers-delete-on-mac", "why-is-xcode-taking-up-so-much-space", "can-i-delete-docker-raw-mac", "is-it-safe-to-delete-caches-on-mac"],
+  "related": ["what-can-developers-delete-on-mac", "can-i-delete-dot-cache-folder-mac", "can-i-delete-docker-raw-mac", "is-it-safe-to-delete-caches-on-mac"],
   "checked": "On test Macs with macOS 15.8 and 26.7 we ran the npm, pnpm, pip, uv and Homebrew commands and measured the sizes given here. The rest we haven't run: on December 24, 2026, we looked up each folder and command in the tool's current documentation or source code, including npm 12, pnpm 12, Yarn 4, Bun 1.5, Poetry 2.5, conda 26.11, Gradle 9.9 and Cypress 16. That deno clean takes your databases along, that Poetry's command leaves a folder behind, and that Maven and Gradle mark what you installed yourself comes from their source code.",
-  "cta": { "h": "See which caches are big before you clear them", "p": "Kipple lists the caches of Homebrew, npm, Yarn, pip, Gradle and CocoaPods by size, next to Xcode, Docker, AI models and everything else on your disk. Looking is free." }
+  "cta": { "h": "See which caches are big before you clear them", "p": "Kipple lists the caches of Homebrew, npm, Yarn, pip, Cargo, Gradle and others by size, next to Xcode, Docker, AI models and everything else on your disk. Looking is free." }
 }
 -->
 <h2 id="table">Which command clears which cache?</h2>
@@ -69,9 +69,9 @@
   ~/.cargo/registry ~/.cargo/git ~/go/pkg/mod ~/Library/Caches/go-build \
   ~/.nuget/packages ~/Library/Caches/ms-playwright \
   ~/Library/Caches/Cypress ~/.cache/puppeteer 2&gt;/dev/null | sort -rh</code></pre>
-<p>Without Terminal: in Finder, choose <b>Go › Go to Folder…</b>, paste one path from the table, press <kbd>Return</kbd>, then <kbd>Command</kbd> <kbd>I</kbd>.</p>
+<p>Without Terminal: in Finder, choose <b>Go › Go to Folder…</b>, paste one path from the table, press <kbd>Return</kbd>, then <kbd>Command</kbd> <kbd>I</kbd>. The hidden folder <code>.cache</code> holds more than uv and Puppeteer: this is <a href="/guides/can-i-delete-dot-cache-folder-mac">what else can be in there</a>.</p>
 <p>Leave anything under a gigabyte. It isn't what fills your disk, and you'd only download it again.</p>
-<p>Kipple, a Mac app that shows what fills your disk, lists six of these for you as "Developer download caches": Homebrew, npm, Yarn 1, pip, Gradle and CocoaPods. For pnpm it shows only the side folder <code>~/Library/Caches/pnpm</code>, not the store, and it doesn't list Maven, Cargo or Go's modules. For uv's cache it shows the size and uv's own commands, and leaves the cleaning to those. Looking is free. Moving them to the Trash from the app is part of Pro.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists these as "Developer download caches": Homebrew, npm, Yarn 1, pnpm, Bun, pip, Cargo, Gradle, CocoaPods and Dart. It moves folders and doesn't run the tools' own commands, so leave pnpm out there and use <code>pnpm store prune</code>. For uv and Go's modules it shows the size and the maker's command, and leaves the cleaning to that. It doesn't list Maven, conda or .NET. Looking is free. Moving them to the Trash from the app is part of Pro.</p>
 
 <h2 id="start">Where do you start?</h2>
 <p>With whatever is big and marked Safe. This order gives you the most space for the least trouble:</p>
@@ -127,7 +127,7 @@
 
 <h2 id="projects">What frees space for longer than a cache?</h2>
 <p>The packages inside your old projects. A cache is shared, and it fills up again. <code>node_modules</code> is there once per project, and stays until you delete it.</p>
-<p>We measured it on a test Mac with macOS 15.8: one new Next.js app, before writing a line of code, had a <code>node_modules</code> folder of 514 MB with 22,063 files. A Python environment with PyTorch, pandas and JupyterLab took 1.11 GB. Installing the app's packages again took 5 seconds with npm's cache and 8 without, on a data center's internet. At home it takes longer.</p>
+<p>We measured it on a test Mac with macOS 15.8: one new Next.js app, before writing a line of code, had a <code>node_modules</code> folder of 514 MB with 22,063 files. A Python environment with PyTorch, pandas and JupyterLab took 1.11 GB. Installing the app's packages again took 5 seconds with npm's cache and 8 without, on a data center's internet. At home it takes longer.<span data-when-live="find-and-delete-node-modules-mac"> To clear them all in one go, see <a href="/guides/find-and-delete-node-modules-mac">how to find every node_modules folder</a>, and which ones to leave.</span></p>
 <p>This lists such folders with their sizes, and changes nothing. Put the folder you keep your projects in where it says <code>~/Projects</code>:</p>
 <pre><code>find ~/Projects -type d \( -name node_modules -o -name .venv -o -name target \) \
   -prune -exec du -sh {} + | sort -rh</code></pre>

@@ -18,10 +18,10 @@
   "card": "Where Apple's switch went, which workarounds have really freed space for someone, and why 30 GB in Storage settings isn't 30 GB you can get back.",
   "faq": [
     { "q": "Is Apple Intelligence part of System Data?", "a": "No. macOS counts it under <b>macOS</b>, behind the ⓘ on that row. If your System Data is the big one, the cause is something else: <a href=\"/guides/why-is-system-data-so-big-on-mac#suspects\">the usual suspects in System Data</a>." },
-    { "q": "I'm still on macOS 26. Should I turn Apple Intelligence off before I update?", "a": "It should free space now, but it won't keep the models away. After the update, macOS 27 <a href=\"https://www.macrumors.com/2026/09/23/apple-intelligence-30gb-some-macs-macos-27/\">downloads them once you're online</a>, and you can't refuse. If the space matters more to you than the new features, you can wait. Apple <a href=\"https://eclecticlight.co/2026/10/26/apple-has-just-released-updates-to-golden-gate-27-2-26-7-2-and-15-8-2/\">still brings out updates for macOS 26</a>." },
+    { "q": "I'm still on macOS 26. Should I turn Apple Intelligence off before I update?", "a": "It should free space now, but it won't keep the models away. After the update, macOS 27 <a href=\"https://www.macrumors.com/2026/09/23/apple-intelligence-30gb-some-macs-macos-27/\">downloads them once you're online</a>, and you can't refuse. If the space matters more to you than the new features, you can wait. Apple <a href=\"https://eclecticlight.co/2026/10/26/apple-has-just-released-updates-to-golden-gate-27-2-26-7-2-and-15-8-2/\">still brings out updates for macOS 26</a>. They're <a href=\"/guides/not-enough-space-to-update-macos#small\">further down in Software Update</a>, below the big one." },
     { "q": "Does turning off summaries and Writing Tools free any space?", "a": "We found nobody who got space back that way. Those switches stop the features. Apple's page about them <a href=\"https://support.apple.com/guide/mac-help/turn-restrict-access-apple-intelligence-mchlb2e44f94/27/mac/27\">doesn't mention the models or your storage</a>." }
   ],
-  "related": ["why-is-system-data-so-big-on-mac", "mac-storage-full-but-cant-find-files", "mac-storage-still-full-after-deleting-files", "delete-ai-models-on-mac"],
+  "related": ["why-is-system-data-so-big-on-mac", "what-is-assetsv2-on-mac", "mac-storage-still-full-after-deleting-files", "delete-ai-models-on-mac"],
   "checked": "We have no measurements of our own here. Our test Macs run macOS 15.8 and 26.7 and have no Apple Intelligence models, and we haven't tried any of these methods, RemoveMacAI included. On December 24, 2026, we read Apple's guides for macOS 15, 26 and 27, its notes for every macOS 27 update, and its storage requirements as they are now and as they were archived in July, September, October and November. Sizes and results come from the reports linked beside them. We couldn't open AppleInsider's own test, only Gadget Hacks' account of it.",
   "cta": { "h": "Find the space you can get back", "p": "Kipple can't remove Apple Intelligence. It does show what else fills your disk, from old iPhone backups to app caches and AI models you downloaded, with sizes. Looking is free." }
 }
@@ -80,7 +80,7 @@
 </table></div>
 
 <h2 id="folder">Can you delete the Apple Intelligence folder in Finder?</h2>
-<p>No, macOS won't let you. The models are in <code>/System/Library/AssetsV2</code>, mostly in <a href="https://github.com/omlahore/RemoveMacAI/blob/main/Sources/removemacai/Catalog.swift"><code>com_apple_MobileAsset_UAF_FM_GenerativeModels</code></a>. It holds what Siri, Writing Tools and summaries run on. Smaller folders beside it are for Image Playground, Genmoji and Clean Up in Photos.</p>
+<p>No, macOS won't let you. The models are in <code>/System/Library/AssetsV2</code>, mostly in <a href="https://github.com/omlahore/RemoveMacAI/blob/main/Sources/removemacai/Catalog.swift"><code>com_apple_MobileAsset_UAF_FM_GenerativeModels</code></a>. It holds what Siri, Writing Tools and summaries run on. Smaller folders beside it are for Image Playground, Genmoji and Clean Up in Photos.<span data-when-live="what-is-assetsv2-on-mac"> Here is <a href="/guides/what-is-assetsv2-on-mac">what else is in AssetsV2</a>.</span></p>
 <p>That part of the disk is guarded by System Integrity Protection, which lets <a href="https://support.apple.com/en-us/102149">only Apple's own software change it</a>. An administrator's password doesn't help.</p>
 <p class="gnote gwarn">Some pages tell you to turn System Integrity Protection off. Don't. It helps keep malware out of all of macOS, and this folder is a tiny part of that. The same place also holds dictation, translation, <a href="https://eclecticlight.co/2026/09/18/how-did-golden-gate-affect-free-disk-space/">fonts</a> and <a href="/guides/how-to-delete-old-ios-simulators#layers">Xcode's simulators</a>, so one wrong name can break something else.</p>
 
@@ -98,7 +98,7 @@
 <p>Don't count on it. Howard Oakley thinks macOS may clear the models when space runs out, but <a href="https://eclecticlight.co/2026/09/20/last-week-on-my-mac-is-ai-worth-30-gb/">had no way to test it</a>. We found no one who has seen it happen on macOS 27.</p>
 
 <h2 id="macs">Which Macs have Apple Intelligence?</h2>
-<p>Every Mac with an M1 chip or newer, and the MacBook Neo, if the Mac and Siri are set to <a href="https://support.apple.com/en-us/121115">the same supported language</a>. Supported languages include English, Spanish, French, German, Portuguese, Japanese and Chinese. If there's no Apple Intelligence behind the ⓘ beside <b>macOS</b>, something else is filling your disk.</p>
+<p>Every Mac with an M1 chip or newer, and the MacBook Neo, if the Mac and Siri are set to <a href="https://support.apple.com/en-us/121115">the same supported language</a>. Supported languages include English, Spanish, French, German, Portuguese, Japanese and Chinese. If there's no Apple Intelligence behind the ⓘ beside <b>macOS</b>, something else is filling your disk. On a 256 GB Neo, <a href="/guides/is-256gb-enough-for-a-mac#sum">about 120 GB are yours</a>.</p>
 
 <h2 id="instead">Where else can you find 14 GB?</h2>
 <p>Often in files that are yours to delete, with nothing unofficial involved. Try these first:</p>
@@ -108,5 +108,5 @@
 <li><a href="/guides/delete-ai-models-on-mac">Models from Ollama or LM Studio</a>, if you ever tried them. Those you can remove completely.</li>
 <li><a href="/guides/delete-time-machine-local-snapshots">Time Machine's snapshots on your own disk</a>, when deleting files gives nothing back.</li>
 </ul>
-<p>If none of these is yours, start from <a href="/guides/mac-storage-full-but-cant-find-files">the biggest row in Storage settings</a>.</p>
+<p>If none of these is yours, start from <a href="/guides/mac-storage-full-but-cant-find-files">the biggest row in Storage settings</a>, or go down <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">the whole list of things you can delete</a>.</p>
 <p>Kipple, a Mac app that shows what fills your disk and explains it, can't remove Apple Intelligence either. It's useful here for everything else: it lists old backups, caches, downloaded models and leftovers of deleted apps by size, and says what you'd lose. That part is free. Cleaning from the app is Kipple Pro, $27 once.</p>

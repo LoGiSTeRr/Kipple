@@ -104,9 +104,9 @@
   ~/.cargo/registry ~/.cargo/git ~/go/pkg/mod ~/Library/Caches/go-build \
   ~/.nuget/packages ~/Library/Caches/ms-playwright \
   ~/Library/Caches/Cypress ~/.cache/puppeteer 2&gt;/dev/null | sort -rh</code></pre>
-<p>Without Terminal: in Finder, choose <b>Go › Go to Folder…</b>, paste one path from the table, press <kbd>Return</kbd>, then <kbd>Command</kbd> <kbd>I</kbd>.</p>
+<p>Without Terminal: in Finder, choose <b>Go › Go to Folder…</b>, paste one path from the table, press <kbd>Return</kbd>, then <kbd>Command</kbd> <kbd>I</kbd>. The hidden folder <code>.cache</code> holds more than uv and Puppeteer: this is <a href="/guides/can-i-delete-dot-cache-folder-mac">what else can be in there</a>.</p>
 <p>Leave anything under a gigabyte. It isn't what fills your disk, and you'd only download it again.</p>
-<p>Kipple, a Mac app that shows what fills your disk, lists six of these for you as "Developer download caches": Homebrew, npm, Yarn 1, pip, Gradle and CocoaPods. For pnpm it shows only the side folder <code>~/<wbr>Library/<wbr>Caches/<wbr>pnpm</code>, not the store, and it doesn't list Maven, Cargo or Go's modules. For uv's cache it shows the size and uv's own commands, and leaves the cleaning to those. Looking is free. Moving them to the Trash from the app is part of Pro.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists these as "Developer download caches": Homebrew, npm, Yarn 1, pnpm, Bun, pip, Cargo, Gradle, CocoaPods and Dart. It moves folders and doesn't run the tools' own commands, so leave pnpm out there and use <code>pnpm store prune</code>. For uv and Go's modules it shows the size and the maker's command, and leaves the cleaning to that. It doesn't list Maven, conda or .NET. Looking is free. Moving them to the Trash from the app is part of Pro.</p>
 
 <h2 id="start">Where do you start?</h2>
 <p>With whatever is big and marked Safe. This order gives you the most space for the least trouble:</p>
@@ -162,7 +162,7 @@
 
 <h2 id="projects">What frees space for longer than a cache?</h2>
 <p>The packages inside your old projects. A cache is shared, and it fills up again. <code>node_modules</code> is there once per project, and stays until you delete it.</p>
-<p>We measured it on a test Mac with macOS 15.8: one new Next.js app, before writing a line of code, had a <code>node_modules</code> folder of 514 MB with 22,063 files. A Python environment with PyTorch, pandas and JupyterLab took 1.11 GB. Installing the app's packages again took 5 seconds with npm's cache and 8 without, on a data center's internet. At home it takes longer.</p>
+<p>We measured it on a test Mac with macOS 15.8: one new Next.js app, before writing a line of code, had a <code>node_modules</code> folder of 514 MB with 22,063 files. A Python environment with PyTorch, pandas and JupyterLab took 1.11 GB. Installing the app's packages again took 5 seconds with npm's cache and 8 without, on a data center's internet. At home it takes longer. To clear them all in one go, see <a href="/guides/find-and-delete-node-modules-mac">how to find every node_modules folder</a>, and which ones to leave.</p>
 <p>This lists such folders with their sizes, and changes nothing. Put the folder you keep your projects in where it says <code>~/Projects</code>:</p>
 <pre><code>find ~/Projects -type d \( -name node_modules -o -name .venv -o -name target \) \
   -prune -exec du -sh {} + | sort -rh</code></pre>
@@ -188,7 +188,7 @@
     <p class="gchecked"><b>How this was checked.</b> On test Macs with macOS 15.8 and 26.7 we ran the npm, pnpm, pip, uv and Homebrew commands and measured the sizes given here. The rest we haven't run: on December 24, 2026, we looked up each folder and command in the tool's current documentation or source code, including npm 12, pnpm 12, Yarn 4, Bun 1.5, Poetry 2.5, conda 26.11, Gradle 9.9 and Cypress 16. That deno clean takes your databases along, that Poetry's command leaves a folder behind, and that Maven and Gradle mark what you installed yourself comes from their source code.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
-      <div><b>See which caches are big before you clear them</b><p>Kipple lists the caches of Homebrew, npm, Yarn, pip, Gradle and CocoaPods by size, next to Xcode, Docker, AI models and everything else on your disk. Looking is free.</p></div>
+      <div><b>See which caches are big before you clear them</b><p>Kipple lists the caches of Homebrew, npm, Yarn, pip, Cargo, Gradle and others by size, next to Xcode, Docker, AI models and everything else on your disk. Looking is free.</p></div>
       <a class="btn btn-ink" href="/">See Kipple</a>
     </aside>
 
@@ -203,7 +203,7 @@
     <h2>Read next</h2>
     <div class="gcards">
       <a class="gcard" href="/guides/what-can-developers-delete-on-mac"><b>What can a developer safely delete when a Mac is full?</b><span>One table for the whole developer disk: how big each part gets, what it costs to get back, and which parts have no second copy.</span></a>
-      <a class="gcard" href="/guides/why-is-xcode-taking-up-so-much-space"><b>Why is Xcode taking up so much space?</b><span>Every part of Xcode with its folder, what clearing it costs, and why an archive you delete can't be replaced, not even from App Store Connect.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-dot-cache-folder-mac"><b>Can I delete the .cache folder in my Mac's home folder?</b><span>It's shared by many tools. A list of the folders inside: what each one is, what comes back, and the ones that hold more than a cache.</span></a>
       <a class="gcard" href="/guides/can-i-delete-docker-raw-mac"><b>Can I delete Docker.raw on a Mac?</b><span>What the file really takes, how to tell if your database is in it, what each prune deletes, and what to do when the space doesn't come back.</span></a>
       <a class="gcard" href="/guides/is-it-safe-to-delete-caches-on-mac"><b>Is it safe to delete caches on a Mac?</b><span>Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.</span></a>
     </div>

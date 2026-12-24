@@ -1,0 +1,101 @@
+<!--
+{
+  "title": "What Is the AssetsV2 Folder on a Mac? Can I Delete It?",
+  "h1": "What is the <span class=\"ac\">AssetsV2 folder</span> on a Mac?",
+  "description": "AssetsV2 holds what macOS downloads later: Xcode's simulators, AI models, voices, fonts. You can't delete the folder, but its big parts can go.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 9,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "AssetsV2 is where macOS keeps what it downloads after it's installed: simulators for Xcode, Apple Intelligence models, voices, translation languages, fonts. You can't delete the folder, because macOS protects it, and you don't need to. The big parts have a switch or a Delete button somewhere else. If you've ever used Xcode, start with its old simulator versions: 4 to 11 GB each. Without them, the Macs we found had about 7 to 15 GB in there.",
+  "facts": [
+    ["Where it is", "<code>/System/Library/AssetsV2</code>"],
+    ["Can you delete it?", "No. Not even with an administrator's password"],
+    ["Usually the biggest part", "Xcode's simulator versions, if you have Xcode"],
+    ["Don't", "Turn off System Integrity Protection for it"]
+  ],
+  "card": "A list of the folders inside AssetsV2: what each one is, which ones you can make smaller, and in which menu.",
+  "faq": [
+    { "q": "AssetsV2 is in my Trash and won't go away. What now?", "a": "That's most likely an old copy, not the folder your Mac uses. A macOS update puts files it can't place into <b>Relocated Items</b>, in <b>Users › Shared</b>, and <a href=\"https://diskling.com/blog/what-is-assetsv2-folder-mac/\">at least one person found AssetsV2 in there</a>. Select it in the Trash and choose <a href=\"https://support.apple.com/guide/mac-help/mchlp1093/mac\"><b>File › Put Back</b></a>. If the rest of that folder won't go either, MacRumors advises <a href=\"https://www.macrumors.com/guide/relocated-items/\">leaving it where it is</a>." },
+    { "q": "What are the disks called Revival or Creedence?", "a": "Parts of AssetsV2. macOS opens some of its downloads like small locked disks, with names that <a href=\"https://eclecticlight.co/2025/07/09/cryptexes-ai-and-creedence-clearwater-revival/\">start with Revival or Creedence</a>. They're normally hidden, but an app that lists disks can show them. Leave them alone: Creedence holds the certificates your Mac trusts." },
+    { "q": "Which row in Storage settings is AssetsV2?", "a": "It's split up. Apple Intelligence is counted under <b>macOS</b>, behind the ⓘ on that row. The simulator versions are in System Data, and <a href=\"https://diskling.com/blog/what-is-assetsv2-folder-mac/\">by one developer's account</a> so is the rest." }
+  ],
+  "related": ["how-to-delete-old-ios-simulators", "apple-intelligence-storage-macos-27", "mac-wallpaper-videos-taking-up-space", "what-is-this-folder-on-my-mac"],
+  "checked": "We measured the folder on one test Mac with macOS 26.7.3: a build machine with several versions of Xcode, and with Apple Intelligence and System Integrity Protection off. We didn't use any of the switches to see how much comes back. The menus are from Apple's guides for macOS 15, 26 and 27 and from its Xcode documentation, read on December 24, 2026. Apple doesn't explain the folder names. We matched them with Apple's own download lists, the public code of RemoveMacAI, the reports linked here, and what the names say. The sizes of voices and fonts come from those lists as they are online today. The one for voices was last changed in June 2025, the one for fonts in August 2026.",
+  "cta": { "h": "See what else fills your disk", "p": "Kipple shows Xcode's simulator versions with their sizes, next to old iPhone backups, caches and leftovers of deleted apps, and says what each one is. Looking is free." }
+}
+-->
+<h2 id="find">Which part is the big one?</h2>
+<p>AssetsV2 has one folder for each kind of download, so a list sorted by size tells you. These steps only look.</p>
+<ol>
+<li>In Finder, choose <a href="https://support.apple.com/guide/mac-help/go-directly-to-a-specific-folder-on-mac-mchlp1236/mac"><b>Go › Go to Folder…</b></a> and paste <code>/System/Library/AssetsV2</code>.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <a href="https://www.macrumors.com/how-to/reveal-finder-folder-sizes-macos/"><b>Calculate all sizes</b></a>.</li>
+<li>Click <b>Size</b> at the top of its column, and wait until the numbers are in.</li>
+</ol>
+<p>If Finder shows no sizes, Terminal can add them up. This line reads the folders, changes nothing, and puts the biggest one last:</p>
+<pre><code>du -shx /System/Library/AssetsV2/* 2>/dev/null | sort -h | tail</code></pre>
+<p>The Apple Intelligence folders can be missing from that list, because <a href="https://diskling.com/blog/what-is-assetsv2-folder-mac/">macOS doesn't let Terminal read them</a> without extra permission. You'll find them in <b>System Settings › General › Storage</b>, behind the ⓘ beside <b>macOS</b>, with <a href="/guides/apple-intelligence-storage-macos-27#size">a number that runs high</a>.</p>
+<p class="gnote">A disk app can count too much here. Certain downloads are locked disk images that macOS opens inside this same folder, so an app can add up the image and then its contents. On our test Mac a plain count gave Siri's biggest folder 1.07 GB, but the disk opened inside it was only 545 MB, so it was most likely counted twice. The <code>x</code> in the line above keeps Terminal out of those disks.</p>
+
+<h2 id="smaller">Which parts can you make smaller?</h2>
+<p>Six kinds. Look for the name you found: on your Mac each one starts with <code>com_apple_MobileAsset_</code>, which we leave out here.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>What it is</th><th>How it gets smaller</th></tr></thead>
+<tbody>
+<tr><th><code>iOSSimulatorRuntime</code><br>also <code>xrOS…</code>, <code>watchOS…</code>, <code>appleTVOS…</code></th><td>Whole versions of iOS and Apple's other systems, for testing apps in Xcode. 4 to 11 GB each</td><td><span class="v v-safe">Safe</span> for versions you don't test on. They skip the Trash, but you can download them again. <b>Xcode › Settings › Components</b>, ⓘ, <b>Delete</b>. Here's <a href="/guides/how-to-delete-old-ios-simulators">how to do it so they don't come back</a></td></tr>
+<tr><th><code>UAF_FM_GenerativeModels</code><br><code>UAF_FM_Visual</code></th><td>Apple Intelligence. Apple says <a href="https://support.apple.com/en-us/121115">up to 8 or 14 GB</a>, depending on the Mac</td><td><span class="v v-care">Your call</span> On macOS 15 and 26, turn it off in <a href="https://support.apple.com/guide/mac-help/intro-to-apple-intelligence-mchl46361784/26/mac/26"><b>System Settings › Apple Intelligence &amp; Siri</b></a>. macOS 27 has no such switch, only <a href="/guides/apple-intelligence-storage-macos-27">workarounds that free part of it</a></td></tr>
+<tr><th><code>MetalToolchain</code><br><code>UAF_FM_CodeLM</code></th><td>Extras for Xcode: tools for graphics code, and <a href="https://github.com/omlahore/RemoveMacAI/blob/main/Sources/removemacai/Catalog.swift">the model that completes your code</a>. The tools took 4.2 GB on our test Mac with several Xcodes, <a href="https://diskling.com/blog/what-is-assetsv2-folder-mac/">0.7 GB on another</a></td><td><span class="v v-care">Your call</span> <a href="https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components"><b>Xcode › Settings › Components</b></a>, ⓘ, then <b>Delete</b> or <b>Turn Off</b>. Apps that use Metal won't build until you download the tools again</td></tr>
+<tr><th><code>UAF_Translation_Assets</code></th><td>Languages for translating without internet. <a href="https://github.com/omlahore/RemoveMacAI/issues/32">0.7 GB</a> on one Mac</td><td><span class="v v-care">Your call</span> <b>System Settings › General › Language &amp; Region › Translation Languages</b>, then <a href="https://support.apple.com/guide/mac-help/mchldd8b3c15/27/mac/27"><b>Remove</b></a></td></tr>
+<tr><th><code>TTSAXResourceModelAssets</code></th><td>Voices that read text aloud. Up to 0.9 GB for one voice</td><td><span class="v v-care">Your call</span> Delete the ones you don't use, <a href="#voices">as described below</a></td></tr>
+<tr><th><code>MacSoftwareUpdate</code></th><td>A macOS update <a href="https://eclecticlight.co/2026/03/18/how-macos-26-tahoe-updates-4-download-preparation-and-installation/">while it downloads and gets ready</a></td><td>Install the update in <b>System Settings › General › Software Update</b>. Otherwise it's close to empty: <a href="https://diskling.com/blog/what-is-assetsv2-folder-mac/">8 KB on one Mac</a></td></tr>
+</tbody>
+</table></div>
+
+<h3 id="voices">Deleting a voice</h3>
+<ol>
+<li>Open <a href="https://support.apple.com/guide/mac-help/mchlp2290/27/mac/27"><b>System Settings › Accessibility › Read &amp; Speak</b></a>. On macOS 15 it's called <a href="https://support.apple.com/guide/mac-help/mchlp2290/15.0/mac/15.0"><b>Spoken Content</b></a>.</li>
+<li>Click the ⓘ next to <b>System voice</b>, then the name of the voice.</li>
+<li>Swipe left on the voice with two fingers, then click <b>Delete</b>.</li>
+</ol>
+<p>This works for voices you downloaded. Go for the ones marked Premium or Enhanced. In <a href="https://mesu.apple.com/assets/macos/com_apple_MobileAsset_TTSAXResourceModelAssets/com_apple_MobileAsset_TTSAXResourceModelAssets.xml">Apple's own list of voices</a> (a long page of code), Alex takes 912 MB and Zoe (Premium) 513 MB. The plain ones are 1 to 23 MB each and not worth the trouble.</p>
+
+<h2 id="stuck">Which parts have no switch?</h2>
+<p>For these, Apple describes no way to get the space back. Together they came to about 2 to 13 GB on the Macs we found. If one of these is your biggest folder, there's nothing to win here.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>What it is</th><th>What we know</th></tr></thead>
+<tbody>
+<tr><th><code>UAF_Siri_Understanding</code><br><code>UAF_Siri_TextToSpeech</code></th><td>Siri: understanding you, and its voice</td><td>Turning off Siri may not help. One Mac had it off and <a href="https://github.com/omlahore/RemoveMacAI/issues/32">still kept 5.3 GB</a></td></tr>
+<tr><th><code>UAF_Speech_AutomaticSpeechRecognition</code></th><td>Turning speech into text</td><td>You can <a href="https://support.apple.com/guide/mac-help/mh40584/27/mac/27">deselect a language</a> in <b>System Settings › Keyboard › Dictation</b>. Apple doesn't say whether its files go too</td></tr>
+<tr><th><code>LinguisticData</code><br><code>UAF_LinguisticData</code></th><td>Word lists and language models</td><td>149 MB on our test Mac, <a href="https://macos-tahoe.com/blog/macos-27-disk-space-30gb-apple-intelligence-storage-after-upgrade-2026/">3 GB on another</a></td></tr>
+<tr><th><code>Font8</code><br><a href="https://typedrawers.com/discussion/5514/where-does-macos-store-apple-s-downloadable-fonts"><code>Font7</code></a> on macOS 15</th><td>Apple's fonts that aren't there from the start</td><td>Apple calls them <a href="https://support.apple.com/guide/font-book/fntbk1000/mac">system fonts you can download</a>, and system fonts <a href="https://support.apple.com/guide/font-book/fntb2bcb512d/mac">can't be removed</a>. All of <a href="https://mesu.apple.com/assets/macos/com_apple_MobileAsset_Font8/com_apple_MobileAsset_Font8.xml">Apple's list</a> together is 1.7 GB</td></tr>
+<tr><th><code>DictionaryServices_…</code></th><td>Dictionaries for the Dictionary app</td><td>92 MB on our test Mac</td></tr>
+<tr><th><code>UAF_Photos_MagicCleanup</code><br><code>UAF_Photos_SpatialPhotosRelive</code></th><td>Clean Up and spatial photos, in the Photos app</td><td><a href="https://github.com/omlahore/RemoveMacAI/issues/32">0.4 to 0.5 GB each</a> on one Mac</td></tr>
+<tr><th><code>AppleDeveloperDocumentation</code></th><td>Apple's manuals for developers</td><td>Can shrink by itself: <a href="https://diskling.com/blog/what-is-assetsv2-folder-mac/">from 1.6 GB to 8 KB</a> in three weeks on one Mac</td></tr>
+<tr><th><code>PKITrustStore</code></th><td>The certificates your Mac trusts</td><td><a href="https://eclecticlight.co/2025/07/09/cryptexes-ai-and-creedence-clearwater-revival/">About 4 MB</a>, and your Mac's security depends on it</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="normal">How big is AssetsV2 on other Macs?</h2>
+<p>With Xcode's simulators, 25 to almost 100 GB. Without them, about 7 to 15 GB. These are the Macs we found with a measured size:</p>
+<div class="gtable"><table>
+<caption>Our own test Mac, and the reports linked in each row.</caption>
+<thead><tr><th>Mac</th><th>All of it</th><th>Simulators</th></tr></thead>
+<tbody>
+<tr><th>Our test Mac, macOS 26.7, Apple Intelligence off</th><td class="num">96.5 GB</td><td class="num">89.9 GB</td></tr>
+<tr><th><a href="https://multimeterapp.com/guides/mobileassetd-high-cpu">A developer's Mac</a>, macOS 27</th><td class="num">73 GB</td><td class="num">64 GB</td></tr>
+<tr><th><a href="https://diskling.com/blog/what-is-assetsv2-folder-mac/">Another developer's Mac</a></th><td class="num">66 GB</td><td class="num">57 GB</td></tr>
+<tr><th><a href="https://macos-tahoe.com/blog/macos-27-disk-space-30gb-apple-intelligence-storage-after-upgrade-2026/">A Mac with macOS 26.5</a></th><td class="num">25 GB</td><td class="num">16 GB</td></tr>
+<tr><th><a href="https://eclecticlight.co/2026/09/18/how-did-golden-gate-affect-free-disk-space/">A Mac mini M4 Pro</a>, macOS 27</th><td class="num">about 15 GB</td><td>Not said</td></tr>
+<tr><th><a href="https://github.com/omlahore/RemoveMacAI/issues/32">A Mac mini M4</a>, macOS 27, AI models removed</th><td class="num">about 13 GB</td><td>None listed</td></tr>
+</tbody>
+</table></div>
+<p>Take out Xcode's parts, and our test Mac had less than 2.5 GB left, the least we've seen. It's a fresh machine with Apple Intelligence off, and nobody dictates or translates on it.</p>
+
+<h2 id="delete">Why can't you just delete the folder?</h2>
+<p>Because System Integrity Protection guards everything in <code>/System</code>. Only software <a href="https://support.apple.com/en-us/102149">signed by Apple, with special rights</a>, can change it. Your password doesn't help, and neither does <code>sudo</code> in Terminal.</p>
+<p class="gnote gwarn">Some posts tell you to turn that protection off and delete the folder. Don't. While it's off, a malicious program that gets hold of your password can change files macOS relies on. And you'd gain little: <a href="https://multimeterapp.com/guides/mobileassetd-high-cpu">features stop working until macOS has downloaded their files again</a>, and then the space is gone again too.</p>
+
+<h2 id="elsewhere">Nothing big in there?</h2>
+<p>Then leave AssetsV2 as it is and look where the files are yours to delete. We've put <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">the 28 usual ones on one page</a>. The moving wallpapers, for example, aren't in here. They have <a href="/guides/mac-wallpaper-videos-taking-up-space">a folder of their own that you can empty</a>. If the grey bar in Storage settings is the big one, go through <a href="/guides/why-is-system-data-so-big-on-mac#suspects">the usual causes of System Data</a>. And if you develop apps, simulators are only <a href="/guides/why-is-xcode-taking-up-so-much-space#parts">one of the places where Xcode keeps files</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, covers two parts of AssetsV2. It lists simulator versions with their sizes and has Xcode delete the ones you pick. That skips the Trash, and it's part of Pro, $27 once. The Apple Intelligence models it only explains, because it can't remove them. It doesn't list voices, fonts or the other folders on this page. For those, use the menus above. Looking is free.</p>

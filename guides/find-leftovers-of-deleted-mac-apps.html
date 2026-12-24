@@ -1,6 +1,6 @@
 <!--
 {
-  "title": "Find Leftover Files of Deleted Mac Apps",
+  "title": "Delete Leftover Files of Uninstalled Apps on a Mac",
   "h1": "How to find what deleted apps <span class=\"ac\">left on your Mac</span>",
   "description": "We deleted 13 popular apps and looked at what stayed: 4 GB, nearly all of it in five folders. How to find yours, and how to tell if one can go.",
   "cluster": "safe",
@@ -20,7 +20,7 @@
     { "q": "Can I just install the app again to remove it properly?", "a": "Yes, and it's often the easiest way. Install it from its maker, don't sign in, and use its own uninstaller. If it has none, <a href=\"#again\">AppCleaner finds what belongs to it</a>." },
     { "q": "Why did the app remember me when I installed it again?", "a": "Because its folder was still in your Library, with your settings and often your sign-in. That's the good side of leftovers. If you might come back to an app, keep its folder." }
   ],
-  "related": ["what-is-this-folder-on-my-mac", "is-it-safe-to-delete-containers-folder-mac", "can-i-delete-group-containers-mac", "do-you-need-a-mac-cleaner"],
+  "related": ["what-is-this-folder-on-my-mac", "is-it-safe-to-delete-containers-folder-mac", "delete-garageband-logic-sound-library", "do-you-need-a-mac-cleaner"],
   "checked": "On December 24, 2026, we installed 13 apps with Homebrew on a rented test Mac with macOS 26.7.3, opened each for about 40 seconds, moved it to the Trash with Finder (Zoom by hand) and emptied the Trash. We compared the places apps write to before and after, and left out what belongs to macOS and Safari. An app you've used for years leaves more. The search line and Homebrew's lists were compared with those results on paper. So was Kipple's rule. We didn't try AppCleaner or the way over installing again.",
   "cta": { "h": "Looking for space, not for leftovers?", "p": "Kipple shows the big things on your Mac, such as caches and iPhone backups, and says which can go. Looking is free." }
 }
@@ -31,8 +31,8 @@
 <thead><tr><th>App we deleted</th><th>What it left</th><th>Where the big part was, in <code>~/Library</code></th></tr></thead>
 <tbody>
 <tr><th>Visual Studio Code</th><td>1.37 GB</td><td><code>Caches/com.microsoft.VSCode.ShipIt</code>, an update it had downloaded</td></tr>
-<tr><th>Steam</th><td>888 MB</td><td><code>Application Support/Steam</code>. Most of the program is in there, and later your games</td></tr>
-<tr><th>Discord</th><td>853 MB</td><td><code>Application Support/discord</code>. The app we deleted was only 18 MB</td></tr>
+<tr><th>Steam</th><td>888 MB</td><td><code>Application Support/Steam</code>. Most of the program is in there, and later <a href="/guides/steam-games-taking-up-space-mac#remove">your games</a></td></tr>
+<tr><th>Discord</th><td>853 MB</td><td><code>Application Support/discord</code>. The app we deleted was only 18 MB, because <a href="/guides/clear-slack-teams-discord-spotify-cache-mac#discord">the real one is in this folder</a></td></tr>
 <tr><th>Notion</th><td>548 MB</td><td><code>Application Support/Notion</code></td></tr>
 <tr><th>Signal</th><td>156 MB</td><td><code>Application Support/Signal</code>. Once you've signed in, your messages are in there too</td></tr>
 <tr><th>Spotify</th><td>98 MB</td><td><code>Caches/com.spotify.client</code></td></tr>
@@ -91,7 +91,7 @@
 <li><code>/Library/LaunchAgents</code></li>
 <li><code>/Library/LaunchDaemons</code></li>
 </ul>
-<p>The last two want your password. In our test, three of the 13 apps left something that could still start: Zoom a service with administrator rights, Dropbox its updater, and Figma a helper app inside its folder in Application Support.</p>
+<p>The last two want your password. In our test, three of the 13 apps left something that could still start: Zoom a service with administrator rights, Dropbox its updater, and Figma a helper app inside its folder in Application Support. For MacKeeper, <a href="/guides/is-mackeeper-safe#remove">here's the whole removal</a>.</p>
 
 <h2 id="tools">Can an app find them for me?</h2>
 <p>Only partly. It has to guess that an app is gone and that a folder was its own, and a careful tool leaves out what it isn't sure of. We let two tools look for the leftovers above, after setting their dates back by six months. A third isn't made for that:</p>
@@ -100,5 +100,5 @@
 <li><b>Pearcleaner 5.4.3</b> has a search for this. Its Terminal version gave us nothing in two and a half minutes, so we can't judge it. Its maker has <a href="https://github.com/alienator88/Pearcleaner">put the project on hold</a>.</li>
 <li><b>AppCleaner</b> is made for apps you still have. That's why the <a href="#again">trick with installing again</a> helps.</li>
 </ul>
-<p>So for old leftovers, your own look at the biggest folders beats all three. For the next app you delete, use an uninstaller from the start.</p>
-<p class="gnote"><b>We make Kipple,</b> so judge for yourself. It lists folders in Application Support and Containers whose app it can't find and that haven't changed in 90 days, once they come to 50 MB together. It knows them by names like <code>com.company.app</code>, and about 20 popular apps by their ordinary name, such as Slack, Discord and Notion. Of the five big folders in our test, it lists Discord's and Notion's as leftovers, and VS Code's under App caches. Signal's and Steam's it leaves out on purpose, because messages and saved games may exist nowhere else. Looking is free. Moving things to the Trash with it costs $27 once.</p>
+<p>So for old leftovers, your own look at the biggest folders beats all three. Here's <a href="/guides/what-can-i-delete-from-mac-library-folder">what each folder in Library is for</a>. For the next app you delete, use an uninstaller from the start. GarageBand is a case of its own: <a href="/guides/delete-garageband-logic-sound-library">its sounds stay in the shared Library</a>, and you remove them in Storage settings.</p>
+<p class="gnote"><b>We make Kipple,</b> so judge for yourself. It lists folders in Application Support and Containers whose app it can't find and that haven't changed in 90 days, once they come to 50 MB together. It knows them by names like <code>com.company.app</code>, and about 20 popular apps by their ordinary name, such as Slack, Discord and Notion. Of the five big folders in our test, it lists Discord's and Notion's as leftovers, and VS Code's under App caches in Application Support. Signal's and Steam's it leaves out on purpose, because messages and saved games may exist nowhere else. Looking is free. Moving things to the Trash with it costs $27 once.</p>

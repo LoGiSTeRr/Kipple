@@ -1,0 +1,101 @@
+<!--
+{
+  "title": "How to Find Large Files on a Mac, and What Search Misses",
+  "h1": "How do I find <span class=\"ac\">large files</span> on my Mac?",
+  "description": "Typing size:>1GB in Finder found nothing on our Mac with macOS 27. What works instead, tested with hidden files, and the one line that finds them all.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 16,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "In Finder, press Command F, click This Mac and type size:>1000000000 to list what's over 1 GB. The shorter size:>1GB, which many guides give, found nothing on our Mac with macOS 27. Finder also skips most of your Library and all hidden folders. For the full list, open Terminal and run find ~ -type f -size +1G. It only looks. On our test Mac it took 21 seconds and found every one we'd hidden there.",
+  "facts": [
+    ["Quickest", "Finder search: <code>size:>1000000000</code>"],
+    ["Most complete", "One line in Terminal. It changes nothing"],
+    ["What both miss", "A folder with thousands of small files"],
+    ["Before you delete", "Find out what it is. <a href=\"#what\">Eleven common ones</a>"]
+  ],
+  "card": "The tip you find everywhere didn't work on our Mac. We put big files in nine places and tried three ways to find them. Only one found them all.",
+  "faq": [
+    { "q": "How do I sort files by size in Finder?", "a": "Choose <b>View › as List</b> and click <b>Size</b> at the top. If there's no such column, turn it on under <b>View › Show View Options</b>. Tick <b>Calculate all sizes</b> there too, or folders only show two dashes." },
+    { "q": "How do I find the largest folders?", "a": "Finder's search can't do that. Use the list view with <b>Calculate all sizes</b>, or <a href=\"#folders\">this line in Terminal</a>. An app that draws a map of your disk is easier to look at: <a href=\"/guides/daisydisk-vs-omnidisksweeper-vs-grandperspective\">two good ones are free</a>." },
+    { "q": "I found no large files, but my disk is full. Now what?", "a": "Then it's many small files, something outside your home folder, or something that isn't a file, such as a snapshot. Here's <a href=\"/guides/mac-storage-full-but-cant-find-files\">where to look next</a>." }
+  ],
+  "related": ["mac-storage-full-but-cant-find-files", "what-can-i-delete-on-mac-to-free-up-space", "daisydisk-vs-omnidisksweeper-vs-grandperspective", "what-is-this-folder-on-my-mac"],
+  "checked": "On December 24, 2026, we put files of 1 to 1.7 GB in nine places on a test Mac with macOS 27.0.1 set to English, then searched for them in Finder, in Storage settings and with the lines on this page. The times are from that Mac, which holds about 170 GB on a fast disk. We set up the File Size rule, but our script couldn't type the number, so its result is untested. We didn't try other languages or macOS 26.",
+  "cta": { "h": "Big file, and no idea what it is?", "p": "Kipple goes through your Library and hidden folders too, and gives what it recognizes a name: backups, AI models, app caches, photo libraries. Looking is free." }
+}
+-->
+<h2 id="finder">How do I find them with Finder?</h2>
+<ol>
+<li>In Finder, press <kbd>Command</kbd> <kbd>F</kbd> and click <b>This Mac</b>.</li>
+<li>Type one of these into the search field at the top right and press <kbd>Return</kbd>.</li>
+<li>Choose <b>View › as List</b> and click <b>Size</b>, so the biggest is on top.</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>Bigger than</th><th>Type this</th></tr></thead>
+<tbody>
+<tr><th>1 GB</th><td><code>size:>1000000000</code> <small>(a 1 and nine zeros)</small></td></tr>
+<tr><th>500 MB</th><td><code>size:>500000000</code></td></tr>
+<tr><th>100 MB</th><td><code>size:>100000000</code></td></tr>
+</tbody>
+</table></div>
+<p>The number is in bytes, with no spaces. That matters. On our Mac with macOS 27.0.1, <code>size:>1GB</code> found 0 items. <code>size:>1 GB</code>, with a space, found 664, and small text files were among them. The number with nine zeros found eight, and all eight were really over 1 GB.</p>
+<figure><img src="/assets/guides/finder-search-large-files.webp" alt="Two Finder windows on macOS 27. In the first, the search size:&gt;1GB shows an empty window. In the second, the search size:&gt;1000000000 shows backup.zip, game.pak, interview.mov, Microsoft Edge and copies of Xcode" width="1088" height="646" loading="lazy"><figcaption>The same Mac, a minute apart. Above, the search most guides give. Below, the one that works.</figcaption></figure>
+<p>Would you rather click than type? Press <kbd>Command</kbd> <kbd>F</kbd>, click <b>Kind</b> and choose <b>Other…</b>. Tick the box beside <b>File Size</b> so it stays in the menu, and click <b>OK</b>. Then choose <b>File Size</b>, <b>is greater than</b>, your number and <b>GB</b>. With <b>Save</b> at the right you can keep the search in the sidebar and use it again next month.</p>
+
+<h2 id="missed">What does each way miss?</h2>
+<p>A lot, and none of them tells you. We put big files in different places and looked for them in three ways:</p>
+<div class="gtable"><table>
+<thead><tr><th>Where the file was</th><th>Finder's search</th><th>Storage settings</th><th>Terminal</th></tr></thead>
+<tbody>
+<tr><th>Downloads, Documents</th><td>Found</td><td>Found</td><td>Found</td></tr>
+<tr><th>Inside a Final Cut library</th><td>Found</td><td>Not tested</td><td>Found</td></tr>
+<tr><th>Shared folder, in Users</th><td>Found</td><td><b>Missed</b></td><td>Only with <a href="#terminal">the line for the whole disk</a></td></tr>
+<tr><th>Your Library: Application Support</th><td><b>Missed</b></td><td><b>Missed</b></td><td>Found</td></tr>
+<tr><th>Your Library: Caches</th><td><b>Missed</b></td><td><b>Missed</b></td><td>Found</td></tr>
+<tr><th>A hidden folder <small>(its name starts with a dot)</small></th><td><b>Missed</b></td><td><b>Missed</b></td><td>Found</td></tr>
+<tr><th>The Mac's own Library</th><td><b>Missed</b></td><td>Not tested</td><td>Only with the line for the whole disk</td></tr>
+<tr><th>1,500 or more scans in one folder <small>(1 MB each)</small></th><td><b>Missed</b></td><td><b>Missed</b></td><td>Only with <a href="#folders">the line for folders</a></td></tr>
+</tbody>
+</table></div>
+<p>So if Finder shows nothing, that only means there's nothing big in the ordinary folders. Caches, AI models and the data of your apps are in the places it skips, and that's where the space often is.</p>
+<p><b>Storage settings</b> means <b>System Settings › General › Storage</b>. Click the ⓘ beside <b>Documents</b>, then <b>Large Files</b>. It's a quick look, but take care with its Delete button. The window says that it <b>permanently</b> erases files, so there's no way back through the Trash. <b>Show in Finder</b> is safer.</p>
+
+<h2 id="terminal">How do I get a complete list?</h2>
+<p>With one line in Terminal. It sounds worse than it is: <code>find</code> only reads, it can't change or delete anything the way it's written here. Open <b>Applications › Utilities › Terminal</b>, paste the line and press <kbd>Return</kbd>.</p>
+<p><b>Everything over 1 GB in your home folder,</b> biggest first:</p>
+<pre><code>find ~ -type f -size +1G -exec du -h {} + 2>/dev/null | sort -rh</code></pre>
+<p>macOS may ask whether Terminal can see your Downloads, Photos or other apps' data. If you don't allow it, those folders are left out. For files over 100 MB, write <code>+100M</code> instead.</p>
+<p><b>The whole disk,</b> other people's folders included. This one asks for your password, and you won't see it while you type:</p>
+<pre><code>sudo find -x /System/Volumes/Data -type f -size +1G 2>/dev/null</code></pre>
+<p>That took almost two minutes. Most of what it adds is in <code>/Library</code> and <code>/System</code>. Look at it, but don't delete anything there by hand, because it belongs to macOS or to an app.</p>
+<p class="gnote gwarn">Only paste lines you can read. If a page tells you to paste one full of random letters, or one that starts with <code>curl</code>, close it. <a href="/guides/do-you-need-a-mac-cleaner#fake">That's how some malware gets onto Macs</a>.</p>
+
+<h2 id="folders">What if it's many small files?</h2>
+<p>Then no search for large files will ever show it. Scanned papers, a year of voice messages, or the folders of a programming project: each file is small, and together they're gigabytes. Look at folders instead:</p>
+<pre><code>du -hd 1 ~ 2>/dev/null | sort -rh | head -15</code></pre>
+<p>It lists the 15 biggest folders in your home folder. It took 25 seconds here. Take the biggest and look inside it, with its name in place of the <code>~</code>, such as <code>~/Documents</code>. In our test that's how 2,000 scans turned up, 1.9 GB in one folder.</p>
+
+<h2 id="wrong">Why is the size sometimes wrong?</h2>
+<p>Because some files are mostly empty. A virtual computer, or Docker, keeps its disk in one file and reserves room it doesn't use yet. We made such a disk with room for 20 GB. Finder showed 20 GB. It took up 16 KB.</p>
+<p>So before you get excited about a huge <code>.img</code>, <code>.raw</code> or <code>.sparseimage</code> file, select it and choose <b>File › Get Info</b>. The number followed by <b>on disk</b> is what you'd get back. The first line above already shows that number.</p>
+
+<h2 id="what">I found one. What is it, and can it go?</h2>
+<div class="gtable"><table>
+<thead><tr><th>It ends in</th><th>What it is</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th><code>.dmg</code>, <code>.pkg</code></th><td>An installer, usually</td><td><span class="v v-safe">Safe</span> once the app is installed. A few <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">aren't installers</a></td></tr>
+<tr><th><code>.zip</code></th><td>Packed files</td><td><span class="v v-care">Look first</span> Is the unpacked folder beside it?</td></tr>
+<tr><th><code>.mov</code>, <code>.mp4</code></th><td>A video, often a screen recording</td><td><span class="v v-care">Look first</span> Does a project still use it?</td></tr>
+<tr><th><code>.photoslibrary</code></th><td>All your photos</td><td><span class="v v-keep">Keep</span> You can <a href="/guides/move-photos-library-to-external-drive-mac">move it to another disk</a></td></tr>
+<tr><th><code>.fcpbundle</code>, <code>.imovielibrary</code></th><td>Final Cut or iMovie projects</td><td><span class="v v-care">Your call</span> Its <a href="/guides/imovie-final-cut-library-too-big">render files can go</a>, your clips can't</td></tr>
+<tr><th><code>Previews.lrdata</code></th><td>Lightroom's previews</td><td><span class="v v-safe">Safe</span> <a href="/guides/can-i-delete-lightroom-previews-mac">What's beside it isn't</a></td></tr>
+<tr><th><code>.gguf</code>, <code>.safetensors</code></th><td>An AI model</td><td><span class="v v-safe">Safe</span> A download, unless you made it. Here's <a href="/guides/delete-ai-models-on-mac">how each app deletes them</a></td></tr>
+<tr><th><code>Docker.raw</code></th><td>Everything Docker keeps</td><td><span class="v v-keep">Don't delete it</span> <a href="/guides/can-i-delete-docker-raw-mac">Clear it from inside Docker</a></td></tr>
+<tr><th><code>.pvm</code>, <code>.utm</code></th><td>A whole computer, such as Windows in Parallels</td><td><span class="v v-care">Look first</span> Start it and check for your files</td></tr>
+<tr><th><code>rootfs.img</code></th><td>Often Claude's virtual computer</td><td><span class="v v-care">Your call</span> <a href="/guides/can-i-delete-claudevm-bundle-mac">What's in it</a></td></tr>
+<tr><th><code>swapfile</code>, <code>sleepimage</code></th><td>Your Mac's memory on disk</td><td><span class="v v-keep">Leave it</span> <a href="/guides/can-i-delete-swap-files-sleepimage-mac">Restarting is enough</a></td></tr>
+</tbody>
+</table></div>
+<p>Something else? Look at the folder it's in, because that usually names the app. Here's <a href="/guides/what-is-this-folder-on-my-mac">whose folder it is</a>. And if you know what you have but not where to start, go by <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what you'd lose with each</a>.</p>

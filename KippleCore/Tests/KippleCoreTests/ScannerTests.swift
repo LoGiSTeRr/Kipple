@@ -247,6 +247,22 @@ final class ScannerTests: XCTestCase {
         }
     }
 
+    func testMailAttachmentsAreListedByTheirFileNotMailsCode() async throws {
+        let home = try TempHome()
+        let folder = "Library/Containers/com.apple.mail/Data/Library/Mail Downloads"
+        try home.makeFile("\(folder)/1B4E28BA-2FA1-11D2-883F-0016D3CCA427/Tax form.pdf", bytes: 60_000_000)
+        try home.makeFile("\(folder)/6BA7B810-9DAD-11D1-80B4-00C04FD430C8/a.png", bytes: 4_000)
+        try home.makeFile("\(folder)/6BA7B810-9DAD-11D1-80B4-00C04FD430C8/b.png", bytes: 3_000)
+        try home.makeFile("\(folder)/old one.pdf", bytes: 2_000)
+        let full = try CatalogLoader.decode(CatalogLoader.bundledData())
+        let mail = try XCTUnwrap(full.culprit(id: "mail-downloads"))
+        let catalog = CulpritCatalog(schemaVersion: 1, catalogVersion: 1, culprits: [mail])
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        let items = try XCTUnwrap(report.results.first?.items)
+        XCTAssertEqual(Set(items.map(\.title)), ["Tax form.pdf", "a.png and 1 more", "old one.pdf"])
+        XCTAssertTrue(items.allSatisfy { !$0.isSuggested })
+    }
+
     func testMinimumBytesHidesTinyCulprits() async throws {
         let home = try TempHome()
         try home.makeFile("Library/Logs/a/x", bytes: 1_000)

@@ -19,7 +19,7 @@
     { "q": "Is Mole a virus?", "a": "No. The Terminal version is open source, so anyone can read what it does, and Homebrew offers it in its own collection. A copy from another website is a different matter: <a href=\"https://github.com/tw93/Mole#readme\">the maker lists the official places</a> and names several fakes." },
     { "q": "Should I run Mole with sudo?", "a": "No. <code>mo clean</code> refuses to start that way. Mole asks for your password itself when it gets to system files, and you can press Space to skip that part." },
     { "q": "Can I get files back after mo clean?", "a": "Not from the Trash, because they never went there. Look in Time Machine or another backup. <code>mo history</code> shows when Mole ran, and its log names each file it removed, so at least you know what to look for." },
-    { "q": "Is the Mole Mac app the same as the mo command?", "a": "No. The app with a window is a separate product from the same maker. It costs $19 once for two Macs, scans for free, and has a setting that sends caches to the Trash. The <code>mo</code> command is free and has no such setting for <code>mo clean</code>." }
+    { "q": "Is the Mole Mac app the same as the mo command?", "a": "No. The app with a window is a separate product from the same maker. It costs $19 once for two Macs (<a href=\"/guides/mac-cleaner-without-subscription\">compared with others you buy once</a>), scans for free, and has a setting that sends caches to the Trash. The <code>mo</code> command is free and has no such setting for <code>mo clean</code>. Here are <a href=\"/guides/cleanmymac-vs-mole#jobs\">both next to CleanMyMac, job by job</a>." }
   ],
   "related": ["do-you-need-a-mac-cleaner", "is-it-safe-to-delete-caches-on-mac", "what-can-developers-delete-on-mac", "cleanmymac-alternatives"],
   "checked": "On the night of December 24, 2026, we ran Mole 1.77.0, installed with Homebrew, on a test Mac with macOS 26.7.3. We planted 22 files and folders dated 120 days back, ran a dry run and then a real one, and looked at what was left. It ran from a script, so nobody pressed a key. Version 1.78.0 came out the day before our test and we haven't run it. We didn't run the $19 app either: what we say about it comes from its own pages. We make Kipple, which competes with Mole.",
@@ -56,7 +56,7 @@
 <thead><tr><th>Command</th><th>What it's for</th><th>Where files go</th></tr></thead>
 <tbody>
 <tr><th><code>mo&nbsp;clean</code></th><td>Caches, logs, leftovers of deleted apps</td><td><b>Deleted at once.</b> Empties your Trash too</td></tr>
-<tr><th><code>mo&nbsp;purge</code></th><td>Build folders in your projects, such as node_modules</td><td><b>Deleted at once,</b> after you pick them</td></tr>
+<tr><th><code>mo&nbsp;purge</code></th><td>Build folders in your projects, <a href="/guides/find-and-delete-node-modules-mac">such as node_modules</a></td><td><b>Deleted at once,</b> after you pick them</td></tr>
 <tr><th><code>mo&nbsp;installer</code></th><td>Old installers, such as .dmg files</td><td><b>Deleted at once,</b> after you pick them</td></tr>
 <tr><th><code>mo&nbsp;uninstall</code></th><td>Apps with their data</td><td>Trash</td></tr>
 <tr><th><code>mo&nbsp;analyze</code></th><td>Looking for big files yourself</td><td>Trash</td></tr>
@@ -100,8 +100,8 @@ It doesn't ask again for each item. The one question is whether it may also clea
 <h2 id="who">Who is it for, and who should leave it?</h2>
 <ul>
 <li><b>A good fit:</b> you use Terminal every day, you write software, and your space goes to caches and build files. The command is free, and it knows more developer tools than our own app does.</li>
-<li><b>Think twice:</b> you've never opened Terminal, or you want to decide about each thing. The dry run is a long list of names without explanations. <a href="/guides/cleanmymac-alternatives#all">Cleaners with a window</a> are easier to follow.</li>
-<li><b>Don't expect much:</b> your space goes to photos, videos, messages or phone backups. Mole leaves those alone, which is right. <a href="/guides/mac-storage-full-but-cant-find-files">Find the big files first</a>.</li>
+<li><b>Think twice:</b> you've never opened Terminal, or you want to decide about each thing. The dry run is a long list of names without explanations. <a href="/guides/cleanmymac-alternatives#all">Cleaners with a window</a> are easier to follow, though the best-known one <a href="/guides/is-cleanmymac-safe#ticked">ticks a lot for you as well</a>.</li>
+<li><b>Don't expect much:</b> your space goes to photos, videos, messages or phone backups. Mole leaves those alone, which is right. <a href="/guides/find-large-files-on-mac">Find the big files first</a>.</li>
 </ul>
 <p class="gnote"><b>We make Kipple,</b> so compare for yourself. Kipple has a window instead of a command. It says what each thing is, whether it comes back and what you'd lose, and it moves things to the Trash. The space is free once you empty that. Simulators, Docker's data and Time Machine snapshots can't go there, so those it deletes for good, after asking. It knows fewer developer tools than Mole, and cleaning with it costs $27 once, where Mole's command costs nothing. Mole's $19 app is closer to ours: it has a window too, and <a href="https://mole.fit/docs">its maker says</a> it explains more than 5,000 known folders. We haven't tried that one. Looking is free in all three.</p>
 <p>Have Mole already? Start with the dry run now. It takes a minute and deletes nothing.</p>

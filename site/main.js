@@ -11,6 +11,10 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   const gb = (n) => (n >= 100 ? Math.round(n) : +(Math.round(n * 10) / 10).toFixed(1)) + " GB";
   const ease = "cubic-bezier(.22,.8,.24,1)";
+  // Opening the page should never freeze a phone: the big job waits for the first picture,
+  // and what's further down is built shortly before you scroll to it.
+  const breath = () => new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 120); });
+  const nearby = (el, fn) => new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { o.disconnect(); fn(); } }, { rootMargin: "1000px 0px" }).observe(el);
 
   // Before launch there's nothing to download or unlock yet: say so plainly, instead of selling a key
   // that only works in a release or handing out the testers' build.
@@ -300,7 +304,7 @@
   }
 
   if (clip && ui && screen) heroScene();
-  function heroScene() {
+  async function heroScene() {
     // Phones get a compact app window (no laptop, no sidebar); everything else the full Mac.
     let compact = null, deskReady = false;
     const fit = () => {
@@ -310,6 +314,7 @@
     };
     fit(); addEventListener("resize", fit);
     drawEnso($("#enso"));
+    await breath();
 
     const main = $("#main"), board = $("#board"), cursor = $("#cursor"), notice = $("#notice");
     const btn = $("#actBtn"), h4 = $("#h4"), status = $("#status"), dot = $("#dot");
@@ -449,8 +454,10 @@
     function tick(now) {
       const el = Math.max(0, Math.min(1000, now - last)); last = now;  // time-based: a slow frame rate never slows the story down
       acc += el * 0.24 * speed;
-      let n = 0;
-      while (acc >= 1 && n < 600) { world.step(); acc -= 1; n++; }
+      // At most 10 ms of sums per picture: a slow phone pours a little slower instead of freezing.
+      const t0 = performance.now();
+      while (acc >= 1 && performance.now() - t0 < 10) { world.step(); acc -= 1; }
+      if (acc > 60) acc = 60;
       draw();
       if (waiters.length) waiters = waiters.filter((w) => (w.test() ? (w.res(), false) : true));
       if (world.settled && !waiters.length) { raf = 0; acc = 0; return; }
@@ -1223,7 +1230,7 @@
   // STEPS
   // =====================================================================
   const stepsEl = $("#stepsEl");
-  if (stepsEl) {
+  if (stepsEl) nearby(stepsEl, () => {
     // 1: a small jar of grey "?" stones with a scan band.
     (() => {
       const OUT = "M96 40 L96 58 C96 74 26 78 26 112 L26 448 Q26 482 60 482 L320 482 Q354 482 354 448 L354 112 C354 78 284 74 284 58 L284 40 Z";
@@ -1287,7 +1294,7 @@
       running = false;
     };
     new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) cycle(); }, { threshold: 0.3 }).observe(stepsEl);
-  }
+  });
 
   // =====================================================================
   // FEATURE SCENES (each loops while visible)
@@ -1427,15 +1434,16 @@
     },
   };
   const fitScenes = () => {
-    $$(".fcard .scene").forEach((sc) => sc.style.setProperty("--k", Math.min(1, (sc.parentElement.clientWidth - 24) / 560).toFixed(4)));
-    $$(".desk-card").forEach((dc) => dc.style.setProperty("--k", Math.min(1, dc.parentElement.clientWidth / 540).toFixed(4)));
+    // Measure everything first, then change it: one layout instead of one per card.
+    [...$$(".fcard .scene").map((el) => [el, (el.parentElement.clientWidth - 24) / 560]), ...$$(".desk-card").map((el) => [el, el.parentElement.clientWidth / 540])]
+      .forEach(([el, k]) => el.style.setProperty("--k", Math.min(1, k).toFixed(4)));
   };
   fitScenes(); addEventListener("resize", fitScenes);
-  $$("[data-scene]").forEach((card) => {
+  $$("[data-scene]").forEach((card) => nearby(card, () => {
     const sc = scenes[card.dataset.scene]?.(card);
     if (!sc) return;
     let visible = false, running = false;
     const loop = async () => { if (running) return; running = true; while (visible) { sc.reset(); await wait(60); await sc.run(); } running = false; };
     new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) loop(); }, { threshold: 0.35 }).observe(card);
-  });
+  }));
 })();

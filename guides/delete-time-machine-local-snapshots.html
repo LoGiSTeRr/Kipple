@@ -54,7 +54,7 @@
 
 <h3>1. Back up and wait a day</h3>
 <p>Connect your backup disk and choose <b>Back Up Now</b> from the Time Machine menu in the menu bar. Snapshots more than 24 hours old <a href="https://eclecticlight.co/2023/11/02/time-machine-in-sonoma-automatic-backups/">are removed as a backup starts</a>, and once it's done, the old one from your previous backup isn't needed any more.</p>
-<p>If nothing on your Mac is complaining about space, stop here. Apple counts what snapshots take as available. macOS is supposed to clear them when it needs room, but in Eclectic Light's tests on macOS 26.6.2 <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">that was unreliable</a>. So if an update or a big copy has to fit today, delete them yourself.</p>
+<p>If nothing on your Mac is complaining about space, stop here. Apple counts what snapshots take as available. macOS is supposed to clear them when it needs room, but in Eclectic Light's tests on macOS 26.6.2 <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">that was unreliable</a>. So if a big copy or <a href="/guides/not-enough-space-to-update-macos#space">a macOS update has to fit today</a>, delete them yourself.</p>
 
 <h3>2. Switch automatic backups off for a few minutes</h3>
 <p>This is <a href="https://support.apple.com/en-us/102154">Apple's own way</a>. There's nothing to pick, and it leaves other apps' snapshots alone. It removes the newest one too.</p>
@@ -108,3 +108,4 @@
 <h3>Can I turn local snapshots off?</h3>
 <p>Only together with automatic backups. Apple says snapshots are kept <a href="https://support.apple.com/guide/mac-help/about-time-machine-local-snapshots-mh35933/mac">only while those are on</a>. With <b>Manually</b>, your Mac is backed up when you remember to click <b>Back Up Now</b>, and at no other time. If the disk fails, everything since then is gone. Don't make that trade unless another backup runs by itself.</p>
 <p>Leaving a big folder out of your backups doesn't shrink them: a snapshot <a href="https://eclecticlight.co/2026/09/09/take-control-of-snapshots/">always covers the whole volume</a>. If a virtual machine or video projects make yours huge, keep those on another disk that Time Machine doesn't back up, and back it up some other way.</p>
+<p>Snapshots come back every hour, so they're only a quick fix. For space that stays free, look at <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">the bigger things you may not need any more</a>.</p>

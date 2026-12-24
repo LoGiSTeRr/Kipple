@@ -21,7 +21,7 @@
     { "q": "Can I install a macOS update anyway?", "a": "Don't look for a way around the check. In early 2021 the installer for macOS Big Sur didn't check for free space before it started, <a href=\"https://www.macrumors.com/2021/02/15/macos-big-sur-11-2-1-revised/\">which could cost people their data</a>. If you can't delete enough, move big files to an external disk and bring them back after the update." },
     { "q": "I have no snapshots. Why is so much of my space purgeable?", "a": "Some of it is normal. Howard Oakley of the Mac blog Eclectic Light says it's <a href=\"https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/#comment-118073\">typically 20 to 30 GB</a>, even without snapshots. So plan as if you didn't have it." }
   ],
-  "related": ["delete-time-machine-local-snapshots", "mac-storage-still-full-after-deleting-files", "mac-disk-full-cant-delete-files", "can-i-delete-purgeable-space-mac"],
+  "related": ["delete-time-machine-local-snapshots", "other-volumes-in-container-mac", "mac-disk-full-cant-delete-files", "can-i-delete-purgeable-space-mac"],
   "checked": "On December 24, 2026, we read Apple's current guides for macOS 27, its notes for developers and the manuals of the commands. The gap between available and free, the numbers from Terminal, the size of Spotlight's index and the answer from thinlocalsnapshots come from our two test Macs, with macOS 15.8 and 26.7. Those Macs couldn't make snapshots, so we haven't seen a refused copy ourselves: that test is Eclectic Light's, on macOS 26.6.2. What Photoshop, Lightroom and Epic's launcher count comes from one user's report each. What Kipple counts was read in its source code.",
   "cta": { "h": "Find something big that can go", "p": "Open Kipple and see what fills your disk: old iPhone backups, Time Machine snapshots, app caches, each with its size and what you'd lose. Looking is free." }
 }
@@ -31,7 +31,7 @@
 <ol>
 <li>Open Disk Utility and choose <b>View › Show All Devices</b>.</li>
 <li>In the sidebar, click the line that starts with <b>Container</b>, just above Macintosh HD. <b>Free</b> is what's there right now.</li>
-<li>Click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>. <b>Available</b> is the number with the promise in it. <b>Purgeable</b> is how big the promise is.</li>
+<li>Click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>. <b>Available</b> is the number with the promise in it. <b>Purgeable</b> is how big the promise is.<span data-when-live="other-volumes-in-container-mac"> <a href="/guides/other-volumes-in-container-mac">Other Volumes</a> is macOS itself.</span></li>
 </ol>
 <p>So <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">available is free plus purgeable</a>. The purgeable part is in use today, by things macOS says it could clear if it had to. The gap can be tiny or enormous:</p>
 <div class="gtable"><table>
@@ -61,8 +61,8 @@
 <p>Deleted something and Free didn't move? A snapshot may have caught it, or <a href="/guides/mac-storage-still-full-after-deleting-files">something else still holds the file</a>.<span data-when-live="mac-disk-full-cant-delete-files"> If your Mac can't even make a new folder any more, begin with <a href="/guides/mac-disk-full-cant-delete-files">what to do when the disk is too full to delete anything</a>.</span></p>
 
 <h3 id="update">How much room does a macOS update need?</h3>
-<p>Much more than its download. On one Mac mini, the step from macOS 26.2 to 26.3 was a 3.68 GB download, but macOS <a href="https://eclecticlight.co/2026/08/12/why-do-macos-update-sizes-vary-so-much/">reckoned with almost 17 GB</a> to unpack and prepare it. For 27.3 the download alone is <a href="https://eclecticlight.co/2026/12/14/what-has-changed-in-macos-golden-gate-27-3/">19 to 24 GB</a>.</p>
-<p>Apple gives no figure. Its pages on <a href="https://support.apple.com/en-us/127455">moving to macOS 27</a> and on <a href="https://support.apple.com/en-us/102531">updates that fail</a> don't name one. MacPaw lists <a href="https://macpaw.com/how-to/not-enough-disk-space-macos-golden-gate">35 GB as Apple's recommendation</a> for macOS 27, but we couldn't find that at Apple. If the message on your Mac names an amount, go by that. And use Software Update, which Apple says <a href="https://support.apple.com/en-us/102662">can need less space</a> than the other ways to install.</p>
+<p>Much more than its download. Here's <a href="/guides/not-enough-space-to-update-macos#need">a table for each kind of update</a>, and what to do if you can't make that much room. On one Mac mini, the step from macOS 26.2 to 26.3 was a 3.68 GB download, but macOS <a href="https://eclecticlight.co/2026/08/12/why-do-macos-update-sizes-vary-so-much/">reckoned with almost 17 GB</a> to unpack and prepare it. For 27.3 the download alone is <a href="https://eclecticlight.co/2026/12/14/what-has-changed-in-macos-golden-gate-27-3/">19 to 24 GB</a>.</p>
+<p>Apple gives no figure. Its pages on <a href="https://support.apple.com/en-us/127455">moving to macOS 27</a> and on <a href="https://support.apple.com/en-us/102531">updates that fail</a> don't name one. MacPaw lists <a href="https://macpaw.com/how-to/not-enough-disk-space-macos-golden-gate">35 GB as Apple's recommendation</a> for macOS 27, but we couldn't find that at Apple. If the message on your Mac names an amount, go by that. If not, <a href="/guides/how-much-free-space-should-a-mac-have#what">plan with 50 GB</a>. And use Software Update, which Apple says <a href="https://support.apple.com/en-us/102662">can need less space</a> than the other ways to install.</p>
 
 <h2 id="other">What if there really is enough space?</h2>
 <p>Then the message is about something else: another disk, a limit, or your iCloud plan. Look for the line that fits.</p>
@@ -111,4 +111,4 @@
 <li><b>Rebuilding Spotlight's index.</b> It was 1.6 GB on one of our test Macs and 1.3 GB on the other, and macOS makes it again.</li>
 <li><b>First Aid.</b> It <a href="https://support.apple.com/guide/disk-utility/repair-a-storage-device-dskutl1040/mac">repairs errors in how the disk is organized</a>. It doesn't free space.</li>
 </ul>
-<p>Once the job is done, find out what keeps eating your space, or you'll be back here at the next update. If the grey bar in Storage settings is the biggest one, look at <a href="/guides/why-is-system-data-so-big-on-mac">what other people found inside System Data</a>.</p>
+<p>Once the job is done, find out what keeps eating your space, or you'll be back here at the next update. If the grey bar in Storage settings is the biggest one, look at <a href="/guides/why-is-system-data-so-big-on-mac">what other people found inside System Data</a>. For any other bar, here's <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what can go and what has to stay</a>.</p>

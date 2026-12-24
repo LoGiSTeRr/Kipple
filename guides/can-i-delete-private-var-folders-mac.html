@@ -1,0 +1,90 @@
+<!--
+{
+  "title": "Can I Delete /private/var/folders on a Mac?",
+  "h1": "Can I delete files in <span class=\"ac\">/private/<wbr>var/<wbr>folders?</span>",
+  "description": "Not by hand. A restart empties the temporary part of /private/var/folders for you. What T, C, 0, X and zz mean, and which app keeps filling it.",
+  "cluster": "safe",
+  "pillar": false,
+  "order": 8,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Better not by hand. This hidden folder holds temporary files and caches that macOS and your apps are using right now. Save your work and restart instead: that empties the temporary part, and macOS also clears old files there every night. If you've lost a document you opened from an email, look for it before you restart. Is the folder huge again soon after? Then one app keeps filling it, and the name inside usually says which.",
+  "facts": [
+    ["What it is", "Temporary files and caches, for each account on the Mac"],
+    ["What empties it", "A restart: the folders T and X. Safe mode: also C"],
+    ["What cleans it every night", "macOS, but only T, and only files not opened for 3 days"],
+    ["Size on a test Mac", "611 MB, with macOS 26.7"]
+  ],
+  "card": "Restart instead. What T, C, 0, X and zz are, which of them a restart empties, and what happened when we deleted them by hand.",
+  "faq": [
+    { "q": "I already deleted everything in there. What now?", "a": "Save your work and restart. macOS <a href=\"https://keith.github.io/xcode-man-pages/confstr.3.html\">makes these folders again</a> when an app asks for them. In our test the apps that were open kept running, and the caches started to fill again within three minutes." },
+    { "q": "Why can't I open the zz folder?", "a": "It isn't yours. <code>zz</code> belongs to accounts macOS uses for its own background work, such as <code>_windowserver</code>. There were 30 of them on our test Mac. Leave it alone: we didn't try deleting anything in there." },
+    { "q": "Is /private/tmp the same folder?", "a": "No. That's another folder for temporary files, with a cleaner of its own. It runs at midnight and removes what nobody has opened or changed for more than 3 days. Leave that one to macOS too." }
+  ],
+  "related": ["is-it-safe-to-delete-caches-on-mac", "why-is-system-data-so-big-on-mac", "can-i-delete-swap-files-sleepimage-mac", "what-is-this-folder-on-my-mac"],
+  "checked": "On December 24, 2026, we measured this folder on a test Mac with macOS 26.7.3, started macOS's own cleaner on files we had dated 14 days back, and deleted what's in C and T by hand. It's a build machine with Xcode, no documents were open, and we didn't restart it afterwards. What a restart and safe mode do comes from Apple's manual page and support article, the notes in Chrome's source code, and the last version of the cleaner Apple published, from 2014. Reports from Macs with macOS 15.8 and 26.5 agree. We found none for macOS 27. We ran the parts of the Terminal line that measures sizes, but not in this exact combination. The apps in the table are single reports, linked there.",
+  "cta": { "h": "This folder is small? See what isn't", "p": "Kipple leaves /private/var/folders to macOS. Open it to see the other things that fill your disk, by size, with what each one is and what happens if you delete it. Looking is free." }
+}
+-->
+<h2 id="letters">What are T, C, 0, X and zz?</h2>
+<p>They're separate folders, and macOS treats each one differently. Inside <code>/private/var/folders</code> there's a folder with a two-letter name, which differs from Mac to Mac. In it is one with a long code, and in that are these:</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>What's in it</th><th>Test Mac</th><th>Does a restart empty it?</th></tr></thead>
+<tbody>
+<tr><th><code>T</code></th><td>Temporary files of macOS and your apps</td><td class="num">243.9 MB</td><td><b>Yes</b></td></tr>
+<tr><th><code>C</code></th><td>Caches, for example of icons, fonts and Safari</td><td class="num">164.5 MB</td><td><b>No.</b> Only safe mode does</td></tr>
+<tr><th><code>0</code></th><td>Databases of macOS itself, such as the one that knows which app opens which file</td><td class="num">34.8 MB</td><td><b>No</b></td></tr>
+<tr><th><code>X</code></th><td>Copies that Chrome and similar apps make of themselves</td><td class="num">Empty</td><td><b>Yes</b></td></tr>
+<tr><th><code>zz</code></th><td>Sits next to your two-letter folder. The same letters again, for accounts macOS uses in the background</td><td class="num">168 MB</td><td>As above, letter by letter</td></tr>
+</tbody>
+<caption>Sizes from a build machine with macOS 26.7.3 and Xcode. Yours will differ.</caption>
+</table></div>
+<p>The last column has two sources. Apple's <a href="https://keith.github.io/xcode-man-pages/confstr.3.html">manual page</a> says that files in <code>T</code> may be removed when nobody has opened them for 3 days, and that <code>C</code> is cleared only when a Mac starts in safe mode. Chrome's engineers needed a folder that a restart empties, and <a href="https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/mac/code_sign_clone_manager.mm">wrote down what they found</a> about each letter.</p>
+<p>We tried the nightly part. macOS has a cleaner that runs when the Mac starts and every day at 3:35. We put files dated 14 days back in <code>T</code> and started it by hand. Eight seconds later they were gone.</p>
+<p><code>C</code> isn't the Caches folder in your Library. That one <a href="/guides/is-it-safe-to-delete-caches-on-mac">you can clear yourself, app by app</a>.</p>
+
+<h2 id="lost">Lost a document? Look here before you restart</h2>
+<p>A document you opened from an email and then edited may exist only in <code>T</code>. An administrator found <a href="https://mysysadmintips.com/mac-os-x/1018-finding-apple-mail-attachment-edited-and-saved-by-ms-word">a Word file there</a> that someone had opened in Apple's Mail, changed and saved. Thunderbird <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1795402">puts attachments you open there</a> as well.</p>
+<p class="gnote gwarn">A restart deletes what's in <code>T</code> for good. It doesn't go to the Trash. The nightly cleaning takes a file you haven't opened for 3 days.</p>
+<ol>
+<li>Open the app you used and look under <b>File › Open Recent</b>. If your document opens, save it under a new name in Documents.</li>
+<li>Not there? Open Terminal, type <code>open $TMPDIR</code> and press <kbd>Return</kbd>. This only <a href="https://www.macworld.com/article/672463/how-to-recover-unsaved-word-documents.html">opens your <code>T</code> folder in Finder</a>.</li>
+<li>Look in <code>TemporaryItems</code> and in folders with the name of your app or <code>com.apple.mail</code>. Copy what you want to keep to Documents.</li>
+</ol>
+<p>If you use Apple's Mail, check <a href="/guides/mac-mail-taking-up-space#edited">its own folder for opened attachments</a> too.</p>
+
+<h2 id="clear">How do I clear it safely?</h2>
+<p>Restart. Your apps are closed at that moment, so nothing is pulled away from under them.</p>
+<ol>
+<li>Save your documents and quit your apps with <kbd>Command</kbd> <kbd>Q</kbd>.</li>
+<li>Choose <b>Apple menu › Restart</b>.</li>
+<li>Look at <a href="#size">the size</a> again. If <code>C</code> is the big one, go on to step 4.</li>
+<li>Start once in <a href="https://support.apple.com/en-us/116946">safe mode</a>. With Apple silicon: shut down, hold the power button until the startup options appear, select your disk, hold <kbd>Shift</kbd> and click <b>Continue in Safe Mode</b>. With Intel: hold <kbd>Shift</kbd> while the Mac starts. Log in, then restart normally.</li>
+</ol>
+<p>It doesn't work for everyone. An old Mac with macOS 10.14 <a href="https://talk.tidbits.com/t/self-cleaning-of-private-var-folders/29980">still had files from 2022 in <code>T</code></a> in January 2025, right after a restart. Nobody found out why.</p>
+
+<h2 id="size">How do I see how big it is?</h2>
+<p>With one line in Terminal. It only measures. The first half goes to your own folder, the second adds up the sizes and lists the 15 biggest:</p>
+<pre><code>cd "$(getconf DARWIN_USER_TEMP_DIR)/.." &amp;&amp; du -hd 2 . | sort -rh | head -15</code></pre>
+<p>The line with just a dot is the total. <code>./T</code> and <code>./C</code> are the folders from the table, and a longer line such as <code>./T/SpeechModelCache</code> is something inside. If it says "Permission denied" or "Operation not permitted" somewhere, macOS doesn't let Terminal look there. Ignore that. <code>zz</code> isn't counted.</p>
+
+<h2 id="app">Which app keeps filling it?</h2>
+<p>The name usually tells you. <code>com.microsoft.edgemac</code> is a web address written backwards, here Microsoft Edge. <a href="/guides/what-is-this-folder-on-my-mac#name">Other kinds of names take a little more work</a>. These four have been reported with huge sizes:</p>
+<div class="gtable"><table>
+<thead><tr><th>What you see</th><th>Where it comes from</th><th>What helps</th></tr></thead>
+<tbody>
+<tr><th>Names ending in <code>code_sign_clone</code>, in <code>X</code></th><td>Chrome, Edge and apps built on the same base, such as OpenAI's Codex. They copy themselves at every start, and the copy <a href="https://ttsalpha.com/writing/chrome-code-sign-clone">stays behind if the app crashes or is killed</a></td><td>Quit the app normally, then restart. On a Mac with macOS 26.5, <a href="https://github.com/openai/codex/issues/32700">that removed all the old copies</a> and gave back about 40 GB, though a restart frees other things too</td></tr>
+<tr><th><code>Adobe Premiere Pro Audio Previews</code>, in <code>T</code></th><td>Premiere Pro and Media Encoder. <a href="https://community.adobe.com/bug-reports-728/adobe-media-encoder-appears-to-leave-behind-large-temporary-adobe-premiere-pro-audio-previews-folders-on-macos-after-queued-exports-eventually-consuming-over-100-gb-of-disk-space-until-manually-removed-1631158">About 110 GB on one Mac</a> in July 2026, after about 30 exports in a row, some of them failed or stopped</td><td>Let exports finish, quit both apps, restart</td></tr>
+<tr><th>Names starting with <code>gkinstall</code>, in <code>T</code></th><td>GitLens, an add-on for VS Code and Cursor. <a href="https://github.com/gitkraken/vscode-gitlens/issues/5286">64 GB on one Mac</a></td><td>Update GitLens to 18.1 or later, then restart</td></tr>
+<tr><th><code>com.apple.idleassetsd</code>, in <code>zz</code></th><td>macOS 15, downloading wallpaper videos again and again. <a href="https://github.com/tw93/Mole/issues/1994">136 GB in about 27 hours</a></td><td><a href="/guides/mac-wallpaper-videos-taking-up-space">Choose a wallpaper and screen saver that don't move</a>, then restart</td></tr>
+</tbody>
+</table></div>
+<h3 id="clones">Don't trust a huge number in X</h3>
+<p>Chrome's copies <a href="https://chromium.googlesource.com/chromium/src/+/main/chrome/browser/mac/code_sign_clone_manager.h">share their data with the app</a> and normally take almost no space of their own, but disk tools count each one in full. Two people who deleted only the copies and compared got back far less: <a href="https://ttsalpha.com/writing/chrome-code-sign-clone">about 6 GB instead of 180</a>, and <a href="https://github.com/openai/codex/issues/32700">0.7 GB instead of 25</a>. What does take space is the data of older versions of the app. It's the same with <a href="/guides/does-deleting-duplicates-free-up-space-mac">files you duplicate in Finder</a>.</p>
+<h3 id="unseen">The folder is small, but the space is gone</h3>
+<p>Quit your apps, one after the other. An app can hold on to temporary files that no tool shows any more. On one Mac, Lightroom Classic <a href="https://community.adobe.com/questions-675/lrc-15-6-jpeg-export-leaves-deleted-cr-sdk-temp-files-1-8-gb-each-held-open-37-gb-after-a-third-of-a-wedding-freed-only-when-quitting-internal-disk-fills-up-1650880/index2.html">held 31.6 GB that way</a> after a big export, and quitting it gave the space back at once. There are <a href="/guides/mac-storage-still-full-after-deleting-files">other reasons why space doesn't come back</a>.</p>
+
+<h2 id="hand">What happens if I delete it by hand anyway?</h2>
+<p>On our test Mac, nothing broke. We deleted everything inside <code>C</code> and <code>T</code> while TextEdit, Safari, the Finder and the Dock were running. It took no password, and only one folder of previews, in use at that moment, stayed. We got back 410 MB. All four kept running, and Calculator and Preview opened. Three minutes later <code>C</code> was filling again.</p>
+<p>That doesn't prove it's safe. It was one run on a build machine, no documents were open, and we didn't restart afterwards. On your Mac, an open app may have unsaved work in <code>T</code>. A restart empties <code>T</code> with your apps closed, and safe mode does the same for <code>C</code>, so there's no reason to take that risk. And if a guide tells you to use <code>sudo</code> here, don't: that gets you into <code>zz</code> and the files of macOS itself.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, doesn't list this folder, so use the line above for it. If yours turns out to be small, your space is somewhere else. Start with <a href="/guides/why-is-system-data-so-big-on-mac">the usual suspects behind System Data</a>, or with <a href="/guides/what-can-i-delete-from-mac-library-folder">the folders in your Library</a>.</p>

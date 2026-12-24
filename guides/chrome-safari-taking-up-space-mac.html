@@ -1,0 +1,121 @@
+<!--
+{
+  "title": "Chrome or Safari Taking Up Space on Your Mac: What Can Go",
+  "h1": "Why does <span class=\"ac\">Chrome or Safari</span> take up so much space on my Mac?",
+  "description": "Clearing the cache often frees only 1 or 2 GB. The rest is website data, Chrome's 4 GB AI model, old versions or old profiles. Find yours, and what to keep.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 17,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Mostly because of things that clearing the cache doesn't touch. Browsers keep their cache small: about 1.3 GB of saved pages per profile in Chrome, 1 GB in Safari. Far more can sit in data that websites store on your Mac, in a 4 GB AI model that Chrome downloads, in old profiles, or in old versions of Chrome itself. Find out which one it is and remove only that. Don't delete the browser's whole folder: your bookmarks and passwords are in it.",
+  "facts": [
+    ["\"Cached images and files\"", "Safe to clear, but it fills up again"],
+    ["\"Cookies and other site data\"", "Signs you out and can delete work. <a href=\"#site\">Go site by site</a>"],
+    ["Chrome's AI model", "About 4 GB. <a href=\"#ai\">Turn it off in Settings</a>"],
+    ["Never delete", "<a href=\"#never\">The folder with your profile</a>"]
+  ],
+  "card": "Why clearing the cache isn't enough, which website takes the most, and how to remove Chrome's 4 GB AI model.",
+  "faq": [
+    { "q": "Does clearing the cache delete my passwords?", "a": "No. Saved passwords aren't part of the cache. You stay signed in to websites too. It's \"Cookies and other site data\" that signs you out, and even that leaves your saved passwords alone." },
+    { "q": "Will Chrome download the AI model again?", "a": "Not while On-device AI is off in Chrome's settings. If you only drag the folder to the Trash, it can come back." }
+  ],
+  "related": ["is-it-safe-to-delete-caches-on-mac", "clear-slack-teams-discord-spotify-cache-mac", "can-i-delete-application-support-folder", "delete-ai-models-on-mac"],
+  "checked": "On December 25, 2026, we read the help pages of Google and Apple, MDN and WebKit on how much websites may store, and the source code of Chrome 159, Safari's engine and Firefox. The cache limits and the names of Firefox's settings come from that code. We didn't measure or clear a browser ourselves. The sizes are other people's, each linked, and some are single cases. That Storage settings counts browser data under Applications is one developer's test on macOS 27.2.",
+  "cta": { "h": "See what else is filling your Mac", "p": "Kipple lists the caches of Chrome, Firefox and your other apps with their size, next to everything else that fills your disk, and explains what you'd lose. Looking is free." }
+}
+-->
+<h2 id="which">Which part of the browser is it?</h2>
+<p>Storage settings won't tell you. On macOS 27.2, one developer found that it <a href="https://github.com/1architect/macspace-releases/issues/35">adds all of Application Support to <b>Applications</b></a> without showing it in the list, and <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">counts caches as <b>System Data</b></a>. Chrome can have gigabytes in both. So look in the folders themselves:</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and paste a path from the table.</li>
+<li>Switch to the list view and turn on <b>Calculate all sizes</b> under <b>View › Show View Options</b>.</li>
+<li>Look only. What you find is best removed in the browser, as described below.</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>Browser</th><th>Cache</th><th>Everything else</th></tr></thead>
+<tbody>
+<tr><th><a href="https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md">Chrome</a></th><td><code>~/Library/Caches/<wbr>Google/Chrome</code></td><td><code>~/Library/Application Support/<wbr>Google/Chrome</code></td></tr>
+<tr><th>Edge, Brave, Arc</th><td>Same engine: a folder with the browser's or maker's name in <code>~/Library/Caches</code></td><td>In <code>~/Library/Application Support</code>: <a href="https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/cookies.py"><code>Microsoft Edge</code>, <code>BraveSoftware</code></a>, <a href="https://github.com/borisbabic/browser_cookie3/blob/master/browser_cookie3/__init__.py"><code>Arc</code></a></td></tr>
+<tr><th>Safari</th><td><a href="https://bugs.webkit.org/show_bug.cgi?id=220220"><code>~/Library/Containers/<wbr>com.apple.Safari/<wbr>Data/Library/Caches</code></a></td><td><a href="https://bugs.webkit.org/show_bug.cgi?id=266559"><code>~/Library/Containers/<wbr>com.apple.Safari/<wbr>Data/Library/WebKit/<wbr>WebsiteData</code></a></td></tr>
+<tr><th>Firefox</th><td><code>~/Library/Caches/<wbr>Firefox</code></td><td><a href="https://www-archive.mozilla.org/support/firefox/profile"><code>~/Library/Application Support/<wbr>Firefox/Profiles</code></a></td></tr>
+</tbody>
+</table></div>
+<p>And this is what you may find there:</p>
+<div class="gtable"><table>
+<thead><tr><th>What</th><th>How big</th><th>What you lose</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><th>Cache: saved pages and pictures</th><td>At most <a href="https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.113/net/disk_cache/cache_util.cc">about 1.3 GB per profile</a> in Chrome, 1 GB in <a href="https://github.com/WebKit/WebKit/blob/main/Source/WebKit/Shared/CacheModel.cpp">Safari</a> and <a href="https://github.com/mozilla-firefox/firefox/blob/release/netwerk/cache2/CacheFileIOManager.cpp">Firefox</a></td><td>Nothing. Pages load more slowly once</td><td><span class="v v-safe">Safe</span></td></tr>
+<tr><th>Data that websites store</th><td><a href="https://javascript.plainenglish.io/chrome-was-using-20-gb-of-my-macbook-ca3fc4b91bf4">7.2 GB</a> in one Chrome, <a href="https://sesam.hu/post/that-safari-website-data-bloat-issue">over 300 GB</a> in one Safari</td><td>You're signed out. Work kept only there is gone</td><td><span class="v v-care">Your call</span></td></tr>
+<tr><th>Chrome's AI model</th><td><a href="https://www.pcworld.com/article/3132803/chrome-silently-downloads-a-4gb-ai-model-heres-how-to-remove-it.html">4.27 GB</a></td><td>Some <a href="#ai">AI features</a></td><td><span class="v v-care">Your call</span> Turn it off in Settings</td></tr>
+<tr><th>Old versions inside the Chrome app</th><td>Usually one, <a href="https://oneclicktool.app/chrome/cache-cookie-cleaner/blog/chrome-taking-up-too-much-space">about 0.7 GB</a>. Once <a href="https://web.archive.org/web/20261118135938/https://discussions.apple.com/thread/255854375">over 70 GB</a></td><td>Nothing, if you <a href="#versions">reinstall Chrome</a></td><td><span class="v v-safe">Safe</span></td></tr>
+<tr><th>Profiles you no longer use</th><td><a href="https://oneclicktool.app/chrome/cache-cookie-cleaner/blog/chrome-taking-up-too-much-space">0.2 to 1.1 GB</a> each on one Mac, plus over 1 GB of cache</td><td>That profile's bookmarks, passwords and history</td><td><span class="v v-care">Your call</span></td></tr>
+<tr><th>Extensions</th><td>Usually little (<a href="https://oneclicktool.app/chrome/cache-cookie-cleaner/blog/chrome-taking-up-too-much-space">23 MB</a>). Once <a href="https://web.archive.org/web/20240517162617/https://discussions.apple.com/thread/251661322">15.3 GB</a></td><td>The extension and its settings</td><td><span class="v v-care">Your call</span></td></tr>
+<tr><th>The profile you use</th><td>Mostly website data</td><td>Bookmarks, passwords, history, open tabs</td><td><span class="v v-keep">Leave it</span></td></tr>
+</tbody>
+<caption>Limits from the browsers' source code, other sizes from single Macs. Chrome's figure covers saved pages. Compiled scripts come on top, 741 MB on one Mac.</caption>
+</table></div>
+<p>Files you downloaded aren't part of the browser. They're in Downloads, and clearing the browser doesn't remove them. That folder has <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">its own guide</a>.</p>
+
+<h2 id="difference">What's the difference between the cache and site data?</h2>
+<p>In Chrome, open the menu with the three dots and choose <b>Delete browsing data</b>. Two of the boxes sound alike but do very different things:</p>
+<ul>
+<li><b>Cached images and files</b> are copies of what's on the web. You can clear them at any time. With several profiles, do it in each one.</li>
+<li><b>Cookies and other site data</b> is what websites have saved on your Mac: that you're signed in, your settings, and sometimes your work.</li>
+</ul>
+<p>Many web apps also store a copy of themselves here, so they start faster or work offline. That feels like a cache, but <a href="https://chromium.googlesource.com/chromium/src/+/main/content/public/browser/browsing_data_remover.h">Chrome counts it as site data</a>. So the first box leaves it alone, and your gigabytes stay. On <a href="https://oneclicktool.app/chrome/cache-cookie-cleaner/blog/chrome-taking-up-too-much-space">one Mac with 24 GB of Chrome</a>, such copies were 2.7 GB of the biggest profile.</p>
+<p class="gnote gwarn">Before you delete site data, open the web apps you create things in and export or save your work. Some keep it only in your browser. The drawing app Excalidraw <a href="https://github.com/excalidraw/excalidraw/blob/master/packages/excalidraw/locales/en.json">warns about this itself</a>, and so does <a href="https://help.sphero.com/sphero-support/using-local-storage-in-the-sphero-edu-web-app">Sphero Edu</a>, used in schools. Deleted site data doesn't go to the Trash.</p>
+
+<h2 id="site">Which website takes the most, and how do you delete only that one?</h2>
+<h3>Chrome</h3>
+<ol>
+<li>Type <code>chrome://settings/content/all</code> in the address bar.</li>
+<li>Next to <b>Sort by</b>, choose <b>Data stored</b>. The biggest sites are now on top.</li>
+<li><a href="https://support.google.com/chrome/answer/95647?hl=en&amp;co=GENIE.Platform%3DDesktop">Click the trash can</a> beside a site and confirm. Everything else stays.</li>
+</ol>
+<h3>Safari</h3>
+<p>Choose <b>Safari › Settings › Privacy › Manage Website Data</b>, select a site and <a href="https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac">click <b>Remove</b></a>. As far as we could find, the list doesn't show sizes. Start with web apps you use for calls, chat or drawing, then check whether the <code>WebsiteData</code> folder got smaller. The folders inside have scrambled names, so they won't tell you which site is which.</p>
+<h3>Firefox</h3>
+<p>Go to <b>Settings › Privacy &amp; Security</b> and choose <b>Clear data for specific sites</b>. The list <a href="https://github.com/mozilla-firefox/firefox/blob/release/browser/locales/en-US/browser/preferences/siteDataSettings.ftl">has a Storage column</a>. Select a site, then <b>Remove Selected</b> and <b>Save Changes</b>.</p>
+
+<h2 id="ai">What is OptGuideOnDeviceModel, and can you delete it?</h2>
+<p>Yes, you can, but do it in Chrome's settings. It's Gemini Nano, an AI model that runs on your Mac instead of on Google's servers. Chrome <a href="https://support.google.com/chrome/answer/16961953?hl=en&amp;co=GENIE.Platform%3DDesktop">may download it in the background</a> if your Mac is capable enough and has about 20 GB free. To remove it for good:</p>
+<ol>
+<li>In Chrome, open the three-dot menu, then <b>Settings › AI Innovations</b>. In older versions, it's under <b>System</b>.</li>
+<li>Turn off <b>On-device AI</b>.</li>
+</ol>
+<p>Google says Chrome then deletes the model and doesn't download it again while the setting is off. You lose the features that need it: help with writing, page summaries, sorting tabs, and some warnings about scams. If you'd miss those, keep it. Chrome <a href="https://developer.chrome.com/docs/ai/get-started">deletes it by itself</a> when less than 10 GB is free.</p>
+<p>Don't drag the folder to the Trash instead. Chrome <a href="https://www.macrumors.com/how-to/stop-chrome-downloading-hidden-4gb-file/">just downloads it again</a>. Chrome 159's code also names <a href="https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.113/chrome/browser/component_updater/optimization_guide_on_device_model_installer.cc">a second folder, <code>OptGuideManifestModel</code></a>, for newer models. If you find that one, use the same setting. For ChatGPT, Ollama and others, see <a href="/guides/delete-ai-models-on-mac">where AI apps keep their models</a>.</p>
+
+<h2 id="versions">Why is the Chrome app itself so big?</h2>
+<p>When Chrome updates, it <a href="https://chromium.googlesource.com/chromium/src/+/main/chrome/installer/mac/keystone_install.sh">keeps the version before</a> inside the app and deletes older ones. So <a href="https://oneclicktool.app/chrome/cache-cookie-cleaner/blog/chrome-taking-up-too-much-space">1.4 GB</a> is normal. Sometimes the cleanup fails. One person's Chrome had grown <a href="https://web.archive.org/web/20261118135938/https://discussions.apple.com/thread/255854375">to 76 GB</a>, with versions going back two years.</p>
+<p>Select Google Chrome in Applications and press <kbd>⌘</kbd> <kbd>I</kbd>. If it's much bigger than 2 GB:</p>
+<ol>
+<li>Quit Chrome and drag the app to the Trash.</li>
+<li>Download Chrome from Google and install it again.</li>
+</ol>
+<p>Your bookmarks and passwords stay, because they're in Application Support and not in the app. Google describes deleting Chrome's folder there <a href="https://support.google.com/chrome/answer/95319?hl=en&amp;co=GENIE.Platform%3DDesktop">as an optional extra step</a>: skip it. One person went <a href="https://web.archive.org/web/20261116220815/https://discussions.apple.com/thread/255117056">from 16 GB to under 1 GB</a> this way. If the space doesn't come back once the Trash is empty, <a href="/guides/mac-storage-still-full-after-deleting-files#snapshots">a snapshot may still hold it</a>.</p>
+<p>Edge collects its installers elsewhere, in <code>~/Library/Application Support/<wbr>Microsoft/EdgeUpdater</code>. One person <a href="https://forums.macrumors.com/threads/updated-command-to-rebuild-the-launch-services-database-in-macos-15.2443092/">removed more than 8 GB</a> there, and the next update added a new one.</p>
+
+<h2 id="safari">What if it's Safari?</h2>
+<p>If Safari is huge, look at these two first:</p>
+<ul>
+<li><b>Website data.</b> The 300 GB in the table came from one site, Microsoft Teams, on a 500 GB disk. That fits the rule: Safari lets <a href="https://webkit.org/blog/14403/updates-to-storage-policy/">a single site use up to 60% of your disk</a> and no longer asks you first. The steps above got the space back.</li>
+<li><b>Pictures of your tabs.</b> Someone found <a href="https://osxdaily.com/2025/05/14/huge-system-data-on-mac-why-how-fix/">27 GB in a folder called <code>TabSnapshots</code></a>, inside Safari's cache folder. Finder had shown only a couple of GB for the folder around it, so look inside.</li>
+</ul>
+<p>To clear the cache, turn on <a href="https://support.apple.com/guide/safari/advanced-ibrw1075/mac"><b>Show features for web developers</b></a> in <b>Safari › Settings › Advanced</b>. Then choose <b>Develop › Empty Caches</b>. If the cache folder is still huge afterward, quit Safari and move what's inside <code>Caches</code> to the Trash. One person with 16 GB <a href="https://web.archive.org/web/20261119114001/https://discussions.apple.com/thread/256173834">solved it that way</a>, together with the <code>tmp</code> folder. Leave everything else in Safari's folder alone.</p>
+<p class="gnote">Don't use <b>History › Clear History</b> to save space. It <a href="https://support.apple.com/guide/safari/clear-your-browsing-history-sfri47acf5d6/mac">deletes your history on your iPhone and iPad too</a> if Safari syncs through iCloud. Apple's page doesn't mention it, but <a href="https://trymainspring.com/blog/clear-safari-website-data-mac">other guides say</a> it also removes website data.</p>
+
+<h2 id="never">What should you never delete?</h2>
+<p>The browser's folder in Application Support, or a folder named <code>Default</code> or <code>Profile 1</code> in it. That's your profile: bookmarks, saved passwords, history, extensions and open tabs. In Safari, it's <code>~/Library/Safari</code>, with your bookmarks and history. For the folders next to them, see <a href="/guides/can-i-delete-application-support-folder">what's safe in Application Support</a>.</p>
+<p>Want to get rid of an old profile, or a browser you don't use anymore? Open it once more and check:</p>
+<ul>
+<li>Are the bookmarks and passwords also somewhere else? Sync them to your account or export them.</li>
+<li>Is there work in a web app that exists only there?</li>
+</ul>
+<p>Then remove a Chrome profile under <b>Profile › Manage Chrome profiles › More › Delete</b>. Google warns that its <a href="https://support.google.com/chrome/answer/2364824?hl=en&amp;co=GENIE.Platform%3DDesktop">bookmarks, history, passwords and settings are erased</a> from the computer. If you remove a whole browser, its folder in Application Support stays behind. Here's how to <a href="/guides/find-leftovers-of-deleted-mac-apps">find what a deleted app left</a>.</p>
+
+<h2 id="worth">When isn't it worth it?</h2>
+<p>If all you find is a cache of 1 or 2 GB. It fills up again, and until then pages load more slowly. We explain <a href="/guides/is-it-safe-to-delete-caches-on-mac">which caches are worth clearing</a> elsewhere.</p>
+<p>Website data is different, because its limits are so high. Chrome and Edge also allow up to <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria">60% of the disk for one site</a>, and Firefox normally up to 10 GB. As a rule, browsers clean up by themselves only when space runs low. Safari can also delete what a site's scripts stored if you haven't used the site in seven days of browsing. So if you work in web apps, look at your browser's list of sites a few times a year.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists the caches of Chrome, Edge, Brave, Arc and Firefox once they're over 100 MB. It doesn't show Safari's cache, website data or the AI model, and it leaves your profiles alone.</p>

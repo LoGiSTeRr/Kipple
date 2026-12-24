@@ -1,0 +1,76 @@
+<!--
+{
+  "title": "Other Volumes in Container on a Mac: Can I Delete It?",
+  "h1": "What is <span class=\"ac\">Other Volumes in Container,</span> and can I delete it?",
+  "description": "No. Usually it's your own files, shown under a confusing name. Two clicks in Disk Utility tell you what's in it, and the one case where a volume can go.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 10,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "It isn't a thing you can delete. Your Mac's disk is divided into several volumes, and Disk Utility calls every volume except the one you clicked Other Volumes. If you clicked Macintosh HD, the big grey part is mostly Data, the volume with your own files and apps. Click the line that starts with Container to see them one by one. Only a volume that you or somebody else added can go.",
+  "facts": [
+    ["With Macintosh HD selected", "Mostly your own files and apps"],
+    ["With Data selected", "macOS itself. 21.7 GB on our test Mac"],
+    ["Can it be deleted?", "No. Clean up your files instead"],
+    ["The exception", "A volume you added, such as a second macOS"]
+  ],
+  "card": "A huge grey bar in Disk Utility that's mostly your own files. How to see what's in it, and the one kind of volume you can really delete.",
+  "faq": [
+    { "q": "Why is my Mac's disk split into volumes at all?", "a": "For safety. macOS sits on a volume of its own that's <a href=\"https://support.apple.com/guide/security/signed-system-volume-security-secd698747c9/web\">sealed and read-only</a>, and your files are on another. They share one pool of free space, so the split costs you nothing." },
+    { "q": "Disk Utility says 1 Not Mounted. Is something broken?", "a": "No. A volume that isn't mounted is one your Mac doesn't need right now. On our test Mac it was macOS Recovery, which you start when the normal system doesn't work." },
+    { "q": "Is Windows from Boot Camp in there?", "a": "No. Boot Camp gives Windows a fixed part of the disk outside the container. You'll find it as a line of its own in Disk Utility's sidebar, on Intel Macs only." }
+  ],
+  "related": ["why-is-system-data-so-big-on-mac", "mac-says-not-enough-disk-space-but-there-is", "mac-storage-full-but-cant-find-files", "can-i-delete-swap-files-sleepimage-mac"],
+  "checked": "The two pictures and the sizes are from a test Mac with macOS 26.7.3 on December 24, 2026. It's a build machine with a lot of developer software, so your numbers will differ. The sizes for macOS 27.0.1 are from a second one, on December 25. The steps for deleting a volume are Apple's, from its pages for macOS 27 and 26. We haven't deleted a volume ourselves for this page.",
+  "cta": { "h": "Find out what's in the big part", "p": "Kipple measures what's on the Data volume and names it: backups, caches, chats, developer files and more, by size, with what each one is. Looking is free." }
+}
+-->
+<h2 id="see">What's in it on my Mac?</h2>
+<p>Two clicks show you. You're only looking, so leave the <b>Erase</b> button alone.</p>
+<ol>
+<li>Open Disk Utility and choose <b>View › Show All Devices</b>.</li>
+<li>In the sidebar, click the line that starts with <b>Container</b>, above Macintosh HD. The bar now has a color and a size for each volume.</li>
+</ol>
+<figure><img src="/assets/guides/disk-utility-other-volumes.webp" alt="Disk Utility twice for the same disk. With Macintosh HD selected: Used 12.64 GB, Other Volumes 227.44 GB. With the container selected: Data 218.4 GB, Preboot 7.61 GB, VM 20 KB." width="752" height="446" loading="lazy"><figcaption>The same disk in Disk Utility, on a test Mac with macOS 26.7. Above, Macintosh HD is selected: 227 GB of "Other Volumes". Below, the container is selected, and 218 GB of it turn out to be Data: files and apps.</figcaption></figure>
+<p>So the name depends on where you clicked. Select <b>Data</b> instead, and on the same Mac Other Volumes shrinks to 21.69 GB, because then it's everything except your files.</p>
+
+<h2 id="which">What are all these volumes?</h2>
+<p>Every Mac with a current macOS has at least five in its container. Apple calls <a href="https://support.apple.com/guide/disk-utility/add-delete-or-erase-apfs-volumes-dskua9e6a110/mac">the first two a volume group</a>: they belong together.</p>
+<div class="gtable"><table>
+<thead><tr><th>Volume</th><th class="num">Test Mac</th><th>What it is</th><th>If it's big</th></tr></thead>
+<tbody>
+<tr><th>Macintosh HD</th><td class="num">12.64 GB</td><td>macOS, sealed</td><td><span class="v v-keep">Leave it</span> That's its normal size</td></tr>
+<tr><th>Data</th><td class="num">218.4 GB</td><td>Your files, your apps, everything they store</td><td><span class="v v-care">Your call</span> <a href="#big">Clean up here</a></td></tr>
+<tr><th>Preboot</th><td class="num">7.61 GB</td><td>What the Mac needs to start up, plus parts of macOS that Apple updates on their own, such as Safari</td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th>Recovery</th><td class="num">1.44 GB</td><td>The tools for repairing and reinstalling</td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th>VM</th><td class="num">20 KB</td><td>Memory parked on the disk</td><td><a href="/guides/can-i-delete-swap-files-sleepimage-mac">Quit the app behind it</a> and restart</td></tr>
+</tbody>
+</table></div>
+<p>Data may be called <b>Macintosh HD - Data</b> on yours. Some Macs also show a small one called Update.</p>
+<p>Did a disk app tell you that Preboot takes 20 or 30 GB? Look at Disk Utility before you worry. The same data appears there in several places, and a tool that adds up folders counts it each time. On our test Mac, adding up gave 28.5 GB for a volume that takes 7.6.</p>
+<p>macOS 27 needs a little more. On a test Mac with 27.0.1, Preboot was 10.7 GB, and everything except Data came to 25.9 GB. That's normal too.</p>
+
+<h2 id="big">It's huge. How do I get the space back?</h2>
+<p>Clean up your own files, because that's nearly always what it is. Nothing you do to the volumes themselves will help. Begin with the row that's biggest in <b>System Settings › General › Storage</b>:</p>
+<ul>
+<li>It's <b>System Data</b>: here's <a href="/guides/why-is-system-data-so-big-on-mac">what can hide in that row and how to find it</a>.</li>
+<li>It's something else, or no row explains it: go through <a href="/guides/mac-storage-full-but-cant-find-files">the places Finder doesn't show you</a>.</li>
+<li>You've deleted a lot and the number didn't move: a <a href="/guides/delete-time-machine-local-snapshots">Time Machine snapshot probably still holds the files</a>. They count as part of Data.</li>
+</ul>
+<p>Some pages tell you to add a new user account, run First Aid or reinstall macOS to make Other Volumes smaller. That's work for nothing, since nothing is broken. A new account even takes a little space of its own.</p>
+
+<h2 id="extra">When is there really a volume I can delete?</h2>
+<p>When somebody added one. That's worth a look if you once tried a beta of macOS, keep two versions of it, or bought the Mac used. In the sidebar you'd see a second macOS with its own Data volume, or a name that isn't in the table above.</p>
+<p class="gnote gwarn">Deleting a volume erases everything on it at once. It doesn't go to the Trash, and there's no undo. Open the volume in Finder first and look for files you want to keep, above all in <b>Users</b>. If you aren't sure whose volume it is, leave it.</p>
+<ol>
+<li>Make sure your Mac is running from the macOS you want to keep. Its version is in <b>Apple menu › About This Mac</b>.</li>
+<li>In Disk Utility, select the volume you don't want.</li>
+<li>Click the minus sign above <b>Volume</b>, or choose <b>Edit › Delete APFS Volume</b>.</li>
+<li>Read the name in the question again, then click <b>Delete</b>. If it was a second macOS, Disk Utility offers to delete <a href="https://support.apple.com/en-us/118282">the whole volume group</a>. Choose that, or its Data volume stays behind.</li>
+</ol>
+<p>The space is free right away for everything else, because all volumes draw on the same pool. You don't have to resize anything.</p>
+<p>Is the minus sign grey? Then you've selected a volume your Mac is running from, or a line that isn't a volume, and Disk Utility won't let you delete it. Don't try to get around that with a Terminal command: without Preboot or its system volume, a Mac doesn't start.</p>
+
+<h2 id="kipple">Is there a quicker way to see what's on Data?</h2>
+<p>An app that goes through the disk. <a href="/guides/daisydisk-vs-omnidisksweeper-vs-grandperspective">Three of them draw a map or a list of all folders</a>, and two are free. Kipple, a Mac app of ours, takes another way: it lists the usual big things by name and says what each one is and whether it comes back. Neither kind touches the other volumes. Without an app, go by <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">our list of what usually gets big, and what each costs you</a>.</p>

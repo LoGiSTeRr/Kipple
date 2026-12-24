@@ -70,6 +70,7 @@
 <tr><th data-th="What your Mac does">It stops at the progress bar, or goes black after you log in</th><td data-th="Go to"><a href="#wontstart">Getting in when it won't start</a></td></tr>
 <tr><th data-th="What your Mac does">Even Recovery says there's no space left</th><td data-th="Go to"><a href="#nothing">When nothing can be deleted</a></td></tr>
 <tr><th data-th="What your Mac does">Files do get deleted, but the space doesn't come back</th><td data-th="Go to"><a href="/guides/mac-storage-still-full-after-deleting-files">What still holds deleted files</a></td></tr>
+<tr><th data-th="What your Mac does">Only a macOS update doesn't fit</th><td data-th="Go to"><a href="/guides/not-enough-space-to-update-macos">How to update with little space</a></td></tr>
 <tr><th data-th="What your Mac does">There is space, but an app or update says there isn't</th><td data-th="Go to"><a href="/guides/mac-says-not-enough-disk-space-but-there-is">Why the numbers don't match</a></td></tr>
 </tbody>
 </table></div>
@@ -210,11 +211,11 @@ ls -lhrS</code></pre>
 <p>Get to about 15 GB today and 50 GB soon. Apple's storage guides give no number, and we found no Apple source for the "10 to 20 percent" many sites repeat. So here's what those two rest on:</p>
 <ul>
 <li><b>15 GB:</b> on a full test disk of 100 GB, macOS set itself <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">a goal of 14.8 GB</a> to get out of trouble.</li>
-<li><b>50 GB:</b> Eclectic Light calls this <a href="https://eclecticlight.co/2025/07/24/beware-the-full-startup-disk/">the absolute minimum</a>, and well over 100 GB better. On a 256 GB Mac that's hard. Get as close as you can.</li>
+<li><b>50 GB:</b> Eclectic Light calls this <a href="https://eclecticlight.co/2025/07/24/beware-the-full-startup-disk/">the absolute minimum</a>, and well over 100 GB better. On a 256 GB Mac that's hard: here's <a href="/guides/how-much-free-space-should-a-mac-have#small">what would be left for you</a>. Get as close as you can.</li>
 </ul>
 <p>Don't wait for a warning. In that test it only came with about 1 GB left. In Finder, choose <b>View › Show Status Bar</b> and you'll see the free space at the bottom of every window.</p>
 <p>Once there's room, make a backup before you do anything else. Then watch for what fills the disk up again: a download that carries on by itself, new snapshots, memory, or iCloud fetching files back. If the free space drops while you do nothing, <a href="/guides/mac-storage-still-full-after-deleting-files#growing">something is still growing</a>.</p>
-<p>To find the cause, start with <a href="/guides/why-is-system-data-so-big-on-mac">what hides in System Data</a>, or with <a href="/guides/mac-storage-full-but-cant-find-files">where to look when you can't find the big files</a>. Kipple, a Mac app that shows what fills your disk and explains it, does this for free. It lists the biggest things by size, counts the Trash separately and shows Time Machine's snapshots by date. But install it afterwards, not now.</p>
+<p>For more room, go through <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what can go, with what you'd lose each time</a>. To find the cause, start with <a href="/guides/why-is-system-data-so-big-on-mac">what hides in System Data</a>, or with <a href="/guides/mac-storage-full-but-cant-find-files">where to look when you can't find the big files</a>. Kipple, a Mac app that shows what fills your disk and explains it, does this for free. It lists the biggest things by size, counts the Trash separately and shows Time Machine's snapshots by date. But install it afterwards, not now.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">
@@ -242,7 +243,7 @@ ls -lhrS</code></pre>
       <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
       <a class="gcard" href="/guides/delete-time-machine-local-snapshots"><b>How do I delete Time Machine local snapshots?</b><span>Which ones can go, which ones are really your backups, and what to do when macOS refuses to delete one.</span></a>
       <a class="gcard" href="/guides/why-is-system-data-so-big-on-mac"><b>Why is System Data so big on my Mac?</b><span>What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.</span></a>
-      <a class="gcard" href="/guides/mac-storage-full-but-cant-find-files"><b>Why is my Mac's storage full when I can't find the files?</b><span>What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.</span></a>
+      <a class="gcard" href="/guides/how-much-free-space-should-a-mac-have"><b>How much free space should a Mac have?</b><span>One number for every disk size, what the room is used for, and why the 10 and 20 percent rules don't fit a Mac of today.</span></a>
     </div>
   </section>
 </main>

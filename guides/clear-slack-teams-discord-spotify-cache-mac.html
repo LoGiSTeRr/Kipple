@@ -1,0 +1,108 @@
+<!--
+{
+  "title": "Clear Slack, Teams, Discord and Spotify Cache on Mac",
+  "h1": "How do I clear the cache of <span class=\"ac\">Slack, Teams, Discord and Spotify</span> on a Mac?",
+  "description": "Two have a command for it, two don't. The exact folders on macOS 27, what you lose in each app, and why you shouldn't delete Discord's whole folder.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 13,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Slack and Spotify have a command: Help › Troubleshooting › Clear Cache and Restart in Slack, Settings › Storage › Clear cache in Spotify. For Discord, quit it and move only its folders Cache, Code Cache and GPUCache to the Trash. For Teams, Microsoft tells you to delete two whole folders. Your messages and playlists are online and stay. Never delete Discord's whole folder to save space: the app itself is in there now.",
+  "facts": [
+    ["Has a command", "Slack and Spotify. Discord and Teams don't"],
+    ["Biggest surprise", "779 of the 858 MB in Discord's folder are <a href=\"#discord\">Discord itself</a>"],
+    ["What you lose", "Time. In Teams also <a href=\"#teams\">your own meeting backgrounds</a>"],
+    ["How often?", "Rarely. A cache comes back"]
+  ],
+  "card": "Slack and Spotify have a button. Teams needs two folders gone. And in Discord's folder, most of what looks like cache is the app.",
+  "faq": [
+    { "q": "Do I lose messages when I clear the cache?", "a": "Not the ones you've sent. Slack, Teams and Discord load them again from their servers. Finish what you're typing first, though. Slack <a href=\"https://slack.com/help/articles/201457107-Send-schedule-and-draft-messages\">saves unsent text as a draft</a>, but doesn't say whether that draft survives." },
+    { "q": "I moved Discord to the Trash. Is it gone?", "a": "Mostly not. The app in Applications is only about 18 MB. The other 850 MB stay in <code>~/Library/Application Support/discord</code>. If you don't want Discord anymore, that whole folder can go too. Here's <a href=\"/guides/find-leftovers-of-deleted-mac-apps\">what other apps leave behind</a>." },
+    { "q": "Can I limit how much Spotify stores?", "a": "Not in the Mac app's settings. Spotify <a href=\"https://support.spotify.com/us/article/storage-information/\">describes a cache limit for phones and tablets only</a>. An old trick is a line with <code>storage.size</code> in Spotify's <code>prefs</code> file. In <a href=\"https://community.spotify.com/t5/Desktop-Mac/How-to-limit-cache-size/td-p/2907725\">one thread</a> it shrank a 9 GB cache for one person and did nothing for another. Clearing it now and then is simpler." }
+  ],
+  "related": ["can-i-delete-application-support-folder", "is-it-safe-to-delete-caches-on-mac", "can-i-delete-group-containers-mac", "find-leftovers-of-deleted-mac-apps"],
+  "checked": "On December 25, 2026, we installed all four apps on a Mac with an Apple chip and macOS 27.0.1, opened each once without signing in, and measured their folders and menus. Then we moved the caches to the Trash. Slack, Spotify and Teams started again and made new ones. We couldn't confirm that for Discord. Because nobody was signed in, what happens to your sign-in is from the makers' pages and other people's tests, and so are the sizes after months of use. Discord 0.0.429 was tested, Discord Phoenix wasn't.",
+  "cta": { "h": "See what your apps keep", "p": "Kipple lists the caches of Slack, Discord, Spotify and many other apps with their size, and leaves the app and your sign-in alone. Looking is free." }
+}
+-->
+<h2 id="table">Where is each cache, and what do I lose?</h2>
+<div class="gtable"><table>
+<thead><tr><th>App</th><th>How to clear it</th><th>What you lose</th></tr></thead>
+<tbody>
+<tr><th><a href="#slack">Slack</a></th><td><b>Help › Troubleshooting › Clear Cache and Restart</b></td><td><span class="v v-safe">Safe</span> You stay signed in.</td></tr>
+<tr><th><a href="#spotify">Spotify</a></th><td><b>Settings › Storage › Clear cache</b></td><td><span class="v v-safe">Safe</span> Your downloads stay.</td></tr>
+<tr><th><a href="#discord">Discord</a></th><td>No command. Three folders in <code>~/Library/Application Support/discord</code></td><td><span class="v v-safe">Safe</span> Only those three. The rest is the app and your sign-in.</td></tr>
+<tr><th><a href="#teams">Teams</a></th><td>No command. Two folders, one in Containers and one in Group Containers</td><td><span class="v v-care">Your call</span> Your settings and the backgrounds you added. Expect to sign in again.</td></tr>
+</tbody>
+</table></div>
+<h3 id="worth">Is it worth it?</h3>
+<p>Look first. In Finder, choose <b>Go › Go to Folder…</b>, type the path from below and press <kbd>Command</kbd> <kbd>I</kbd> to see the size. For comparison, this is what we measured right after installing, and what people found after using the app:</p>
+<div class="gtable"><table>
+<thead><tr><th>App and folder</th><th>New</th><th>Used</th></tr></thead>
+<tbody>
+<tr><th>Slack<br><code>~/Library/Application Support/Slack</code></th><td class="num">10 MB</td><td><a href="https://slack.green/en/blog/how-to-clear-slack-cache">1.5 GB</a> in October 2026</td></tr>
+<tr><th>Teams<br><code>~/Library/Containers/com.microsoft.teams2</code></th><td class="num">27 MB</td><td><a href="https://jeremypedersen.com/posts/2024-12-06-ms-teams-macos/">1.5 GB</a> in 2024, for someone who hardly used it</td></tr>
+<tr><th>Spotify<br><code>~/Library/Caches/com.spotify.client</code></th><td class="num">60 MB</td><td><a href="https://www.igorkromin.net/index.php/2019/10/14/how-to-limit-the-size-of-spotify-cache-directory-on-macos/">7 GB</a> and <a href="https://community.spotify.com/t5/Desktop-Mac/Why-the-cache-Spotify-app-on-OSX-takes-up-10G-of-space/td-p/4544523">10 GB</a>, but in 2018 and 2019</td></tr>
+<tr><th>Discord<br><code>~/Library/Application Support/discord</code></th><td class="num">858 MB</td><td>We found only estimates, no measurement</td></tr>
+</tbody>
+</table></div>
+<p>If yours is a few hundred megabytes, leave it. The cache comes back as you use the app, and until then things load slower. You'll get more out of <a href="/guides/mac-storage-full-but-cant-find-files">the big folders Finder doesn't show</a>, such as an old iPhone backup.</p>
+
+<h2 id="slack">How do I clear Slack's cache?</h2>
+<p>Click <b>Help</b> in the menu bar and choose <a href="https://slack.com/help/articles/205138367-Troubleshoot-connection-issues"><b>Troubleshooting › Clear Cache and Restart</b></a>. Slack doesn't ask if you're sure. It closes, clears and opens again. In <a href="https://slack.green/en/blog/how-to-clear-slack-cache">a detailed test in October</a>, that took Slack's folder from 1.6 GB to 54 MB in seconds, and the sign-in was kept.</p>
+<p>In the version from the App Store, the command is called <b>Clear Cache and Exit</b>, and you open Slack again yourself. That version also keeps its data in another place, <a href="https://everywherefast.com/blog/slack-cache-location-mac"><code>~/Library/Containers/com.tinyspeck.slackmacgap</code></a>.</p>
+<p class="gnote gwarn">Right below it is <b>Reset App Data…</b>. That signs you out of every workspace. Don't use it for space, only when Slack is broken and you know how to get back in everywhere.</p>
+<h3 id="slack-hand">What if Slack won't open?</h3>
+<p>Quit it, open its folder and move <code>Cache</code>, <code>Code Cache</code>, <code>GPUCache</code> and <code>Service Worker</code> to the Trash. Leave the rest, above all <code>Cookies</code>, <code>Local Storage</code> and <code>IndexedDB</code>. They hold your sign-in and what Slack remembers on this Mac.</p>
+
+<h2 id="discord">Why is Discord's folder so big?</h2>
+<p>Because Discord itself is in it. The Discord in your Applications folder is now only a small starter of 18 MB. The first time you open it, it puts the real app in <code>~/Library/Application Support/discord</code>, right beside the cache. These are the folders worth knowing, as we found them after one start:</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>Size</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><th><code>app-0.0.429</code></th><td class="num">779 MB</td><td><span class="v v-keep">Leave it</span> The app. The number is its version, so yours may differ.</td></tr>
+<tr><th><code>download-app</code></th><td class="num">34 MB</td><td><span class="v v-keep">Leave it</span> Going by its name, a download for the app.</td></tr>
+<tr><th><code>Code Cache</code></th><td class="num">24 MB</td><td><span class="v v-safe">Safe</span></td></tr>
+<tr><th><code>Cache</code></th><td class="num">11 MB</td><td><span class="v v-safe">Safe</span> Pictures and other things Discord has loaded. This one grows.</td></tr>
+<tr><th><code>GPUCache</code></th><td class="num">1 MB</td><td><span class="v v-safe">Safe</span></td></tr>
+</tbody>
+</table></div>
+<p>So "Discord takes 850 MB" doesn't mean you have 850 MB of cache. And the common tip to delete the <code>discord</code> folder removes the app and your sign-in too. Discord then has to fetch itself again. Its <a href="https://support.discord.com/hc/en-us/articles/360022082931--macOS-Install-and-Updating-Errors">own help page from 2021</a> suggests it when an update keeps failing. That's a repair, not a way to save space.</p>
+<ol>
+<li>Quit Discord with <kbd>Command</kbd> <kbd>Q</kbd>. Closing the window isn't enough.</li>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and type <code>~/Library/Application Support/discord</code>.</li>
+<li>Drag <code>Cache</code>, <code>Code Cache</code> and <code>GPUCache</code> to the Trash. How-To Geek names <a href="https://www.howtogeek.com/686597/how-to-clear-discord-cache-files-on-desktop-and-mobile/">the same three</a>.</li>
+<li>Open Discord. If all is well, empty the Trash.</li>
+</ol>
+<h3 id="since">Since when is the app in there?</h3>
+<p>Since 2026. People who make add-ons for Discord noticed it <a href="https://github.com/BetterDiscord/Installer/issues/408">in a test version in April</a> and <a href="https://github.com/Vendicated/Vencord/issues/4851">in the normal one by late November</a>. In mid-December one of them wrote that <a href="https://github.com/BetterDiscord/Installer/pull/445">older installations are switched over too</a>. We found no announcement from Discord, and none of the guides to its cache that we read mention it. If there's no folder starting with <code>app-</code> in yours, your Discord hasn't been switched yet.</p>
+<h3 id="phoenix">What about Discord Phoenix?</h3>
+<p>That's the <a href="https://support.discord.com/hc/en-us/articles/45653406599575-How-to-Try-Discord-Phoenix-with-Nitro-Early-Access">rebuilt Discord</a> that Nitro members have been able to try since December 10, 2026. According to <a href="https://github.com/Nanda070/phoecord/pull/804">developers who looked</a>, it's in the same place, in a folder that starts with <code>phoenix-</code>, and your accounts are in <code>~/Library/Application Support/libdiscord</code>. Leave both alone. Which part of it is cache isn't known yet.</p>
+
+<h2 id="spotify">How do I clear Spotify's cache without losing downloads?</h2>
+<p>Use Spotify's own button. Click your profile picture, choose <b>Settings</b>, scroll to <b>Storage</b> and click <a href="https://support.spotify.com/us/article/storage-information/"><b>Clear cache</b></a>. This removes parts of songs you've played. Your <a href="https://pruneo.app/en/blog/spotify-taking-up-space-mac/">downloads have their own line there</a>, with their own button.</p>
+<p class="gnote gwarn">Don't empty <code>~/Library/Application Support/Spotify/PersistentCache</code> by hand just because it says cache. Your downloads are in there too, unless you've chosen another place. You'd have to download them all again.</p>
+<p>The other folder, <code>~/Library/Caches/com.spotify.client</code>, can go once you've quit Spotify. In our test, Spotify made a new one at the next start. If yours is several gigabytes, it's probably <a href="https://gigabroom.com/guides/spotify-cache-folder-mac/">left from an older version</a> that kept songs there.</p>
+<p>With <b>Change location</b> you can move Spotify's storage to another disk. Give it a new, empty folder. One person had pointed it at a folder with their own music. By their account, <a href="/guides/do-you-need-a-mac-cleaner#wrong">a cleaning app then deleted that music</a> as Spotify's cache.</p>
+<h3 id="spotify-reset">What does Reset App Data and Restart do?</h3>
+<p>It's under <b>Help › Troubleshooting</b>, and Spotify doesn't say what it removes. Its forum team suggests it <a href="https://community.spotify.com/forum/en/discussion/6318894/unable-to-log-in-to-desktop-app-on-a-mac">when you can't sign in</a>, and someone who used it on Windows <a href="https://community.spotify.com/forum/en/discussion/comment/6700882#Comment_6700882">had to sign in again</a>. Assume that your downloads may go as well, and use it only when Spotify doesn't work.</p>
+
+<h2 id="teams">How do I clear the cache of Teams?</h2>
+<p>By hand, and not as a first try. Microsoft says it <a href="https://learn.microsoft.com/en-us/troubleshoot/microsoftteams/teams-administration/clear-teams-cache">doesn't help with missing messages, channels or wrong notifications</a>, and it deletes the logs that would show the cause. For space, or when Teams itself misbehaves, it's fine.</p>
+<p class="gnote gwarn">Did you add your own meeting backgrounds? They're <a href="https://services.pitt.edu/TDClient/44/HSITServices/KB/ArticleDet?ID=3541">in the same folder</a> and go with it. First copy them from <code>~/Library/Containers/com.microsoft.teams2/Data/Library/Application Support/Microsoft/MSTeams/Backgrounds/Uploads</code>.</p>
+<ol>
+<li>Quit Teams with <kbd>Command</kbd> <kbd>Q</kbd>.</li>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and type <code>~/Library/Containers</code>. Drag the folder of Teams to the Trash. Finder may call it Microsoft Teams, and there are several with similar names. You want the one whose <a href="/guides/is-it-safe-to-delete-containers-folder-mac#which-app-is-taking-the-space">real name</a> is <code>com.microsoft.teams2</code>. macOS may ask for your password.</li>
+<li>Go to <code>~/Library/Group Containers</code> and do the same with <code>UBF8T346G9.com.microsoft.teams</code>. Other folders that start with <code>UBF8T346G9</code> belong to Word, Outlook or OneDrive, and <a href="/guides/can-i-delete-group-containers-mac">some of them hold your work</a>.</li>
+<li>Open Teams. In our test it made both folders again. The first start takes longer. If all is well, empty the Trash.</li>
+</ol>
+<p>Want to keep your settings? Then open <code>~/Library/Containers/com.microsoft.teams2/Data/Library/Caches</code> instead, and move only what's in there to the Trash. On our new installation that was half of the folder.</p>
+<p>Microsoft's page does this with two Terminal commands. We'd use Finder. The commands delete at once, without the Trash. And the first one has a mistake: the space in <code>Group Containers</code> isn't marked as part of the name, so Terminal looks in the wrong places and leaves that folder where it is, without an error.</p>
+
+<h3 id="not-permitted">Terminal says "Operation not permitted". What now?</h3>
+<p>Then macOS is keeping Terminal out of another app's folder. Teams isn't broken, and neither is your Mac. Don't put <code>sudo</code> in front, and don't switch off any protection for this. Delete the two folders in Finder as described above. Here's <a href="/guides/is-it-safe-to-delete-containers-folder-mac#not-permitted">what macOS allows, and since when</a>.</p>
+
+<h2 id="other">What about other apps?</h2>
+<p>Notion, Figma, VS Code and many more are built like Slack and Discord, with the same three cache folders <a href="/guides/can-i-delete-application-support-folder">in Application Support</a>. Others use <code>~/Library/Caches</code>, where <a href="/guides/is-it-safe-to-delete-caches-on-mac">most folders can go, but not all</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, finds these for you. It lists the cache folders of Slack, Discord and similar apps, never the app or your sign-in next to them. Spotify's storage is a separate entry, because your downloads are in it. Teams isn't on its list, so use the steps above for that.</p>

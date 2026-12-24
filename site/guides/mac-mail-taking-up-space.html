@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Is Mail Taking Up So Much Space on My Mac?</title>
+  <meta name="description" content="Your emails and their attachments are stored on the Mac. Where Mail keeps them, what also goes from the server, and the filled-in form you could lose.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/mac-mail-taking-up-space">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Why Is Mail Taking Up So Much Space on My Mac?">
+  <meta property="og:description" content="Your emails and their attachments are stored on the Mac. Where Mail keeps them, what also goes from the server, and the filled-in form you could lose.">
+  <meta property="og:url" content="https://kippleclean.app/guides/mac-mail-taking-up-space">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/mac-mail-taking-up-space.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is Mail taking up so much space on my Mac?","description":"Your emails and their attachments are stored on the Mac. Where Mail keeps them, what also goes from the server, and the filled-in form you could lose.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/mac-mail-taking-up-space.jpg","mainEntityOfPage":"https://kippleclean.app/guides/mac-mail-taking-up-space","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Why is Mail taking up so much space on my Mac?","item":"https://kippleclean.app/guides/mac-mail-taking-up-space"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does rebuilding a mailbox free up space?","acceptedAnswer":{"@type":"Answer","text":"No. With an IMAP or Exchange account, Mailbox › Rebuild throws away what's on your Mac and downloads it again from the server. It's for mailboxes with missing or garbled emails."}},{"@type":"Question","name":"Does deleting big emails free up iCloud storage too?","acceptedAnswer":{"@type":"Answer","text":"Yes, if they're in your iCloud Mail account. Apple says emails with attachments take more of it than plain text. Erase the deleted ones as well. Gmail and other accounts have their own limits."}},{"@type":"Question","name":"I use Outlook. Is it the same folder?","acceptedAnswer":{"@type":"Answer","text":"No. Outlook keeps its mail in a folder called UBF8T346G9.Office, together with things from Word and Excel. Here's what's in that one and how to shrink it."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#apps">Apps, backups and cloud</a></p>
+    <h1>Why is <span class="ac">Mail</span> taking up so much space on my Mac?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#where">Where does Mail keep everything, and how much is it?</a><a href="#edited">Can I empty Mail Downloads?</a><a href="#lost">What do I lose, and what comes back?</a><a href="#shrink">How do I make Mail smaller?</a><a href="#keep">Can I free up the Mac and keep every email?</a><a href="#folder">Can I just delete the Mail folder in Library?</a><a href="#runaway">What if it's huge and I don't have many emails?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Because Mail stores your emails on the Mac together with their attachments, and always downloads the photos, PDFs and videos. Attachments you open are copied once more. Start with the biggest emails, but know that most accounts delete them from the server and your iPhone too. And look before you empty the folder called Mail Downloads: a form you opened from an email, filled in and saved may exist only there.</p></div>
+    <dl class="gfacts"><div><dt>Your emails</dt><dd><code>~/<wbr>Library/<wbr>Mail</code></dd></div><div><dt>Attachments you opened</dt><dd><code>~/Library/Containers/<wbr>com.apple.mail/Data/<wbr>Library/Mail Downloads</code></dd></div><div><dt>Gone from the server too?</dt><dd>Yes, if you delete in Mail. No, if you clear Mail Downloads</dd></div><div><dt>Only on this Mac</dt><dd>Mailboxes under On My Mac, and forms you edited</dd></div></dl>
+
+<h2 id="where">Where does Mail keep everything, and how much is it?</h2>
+<p>In two places, and Storage settings names only one of them. Open <b>System Settings › General › Storage</b> and look for <b>Mail</b>: that's <a href="https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/mac">your emails and attachments</a>. But on one developer's Mac with macOS 27.2, that row <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">counted only the first folder below</a>. The other two are in the private folder of the Mail app, and those of Apple's apps were part of System Data.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>What's in it</th><th>Delete?</th></tr></thead>
+<tbody>
+<tr><th data-th="Folder"><code>~/<wbr>Library/<wbr>Mail</code></th><td data-th="What's in it">The emails of all your accounts with their attachments, and everything under On My Mac</td><td data-th="Delete?"><span class="v v-keep">Leave it</span> Delete emails in Mail</td></tr>
+<tr><th data-th="Folder"><code>Mail Downloads</code></th><td data-th="What's in it">Copies of attachments you opened</td><td data-th="Delete?"><span class="v v-care">Your call</span> <a href="#edited">Look for forms you edited</a> first</td></tr>
+<tr><th data-th="Folder"><code>Logs/Mail</code></th><td data-th="What's in it">A record of Mail's traffic with the server, if someone switched that on</td><td data-th="Delete?"><span class="v v-safe">Safe</span> <a href="#runaway">Switch it off first</a></td></tr>
+</tbody>
+<caption>The last two are inside <code>~/<wbr>Library/<wbr>Containers/<wbr>com.<wbr>apple.<wbr>mail/<wbr>Data/<wbr>Library</code>.</caption>
+</table></div>
+<p>To see the size of one, choose <b>Go › Go to Folder…</b> in Finder, enter the path, then choose <b>File › Get Info</b>. To see which mailbox is the big one, Control-click an inbox in Mail and choose <a href="https://support.apple.com/guide/mail/delete-emails-and-manage-storage-mlhlp1001/mac"><b>Get Account Info</b></a>.</p>
+
+<h2 id="edited">Can I empty Mail Downloads?</h2>
+<p>Most of it, but not blindly. When you open an attachment, Mail puts a copy in this folder, and that copy is what your app opens. Press Save in a Microsoft or Adobe app, and <a href="https://www.macworld.com/article/223306/solving-the-mysteries-of-the-mail-downloads-folder.html">your changes go into the copy</a>. The email still has the empty form it came with. Open it from the email again another day, and your answers seem to be gone.</p>
+<p>Mail does clean up a little. It removes a copy when you delete its email, <a href="https://support.apple.com/guide/mail/change-general-settings-cpmlprefgen/mac">unless you edited or saved it</a>. So what you worked on stays behind, among everything you only looked at.</p>
+<p class="gnote gwarn">Two kinds of file in this folder have no original to go back to: the ones you changed, and the ones whose email you've deleted since. Once you empty the Trash, only a backup has them.</p>
+<p>Apple's own apps are more careful. Preview, for example, <a href="https://forums.macrumors.com/threads/26-3-mail-preview-no-longer-asks-to-reply-to-an-email-when-i-sign-a-pdf-attachment.2477837/">asks what to do with your changes</a> when you close a PDF you signed.</p>
+<h3>Find a form you filled in</h3>
+<p>Open the app you used and look under <b>File › Open Recent</b>. That opens your version, not the empty one. Then save it under a new name in Documents. An administrator <a href="https://mysysadmintips.com/mac-os-x/1018-finding-apple-mail-attachment-edited-and-saved-by-ms-word">found a lost Word file this way</a>. It wasn't even in Mail Downloads but in a temporary folder, so don't wait long.</p>
+<h3>Clear the rest</h3>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>~/<wbr>Library/<wbr>Containers/<wbr>com.<wbr>apple.<wbr>mail/<wbr>Data/<wbr>Library/<wbr>Mail Downloads</code>.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and turn on <b>Calculate all sizes</b>. Click <b>Size</b>. Each attachment sits in a folder with a code for a name.</li>
+<li>Open the biggest folders, select the file and press <kbd>Space</kbd> to look at it. If it has your writing in it, or you want to keep it, copy it to Documents.</li>
+<li>Move the other big ones to the Trash. Leave the small ones: they give you almost nothing back, and a filled-in form is usually one of them.</li>
+<li>Wait a few days before you empty the Trash.</li>
+</ol>
+<p>In <a href="https://talk.tidbits.com/t/dont-let-mail-attachments-accumulate-and-waste-space/20865">a discussion among Mac users</a> in 2022, this folder held between 177 MB and nearly 12 GB, with files going back to 2013. Next time, choose <b>File › Save Attachments</b> in Mail first and fill in the saved file.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, lists these copies as "Mail attachments you opened" and tells you to look for edited ones before you remove any. Nothing is selected for you, so do look inside each one first. Nothing else of Mail's can be cleared with Kipple: it never touches your mailboxes.</p>
+
+<h2 id="lost">What do I lose, and what comes back?</h2>
+<p>With iCloud, Gmail and most other accounts, your emails are on a server and your Mac has a copy. This is called IMAP. What you delete in Mail is deleted on the server too, so your iPhone loses it as well. An older kind of account, POP, hands the emails over to your Mac and then <a href="https://support.apple.com/guide/mail/delete-emails-and-manage-storage-mlhlp1001/mac">removes them from the server</a>, at once or after a while. The table is for IMAP. With POP, your Mac may have the only copy.</p>
+<div class="gtable"><table>
+<thead><tr><th>What you do on the Mac</th><th>On the server and your iPhone</th><th>Can you get it back?</th></tr></thead>
+<tbody>
+<tr><th data-th="What you do on the Mac">Move files from Mail Downloads to the Trash</th><td data-th="On the server and your iPhone"><b>Nothing.</b> The email keeps its attachment</td><td data-th="Can you get it back?">Yes, from the email. Not the changes you made</td></tr>
+<tr><th data-th="What you do on the Mac">Delete an email</th><td data-th="On the server and your iPhone"><b>Deleted too</b></td><td data-th="Can you get it back?">Yes, from the Trash mailbox, until it's erased. iCloud does that <a href="https://support.apple.com/guide/icloud/delete-email-mm6b1a7ab7/icloud">after 30 days</a>, or sooner if Mail is set that way</td></tr>
+<tr><th data-th="What you do on the Mac"><b>Mailbox › Erase Deleted Items</b> or <b>Erase Junk Mail</b></th><td data-th="On the server and your iPhone"><b>Gone there too</b></td><td data-th="Can you get it back?">No</td></tr>
+<tr><th data-th="What you do on the Mac"><b>Message › Remove Attachments</b></th><td data-th="On the server and your iPhone"><b>The attachment is gone there too.</b> Apple says it <a href="https://support.apple.com/guide/mail/view-save-or-delete-email-attachments-mlhlp1123/mac">can't be retrieved</a></td><td data-th="Can you get it back?">No. Only the words of the email stay</td></tr>
+<tr><th data-th="What you do on the Mac">Move emails to a mailbox under On My Mac</th><td data-th="On the server and your iPhone"><b>Gone there.</b> Now <a href="https://support.apple.com/guide/mail/create-or-delete-mailboxes-mlhlp1021/mac">only this Mac has them</a></td><td data-th="Can you get it back?">Nothing is lost, but your Mac gains no space either</td></tr>
+<tr><th data-th="What you do on the Mac">Remove the account from Mail</th><td data-th="On the server and your iPhone"><b>Nothing.</b> The emails <a href="https://support.apple.com/guide/mail/add-and-manage-email-accounts-mail35803/mac">stay on the server</a></td><td data-th="Can you get it back?">Yes, by adding the account again. Not what the server no longer has</td></tr>
+</tbody>
+</table></div>
+<p class="gnote">Gmail can be different. Google says that emails you delete in another app <a href="https://support.google.com/mail/answer/78892">can still be in All Mail</a>. Then they still take up space, so look there in a browser.</p>
+<p>If you use Time Machine, a backup also has <a href="https://support.apple.com/guide/mail/delete-emails-and-manage-storage-mlhlp1001/mac">what Mail had downloaded</a> by then.</p>
+
+<h2 id="shrink">How do I make Mail smaller?</h2>
+<p>Go after the large attachments, because words take up very little. With most accounts, everything you delete here goes from the server and your iPhone too.</p>
+<ol>
+<li>Look through your Junk and Trash mailboxes. Then choose <b>Mailbox › Erase Junk Mail</b> and <a href="https://support.apple.com/en-us/102624"><b>Mailbox › Erase Deleted Items</b></a>. This is final.</li>
+<li>Click your inbox and choose <b>View › Sort By › Size</b>. Do the same for Sent, because the files you sent are kept with those emails.</li>
+<li>Delete the big ones you don't need.</li>
+<li>To keep an email but not its attachment, choose <b>File › Save Attachments</b> and open the saved file to check it. <b>Message › Remove Attachments</b> then deletes it from the email, for good.</li>
+<li>Choose <b>Mailbox › Erase Deleted Items</b> again. Until you do, the emails still take up space.</li>
+</ol>
+<h3>Does it help to set Download Attachments to None?</h3>
+<p>Less than most guides say. The setting is in <b>Mail › Settings › Accounts › Account Information</b>, but Mail <a href="https://support.apple.com/guide/mail/change-account-information-settings-cpmlprefacctinfo/mac">always downloads photos, PDFs, videos and audio</a>. All, Recent and None decide only about other files, such as spreadsheets and zip archives. Recent means the past 15 months. Apple doesn't say that switching to None removes anything that's already on your Mac.</p>
+
+<h2 id="keep">Can I free up the Mac and keep every email?</h2>
+<p>Yes, if they're all on the server. In Apple's guides we found no setting that keeps only your newest emails on the Mac, but there are two other ways.</p>
+<p>First, sign in to your email in a browser and search for a few old emails you'd miss. If they're there, the server has them. If they aren't, this Mac may have the only copy, so stop here.</p>
+<ul>
+<li><b>Take the account out of Mail</b> and read it in the browser or on your phone. Choose <b>Mail › Settings › Accounts</b>, select the account and click the Remove button. Its emails are then <a href="https://support.apple.com/guide/mail/add-and-manage-email-accounts-mail35803/mac">removed from your Mac</a>. If other apps use the account too, as with iCloud, macOS sends you to <b>System Settings › Internet Accounts</b>. Turn off only <b>Mail</b> there, not the whole account.</li>
+<li><b>With Gmail, let Mail see fewer emails.</b> In Gmail in a browser, open <b>Settings › See all settings › Forwarding and POP/IMAP</b> and choose <a href="https://support.google.com/mail/answer/7126229"><b>Limit IMAP folders to contain no more than this many messages</b></a>. Then remove the account from Mail and add it again. The older emails stay in Gmail, but Mail can't show or search them. The limit counts for every app that gets your Gmail this way.</li>
+</ul>
+
+<h2 id="folder">Can I just delete the Mail folder in Library?</h2>
+<p>No. Emails that are on a server would download again, so you'd gain nothing for long. Emails that aren't would be gone: everything under <b>On My Mac</b> in Mail's sidebar, and old emails from a POP account. Mail keeps track of the files in there, so don't pick out single attachments in Finder either.</p>
+<p>Do look at what's under On My Mac, though. A mailbox called <b>Import</b> is what Mail makes when it <a href="https://support.apple.com/guide/mail/import-or-export-mailboxes-mlhlp1030/mac">brings in mail from another Mac or app</a>, and it can hold second copies of emails you have elsewhere. Move out what you need first: deleting a mailbox <a href="https://support.apple.com/guide/mail/create-or-delete-mailboxes-mlhlp1021/mac">can't be undone</a>.</p>
+
+<h2 id="runaway">What if it's huge and I don't have many emails?</h2>
+<p>Then it's probably not email at all. Two things in Mail's private folder have filled whole disks, and both show up as System Data:</p>
+<ul>
+<li><b>A log that never stops.</b> Someone helping you with email trouble may have switched it on. It reached <a href="https://sixcolors.com/post/2023/12/how-to-stop-mail-logs-from-eating-your-disk-space/">28 GB for one writer</a> and <a href="https://forums.macrumors.com/threads/world-record-huge-gigantic-colossal-text-file.2336266/">691 GB for another Mac owner</a>. In Mail, choose <b>Window › Connection Doctor</b>, which is <a href="https://canarymail.io/blog/mac-mail-not-connecting-to-server">still there on macOS 27</a>, and deselect <b>Log Connection Activity</b>. Click <b>Show Logs</b> and move the files to the Trash. <a href="https://support.apple.com/guide/mail/use-connection-doctor-mlhlp1189/15.0/mac/13.0">Apple suggests deleting them</a> too, and warns that they can contain your emails, so be careful who you send one to.</li>
+<li><b>Temporary files.</b> In November 2026, someone with a new Mac found <a href="https://forums.macrumors.com/threads/system-data-taking-up-my-whole-boot-drive.2494763/">839 files of 720 MB each</a> in the folder <code>~/<wbr>Library/<wbr>Containers/<wbr>com.<wbr>apple.<wbr>mail/<wbr>Data/<wbr>tmp</code>, about 600 GB. The emails themselves took about 28 GB. The owner suspects a difficult Exchange setup, and got the space back by deleting the files. If you find such giants, quit Mail, move only those to the Trash, and check that Mail still works before you empty it.</li>
+</ul>
+<p>If neither is big, the space isn't Mail's. Look at <a href="/guides/why-is-system-data-so-big-on-mac">the other things that hide in System Data</a>, or at <a href="/guides/is-it-safe-to-delete-containers-folder-mac">which app has the biggest private folder</a>.</p>
+<p>Did you delete a lot and see no change? Go through <a href="/guides/mac-storage-still-full-after-deleting-files">what keeps holding on to deleted files</a>. If Mail was only a small part of it, look at <a href="/guides/can-i-delete-messages-attachments-mac">the photos and videos in Messages</a> next, then at <a href="/guides/mac-storage-full-but-cant-find-files">the big things Finder doesn't show</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Does rebuilding a mailbox free up space?</summary><p>No. With an IMAP or Exchange account, <b>Mailbox › Rebuild</b> throws away what's on your Mac and <a href="https://support.apple.com/guide/mail/rebuild-mailboxes-mlhlp1227/16.0/mac/15.0">downloads it again from the server</a>. It's for mailboxes with missing or garbled emails.</p></details>
+      <details><summary>Does deleting big emails free up iCloud storage too?</summary><p>Yes, if they're in your iCloud Mail account. Apple says <a href="https://support.apple.com/en-us/108922">emails with attachments take more of it</a> than plain text. Erase the deleted ones as well. Gmail and other accounts have their own limits.</p></details>
+      <details><summary>I use Outlook. Is it the same folder?</summary><p>No. Outlook keeps its mail in a folder called <code>UBF8T346G9.<wbr>Office</code>, together with things from Word and Excel. Here's <a href="/guides/can-i-delete-group-containers-mac">what's in that one and how to shrink it</a>.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we read Apple's guides to Mail and to Storage settings for macOS 27, and compared the attachment settings with the versions for macOS 26 and 15. The newest Apple guide we found for Connection Doctor is for macOS 13. The Gmail steps are from Google's help pages. Which folder the Mail row counts was measured by one developer on macOS 27.2. How apps save an attachment you opened comes from a Macworld article of 2014 and an administrator's note of 2022. It fits what Apple's guide says today, but we found no newer test. The log and temporary file stories are single reports, linked in the text. Our test Macs have no mail account, so we haven't tried any of this ourselves.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See how much your opened attachments take</b><p>Open Kipple and allow Full Disk Access. If Mail Downloads holds more than 50 MB, it gets a line of its own with the size, next to everything else that fills your disk. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/can-i-delete-messages-attachments-mac"><b>Can I delete Messages attachments on my Mac?</b><span>What each way of deleting does on your iPhone, which photos to save first, and why switching off iCloud can fill your Mac.</span></a>
+      <a class="gcard" href="/guides/is-it-safe-to-delete-containers-folder-mac"><b>Is it safe to delete the Containers folder?</b><span>It looks like a cache and it isn't. How to find the app that fills it, what to clean instead and which folders can go.</span></a>
+      <a class="gcard" href="/guides/mac-storage-full-but-cant-find-files"><b>Why is my Mac's storage full when I can't find the files?</b><span>What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.</span></a>
+      <a class="gcard" href="/guides/photos-library-so-big-with-icloud-photos"><b>Why is my Photos library so big with iCloud Photos on?</b><span>What Optimize Mac Storage waits for, why an old iPhoto library can cancel it out, and what to check before you move or delete anything.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

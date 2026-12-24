@@ -1,0 +1,89 @@
+<!--
+{
+  "title": "Can I Delete Swap Files and sleepimage on a Mac?",
+  "h1": "Can I delete <span class=\"ac\">swap files and sleepimage</span> on a Mac?",
+  "description": "No, and today's macOS won't let you delete swap files. How to get the space back, which app causes it, and what the old Terminal tips do on a newer Mac.",
+  "cluster": "safe",
+  "pillar": false,
+  "order": 10,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Leave them alone. Swap files hold what doesn't fit in your Mac's memory. macOS refuses to delete them while it's using them, and a restart clears them. <code>sleepimage</code> saves your open work in case the battery runs out during sleep. On a Mac with Apple silicon it normally takes about 2 GB, and it comes back if you delete it. If swap takes many gigabytes, find the app that needs so much memory and quit it. Otherwise the space is soon gone again.",
+  "facts": [
+    ["Swap files", "<code>swapfile0</code>, <code>swapfile1</code> and so on, up to 1 GB each"],
+    ["What clears them", "A restart"],
+    ["sleepimage", "About 2 GB on Apple silicon. Comes back"],
+    ["What helps", "Quitting the app with the most memory"]
+  ],
+  "card": "macOS refuses, and a restart clears swap anyway. How to find the app behind it, and what the old Terminal tips do on a newer Mac.",
+  "faq": [
+    { "q": "Can I delete the VM volume in Disk Utility?", "a": "No. VM is one of the <a href=\"https://eclecticlight.co/2024/11/21/how-do-apfs-volume-roles-work/\">volumes your Mac starts up from</a>, and macOS keeps swap there. It has no fixed size: it <a href=\"https://eclecticlight.co/2022/12/30/free-space-on-an-apfs-volume-is-an-illusion/\">takes from the same free space as your files</a> and gives it back. With no swap in use it was 20 KB on our test Mac." },
+    { "q": "My disk fills up while I work and has room again after a restart. Is that swap?", "a": "Very possibly. Next time, read <b>Swap Used</b> in Activity Monitor before you restart. If it's high, look for the app at the top of the list. If it's low, look at <a href=\"/guides/can-i-delete-private-var-folders-mac#app\">apps that leave big temporary files</a>, because a restart clears those too." },
+    { "q": "Does swap wear out the SSD?", "a": "A lot of it, every day, does. Eclectic Light, which writes about how macOS works inside, calls swap <a href=\"https://eclecticlight.co/2026/02/26/how-long-will-my-macs-ssd-last/\">by far the worst enemy</a> of the built-in SSD, unless you work with huge media files. If only <a href=\"https://eclecticlight.co/2022/12/02/tracking-swap-space-is-it-wearing-out-your-ssd/\">a small part of what your Mac writes</a> is swap, it adds little." }
+  ],
+  "related": ["why-is-system-data-so-big-on-mac", "can-i-delete-private-var-folders-mac", "mac-storage-still-full-after-deleting-files", "mac-disk-full-cant-delete-files"],
+  "checked": "On December 24, 2026, we read Apple's current guides for Activity Monitor and safe sleep, its manual pages for pmset and dynamic_pager, and the parts of macOS that Apple publishes as source code. The newest code it has published is from macOS 26.5. For macOS 27 there's none yet, so we can't say if anything changed there. The size and place of the VM volume are from a test Mac with macOS 26.7.3 that had no swap in use. We didn't fill a Mac's memory, delete swap files or run the old commands ourselves. The error message and the size of sleepimage on a real Mac are single reports, linked in the text.",
+  "cta": { "h": "Swap isn't it? Find out what is", "p": "There's nothing in swap for Kipple to clean. It shows the other big things on your disk, by size, with what each one is and whether it can go. Looking is free." }
+}
+-->
+<h2 id="clear">How do I get the space back?</h2>
+<p>Quit the app that needs the memory, then restart. Look for the app first, because after a restart you can't see any more which one it was.</p>
+<p class="gnote gwarn">Is the disk almost full? Then don't restart yet. Some Macs that were completely full didn't start up again. Quit your apps, and <a href="/guides/mac-disk-full-cant-delete-files#running">copy your files before you restart</a>.</p>
+<ol>
+<li>Open Activity Monitor. It's in <b>Applications › Utilities</b>. Click <b>Memory</b>.</li>
+<li>Read <a href="https://support.apple.com/guide/activity-monitor/view-memory-usage-actmntr1004/mac"><b>Swap Used</b></a> at the bottom. That's how much of your memory is on the disk right now. If it's only a gigabyte or two, <a href="#normal">swap isn't what fills your disk</a>.</li>
+<li>Choose <b>View › All Processes</b> and click the heading of the <b>Memory</b> column, so that the biggest is at the top.</li>
+<li>Save your work in that app and quit it with <kbd>Command</kbd> <kbd>Q</kbd>. If that does nothing, select it in the list, click the stop button at the top of the window and choose <b>Quit</b>. With <b>Force Quit</b> you <a href="https://support.apple.com/guide/activity-monitor/quit-a-process-actmntr1002/mac">can lose what you haven't saved</a>.</li>
+<li>Save everything else and choose <b>Apple menu › Restart</b>. Deselect <a href="https://support.apple.com/guide/mac-help/shut-down-or-restart-your-mac-mchlp2522/mac"><b>Reopen windows when logging back in</b></a>, or the same windows fill the memory again.</li>
+</ol>
+<p>Quitting alone may be enough. macOS removes a swap file by itself when <a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/osfmk/vm/vm_compressor_backing_store.c#L550">about 1.7 GB in all of them together is empty</a>, so the space comes back a piece at a time. A restart gets them all: when the Mac starts, a small Apple program <a href="https://github.com/apple-oss-distributions/system_cmds/blob/system_cmds-1042.120.1/dynamic_pager/dynamic_pager.c">deletes every file there whose name starts with "swap"</a>.</p>
+
+<h3 id="which">Which app is it?</h3>
+<p>The top of the list doesn't always show a name you know. Leave names alone that mean nothing to you: many are parts of macOS. These are some you can do something about.</p>
+<div class="gtable"><table>
+<thead><tr><th>In the list</th><th>What it is</th><th>What helps</th></tr></thead>
+<tbody>
+<tr><th>A web address</th><td>A page <a href="https://bugs.webkit.org/show_bug.cgi?id=282080">that's open in Safari</a></td><td>Close that tab</td></tr>
+<tr><th>Google Chrome Helper</th><td>Chrome's tabs and extensions</td><td>In Chrome, choose <a href="https://www.ninjaone.com/blog/chrome-task-manager/"><b>Window › Task Manager</b></a>. It says which tab</td></tr>
+<tr><th>Docker</th><td>A virtual computer. It may take up to <a href="https://docs.docker.com/desktop/settings-and-maintenance/settings/">half of your memory</a></td><td>Quit Docker when you don't need it, or lower <b>Memory limit</b> in <b>Settings › VM resources</b></td></tr>
+<tr><th>Ollama</th><td>An AI model. It stays in memory for <a href="https://docs.ollama.com/faq">5 minutes after you last used it</a></td><td>Wait, or quit Ollama. Deleting the model <a href="/guides/delete-ai-models-on-mac">frees disk space of its own</a></td></tr>
+<tr><th>Pages, Mail</th><td>With a big document or mailbox open, <a href="https://eclecticlight.co/2026/06/19/what-can-you-do-when-an-app-uses-too-much-memory/">9 GB or more</a> has been reported</td><td>Close the document, quit the app, open it again</td></tr>
+</tbody>
+</table></div>
+<p>Does an app keep growing although you do nothing new in it? Then it probably has a fault called a memory leak. Quitting it <a href="https://eclecticlight.co/2026/06/19/what-can-you-do-when-an-app-uses-too-much-memory/">gives the memory back</a> until it happens again. Look for an update and tell the app's maker.</p>
+
+<h2 id="normal">How much swap is normal?</h2>
+<p>Apple gives no number. Go by the <b>Memory Pressure</b> graph, next to <b>Swap Used</b> in Activity Monitor. <a href="https://support.apple.com/guide/activity-monitor/check-if-your-mac-needs-more-ram-actmntr34865/mac">Green means that your Mac is using its memory well</a>, even if some swap is in use. Yellow means it might need more memory one day, and red that it needs more now.</p>
+<p>In a disk app, the names tell you the size. In Apple's code <a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/osfmk/vm/vm_compressor_backing_store_internal.h#L54-L62">a swap file is 1 GB</a>, or less when the disk is short of space, and the counting starts at 0. So if the last one is <code>swapfile7</code>, you have about 8 GB of swap.</p>
+<p>If it's red most days, a restart only helps until you've opened everything again. Keep fewer big apps open at once. The page linked above also tells you how to check whether your Mac can take more memory.</p>
+<p>And if there's hardly any swap, your space is somewhere else. Go through <a href="/guides/why-is-system-data-so-big-on-mac">what hides in System Data</a>, or see <a href="/guides/what-can-i-delete-from-mac-library-folder">what can go from your Library</a>. Kipple, a Mac app that shows what fills your disk and explains it, has nothing to clean here. It only explains swap and tells you to restart, as this page does. Where it helps is with everything else on the disk.</p>
+
+<h2 id="old">Do the old Terminal tips still work?</h2>
+<p>Mostly not. Many of the guides you'll find were written for Intel Macs, some of them more than ten years ago. We compared their tips with <a href="https://github.com/apple-oss-distributions/distribution-macOS/blob/macos-265/release.json">the source code of macOS 26.5</a>, the newest that Apple has published. There's none for macOS 27 yet. You don't need any of these:</p>
+<div class="gtable"><table>
+<thead><tr><th>Old tip</th><th>On a newer Mac</th></tr></thead>
+<tbody>
+<tr><th>Delete <code>swapfile0</code> in <code>/private/var/vm</code></th><td>It isn't there. Since macOS 11, swap is <a href="https://apple.stackexchange.com/questions/430470/where-are-the-swap-files-stored">in <code>/System/Volumes/VM</code></a>. And there <a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/bsd/vfs/vfs_syscalls.c#L6538">only macOS itself may delete it</a>. Someone who tried with <code>sudo</code> in 2021 got <a href="https://apple.stackexchange.com/questions/431171/how-can-i-delete-the-files-in-system-volumes-vm">"operation not permitted"</a></td></tr>
+<tr><th>Turn swap off by unloading <code>dynamic_pager</code></th><td>Swap stays on. That program only empties the folder at startup, and macOS <a href="https://github.com/apple-oss-distributions/system_cmds/blob/system_cmds-1042.120.1/dynamic_pager/dynamic_pager.c#L12-L19">makes swap files without it</a>. You'd turn off the cleaning</td></tr>
+<tr><th>Move swap to another disk</th><td><a href="https://eclecticlight.co/2023/02/04/caches-buffers-and-swap/">No longer possible</a></td></tr>
+<tr><th>Delete <code>sleepimage</code></th><td>macOS <a href="https://github.com/apple-oss-distributions/xnu/blob/xnu-12377.121.6/iokit/Kernel/IOHibernateIO.cpp#L661-L663">makes it again</a> when it next needs it. You gain about 2 GB for a short time</td></tr>
+<tr><th>Set <code>hibernatemode</code> to 0</th><td><span class="v v-keep">Risky</span> Your Mac no longer saves its memory when it goes to sleep. If the battery then runs out, <a href="https://keith.github.io/xcode-man-pages/pmset.1.html">what you hadn't saved can be lost</a></td></tr>
+<tr><th>Put a locked, empty <code>sleepimage</code> in its place</th><td><span class="v v-keep">Risky</span> The same loss, but harder to notice. The setting still says it's on, while macOS can't write to the file</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="sleepimage">What is sleepimage for?</h2>
+<p>It keeps your open work safe while a MacBook sleeps. Apple calls this <a href="https://support.apple.com/guide/mac-help/what-is-safe-sleep-mh10328/mac">safe sleep</a>: each time the Mac goes to sleep, it saves its current state, with your open apps and documents. If the battery runs down, you plug it in and carry on. The file is in <code>/private/var/vm</code>, not on the VM volume.</p>
+<p>Old guides say it's as big as your memory, so 16 or 32 GB. That's out of date. In the code of macOS 26.5, the file gets half the size of the memory, but <a href="https://github.com/apple-oss-distributions/PowerManagement/blob/PowerManagement-1846.120.8.0.1/pmconfigd/PMSettings.m#L68-L79">no more than 2 GB on Apple silicon and 1 GB on an Intel laptop</a>, as long as the power setting <code>standby</code> is on. It's on by default where a Mac supports it. An Apple silicon Mac with 48 GB of memory <a href="https://mole.fit/blog/what-is-sleepimage-mac">had one of 2.0 GB</a>. While your Mac is saving to the file it can grow, if there's room. So <code>sleepimage</code> is rarely why a disk is full.</p>
+
+<h3 id="undo">Did you turn it off years ago?</h3>
+<p>Then turn it on again, so a flat battery can't cost you your work. This is for MacBooks, and it needs Terminal.</p>
+<ol>
+<li>Type <code>pmset -g</code> and press <kbd>Return</kbd>. It only shows your power settings. On a MacBook, <code>hibernatemode</code> <a href="https://keith.github.io/xcode-man-pages/pmset.1.html">should be 3</a>, and <code>standby</code>, if it's in the list, should be 1.</li>
+<li>If <code>hibernatemode</code> is 0, this sets it back, on battery and on the charger. Terminal asks for your password and shows nothing while you type it:
+<pre><code>sudo pmset -a hibernatemode 3</code></pre></li>
+<li>If <code>standby</code> is 0, do the same with that one:
+<pre><code>sudo pmset -a standby 1</code></pre></li>
+<li>Did you lock the file as well? Type <code>ls -lO /private/var/vm</code>. If the line with <code>sleepimage</code> contains <code>uchg</code>, it's locked. This <a href="https://keith.github.io/xcode-man-pages/chflags.1.html">unlocks it</a>, and macOS can use it again:
+<pre><code>sudo chflags nouchg /private/var/vm/sleepimage</code></pre></li>
+</ol>

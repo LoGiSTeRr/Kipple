@@ -62,7 +62,7 @@
     <dl class="gfacts"><div><dt>What it is</dt><dd>Space in use, by things macOS may clear when it needs room</dd></div><div><dt>Normal size</dt><dd>Up to about 30 GB, even without snapshots</dd></div><div><dt>When it's huge</dt><dd>Look for Time Machine snapshots first, then cloud files</dd></div><div><dt>Comes back?</dt><dd>Much of it, within hours or days</dd></div></dl>
 
 <h2 id="when">When should I leave it alone?</h2>
-<p>Most of the time. Start with the number in Disk Utility, because the one in Finder can be badly wrong. You're only reading, so don't click <b>Erase</b>.</p>
+<p>Most of the time. Start with the number in Disk Utility, because the one in Finder can be badly wrong. You're only reading, so don't click <b>Erase</b>. The bar there also shows <a href="/guides/other-volumes-in-container-mac">Other Volumes in Container</a>, which isn't purgeable space.</p>
 <ol>
 <li>Open Disk Utility and choose <b>View › Show All Devices</b>.</li>
 <li>In the sidebar, click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>.</li>
@@ -74,7 +74,7 @@
 <tr><th data-th="What you see">Nothing on your Mac complains about space</th><td data-th="What to do">Leave it, whatever the size. Only if a macOS update or a very big copy is coming up, <a href="#snapshots">delete old snapshots first</a></td></tr>
 <tr><th data-th="What you see">It's under about 30 GB</th><td data-th="What to do">Leave it. That much <a href="https://eclecticlight.co/2026/11/29/last-week-on-my-mac-can-purgeable-space-help/">seems unavoidable, and it soon comes back</a>. If you need space, look at <a href="/guides/why-is-system-data-so-big-on-mac">what else is filling the disk</a></td></tr>
 <tr><th data-th="What you see">Finder says it's huge, Disk Utility says it isn't</th><td data-th="What to do">Restart. After an update to macOS 15.3.1, one Mac had <a href="https://eclecticlight.co/2025/02/28/friday-magic-how-to-make-disk-space-unpurgeable/">228 GB of purgeable space in Finder and none in Disk Utility</a>. After a restart it was gone from Finder too. It had never been there</td></tr>
-<tr><th data-th="What you see">It's more than 30 GB, and an update, a copy or an app says there's no room</th><td data-th="What to do"><a href="#clear">Find the big part and clear that</a></td></tr>
+<tr><th data-th="What you see">It's more than 30 GB, and an update, a copy or an app says there's no room</th><td data-th="What to do"><a href="#clear">Find the big part and clear that</a>. For an update there may be <a href="/guides/not-enough-space-to-update-macos#small">a smaller one that fits</a></td></tr>
 <tr><th data-th="What you see">It's been huge for days</th><td data-th="What to do">Most snapshots should be gone after 24 hours. <a href="#snapshots">See if an old one is still there</a></td></tr>
 </tbody>
 </table></div>
@@ -158,7 +158,7 @@
 
 <h2 id="slow">Does purgeable space slow down my Mac?</h2>
 <p>We found no test that says so. Caches are there to make things quicker, so right after clearing them your Mac has more to do, not less. What can slow it down is having too little that's really free. That's <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">the first cause on Apple's list</a> for a slow Mac, and Eclectic Light says the disk itself does best with <a href="https://eclecticlight.co/2026/11/29/last-week-on-my-mac-can-purgeable-space-help/">at least 10% free</a>. With less, it writes slower and wears out sooner.</p>
-<p>So watch <b>Free</b>, not <b>Purgeable</b>. On a 500 GB Mac, 50 GB free is a good goal. If you're far below it, clearing purgeable space only buys time. Move something big to an external disk, or find out <a href="/guides/mac-storage-full-but-cant-find-files">which files are really filling it</a>.</p>
+<p>So watch <b>Free</b>, not <b>Purgeable</b>. On a 500 GB Mac, <a href="/guides/how-much-free-space-should-a-mac-have">50 GB free is a good goal</a>. If you're far below it, clearing purgeable space only buys time. Move something big to an external disk, <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">delete what you can get again</a>, or find out <a href="/guides/mac-storage-full-but-cant-find-files">which files are really filling it</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">

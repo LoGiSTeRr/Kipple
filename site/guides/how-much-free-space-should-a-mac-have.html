@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Much Free Space Should a Mac Have? 50 GB, and Why</title>
+  <meta name="description" content="About 50 GB, whatever the size of your disk. What that room is for, what stops working below it, and how to keep it free on a 256 GB Mac.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/how-much-free-space-should-a-mac-have">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="How Much Free Space Should a Mac Have? 50 GB, and Why">
+  <meta property="og:description" content="About 50 GB, whatever the size of your disk. What that room is for, what stops working below it, and how to keep it free on a 256 GB Mac.">
+  <meta property="og:url" content="https://kippleclean.app/guides/how-much-free-space-should-a-mac-have">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/how-much-free-space-should-a-mac-have.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-25">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How much free space should a Mac have?","description":"About 50 GB, whatever the size of your disk. What that room is for, what stops working below it, and how to keep it free on a 256 GB Mac.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/how-much-free-space-should-a-mac-have.jpg","mainEntityOfPage":"https://kippleclean.app/guides/how-much-free-space-should-a-mac-have","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How much free space should a Mac have?","item":"https://kippleclean.app/guides/how-much-free-space-should-a-mac-have"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does purgeable space count as free?","acceptedAnswer":{"@type":"Answer","text":"Only in part. An update or a copy in Finder can make macOS clear some of it, but it doesn't always work at that moment. So count what Disk Utility calls Free, and see the purgeable part as a reserve."}},{"@type":"Question","name":"How much free space does an external disk need?","acceptedAnswer":{"@type":"Answer","text":"It depends on what's on it. A Time Machine disk is meant to fill up: when it's full, macOS deletes the oldest backups. On a disk that only holds files, leave enough for the biggest one you still want to copy. macOS updates and memory don't use that disk, so the 50 GB don't apply."}},{"@type":"Question","name":"Is it bad to have hundreds of gigabytes free?","acceptedAnswer":{"@type":"Answer","text":"No, but it doesn't make your Mac faster either. Free space helps up to the point where nothing has to wait for room. After that it's only a reserve for later."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
+    <h1>How much <span class="ac">free space</span> should a Mac have?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#table">How much for my disk?</a><a href="#what">What is the free space for?</a><a href="#less">What happens when I have less?</a><a href="#faster">Will my Mac be faster with more free space?</a><a href="#percent">Where does the 10 or 20 percent rule come from?</a><a href="#small">Can I keep 50 GB free on a 256 GB Mac?</a><a href="#get">How do I get back to 50 GB?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>About 50 GB, and 100 GB if your disk is 1 TB or bigger. Most of it is for macOS updates, which need the same room on every Mac. That's why an amount in gigabytes helps you more than 10 or 20 percent. Below 30 GB, the next update may not fit. At about 1 GB your Mac warns you, and soon after that apps can't save. Apple gives no figure of its own.</p></div>
+    <dl class="gfacts"><div><dt>Aim for</dt><dd>50 GB. 100 GB on a disk of 1 TB or more</dd></div><div><dt>Make room soon</dt><dd>Below 30 GB: the next update may not fit</dd></div><div><dt>Act today</dt><dd>Below 10 GB. Saving can fail soon</dd></div><div><dt>Where to look</dt><dd><b>Free</b> in Disk Utility, not "available" in Finder</dd></div></dl>
+
+<h2 id="table">How much for my disk?</h2>
+<div class="gtable"><table>
+<thead><tr><th>Your disk</th><th>Keep free</th><th>Why</th></tr></thead>
+<tbody>
+<tr><th data-th="Your disk">256 GB</th><td data-th="Keep free">50 GB. If you can't, never less than 30</td><td data-th="Why">That's a fifth of the disk, which hurts. <a href="#small">Here's what's left for you</a></td></tr>
+<tr><th data-th="Your disk">512 GB</th><td data-th="Keep free">50 GB</td><td data-th="Why">Enough for the next update and a normal day's work</td></tr>
+<tr><th data-th="Your disk">1 TB</th><td data-th="Keep free">100 GB</td><td data-th="Why">You can spare it, and with bigger files the reserve has to be bigger too</td></tr>
+<tr><th data-th="Your disk">2 TB or more</th><td data-th="Keep free">100 GB, or twice your biggest project if that's more</td><td data-th="Why">20 percent would be 400 GB. macOS has no use for that much</td></tr>
+</tbody>
+</table></div>
+<p>Apple tells you <a href="https://support.apple.com/en-us/102624">how to free up space</a>, but not how much you need. The 50 GB come from Howard Oakley, who has tested macOS storage for years on the blog Eclectic Light and calls it <a href="https://eclecticlight.co/2025/07/24/beware-the-full-startup-disk/">an absolute minimum, with well over 100 GB being better</a>.</p>
+
+<h2 id="what">What is the free space for?</h2>
+<p>Mostly for things that come and go without asking you. They all draw on the same room.</p>
+<div class="gtable"><table>
+<thead><tr><th>What needs room</th><th>How much</th><th>When</th></tr></thead>
+<tbody>
+<tr><th data-th="What needs room">A macOS update</th><td data-th="How much">17 to 25 GB. The download of macOS 27.3 alone was <a href="https://eclecticlight.co/2026/12/14/what-has-changed-in-macos-golden-gate-27-3/">19 to 24 GB</a>. A smaller one of 3.7 GB still needed <a href="https://eclecticlight.co/2026/08/12/why-do-macos-update-sizes-vary-so-much/">almost 17 GB</a> to unpack</td><td data-th="When">Every month or two</td></tr>
+<tr><th data-th="What needs room">A new macOS</th><td data-th="How much"><a href="https://eclecticlight.co/2025/03/05/should-you-pay-a-premium-price-for-a-bigger-internal-ssd/">30 to 40 GB</a>. The last figure we found from Apple is for macOS Monterey, in 2021: <a href="https://web.archive.org/web/20220907154802/https://support.apple.com/en-us/HT212735">26 GB, or 44 GB</a> if you came from a very old version</td><td data-th="When">Once a year</td></tr>
+<tr><th data-th="What needs room">Time Machine's snapshots</th><td data-th="How much">As much as you deleted or changed since yesterday. The update to macOS 27.2 left <a href="https://eclecticlight.co/2026/10/26/apple-has-just-released-updates-to-golden-gate-27-2-26-7-2-and-15-8-2/">one of 30 GB</a></td><td data-th="When">Every hour, gone after a day</td></tr>
+<tr><th data-th="What needs room">Memory that doesn't fit</th><td data-th="How much">Often nothing. With heavy apps, <a href="https://eclecticlight.co/2022/05/18/how-much-free-space-does-an-apfs-disk-need/">20 GB or more</a></td><td data-th="When">While <a href="/guides/can-i-delete-swap-files-sleepimage-mac">those apps are open</a></td></tr>
+<tr><th data-th="What needs room">Your own big jobs</th><td data-th="How much">Up to twice the file: a video and its export, a zip file and what's inside</td><td data-th="When">When you do them</td></tr>
+</tbody>
+</table></div>
+<p>It's rare that all of this happens on the same day, so you don't have to add it up. But an update on top of yesterday's snapshots, with a few big apps open, does come close to 50 GB.</p>
+
+<h2 id="less">What happens when I have less?</h2>
+<p>Nothing breaks at 49 GB. It gets worse step by step, and your Mac tells you only at the very end.</p>
+<div class="gtable"><table>
+<thead><tr><th>Free</th><th>What you notice</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th data-th="Free">30 to 50 GB</th><td data-th="What you notice">Nothing. The next small update fits, a new macOS may not</td><td data-th="What to do"><span class="v v-safe">No hurry</span> Clean up before the next big update</td></tr>
+<tr><th data-th="Free">10 to 30 GB</th><td data-th="What you notice">An update <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">may not go in</a> (<a href="/guides/not-enough-space-to-update-macos">what to do then</a>). Photos and iCloud Drive may start to keep fewer originals on the Mac, if Optimize Mac Storage is on</td><td data-th="What to do"><span class="v v-care">Soon</span> <a href="#get">Make room this week</a></td></tr>
+<tr><th data-th="Free">Under 10 GB</th><td data-th="What you notice">One big download, export or memory-hungry app can fill it. Below 5 GB, <a href="https://www.fatcatsoftware.com/powerphotos/Docs/icloud_photo_library.html">Photos stops downloading</a></td><td data-th="What to do"><span class="v v-care">Today</span> Start with the Trash and Downloads</td></tr>
+<tr><th data-th="Free">About 1 GB</th><td data-th="What you notice">Only now does macOS <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">show a warning</a>. Soon after, apps can't save, and not even a new folder can be made</td><td data-th="What to do"><span class="v v-keep">Stop working</span> Don't restart yet. <a href="/guides/mac-disk-full-cant-delete-files">Do this first</a></td></tr>
+</tbody>
+</table></div>
+<p>So don't wait for the message. In Finder, choose <b>View › Show Status Bar</b>, and every window shows at the bottom how much is available. That number includes space macOS only hopes to clear. For the real one, open Disk Utility, select <b>Data</b> and read <b>Free</b>. If the two are far apart, here's <a href="/guides/mac-says-not-enough-disk-space-but-there-is#check">which number to trust</a>.</p>
+
+<h2 id="faster">Will my Mac be faster with more free space?</h2>
+<p>Only if it's nearly full now. Apple names <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">too little free space</a> as one reason for a slow Mac. A full disk leaves no room for memory that doesn't fit, and it also makes writing slower: the SSD uses <a href="https://eclecticlight.co/2025/03/17/why-ssds-slow-down-and-how-to-avoid-it/">part of its empty space as a fast buffer</a> for big files.</p>
+<p>Going from 50 to 200 GB is different. We found no test in which that made a Mac noticeably quicker. If yours is slow with 50 GB free, look at <b>Memory</b> in Activity Monitor instead.</p>
+
+<h2 id="percent">Where does the 10 or 20 percent rule come from?</h2>
+<p>From other computers, mostly. Two places where it was right:</p>
+<ul>
+<li><b>Windows on a hard disk.</b> Its tool for tidying up the disk needs <a href="https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/cc731650(v=ws.11)">15 percent free</a> to sort files. A Mac with an SSD doesn't do that.</li>
+<li><b>Early SSDs.</b> In 2012, AnandTech advised leaving <a href="https://web.archive.org/web/20250721024905/https://www.anandtech.com/show/6489/playing-with-op">10 to 20 percent empty</a>, because some drives stuttered when they were full.</li>
+</ul>
+<p>On a 256 GB Mac, 20 percent happens to be 50 GB, so the rule works there. On a 2 TB Mac it asks for 400 GB, although a macOS update is no bigger there.</p>
+<p>There's one good argument for a percentage: an SSD wears more evenly when it has room, and Oakley <a href="https://eclecticlight.co/2025/03/05/should-you-pay-a-premium-price-for-a-bigger-internal-ssd/">recommends 20 percent</a> for that. If you can spare it, do it. But don't delete things you need because of it. Oakley's own iMac ran day and night for seven years and wrote <a href="https://eclecticlight.co/2026/02/26/how-long-will-my-macs-ssd-last/">150 TB of the 3,000 TB</a> its 1 TB SSD should manage.</p>
+
+<h2 id="small">Can I keep 50 GB free on a 256 GB Mac?</h2>
+<p>Yes, if your photos and videos live somewhere else. This is what a 256 GB disk has to hold:</p>
+<div class="gtable"><table>
+<thead><tr><th>Part</th><th class="num">Size</th><th class="num">Left</th></tr></thead>
+<tbody>
+<tr><th data-th="Part">The disk, after <a href="https://eclecticlight.co/2025/10/02/why-did-that-macos-upgrade-take-so-much-space/">two parts Apple hides</a></th><td data-th="Size" class="num"><a href="https://asahilinux.org/docs/platform/stock-partition-layout/">245 GB</a></td><td data-th="Left" class="num">245 GB</td></tr>
+<tr><th data-th="Part">macOS itself, on our test Mac</th><td data-th="Size" class="num">26 GB</td><td data-th="Left" class="num">219 GB</td></tr>
+<tr><th data-th="Part"><a href="/guides/apple-intelligence-storage-macos-27">Apple Intelligence</a>, on macOS 27</th><td data-th="Size" class="num"><a href="https://support.apple.com/en-us/121115">up to 14 GB</a></td><td data-th="Left" class="num">205 GB</td></tr>
+<tr><th data-th="Part">What should stay free</th><td data-th="Size" class="num">50 GB</td><td data-th="Left" class="num">155 GB</td></tr>
+<tr><th data-th="Part">System Data: caches, app data, logs</th><td data-th="Size" class="num">about 40 GB</td><td data-th="Left" class="num"><b>about 115 GB</b></td></tr>
+</tbody>
+<caption>System Data is a rough middle. One 256 GB Mac at Macworld had <a href="https://www.macworld.com/article/2658846/256gb-ssd-mac-macbook-too-small.html">46 GB after a macOS update, and 108 GB before it</a>.</caption>
+</table></div>
+<p>So about 115 GB are left for your apps and all your files, or a little more on a MacBook Neo, which <a href="https://support.apple.com/en-us/121115">gets fewer of the AI models</a>. That's enough for documents, mail and a normal set of apps. It isn't enough for a big photo library on top. Three things that help most:</p>
+<ul>
+<li>Turn on <b>Optimize Mac Storage</b> in <a href="/guides/photos-library-so-big-with-icloud-photos">Photos</a> and <a href="/guides/does-icloud-drive-take-up-space-on-mac">iCloud Drive</a>, so that the originals can stay in iCloud.</li>
+<li>Keep videos and finished projects on an external disk. For iMovie and Final Cut, <a href="/guides/imovie-final-cut-library-too-big#move">you move the whole library</a>. <a href="/guides/move-photos-library-to-external-drive-mac">A photo library can move too</a>, if the disk stays connected. <a href="/guides/can-i-delete-old-iphone-backups-on-mac#move">Old iPhone backups</a> can go there too.</li>
+<li>Before a new macOS, move one big folder to that disk for a day instead of deleting things in a hurry.</li>
+</ul>
+<p>Buying a new Mac? Take 512 GB if you can. You can't add storage to a MacBook or iMac later. Here's <a href="/guides/is-256gb-enough-for-a-mac">who gets by with 256 GB</a>.</p>
+
+<h2 id="get">How do I get back to 50 GB?</h2>
+<p>Look for one or two big things instead of a hundred small ones. Empty the Trash, then see <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">what can go from Downloads</a>. After that, take the biggest thing from <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">the list of what can go</a>, or go by the biggest row in <b>System Settings › General › Storage</b>:</p>
+<ul>
+<li><b>System Data</b> is the biggest: see <a href="/guides/why-is-system-data-so-big-on-mac">what's usually in it</a>.</li>
+<li><b>Documents</b> or nothing you recognize: go through <a href="/guides/mac-storage-full-but-cant-find-files">the places Finder doesn't show</a>.</li>
+<li>You delete and the number doesn't move: <a href="/guides/mac-storage-still-full-after-deleting-files">something still holds the space</a>, usually for a day.</li>
+</ul>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, does this looking for you: old backups, caches, chats, developer files, each with its size and what happens if you delete it. If you have 50 GB free and nothing complains, you don't need it today. You don't need any other cleaner either.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Does purgeable space count as free?</summary><p>Only in part. An update or a copy in Finder can make macOS clear some of it, but <a href="/guides/can-i-delete-purgeable-space-mac#auto">it doesn't always work at that moment</a>. So count what Disk Utility calls Free, and see the purgeable part as a reserve.</p></details>
+      <details><summary>How much free space does an external disk need?</summary><p>It depends on what's on it. A Time Machine disk is meant to fill up: when it's full, macOS <a href="https://support.apple.com/en-us/104984">deletes the oldest backups</a>. On a disk that only holds files, leave enough for the biggest one you still want to copy. macOS updates and memory don't use that disk, so the 50 GB don't apply.</p></details>
+      <details><summary>Is it bad to have hundreds of gigabytes free?</summary><p>No, but it doesn't make your Mac faster either. Free space helps up to the point where nothing has to wait for room. After that it's only a reserve for later.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we read what Apple says about storage, updates and slow Macs, and found no recommended amount on any of those pages. The 50 GB are Eclectic Light's minimum, and they match what recent updates have needed. The limits of 30 and 10 GB are our own advice, based on the sources linked here. The 26 GB for macOS were measured on a test Mac with macOS 27.0.1. On one with macOS 26.7.3 it was 22 GB.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Below 50 GB? See what takes the space</b><p>Kipple shows what's big on your Mac, says what each thing is, and which of it you can delete. Then you decide. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/mac-disk-full-cant-delete-files"><b>What do I do when my Mac is so full it won't delete files?</b><span>What to save before you restart, what to delete first, and the way in through Recovery if your Mac no longer starts.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-purgeable-space-mac"><b>Can I delete purgeable space on a Mac?</b><span>When to leave it alone, how to find out what the big part is, and what really happens with the tricks that promise to clear it.</span></a>
+      <a class="gcard" href="/guides/mac-says-not-enough-disk-space-but-there-is"><b>Why does my Mac say there isn't enough disk space when there is?</b><span>Take the number your Mac shows apart into free now and only promised, then find the fix, from old snapshots to a USB stick in the wrong format.</span></a>
+      <a class="gcard" href="/guides/why-is-system-data-so-big-on-mac"><b>Why is System Data so big on my Mac?</b><span>What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

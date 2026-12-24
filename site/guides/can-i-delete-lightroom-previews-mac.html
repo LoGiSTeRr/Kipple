@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can I Delete Lightroom's Previews.lrdata on a Mac?</title>
+  <meta name="description" content="Yes, Lightroom Classic builds it again. Which files beside it hold your edits, what to do with Lightroom Library.lrlibrary, and how to stop the growth.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/can-i-delete-lightroom-previews-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Can I Delete Lightroom's Previews.lrdata on a Mac?">
+  <meta property="og:description" content="Yes, Lightroom Classic builds it again. Which files beside it hold your edits, what to do with Lightroom Library.lrlibrary, and how to stop the growth.">
+  <meta property="og:url" content="https://kippleclean.app/guides/can-i-delete-lightroom-previews-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/can-i-delete-lightroom-previews-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-25">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I delete Lightroom's Previews.lrdata?","description":"Yes, Lightroom Classic builds it again. Which files beside it hold your edits, what to do with Lightroom Library.lrlibrary, and how to stop the growth.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/can-i-delete-lightroom-previews-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/can-i-delete-lightroom-previews-mac","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Can I delete Lightroom's Previews.lrdata?","item":"https://kippleclean.app/guides/can-i-delete-lightroom-previews-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I lose my edits when I delete the previews?","acceptedAnswer":{"@type":"Answer","text":"No. Edits are in the catalog, the file that ends in .lrcat, and in .lrcat-data. Previews are only pictures of the result. That's why the catalog can be small and the previews huge: one person had a 596 MB catalog and 220 GB of previews."}},{"@type":"Question","name":"Can I move the previews to an external disk instead?","acceptedAnswer":{"@type":"Answer","text":"Only together with the catalog. Adobe says to move the catalog, its data folder and the previews as one, with Lightroom Classic closed. Then double-click the catalog in its new place. Use a fast SSD, because Lightroom reads from there all the time."}},{"@type":"Question","name":"I don't use Lightroom any more. Can the whole folder go?","acceptedAnswer":{"@type":"Answer","text":"First look for photos in it. Some people keep their originals in Pictures › Lightroom too, and Mobile Downloads.lrdata can hold some. If you may ever want your edits back, keep the .lrcat file and .lrcat-data. Without the previews they're small."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#apps">Apps, backups and cloud</a></p>
+    <h1>Can I delete Lightroom's <span class="ac">Previews.lrdata</span>?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#files">Which Lightroom files can go?</a><a href="#previews">How do I delete the previews?</a><a href="#limit">How do I stop it from growing back?</a><a href="#cloud">What about Lightroom Library.lrlibrary?</a><a href="#phone">What is Mobile Downloads.lrdata?</a><a href="#cache">Is there more Lightroom data outside Pictures?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Yes. Quit Lightroom Classic and move the folder that ends in Previews.lrdata to the Trash. Your photos and edits aren't in it, and Lightroom builds new previews for the photos you look at. Keep the two files beside it: .lrcat and .lrcat-data hold your edits. The other Lightroom, which keeps photos in Adobe's cloud, has a Lightroom Library.lrlibrary instead. Only delete that once Lightroom says everything is backed up.</p></div>
+    <dl class="gfacts"><div><dt>Where it is</dt><dd><code>Pictures/<wbr>Lightroom</code>, beside the catalog</dd></div><div><dt>What you lose</dt><dd>Time. Folders open slower until the previews are back</dd></div><div><dt>Comes back?</dt><dd>Yes, for the photos you look at</dd></div><div><dt>Never delete</dt><dd><code>.lrcat</code> and <code>.lrcat-data</code></dd></div></dl>
+
+<h2 id="files">Which Lightroom files can go?</h2>
+<p>There are two apps with nearly the same name. <b>Lightroom Classic</b> keeps your photos where you put them and writes your edits into a catalog, usually in <b>Pictures › Lightroom</b>. The other one, just called <b>Lightroom</b>, keeps your photos in Adobe's cloud. Many Macs have files from both.</p>
+<div class="gtable"><table>
+<thead><tr><th>File or folder</th><th>What's in it</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="File or folder"><code>… Previews.<wbr>lrdata</code></th><td data-th="What's in it">Pictures of your photos with your edits, so you can browse quickly</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> Adobe says <a href="https://helpx.adobe.com/lightroom-classic/help/create-catalogs.html">it's made again</a> when you work in that catalog. <a href="#previews">Here's how</a></td></tr>
+<tr><th data-th="File or folder"><code>… Smart Previews.<wbr>lrdata</code></th><td data-th="What's in it">Small copies you can edit <a href="https://helpx.adobe.com/lightroom-classic/help/lightroom-smart-previews.html">while the disk with your originals isn't connected</a></td><td data-th="Can it go?"><span class="v v-care">Your call</span> They save space if your photos are on another disk: 500 photos of 14 GB took 400 MB in Adobe's example. To remove them, use <b>Library › Previews › Discard Smart Previews</b></td></tr>
+<tr><th data-th="File or folder"><code>Backups</code></th><td data-th="What's in it">Copies of your catalog by date. <a href="https://helpx.adobe.com/lightroom-classic/help/back-catalog.html">No photos are in them</a></td><td data-th="Can it go?"><span class="v v-care">Keep the newest few</span> Lightroom Classic adds one each time and doesn't clear up. Adobe says to delete old ones</td></tr>
+<tr><th data-th="File or folder"><code>Old Lightroom catalogs</code></th><td data-th="What's in it">The catalog from before an upgrade, zipped</td><td data-th="Can it go?"><span class="v v-care">Look first</span> Once the new version works and you don't want to go back, <a href="https://helpx.adobe.com/lightroom-classic/help/create-catalogs.html">you can delete it</a></td></tr>
+<tr><th data-th="File or folder"><code>Mobile Downloads.<wbr>lrdata</code></th><td data-th="What's in it">Original photos that came from your phone or the cloud</td><td data-th="Can it go?"><span class="v v-keep">Keep</span> until you've <a href="#phone">moved the photos out</a></td></tr>
+<tr><th data-th="File or folder"><code>… Helper.<wbr>lrdata</code></th><td data-th="What's in it">Said to speed up searching and keywords</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> Advice differs: an answer in Adobe's community says <a href="https://community.adobe.com/questions-675/helper-lrdata-file-macos-934309">Lightroom rebuilds it</a>, a photographer says <a href="https://www.seirer-photography.com/blog/cleaning-up-lightroom-preview-catalogs-using-powershell">never delete it</a>. Adobe doesn't explain it on the pages we read</td></tr>
+<tr><th data-th="File or folder"><code>.lrcat</code> and <code>.lrcat-data</code></th><td data-th="What's in it">The catalog: edits, ratings, keywords, albums, masks</td><td data-th="Can it go?"><span class="v v-keep">Keep</span> Deleting it <a href="https://helpx.adobe.com/lightroom-classic/help/create-catalogs.html">erases all the work</a> that isn't saved in the photo files</td></tr>
+<tr><th data-th="File or folder"><code>.<wbr>lrcat-journal</code>, <code>.lrcat-wal</code>, <code>.lrcat.lock</code></th><td data-th="What's in it">Parts of a catalog that's in use</td><td data-th="Can it go?"><span class="v v-keep">Keep</span> Adobe says <a href="https://helpx.adobe.com/lightroom-classic/kb/preference-file-and-other-file-locations.html">not to delete the journal</a> without its catalog</td></tr>
+<tr><th data-th="File or folder"><code>Lightroom Library.<wbr>lrlibrary</code></th><td data-th="What's in it">What the cloud Lightroom keeps on your Mac</td><td data-th="Can it go?"><span class="v v-care">Look first</span> Only when <a href="#cloud">everything is backed up</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="previews">How do I delete the previews?</h2>
+<ol>
+<li><b>Check that you have the originals.</b> Lightroom makes previews from your photos. If those are on a disk that broke or got lost, the previews may be the last pictures you have. Then don't delete them.</li>
+<li><b>Find the catalog.</b> In Lightroom Classic, open <b>Lightroom Classic › Catalog Settings › General</b> and click <a href="https://helpx.adobe.com/lightroom-classic/help/create-catalogs.html"><b>Show</b></a>.</li>
+<li><b>Quit Lightroom Classic.</b></li>
+<li><b>Drag the folder that ends in <code>Previews.<wbr>lrdata</code> to the Trash.</b> Read the name twice: the one with <code>Smart</code> in it is something else.</li>
+<li><b>Open Lightroom Classic</b> and look at a few albums. They'll be slow at first. If your photos and edits are there, empty the Trash. The space is only free after that.</li>
+</ol>
+<p>Don't have time to wait for new previews? If a job is due tomorrow, do this next week.</p>
+<h3 id="discard">Why not use "Discard" in the menu?</h3>
+<p>You can. <b>Library › Previews</b> has a command to discard them for the photos you've selected. But it's slow to free space. In January 2026 someone did that for half of 98,000 photos, and <a href="https://community.adobe.com/t5/lightroom-classic-discussions/lightroom-classic-s-preview-file-does-not-shrink-in-size-when-discarding-standard-and-1-1-previews/td-p/15649012">the 300 GB didn't shrink</a>, even after a restart. An expert there has seen the same: Lightroom seems to mark them first and clean up later, bit by bit. Deleting the folder is quicker.</p>
+
+<h2 id="limit">How do I stop it from growing back?</h2>
+<p>Set a limit before you browse much. Without one it can fill up fast: in 2019 one person deleted the previews, and <a href="https://community.adobe.com/t5/lightroom-classic-discussions/lightroom-classic-s-preview-file-does-not-shrink-in-size-when-discarding-standard-and-1-1-previews/td-p/15649012">within weeks they were back at 1.1 TB</a>. All of this is in <b>Lightroom Classic › Catalog Settings</b>, under Previews:</p>
+<ul>
+<li><b>Limit the size of the preview cache.</b> Lightroom Classic then removes the oldest previews in the background. It <a href="https://helpx.adobe.com/lightroom-classic/help/create-catalogs.html">never touches those from the last 30 days</a>, and it only works while the app has nothing to do. So don't expect space the same day.</li>
+<li><b>Discard 1:1 previews automatically.</b> These are as large as the photo itself. Lightroom makes one when you zoom in all the way, and again when you need it.</li>
+<li><b>Choose a smaller standard size.</b> Adobe says to take <a href="https://helpx.adobe.com/lightroom-classic/desktop/technical-support/performance-guidelines/optimize-performance-lightroom.html">the size closest to the long side of your screen</a>, but not a smaller one, and low or medium quality.</li>
+</ul>
+<p>These settings count for one catalog, the one that's open. If you have a catalog for every year or every wedding, each has its own previews. For catalogs you're done with, delete that folder and keep the rest.</p>
+
+<h2 id="cloud">What about Lightroom Library.lrlibrary?</h2>
+<p>It belongs to the cloud Lightroom, and it should be small, since your originals are in Adobe's cloud. Still, people have found <a href="https://community.adobe.com/questions-680/really-large-lightroom-library-lrlibrary-913750">122 GB</a> in it. Start with the settings:</p>
+<ol>
+<li>In Lightroom, open <b>Lightroom › Preferences › Cache</b>. <a href="https://helpx.adobe.com/lightroom/desktop/introduction/preferences.html">Lower the cache size limit</a>, and turn off storing a copy of all originals or all Smart Previews, if they're on.</li>
+<li>Still huge? Click the cloud at the top right. Go on only if it says that everything is <a href="https://community.adobe.com/questions-680/really-large-lightroom-library-lrlibrary-913750">synced and backed up</a>. If it's still uploading, some photos may be only on this Mac.</li>
+<li>Quit Lightroom, move <code>Lightroom Library.<wbr>lrlibrary</code> to the Trash and open Lightroom again. It gets your library back from the cloud. For one person it <a href="https://community.adobe.com/questions-680/lightroom-library-lrlibrary-occupying-huge-space-on-my-mac-913145">went from 45 to 8 GB</a>.</li>
+<li>Check that your newest photos open in full size. Then empty the Trash.</li>
+</ol>
+<p class="gnote gwarn"><b>Don't delete photos inside Lightroom to save space on your Mac.</b> There, delete means everywhere: in the cloud, on your phone and on every other computer.</p>
+
+<h2 id="phone">What is Mobile Downloads.lrdata?</h2>
+<p>If Lightroom Classic syncs with your phone or the cloud, it keeps the photos it gets from there in this folder. It looks like a cache, but these are full originals. People have reported <a href="https://community.adobe.com/questions-680/really-large-lightroom-library-lrlibrary-913750">124 GB</a>. Adobe's page about syncing says <a href="https://helpx.adobe.com/lightroom-classic/kb/sync-faq.html">not to move or delete it</a>: Lightroom Classic doesn't download the photos again and marks them as missing.</p>
+<p>To make room, first choose another place under <b>Lightroom Classic › Preferences › Lightroom Sync</b>. That's for new photos. For the ones you have, drag them to a folder on another disk <b>in Lightroom Classic's own Folders list</b>, not in Finder. That way it knows where they went.</p>
+
+<h2 id="cache">Is there more Lightroom data outside Pictures?</h2>
+<p>Yes, two caches:</p>
+<ul>
+<li><b>The Camera Raw cache.</b> It's <a href="https://helpx.adobe.com/lightroom-classic/desktop/technical-support/performance-guidelines/optimize-performance-lightroom.html">5 GB unless you changed it</a>. Look in <b>Lightroom Classic › Preferences</b> for the Camera Raw Cache Settings and click <b>Purge Cache</b>. If somebody told you to raise it to make Lightroom faster, check what it's set to.</li>
+<li><b>A cache for AI tools that gets out of hand.</b> It's in <code>~/<wbr>Library/<wbr>Caches/<wbr>com.<wbr>adobe.<wbr>Lightroom<wbr>ClassicCC7</code> and is called <code>com.<wbr>apple.<wbr>e5rt.<wbr>e5bundlecache</code>. In August 2026 someone found <a href="https://community.adobe.com/questions-675/have-any-mac-users-seen-users-username-library-caches-com-adobe-lightroomclassiccc7-com-apple-e5rt-e5bundlecache-grow-out-of-control-1635770">about 865 GB</a> in it. You can delete it with Lightroom Classic closed, but there it grew back, so look again after a week. Here's <a href="/guides/is-it-safe-to-delete-caches-on-mac">what else is in that Caches folder</a>.</li>
+</ul>
+<p>Premiere and After Effects keep their own cache in another place. <a href="/guides/is-adobe-media-cache-safe-to-delete">That one can go too</a>. If you've also got the same photos in Apple's Photos app, see <a href="/guides/photos-library-so-big-with-icloud-photos">why its library is so big</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Do I lose my edits when I delete the previews?</summary><p>No. Edits are in the catalog, the file that ends in <code>.lrcat</code>, and in <code>.lrcat-data</code>. Previews are only pictures of the result. That's why the catalog can be small and the previews huge: one person had <a href="https://community.adobe.com/questions-675/should-i-delete-lr-catalog-previews-lrdata-file-to-free-space-in-harddrive-940721">a 596 MB catalog and 220 GB of previews</a>.</p></details>
+      <details><summary>Can I move the previews to an external disk instead?</summary><p>Only together with the catalog. Adobe says to <a href="https://helpx.adobe.com/lightroom-classic/help/create-catalogs.html">move the catalog, its data folder and the previews</a> as one, with Lightroom Classic closed. Then double-click the catalog in its new place. Use a fast SSD, because Lightroom reads from there all the time.</p></details>
+      <details><summary>I don't use Lightroom any more. Can the whole folder go?</summary><p>First look for photos in it. Some people keep their originals in <b>Pictures › Lightroom</b> too, and <a href="#phone">Mobile Downloads.lrdata</a> can hold some. If you may ever want your edits back, keep the <code>.lrcat</code> file and <code>.lrcat-data</code>. Without the previews they're small.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 25, 2026, we read copies of Adobe's help pages from this year on catalogs, previews, backups, performance and file locations. Adobe's page about syncing we know only as quoted in search results, and the same goes for two answers about Helper.lrdata. The sizes are from people in Adobe's community, each with one Mac, and some are years old. We have no Lightroom on our test Macs, so we haven't deleted these files ourselves.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Not sure it's Lightroom?</b><p>Kipple shows what fills your Mac, biggest first, and explains what it knows in plain words. It doesn't know Lightroom's files by name yet, so keep this page open for those. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/is-adobe-media-cache-safe-to-delete"><b>Are Adobe media cache files safe to delete?</b><span>Yes, it's made again. But some folders right beside it hold your work, and the day before a deadline is the wrong moment.</span></a>
+      <a class="gcard" href="/guides/move-photos-library-to-external-drive-mac"><b>How do I move my Photos library to an external drive?</b><span>The copying is easy. What iCloud does afterwards, what stops working without the disk, and the moment when the old library can go.</span></a>
+      <a class="gcard" href="/guides/imovie-final-cut-library-too-big"><b>Why is my iMovie or Final Cut library so big?</b><span>Part of it is your videos, the rest the app can make again. Where the button is, and why deleting an iMovie project frees almost nothing.</span></a>
+      <a class="gcard" href="/guides/is-it-safe-to-delete-caches-on-mac"><b>Is it safe to delete caches on a Mac?</b><span>Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

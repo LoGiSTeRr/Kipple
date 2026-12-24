@@ -412,7 +412,7 @@ window.KIPPLE_CATALOG = {
       "category": "leftovers",
       "symbol": "arrow.down.app",
       "summary": "Installers for macOS versions you already installed (or never did).",
-      "explanation": "These 'Install macOS' apps are 12 to 15 GB each. They're only needed to install that version of macOS. You can download them again from the App Store if you ever need one.",
+      "explanation": "These 'Install macOS' apps are 12 to 18 GB each. They're only needed to install that version of macOS. You can download them again from the App Store if you ever need one.",
       "risk": "review",
       "guideSteps": [
         "Open Finder › Applications.",

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Clear the DaVinci Resolve Cache on a Mac</title>
+  <meta name="description" content="One menu clears the cache of all your projects. What it leaves behind, which folders beside it hold your work, and how Resolve can clean up by itself.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/davinci-resolve-cache-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="How to Clear the DaVinci Resolve Cache on a Mac">
+  <meta property="og:description" content="One menu clears the cache of all your projects. What it leaves behind, which folders beside it hold your work, and how Resolve can clean up by itself.">
+  <meta property="og:url" content="https://kippleclean.app/guides/davinci-resolve-cache-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/davinci-resolve-cache-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-25">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I clear the DaVinci Resolve cache on a Mac?","description":"One menu clears the cache of all your projects. What it leaves behind, which folders beside it hold your work, and how Resolve can clean up by itself.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/davinci-resolve-cache-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/davinci-resolve-cache-mac","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I clear the DaVinci Resolve cache on a Mac?","item":"https://kippleclean.app/guides/davinci-resolve-cache-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I lose my project if I delete CacheClip?","acceptedAnswer":{"@type":"Answer","text":"No. Your projects are in a folder called Blackmagic Design in Application Support, and your clips are wherever you keep them. You do lose the optimized media, because it's in the same folder as the cache. Resolve makes the render cache again, but optimized media only when you ask for it."}},{"@type":"Question","name":"Can I clear the cache before I export?","acceptedAnswer":{"@type":"Answer","text":"Yes, unless you've ticked Use Render Cached Images on the Deliver page. That option takes the finished pictures from the cache to save time, so clear it after the export. Without it, Resolve renders the effects from scratch anyway."}},{"@type":"Question","name":"Does Purge Audio Cache free up space?","acceptedAnswer":{"@type":"Answer","text":"That's not what it's for. It's a button in the Inspector on the Fusion page. Blackmagic's manual says to click it when you've changed the sound and Fusion still plays the old version."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#apps">Apps, backups and cloud</a></p>
+    <h1>How do I clear the <span class="ac">DaVinci Resolve cache</span> on a Mac?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#menu">Which menu clears the cache?</a><a href="#what">What else is in there, and can it go?</a><a href="#finder">How do I delete what the menu leaves behind?</a><a href="#originals">Do I still have the originals?</a><a href="#stop">How do I keep it from filling up again?</a><a href="#disk">Can I put the cache on an external disk?</a><a href="#still">What if my disk is still full?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>In DaVinci Resolve, choose Playback › Manage Render Cache, tick the projects you're done with and click Clear Selected Cache. Your clips and edits stay, and Resolve makes the cache again when it needs it. Optimized media and proxies aren't included: you delete those in Finder. Take only the cache there. By default, your saved stills and project backups are kept right beside it.</p></div>
+    <dl class="gfacts"><div><dt>Where it is</dt><dd>A folder called <code>CacheClip</code>, often in Movies. Resolve <a href="#finder">shows the path</a></dd></div><div><dt>What you lose</dt><dd>Time. Resolve has to render again</dd></div><div><dt>Can you undo it?</dt><dd>No, and Manage Render Cache doesn't ask first</dd></div><div><dt>Not cache</dt><dd><code>.gallery</code> and <code>ProjectBackup</code></dd></div></dl>
+
+<h2 id="menu">Which menu clears the cache?</h2>
+<p>There are two, both under <b>Playback</b>. One clears any project you like, the other only the one you have open.</p>
+<h3 id="all">Old projects, all at once</h3>
+<p class="gnote gwarn">Resolve doesn't ask whether you're sure here, and there's no undo. If you tick the wrong project, its cache has to be rendered again. That takes time, and it only works if you still have the original clips.</p>
+<ol>
+<li>If your cache or your projects are on another disk, connect it.</li>
+<li>In any project, choose <b>Playback › Manage Render Cache</b>.</li>
+<li>Set <b>Location</b> and <b>Project Library</b> to <b>All</b>. You now see your projects with the size of each cache.</li>
+<li>Tick the ones you've finished, check the names once more and click <b>Clear Selected Cache</b>.</li>
+</ol>
+<h3 id="open">Only the project you have open</h3>
+<p>Choose <b>Playback › Delete Render Cache</b>, then:</p>
+<ul>
+<li><b>Unused</b> if you're still working on it. This removes what no longer matches anything in the timeline.</li>
+<li><b>Selected Clips</b> if one clip plays wrong and you want it rendered fresh.</li>
+<li><b>All</b> if the project is done. Some guides say this empties the cache of every project. It doesn't, only of this one.</li>
+</ul>
+<p>Your edit stays the same. In the ruler above the timeline, blue means rendered and red means Resolve still has to do it. Playback can stutter in the red parts until then.</p>
+<p class="gnote">The menus and defaults on this page are from Blackmagic's own <a href="https://documents.blackmagicdesign.com/UserManuals/DaVinci_Resolve_21_Reference_Manual.pdf">manual for Resolve 21</a>. It's a 187 MB PDF. The cache is on pages 202 to 222.</p>
+
+<h2 id="what">What else is in there, and can it go?</h2>
+<p>Resolve makes more than a render cache. Unless you changed it, most of it ends up in one place, and those two menus only touch the first row.</p>
+<div class="gtable"><table>
+<thead><tr><th>What</th><th>What it is</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="What">Render cache<br>in <code>CacheClip</code></th><td data-th="What it is">Parts of your timeline with the effects and colors already worked out, so they play smoothly</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> Resolve makes it again while you work.</td></tr>
+<tr><th data-th="What">Optimized media<br><code>OptimizedMedia</code> in <code>CacheClip</code></th><td data-th="What it is">Copies of your clips that are easier to play</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Only in Finder, and it doesn't come back by itself. You'd right-click the clips and choose <b>Generate Optimized Media</b>.</td></tr>
+<tr><th data-th="What">Proxies<br><code>ProxyMedia</code>, or <code>Proxy</code> beside your clips</th><td data-th="What it is">Smaller copies you can also take to another computer</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Only in Finder. <a href="#originals">Check first that you still have the originals</a>.</td></tr>
+<tr><th data-th="What"><code>.gallery</code></th><td data-th="What it is">Stills you saved on the Color page. Each one also holds the grade, so you can use it on other clips</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> It's your work. Nothing makes it again.</td></tr>
+<tr><th data-th="What"><code>ProjectBackup</code></th><td data-th="What it is">Earlier versions of your projects and timelines</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> You need this if a project breaks.</td></tr>
+<tr><th data-th="What">The folder set as <b>Project media location</b></th><td data-th="What it is">Voice-overs and other sound you recorded in Resolve</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> It can be the only copy.</td></tr>
+</tbody>
+</table></div>
+<p class="gnote gwarn">Never delete the folder that holds <code>CacheClip</code>, or everything in it. By default your stills and backups are in there too, and you may not see them all: <code>.gallery</code> starts with a dot, so Finder hides it.</p>
+
+<h2 id="finder">How do I delete what the menu leaves behind?</h2>
+<p>In Finder. You need this for optimized media, and for the cache of projects that aren't in the list anymore.</p>
+<ol>
+<li>In Resolve, choose <b>File › Project Settings › Master Settings</b> and scroll to <b>Working Folders</b>. Write down the path next to <b>Cache files location</b>.</li>
+<li>Quit Resolve.</li>
+<li>In Finder, choose <a href="https://support.apple.com/guide/mac-help/go-directly-to-a-specific-folder-on-mac-mchlp1236/mac"><b>Go › Go to Folder</b></a> and type that path. This also opens folders Finder hides.</li>
+</ol>
+<p>There's no fixed place we can give you. The manual says <code>CacheClip</code> goes into the first location listed in <b>DaVinci Resolve › Preferences › System › Media Storage</b>. On a Mac <a href="https://www.drbuho.com/how-to/clear-davinci-resolve-cache">that's often Movies</a>. Every project has its own setting, so an old one may point to another disk.</p>
+<p>Is yours from the App Store? The manual says that version keeps some files elsewhere, but not where its cache goes, so read the path the same way. If your path runs through <code>~/<wbr>Library/<wbr>Containers</code>, delete only what's inside <code>CacheClip</code>. The rest of <a href="/guides/is-it-safe-to-delete-containers-folder-mac">an app's container can hold your own files</a>.</p>
+<h3 id="old">Which folders belong to deleted projects?</h3>
+<p>The names won't tell you. Inside <code>CacheClip</code> are <a href="https://beginnersapproach.com/davinci-resolve-delete-render-cache/">folders named with random letters and numbers</a>. But you can turn it around: clear what Resolve still knows, and look at what's left.</p>
+<ol>
+<li>In <b>Manage Render Cache</b>, clear every project you can do without. Then quit Resolve.</li>
+<li>Open <code>CacheClip</code> in list view and sort by <b>Date Modified</b>.</li>
+<li>A big folder that hasn't changed in months is now most likely from a project you deleted, from a library that isn't connected, or from an older project you kept in step 1. If it's not the last one, drag it to the Trash. Leave <code>OptimizedMedia</code> for now.</li>
+<li>Open a project you're working on and play it. If all is well, empty the Trash. Only then do you get the space back.</li>
+</ol>
+<p>If you picked the wrong one, Resolve renders those parts again from your clips. If something looks wrong, choose <b>Playback › Delete Render Cache › All</b> in that project to start clean.</p>
+<p>From now on, clear a project's cache before you delete the project. The manual doesn't say that deleting one takes its cache along.</p>
+
+<h2 id="originals">Do I still have the originals?</h2>
+<p>Ask this before you delete proxies or optimized media. If you've wiped the camera card since, or the footage was on a disk you no longer have, the lighter copy may be all that's left.</p>
+<p>Resolve can show you:</p>
+<ol>
+<li>Open the project and choose <b>Playback › Proxy Handling › Disable All Proxies</b>.</li>
+<li>If <b>Playback › Use Optimized Media if Available</b> is ticked, switch it off. Set <b>Playback › Render Cache</b> to <b>Off</b> too, so you see the clips and not the cache.</li>
+<li>Go through the timeline. Where you see <b>Media Offline</b>, Resolve can't find the original. Find it first, or keep the copy.</li>
+<li>Set all three back to what they were.</li>
+</ol>
+<p>Do this in every project that uses the clips. Optimized media is shared by all projects in the same library, so if you delete it, it's gone for all of them.</p>
+<p>To see where the proxies are, right-click a column heading in the Media Pool's list view and tick <b>Proxy Media Path</b>. <b>Unlink Proxy Media</b> sounds like the way to delete them, but the files stay on your disk.</p>
+
+<h2 id="stop">How do I keep it from filling up again?</h2>
+<ul>
+<li><b>Let Resolve delete old cache.</b> In <b>DaVinci Resolve › Preferences › User</b>, look for <b>Cache Management</b>. Tick the box that deletes cache older than a number of days, and choose more days than you'd normally leave a project alone. The manual doesn't say whether this includes optimized media.</li>
+<li><b>Cache less.</b> Under <b>Playback › Render Cache</b>, <b>Smart</b> decides for you and even caches ordinary H.264 and H.265 clips. <b>User</b> caches what you mark, plus Fusion effects. <b>Off</b> stops it, but <a href="https://davinciresolveclub.com/davinci-resolve-render-cache/">doesn't delete what's already there</a>.</li>
+<li><b>Choose a smaller format.</b> It's called <b>Render cache format</b>, in <b>Project Settings › Master Settings</b>, and the difference is large:</li>
+</ul>
+<div class="gtable"><table>
+<thead><tr><th>Format</th><th>One hour in HD</th><th>One hour in 4K</th></tr></thead>
+<tbody>
+<tr><th data-th="Format">ProRes 422 Proxy</th><td data-th="One hour in HD" class="num">16 GB</td><td data-th="One hour in 4K" class="num">65 GB</td></tr>
+<tr><th data-th="Format">ProRes 422</th><td data-th="One hour in HD" class="num">53 GB</td><td data-th="One hour in 4K" class="num">212 GB</td></tr>
+<tr><th data-th="Format">ProRes 422 HQ</th><td data-th="One hour in HD" class="num">79 GB</td><td data-th="One hour in 4K" class="num">318 GB</td></tr>
+<tr><th data-th="Format">ProRes 4444</th><td data-th="One hour in HD" class="num">119 GB</td><td data-th="One hour in 4K" class="num">477 GB</td></tr>
+</tbody>
+</table></div>
+<p>These are <a href="https://www.apple.com/final-cut-pro/docs/Apple_ProRes.pdf">Apple's figures for ProRes</a> at 24 frames a second, if the whole hour is cached. So <a href="https://creativecow.net/forums/thread/how-and-when-should-i-clear-out-resolve-cacheclip/">90 GB in CacheClip</a>, as one editor found, isn't strange. Do you work in HDR? Then stay with ProRes 4444, 4444 XQ, DNxHR 444 or uncompressed 16-bit. The manual warns that others can cut off bright highlights.</p>
+
+<h2 id="disk">Can I put the cache on an external disk?</h2>
+<p>Yes. Blackmagic advises the largest, fastest disk you have, so use an SSD and not the slow disk for your backups.</p>
+<ol>
+<li>Clear the old cache first. The manual doesn't say that Resolve moves it along.</li>
+<li>For the project you have open, change <b>Cache files location</b> under <b>Working Folders</b>.</li>
+<li>For new projects, go to <b>Preferences › System › Media Storage</b> and make the disk the first in the list.</li>
+</ol>
+<p class="gnote">By default, new stills and project backups go to that first disk too. Before you put it away for good, check <b>Backup location</b> in <b>Preferences › User › Project Save and Load</b>, and copy <code>.gallery</code>.</p>
+<p>If the disk isn't connected, Resolve warns you. Connect it and open the project again. If the disk is lost, choose a new <b>Cache files location</b> and Resolve renders a new cache. And if you're short of space on the Mac itself, clearing a cache on an external disk won't help.</p>
+
+<h2 id="still">What if my disk is still full?</h2>
+<p>Empty the Trash if you deleted things in Finder. If the space still doesn't show up, <a href="/guides/mac-storage-still-full-after-deleting-files#snapshots">Time Machine may be holding the files for a day</a>. And if <code>CacheClip</code> was small to begin with, look for <a href="/guides/mac-storage-full-but-cant-find-files">the big things Finder doesn't show</a>. Premiere and After Effects on the same Mac keep <a href="/guides/is-adobe-media-cache-safe-to-delete">a cache of their own</a>. If you also edit in iMovie or Final Cut, see <a href="/guides/imovie-final-cut-library-too-big">why their libraries get so big</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, doesn't know Resolve's cache by name. If it's in your home folder and larger than 1 GB, it can turn up among the big folders Kipple doesn't recognize, with its size and nothing more. For clearing it, Resolve's own menu is the better tool.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Do I lose my project if I delete CacheClip?</summary><p>No. Your projects are in a <a href="/guides/can-i-delete-application-support-folder">folder called Blackmagic Design in Application Support</a>, and your clips are wherever you keep them. You do lose the optimized media, because it's in the same folder as the cache. Resolve makes the render cache again, but optimized media only when you ask for it.</p></details>
+      <details><summary>Can I clear the cache before I export?</summary><p>Yes, unless you've ticked <b>Use Render Cached Images</b> on the Deliver page. That option takes the finished pictures from the cache to save time, so clear it after the export. Without it, Resolve renders the effects from scratch anyway.</p></details>
+      <details><summary>Does Purge Audio Cache free up space?</summary><p>That's not what it's for. It's a button in the Inspector on the Fusion page. Blackmagic's manual says to click it when you've changed the sound and Fusion still plays the old version.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 25, 2026, in Blackmagic's reference manual for DaVinci Resolve 21. The newest version that day was 21.2.2, from December 15, 2026. The menus, the default folders, what's kept and what comes back are from the manual. That the default is often Movies, and what the folders inside CacheClip are called, comes from other guides. Sizes per hour are Apple's figures for ProRes. Blackmagic's forum refuses automated reading, so we don't quote it. We couldn't confirm where the App Store version keeps its cache. We haven't cleared a cache in Resolve ourselves.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Not Resolve? See what else is big</b><p>Kipple doesn't know Resolve's cache by name. It does know iPhone backups, Adobe's cache, chats and AI models, and tells you the size of each and what happens if you delete it. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/is-adobe-media-cache-safe-to-delete"><b>Are Adobe media cache files safe to delete?</b><span>Yes, it's made again. But some folders right beside it hold your work, and the day before a deadline is the wrong moment.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-application-support-folder"><b>Can I delete the Application Support folder?</b><span>Not the folder, but some of what's in it. Which big folders can shrink, and which hold the only copy of your work.</span></a>
+      <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
+      <a class="gcard" href="/guides/how-much-free-space-should-a-mac-have"><b>How much free space should a Mac have?</b><span>One number for every disk size, what the room is used for, and why the 10 and 20 percent rules don't fit a Mac of today.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
