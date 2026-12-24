@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No update yet: the release workflow writes this file with 1.0.0. Until then the early version reads it and says it's up to date. -->
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Kipple</title>
+    <link>https://kippleclean.app/</link>
+    <description>Updates for Kipple</description>
+    <language>en</language>
+  </channel>
+</rss>
