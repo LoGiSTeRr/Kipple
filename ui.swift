@@ -46,4 +46,21 @@ case "press":
       let ok = AXUIElementPerformAction(e, kAXPressAction as CFString) == .success; if !ok { let f = frame(e); click(CGPoint(x: f.midX, y: f.midY)) }
       print("pressed \(l.prefix(80)): \(ok ? "ok" : "by clicking")"); return true } }
   if !done { print("nothing called \(a[3])") }
+case "popup": // popup <app> <text on the pop-up button> <menu item>
+  var btn: AXUIElement?
+  for w in (attr(app, kAXWindowsAttribute) as? [AXUIElement]) ?? [] where btn == nil { count = 0
+    _ = walk(w, 0) { e, _ in guard ["AXPopUpButton", "AXMenuButton"].contains(str(e, kAXRoleAttribute)), label(e).range(of: a[3], options: .regularExpression) != nil else { return false }; btn = e; return true } }
+  guard let b = btn else { print("no pop-up \(a[3])"); break }
+  AXUIElementSetMessagingTimeout(b, 2)
+  if AXUIElementPerformAction(b, kAXPressAction as CFString) != .success { usleep(200_000) }
+  usleep(900_000); var hit = false; count = 0
+  _ = walk(b, 0) { e, _ in guard str(e, kAXRoleAttribute) == "AXMenuItem" else { return false }; let l = str(e, kAXTitleAttribute); if !l.isEmpty { print("  choice: \(l)") }
+    guard !hit, l.range(of: a[4], options: .regularExpression) != nil else { return false }
+    hit = AXUIElementPerformAction(e, kAXPressAction as CFString) == .success; return false }
+  print("popup \(a[4]): \(hit ? "ok" : "not found")")
+case "texts": // only the words on screen, top to bottom
+  for w in (attr(app, kAXWindowsAttribute) as? [AXUIElement]) ?? [] { count = 0; var rows: [(CGFloat, CGFloat, String)] = []
+    _ = walk(w, 0) { e, _ in let r = str(e, kAXRoleAttribute); guard ["AXStaticText", "AXButton", "AXCheckBox", "AXHeading", "AXLink", "AXTextField", "AXCell", "AXRadioButton", "AXPopUpButton"].contains(r) else { return false }
+      let l = label(e); if !l.isEmpty { let f = frame(e); rows.append((f.minY, f.minX, "\(r == "AXStaticText" ? "" : r + " ")\(l.prefix(300).replacingOccurrences(of: "\n", with: " / "))")) }; return false }
+    print("window \(str(w, kAXTitleAttribute))"); for r in rows.sorted(by: { ($0.0, $0.1) < ($1.0, $1.1) }) { print("  \(Int(r.0)),\(Int(r.1)) \(r.2)") } }
 default: break }
