@@ -943,7 +943,9 @@ struct DeskTip: View {
     private var note: String {
         guard file.kind != nil else { return "Kipple reads it on your Mac, then names it and puts it away." }
         if file.isRenamed { return "Was \(file.oldName)" }
-        return file.notSure ? "You can name it yourself in the list below." : "Its name is already clear."
+        if file.notSure { return "You can name it yourself in the list below." }
+        return Namer.saysLittle((file.oldName as NSString).deletingPathExtension)
+            ? "Nothing inside says what it is, so it keeps its name." : "Its name is already clear."
     }
 }
 
