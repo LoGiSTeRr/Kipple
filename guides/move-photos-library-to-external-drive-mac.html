@@ -1,0 +1,114 @@
+<!--
+{
+  "title": "Move Your Mac's Photos Library to an External Drive",
+  "h1": "How do I move my <span class=\"ac\">Photos library</span> to an external drive?",
+  "description": "Copy it, open the copy, compare two numbers, then delete the old one. Which disk to use, and why iCloud seems to upload everything again.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 15,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Quit Photos, drag Photos Library from your Pictures folder to an external disk formatted as APFS, and double-click the copy to open it. If you use iCloud Photos, make the copy your System Photo Library. Keep the old one until the number of photos matches, iCloud has finished and your backup includes the new disk. Do you carry your MacBook around? Then Optimize Mac Storage is usually the better answer.",
+  "facts": [
+    ["The disk", "An SSD formatted as APFS. Not your Time Machine disk, not a USB stick"],
+    ["Copying", "500 GB took one owner 25 minutes, from SSD to SSD"],
+    ["Then iCloud checks it all", "Plan for hours, or a few days with a big library"],
+    ["When can the old one go?", "When <a href=\"#delete\">these four things are true</a>"]
+  ],
+  "card": "The copying is easy. What iCloud does afterwards, what stops working without the disk, and the moment when the old library can go.",
+  "faq": [
+    { "q": "Can I move only my older photos?", "a": "Yes, into a second library, but think of iCloud first. <a href=\"https://support.apple.com/guide/photos/create-additional-libraries-pht6d60b524/mac\">Only one library syncs</a>, so photos that are only in the second one aren't in iCloud or on your iPhone. And if you then delete them from the first, <a href=\"https://support.apple.com/en-us/108782\">they're deleted from all your devices</a>. If you want them everywhere, move the whole library." },
+    { "q": "How do I move the library back to my Mac?", "a": "The same way, in the other direction. Make sure your Mac has room for it, quit Photos and drag the library from the disk to Pictures. If there's already a Photos Library in there, don't replace it: open it first and see what's in it. Then open the copy and click <b>Use as System Photo Library</b>. With iCloud Photos, the long check starts again." }
+  ],
+  "related": ["photos-library-so-big-with-icloud-photos", "imovie-final-cut-library-too-big", "mac-storage-still-full-after-deleting-files", "mac-storage-full-but-cant-find-files"],
+  "checked": "On December 25, 2026, we read Apple's article about moving the library, from June 16, 2026, and its pages on the System Photo Library, library status, backups, repair and Time Machine. We haven't moved a library ourselves. The times, the messages, the widget and the disk that won't eject come from people who did it between 2016 and 2025, and each is one person's Mac. We found nobody who timed it on macOS 27, and the messages may be worded differently there. That Time Machine skips external disks at first is from Eclectic Light and from users. Apple's page doesn't mention it.",
+  "cta": { "h": "Is Photos really what fills your Mac?", "p": "Kipple lists every Photos library in your Pictures folder with its size, next to everything else it finds, such as old iPhone backups, chats and caches. Looking is free, and Kipple never changes a photo library." }
+}
+-->
+<h2 id="which">Is an external disk right for you?</h2>
+<p>It depends on whether the disk can stay connected. Photos needs it every time.</p>
+<div class="gtable"><table>
+<thead><tr><th>Your Mac</th><th>Better choice</th><th>Why</th></tr></thead>
+<tbody>
+<tr><th>It stays on a desk</th><td><b>External disk</b></td><td>Plug it in once and forget about it</td></tr>
+<tr><th>You carry it around and use iCloud Photos</th><td><b>Optimize Mac Storage</b></td><td>The Mac keeps small versions, iCloud the full-size photos. There's no disk to leave at home</td></tr>
+<tr><th>You carry it around and don't use iCloud Photos</th><td><b>External disk</b></td><td>It works if you always connect it before you open Photos</td></tr>
+<tr><th>You want all your photos at full size at home, not only in iCloud</th><td><b>External disk</b></td><td>Choose <b>Download Originals to this Mac</b> once the library is on it</td></tr>
+</tbody>
+</table></div>
+<p>Optimize Mac Storage is in <b>Photos › Settings › iCloud</b>. It needs an iCloud plan that holds everything, and it frees space only when your Mac runs short. The full-size photos are then in iCloud alone, and your backup <a href="https://support.apple.com/guide/photos/restore-from-time-machine-pht6d60348f/mac">may not have them</a>. If you've had it on for a while and the library is still huge, <a href="/guides/photos-library-so-big-with-icloud-photos">there's usually a reason you can fix</a>.</p>
+<p>What can go wrong with a laptop? In 2023 a MacBook owner who sometimes traveled without the disk found <a href="https://talk.tidbits.com/t/opinions-on-external-photo-library/21306">a second, nearly identical library</a> in Pictures. iCloud was syncing with that one, no longer with the one on the disk.</p>
+
+<h2 id="before">What should you check before you copy?</h2>
+<ol>
+<li><b>The format of the disk.</b> Select it in Finder and choose <b>File › Get Info</b>. Apple accepts <a href="https://support.apple.com/en-us/108345">APFS or Mac OS Extended (Journaled)</a>. If it says ExFAT, <a href="https://support.apple.com/guide/disk-utility/erase-and-reformat-a-storage-device-dskutl14079/mac">reformat it as APFS in Disk Utility</a>. That erases everything on the disk.</li>
+<li><b>The kind of disk.</b> Apple rules out your Time Machine disk, USB sticks, SD cards, network disks and cloud folders. Take an SSD if you can. When one owner tried a hard disk from 2011, Photos needed <a href="https://forums.macrumors.com/threads/photos-database-on-external-ssd-and-time-machine-compatibility-edit-samsung-t7-ssd-benchmarks-inside.2287386/">20 minutes to open the library</a> for the first time. On their SSD it was seconds.</li>
+<li><b>The size.</b> Click Photos Library in your Pictures folder and choose <b>File › Get Info</b>. If you want the full-size photos from iCloud on the disk too, it needs room for what Photos takes up in iCloud. Leave space for the coming years.</li>
+<li><b>The number of photos.</b> In Photos, click <b>Library</b>, then <b>All Photos</b>, and scroll to the very bottom. <a href="https://support.apple.com/en-us/119921">There you see how many photos and videos you have.</a> Take a picture of it with your phone. You'll need it later.</li>
+<li><b>iCloud, if you use it.</b> In the same place it shouldn't say that anything is uploading, paused or couldn't sync. If it does, <a href="/guides/photos-library-so-big-with-icloud-photos#uploaded">get everything uploaded first</a>.</li>
+</ol>
+<p>Does it mention <b>Items on This Mac Only</b>? Those photos are stored outside the library and won't move with it. Leave them where they are, or bring them in with <a href="https://support.apple.com/guide/photos/change-where-photos-and-videos-are-stored-pht1ed9b966d/mac"><b>File › Consolidate</b></a>.</p>
+<p class="gnote">Anyone who finds the disk can look at your photos. To prevent that, hold <kbd>Control</kbd>, click the disk in Finder's sidebar and choose <a href="https://support.apple.com/guide/mac-help/protect-your-mac-information-with-encryption-mh40593/mac"><b>Encrypt</b></a>. Keep the password safe. Without it, you can't get in either.</p>
+
+<h2 id="move">How do you move the library?</h2>
+<p>You make a copy and switch Photos over to it. The old library stays in Pictures until you delete it yourself, so up to then you can always go back.</p>
+<ol>
+<li>Quit Photos. In Finder, choose <b>Go › Home</b> and open <b>Pictures</b>.</li>
+<li>Drag <b>Photos Library</b> to the external disk. Keep the Mac plugged in and awake until the copy is done.</li>
+<li>Double-click <b>Photos Library</b> <b>on the disk</b>.</li>
+<li>In <b>Photos › Settings › General</b>, click <b>Show in Finder</b> next to Library Location. It has to show the external disk. Both libraries have the same name, so this is how you know which one is open.</li>
+<li>In the same window, click <a href="https://support.apple.com/en-us/104946"><b>Use as System Photo Library</b></a>. That's the one iCloud and other apps use. If the button is gray, it already is.</li>
+<li>If you use iCloud Photos, open the <b>iCloud</b> tab and turn it on again. Switching libraries <a href="https://support.apple.com/guide/photos/create-additional-libraries-pht6d60b524/mac">turns it off</a>.</li>
+</ol>
+<p>From SSD to SSD, one owner's 502 GB <a href="https://forums.macrumors.com/threads/photos-database-on-external-ssd-and-time-machine-compatibility-edit-samsung-t7-ssd-benchmarks-inside.2287386/">took about 25 minutes</a>. At that speed 100 GB takes five. An old hard disk with USB 2 can need <a href="https://forums.macrumors.com/threads/how-many-hours-will-it-take-to-copy-a-100gb-folder-on-usb-2-0-external-drive-to-mba.1749650/">an hour or more</a> for 100 GB.</p>
+<p>If Finder stops with an error about permissions, select the disk, choose <b>File › Get Info</b> and tick <a href="https://support.apple.com/en-us/108345"><b>Ignore ownership on this volume</b></a> at the bottom. Then copy again.</p>
+<h3 id="messages">Which messages look worse than they are?</h3>
+<p>These three have scared people who use iCloud Photos:</p>
+<div class="gtable"><table>
+<thead><tr><th>Photos says</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><th>Items that haven't been fully downloaded will be removed from this Mac</th><td>Of some photos you only have the small version here. The copy lets go of those and <a href="https://www.podfeet.com/blog/2016/03/moving-apple-system-photo-library-terrifying/">gets them again from iCloud</a>. That's why everything has to be uploaded first</td></tr>
+<tr><th>Delete Incomplete Items</th><td>The same small versions. The full-size photos <a href="https://www.macworld.com/article/673233/how-to-move-your-photos-library-to-an-external-drive.html">can be downloaded again</a>. Until then the copy can look far too small: one person counted 1,000 items instead of 10,000</td></tr>
+<tr><th>Uploading 61,498 items</th><td><a href="#icloud">Mostly comparing</a>, not uploading</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="icloud">Why does iCloud upload everything again?</h2>
+<p>It probably doesn't, whatever Photos says. Apple writes that after a switch <a href="https://support.apple.com/en-us/104946">everything in iCloud is downloaded again</a>. People who moved a complete library describe something else: Photos goes through every photo and compares it with iCloud. One owner watched what their Mac really sent. Of a library of about 60 GB, <a href="https://www.podfeet.com/blog/2016/03/moving-apple-system-photo-library-terrifying/">about 1 GB went out</a>.</p>
+<p>It does take time. That library, with 15,000 photos and videos, needed a couple of hours. One with 61,000 <a href="https://www.podfeet.com/blog/2016/03/moving-apple-system-photo-library-terrifying/">needed more than 40</a>. For Glenn Fleishman of Macworld, Photos was busy for <a href="https://www.macworld.com/article/548635/photos-mac-ssd.html">about three hours</a> with some 500 GB, and there was no long sync at all.</p>
+<p>So leave the Mac on, with the disk connected, and let it finish. Don't turn iCloud Photos off to speed things up: <a href="https://support.apple.com/en-us/101559">that starts it over</a>.</p>
+<p class="gnote"><b>Photos says your iCloud storage is too small?</b> In 2018 it wanted <a href="https://tidbits.com/2018/01/25/bad-apple-1-icloud-photo-library-re-uploading/">free space for the whole library</a>, although every photo was already in iCloud, and kept turning iCloud Photos off. Apple's advice to Adam Engst of TidBITS was to take a bigger plan until it was done. We don't know if it still happens.</p>
+
+<h2 id="delete">When can you delete the old library?</h2>
+<p>When all four of these are true:</p>
+<ol>
+<li><b>The right library is open.</b> In <b>Photos › Settings › General</b>, <b>Show in Finder</b> leads to the external disk, and <b>Use as System Photo Library</b> is gray.</li>
+<li><b>The number is right.</b> It matches the picture on your phone, plus what you've added since. If Photos removed incomplete items, wait with counting until iCloud has finished.</li>
+<li><b>iCloud is done,</b> if you use it. The bottom of All Photos says when it was last updated, and nothing is uploading, downloading or paused.</li>
+<li><b>The new disk is in your backup.</b> Time Machine <a href="https://eclecticlight.co/2024/07/09/excluding-folders-and-files-from-time-machine-spotlight-and-icloud-drive/">leaves out external disks</a> until you allow them. Go to <a href="https://support.apple.com/guide/mac-help/exclude-files-from-a-time-machine-backup-mh15622/mac"><b>System Settings › General › Time Machine › Options</b></a>, select your photo disk in the list and click the minus button. Then let one backup finish. It has to go to a different disk, with room for the whole library. No Time Machine? Copy the library to a second disk.</li>
+</ol>
+<p>The number only shows that the list is complete. To see that the files are fine too, open some photos from your oldest years, a few you've edited, and play two or three videos.</p>
+<p>Then say goodbye in two steps:</p>
+<ol>
+<li>Quit Photos and move the <b>Photos Library</b> in Pictures to the Trash. Don't empty it yet.</li>
+<li>Use Photos for a few days. If nothing is missing, empty the Trash. <b>This can't be undone,</b> and it's the moment you get the space back.</li>
+</ol>
+<p>Your photos in iCloud and on your iPhone stay. You're deleting a file in Finder, and that library no longer syncs. Deleting photos inside Photos is something else: that deletes them everywhere.</p>
+<p>If your Mac isn't emptier afterwards, Time Machine may be <a href="/guides/mac-storage-still-full-after-deleting-files#snapshots">holding on to the old library</a> for another day.</p>
+<h3 id="repair">What if something is missing?</h3>
+<p>Keep the old library and copy it again. Photos also has a repair tool: quit Photos, then hold <kbd>Option</kbd> and <kbd>Command</kbd> while you click its icon. Apple offers it <a href="https://support.apple.com/guide/photos/repair-your-photo-library-pht6be18f93/mac">for libraries with problems</a>, after a backup. It isn't a test you need to run on a copy that works.</p>
+
+<h2 id="without">What happens when the disk isn't connected?</h2>
+<div class="gtable"><table>
+<thead><tr><th>What</th><th>Without the disk</th></tr></thead>
+<tbody>
+<tr><th>The Photos app</th><td>It <a href="https://support.apple.com/en-us/108345">makes a new, empty library</a> in Pictures</td></tr>
+<tr><th>New photos from your iPhone</th><td>With iCloud Photos, they wait in iCloud until the disk is back</td></tr>
+<tr><th>Other apps where you pick a photo</th><td>They use the System Photo Library, so they need the disk too</td></tr>
+<tr><th>The Photos widget</th><td>One owner saw <a href="https://forums.macrumors.com/threads/system-photo-library-on-external-and-unable-to-eject-new-since-moving-to-sonoma.2407657/">"No Photos Available"</a></td></tr>
+<tr><th>Photos you sync to an iPhone by cable</th><td>Finder syncs <a href="https://support.apple.com/en-us/102375">only the System Photo Library</a>, so this needs the disk as well</td></tr>
+</tbody>
+</table></div>
+<p><b>Photos is suddenly empty?</b> Your photos are still on the disk. Don't import anything. Quit Photos, connect the disk, hold <kbd>Option</kbd> while you open Photos, select the library on the disk and click <b>Choose Library</b>. Then check in the settings that it's still your System Photo Library.</p>
+<p><b>The disk won't eject?</b> Photos can keep using it in the background, even after you quit. Don't pull the cable. Shut down the Mac first, then unplug it. For one owner <a href="https://forums.macrumors.com/threads/how-to-eject-external-ssd-drive-that-has-photos-library-on-it.2454767/">only that worked</a>.</p>
+<p>An extra library in Pictures is easy to miss. Kipple, a Mac app that shows what fills your disk, lists each one in that folder with its size, but not those on external disks. If Photos was never the big one, <a href="/guides/mac-storage-full-but-cant-find-files">Storage settings tells you where to look</a>. Videos you've edited are in a library of their own, and <a href="/guides/imovie-final-cut-library-too-big#move">iMovie's and Final Cut's can move too</a>.</p>
