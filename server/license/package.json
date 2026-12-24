@@ -7,7 +7,8 @@
     "deploy": "wrangler deploy",
     "check": "node check.mjs",
     "deploy:sandbox": "wrangler deploy --env sandbox",
-    "eval": "node ai-eval.mjs"
+    "eval": "node ai-eval.mjs",
+    "connect-ai": "node connect-ai.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0"

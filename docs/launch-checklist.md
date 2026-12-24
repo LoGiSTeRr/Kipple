@@ -101,22 +101,20 @@ If any box stays empty, don't announce: tell Claude what happened.
 
 ## AI analysis (before the release that brings it)
 
-Not part of 1.0. Tick these before tagging the version with AI analysis (docs/ai-analysis.md › Owner setup).
+The early version 0.9.1 has the button already. Tick these before tagging 1.0 (docs/ai-analysis.md › Owner setup).
 
-- [ ] **Anthropic API key.** console.anthropic.com › API keys › Create key. Then, on the PC, in `server/license`:
-      `npm ci`, `npx wrangler secret put ANTHROPIC_API_KEY` (paste the key), `npm run deploy`.
-      `npx wrangler secret list` shows `ANTHROPIC_API_KEY` next to the others (never the value). Until it's set,
-      the app says AI analysis isn't available yet and licenses work as before.
-- [ ] **Accuracy check, both levels.** From the repo root (PowerShell):
-      `$env:ANTHROPIC_API_KEY = "<the key>"; node server/license/ai-eval.mjs quick`, then the same with `deep`. Each must
-      pass: no folder that has to be kept may be called removable. It also prints what a run really costs in credits;
-      if that's far from 1 (Quick) or 13 (Deep), change the estimates (docs/ai-analysis.md › Server).
+- [ ] **Connect AI.** On the Anthropic account (platform.claude.com) buy credit, set a monthly spend limit and create an
+      API key. Then, on the PC, in `server/license`: `npm ci`, `npm run connect-ai`, and paste the key. It checks both
+      levels with the real model (no folder that has to be kept may be called removable), puts the server online, stores
+      the key as a Cloudflare secret and asks the server whether it's ready. If a check fails, nothing online changes.
+      It also prints what a run really costs in credits; if that's far from 1 (Quick) or 13 (Deep), change the
+      estimates (docs/ai-analysis.md › Server). Until it's done, the app says AI analysis isn't available yet and
+      licenses work as before.
 - [ ] **Credit packs in Whop.** A second product, "Kipple AI credits", $5, license keys on. Its ID goes in
       `server/license/wrangler.toml` (`WHOP_CREDITS_PRODUCT_ID`), its checkout link in `Kipple/Info.plist`
       (`KippleCreditsPurchaseURL`). Until the link is there, the app hides Buy and says packs aren't available yet.
       Buy one yourself and redeem it. The packs stay off the website.
-- [ ] **Own-key help page.** The app links to kippleclean.app/help/own-key: put the video there before the release.
-- [ ] **A spend limit** on the Anthropic account (console.anthropic.com › Limits), as a last line of defence.
+- [x] **Own-key help page.** The app links to kippleclean.app/help/own-key (site/help/own-key.html). A video can go on it later.
 - [ ] **Privacy page and terms.** Read the "AI analysis" section of site/privacy.html and the AI line in
       site/terms.html next to docs/ai-analysis.md › Privacy: what's sent, where it goes (Kipple's license server,
       then Anthropic), what's kept (the credit ledger only), own-key mode, how to turn it off. If the app or server changed
