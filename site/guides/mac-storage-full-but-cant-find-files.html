@@ -142,13 +142,13 @@
 <p class="gnote gwarn">That can't be undone. It takes every photo, document and message in that account with it. Log in to the account first, copy what matters to an external disk and log out again. macOS won't delete an account that's in use.</p>
 
 <h2 id="search">Why doesn't Finder's search find the big files?</h2>
-<p>Because it leaves places out without telling you. When Eclectic Light tested this on macOS 15, search <a href="https://eclecticlight.co/2024/11/26/why-cant-spotlight-find-files-in-library-folders/">held back nearly everything in the Library folders</a>, except Application Support. Folders that start with a dot <a href="https://apple.stackexchange.com/questions/479021">aren't indexed at all</a>. We found no test for macOS 26 or 27, so don't count on it there either.</p>
+<p>Because it leaves places out without telling you. When Eclectic Light tested this on macOS 15, search <a href="https://eclecticlight.co/2024/11/26/why-cant-spotlight-find-files-in-library-folders/">held back nearly everything in the Library folders</a>, except Application Support. Folders that start with a dot <a href="https://apple.stackexchange.com/questions/479021">aren't indexed at all</a>. On macOS 27 we tried it ourselves, and search was no better: it missed big files in Application Support, in Caches and in a hidden folder. Here's <a href="/guides/find-large-files-on-mac#missed">what each way of searching misses</a>.</p>
 <p>You may have read that you should add "System files" and "are included" to the search. That used to help. Since macOS 15, <a href="https://forums.macrumors.com/threads/after-updating-to-sequoia-finder-does-not-find-system-files-anymore.2445615/">people report that it changes nothing</a>.</p>
 <p>For ordinary folders, search is still the quickest way to a forgotten movie or disk image:</p>
 <ol>
 <li>In Finder, press <kbd>Command</kbd> <kbd>F</kbd> and click <b>This Mac</b>.</li>
 <li>Click <b>Kind</b>, choose <b>Other…</b>, pick <b>File Size</b> and click <b>OK</b>.</li>
-<li>Set it to <b>is greater than</b>, 1, <b>GB</b>.</li>
+<li>Set it to <b>is greater than</b>, 1, <b>GB</b>. Or skip the menus and <a href="/guides/find-large-files-on-mac#finder">type the size</a>, but in the form that works.</li>
 </ol>
 <p>If nothing comes up, you know only that it isn't in an ordinary folder. Go back to <a href="#home">the window that shows everything</a>.</p>
 
@@ -179,7 +179,7 @@
       <details><summary>Can I see what grew since last week?</summary><p>Not in Finder or Storage settings, they only know today. Take a screenshot of your home folder sorted by size, take another in a few days and compare. The folder that moved is the one to open. Kipple's menu bar watcher, part of the paid version, does this for the things it knows by name and tells you when one has grown by 5 GB or more in about a week.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we read Apple's guides for macOS 27 on Storage settings, Finder's view options and deleting users, and the makers' pages on where Parallels, UTM, iMovie, Logic and Unreal Engine keep their files. For VMware Fusion only a saved copy of the guide for version 12 was readable. What the rows count beyond Apple's description comes from one developer's tests on macOS 27.2. What Finder's search leaves out was tested by Eclectic Light on macOS 15, and we found no such test for macOS 26 or 27. The stories are single reports by the people linked. We haven't repeated any of this on a Mac of our own.</p>
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we read Apple's guides for macOS 27 on Storage settings, Finder's view options and deleting users, and the makers' pages on where Parallels, UTM, iMovie, Logic and Unreal Engine keep their files. For VMware Fusion only a saved copy of the guide for version 12 was readable. What the rows count beyond Apple's description comes from one developer's tests on macOS 27.2. What Finder's search leaves out was tested by Eclectic Light on macOS 15, and by us on a test Mac with macOS 27.0.1. The stories are single reports by the people linked. We haven't repeated the rest on a Mac of our own.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Skip the folder by folder part</b><p>Kipple goes through your Library and the hidden folders for you and gives what it recognizes a name and a size: chats, backups, AI models, caches, cloud folders. Looking is free.</p></div>
