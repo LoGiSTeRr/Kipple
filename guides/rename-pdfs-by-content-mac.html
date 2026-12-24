@@ -2,17 +2,17 @@
 {
   "title": "How to Rename PDFs by Content on a Mac",
   "h1": "How do I rename PDFs by <span class=\"ac\">what's inside</span> them?",
-  "description": "Free with Finder on macOS 27, one file at a time. For a pile: a shortcut or an app. With a test on ten invoices, and the three things to check in every name.",
+  "description": "Free with Finder on macOS 27, one file at a time. For a pile: a shortcut or an app. With a test on 150 invoices, and the three things to check in every name.",
   "cluster": "organize",
   "pillar": false,
   "order": 3,
   "published": "2026-12-24",
   "updated": "2026-12-24",
-  "answer": "On macOS 27, Finder can read a PDF and suggest a name, free, one file at a time. For a whole pile you need a shortcut you build yourself, or an app. Whatever makes the name, compare three things with the paper before you accept it: who sent it, the date, and the total. When we let our own app name ten invoices, every total was right, but one date was wrong and one was missing.",
+  "answer": "On macOS 27, Finder can read a PDF and suggest a name, free, one file at a time. For a whole pile you need a shortcut you build yourself, or an app. Whatever makes the name, compare three things with the paper before you accept it: who sent it, the date, and the total. When our own app named 150 sample invoices, 9 of 10 senders, 8 of 10 dates and 7 of 10 totals were right.",
   "facts": [
     ["Free, one at a time", "Finder's suggestions on macOS 27"],
     ["Free, for a pile", "A shortcut with Use Model, on macOS 26 and 27"],
-    ["Goes wrong most often", "The date and the sender"],
+    ["Goes wrong most often", "The date and the total"],
     ["Your PDF itself", "Stays as it is. Only its name changes"]
   ],
   "card": "Free in Finder on macOS 27, one by one. For a pile of invoices or scans: what works, how often the name was wrong in our test, and what to check before you trust a name.",
@@ -22,7 +22,7 @@
     { "q": "Why does the name matter if Spotlight finds words inside PDFs?", "a": "Because Spotlight shows you a list of files, and you still have to pick one. Ten results called <code>document.pdf</code> have to be opened one by one. It also needs text in the file, which many scans don't have." }
   ],
   "related": ["organize-downloads-folder-automatically-mac", "how-to-organize-files-on-mac", "does-deleting-duplicates-free-up-space-mac", "mac-storage-full-but-cant-find-files"],
-  "checked": "On December 24, 2026, we ran the naming part of Kipple, our own app, on 26 PDFs on a Mac with macOS 26.7.3 set to English: ten sample invoices from the open-source project invoice2data, seven papers and four scans we made ourselves, two more scans of sample invoices, and three PDFs that should be left alone or are hard to name. For the ten, we compared the names with the answers that project publishes. We couldn't test Finder's suggestions or Use Model, because our test Macs have no Apple Intelligence. What we say about those comes from Apple, Six Colors and 1DOT. We haven't tried Hazel, NameQuick or Zush. Their prices are from their own sites on the same day.",
+  "checked": "On December 24, 2026, we ran the naming part of Kipple, our own app, on a Mac with macOS 26.7.3 set to English. The 150 samples come from the ZUGFeRD corpus. Many of them are versions of the same paper, and the answers were compared by a script. The other 26 PDFs were ten sample invoices from the open-source project invoice2data, seven papers and four scans we made ourselves, two more scans of sample invoices, and three PDFs that should be left alone or are hard to name. For the ten, we compared the names with the answers that project publishes. We couldn't test Finder's suggestions or Use Model, because our test Macs have no Apple Intelligence. What we say about those comes from Apple, Six Colors and 1DOT. We haven't tried Hazel, NameQuick or Zush. Their prices are from their own sites on the same day.",
   "cta": { "h": "See what your PDFs would be called", "p": "Kipple reads the PDFs in a folder on your Mac and shows each new name next to the old one. Looking is free, and nothing changes until you click Sort." }
 }
 -->
@@ -62,7 +62,18 @@
 <p>A scan can be a mere picture of the page. Get Text from PDF finds nothing in it, and the shortcut may <a href="https://1dot.ai/blog/apple-intelligence-file-renaming-mac">skip it without telling you</a>. To find out, open the PDF in Preview and choose <b>File › Export</b>. If you see <a href="https://support.apple.com/guide/preview/prvw1ddb1cdf/mac"><b>Embed Text</b></a>, Preview found no text in the file so far. Tick it and save. From then on Spotlight can find words in it, too.</p>
 
 <h2 id="test">How often is the name wrong?</h2>
-<p>We can answer that for our own app, because we could check it. The open-source project <a href="https://github.com/invoice-x/invoice2data/tree/master/tests/compare">invoice2data</a> publishes ten sample invoices and receipts together with the right answers. We called them <code>document(1).pdf</code> to <code>document(10).pdf</code> and let Kipple name them:</p>
+<p>We can answer that for our own app, because we could check it. There's a <a href="https://github.com/ZUGFeRD/corpus">public collection of sample invoices</a> for testing software, most of them German. Each PDF also has the right answers stored inside it as data. We let Kipple read 150 of them and compared:</p>
+<div class="gtable"><table>
+<thead><tr><th>Part of the name</th><th>Right</th><th>Missing</th><th>Wrong</th></tr></thead>
+<tbody>
+<tr><th>Sender</th><td>135</td><td>10</td><td>5</td></tr>
+<tr><th>Date</th><td>127</td><td>5</td><td>18</td></tr>
+<tr><th>Total</th><td>107</td><td>32</td><td>11</td></tr>
+</tbody>
+</table></div>
+<p>Missing is the harmless kind, because you can see it. Wrong is worse, because the name looks perfect. In 18 of the 34 wrong cases the sample contradicts itself: the page says one thing, the data inside another. We counted those as wrong anyway.</p>
+<h3>What do the names look like?</h3>
+<p>The open-source project <a href="https://github.com/invoice-x/invoice2data/tree/master/tests/compare">invoice2data</a> publishes ten more sample invoices and receipts, with the right answers. We called them <code>document(1).pdf</code> to <code>document(10).pdf</code>, and these are the names they got:</p>
 <div class="gtable"><table>
 <thead><tr><th>Invoice from</th><th>The name it got</th><th>Is it right?</th></tr></thead>
 <tbody>
@@ -73,15 +84,15 @@
 <tr><th>QualityHosting, Germany</th><td><code>QualityHosting invoice €34.73 2014-05-07.pdf</code></td><td>Yes</td></tr>
 <tr><th>Flipkart, India</th><td><code>WS Retail Services invoice ₹319.00 2015-10-20.pdf</code></td><td>Yes, but that's the company behind the sale. You'd look for "Flipkart"</td></tr>
 <tr><th>OYO, India</th><td><code>Oravel Stays receipt ₹1,939.00 2017-12-31.pdf</code></td><td>Yes, but again the legal name. You'd look for "OYO"</td></tr>
-<tr><th>Azure Interior, a made-up shop</th><td><code>Azure Interior invoice $279.84 2023-04-04.pdf</code></td><td><b>Wrong date.</b> The invoice is from March 20. April 4 is when it's due</td></tr>
-<tr><th>Coolblue, a second one</th><td><code>Coolblue invoice €4,904.94.pdf</code></td><td><b>No date.</b> It says "29 maart 2014", and our Mac was set to English</td></tr>
+<tr><th>Azure Interior, a made-up shop</th><td><code>Azure Interior invoice $279.84 2023-03-20.pdf</code></td><td>Yes. The page has a second date, April 4, when it's due</td></tr>
+<tr><th>Coolblue, a second one</th><td><code>Coolblue invoice €4,904.94 2014-03-29.pdf</code></td><td>Yes, though it says "29 maart 2014" and our Mac was set to English</td></tr>
 <tr><th>Saeco webshop, Netherlands</th><td><code>Invoice €49.99 2022-09-08.pdf</code></td><td><b>No sender.</b> The name is only in the logo, as a picture</td></tr>
 </tbody>
 </table></div>
-<p>So all ten totals were right, eight of ten dates, and nine senders if you accept the legal names. Two of the three misses are the harmless kind: something is missing, and you can see that. The wrong date is worse, because the name looks perfect.</p>
+<p>So nine of the ten are right, if you accept the legal names. But in our first round, two of the ten dates were wrong or missing. We used both sets of samples to find mistakes in Kipple and fix them. See these numbers as the best case, and expect more mistakes with papers it has never seen.</p>
 <h3>And with scans?</h3>
-<p>Those were less reliable. A clean scan of an invoice came out right, and so did a receipt lying on its side. The same receipt at a slight angle lost its total, and <code>12/08/2026</code> turned from August 12 into December 8. A scanned German invoice wasn't recognized at all and kept its old name.</p>
-<p>A tax form got a silly name: <code>An tax document.pdf</code>. A PDF with a password was left alone, which is right. Nothing can read that without the password.</p>
+<p>Those were less reliable. A clean scan of an invoice came out right, and so did a receipt lying on its side. The same receipt at a slight angle lost its total, and <code>12/08/2026</code> turned from August 12 into December 8. A scanned German invoice got its sender and date, but no total.</p>
+<p>A PDF with a password was left alone, which is right. Nothing can read that without the password.</p>
 <p>Another tool will make other mistakes, but the difficult spots are the same for all of them: two dates on one page, a logo instead of a name, and a crooked scan.</p>
 
 <h2 id="check">What should I check before I accept a name?</h2>
@@ -118,7 +129,7 @@
 <p>It reads the PDFs, scans included, in the folder you choose. On your Mac, without sending them anywhere. For invoices, receipts, statements, payslips, contracts, tickets and medical letters it suggests a name with the sender, the kind of paper and the date. The total is added only for invoices and receipts, because the number on a payslip is nobody else's business. It also suggests a folder for each file.</p>
 <ul>
 <li><b>It replaces only names a machine made,</b> such as <code>document(3).pdf</code> or <code>168623.pdf</code>. If you named a file yourself, the name stays.</li>
-<li><b>If it isn't sure, the file keeps its name.</b> That's what happened to the scanned German invoice above. A manual and a research paper kept theirs too.</li>
+<li><b>If it isn't sure, the file keeps its name.</b> In our test, that's what happened to a tax form, a manual and a research paper.</li>
 <li><b>You see every new name first</b> and can take files out. Nothing changes until you click <b>Sort</b>, and there's an <b>Undo</b>.</li>
 <li><b>You can't choose the pattern.</b> If your accountant wants the date first, Hazel or one of the AI apps suits you better.</li>
 </ul>
