@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [full, names, leftovers]
+        what: [apps]
     runs-on: macos-26
     timeout-minutes: 70
     steps:
