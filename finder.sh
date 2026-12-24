@@ -5,6 +5,7 @@
 OUT="$PWD/lab.md"; SRC="$PWD"; WORK="$HOME/lab"; SHOTS="$PWD/shots"; mkdir -p "$WORK" "$SHOTS"; export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1
 UI="$WORK/ui"; mb() { [ -e "$1" ] && du -sk "$1" 2>/dev/null | awk '{printf "%.1f MB", $1*1024/1e6}' || echo "gone"; }
 shot() { screencapture -x "$SHOTS/$1.png" 2>/dev/null; }
+measure() { cd "$(getconf DARWIN_USER_TEMP_DIR)/.." && du -hd 2 . | sort -rh | head -15; cd "$SRC"; }
 prepare() { swiftc -O -o "$UI" "$SRC/ui.swift" 2>&1 | grep error; "$UI" trusted; brew install exiftool 2>&1 | tail -1; }
 
 diskutility() {
@@ -47,4 +48,4 @@ screens() {
   "$UI" key 23 cs; sleep 3; shot screen-toolbar; "$UI" key 53
 }
 echo "# Lab results, Finder, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d) ${GITHUB_SHA::7}" > "$OUT"
-for n in prepare diskutility photos screens dmgs; do echo "== $n $(date +%T)"; { echo; echo "## $n"; echo; $n 2>&1; } | tee -a "$OUT"; cd "$SRC"; done
+for n in measure prepare diskutility photos screens dmgs; do echo "== $n $(date +%T)"; { echo; echo "## $n"; echo; $n 2>&1; } | tee -a "$OUT"; cd "$SRC"; done

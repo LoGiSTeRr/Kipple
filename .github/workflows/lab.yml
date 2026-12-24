@@ -11,13 +11,12 @@ permissions:
 
 jobs:
   lab:
-    name: Lab (${{ matrix.what }}, ${{ matrix.os }})
+    name: Lab (${{ matrix.what }})
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { what: finder, os: macos-26 }
-    runs-on: ${{ matrix.os }}
+        what: [nodes]
+    runs-on: macos-26
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +29,6 @@ jobs:
             tmutil deletelocalsnapshots / || true; tmutil thinlocalsnapshots / 50000000000 4 || true; sleep 20; df -k / | tail -1; fi
           P=/tmp/lab; [ "$(df -k "$HOME" | awk 'NR==2{print $4}')" -lt 500000 ] && [ -d /Volumes/Notes ] && P=/Volumes/Notes/lab
           mkdir -p $P; for f in lab.md lab.log got.json shots pear-* mole-* kipple-*; do [ -e "$f" ] && cp -R "$f" $P/; done
-          cd $P && git init -q -b "ci-verify-${{ matrix.what }}-${{ matrix.os }}" && git add -A
+          cd $P && git init -q -b "ci-verify-${{ matrix.what }}-macos-26" && git add -A
           git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "lab ${GITHUB_SHA::7}"
-          for i in 1 2 3; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-verify-${{ matrix.what }}-${{ matrix.os }}" && exit 0; sleep 10; done; exit 1
+          for i in 1 2 3; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "ci-verify-${{ matrix.what }}-macos-26" && exit 0; sleep 10; done; exit 1
