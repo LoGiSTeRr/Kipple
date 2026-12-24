@@ -19,6 +19,7 @@ func walk(_ e: AXUIElement, _ d: Int, _ visit: (AXUIElement, Int) -> Bool) -> Bo
 func click(_ p: CGPoint, _ n: Int = 1) {
   for i in 1...n { for t in [CGEventType.leftMouseDown, .leftMouseUp] { let ev = CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: .left)!; ev.setIntegerValueField(.mouseEventClickState, value: Int64(i)); ev.post(tap: .cghidEventTap); usleep(60_000) } } }
 if a[1] == "trusted" { print("accessibility:", AXIsProcessTrusted()); exit(0) }
+if a[1] == "move" { let p = CGPoint(x: Double(a[2])!, y: Double(a[3])!); CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .left)!.post(tap: .cghidEventTap); exit(0) }
 if a[1] == "click" { click(CGPoint(x: Double(a[2])!, y: Double(a[3])!), a.count > 4 ? Int(a[4])! : 1); exit(0) }
 if a[1] == "type" { for c in a[2].utf16 { for down in [true, false] { let ev = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: down)!; var u = c; ev.keyboardSetUnicodeString(stringLength: 1, unicodeString: &u); ev.post(tap: .cghidEventTap); usleep(8_000) } }; exit(0) }
 if a[1] == "key" { var f: CGEventFlags = []; if a.count > 3 { if a[3].contains("c") { f.insert(.maskCommand) }; if a[3].contains("s") { f.insert(.maskShift) }; if a[3].contains("o") { f.insert(.maskAlternate) } }
