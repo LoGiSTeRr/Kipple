@@ -38,5 +38,17 @@
   {"id": "D10", "slug": "does-icloud-drive-take-up-space-on-mac", "cluster": "apps", "pillar": false, "batch": 7, "question": "Does iCloud Drive take up space on my Mac?"},
   {"id": "B11", "slug": "find-leftovers-of-deleted-mac-apps", "cluster": "safe", "pillar": false, "batch": 7, "question": "How do I find leftovers of apps I deleted?"},
   {"id": "G1", "slug": "what-is-this-folder-on-my-mac", "cluster": "safe", "pillar": false, "batch": 8, "question": "How do I find out what an unknown folder on my Mac is?"},
-  {"id": "G2", "slug": "is-it-safe-to-let-ai-clean-your-mac", "cluster": "cleaners", "pillar": false, "batch": 8, "question": "Is it safe to let Claude or ChatGPT clean up a Mac?"}
+  {"id": "G2", "slug": "is-it-safe-to-let-ai-clean-your-mac", "cluster": "cleaners", "pillar": false, "batch": 8, "question": "Is it safe to let Claude or ChatGPT clean up a Mac?"},
+  {"id": "B12", "slug": "can-i-delete-everything-in-downloads-folder-mac", "cluster": "safe", "pillar": false, "batch": 9, "question": "Can I delete everything in my Downloads folder?"},
+  {"id": "B13", "slug": "can-i-delete-dmg-files-after-installing-mac", "cluster": "safe", "pillar": false, "batch": 9, "question": "Can I delete .dmg files after installing an app?"},
+  {"id": "D5", "slug": "mac-mail-taking-up-space", "cluster": "apps", "pillar": false, "batch": 9, "question": "Why is Mail taking up so much space on my Mac?"},
+  {"id": "E8", "slug": "hazel-alternative-mac", "cluster": "cleaners", "pillar": false, "batch": 9, "question": "What is a good Hazel alternative if I don't want to write rules?"},
+  {"id": "B6", "slug": "can-i-delete-private-var-folders-mac", "cluster": "safe", "pillar": false, "batch": 9, "question": "Can I delete files in /private/var/folders?"},
+  {"id": "A17", "slug": "what-is-assetsv2-on-mac", "cluster": "storage", "pillar": false, "batch": 9, "question": "What is the AssetsV2 folder on a Mac?"},
+  {"id": "C6", "slug": "find-and-delete-node-modules-mac", "cluster": "developer", "pillar": false, "batch": 9, "question": "How do I find and delete every node_modules folder on a Mac?"},
+  {"id": "F7", "slug": "batch-rename-photos-mac", "cluster": "organize", "pillar": false, "batch": 9, "question": "How do I rename a lot of photos at once on a Mac?"},
+  {"id": "F6", "slug": "change-screenshot-name-mac", "cluster": "organize", "pillar": false, "batch": 9, "question": "How do I change the name Mac screenshots get?"},
+  {"id": "F4", "slug": "ai-file-organizer-mac", "cluster": "organize", "pillar": false, "batch": 9, "question": "Which AI file organizers for Mac keep files on the Mac?"},
+  {"id": "B7", "slug": "hidden-folders-in-mac-home-folder", "cluster": "safe", "pillar": false, "batch": 9, "question": "What are the hidden folders in my Mac's home folder?"},
+  {"id": "A4", "slug": "other-volumes-in-container-mac", "cluster": "storage", "pillar": false, "batch": 9, "question": "What is \"Other Volumes in Container\" in Disk Utility?"}
 ]

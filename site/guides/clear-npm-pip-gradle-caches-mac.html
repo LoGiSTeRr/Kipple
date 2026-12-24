@@ -106,7 +106,7 @@
   ~/Library/Caches/Cypress ~/.cache/puppeteer 2&gt;/dev/null | sort -rh</code></pre>
 <p>Without Terminal: in Finder, choose <b>Go › Go to Folder…</b>, paste one path from the table, press <kbd>Return</kbd>, then <kbd>Command</kbd> <kbd>I</kbd>.</p>
 <p>Leave anything under a gigabyte. It isn't what fills your disk, and you'd only download it again.</p>
-<p>Kipple, a Mac app that shows what fills your disk, lists six of these for you as "Developer download caches": Homebrew, npm, Yarn 1, pip, Gradle and CocoaPods. For pnpm it shows only the side folder <code>~/<wbr>Library/<wbr>Caches/<wbr>pnpm</code>, not the store, and it doesn't list Maven, Cargo or Go's modules. For uv's cache it shows the size and uv's own commands, and leaves the cleaning to those. Looking is free. Moving them to the Trash from the app is part of Pro.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists these as "Developer download caches": Homebrew, npm, Yarn 1, pnpm, Bun, pip, Cargo, Gradle, CocoaPods and Dart. It moves folders and doesn't run the tools' own commands, so leave pnpm out there and use <code>pnpm store prune</code>. For uv and Go's modules it shows the size and the maker's command, and leaves the cleaning to that. It doesn't list Maven, conda or .NET. Looking is free. Moving them to the Trash from the app is part of Pro.</p>
 
 <h2 id="start">Where do you start?</h2>
 <p>With whatever is big and marked Safe. This order gives you the most space for the least trouble:</p>
@@ -188,7 +188,7 @@
     <p class="gchecked"><b>How this was checked.</b> On test Macs with macOS 15.8 and 26.7 we ran the npm, pnpm, pip, uv and Homebrew commands and measured the sizes given here. The rest we haven't run: on December 24, 2026, we looked up each folder and command in the tool's current documentation or source code, including npm 12, pnpm 12, Yarn 4, Bun 1.5, Poetry 2.5, conda 26.11, Gradle 9.9 and Cypress 16. That deno clean takes your databases along, that Poetry's command leaves a folder behind, and that Maven and Gradle mark what you installed yourself comes from their source code.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
-      <div><b>See which caches are big before you clear them</b><p>Kipple lists the caches of Homebrew, npm, Yarn, pip, Gradle and CocoaPods by size, next to Xcode, Docker, AI models and everything else on your disk. Looking is free.</p></div>
+      <div><b>See which caches are big before you clear them</b><p>Kipple lists the caches of Homebrew, npm, Yarn, pip, Cargo, Gradle and others by size, next to Xcode, Docker, AI models and everything else on your disk. Looking is free.</p></div>
       <a class="btn btn-ink" href="/">See Kipple</a>
     </aside>
 

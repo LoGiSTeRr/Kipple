@@ -23,7 +23,7 @@
   ],
   "related": ["why-is-xcode-taking-up-so-much-space", "how-to-delete-old-ios-simulators", "can-i-delete-docker-raw-mac", "clear-npm-pip-gradle-caches-mac"],
   "checked": "Build times, installs, simulators, Homebrew and the Android SDK were measured on test Macs with macOS 15.8 and 26.7 on December 23, 2026. Those are build machines with fast internet, so expect other times and sizes. The other sizes come from the people linked. On December 24, 2026, we checked the steps for Android, Homebrew, nvm, pyenv, rbenv and JetBrains in each maker's current documentation, but we haven't run them. We tried the Git commands on a test project, on Windows. Where VS Code keeps its chats comes from a report on its GitHub page. That Cursor's file grows without a limit comes from its forum, which we could read only as quoted in search results.",
-  "cta": { "h": "See which part is the big one", "p": "Kipple shows Xcode's files, simulator versions, Docker, AI models and package caches by size, and says what each one costs to remove. Looking is free." }
+  "cta": { "h": "See which part is the big one", "p": "Kipple shows Xcode's files, simulator versions, Docker, AI models, package caches and each project's node_modules by size, and says what each one costs to remove. Looking is free." }
 }
 -->
 <h2 id="first">What do you clear first when you need space now?</h2>
@@ -119,7 +119,7 @@ git log --branches --not --remotes --oneline</code></pre>
   ~/.gradle ~/.m2 ~/.cargo ~/go ~/.nvm ~/.pyenv ~/.rbenv \
   /opt/homebrew 2&gt;/dev/null | sort -rh</code></pre>
 <p>If Docker's folder is missing from the result, macOS is protecting it: use <code>docker system df</code>. Two more things aren't in it. For simulator versions, use <code>xcrun simctl runtime list</code>. For packages inside projects, there's <a href="/guides/clear-npm-pip-gradle-caches-mac#projects">a command that finds every <code>node_modules</code> and <code>.venv</code></a>.</p>
-<p>Kipple, a Mac app that shows what fills your disk, lists the common ones with sizes: Xcode's build files by project, archives, device files, simulator versions, Docker's disk, models from Ollama, LM Studio and Hugging Face, and the caches of Homebrew, npm, Yarn, pip, Gradle and CocoaPods. For uv's cache and Claude's bundle it shows the size and how to remove them the makers' way. It doesn't look for <code>node_modules</code>, Maven, Android's files or old language versions. Looking is free, removing is part of Pro.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists the common ones with sizes: Xcode's build files by project, archives, device files, simulator versions, Docker's disk, models from Ollama, LM Studio and Hugging Face, and the caches of Homebrew, npm, pnpm, pip, Cargo, Gradle and others. It also goes through your projects for <code>node_modules</code>, <code>.next</code>, <code>.venv</code> and Rust's <code>target</code>, and says what brings each one back. Projects you changed in the last 30 days aren't ticked. For uv, Go's modules and Claude's bundle it shows the size and how to remove them the makers' way. Of Android's files it knows only the system images, and it doesn't look for Maven or old language versions. Looking is free, removing is part of Pro.</p>
 
 <h2 id="traps">Which commands do more, or less, than they promise?</h2>
 <div class="gtable"><table>
