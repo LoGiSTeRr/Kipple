@@ -49,6 +49,6 @@
   {"id": "F7", "slug": "batch-rename-photos-mac", "cluster": "organize", "pillar": false, "batch": 9, "question": "How do I rename a lot of photos at once on a Mac?"},
   {"id": "F6", "slug": "change-screenshot-name-mac", "cluster": "organize", "pillar": false, "batch": 9, "question": "How do I change the name Mac screenshots get?"},
   {"id": "F4", "slug": "ai-file-organizer-mac", "cluster": "organize", "pillar": false, "batch": 9, "question": "Which AI file organizers for Mac keep files on the Mac?"},
-  {"id": "B7", "slug": "hidden-folders-in-mac-home-folder", "cluster": "safe", "pillar": false, "batch": 9, "question": "What are the hidden folders in my Mac's home folder?"},
+  {"id": "B7", "slug": "can-i-delete-dot-cache-folder-mac", "cluster": "safe", "pillar": false, "batch": 9, "question": "Can I delete the .cache folder in my Mac's home folder?"},
   {"id": "A4", "slug": "other-volumes-in-container-mac", "cluster": "storage", "pillar": false, "batch": 9, "question": "What is \"Other Volumes in Container\" in Disk Utility?"}
 ]

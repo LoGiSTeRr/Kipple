@@ -32,7 +32,7 @@
 <caption>Sizes are from our test Macs with macOS 15.8 and 26.7, and from the reports linked on this page.</caption>
 <thead><tr><th>Layer</th><th>How big</th><th>What's in it</th></tr></thead>
 <tbody>
-<tr><th>1. Versions of iOS, watchOS, tvOS and visionOS. Apple calls them runtimes<br><code>/System/Library/AssetsV2</code></th><td>8 to 11 GB each for iOS and visionOS, 4 to 5 GB for watchOS and tvOS</td><td><span class="v v-safe">Safe</span> A copy of the system, with nothing of yours in it. Keep the ones you test on</td></tr>
+<tr><th>1. Versions of iOS, watchOS, tvOS and visionOS. Apple calls them runtimes<br><a href="/guides/what-is-assetsv2-on-mac"><code>/System/Library/AssetsV2</code></a></th><td>8 to 11 GB each for iOS and visionOS, 4 to 5 GB for watchOS and tvOS</td><td><span class="v v-safe">Safe</span> A copy of the system, with nothing of yours in it. Keep the ones you test on</td></tr>
 <tr><th>2. Devices, the simulated iPhones and iPads<br><code>~/Library/Developer/CoreSimulator/Devices</code></th><td>18 MB when new, 1.4 GB after the first start, then it grows</td><td><span class="v v-care">Your call</span> Your apps with their databases, test accounts, photos you dragged in</td></tr>
 <tr><th>3. Caches that make a version start faster<br><code>/Library/Developer/CoreSimulator/Caches</code></th><td>55 GB in total on a test Mac with 16 versions</td><td><span class="v v-keep">Leave it</span> A version's cache goes when the version goes</td></tr>
 </tbody>
