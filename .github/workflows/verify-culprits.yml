@@ -5,7 +5,7 @@ name: Verify culprit paths
 # or by hand from the Actions tab.
 on:
   push:
-    branches-ignore: [ci-logs, "ci-verify-*"]
+    branches-ignore: [ci-logs, "ci-verify-*", "early-dmg*"]
     paths:
       - "KippleCore/Sources/KippleCore/Resources/Culprits.json"
       - "scripts/verify-culprits.sh"

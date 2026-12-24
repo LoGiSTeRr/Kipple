@@ -32,9 +32,19 @@ enum LicenseServices {
 /// Which AI analysis this build uses with credits: the license server's (it passes folder descriptions to Claude),
 /// or none. With the user's own Anthropic key, AppModel uses `OwnKeyAnalyzer` instead.
 enum AIServices {
+    /// False in a build made with KIPPLE_NO_AI: every way into AI analysis is left out (the buttons, the menu, the
+    /// Settings section, the credits link), so nothing can ask for it. For versions out before AI analysis is switched on.
+    static let isOffered: Bool = {
+        #if KIPPLE_NO_AI
+        return false
+        #else
+        return true
+        #endif
+    }()
+
     static func make() -> any AIAnalyzing {
-        #if KIPPLE_TESTBUILD
-        return UnavailableAIAnalyzer()     // testers' builds: no license server, so no AI analysis either
+        #if KIPPLE_TESTBUILD || KIPPLE_NO_AI
+        return UnavailableAIAnalyzer()     // testers' builds have no license server; the others leave AI analysis out
         #else
         if let raw = Bundle.main.object(forInfoDictionaryKey: "KippleLicenseServer") as? String,
            let url = URL(string: raw), url.scheme == "https" {

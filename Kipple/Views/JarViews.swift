@@ -82,15 +82,17 @@ struct JarHeader: View {
                     if stacked {
                         VStack(alignment: .trailing, spacing: 8) {
                             if showsCleanUp { cleanUpButton }
-                            AIAnalysisControl()
+                            if AIServices.isOffered { AIAnalysisControl() }
                         }
-                        AICaption()
+                        if AIServices.isOffered { AICaption() }
                     } else {
                         HStack(alignment: .top, spacing: 10) {
                             // The caption belongs to AI analysis: it sits under that button, not under Clean up.
-                            VStack(spacing: 5) {
-                                AIAnalysisControl()
-                                AICaption()
+                            if AIServices.isOffered {
+                                VStack(spacing: 5) {
+                                    AIAnalysisControl()
+                                    AICaption()
+                                }
                             }
                             if showsCleanUp { cleanUpButton }
                         }

@@ -5,7 +5,7 @@ name: CI
 # without the GitHub CLI) can read them with:  git fetch origin ci-logs && git show origin/ci-logs:SUMMARY.md
 on:
   push:
-    branches-ignore: [ci-logs, "ci-verify-*"]
+    branches-ignore: [ci-logs, "ci-verify-*", "early-dmg*"]
   pull_request:
   workflow_dispatch:
 

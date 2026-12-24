@@ -1,0 +1,138 @@
+name: Early DMG
+
+# A download for before the Apple Developer account is ready: the Release app, ad-hoc signed and not notarized, so the
+# first open goes through System Settings › Privacy & Security › Open Anyway. Real license keys work, AI analysis is
+# left out (KIPPLE_NO_AI), and its version is below 1.0.0, so the signed release arrives as an update.
+#
+# Push to the branch `early-dmg`:
+#   1. An ordinary commit builds and tests the DMG and puts it, with logs and pictures, on the branch `early-dmg-out`.
+#   2. A commit with [publish] in its message publishes exactly that DMG as the release `early-<version>`: the site's
+#      Download button (releases/latest/download/Kipple.dmg) then serves it. The signed v1.0.0 takes its place by itself.
+on:
+  push:
+    branches: [early-dmg]
+
+permissions:
+  contents: write
+
+env:
+  VERSION: "0.9.0"
+  BUILD_NUMBER: "900"
+
+jobs:
+  build:
+    if: ${{ !contains(github.event.head_commit.message, '[publish]') }}
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen create-dmg
+
+      - name: Unit tests
+        run: |
+          set -o pipefail
+          mkdir -p out
+          swift test --package-path KippleCore 2>&1 | tail -5 | tee out/tests.txt
+
+      - name: Build
+        run: |
+          xcodegen generate
+          xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build/Early \
+            CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO \
+            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) KIPPLE_NO_AI' \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" build > out/build.log 2>&1 \
+            || { grep -E 'error:' out/build.log | sort -u | head -50; exit 1; }
+          APP=build/Early/Build/Products/Release/Kipple.app
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          lipo -archs "$APP/Contents/MacOS/Kipple" | tee out/archs.txt
+          grep -q arm64 out/archs.txt && grep -q x86_64 out/archs.txt
+
+      - name: Disk image
+        run: |
+          mkdir -p build/dmg && cp -R build/Early/Build/Products/Release/Kipple.app build/dmg/
+          tiffutil -cathidpicheck scripts/dmg/background-early.png scripts/dmg/background-early@2x.png -out build/background.tiff
+          if create-dmg --volname "Kipple" --background build/background.tiff --window-pos 200 120 --window-size 600 400 \
+              --icon-size 112 --icon "Kipple.app" 150 190 --hide-extension "Kipple.app" \
+              --app-drop-link 450 190 --no-internet-enable out/Kipple.dmg build/dmg; then
+            echo "window: drag to Applications, with the first-open steps" | tee out/dmg.txt
+          else
+            rm -f out/Kipple.dmg
+            ln -s /Applications build/dmg/Applications
+            hdiutil create -volname "Kipple" -srcfolder build/dmg -ov -format UDZO out/Kipple.dmg
+            echo "window: plain" | tee out/dmg.txt
+          fi
+
+      # The file people get: mounted, dragged to Applications, opened.
+      - name: Open the app from the finished DMG
+        run: |
+          set -euo pipefail
+          hdiutil verify out/Kipple.dmg
+          hdiutil attach out/Kipple.dmg -mountpoint /tmp/kipple-dmg -nobrowse
+          ls -la /tmp/kipple-dmg | tee -a out/dmg.txt
+          rm -rf /Applications/Kipple.app && cp -R /tmp/kipple-dmg/Kipple.app /Applications/
+          hdiutil detach /tmp/kipple-dmg
+          P=/Applications/Kipple.app/Contents/Info.plist
+          for k in CFBundleShortVersionString CFBundleVersion CFBundleIdentifier LSMinimumSystemVersion SUFeedURL KippleLicenseServer; do
+            echo "$k: $(/usr/libexec/PlistBuddy -c "Print :$k" "$P")"
+          done | tee out/app.txt
+          codesign -dv /Applications/Kipple.app 2>&1 | tee -a out/app.txt
+          defaults delete app.kipple.Kipple > /dev/null 2>&1 || true
+          open -a /Applications/Kipple.app
+          sleep 15
+          pid=$(pgrep -x Kipple) || { echo "::error::Kipple isn't running 15 s after opening"; exit 1; }
+          cpu=$(ps -o %cpu= -p "$pid" | tr -d ' ')
+          echo "running after 15 s, CPU ${cpu}%" | tee -a out/app.txt
+          awk -v c="$cpu" 'BEGIN { exit (c > 40) ? 1 : 0 }'
+          perl -e 'alarm 20; exec @ARGV' screencapture -x out/first-open.png || true
+          pkill -x Kipple || true
+
+      - name: Pictures of the screens that change without AI analysis
+        run: |
+          xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath build/DebugData \
+            CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO \
+            'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) DEBUG KIPPLE_NO_AI' build > out/build-debug.log 2>&1 \
+            || { grep -E 'error:' out/build-debug.log | sort -u | head -50; exit 1; }
+          mkdir -p out/screens
+          KIPPLE_RENDER_ONLY="02-,03-,04-,04b,04e,13,25-,25b,24b" KIPPLE_RENDER_SCREENSHOTS="$PWD/out/screens" \
+            perl -e 'alarm 420; exec @ARGV' build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple \
+            -ApplePersistenceIgnoreState YES > out/screens.log 2>&1
+          ls out/screens
+
+      - name: Hand over
+        if: always()
+        run: |
+          rm -f out/build-debug.log
+          tail -c 200000 out/build.log > out/b && mv out/b out/build.log || true
+          { echo "Kipple $VERSION ($BUILD_NUMBER) from ${GITHUB_SHA::7}: ${{ job.status }}"; [ -f out/Kipple.dmg ] && shasum -a 256 out/Kipple.dmg; } | tee out/RESULT.txt
+          cd out
+          git init -q -b early-dmg-out
+          git add -A
+          git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "Early DMG from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" early-dmg-out
+
+  publish:
+    if: ${{ contains(github.event.head_commit.message, '[publish]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the tested DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch -q origin early-dmg-out
+          git show FETCH_HEAD:RESULT.txt | tee result.txt
+          grep -q ': success$' result.txt || { echo "::error::The last build didn't pass"; exit 1; }
+          git show FETCH_HEAD:Kipple.dmg > Kipple.dmg
+          [ "$(sha256sum Kipple.dmg | cut -d' ' -f1)" = "$(grep Kipple.dmg result.txt | cut -d' ' -f1)" ]
+          TAG="early-$VERSION"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" Kipple.dmg --clobber
+          else
+            gh release create "$TAG" Kipple.dmg --latest --target "$GITHUB_SHA" \
+              --title "Kipple $VERSION (early version)" --notes-file "docs/release-notes/$TAG.md"
+          fi

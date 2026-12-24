@@ -50,9 +50,9 @@ struct UnknownFoldersSection: View {
                 VStack(spacing: 0) {
                     ForEach(rows) { row in
                         UnknownFolderRowView(row: row, largest: largest)
-                        Divider().padding(.leading, 70)
+                        if AIServices.isOffered || row.id != rows.last?.id { Divider().padding(.leading, 70) }
                     }
-                    AskAIStrip(allAnswered: rows.allSatisfy { $0.aiCulpritID != nil })
+                    if AIServices.isOffered { AskAIStrip(allAnswered: rows.allSatisfy { $0.aiCulpritID != nil }) }
                 }
                 .card(padding: 0)
             }

@@ -747,7 +747,7 @@ final class AppModel {
             pendingKey = key
             sheet = .license
         case "redeem":
-            guard let code = value("code") else { return }
+            guard AIServices.isOffered, let code = value("code") else { return }
             sidebarSelection = .storage
             // Credits belong to a Pro license: without one, say so first, and carry on to the code once Pro is on.
             guard isPro else {
@@ -1290,7 +1290,7 @@ final class AppModel {
     /// out of credits → the credits sheet; then: a scan if there's none, the folders Kipple doesn't recognise, the
     /// AI's answers, merged into the list. `level`: Quick or Deep, the chosen one when nil.
     func runAIAnalysis(level: AILevel? = nil) {
-        guard !aiIsRunning, phase != .scanning, !isFixing else { return }
+        guard AIServices.isOffered, !aiIsRunning, phase != .scanning, !isFixing else { return }
         let level = level ?? aiLevel
         guard isPro else {
             needPro(Self.aiProReason) { [weak self] in self?.runAIAnalysis(level: level) }

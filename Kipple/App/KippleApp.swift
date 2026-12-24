@@ -52,11 +52,13 @@ struct KippleApp: App {
                     .keyboardShortcut("r")
                     .disabled(model.phase == .scanning || !model.hasSeenWelcome || model.isFixing || model.tidy.isBusy)
                 // The Storage screen's AI analysis button, from the menu bar (and so from the keyboard).
-                Button("AI Analysis") {
-                    model.sidebarSelection = .storage
-                    model.runAIAnalysis()
+                if AIServices.isOffered {
+                    Button("AI Analysis") {
+                        model.sidebarSelection = .storage
+                        model.runAIAnalysis()
+                    }
+                    .disabled(!model.canStartAIAnalysis || !model.hasSeenWelcome || model.needsAccessStep)
                 }
-                .disabled(!model.canStartAIAnalysis || !model.hasSeenWelcome || model.needsAccessStep)
             }
             CommandGroup(after: .windowList) {
                 OpenLogButton()

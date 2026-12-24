@@ -573,7 +573,10 @@ enum ScreenshotRenderer {
                  frames: [("10pct", sortAt(0.1)), ("30pct", sortAt(0.3)), ("50pct", sortAt(0.5)),
                           ("75pct", sortAt(0.75)), ("100pct", sortAt(1.0))]),
         ]
-        for film in films {
+        // KIPPLE_RENDER_ONLY="13-,25": only the screens whose names start with one of these.
+        let only = (ProcessInfo.processInfo.environment["KIPPLE_RENDER_ONLY"] ?? "").split(separator: ",").map(String.init)
+        func wanted(_ name: String) -> Bool { only.isEmpty || only.contains { name.hasPrefix($0) } }
+        for film in films where wanted(film.name) {
             let model = AppModel()
             film.setup(model)
             for frame in film.frames {
@@ -591,7 +594,7 @@ enum ScreenshotRenderer {
         }
 
         for (suffix, appearanceName) in [("light", NSAppearance.Name.aqua), ("dark", NSAppearance.Name.darkAqua)] {
-            for scene in scenes {
+            for scene in scenes where wanted(scene.name) {
                 log("\(scene.name)-\(suffix): model")
                 let model = AppModel()
                 scene.setup(model)

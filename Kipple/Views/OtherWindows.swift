@@ -261,7 +261,7 @@ struct SettingsView: View {
                 Text("Watcher")
             }
 
-            AISettingsSection(show: show)
+            if AIServices.isOffered { AISettingsSection(show: show) }
 
             Section {
                 LabeledContent {
@@ -274,7 +274,9 @@ struct SettingsView: View {
                 if !model.fullDiskAccess {
                     Button("Turn on Full Disk Access…") { show(.fullDiskAccess) }
                 }
-                Text("Your files never leave this Mac. Kipple goes online only for its license, updates, messages you send Daniel, and AI analysis when you turn it on and press it (folder names and sizes, never what's inside). No analytics, no account.")
+                Text(AIServices.isOffered
+                    ? "Your files never leave this Mac. Kipple goes online only for its license, updates, messages you send Daniel, and AI analysis when you turn it on and press it (folder names and sizes, never what's inside). No analytics, no account."
+                    : "Your files never leave this Mac. Kipple goes online only for its license, updates and messages you send Daniel. No analytics, no account.")
                     .font(.caption).foregroundStyle(Paper.muted)
             } header: {
                 Text("Privacy")
