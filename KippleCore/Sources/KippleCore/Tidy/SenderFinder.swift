@@ -20,7 +20,9 @@ enum SenderFinder {
 
         func add(_ name: String, _ points: Int, line: Int, atTop: Bool = false) {
             let key = normalized(name)
+            // "4778C" is a French trade code ("APE : 4778C - SARL au capital de ..."), "3M" and "1&1" are companies.
             guard name.count >= 2, name.count <= 45, key.count >= 2, key.contains(where: \.isLetter),
+                  key.filter(\.isLetter).count > 1 || key.filter(\.isNumber).count < 3,
                   !Classifier.isPaymentProcessor(name) else { return }
             candidates[key, default: Candidate(name: name, line: line)].note(points, atTop: atTop)
         }
@@ -31,7 +33,8 @@ enum SenderFinder {
             for match in legalForm.matches(in: line, range: NSRange(location: 0, length: ns.length)) {
                 let name = nameBefore(ns.substring(to: match.range.location))
                 guard !name.isEmpty else { continue }
-                let role = roleOfName(lines, line: i, before: ns.range(of: name).location)
+                // "Rechnungsempfänger Meier GmbH" in one line: the label was taken for a part of the name.
+                let role = startsWithBuyerWord(name) ? .buyer : roleOfName(lines, line: i, before: ns.range(of: name).location)
                 var points = 2
                 if role == .buyer {
                     points = -3
@@ -115,8 +118,8 @@ enum SenderFinder {
     ]
     private static let sellerWords = [
         "sold by", "seller", "vendor", "supplier", "service provider", "from", "payable to", "in favor of", "in favour of", "issued by",
-        "payment received by", "verkäufer", "rechnungssteller", "leistungserbringer", "zahlungsempfänger", "vendeur", "fournisseur",
-        "émetteur", "vendedor", "proveedor", "emisor", "venditore", "fornitore", "leverancier", "verkoper", "employer", "landlord",
+        "payment received by", "verkäufer", "rechnungssteller", "rechnungsersteller", "leistungserbringer", "zahlungsempfänger",
+        "vendeur", "fournisseur", "émetteur", "vendedor", "proveedor", "emisor", "venditore", "fornitore", "leverancier", "verkoper", "employer", "landlord",
     ]
     private static let holderWords = [
         "account holder", "account name", "beneficiary", "kontoinhaber", "titulaire du compte", "titular de la cuenta", "intestatario",
@@ -186,6 +189,11 @@ enum SenderFinder {
             if let role = lines[above].count < 90 ? found.first : found.last { return role }
         }
         return nil
+    }
+
+    private static func startsWithBuyerWord(_ name: String) -> Bool {
+        let match = roleWords.firstMatch(in: name, options: .anchored, range: NSRange(location: 0, length: (name as NSString).length))
+        return match.map { $0.range(at: 1).location != NSNotFound } ?? false
     }
 
     /// The name in front of a legal form: up to five words back, as long as they look like part of a name.

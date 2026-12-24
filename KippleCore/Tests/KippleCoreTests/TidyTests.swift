@@ -325,6 +325,11 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(sender("Anna Keller", "18 Mill Lane", "Your electricity bill", "Western Power", "www.westernpower.com"), "Western Power")
         XCTAssertEqual(sender("Factuur 77", "IBAN : FR76 101", "Titulaire du compte : ROMARINE"), "Romarine")
         XCTAssertNil(sender("Bank statement", "Account holder: Anna Keller", kind: .bankStatement), "that's the reader")
+        XCTAssertEqual(sender("+33 4 50 44 68 99 Au bon moulin SARL - 1242 chemin de l'olive - 84340 Malaucène", "http://www.aubonmoulin.fr",
+                              "TVA : FR11999999998 - APE : 4778C - SARL au capital de 120 000,00 €", "Facture FA-2017-0010"),
+                       "Au bon moulin", "4778C is the trade, not the company")
+        XCTAssertEqual(sender("Rechnungsempfänger Kunden AG Mitte", "Rechnungsersteller", "Lieferant GmbH", "Lieferantenstraße 20",
+                              "Rechnungsnummer 471102"), "Lieferant")
         XCTAssertNil(sender("INVOICE", "Invoice number 77", "Total due $96.00"))
         XCTAssertNil(sender("Factuuradres", "Meadow Bakery Ltd", "Factuur 12", "Totaal € 49,99"), "only the customer is named")
         XCTAssertNil(sender("RESIDENTIAL TENANCY AGREEMENT", "between Martin Hale (the Landlord) and Anna Keller (the Tenant).",
@@ -348,6 +353,11 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(day("Invoice Date:    Due Date:    Reference:\n03/20/2023    04/04/2023    CUSTREF123"), "2023-3-20",
                        "labels side by side: the first belongs to the first date")
         XCTAssertEqual(day("Due Date:    Invoice Date:\n04/04/2023    03/20/2023"), "2023-3-20")
+        XCTAssertEqual(day("Version 2.1 vom 24.03.2020\nBaurechnung Nr. 181301674 vom 25.04.2018\nLeistungsdatum: 06.03.2018"), "2018-4-25")
+        XCTAssertEqual(day("Paris, le 2/4/2024\nFacture n° F-2024-12 du 3/4/2024\nTotal 12,00 €"), "2024-4-3")
+        XCTAssertEqual(day("Datum: 15.03.2024\nMahnung\nRechnung Nr. 4711 vom 01.02.2024"), "2024-3-15", "the reminder's own date")
+        XCTAssertEqual(day("Stand: 10.02.2024\nNebenkostenabrechnung vom 01.01.2023 bis 31.12.2023"), "2024-2-10", "that's the time it covers")
+        XCTAssertEqual(day("Leeds, 5.3.2024\nRechnung gemäß Bestellung Nr. 77 vom 01.03.2024"), "2024-3-5", "that's the order")
     }
 
     /// A Dutch invoice got no date on a Mac set to English: macOS reads month names in the Mac's own language only.

@@ -66,6 +66,11 @@ enum DateFinder {
         let lines = before.components(separatedBy: .newlines)
         before = lines.last { !$0.allSatisfy(\.isWhitespace) } ?? ""
         let ns = before as NSString
+        if numberedHeading.firstMatch(in: before, range: NSRange(location: 0, length: ns.length)) != nil {
+            let end = NSMaxRange(range), after = text.substring(with: NSRange(location: end, length: min(8, text.length - end)))
+            if periodGoesOn.firstMatch(in: after, range: NSRange(location: 0, length: (after as NSString).length)) == nil,
+               reminder.firstMatch(in: text as String, range: NSRange(location: 0, length: text.length)) == nil { return 1 }
+        }
         guard let label = labels.matches(in: before, range: NSRange(location: 0, length: ns.length)).last else { return 0 }
         return label.range(at: 1).location != NSNotFound ? 1 : -1
     }
@@ -93,6 +98,20 @@ enum DateFinder {
         + "|leistungsdatum|bestelldatum|vervaldatum|orderdatum|leverdatum|échéance|date d'échéance|date de naissance|vencimiento|scadenza"
         + "|förfallodatum|termin płatności"
         + "))(?!\\w)", options: [.caseInsensitive])
+
+    /// "Rechnung Nr. 4711 vom 05.03.2018", "Facture n° 12 du 3/4/2024": the date right after the paper's own number. Only at
+    /// the start of a line, because "zu unserer Rechnung Nr. 4711 vom ..." is about another paper.
+    nonisolated(unsafe) private static let numberedHeading = NSRegularExpression.fixed(
+        "^\\s*[\\p{L}-]*(?:rechnung|rechnungskorrektur|gutschrift|facture|factuur|fattura|factura)\\s+"
+            + "(?:(?:(?:nr|no|num|n)\\.?\\s?[°º]?|nummer|numéro|número|#)?\\s*:?\\s*(?=\\S*\\d)\\S+\\s+)?(?:vom|du|van|del|de)\\s*$",
+        options: [.caseInsensitive])
+    /// "vom 01.01.2023 bis 31.12.2023" is the time the bill covers.
+    nonisolated(unsafe) private static let periodGoesOn = NSRegularExpression.fixed(
+        "^\\s*(?:[-–—]|(?:bis|au|tot|t/m|al|hasta)(?!\\w))", options: [.caseInsensitive])
+    /// A payment reminder names the invoice it's about, with that one's date. "Letzte Mahnung", but not "ohne weitere Mahnung".
+    nonisolated(unsafe) private static let reminder = NSRegularExpression.fixed(
+        "^\\s*(?:\\S+\\s)?(?:mahnung|zahlungserinnerung|relance|lettre de rappel|aanmaning|betalingsherinnering|sollecito|recordatorio de pago)",
+        options: [.caseInsensitive, .anchorsMatchLines])
 
     nonisolated(unsafe) private static let numericDate = NSRegularExpression.fixed(
         "(?<![\\w.,/-])(\\d{1,2})([./-])(\\d{1,2})\\2((?:19|20)\\d{2}|\\d{2})(?![\\w/-]|[.,]\\d)")
