@@ -1,0 +1,164 @@
+<!--
+{
+  "title": "Mac Disk Full and Can't Delete Files? Do This First",
+  "h1": "What do I do when my Mac is <span class=\"ac\">so full it won't delete files?</span>",
+  "description": "Copy what you can't lose before you restart. Then the steps that need the least space, in order, and the way back in if your Mac no longer starts.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 7,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Don't restart yet. First copy the files you can't lose to another disk, because a full Mac that still runs may not start again. Then make a little room: delete one big file you can download again, or old Time Machine snapshots in Disk Utility. After that, restart. If the Mac no longer starts, try safe mode. If that fails too, open Disk Utility in macOS Recovery, mount the volume called Data and delete the snapshots there.",
+  "facts": [
+    ["Before anything else", "Copy what you can't replace to another disk"],
+    ["Delete first", "One big file you can download again"],
+    ["If it won't start", "Safe mode, then Disk Utility in Recovery"],
+    ["Not now", "Erasing, reinstalling macOS, installing a cleaner"]
+  ],
+  "card": "What to save before you restart, what to delete first, and the way in through Recovery if your Mac no longer starts.",
+  "faq": [
+    { "q": "Are my files gone if the Mac won't start?", "a": "Probably not. macOS stops because it can't write anything new, and what was already on the disk is still there. In two of the reports linked above, the Mac started again as soon as there was room. Don't erase anything before you've tried to copy your files out." },
+    { "q": "Should I make a Time Machine backup first?", "a": "Not while the disk is full. Time Machine makes a snapshot on the Mac when it backs up, and in <a href=\"https://forums.macrumors.com/threads/time-machine-backup-filled-internal-disk.2412142/\">one report</a> the disk filled up during the first backup in a long time. Copy the important folders by hand. Run the backup as soon as there's room again." }
+  ],
+  "related": ["mac-storage-still-full-after-deleting-files", "delete-time-machine-local-snapshots", "why-is-system-data-so-big-on-mac", "mac-storage-full-but-cant-find-files"],
+  "checked": "On December 24, 2026, we read the steps and menu names in Apple's current articles and its guides for macOS 15, 26 and 27. Option-Command-Delete isn't in Apple's list of shortcuts, so that one comes from Macworld. We haven't filled a Mac to the last byte ourselves. What works and what fails then comes from people it happened to, between 2018 and 2024, and from Eclectic Light's tests on macOS 26.6.2, all linked in the text. We haven't run the Terminal commands in Recovery.",
+  "cta": { "h": "For later: what filled it?", "p": "Don't install anything while the disk is full, not even Kipple. Once your Mac has a few gigabytes free, it shows what's taking the space and what can go. Looking is free." }
+}
+-->
+<h2 id="where">Where are you stuck?</h2>
+<p>Finder may say "The operation can't be completed because the disk is full", even when you're trying to empty the Trash. Find your case here and go straight to it.</p>
+<div class="gtable"><table>
+<thead><tr><th>What your Mac does</th><th>Go to</th></tr></thead>
+<tbody>
+<tr><th>It runs, but won't delete, save or empty the Trash</th><td><a href="#running">What to do while it still runs</a></td></tr>
+<tr><th>It stops at the progress bar, or goes black after you log in</th><td><a href="#wontstart">Getting in when it won't start</a></td></tr>
+<tr><th>Even Recovery says there's no space left</th><td><a href="#nothing">When nothing can be deleted</a></td></tr>
+<tr><th>Files do get deleted, but the space doesn't come back</th><td><a href="/guides/mac-storage-still-full-after-deleting-files">What still holds deleted files</a></td></tr>
+<tr><th>There is space, but an app or update says there isn't</th><td><a href="/guides/mac-says-not-enough-disk-space-but-there-is">Why the numbers don't match</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="running">What should I do while the Mac still runs?</h2>
+<p>Go in this order. After each step, try the thing that failed. As soon as you can delete normally, keep going until you have <a href="#enough">enough room to be safe</a>. Leave the Mac on and plugged in.</p>
+<p class="gnote gwarn">Most pages tell you to restart first. We'd wait. <a href="https://sixcolors.com/post/2024/03/a-disk-so-full-it-couldnt-be-restored/">A full MacBook Pro in 2024</a> and <a href="https://forums.macrumors.com/threads/time-machine-backup-filled-internal-disk.2412142/">another one in 2023</a> were still running when their owners restarted them, and neither came back up normally.</p>
+<p><b>Is yours frozen?</b> If the pointer still moves, give it a few minutes. If nothing reacts, you have no choice: hold the power button for up to 10 seconds and turn the Mac on again. If it doesn't come up, go to <a href="#wontstart">the part for Macs that won't start</a>.</p>
+
+<h3>1. Stop what's filling it</h3>
+<p>Pause downloads, exports, game updates and a running Time Machine backup. Save open documents to an external disk if your own won't take them. Then quit every app you don't need. When memory runs short, macOS uses the disk instead, so this can give a little back.</p>
+
+<h3>2. Copy what you can't lose</h3>
+<p>This should work even with nothing free, because copying only reads from the full disk. One person in your spot moved <a href="https://news.ycombinator.com/item?id=39927311">everything onto a new SSD</a>, and it didn't seem to use any space on the Mac.</p>
+<ul>
+<li><b>With an external disk:</b> drag the folders onto it in Finder. Open a few of the copies to be sure.</li>
+<li><b>Without one:</b> send the most important files to a phone or another Mac with AirDrop, or upload them in the browser.</li>
+<li><b>Already safe:</b> anything you can open at iCloud.com on another device.</li>
+</ul>
+
+<h3>3. Send iCloud files back to iCloud</h3>
+<p><span class="v v-safe">Safe</span> In iCloud Drive in Finder, Control-click something big and choose <a href="https://support.apple.com/guide/mac-help/work-with-folders-and-files-in-icloud-drive-mchl1a02d711/mac"><b>Remove Download</b></a>. The file stays in iCloud, and you need the internet to open it again. We can't say if it works with nothing left at all. If it doesn't, move on.</p>
+
+<h3>4. Delete one big file</h3>
+<p><span class="v v-care">Can't be undone</span> Pick something you can get again, like an installer, a film or a game download. In Downloads, choose <b>View › as List</b> and click <b>Size</b> to bring the biggest to the top. Select one file, press <kbd>Option</kbd> <kbd>Command</kbd> <kbd>Delete</kbd> and confirm. That skips the Trash. You can also hold <kbd>Option</kbd> while you open the <b>File</b> menu and choose <a href="https://www.macworld.com/article/227017/how-to-delete-items-instantly-or-selectively-from-trash.html"><b>Delete Immediately</b></a>.</p>
+<p>Don't count on the Trash as a safety net right now. Eclectic Light, a site that has tested Mac disks for years, says that when space is low enough, macOS <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">deletes what you move there at once</a>.</p>
+<p><b>If the Trash won't empty,</b> open it, Control-click a single item and choose <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac"><b>Delete Immediately</b></a>. The name is the same in macOS 15, 26 and 27. One item may get through where <b>Empty</b> fails. That's worth a try, not a promise.</p>
+<p><b>If a file goes but the free space doesn't move,</b> stop deleting. A snapshot is probably holding it, and that's the next step.</p>
+
+<h3 id="snapshots">5. Delete old snapshots</h3>
+<p><span class="v v-care">Can't be undone</span> If you use Time Machine, this can bring back the most. A snapshot is a record of your disk at one moment, and it keeps the space of files you've deleted since. Your files as they are now aren't touched, and neither is your backup disk.</p>
+<ol>
+<li>Open Disk Utility. In the <b>View</b> menu, choose <b>Show All Devices</b>, then <b>Show APFS Snapshots</b>.</li>
+<li>Click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>. Stay away from <b>Erase</b>.</li>
+<li>In the list at the bottom, select the old ones whose names start with <code>com.apple.TimeMachine</code>. Control-click and choose <b>Delete</b>.</li>
+</ol>
+<p>Keep the newest if you can. If there's only one and it's big, delete it too: the next backup just takes longer. Missing a file from the last few days? Read <a href="/guides/delete-time-machine-local-snapshots#lose">what you lose with a snapshot</a> before you do this.</p>
+
+<h3>6. Now restart</h3>
+<p>Do this even if nothing above worked, but only when your files are copied. No way to copy them? Get an external disk first. The Mac can wait. A restart clears the memory macOS keeps on the disk, and lets go of deleted files an app still had open. That can be a lot: one owner of a 256 GB Mac mini goes <a href="https://eclecticlight.co/2025/07/24/beware-the-full-startup-disk/">from 17 GB free to as much as 40</a>.</p>
+<p>If you get back in and it's still full, start in <a href="#safe">safe mode</a> once. Then go back to step 4.</p>
+
+<h2 id="wontstart">What if the Mac won't start any more?</h2>
+<p>Being unable to start doesn't mean your files are gone. Do these in order, and stop when the Mac starts.</p>
+
+<h3 id="safe">1. Try safe mode</h3>
+<p><span class="v v-safe">Safe</span> It clears some caches and starts with less. Your files aren't touched.</p>
+<ul>
+<li><b>Apple silicon</b> (most Macs since late 2020)<b>:</b> hold the power button until the Mac is off. Then press and hold it again until you see "Loading startup options" or the <b>Options</b> icon. Select your disk, hold <kbd>Shift</kbd> and click <a href="https://support.apple.com/en-us/116946"><b>Continue in Safe Mode</b></a>.</li>
+<li><b>Intel:</b> turn it on and hold <kbd>Shift</kbd> right away, until you see the login window.</li>
+</ul>
+<p>Not sure which you have? Try the first way. If <b>Options</b> never shows up, yours is Intel.</p>
+<p>If you get in, wait a few minutes, copy your files and delete something big. Don't expect much from safe mode itself. In one test, free space <a href="https://eclecticlight.co/2026/09/08/what-does-safe-mode-do-and-when-to-use-it/">went from 136 to 341 MB</a>. If it doesn't start either, don't keep trying. Go on to Recovery.</p>
+
+<h3 id="recovery">2. Open Recovery and unlock your files</h3>
+<p><span class="v v-safe">Safe</span> Recovery is a small separate system. Opening it changes nothing on your disk.</p>
+<ol>
+<li><b>Apple silicon:</b> with the Mac off, hold the power button until you see the <b>Options</b> icon. Click it, then <b>Continue</b>. <b>Intel:</b> turn it on and hold <kbd>Command</kbd> <kbd>R</kbd> right away. Then <a href="https://support.apple.com/en-us/102518">choose your user and enter your password</a>.</li>
+<li>Open <b>Disk Utility</b> and choose <b>View › Show All Devices</b>.</li>
+<li>Click <b>Data</b> or <b>Macintosh HD - Data</b>. It's often grey, which means it's locked. Click <a href="https://www.howtogeek.com/728422/how-to-get-your-data-off-a-mac-that-wont-boot/"><b>Mount</b></a> at the top and enter your password. If the button says <b>Unmount</b>, it's open already.</li>
+</ol>
+<p>Don't skip the last step. Without it, snapshots can look empty or refuse to go. For one Mac owner whose safe mode failed too, <a href="https://forums.macrumors.com/threads/time-machine-backup-filled-internal-disk.2412142/">mounting Data first was the trick</a>.</p>
+<p>On macOS 26 and later, <a href="https://support.apple.com/en-us/123922">Recovery Assistant</a> may open by itself and look for known problems. You can let it try. To leave it, press <kbd>Command</kbd> <kbd>Q</kbd>.</p>
+
+<h3 id="copyout">3. No backup? Copy your files out now</h3>
+<p><span class="v v-safe">Safe</span> Do this before you delete anything. Pick what you have:</p>
+<ul>
+<li><b>Another Mac, and yours has Apple silicon.</b> Connect them with a USB, USB-C or Thunderbolt cable. In Recovery, choose <a href="https://support.apple.com/guide/mac-help/macos-recovery-a-mac-apple-silicon-mchl82829c17/mac"><b>Utilities › Share Disk</b></a>, select your disk and click <b>Start Sharing</b>. On the other Mac, open <b>Network</b> in Finder, double-click your Mac, click <b>Connect As</b>, choose <b>Guest</b> and click <b>Connect</b>.</li>
+<li><b>Another Mac, and yours is Intel.</b> Connect them with a Thunderbolt cable and start yours while holding <kbd>T</kbd>. It <a href="https://support.apple.com/guide/mac-help/transfer-files-mac-target-disk-mode-mchlp1443/mac">shows up on the other Mac like an external disk</a>.</li>
+<li><b>Only an external disk.</b> Connect it, quit Disk Utility and choose <b>Utilities › Terminal</b>. Type <code>ls /Volumes</code> to see what your disks are called. Then copy one folder at a time, with your own names in place of <code>Data</code>, <code>anna</code> and <code>Rescue</code>:</li>
+</ul>
+<pre><code>cp -Rv "/Volumes/Data/Users/anna/Documents" "/Volumes/Rescue"</code></pre>
+<p>The first path is what you copy, the second is where it goes. It lists each file as it's copied. Touch the trackpad now and then: one Mac <a href="https://mjtsai.com/blog/2021/05/16/big-sur-really-needs-real-free-space/">fell asleep after about 15 minutes of copying in Recovery</a>.</p>
+
+<h3 id="recsnap">4. Delete the snapshots in Disk Utility</h3>
+<p><span class="v v-care">Can't be undone</span> With Data mounted, choose <b>View › Show APFS Snapshots</b>. Delete the old ones as in <a href="#snapshots">the steps for a running Mac</a>, wait until they've left the list, then restart from the Apple menu.</p>
+<p>In two of the reports we read, this is what got the Mac going. A MacBook Pro started again after <a href="https://forums.macrumors.com/threads/time-machine-backup-filled-internal-disk.2412142/">one snapshot of 60 GB</a> was gone. An iMac needed it <a href="https://mjtsai.com/blog/2021/05/16/big-sur-really-needs-real-free-space/">three times in a few weeks</a>, and it worked each time.</p>
+
+<h3 id="terminal">5. No snapshots? Delete one file in Terminal</h3>
+<p class="gnote gwarn">Terminal has no Trash and no undo. Remove one file by its name, never a folder and never a line with <code>*</code> or <code>-rf</code> in it. Stay in Downloads or Movies. Desktop and Documents may be in iCloud, and what you delete there <a href="https://support.apple.com/en-us/109344">goes from your other devices too</a>.</p>
+<p>Choose <b>Utilities › Terminal</b>. Type one line at a time and press <kbd>Return</kbd>. First go to the folder with the users and list them:</p>
+<pre><code>cd "/Volumes/Data/Users"
+ls</code></pre>
+<p>If it says there's no such folder, type <code>ls /Volumes</code> and use the name you see there, for example <code>Macintosh HD - Data</code>. Now open your Downloads and list what's in it, biggest last:</p>
+<pre><code>cd "anna/Downloads"
+ls -lhrS</code></pre>
+<p>These lines change nothing. The size is in the middle of each row, such as <code>4.2G</code>. For folders it doesn't show what's inside. Pick one file you can do without and type its exact name in quotes:</p>
+<pre><code>rm -i "big-film.mp4"</code></pre>
+<p>Terminal asks whether to remove that file. Read the name, and type <code>y</code> only if it's the right one. Repeat until a few gigabytes are gone, then restart. Nothing big in Downloads? Type <code>cd ../Movies</code> and list again. If Terminal answers "No space left on device", go on with <a href="#nothing">the next part</a>.</p>
+
+<h2 id="nothing">What if nothing can be deleted, not even in Recovery?</h2>
+<p>It happens. On a MacBook Pro with 41 KB free, the Trash, Terminal and Disk Utility <a href="https://sixcolors.com/post/2024/03/a-disk-so-full-it-couldnt-be-restored/">all refused, and Terminal in Recovery did too</a>. These are the last things to try:</p>
+<ol>
+<li><b>Copy your files out</b> if you haven't, <a href="#copyout">as described above</a>. Everything below is safer once you have.</li>
+<li><b>Run First Aid once, then try again.</b> In Disk Utility in Recovery, select Data and click <b>First Aid</b>. It repairs errors and isn't meant to free space. But two people found that <a href="https://news.ycombinator.com/item?id=39927174">a stuck deletion went through</a> or <a href="https://news.ycombinator.com/item?id=39928317">deleting worked again</a> after a disk check.</li>
+<li><b>Erase and start over.</b> Everything on the Mac is gone after this, so only do it with a copy or backup you've opened and checked. The MacBook Pro above ended this way. Apple has the steps for <a href="https://support.apple.com/en-us/102506">Apple silicon</a> and <a href="https://support.apple.com/en-us/102639">Intel</a>.</li>
+</ol>
+<p>You may read that you can empty a file instead of deleting it, by writing nothing into it from Terminal. That's common advice for Linux servers. It didn't work for <a href="https://news.ycombinator.com/item?id=39937425">one person with a full Mac</a>, nor for <a href="https://news.ycombinator.com/item?id=39925820">another on macOS 10.14</a>, and we found nobody who got a full Mac going with it.</p>
+<h3>When should I stop and call Apple?</h3>
+<p>Stop if you have no copy and one of these is true:</p>
+<ul>
+<li>Data is missing in Disk Utility, or won't unlock with the right password.</li>
+<li>First Aid says it can't repair the disk.</li>
+<li>None of the ways to copy your files works.</li>
+</ul>
+<p>Tell <a href="https://support.apple.com/contact">Apple Support</a> at the start that you have no backup. Apple asks you to make one before a repair, because the disk <a href="https://support.apple.com/en-us/116942">may have to be erased or replaced</a>.</p>
+
+<h2 id="dont">What should I not do in a hurry?</h2>
+<ul>
+<li><b>Don't erase the disk as a first step.</b> It makes room by deleting everything you have.</li>
+<li><b>Don't reinstall macOS to make room.</b> It <a href="https://support.apple.com/en-us/102655">keeps your apps and files</a>, so it frees nothing, and it needs space itself. On the iMac above, <a href="https://mjtsai.com/blog/2021/05/16/big-sur-really-needs-real-free-space/">the installer refused</a>.</li>
+<li><b>Don't install a cleaner,</b> ours included. It has to be downloaded and unpacked, and that's what you have no room for.</li>
+<li><b>Don't delete by hand in <code>/System</code>, <code>/private/var</code> or a folder you don't know.</b> macOS works with those files, and a restart clears the temporary ones for you.</li>
+<li><b>Don't paste a command you can't read.</b> Fake "free up space" commands are <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">a known way to get malware onto a Mac</a>. The ones on this page only list, copy, or ask before they remove one file.</li>
+</ul>
+
+<h2 id="why">Why does deleting a file need space?</h2>
+<p>Because your Mac's disk has to note that the file is gone, and it writes that note in a new place before it lets go of the old one. That <a href="https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/APFS_Guide/Features/Features.html">protects your files if the Mac crashes</a> halfway. Apple once put the cost of deleting a file at <a href="https://developer.apple.com/videos/play/wwdc2019/419/">8 KB of writing</a>. It's tiny, but on a disk with nothing left, even that can fail.</p>
+
+<h2 id="enough">How much should I free so it doesn't happen again?</h2>
+<p>Get to about 15 GB today and 50 GB soon. Apple's storage guides give no number, and we found no Apple source for the "10 to 20 percent" many sites repeat. So here's what those two rest on:</p>
+<ul>
+<li><b>15 GB:</b> on a full test disk of 100 GB, macOS set itself <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">a goal of 14.8 GB</a> to get out of trouble.</li>
+<li><b>50 GB:</b> Eclectic Light calls this <a href="https://eclecticlight.co/2025/07/24/beware-the-full-startup-disk/">the absolute minimum</a>, and well over 100 GB better. On a 256 GB Mac that's hard. Get as close as you can.</li>
+</ul>
+<p>Don't wait for a warning. In that test it only came with about 1 GB left. In Finder, choose <b>View › Show Status Bar</b> and you'll see the free space at the bottom of every window.</p>
+<p>Once there's room, make a backup before you do anything else. Then watch for what fills the disk up again: a download that carries on by itself, new snapshots, memory, or iCloud fetching files back. If the free space drops while you do nothing, <a href="/guides/mac-storage-still-full-after-deleting-files#growing">something is still growing</a>.</p>
+<p>To find the cause, start with <a href="/guides/why-is-system-data-so-big-on-mac">what hides in System Data</a>, or with <a href="/guides/mac-storage-full-but-cant-find-files">where to look when you can't find the big files</a>. Kipple, a Mac app that shows what fills your disk and explains it, does this for free. It lists the biggest things by size, counts the Trash separately and shows Time Machine's snapshots by date. But install it afterwards, not now.</p>

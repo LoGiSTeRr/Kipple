@@ -100,7 +100,7 @@ docker system df</code></pre>
 <li><b>[]</b> means the data was written into the container itself. That's also inside Docker.raw, and even a plain <code>docker system prune</code> deletes it once the container is stopped.</li>
 </ul>
 <p>Did you start Postgres without <code><span class="opt">-v</span></code>? Then it's in a volume that has only a long code for a name. The image <a href="https://hub.docker.com/_/postgres">makes one by itself</a>.</p>
-<p class="gnote gwarn">Is the disk so full that Docker won't start? That's no reason to delete Docker.raw. Free a few gigabytes somewhere else, start Docker and clean up from there.</p>
+<p class="gnote gwarn">Is the disk so full that Docker won't start? That's no reason to delete Docker.raw. Free a few gigabytes somewhere else, start Docker and clean up from there. Here's <a href="/guides/mac-disk-full-cant-delete-files">where to find the first few gigabytes on a full Mac</a>.</p>
 
 <h2 id="backup">How do you save a database first?</h2>
 <p>With a dump: a text file the database writes itself, and that a newer version can read too. The container has to be running. For Postgres, with your container's name:</p>

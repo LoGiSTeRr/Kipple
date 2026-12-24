@@ -70,7 +70,7 @@
 <li><b>Package caches.</b> <code>npm cache clean <span class="opt">--force</span></code>, <code>uv cache prune</code> and <code>brew cleanup <span class="opt">-s</span> <span class="opt">--prune</span>=all</code>. The next install downloads again.</li>
 <li><b><code>node_modules</code> and <code>.venv</code> in projects you haven't opened for months.</b> <a href="#projects">Ask Git first</a>, then move them to the Trash and empty it.</li>
 </ol>
-<p>Steps 1 to 4 delete at once, without the Trash.</p>
+<p>Steps 1 to 4 delete at once, without the Trash. Is there no room left even for that? Here's <a href="/guides/mac-disk-full-cant-delete-files">what to do when a full Mac won't delete anything</a>.</p>
 <p>Leave the build files of today's project. We deleted them for a small app: the next build took 78 seconds instead of 4, and the folder was as big as before.</p>
 <p class="gnote gwarn">Don't paste <code>docker system prune <span class="opt">-a</span> <span class="opt">--volumes</span></code> because a post says it frees the most. <a href="#traps">It can take a database with it</a>.</p>
 
