@@ -113,7 +113,7 @@
 <p>Finder can't tell you which of your apps carry a certain code. This line in Terminal can. Put your ten characters in place of <code>UBF8T346G9</code>:</p>
 <pre><code>for app in /Applications/*.app; do codesign -dv "$app" 2>&amp;1 | grep -q "=UBF8T346G9" &amp;&amp; echo "$app"; done</code></pre>
 <p>It goes through your Applications folder, <a href="https://support.jamf.com/en/articles/11021267-locate-identifier-and-team-identifier">reads the signature of each app</a> (<code>codesign <span class="opt">-dv</span></code>), looks for the code in it (<code>grep</code>) and prints the apps that match (<code>echo</code>). It only reads, and it never opens Group Containers. An app listed here means the folder isn't a leftover. An empty answer is a hint, not proof, because apps in other places and small helpers aren't checked.</p>
-<p>If you still can't tell, leave the folder and read how to find out what an unknown folder is.</p>
+<p>If you still can't tell, leave the folder and read <a href="/guides/what-is-this-folder-on-my-mac">how to find out what an unknown folder is</a>.</p>
 
 <h2 id="can-you-delete-the-folder-of-an-app-you-removed">Can you delete the folder of an app you removed?</h2>
 <p>Yes, if nothing else from the same maker uses it. macOS won't do it for you: it creates these folders and, in Apple's words, <a href="https://developer.apple.com/documentation/foundation/filemanager/containerurl(forsecurityapplicationgroupidentifier:)">"never removes"</a> them. The trap is the sharing. Delete Word, and <code>UBF8T346G9.<wbr>Office</code> looks like a leftover, but Outlook still keeps your mail in it.</p>
