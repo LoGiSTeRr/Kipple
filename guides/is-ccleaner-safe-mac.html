@@ -1,0 +1,103 @@
+<!--
+{
+  "title": "Is CCleaner Safe for Mac, and Is It Any Good?",
+  "h1": "Is CCleaner safe for Mac, <span class=\"ac\">and is it any good?</span>",
+  "description": "The hacked CCleaner of 2017 was for Windows only. But old Mac versions had a security hole of their own. How to check yours, and what cleaning costs you.",
+  "cluster": "cleaners",
+  "pillar": false,
+  "order": 13,
+  "published": "2026-12-25",
+  "updated": "2026-12-25",
+  "answer": "Yes, if you have a current version. The tampered CCleaner of 2017 was for Windows only. But the Mac app had a hole of its own: up to version 1.18.30, a program on your Mac could use it to take full control. The researcher who found it says the latest versions no longer have it. Is it any good? Macworld counts it among the best free cleaners. But it gets few updates: we found one since October 2023. We make a rival to it.",
+  "facts": [
+    ["The hacked version of 2017", "Windows only"],
+    ["Hole in the Mac app", "Version 1.18.30 and older"],
+    ["Latest version", "2.11.194, from June 2026"],
+    ["Free version", "Clears caches, removes apps, finds duplicates"]
+  ],
+  "card": "Most of CCleaner's scandals were about Windows. Which ones concern a Mac, how to tell if you still have the old version with the hole, and what each part deletes.",
+  "faq": [
+    { "q": "Does CCleaner work on macOS 27?", "a": "The maker doesn't say so. <a href=\"https://www.ccleaner.com/ccleaner-mac\">Its product page</a> lists macOS 10.12 to 13, four versions behind, and <a href=\"https://www.ccleaner.com/ccleaner-mac/download\">its download page</a> just says 10.10 and above. The latest version, from June 2026, is older than macOS 27. It may still run. But a cleaner has to know where macOS keeps things, so ask the maker before you pay." },
+    { "q": "Is CCleaner in the Mac App Store?", "a": "No. Apple's search for Mac apps in the US store didn't find it on December 25, 2026. So an app there with a similar name is something else. CCleaner for Mac comes from the maker's own website, ccleaner.com." },
+    { "q": "Does CCleaner remove viruses from a Mac?", "a": "No. Macworld notes that it <a href=\"https://www.macworld.com/article/352988/ccleaner-review-macos.html\">leaves virus protection out</a>. Your Mac already <a href=\"https://support.apple.com/en-us/102445\">checks apps for known malware</a>. If you think something got through, <a href=\"/guides/is-mackeeper-safe#need\">there's a free scanner for that</a>." }
+  ],
+  "related": ["do-you-need-a-mac-cleaner", "is-mackeeper-safe", "is-onyx-safe-mac", "cleanmymac-alternatives"],
+  "checked": "We didn't install or run CCleaner, so nothing here is a test of ours. On December 25, 2026, we read its product page and its download page. We couldn't open its refund rules, privacy notice or help pages. The rest of what we say about the app comes from others: reports by Cisco Talos, Avast, Microsoft and Quarkslab, a 2022 announcement by CCleaner, Homebrew's records of its versions, and reviews. Two of those reviews are by makers of rival apps, and we say so where we use them. We make Kipple, which competes with CCleaner.",
+  "cta": { "h": "Want to look before you clean?", "p": "Kipple shows what fills your Mac and says what each thing is and what you'd lose. Looking is free, and you can delete most of it yourself." }
+}
+-->
+<h2 id="record">Which of the scandals were about the Mac?</h2>
+<p>Two of the seven below matter to you on a Mac: the hole in the old app, and stolen data of paying customers. The rest was about Windows, or never reached the app.</p>
+<div class="gtable"><table>
+<thead><tr><th>Year</th><th>Which system</th><th>What's on record</th></tr></thead>
+<tbody>
+<tr><th>2017</th><td>Windows</td><td><b>The hacked download.</b> From August 15 to September 12, the maker's own servers <a href="https://blog.talosintelligence.com/avast-distributes-malware/">gave out version 5.33 with malware inside</a>. Avast, the owner, counted 2.27 million users, and said that only two versions were hit, <a href="https://blog.avast.com/update-to-the-ccleaner-5.33.6162-security-incident">"Windows only"</a></td></tr>
+<tr><th>2018</th><td>Windows</td><td><b>Ads and usage data.</b> Version 5.43 had boxes for sharing usage data and showing offers, and <a href="https://www.itpro.com/security/32125/should-you-stop-using-ccleaner">you couldn't untick them without paying</a>. Pop-ups for a sale followed. Avast withdrew version 5.45 after protests. The Mac app was at <a href="https://github.com/Homebrew/homebrew-cask/commit/6a72aad5e78cd4787326e3519b7e9b41a2bf8375">version 1.15</a> then, and we found no such report about it</td></tr>
+<tr><th>2019</th><td>None</td><td><b>A break-in at Avast.</b> Avast believed that CCleaner was the target. It checked earlier versions and <a href="https://blog.avast.com/ccleaner-fights-off-cyberespionage-attempt-abiss">found none that had been changed</a></td></tr>
+<tr><th>2020</th><td>Windows</td><td><b>Microsoft's warning.</b> Its virus scanner flagged installers that <a href="https://www.microsoft.com/en-us/wdsi/threats/malware-encyclopedia-description?Name=PUA:Win32/PiriformBundler">offered Chrome or Avast along with CCleaner</a>. Microsoft called the extra apps legitimate, and you could decline them</td></tr>
+<tr><th>2023</th><td>Not said</td><td><b>Stolen customer data.</b> Phone numbers, email and billing addresses of <a href="https://techcrunch.com/2023/10/27/ccleaner-says-hackers-stole-users-personal-data-during-moveit-mass-hack/">people who had paid</a>, taken through a file transfer tool called MOVEit. The company spoke of less than 2% of users</td></tr>
+<tr><th>2025</th><td><b>Mac</b></td><td><b>The hole in the old Mac app.</b> <a href="https://blog.quarkslab.com/ccleaner_lpe_macos.html">Published by the security company Quarkslab</a>. More in <a href="#old">the next section</a></td></tr>
+<tr><th>2025, 2026</th><td>Windows</td><td><b>Two holes in the Windows app.</b> The <a href="https://nvd.nist.gov/vuln/detail/CVE-2025-3025">first</a> was fixed in version 6.36, the <a href="https://nvd.nist.gov/vuln/detail/CVE-2026-12410">second</a> in 7.10</td></tr>
+</tbody>
+</table></div>
+<p>The owner has changed too. CCleaner comes from Piriform, <a href="https://newsroom.gendigital.com/2017-07-19-Avast-acquires-Piriform,-maker-of-CCleaner">founded in London in 2004 and bought by Avast in July 2017</a>. Avast has belonged to the maker of Norton <a href="https://newsroom.gendigital.com/2022-09-12-NortonLifeLock-Completes-Merger-with-Avast">since September 2022</a>. That company is now called Gen Digital.</p>
+<p>Avast has a record of its own with data. In 2024 it settled for $16.5 million with the US consumer authority FTC, which said it had <a href="https://techcrunch.com/2024/02/22/ftc-bans-avast-selling-customers-sensitive-browsing-data/">sold what its users did on the web</a>. Avast disagreed with that account. The report is about Avast's own browser extensions, and doesn't say that CCleaner was part of it.</p>
+
+<h2 id="old">Do I still have the version with the hole?</h2>
+<p>Look at the number. In Finder, open Applications, click CCleaner once and press <kbd>⌘</kbd> <kbd>I</kbd>. If the version is 1.18.30 or lower, <a href="#remove">remove it</a> or replace it with the current one.</p>
+<p>CCleaner installs a small helper with administrator rights, so it can delete things you couldn't. Up to 1.18.30, <a href="https://blog.quarkslab.com/ccleaner_lpe_macos.html">that helper took orders from any program on the Mac</a>. So malware that had already got in could do whatever it liked. We found no report that anyone used this.</p>
+<p>The person who found it had kept the old version because they liked its look, and calls that a mistake. They say the latest versions no longer have this hole, but also that they didn't examine the new design.</p>
+<p><b>Deleted CCleaner years ago?</b> The helper sits outside the app, so dragging the app to the Trash leaves it behind. Check with <a href="#check">the last step below</a>.</p>
+
+<h2 id="good">Is it any good?</h2>
+<p>For caches, browsers and duplicates, yes, going by Macworld. In March 2025 it <a href="https://www.macworld.com/article/352988/ccleaner-review-macos.html">cleared 6.5 GB of caches and found 106 GB of duplicates</a> on its test Mac. In July 2026 Macworld named CCleaner and OnyX <a href="https://www.macworld.com/article/673271/best-mac-cleaner-tested-compared.html">the best options if you want a free cleaner</a>. It also finds the app dated, and no tool for beginners.</p>
+<p>Two things speak against it:</p>
+<ul>
+<li><b>It hardly moves.</b> Homebrew, a catalog many people install Mac apps from, has <a href="https://github.com/Homebrew/homebrew-cask/commit/5505da5e479371f2fdd4148ff7f5400d695f71ca">version 2.09 from October 2023</a>, and then nothing until <a href="https://github.com/Homebrew/homebrew-cask/commit/1e853ac784b6dd8e96b3ea56d77fd5d619fdd7d5">2.11 in June 2026</a>. <a href="https://www.ccleaner.com/ccleaner-mac/download">Its download page</a> names one change for that version: people in the EU can get out of the contract more easily.</li>
+<li><b>It may leave things behind when it removes an app.</b> That's what <a href="https://cleanmymac.com/blog/ccleaner-for-mac-review">the maker of CleanMyMac says</a>, a rival. The same review calls CCleaner safe.</li>
+</ul>
+
+<h2 id="price">What's free, and what does Pro cost?</h2>
+<p>The free version does the actual cleaning: <a href="https://www.ccleaner.com/ccleaner-mac">junk, duplicates, removing apps and the programs that start with your Mac</a>. For most people that's enough. Pro adds a search for blurry and similar photos, and it can clear the browser and empty the Trash by itself.</p>
+<p>Pro costs <a href="https://www.ccleaner.com/ccleaner-mac/download">$44.95</a>, as of December 25, 2026. The page doesn't say for how long. In March 2025 it was <a href="https://www.macworld.com/article/352988/ccleaner-review-macos.html">$39.95 a year for one Mac</a>, according to Macworld, so expect a plan that renews. Before you pay, find three things at the checkout: the price of the <b>second</b> year, how to stop the renewal, and how long you can get your money back.</p>
+
+<h2 id="lose">What would I lose if I clean with it?</h2>
+<p>Less than you may fear with caches, more than you may expect with cookies and photos. We don't know what's ticked when you open it, or whether deleted files go to the Trash. So open each list first, and plan as if everything is gone for good.</p>
+<div class="gtable"><table>
+<thead><tr><th>What it clears</th><th>What it costs you</th></tr></thead>
+<tbody>
+<tr><th>Trash</th><td><span class="v v-keep">Leave it</span> Everything you kept there until you're sure. Macworld found it among the things <b>Quick Clean</b> collects</td></tr>
+<tr><th>Cookies</th><td><span class="v v-care">Your call</span> You're signed out of websites. Have your passwords ready. Some web apps <a href="/guides/chrome-safari-taking-up-space-mac#difference">keep your work in the browser as well</a>, so save it first</td></tr>
+<tr><th>History</th><td><span class="v v-care">Your call</span> Pages you'd want to find again. If you clear it in Safari, it goes <a href="https://support.apple.com/guide/safari/clear-your-browsing-history-sfri47acf5d6/mac">from your iPhone too, with iCloud on</a>. We don't know if that also happens with CCleaner</td></tr>
+<tr><th>Autofill</th><td><span class="v v-care">Your call</span> What the browser fills in for you. In Chrome that's <a href="https://support.google.com/chrome/answer/2392709?hl=en">addresses and credit cards</a></td></tr>
+<tr><th>Caches, logs</th><td><span class="v v-care">Your call</span> Apps and pages are slower the first time, then the caches grow back. <a href="/guides/is-it-safe-to-delete-caches-on-mac">A few apps keep real work there</a></td></tr>
+<tr><th>Duplicates</th><td><span class="v v-care">Your call</span> Check which copy stays, and where. A copy in iCloud Drive <a href="/guides/does-deleting-duplicates-free-up-space-mac#icloud">also goes from your other devices</a></td></tr>
+<tr><th>Photos</th><td><span class="v v-care">Your call</span> Pro picks the best shot and <a href="https://newsroom.gendigital.com/2022-04-01-ccleaner-launches-next-gen-macos-cleaning-suite">suggests the others for deletion</a>. A blurry one may be the only one you have of somebody</td></tr>
+<tr><th>Apps</th><td><span class="v v-care">Your call</span> It points out apps you haven't opened for a while. Get your documents and license keys out first</td></tr>
+</tbody>
+</table></div>
+<p class="gnote gwarn">Make a backup before the first run. And give Full Disk Access only as long as you need it: an app that has it <a href="https://support.apple.com/en-us/149699">can read, change and delete all your files</a>, messages and photos included. You take it back in <b>System Settings › Privacy &amp; Security › Full Disk Access</b>.</p>
+
+<h2 id="need">Do I need it?</h2>
+<p>Your Mac already does part of this, and there's something free for the rest:</p>
+<ul>
+<li><b>The disk is full:</b> first <a href="/guides/find-large-files-on-mac">find the big files</a>. Caches are often the small part, and macOS <a href="/guides/do-you-need-a-mac-cleaner#macos">clears some by itself</a>.</li>
+<li><b>Cookies and history:</b> every browser can delete them, and <a href="/guides/chrome-safari-taking-up-space-mac#site">for a single website</a> as well, so you stay signed in everywhere else.</li>
+<li><b>Removing apps:</b> AppCleaner is free. It's in our list of <a href="/guides/cleanmymac-alternatives#jobs">free apps for each job</a>.</li>
+</ul>
+<p><b>CCleaner is a fair choice</b> if you want these jobs in one window for nothing, and you're willing to read the lists. If you'd like something that's updated more often, compare <a href="/guides/mac-cleaner-without-subscription">cleaners you pay for once</a>.</p>
+<p class="gnote"><b>We make Kipple,</b> a Mac app that shows what fills your disk and explains each thing, so read this page with that in mind. CCleaner's free version cleans. With Kipple only looking is free, and cleaning costs $27 once for one Mac. What you remove goes to the Trash, and the few things that can't go there say so first. Kipple doesn't clear cookies or history, has no malware scan and no uninstaller for an app's data. It's an early version and isn't signed by Apple yet.</p>
+
+<h2 id="remove">How do I cancel it and remove all of it?</h2>
+<ol>
+<li><b>Paid for Pro? Stop the renewal first.</b> Don't count on the plan ending when the app is gone. Start from the email you got when you paid, since it names the shop that charges you.</li>
+<li><b>Don't call a number from a forum.</b> When we searched for how to cancel, we got post after post on forums that have nothing to do with CCleaner, offering help with refunds.</li>
+<li><b>Use its own uninstaller.</b> Open CCleaner and choose <a href="https://mackeeper.com/blog/how-to-uninstall-ccleaner-on-mac/"><b>CCleaner › Uninstall CCleaner</b></a> in the menu bar at the top. Click <b>Continue</b> and follow the steps.</li>
+<li id="check"><b>Check what's left.</b> Open Terminal and paste this line. It lists everything with CCleaner in its name, and deletes nothing:</li>
+</ol>
+<pre><code>find ~/Library /Library /Users/Shared -maxdepth 2 -iname "*ccleaner*" 2>/dev/null</code></pre>
+<p>No answer means these folders hold nothing with that name. If there is one, open the folder with <b>Go › Go to Folder…</b> in Finder and drag the file to the Trash. These two belong to the helper, so remove them first and restart your Mac:</p>
+<pre><code>/Library/LaunchDaemons/com.piriform.ccleaner.CCleanerAgent.plist
+/Library/PrivilegedHelperTools/com.piriform.ccleaner.CCleanerAgent</code></pre>
+<p>The others are settings and caches, mostly in <code>~/Library/Application Support/CCleaner</code> and <code>/Users/Shared/CCleaner</code>. The names come from <a href="https://github.com/Homebrew/homebrew-cask/blob/HEAD/Casks/c/ccleaner.rb">Homebrew's own instructions for removing it</a> and from Quarkslab's report. Here's <a href="/guides/find-leftovers-of-deleted-mac-apps#start">how to find the helpers of other apps you've deleted</a>.</p>
+<p>Not sure whether you want it gone? Then do one thing today: look at the version number.</p>
