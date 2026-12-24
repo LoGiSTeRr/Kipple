@@ -108,7 +108,7 @@
 <p>What helped them, and <a href="https://apple.stackexchange.com/a/486537">two</a> <a href="https://apple.stackexchange.com/a/486673">others</a> on macOS 26, was to keep Spotlight out of that folder:</p>
 <ol>
 <li><b>Find the folder.</b> Leave the Mac alone for a few minutes, so mediaanalysisd gets going. Then open Terminal, enter the line below and your password, and wait a minute or two. It only looks. If the same folder comes up again and again, that's the one. Stop with <kbd>Control</kbd>-<kbd>C</kbd>.<pre><code>sudo fs_usage -w -f filesys mediaanalysisd | grep --line-buffered /Users/</code></pre></li>
-<li><b>Exclude it.</b> In <b>System Settings › Spotlight</b>, click <a href="https://support.apple.com/guide/mac-help/prevent-spotlight-searches-in-files-mchl1bb43b84/mac"><b>Search Privacy</b></a> and add the folder. Spotlight won't find anything in it any more.</li>
+<li><b>Exclude it.</b> In <b>System Settings › Spotlight</b>, click <a href="https://support.apple.com/guide/mac-help/prevent-spotlight-searches-in-files-mchl1bb43b84/mac"><b>Search Privacy</b></a> and add the folder. Spotlight won't find anything in it anymore.</li>
 <li><b>Restart the Mac.</b></li>
 </ol>
 <p>It can move on to the next folder, so you may have to do this twice. Good suspects are folders with screen recordings, camera videos, or thousands of small pictures that belong to a website or an app you're building.</p>
@@ -120,7 +120,7 @@
 <thead><tr><th>Idea</th><th>What it really does</th><th>Our advice</th></tr></thead>
 <tbody>
 <tr><th data-th="Idea">Quit it in Activity Monitor</th><td data-th="What it really does">macOS starts it again</td><td data-th="Our advice"><span class="v v-safe">Harmless</span> Helps for a moment</td></tr>
-<tr><th data-th="Idea">Turn off <b>Live Text</b><br><small>General › Language &amp; Region</small></th><td data-th="What it really does">You can't select text in pictures any more. Your Mac <a href="https://eclecticlight.co/2025/08/19/what-happens-to-images-when-you-disable-live-text/">still looks at pictures you open</a>, just less thoroughly</td><td data-th="Our advice"><span class="v v-care">Your call</span> If you never copy text from pictures</td></tr>
+<tr><th data-th="Idea">Turn off <b>Live Text</b><br><small>General › Language &amp; Region</small></th><td data-th="What it really does">You can't select text in pictures anymore. Your Mac <a href="https://eclecticlight.co/2025/08/19/what-happens-to-images-when-you-disable-live-text/">still looks at pictures you open</a>, just less thoroughly</td><td data-th="Our advice"><span class="v v-care">Your call</span> If you never copy text from pictures</td></tr>
 <tr><th data-th="Idea">Turn off Apple Intelligence</th><td data-th="What it really does">For <a href="https://news.ycombinator.com/item?id=45596596">one person in October 2025</a> it went quiet at once. macOS 27 <a href="/guides/apple-intelligence-storage-macos-27#switch">no longer has that switch</a></td><td data-th="Our advice"><span class="v v-care">Your call</span> On macOS 15 and 26</td></tr>
 <tr><th data-th="Idea">Switch it off with Terminal commands</th><td data-th="What it really does">Works only <a href="https://forums.macrumors.com/threads/com-apple-mediaanalysisd-taking-space.2446697/">while System Integrity Protection is off</a>. That protects macOS from being changed by malware</td><td data-th="Our advice"><span class="v v-keep">Don't</span></td></tr>
 </tbody>

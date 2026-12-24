@@ -55,7 +55,7 @@
   </header>
 
   <div class="gcols">
-  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#where">Where are the models, and how do you remove one?</a><a href="#again">Can you download a model again later?</a><a href="#ollama">How do you delete an Ollama model?</a><a href="#lm-studio">How do you delete a model in LM Studio?</a><a href="#hugging-face">How do you delete Hugging Face models?</a><a href="#comfyui">How do you delete ComfyUI models?</a><a href="#everything">How do you clear out a tool you don't use any more?</a><a href="#twice">Why do I have the same model more than once?</a><a href="#space">Why didn't the space come back?</a><a href="#questions">Common questions</a></nav>
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#where">Where are the models, and how do you remove one?</a><a href="#again">Can you download a model again later?</a><a href="#ollama">How do you delete an Ollama model?</a><a href="#lm-studio">How do you delete a model in LM Studio?</a><a href="#hugging-face">How do you delete Hugging Face models?</a><a href="#comfyui">How do you delete ComfyUI models?</a><a href="#everything">How do you clear out a tool you don't use anymore?</a><a href="#twice">Why do I have the same model more than once?</a><a href="#space">Why didn't the space come back?</a><a href="#questions">Common questions</a></nav>
 
   <article class="gbody">
     <div class="ganswer"><b>Short answer</b><p>Delete them in the tool that downloaded them: <code>ollama rm</code> for Ollama, My Models in LM Studio, <code>hf cache rm</code> for Hugging Face. ComfyUI has no button, so you move the file to the Trash. If you've stopped using a tool, its whole models folder can go to the Trash. Take only that folder: your chats, pictures or sign-in can be right next to it. Downloaded models can be downloaded again. Ones you made yourself can't.</p></div>
@@ -84,7 +84,7 @@
 <li>In Finder, choose <b>Go › Go to Folder…</b>, paste a path from the table and press <kbd>Return</kbd>. If Finder can't find it, that tool has nothing there.</li>
 <li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>.</li>
 </ol>
-<p>To see all hidden folders at once, choose <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). The same keys hide them again. Several of these tools share <a href="/guides/can-i-delete-dot-cache-folder-mac">the .cache folder</a>.</p>
+<p>To see all hidden folders at once, choose <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the period). The same keys hide them again. Several of these tools share <a href="/guides/can-i-delete-dot-cache-folder-mac">the .cache folder</a>.</p>
 <p>You may have picked another folder when you set the tool up. Ollama's app shows it in its settings, under <b>Model location</b>. LM Studio shows it in <b>My Models</b>.</p>
 
 <h2 id="again">Can you download a model again later?</h2>
@@ -123,7 +123,7 @@
 <ol>
 <li>In Terminal, type <code>hf cache ls</code>. It lists what's there, with sizes, and changes nothing.</li>
 <li>Type <code>hf cache rm</code>, a space and the name from the list, such as <code>hf cache rm model/<wbr>google/<wbr>gemma-3-1b-it</code>. It tells you how much it will delete and <a href="https://huggingface.co/docs/huggingface_hub/en/guides/manage-cache">asks first</a>. After that it's gone for good.</li>
-<li>Type <code>hf cache prune</code>. This clears broken downloads and data that no model uses any more. It asks as well.</li>
+<li>Type <code>hf cache prune</code>. This clears broken downloads and data that no model uses anymore. It asks as well.</li>
 </ol>
 <h3 id="hf-finder">Why does deleting a model's folder free almost nothing?</h3>
 <p>Because the data can be somewhere else. Finder shows a folder for each model, such as <code>models--google--gemma-3-1b-it</code>. But <a href="https://github.com/huggingface/huggingface_hub/releases/tag/v1.32.0">since September 2026</a> big files from new downloads are stored once, in a shared folder called <code>blobs</code> next to them. The model's own folder only points there. Move the model's folder to the Trash, and the gigabytes stay in <code>blobs</code>. If you've already done that, <code>hf cache prune</code> clears them.</p>
@@ -144,7 +144,7 @@
 <p>Take files from <code>models</code> only. <code>ComfyUI-Shared</code> as a whole also holds your <code>input</code> and <code>output</code> folders, with every picture you made. In the older app's folder, <a href="https://docs.comfy.org/installation/desktop/usage/migrate"><code>user</code> has your workflows</a>.</p>
 <p>If iCloud syncs your Documents folder, models in <code>Documents/<wbr>ComfyUI</code> use your iCloud storage as well, and deleting them there <a href="https://support.apple.com/en-us/109344">deletes them on all your devices</a>.</p>
 
-<h2 id="everything">How do you clear out a tool you don't use any more?</h2>
+<h2 id="everything">How do you clear out a tool you don't use anymore?</h2>
 <p>Models first, then the app. Dragging the app to the Trash leaves the models behind: <a href="https://docs.ollama.com/macos">Ollama</a> and <a href="https://docs.comfy.org/installation/desktop/install#uninstall-comfy-desktop">Comfy Desktop</a> both list their folders as something you remove yourself.</p>
 <ol>
 <li>Quit the tool. Ollama also has an icon in the menu bar: quit it there.</li>

@@ -55,7 +55,7 @@
   </header>
 
   <div class="gcols">
-  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#size">Is Docker.raw really as big as Finder says?</a><a href="#lose">What do you lose if you delete Docker.raw?</a><a href="#backup">How do you save a database first?</a><a href="#prune">What does each cleanup delete?</a><a href="#back">Why doesn't the space come back after a prune?</a><a href="#limit">Can you lower the limit or move the file?</a><a href="#done">What if you don't use Docker any more?</a><a href="#others">Which other disk files are there?</a><a href="#questions">Common questions</a></nav>
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#size">Is Docker.raw really as big as Finder says?</a><a href="#lose">What do you lose if you delete Docker.raw?</a><a href="#backup">How do you save a database first?</a><a href="#prune">What does each cleanup delete?</a><a href="#back">Why doesn't the space come back after a prune?</a><a href="#limit">Can you lower the limit or move the file?</a><a href="#done">What if you don't use Docker anymore?</a><a href="#others">Which other disk files are there?</a><a href="#questions">Common questions</a></nav>
 
   <article class="gbody">
     <div class="ganswer"><b>Short answer</b><p>Yes, but everything in Docker goes with it: all images, all containers and all volumes, so your local databases too. Docker makes a new, empty file the next time it starts. Check the real size first. Finder's list shows the limit, such as 64 GB or 1 TB, not the space the file takes. If it really is big, delete what you don't use inside Docker instead. The file then gets smaller by itself, usually within a few minutes.</p></div>
@@ -163,7 +163,7 @@ It was made <a href="https://hub.docker.com/r/docker/desktop-reclaim-space">for 
 <p>Lowering the limit is still worth it, because it keeps Docker from filling the Mac. The best moment is when you're starting over anyway. Raising it deletes nothing. That's what to do when Docker says "no space left on device" and your Mac has plenty.</p>
 <p>To move the file to another drive, click <b>Browse</b> next to <b>Disk image location</b>. If you drag it there in Finder, Docker <a href="https://docs.docker.com/desktop/troubleshoot-and-support/faqs/macfaqs/#how-do-i-move-the-file-to-a-bigger-drive">can lose track of it</a>. Update Docker first: version 4.92 fixed moves to another drive <a href="https://docs.docker.com/desktop/release-notes/#4920">that always failed</a>, and 4.98 those that <a href="https://docs.docker.com/desktop/release-notes/#4980">took longer than five minutes</a>.</p>
 
-<h2 id="done">What if you don't use Docker any more?</h2>
+<h2 id="done">What if you don't use Docker anymore?</h2>
 <p>Then all of it can go. But uninstall Docker before you delete the app. If you only drag the app to the Trash, <a href="https://eclecticlight.co/2024/08/05/what-are-all-those-containers/">macOS leaves its folder</a> with Docker.raw where it is.</p>
 <ol>
 <li>Save any database you want to keep. <a href="https://docs.docker.com/desktop/uninstall/">Uninstalling deletes</a> images, containers and volumes.</li>
