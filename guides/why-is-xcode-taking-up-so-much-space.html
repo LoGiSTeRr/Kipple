@@ -11,7 +11,7 @@
   "answer": "Because the app, 3 to 5 GB, is only a small part of it. The rest is simulators, build files, system files copied from your iPhone, and a copy of every app version you archived. Your Mac counts most of that as Developer or System Data. Start with iOS versions you no longer test on and the build files of old projects. You can get both back. Keep the archives of apps you've published: nobody can give you those again, not even Apple.",
   "facts": [
     ["Look first", "<b>Xcode › Settings › Components</b>, then <code>~/Library/Developer</code>"],
-    ["The app itself", "4.6 to 5 GB for each copy on our test Macs, with Xcode 16 and 26. The App Store lists <a href=\"https://apps.apple.com/us/app/xcode/id497799835\">3.2 GB</a> for 27.3"],
+    ["The app itself", "3.6 GB for Xcode 27 on our test Macs, 4.6 to 5 GB for Xcode 16 and 26. The App Store lists <a href=\"https://apps.apple.com/us/app/xcode/id497799835\">3.2 GB</a> for 27.3"],
     ["Comes back by itself", "Build files, previews and caches"],
     ["Never comes back", "Archives of your apps, and test data inside simulators"]
   ],
@@ -22,7 +22,7 @@
     { "q": "Do I need the Command Line Tools if I have Xcode?", "a": "Usually not. Xcode <a href=\"https://developer.apple.com/documentation/xcode/installing-the-command-line-tools\">comes with the same tools</a>, and Homebrew <a href=\"https://docs.brew.sh/Installation\">accepts either</a> when it builds something from source. But Terminal may be set to use them: <code>xcode-select -p</code> shows which it is. Apple's way to remove them is a command that skips the Trash, so for 1 to 2 GB we'd leave them." }
   ],
   "related": ["what-can-developers-delete-on-mac", "how-to-delete-old-ios-simulators", "can-i-delete-ios-devicesupport", "why-is-system-data-so-big-on-mac"],
-  "checked": "On test Macs with macOS 15.8 (Xcode 16.4) and macOS 26.7 (Xcode 26.6) we built a small app, deleted DerivedData, built it again, and measured time and size. We also measured each Xcode app on them. We have no test Mac with Xcode 27: its menus come from Apple's documentation and from people who use it, read on December 24, 2026, with Apple's release notes up to Xcode 27.3. What App Store Connect still offers comes from Apple's help for it, what flutter clean deletes from Flutter's source code. Our test Macs had no archives, previews or connected iPhones, so those parts, and what info.plist shows, rest on the sources linked. Apple's developer forum was read only as quoted in search results.",
+  "checked": "On test Macs with macOS 15.8 (Xcode 16.4) and macOS 26.7 (Xcode 26.6) we built a small app, deleted DerivedData, built it again, and measured time and size. We also measured each Xcode app on them. Of Xcode 27 we only measured the app, on a test Mac with macOS 27.0.1. Its menus come from Apple's documentation and from people who use it, read on December 24, 2026, with Apple's release notes up to Xcode 27.3. What App Store Connect still offers comes from Apple's help for it, what flutter clean deletes from Flutter's source code. Our test Macs had no archives, previews or connected iPhones, so those parts, and what info.plist shows, rest on the sources linked. Apple's developer forum was read only as quoted in search results.",
   "cta": { "h": "See which part of Xcode is the big one", "p": "Kipple shows build files by project, simulator versions, device support files and archives, each with its size and what it costs to remove. Looking is free." }
 }
 -->
@@ -41,7 +41,7 @@
 <caption>Sizes are from our test Macs or the reports linked here. They aren't typical values.</caption>
 <thead><tr><th>Part, and where it is</th><th>What it is</th><th>Can it go?</th></tr></thead>
 <tbody>
-<tr><th>Xcode<br>Applications</th><td>The app, 4.6 to 5 GB for each copy</td><td><span class="v v-care">Your call</span> A second one can go when no project needs it</td></tr>
+<tr><th>Xcode<br>Applications</th><td>The app, 3.6 to 5 GB for each copy</td><td><span class="v v-care">Your call</span> A second one can go when no project needs it</td></tr>
 <tr><th>Simulator versions<br><a href="/guides/what-is-assetsv2-on-mac"><code>/System/Library/AssetsV2</code></a></th><td>Whole copies of iOS and Apple's other systems, 8 to 11 GB each for iOS. Often the biggest part</td><td><span class="v v-safe">Safe</span> for versions you don't test on. Not in Finder: <a href="/guides/how-to-delete-old-ios-simulators">delete the version so it stays gone</a></td></tr>
 <tr><th>Simulated iPhones and iPads<br><code>~/Library/Developer/CoreSimulator</code></th><td>Your apps and test data, about 1.4 GB each after the first start</td><td><span class="v v-care">Your call</span> The test data doesn't come back</td></tr>
 <tr><th>DerivedData<br><code>~/Library/Developer/Xcode/DerivedData</code></th><td>Build files, one folder for each project</td><td><span class="v v-safe">Safe</span> Xcode <a href="#deriveddata">makes them again</a></td></tr>
