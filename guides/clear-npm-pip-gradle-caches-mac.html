@@ -21,7 +21,7 @@
     { "q": "Can I delete the whole .npm, .gradle, .m2 or .cargo folder?", "a": "<code>.npm</code>, yes: on our test Macs it held only caches and logs. The other three, no. They also hold settings, passwords or installed programs. Take only the folders named in the table." },
     { "q": "I don't write code. Why do I have these?", "a": "Probably because you once followed setup steps for an AI tool or an app, and they used Homebrew, npm or Python. You can clear everything marked Safe. If an AI app starts a helper with <code>npx</code> or <code>uvx</code>, it may have to download it again the next time, so be online." }
   ],
-  "related": ["what-can-developers-delete-on-mac", "why-is-xcode-taking-up-so-much-space", "can-i-delete-docker-raw-mac", "is-it-safe-to-delete-caches-on-mac"],
+  "related": ["what-can-developers-delete-on-mac", "can-i-delete-dot-cache-folder-mac", "can-i-delete-docker-raw-mac", "is-it-safe-to-delete-caches-on-mac"],
   "checked": "On test Macs with macOS 15.8 and 26.7 we ran the npm, pnpm, pip, uv and Homebrew commands and measured the sizes given here. The rest we haven't run: on December 24, 2026, we looked up each folder and command in the tool's current documentation or source code, including npm 12, pnpm 12, Yarn 4, Bun 1.5, Poetry 2.5, conda 26.11, Gradle 9.9 and Cypress 16. That deno clean takes your databases along, that Poetry's command leaves a folder behind, and that Maven and Gradle mark what you installed yourself comes from their source code.",
   "cta": { "h": "See which caches are big before you clear them", "p": "Kipple lists the caches of Homebrew, npm, Yarn, pip, Cargo, Gradle and others by size, next to Xcode, Docker, AI models and everything else on your disk. Looking is free." }
 }

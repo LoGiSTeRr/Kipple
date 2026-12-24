@@ -27,7 +27,7 @@
 }
 -->
 <h2 id="first">What do you clear first when you need space now?</h2>
-<p>Go down this list, skip what you don't have, and stop when there's enough room. None of it touches your code, and today's project still builds.</p>
+<p>Go down this list, skip what you don't have, and stop when there's <a href="/guides/how-much-free-space-should-a-mac-have">enough room</a>. None of it touches your code, and today's project still builds.</p>
 <ol>
 <li><b>An iOS version you don't test on.</b> In <b>Xcode › Settings › Components</b>, click the ⓘ next to it, then <b>Delete</b>. First check <a href="/guides/how-to-delete-old-ios-simulators#keep">which version your Xcode builds with</a>, and keep that one.</li>
 <li><b>Docker's build cache.</b> With Docker running, <code>docker builder prune -a</code> clears it and leaves your databases alone. The next image build is slower.</li>
@@ -45,7 +45,7 @@
 <caption>Measured on our test Macs, or by the people linked. None of these is a typical size.</caption>
 <thead><tr><th>Part, and where it is</th><th>How big</th><th>What it costs</th></tr></thead>
 <tbody>
-<tr><th>Old simulator versions<br><code>/System/Library/AssetsV2</code></th><td>8 to 11 GB each for iOS</td><td><span class="v v-safe">Safe</span> A download, if you ever need it again. Not in Finder: <a href="/guides/how-to-delete-old-ios-simulators#versions">use Xcode or its command</a></td></tr>
+<tr><th>Old simulator versions<br><a href="/guides/what-is-assetsv2-on-mac"><code>/System/Library/AssetsV2</code></a></th><td>8 to 11 GB each for iOS</td><td><span class="v v-safe">Safe</span> A download, if you ever need it again. Not in Finder: <a href="/guides/how-to-delete-old-ios-simulators#versions">use Xcode or its command</a></td></tr>
 <tr><th>Caches of npm, pip, uv, Homebrew<br><code>~/.npm</code>, <code>~/.cache/uv</code>, <code>~/Library/Caches</code></th><td>npm's was 574 MB after one new app. uv's <a href="https://simonwillison.net/2025/Jul/8/uv-cache-prune/">reached 63.4 GB</a> on one developer's Mac</td><td><span class="v v-safe">Safe</span> A slower install: 8 seconds instead of 5 in our test, more on home internet. <a href="/guides/clear-npm-pip-gradle-caches-mac#table">The command for each of 23 tools</a></td></tr>
 <tr><th>Xcode's build files<br><code>~/Library/Developer/Xcode/DerivedData</code></th><td>439 MB for one small app</td><td><span class="v v-safe">Safe</span> One slow build. Worth it only for <a href="/guides/why-is-xcode-taking-up-so-much-space#deriveddata">projects you no longer open</a></td></tr>
 <tr><th>Packages in old projects<br><code>node_modules</code>, <code>.venv</code></th><td>514 MB in an empty Next.js app, 1.11 GB with PyTorch</td><td><span class="v v-care">Your call</span> One install, if the project has <a href="/guides/clear-npm-pip-gradle-caches-mac#projects">the file that lists its packages</a></td></tr>
