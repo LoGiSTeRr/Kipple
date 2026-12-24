@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organize Your Mac's Downloads Folder Automatically</title>
+  <meta name="description" content="A free daily shortcut for macOS 26 and 27 that empties Downloads of anything older than 30 days, step by step, and what to do about names like document(3).pdf.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/organize-downloads-folder-automatically-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Organize Your Mac's Downloads Folder Automatically">
+  <meta property="og:description" content="A free daily shortcut for macOS 26 and 27 that empties Downloads of anything older than 30 days, step by step, and what to do about names like document(3).pdf.">
+  <meta property="og:url" content="https://kippleclean.app/guides/organize-downloads-folder-automatically-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/organize-downloads-folder-automatically-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I organize my Downloads folder automatically?","description":"A free daily shortcut for macOS 26 and 27 that empties Downloads of anything older than 30 days, step by step, and what to do about names like document(3).pdf.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/organize-downloads-folder-automatically-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/organize-downloads-folder-automatically-mac","articleSection":"Organizing files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I organize my Downloads folder automatically?","item":"https://kippleclean.app/guides/organize-downloads-folder-automatically-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I delete everything in my Downloads folder?","acceptedAnswer":{"@type":"Answer","text":"Your Mac won't miss any of it, because macOS keeps nothing it needs in there. You might, though. A ticket, a signed form or a photo somebody sent you may exist nowhere else. Take out what you'd miss, move apps you open from there to Applications, and put the rest in the Trash. Wait a week or two before you empty it."}},{"@type":"Question","name":"Does sorting Downloads free up space?","acceptedAnswer":{"@type":"Answer","text":"No. A file takes the same space in a tidy folder as in a messy one. Only deleting helps, and only once the Trash is empty and nothing else holds the file."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#organize">Organizing files</a></p>
+    <h1>How do I organize my Downloads folder <span class="ac">automatically?</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#ways">What are the free ways, and what does each one do?</a><a href="#first">What should I clear out before I automate?</a><a href="#shortcut">How do I make Downloads empty itself?</a><a href="#rules">Where do rules stop helping?</a><a href="#apps">Is an app worth paying for?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>For free, with the Shortcuts app. On macOS 26 and 27 a shortcut can run every day and move whatever is older than 30 days out of Downloads. On older versions, you run the same shortcut with a click. That keeps the folder short, but it won't tell you what document(3).pdf is. Names like that need someone to read the file: you, Finder's name suggestions on macOS 27, or an app that does it.</p></div>
+    <dl class="gfacts"><div><dt>Free and automatic</dt><dd>A daily shortcut, on macOS 26 and 27</dd></div><div><dt>Only looks tidier</dt><dd>Stacks, groups and Smart Folders. No file moves</dd></div><div><dt>What rules can't do</dt><dd>Tell you what's inside <code>document(3).<wbr>pdf</code></dd></div><div><dt>Before you start</dt><dd>Look through it once. Some files may exist only here</dd></div></dl>
+
+<h2 id="ways">What are the free ways, and what does each one do?</h2>
+<p>Only some of them move files. The others change how Downloads looks, and that may be all you're after.</p>
+<div class="gtable"><table>
+<thead><tr><th>Way</th><th>Moves files?</th><th>Runs by itself?</th><th>Which macOS</th></tr></thead>
+<tbody>
+<tr><th data-th="Way">Stack in the Dock, groups in Finder</th><td data-th="Moves files?">No</td><td data-th="Runs by itself?">Yes</td><td data-th="Which macOS">Any</td></tr>
+<tr><th data-th="Way">Browser asks where to save</th><td data-th="Moves files?">They never land in Downloads</td><td data-th="Runs by itself?">No, you answer each time</td><td data-th="Which macOS">Any</td></tr>
+<tr><th data-th="Way"><a href="#shortcut">A shortcut once a day</a></th><td data-th="Moves files?">Yes</td><td data-th="Runs by itself?">Yes</td><td data-th="Which macOS">26 and 27</td></tr>
+<tr><th data-th="Way">The same shortcut, with a click</th><td data-th="Moves files?">Yes</td><td data-th="Runs by itself?">No</td><td data-th="Which macOS">15 and older</td></tr>
+<tr><th data-th="Way"><a href="#older">Automator folder action</a></th><td data-th="Moves files?">Yes</td><td data-th="Runs by itself?">Yes, but it can miss downloads</td><td data-th="Which macOS">Any</td></tr>
+</tbody>
+</table></div>
+<p><b>To make it look tidier,</b> Control-click Downloads in the Dock, <a href="https://support.apple.com/guide/mac-help/use-folders-in-the-dock-mchl231f08fb/mac">show it as a stack and sort it by Date Added</a>. The newest files are then always one click away. In a Finder window, click the <a href="https://support.apple.com/guide/mac-help/sort-and-arrange-items-in-the-finder-on-mac-mchlp1745/mac">Group button</a> and choose <b>Kind</b>. A <a href="https://support.apple.com/guide/mac-help/create-or-change-a-smart-folder-on-mac-mchlp2804/mac">Smart Folder</a> can list every PDF that mentions your landlord, wherever it is. The files themselves stay where they were.</p>
+<p><b>To keep files from piling up at all,</b> let the browser ask. In Safari it's <b>Safari › Settings › General › <a href="https://support.apple.com/guide/safari/general-ibrw1072/mac">File download location</a></b>. In Chrome, go to <b>Settings › Downloads</b> and turn on <a href="https://support.google.com/chrome/answer/95759?hl=en&amp;co=GENIE.Platform%3DDesktop"><b>Ask where to save each file before downloading</b></a>. It's one more click per file, at the moment you still know what the file is. AirDrop <a href="https://support.apple.com/guide/mac-help/use-folders-in-the-dock-mchl231f08fb/mac">keeps using Downloads</a>. Safari's <b>Remove download list items</b> won't help here: it clears the list in Safari, not your files.</p>
+
+<h2 id="first">What should I clear out before I automate?</h2>
+<p>The things you're finished with. Otherwise they just get filed neatly.</p>
+<p class="gnote gwarn">Downloads can hold the only copy of something: a contract, a form you filled in, photos from a friend. Open what you don't recognize before you delete it. You can take files back out of the Trash until you empty it, and after that only from a backup.</p>
+<ol>
+<li>In Finder, choose <b>Go › Downloads</b>, then <b>View › as List</b>.</li>
+<li>Control-click the heading of a column and choose <b>Date Added</b>. Click that column to see what has been there longest.</li>
+<li>Click <b>Size</b> to bring the biggest files to the top.</li>
+<li>Go by this list:</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>In Downloads</th><th>Can it go?</th><th>Check first</th></tr></thead>
+<tbody>
+<tr><th data-th="In Downloads"><code>.dmg</code> and <code>.pkg</code> of apps you've installed</th><td data-th="Can it go?"><span class="v v-safe">Safe</span></td><td data-th="Check first">The app opens from Applications. Keep installers you paid for and can't download again. A <code>.dmg</code> can also be somebody's backup, so open the ones you don't know</td></tr>
+<tr><th data-th="In Downloads"><code>.zip</code> files you've unpacked</th><td data-th="Can it go?"><span class="v v-safe">Safe</span></td><td data-th="Check first">The unpacked folder is there and its files open</td></tr>
+<tr><th data-th="In Downloads">Names ending in (1) or (2)</th><td data-th="Can it go?"><span class="v v-care">Your call</span></td><td data-th="Check first">Open both. The number only means the name was taken: it can be a new version, or something else entirely. <a href="/guides/does-deleting-duplicates-free-up-space-mac">When deleting a double frees space</a></td></tr>
+<tr><th data-th="In Downloads">Papers, forms, tickets, photos</th><td data-th="Can it go?"><span class="v v-keep">Leave it</span></td><td data-th="Check first">Often there's no second copy</td></tr>
+</tbody>
+</table></div>
+<h3>What shouldn't be moved?</h3>
+<ul>
+<li>A download that isn't finished. Its name ends in <code>.download</code>, <code>.crdownload</code> or <code>.part</code>.</li>
+<li>Files a torrent app is still sharing. It looks for them where it saved them.</li>
+<li>Videos, music and photos you've used in a project. Many editing apps only remember where the file is, and show it as missing once it has moved.</li>
+<li>Documents you have open. Save and close them first.</li>
+</ul>
+<h3>Where should the new folders go?</h3>
+<p>Outside Documents and Desktop, if you want the files to stay on this Mac. With <b>Desktop &amp; Documents Folders</b> turned on, <a href="https://support.apple.com/guide/mac-help/store-files-in-icloud-drive-mchle5a61431/mac">both live in iCloud Drive</a>. Everything you sort into them gets uploaded and counts towards your iCloud storage, and <a href="https://support.apple.com/en-us/108047">only 5 GB of that is free</a>. Downloads isn't part of it.</p>
+
+<h2 id="shortcut">How do I make Downloads empty itself?</h2>
+<p>With one rule instead of ten: whatever is older than 30 days moves to a folder called Old Downloads. Nothing gets deleted, you don't have to think about file types, and this month's files stay where you expect them.</p>
+<p class="gnote gwarn">The first run moves everything older than 30 days at once, folders and apps included, and there's no undo button. So look at <a href="#first">what shouldn't be moved</a> first, and don't skip the dry run in step 4.</p>
+<ol>
+<li>In Finder, choose <b>Go › Home</b> and make a folder called Old Downloads, next to Downloads. Don't put it inside: a month later the shortcut would try to move the folder into itself.</li>
+<li>Open Shortcuts, click <b>+</b> and name the shortcut Empty Downloads.</li>
+<li>Search for these three actions and double-click each one, in this order:
+<ul>
+<li><a href="https://matthewcassinelli.com/actions/adjust-date/"><b>Adjust Date</b></a>: subtract 30 days from Current Date.</li>
+<li><a href="https://matthewcassinelli.com/actions/get-contents-of-folder/"><b>Get Contents of Folder</b></a>: choose Downloads, and leave Recursive off.</li>
+<li><a href="https://matthewcassinelli.com/actions/filter-files/"><b>Filter Files</b></a>: click <b>Add Filter</b> and set it to Creation Date, <a href="https://pizazoo.com/blog/auto-delete-screenshots/">is before, Adjusted Date</a>.</li>
+</ul></li>
+<li>For the dry run, add <b>Show Content</b> and click the play button. If macOS asks about access to the folder, choose <a href="https://support.apple.com/guide/shortcuts-mac/adjust-privacy-settings-apd961a4fc65/mac"><b>Always Allow</b></a>. You should now see only old files. If you see new ones, check the filter.</li>
+<li>Replace Show Content with <a href="https://matthewcassinelli.com/actions/move-file/"><b>Move File</b></a>, choose Old Downloads, and leave <b>Replace Existing Files</b> off. Run it once, and allow access again if it asks.</li>
+</ol>
+<p>That last switch matters more than it seems. Once <code>document.<wbr>pdf</code> has left Downloads, your browser can use the name again, and a month later a second <code>document.<wbr>pdf</code> arrives in Old Downloads. With Replace on, the new one can wipe out the old one. If Downloads ever stops emptying, run the shortcut by hand. If it says that <a href="https://forum.keyboardmaestro.com/t/move-and-replace-seems-broken-no-matter-how-you-script-it/31244">a file already exists</a>, rename one of the two.</p>
+<p>Files you unpack from a zip keep the date they were made, even if that was years ago. So the next run moves them, although you only unpacked them today. Look in Old Downloads if one is gone.</p>
+
+<h3>Let it run every day on macOS 27 Golden Gate</h3>
+<ol>
+<li>Open the shortcut, click <b>Edit</b>, then <b>Automation</b>, and choose <a href="https://support.apple.com/guide/shortcuts-mac/add-automations-apdfbdbd7123/mac"><b>Time of Day</b></a>. Pick a time when your Mac is usually on, and let it repeat daily.</li>
+<li>For the first days, <a href="https://support.apple.com/guide/shortcuts-mac/intro-to-automation-shortcuts-apd690170742/mac">a notification asks you</a> before it runs. Leave it like that until you trust it.</li>
+<li>Then click <b>Edit</b>, the ⓘ button and <b>Privacy</b>, and turn on <b>Allow Running When Locked</b>. In spite of the name, that's the switch that lets it run without asking.</li>
+</ol>
+<p class="gnote">If you use Apple Intelligence, you can skip the building. Click <b>+</b> and describe it, for example: <a href="https://www.engadget.com/2269315/how-to-use-macbook-shortcuts/">"Every Friday, move anything in my Downloads folder older than 30 days into a folder called Archive."</a> Read every step before the first run. In one early test, Shortcuts <a href="https://www.macscripter.net/t/changes-to-the-shortcuts-app-in-macos-golden-gate/77991">got the folder wrong</a>.</p>
+<h3>Let it run every day on macOS 26 Tahoe</h3>
+<p>Here an automation is a thing of its own. Click <b>Automation</b> in the sidebar, then <b>+</b>, choose <b>Time of Day</b>, and pick the shortcut you've made. <a href="https://appleworld.today/2025/10/how-to-create-automations-in-macos-tahoe/"><b>Run After Confirmation</b></a> asks first. Change it to <b>Run Immediately</b> once you trust it.</p>
+<h3 id="older">On macOS 15 Sequoia and older</h3>
+<p>Shortcuts can't start by itself there. Choose <a href="https://support.apple.com/guide/shortcuts-mac/run-a-shortcut-from-another-app-apd163eb9f95/mac"><b>File › Add to Dock</b></a> and click the shortcut once a week.</p>
+<p>Automator, which is <a href="https://support.apple.com/guide/automator/create-workflows-aut7cac58839/mac">still there in macOS 27</a>, can react to new files. Choose <b>File › New</b>, then <b>Folder Action</b>, pick Downloads, add <b>Filter Finder Items</b> and then <b>Move Finder Items</b>. We wouldn't count on it for Downloads. It may <a href="https://filearbor.com/blog/automatically-organize-files-mac">react to the unfinished download</a> and miss the finished one, and one person's folder action <a href="https://kolee.kr/blog/how-to-automatically-organize-files-mac-2026">switched itself off after an update, without a word</a>. Both reports come from people who sell sorting apps, as we do.</p>
+<h3>Why not sort each file the moment it lands?</h3>
+<p>You can, but then it's gone just when you want to open it. Once a file has moved, <a href="https://support.apple.com/guide/safari/download-items-from-the-web-sfri40598/mac">Safari's download list can't find it</a>. The trigger for it is called Folder, and it <a href="https://support.apple.com/en-us/125148">arrived with macOS 26</a>. It suits files you never open right away, and Six Colors shows <a href="https://sixcolors.com/post/2025/08/get-started-with-folder-automation-in-macos-tahoe/">how to build one, with the filter</a>. Apple's guide for macOS 27 doesn't mention it, so check whether your Mac offers it.</p>
+
+<h2 id="rules">Where do rules stop helping?</h2>
+<p>At files whose name says nothing. A simple rule knows a file's type, name, size and date. It doesn't know what the file is about. Here's what sorting by type does to four typical downloads:</p>
+<div class="gtable"><table>
+<caption>An example to show the idea, not a test.</caption>
+<thead><tr><th>What arrives</th><th>Where the rule puts it</th><th>Can you find it later?</th></tr></thead>
+<tbody>
+<tr><th data-th="What arrives"><code>Zoom.pkg</code></th><td data-th="Where the rule puts it">Installers</td><td data-th="Can you find it later?">Yes. You only need to know it's an installer</td></tr>
+<tr><th data-th="What arrives"><code>Screenshot <span class="opt">2026-11-13</span> at 09.12.41.png</code></th><td data-th="Where the rule puts it">Screenshots</td><td data-th="Can you find it later?">Yes, if you remember the day</td></tr>
+<tr><th data-th="What arrives"><code>IMG_4240.<wbr>HEIC</code></th><td data-th="Where the rule puts it">Pictures</td><td data-th="Can you find it later?">Yes, by looking through the pictures</td></tr>
+<tr><th data-th="What arrives"><code>document(3).<wbr>pdf</code>, your electricity bill</th><td data-th="Where the rule puts it">PDFs</td><td data-th="Can you find it later?">No. It's now one of 400 files in a folder called PDFs, and you'd have to open them one by one</td></tr>
+</tbody>
+</table></div>
+<p>So use rules for things you'll hardly look for again. The papers you will look for need a name that says who it's from and when. There are three free ways to get one:</p>
+<ul>
+<li><b>Type it while you save.</b> That's the real use of letting the browser ask.</li>
+<li><b>Let Finder suggest it, on macOS 27.</b> Turn on <a href="https://support.apple.com/guide/mac-help/rename-files-folders-and-disks-on-mac-mchlp1144/mac"><b>Suggest File Names</b></a> in <b>Finder › Settings</b>, select a file and press <kbd>Return</kbd>. It needs Apple Intelligence, which runs on <a href="https://support.apple.com/en-us/121115">any Mac with an M1 or newer</a>. For a whole folder at once, Finder only offers to replace text, add text or number the files.</li>
+<li><b>Have a shortcut ask Apple Intelligence.</b> The pieces exist on macOS 26 and 27: Get Text from PDF, <a href="https://support.apple.com/guide/shortcuts-mac/use-apple-intelligence-in-shortcuts-mchl91750563/mac">Use Model</a> and Rename File. It's a project for a rainy afternoon, and a model can misread a date or an amount. Practice on copies.</li>
+</ul>
+<p>There's more on <a href="/guides/rename-pdfs-by-content-mac">naming a pile of PDFs by what's in them</a>. And if you haven't decided which folders you want in the first place, start with <a href="/guides/how-to-organize-files-on-mac">a small set of folders for the whole Mac</a>.</p>
+
+<h2 id="apps">Is an app worth paying for?</h2>
+<p>Yes, if you'd rather not build shortcuts, or if most of your downloads are papers. If it's mostly installers and pictures, the free shortcut does enough. These two work with rules:</p>
+<div class="gtable"><table>
+<caption>From the makers' own pages, December 24, 2026. We haven't tested either app.</caption>
+<thead><tr><th></th><th><a href="https://www.noodlesoft.com/">Hazel 6</a></th><th><a href="https://flaviocopes.com/apps/folder-auto-sorter/">Folder Auto Sorter</a></th></tr></thead>
+<tbody>
+<tr><th>What decides</th><td data-th="Hazel 6">Rules you write: name, date, type, the site it came from, <a href="https://www.noodlesoft.com/manual/hazel/attributes-actions/attribute-reference/">words in the file</a></td><td data-th="Folder Auto Sorter">Rules you pick from menus: type, name, age</td></tr>
+<tr><th>Reads the file</th><td data-th="Hazel 6">Yes, scans too</td><td data-th="Folder Auto Sorter">No</td></tr>
+<tr><th>Gives new names</th><td data-th="Hazel 6">Yes, from a pattern you set up</td><td data-th="Folder Auto Sorter">No, it only numbers doubles</td></tr>
+<tr><th>Shows you first</th><td data-th="Hazel 6"><a href="https://www.noodlesoft.com/manual/hazel/work-with-folders-rules/create-edit-rules/preview-a-rule/">Which rule fits which file</a></td><td data-th="Folder Auto Sorter">Every move</td></tr>
+<tr><th>Undo</th><td data-th="Hazel 6"><a href="https://www.noodlesoft.com/manual/hazel/work-with-folders-rules/manage-rules/revert-a-file/">File by file</a></td><td data-th="Folder Auto Sorter">A whole sort</td></tr>
+<tr><th>Runs by itself</th><td data-th="Hazel 6">Yes, on any folder you add</td><td data-th="Folder Auto Sorter">Yes, while the app is open</td></tr>
+<tr><th>Price</th><td data-th="Hazel 6"><a href="https://www.noodlesoft.com/kb/hazel-6-faq/">$42 once</a>. Free for 14 days, and after that <a href="https://www.noodlesoft.com/manual/hazel/installation-setup/understand-evaluation-and-demo-modes/">for one folder with two rules</a></td><td data-th="Folder Auto Sorter">$19 once. No trial, but you can get a refund</td></tr>
+<tr><th>Right for</th><td data-th="Hazel 6">People who know what they want and like setting it up</td><td data-th="Folder Auto Sorter">A few simple rules with a preview</td></tr>
+</tbody>
+</table></div>
+<p class="gnote"><b>We make Kipple,</b> a Mac app that reads your files, then names and sorts them by what they say. That's why it's not in the table. Here are the same questions for Kipple. You don't write rules, and you can't. It has its own set of folders, such as Invoices, Receipts, Travel and Pictures, in a place you choose. It reads PDFs, scans, photos and Word files on your Mac. Invoices, tickets, contracts and similar papers get a new name if the old one says nothing, and <code>IMG_4240</code> gets the day the photo was taken. Other files are sorted under the name they had, and what Kipple can't place stays put. You see each change before it happens and can undo it later. Auto-tidy takes new files once they've been in Downloads for ten minutes, as long as Kipple is open. Previews are free. Sorting, renaming and Auto-tidy cost $27 once. Choose Hazel if you want a rule like "everything from my landlord goes to Flat", or want other folders watched too.</p>
+<figure><img src="/assets/guides/kipple-tidy-downloads.webp" alt="Kipple's Downloads view: twelve files on a desk, folders called Installers, Invoices, Archives and more below, and a list with each new name above the old one, for example document (20).pdf becoming Western Power invoice £84.20 2026-10-29.pdf" width="972" height="966" loading="lazy"><figcaption>Kipple with sample data. Each line shows the new name with the old one below it. At this point nothing has moved.</figcaption></figure>
+<p>Whichever way you choose, start with the ten biggest and the ten oldest files in Downloads today. If you're doing this because the disk is full, <a href="/guides/mac-storage-full-but-cant-find-files">look for the big things outside Downloads</a> first.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Can I delete everything in my Downloads folder?</summary><p>Your Mac won't miss any of it, because macOS keeps nothing it needs in there. You might, though. A ticket, a signed form or a photo somebody sent you may exist nowhere else. Take out what you'd miss, move apps you open from there to Applications, and put the rest in the Trash. Wait a week or two before you empty it.</p></details>
+      <details><summary>Does sorting Downloads free up space?</summary><p>No. A file takes the same space in a tidy folder as in a messy one. Only deleting helps, and only <a href="/guides/mac-storage-still-full-after-deleting-files">once the Trash is empty and nothing else holds the file</a>.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we read Apple's guides for Shortcuts, Finder, Safari and Automator on macOS 27, and its lists of what's new in Shortcuts 26 and 27. The shortcut is put together from Apple's guide and the action descriptions and walkthroughs linked in the text. On a test Mac with macOS 26.7 we found the actions and switches under these names, and saw that unzipped files keep their old date. We couldn't run the shortcut itself, because that Mac isn't signed in to iCloud. That's why it starts with a dry run. Apple doesn't document the date filter, or what Move File does when a name is taken. Prices and features of Hazel and Folder Auto Sorter come from their makers' pages, read the same day. We haven't tested either app. What we say about Kipple comes from its code.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See your Downloads with real names</b><p>Open Downloads in Kipple and you get a list: the old name, the new one and the folder each file would go to. Nothing moves until you click Sort, and looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/how-to-organize-files-on-mac"><b>How do I organize files on a Mac?</b><span>Start fresh in 15 minutes and leave the old pile where it is. Which folders to make, when to split one, and what a study of 296 people found.</span></a>
+      <a class="gcard" href="/guides/rename-pdfs-by-content-mac"><b>How do I rename PDFs by what's inside them?</b><span>Free in Finder on macOS 27, one by one. For a pile of invoices or scans: what works, how often the name was wrong in our test, and what to check before you trust a name.</span></a>
+      <a class="gcard" href="/guides/does-deleting-duplicates-free-up-space-mac"><b>Does deleting duplicates free up space on a Mac?</b><span>Copies made in Finder share their space. Which duplicates are worth deleting, and a two-minute test before you spend an evening on it.</span></a>
+      <a class="gcard" href="/guides/mac-storage-full-but-cant-find-files"><b>Why is my Mac's storage full when I can't find the files?</b><span>What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

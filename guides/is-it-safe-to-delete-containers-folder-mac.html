@@ -1,0 +1,103 @@
+<!--
+{
+  "title": "Is It Safe to Delete the Containers Folder on a Mac?",
+  "h1": "Is it safe to delete the <span class=\"ac\">Containers folder?</span>",
+  "description": "The Containers folder holds your apps' real data, not a cache. How to see which app fills it, what to clean instead, and which folders can go.",
+  "cluster": "safe",
+  "pillar": false,
+  "order": 4,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "No. The Containers folder isn't a cache. It holds your apps' real data, and sometimes the only copy: Stickies notes, virtual machines, a Word document you hadn't saved yet. If it's huge, find the app behind the space and clean up inside that app. The folders of apps you've already deleted can go to the Trash, after a look inside.",
+  "facts": [
+    ["Where it is", "<code>~/Library/Containers</code>"],
+    ["What it is", "Your apps' private data, one folder per app"],
+    ["Comes back?", "The folder does, empty. Your data doesn't"],
+    ["What can go", "Folders of apps you've deleted, once you've looked inside"]
+  ],
+  "card": "It looks like a cache and it isn't. How to find the app that fills it, what to clean instead and which folders can go.",
+  "faq": [
+    { "q": "Can I delete the folders that start with com.apple?", "a": "No, leave them. Many belong to parts of macOS that run in the background, and some hold your own things, like the notes in Stickies. Two things inside them are yours to clear, and both are in the table above: attachments you opened in Mail, and the photo analysis cache if it has grown huge. Never the whole folder." },
+    { "q": "Why does the same app show up several times?", "a": "An app's widgets, extensions and helpers each get a container of their own, and Finder can show them under the same or a similar name. Copy the pathname to tell them apart. They belong to one app, so keep them or remove them together." },
+    { "q": "Is this the same as a Docker container, or the container in Disk Utility?", "a": "No, three different things share the word. Docker containers are small systems that run inside Docker's disk file. The container in Disk Utility is the part of your disk that macOS and your files live in. <code>~/Library/Containers</code> is a folder with your apps' data." },
+    { "q": "If I reinstall an app I deleted, does my data come back?", "a": "Yes, if its container is still there: the reinstalled app <a href=\"https://fresh.ist/library/containers/\">picks up the same folder</a>. That's a good reason to keep the folder of an app you may want again. Once it's gone from the Trash, only what the app stored on a server or what's in your backup comes back." }
+  ],
+  "related": ["can-i-delete-group-containers-mac", "find-leftovers-of-deleted-mac-apps", "what-can-i-delete-from-mac-library-folder", "can-i-delete-docker-raw-mac"],
+  "checked": "On December 24, 2026, folder locations and privacy rules were checked against documentation from Apple (including the macOS 27 release notes), Microsoft, Docker and UTM. Where the makers publish nothing (Stickies, the photo and wallpaper caches, what's inside Data), the page relies on the listings and reports it links to; the newest listing is from macOS 27.2. The 87 MB was measured on a test Mac with macOS 15.8.3. No containers were deleted for this page, so your Mac may word its questions differently.",
+  "cta": { "h": "See which containers belong to apps you deleted", "p": "Kipple lists them with their size and the date they last changed, next to Docker's disk and the Mail attachments you opened. Looking is free." }
+}
+-->
+<h2>What is the Containers folder?</h2>
+<p>Containers is where each app gets a private folder of its own. Every app from the App Store works this way, and so do many of Apple's. macOS <a href="https://developer.apple.com/documentation/security/accessing-files-from-the-macos-app-sandbox">creates the folder</a> the first time an app opens, and from then on the app saves its settings, databases, downloads and sometimes your documents in it. The cache is one folder deep inside.</p>
+<p>Hundreds of folders in there is normal, and the number says nothing about the size. <a href="https://storagecleaner.dev/guides/library-containers-safe-to-delete">One Mac</a> had 661 of them in 339 MB, <a href="https://fresh.ist/library/containers/">another</a> had 764 in about 36 GB. A clean test Mac with macOS 15.8 had 87 MB in total. Most are tiny and a few are large, so look for those few.</p>
+<p>Group Containers, right next to it, is for data that several apps from one maker share, so it takes a different check before you <a href="/guides/can-i-delete-group-containers-mac">remove anything from Group Containers</a>. WhatsApp's photos and videos are in there, for example, and the place to <a href="/guides/whatsapp-taking-up-space-on-mac">make WhatsApp smaller</a> is WhatsApp itself.</p>
+
+<h2>Which app is taking the space?</h2>
+<p>Finder can show you, once it's set to add up folder sizes. Nothing in these steps changes or deletes anything.</p>
+<ol>
+  <li>In Finder, choose <b>Go › Go to Folder…</b>, type <code>~/Library/Containers</code> and press <kbd>Return</kbd>.</li>
+  <li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>.</li>
+  <li>Click the <b>Size</b> heading to put the biggest first. The sizes take a while to fill in.</li>
+  <li>Check whose folder it really is. Hold <kbd>Option</kbd>, Control-click the folder, choose <b>Copy "…" as Pathname</b> and paste it into a note. The last part is the real name.</li>
+</ol>
+<p>That last step matters because since macOS 11 Big Sur, Finder <a href="https://mjtsai.com/blog/2020/07/01/big-surs-hidden-containers-folder/">shows many of these folders under an app's name</a> instead of their own. The folder you see as "Stickies" is <a href="https://tinyapps.org/blog/stickies-missing-after-upgrade.html">really called</a> <code>com.apple.Stickies</code>: first the maker, then the app. A long code such as <code>EC171034-219A-…</code> is <a href="https://everywherefast.com/blog/mac-game-save-locations">an iPhone or iPad app</a> on a Mac with an Apple chip. If the name tells you nothing, search the web for it before you do anything else. Here's <a href="/guides/what-is-this-folder-on-my-mac#name">how to read names like these</a>.</p>
+<p class="gnote">Docker can look bigger than it is. Its disk is one file with a maximum size, and <a href="https://docs.docker.com/desktop/troubleshoot-and-support/faqs/macfaqs/">some tools show that maximum</a> instead of the space it really uses.</p>
+
+<h2>What should you clean instead?</h2>
+<p>Clean up inside the app whose folder is big: it knows what it can spare. These containers either grow large or hold something you can't get back.</p>
+<div class="gtable"><table>
+<thead><tr><th>Container</th><th>What's inside</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th>Docker<br><code>com.docker.docker</code></th><td>One disk file with all your images, containers and their databases</td><td><span class="v v-care">Your call</span> Remove what you don't use in Docker itself. <a href="/guides/can-i-delete-docker-raw-mac">Deleting the Docker.raw file</a> loses all of it.</td></tr>
+<tr><th>UTM<br><code>com.utmapp.UTM</code></th><td>Whole virtual machines, in Documents</td><td><span class="v v-keep">Leave it</span> Move or remove a machine in UTM. Removing one from its list <a href="https://docs.getutm.app/basics/actions/">deletes its data too</a>, unless you moved it elsewhere.</td></tr>
+<tr><th>Word, Excel, PowerPoint<br><code>com.microsoft.Word</code> …</th><td><a href="https://support.microsoft.com/office/recover-files-in-office-for-mac-6c6425b1-6559-4bbf-8f80-4f038402ff02">Rescue copies</a> of open documents, in case the app crashes</td><td><span class="v v-keep">Leave it</span> Open the app, then save or close what it recovered.</td></tr>
+<tr><th>Stickies<br><code>com.apple.Stickies</code></th><td>The notes themselves</td><td><span class="v v-keep">Leave it</span> Delete notes in Stickies.</td></tr>
+<tr><th>Mail<br><code>com.apple.mail</code></th><td>Copies of attachments you opened, in Data › Library › Mail Downloads. Mail <a href="https://support.apple.com/guide/mail/general-settings-cpmlprefgen/mac">removes one</a> when you delete its message, unless you edited or saved it</td><td><span class="v v-care">Your call</span> Move single files from Mail Downloads to the Trash, nothing else. A form you filled in may exist only here.</td></tr>
+<tr><th>Microsoft Teams<br><code>com.microsoft.teams2</code></th><td>Cache, settings and logs</td><td><span class="v v-safe">Safe</span> With Teams closed. The exception to the rule: <a href="https://learn.microsoft.com/en-us/troubleshoot/microsoftteams/teams-administration/clear-teams-cache">Microsoft's own steps</a> for clearing the cache delete this whole folder. The next start is slower.</td></tr>
+<tr><th>Photo analysis<br><code>com.apple.mediaanalysisd</code></th><td>What your Mac worked out about faces and objects in your photos, not the photos. Its cache sometimes runs wild: <a href="https://osxdaily.com/2025/01/08/com-apple-mediaanalysisd-cache-mac-storage-bloat-fix/">reports go from 15 to 140 GB</a></td><td><span class="v v-care">Your call</span> Only if it's huge, move what's in Data › Library › Caches to the Trash. Your Mac does that work again, and the folder can fill up again.</td></tr>
+<tr><th>Wallpaper<br><code>com.apple.wallpaper.agent</code></th><td>A full-size copy of every picture you've used as wallpaper. On macOS 26 they pile up, <a href="https://github.com/MMFoundation/WallpaperMachine/discussions/75">to 104 GB on one Mac</a> with an app that kept changing the picture</td><td><span class="v v-care">Your call</span> Switch to one still picture so nothing new is added. An Apple engineer calls deleting the copies by hand <a href="https://developer.apple.com/forums/thread/804419">unsupported and risky</a>. Apple's <a href="/guides/mac-wallpaper-videos-taking-up-space">moving wallpapers</a> are stored elsewhere.</td></tr>
+</tbody>
+</table></div>
+<p>If yours isn't in the table, look in the app's settings for storage, downloads or cache. If there's nothing there, quit the app and move what's in <b>Data › Library › Caches</b> of its container to the Trash. Apps usually rebuild that part, though <a href="/guides/is-it-safe-to-delete-caches-on-mac">some caches cost more to lose</a> than others. Leave everything around it alone.</p>
+
+<h2>Which files inside a container are your own?</h2>
+<p>Each container has a folder called <b>Data</b> that looks like a second home folder. Part of it is a doorway to your real one.</p>
+<div class="gtable"><table>
+<thead><tr><th>Inside Data</th><th>What it really is</th><th>If you delete something in it</th></tr></thead>
+<tbody>
+<tr><th>Desktop, Downloads, Movies, Music, Pictures</th><td>Links to <b>your own</b> folders, with a small arrow on the icon</td><td>It's gone from your real Desktop or Downloads</td></tr>
+<tr><th>Documents</th><td>Usually <b>the app's</b> folder, not your Documents</td><td>You lose what the app kept there, sometimes the only copy</td></tr>
+<tr><th>Library</th><td>The app's settings, databases and caches</td><td>Only Caches gets rebuilt</td></tr>
+</tbody>
+<caption>From a <a href="https://github.com/getcmdr/cmdr/issues/1852">folder listing on macOS 27.2</a> and <a href="https://eclecticlight.co/2024/08/05/what-are-all-those-containers/">Eclectic Light's look inside containers</a>.</caption>
+</table></div>
+<p class="gnote gwarn">So never open those linked folders to "clean up" inside a container. Moving a whole container to the Trash is different: the links go, your own files stay. What's in its Documents folder does go with it.</p>
+
+<h2>What happens if you delete the container of an app you still use?</h2>
+<p>The app opens as if you had just installed it. macOS makes a new, empty folder, and your settings, sign-ins and everything the app kept only on this Mac are missing from it. Whatever lives on a server comes back after you sign in. A sticky note, a virtual machine or an unsaved document doesn't.</p>
+<p>If you've just done this, don't empty the Trash and don't open the app. Open the Trash, select the folder and choose <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac"><b>File › Put Back</b></a>. If the Trash is already empty, only a backup has it: with Time Machine you can restore that one folder, with the app closed.</p>
+
+<h2>Can you delete containers of apps you no longer have?</h2>
+<p>Yes, and nothing else will do it for you: macOS <a href="https://eclecticlight.co/2024/08/05/what-are-all-those-containers/">doesn't remove a container</a> when you delete its app. Look inside first, because some of these folders hold work only that app could open.</p>
+<ol>
+  <li>Search for the app with Spotlight to be sure it's gone, and check for others from the same maker. A helper may still be in use.</li>
+  <li>Open its container, then <b>Data › Documents</b>. Copy out anything you'd miss. If the app held notes or projects and Documents is empty, they can be in <b>Library</b>, in a form only the app reads. Keep the folder then.</li>
+  <li>Drag that one folder to the Trash, never the Containers folder itself. macOS may ask for your password. If it refuses, leave the folder where it is.</li>
+  <li>Wait a week or two, then empty the Trash. That's when the space comes back, and it can't be undone.</li>
+</ol>
+<p>Matching hundreds of names by hand is slow. Kipple, a Mac app that explains what fills your disk, lists the containers whose app it can't find on your Mac and that haven't changed in three months. It needs Full Disk Access for this, never lists Apple's folders and selects nothing for you. Seeing the list is free, and Show in Finder takes you to each folder. A deleted app usually has <a href="/guides/find-leftovers-of-deleted-mac-apps">leftovers in other Library folders</a> too.</p>
+<figure><img src="/assets/guides/kipple-app-leftovers.webp" alt="Kipple's list of leftovers: one folder named com.oldvendor.photoeditor, last changed in February 2024, with nothing selected" width="660" height="629" loading="lazy"><figcaption>Leftovers in Kipple, with sample data. The date shows when anything inside last changed.</figcaption></figure>
+
+<h2>Why does macOS say "Operation not permitted" or ask about other apps' data?</h2>
+<p>It's protecting your containers, and nothing is broken. Finder can open them, other apps can't without your say. How they're stopped depends on your macOS:</p>
+<div class="gtable"><table>
+<thead><tr><th>macOS</th><th>When an app opens another app's container</th></tr></thead>
+<tbody>
+<tr><th>13 and earlier</th><td><a href="https://eclecticlight.co/2024/08/05/what-are-all-those-containers/">Only a few were protected</a>, such as Notes and Safari</td></tr>
+<tr><th>14 to 26</th><td>macOS asks: the app "would like to access data from other apps"</td></tr>
+<tr><th>27</th><td><a href="https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes">Refused without asking</a>, unless you allow it in <b>System Settings › Privacy &amp; Security</b></td></tr>
+</tbody>
+</table></div>
+<p>On macOS 14 to 26, think before you click <b>Allow</b>. According to <a href="https://developer.apple.com/documentation/security/accessing-files-from-the-macos-app-sandbox">Apple's documentation</a> it opens every app's container, not one, until the asking app quits. Say yes to a backup or disk app you opened yourself. Say no when you can't think of a reason.</p>
+<p>"Operation not permitted" is the same protection in Terminal. Don't fight it with <code>sudo</code>: on macOS 26.2, deleting one container <a href="https://github.com/maxgoedjen/secretive/issues/779">failed even with that and Full Disk Access</a>. Use Finder and the steps above. And if a disk app shows Containers as empty or tiny, it probably wasn't allowed to look.</p>
+<p>Containers is one folder of many in your Library. If it turns out not to be the big one, the next step is <a href="/guides/what-can-i-delete-from-mac-library-folder">checking the other Library folders</a>.</p>

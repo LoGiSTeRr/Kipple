@@ -541,53 +541,54 @@
     // Real-looking files with the names they really arrive with, and what Kipple reads inside them.
     const FOLDERS = [
       { id: "inv", name: "Invoices", c: "#86a9da", d: "#5a83bf" }, { id: "rec", name: "Receipts", c: "#e0bb73", d: "#bb924a" },
-      { id: "trv", name: "Travel", c: "#6dbaa9", d: "#3f9282" }, { id: "bank", name: "Bank", c: "#97bb93", d: "#6c956d" },
-      { id: "pho", name: "Photos", c: "#e8a387", d: "#c4785d" }, { id: "shot", name: "Screenshots", c: "#b0a3dd", d: "#8475bd" },
-      { id: "trash", name: "Trash", trash: true },
+      { id: "trv", name: "Travel", c: "#6dbaa9", d: "#3f9282" }, { id: "bank", name: "Bank statements", c: "#97bb93", d: "#6c956d" },
+      { id: "pho", name: "Pictures", c: "#e8a387", d: "#c4785d" }, { id: "shot", name: "Screenshots", c: "#b0a3dd", d: "#8475bd" },
+      { id: "inst", name: "Installers", c: "#c3b8a6", d: "#978b78" },
     ];
+    // Every new name follows the app's own rules (Namer in KippleCore), so the demo promises nothing Kipple doesn't do.
     const FILES = [
-      ["inv", "invoice", "#3f6fd6", "document (3).pdf", "Kitepost invoice · Oct 2026.pdf", "Invoice · Kitepost Hosting · $1,511.52", "$1,511"],
-      ["inv", "invoice", "#2f9e6e", "INV-20931.pdf", "Fernhill Studio invoice · Sep 2026.pdf", "Invoice · Fernhill Studio · €840.00", "€840"],
-      ["inv", "invoice", "#7b61d1", "download.pdf", "Northwind invoice · Nov 2026.pdf", "Invoice · Northwind Hosting · $96.00", "$96"],
-      ["inv", "invoice", "#e0873b", "invoice_final_v2.pdf", "Atlas Print invoice · Aug 2026.pdf", "Invoice · Atlas Print · $312.40", "$312"],
-      ["rec", "receipt", "", "receipt.pdf", "Corner Café receipt · 12 Nov.pdf", "Receipt · Corner Café · €14.80"],
-      ["rec", "receiptimg", "", "Scan 14.jpeg", "Hardware store receipt · 3 Nov.jpeg", "Receipt · Leroy Hardware · €62.15"],
-      ["rec", "receipt", "", "IMG_8812.HEIC", "Taxi receipt · 28 Oct.heic", "Receipt · Taxi · €23.00"],
-      ["trv", "pass", "#c0457a", "boarding_pass.pdf", "Indus Airways · Lisbon 16 Nov.pdf", "Boarding pass · Flight IA 482 · 16 Nov"],
-      ["trv", "ticket", "#2f9e6e", "e-ticket(1).pdf", "Train to Porto · 18 Nov.pdf", "Train ticket · Lisbon to Porto"],
-      ["trv", "booking", "", "confirmation.pdf", "Hotel Mirante booking · Nov.pdf", "Booking · Hotel Mirante · 3 nights"],
-      ["bank", "statement", "#1b7fa3", "statement.pdf", "Bank statement · Oct 2026.pdf", "Statement · October 2026"],
-      ["bank", "csv", "", "export.csv", "Card spending · Oct 2026.csv", "Spreadsheet · 214 card payments"],
-      ["pho", "photo", "beach", "IMG_4240.HEIC", "Beach at Cascais · 4 Nov.heic", "Photo · Cascais · 4 Nov 2026"],
-      ["pho", "photo", "dinner", "IMG_4251.HEIC", "Dinner with friends · 5 Nov.heic", "Photo · Lisbon · 5 Nov 2026"],
-      ["pho", "photo", "hills", "DSC0021.JPG", "Hike in Sintra · 21 Oct.jpg", "Photo · Sintra · 21 Oct 2026"],
-      ["pho", "photo", "city", "photo (2).jpg", "Porto at dusk · 18 Nov.jpg", "Photo · Porto · 18 Nov 2026"],
-      ["pho", "photo", "party", "IMG_4302.HEIC", "Ana's birthday · 9 Nov.heic", "Photo · Lisbon · 9 Nov 2026"],
-      ["pho", "photo", "flower", "IMG_4317.HEIC", "Garden flowers · 11 Nov.heic", "Photo · 11 Nov 2026"],
-      ["shot", "shot", "flight", "Screenshot 2026-11-13 at 09.12.41.png", "Flight status · 13 Nov.png", "Screenshot · Flight IA 482 is on time"],
-      ["shot", "shot", "order", "Screenshot 2026-11-09 at 22.10.03.png", "Order confirmation · 9 Nov.png", "Screenshot · Order #88213 confirmed"],
-      ["shot", "shot", "map", "Screen Shot (4).png", "Map to the venue.png", "Screenshot · A map with a pin"],
-      ["shot", "shot", "chat", "Screenshot 2026-10-30 at 18.44.10.png", "Wi-Fi password from Ana.png", "Screenshot · A chat with Ana"],
-      ["trash", "dmg", "", "GoogleChrome.dmg", "Already installed", "Installer · 230 MB · Chrome is installed", 0.23],
-      ["trash", "dmg", "", "Figma-124.1.dmg", "Already installed", "Installer · 410 MB · Figma is installed", 0.41],
-      ["trash", "zipf", "", "Xcode_16.2.xip", "Already installed", "Download · 7.2 GB · Xcode is installed", 7.2],
-      ["trash", "pkg", "", "Zoom.pkg", "Already installed", "Installer · 120 MB · Zoom is installed", 0.12],
-      ["trash", "dmg", "", "Slack-4.41.dmg", "Already installed", "Installer · 340 MB · Slack is installed", 0.34],
-      ["trash", "zipf", "", "Spotify.zip", "Already installed", "Installer · 900 MB · Spotify is installed", 0.9],
-      ["inv", "invoice", "#d9534f", "Invoice-0042.pdf", "Brightline invoice · Jul 2026.pdf", "Invoice · Brightline Design · $1,200.00", "$1,200"],
-      ["rec", "receipt", "", "receipt (1).pdf", "Pharmacy receipt · 6 Nov.pdf", "Receipt · Farmácia Central · €9.40"],
-      ["trv", "pass", "#3f6fd6", "BoardingPass_LH.pdf", "Lufthansa · Berlin 2 Dec.pdf", "Boarding pass · LH 1173 · 2 Dec"],
-      ["bank", "statement", "#6b4fbf", "Statement_Sep.pdf", "Bank statement · Sep 2026.pdf", "Statement · September 2026"],
-      ["pho", "photo", "beach", "IMG_4241.HEIC", "Beach at Cascais (2) · 4 Nov.heic", "Photo · Cascais · 4 Nov 2026"],
-      ["pho", "photo", "city", "IMG_4388.HEIC", "Lisbon rooftops · 14 Nov.heic", "Photo · Lisbon · 14 Nov 2026"],
-      ["pho", "photo", "hills", "IMG_4390.HEIC", "Sintra palace · 21 Oct.heic", "Photo · Sintra · 21 Oct 2026"],
-      ["pho", "photo", "dinner", "IMG_4412.HEIC", "Pastéis at Belém · 16 Nov.heic", "Photo · Belém · 16 Nov 2026"],
-      ["shot", "shot", "order", "Screenshot 2026-11-02 at 11.03.55.png", "Parcel tracking · 2 Nov.png", "Screenshot · Parcel on its way"],
-      ["shot", "shot", "chat", "Screenshot 2026-11-15 at 20.21.09.png", "Dinner plans with Rui.png", "Screenshot · A chat with Rui"],
-      ["trash", "dmg", "", "Discord.dmg", "Already installed", "Installer · 110 MB · Discord is installed", 0.11],
-      ["trash", "pkg", "", "Notion-3.2.pkg", "Already installed", "Installer · 190 MB · Notion is installed", 0.19],
+      ["inv", "invoice", "#3f6fd6", "document (3).pdf", "Kitepost invoice $1,511.52 2026-10-09.pdf", "Invoice · Kitepost Hosting · $1,511.52", "$1,511"],
+      ["inv", "invoice", "#2f9e6e", "INV-20931.pdf", "Fernhill Studio invoice €840.00 2026-09-14.pdf", "Invoice · Fernhill Studio · €840.00", "€840"],
+      ["inv", "invoice", "#7b61d1", "download.pdf", "Northwind Hosting invoice $96.00 2026-11-12.pdf", "Invoice · Northwind Hosting · $96.00", "$96"],
+      ["inv", "invoice", "#e0873b", "invoice_final_v2.pdf", "Atlas Print invoice $312.40 2026-08-21.pdf", "Invoice · Atlas Print · $312.40", "$312"],
+      ["rec", "receipt", "", "receipt.pdf", "Corner Café receipt €14.80 2026-11-12.pdf", "Receipt · Corner Café · €14.80"],
+      ["rec", "receiptimg", "", "Scan 14.jpeg", "Leroy Hardware receipt €62.15 2026-11-03.jpeg", "Receipt · Leroy Hardware · €62.15"],
+      ["rec", "receipt", "", "IMG_8812.HEIC", "Airport Taxi receipt €23.00 2026-10-28.HEIC", "Receipt · Airport Taxi · €23.00"],
+      ["trv", "pass", "#c0457a", "boarding_pass.pdf", "Indus Airways ticket 2026-11-16.pdf", "Boarding pass · Flight IA 482 · 16 Nov"],
+      ["trv", "ticket", "#2f9e6e", "e-ticket(1).pdf", "Atlantic Rail ticket 2026-11-18.pdf", "Train ticket · Lisbon to Porto"],
+      ["trv", "booking", "", "confirmation.pdf", "Hotel Mirante booking 2026-11-16.pdf", "Booking · Hotel Mirante · 3 nights"],
+      ["bank", "statement", "#1b7fa3", "statement.pdf", "Harbour Bank statement 2026-10-31.pdf", "Bank statement · Harbour Bank · October 2026"],
+      ["bank", "statement", "#2f9e6e", "document (20).pdf", "Northbank bank statement 2026-10-31.pdf", "Bank statement · Northbank · October 2026"],
+      ["pho", "photo", "beach", "IMG_4240.HEIC", "Beach 2026-11-04 at 18.22.05.HEIC", "Photo · 4 Nov 2026"],
+      ["pho", "photo", "dinner", "IMG_4251.HEIC", "Food 2026-11-05 at 20.41.17.HEIC", "Photo · 5 Nov 2026"],
+      ["pho", "photo", "hills", "DSC0021.JPG", "Mountains 2026-10-21 at 11.05.48.JPG", "Photo · 21 Oct 2026"],
+      ["pho", "photo", "city", "photo (2).jpg", "City 2026-11-18 at 17.48.30.jpg", "Photo · 18 Nov 2026"],
+      ["pho", "photo", "party", "IMG_4302.HEIC", "Birthday cake 2026-11-09 at 21.03.12.HEIC", "Photo · 9 Nov 2026"],
+      ["pho", "photo", "flower", "IMG_4317.HEIC", "Flowers 2026-11-11 at 10.14.26.HEIC", "Photo · 11 Nov 2026"],
+      ["shot", "shot", "flight", "Screenshot 2026-11-13 at 09.12.41.png", "Flight status screenshot 2026-11-13 at 09.12.41.png", "Screenshot · 13 Nov 2026"],
+      ["shot", "shot", "order", "Screenshot 2026-11-09 at 22.10.03.png", "Order confirmed screenshot 2026-11-09 at 22.10.03.png", "Screenshot · 9 Nov 2026"],
+      ["shot", "shot", "map", "Screen Shot (4).png", "Concert venue screenshot 2026-10-12 at 16.05.33.png", "Screenshot · 12 Oct 2026"],
+      ["shot", "shot", "flight", "Screenshot 2026-10-30 at 18.44.10.png", "Ferry timetable screenshot 2026-10-30 at 18.44.10.png", "Screenshot · 30 Oct 2026"],
+      ["inst", "dmg", "", "GoogleChrome.dmg", "GoogleChrome.dmg", "Installer · 230 MB"],
+      ["inst", "dmg", "", "Figma-124.1.dmg", "Figma-124.1.dmg", "Installer · 410 MB"],
+      ["inst", "zipf", "", "Xcode_16.2.xip", "Xcode_16.2.xip", "Installer · 7.2 GB", 7.2],
+      ["inst", "pkg", "", "Zoom.pkg", "Zoom.pkg", "Installer · 120 MB"],
+      ["inst", "dmg", "", "Slack-4.41.dmg", "Slack-4.41.dmg", "Installer · 340 MB"],
+      ["inst", "dmg", "", "Spotify.dmg", "Spotify.dmg", "Installer · 900 MB"],
+      ["inv", "invoice", "#d9534f", "Invoice-0042.pdf", "Brightline Design invoice $1,200.00 2026-07-30.pdf", "Invoice · Brightline Design · $1,200.00", "$1,200"],
+      ["rec", "receipt", "", "receipt (1).pdf", "Farmácia Central receipt €9.40 2026-11-06.pdf", "Receipt · Farmácia Central · €9.40"],
+      ["trv", "pass", "#3f6fd6", "BoardingPass_LH.pdf", "Lufthansa ticket 2026-12-02.pdf", "Boarding pass · LH 1173 · 2 Dec"],
+      ["bank", "statement", "#6b4fbf", "statement (2).pdf", "Harbour Bank statement 2026-09-30.pdf", "Bank statement · Harbour Bank · September 2026"],
+      ["pho", "photo", "beach", "IMG_4241.HEIC", "Beach 2026-11-04 at 18.23.41.HEIC", "Photo · 4 Nov 2026"],
+      ["pho", "photo", "city", "IMG_4388.HEIC", "City 2026-11-14 at 08.57.02.HEIC", "Photo · 14 Nov 2026"],
+      ["pho", "photo", "hills", "IMG_4390.HEIC", "Mountains 2026-10-21 at 12.31.09.HEIC", "Photo · 21 Oct 2026"],
+      ["pho", "photo", "dinner", "IMG_4412.HEIC", "Food 2026-11-16 at 13.20.55.HEIC", "Photo · 16 Nov 2026"],
+      ["shot", "shot", "order", "Screenshot 2026-11-02 at 11.03.55.png", "Parcel tracking screenshot 2026-11-02 at 11.03.55.png", "Screenshot · 2 Nov 2026"],
+      ["shot", "shot", "order", "Screenshot 2026-11-15 at 20.21.09.png", "Table for four screenshot 2026-11-15 at 20.21.09.png", "Screenshot · 15 Nov 2026"],
+      ["inst", "dmg", "", "Discord.dmg", "Discord.dmg", "Installer · 110 MB"],
+      ["inst", "pkg", "", "Notion-3.2.pkg", "Notion-3.2.pkg", "Installer · 190 MB"],
     ].map(([f, k, v, o, n, m, x], i) => ({ f, k, v, o, n, m, x, i }));
-    const TOTAL = FILES.length, TRASH_GB = +FILES.reduce((a, f) => a + (f.f === "trash" ? f.x : 0), 0).toFixed(1);
+    const TOTAL = FILES.length;
     const desk = $("#desk"), folderRow = $("#folders"), stip = $("#stip");
     const FID = Object.fromEntries(FOLDERS.map((f) => [f.id, f]));
     let sortedNow = false;
@@ -613,15 +614,8 @@
     }
     FOLDERS.forEach((fo) => {
       const el = document.createElement("div");
-      el.className = "fd" + (fo.trash ? " trash" : "");
-      el.innerHTML = fo.trash
-        ? `<svg class="fbin" viewBox="0 0 96 84"><ellipse cx="48" cy="81" rx="30" ry="3.5" fill="#4d3c22" opacity=".15"/>
-            <path d="M22 24 L27 76 Q28 80 32 80 H64 Q68 80 69 76 L74 24 Z" fill="rgba(255,255,255,.6)" stroke="#8b8377" stroke-width="2.4" stroke-linejoin="round"/>
-            <path d="M39 34 L40 70 M48 34 V70 M57 34 L56 70" stroke="#8b8377" stroke-width="2" stroke-linecap="round" opacity=".26"/>
-            <ellipse cx="48" cy="24" rx="26" ry="4" fill="rgba(255,255,255,.7)" stroke="#8b8377" stroke-width="2.2"/>
-            <g class="blid"><path d="M18 15 H78" stroke="#8b8377" stroke-width="3.2" stroke-linecap="round"/><path d="M40 15 V9.5 Q40 7.5 42 7.5 H54 Q56 7.5 56 9.5 V15" fill="none" stroke="#8b8377" stroke-width="2.6"/></g></svg>
-           <div class="fl"><b>${fo.name}</b><span class="fc">Empty</span></div>`
-        : `<svg class="fback" viewBox="0 0 96 80"><path d="M6 16 Q6 9 13 9 H33 Q37.5 9 40 12.5 L42.5 16 H83 Q90 16 90 23 V73 Q90 78 85 78 H11 Q6 78 6 73 Z" fill="${fo.d}"/></svg>
+      el.className = "fd";
+      el.innerHTML = `<svg class="fback" viewBox="0 0 96 80"><path d="M6 16 Q6 9 13 9 H33 Q37.5 9 40 12.5 L42.5 16 H83 Q90 16 90 23 V73 Q90 78 85 78 H11 Q6 78 6 73 Z" fill="${fo.d}"/></svg>
            <div class="in"></div>
            <svg class="ffront" viewBox="0 0 96 80"><defs><linearGradient id="fg-${fo.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mixHex(fo.c, "#ffffff", 0.18)}"/><stop offset="1" stop-color="${fo.c}"/></linearGradient></defs>
              <path d="M2.5 29 Q2.5 25.5 6 25.5 H90 Q93.5 25.5 93.5 29 L90.5 74.5 Q90 78 86.5 78 H9.5 Q6 78 5.5 74.5 Z" fill="url(#fg-${fo.id})"/>
@@ -635,7 +629,7 @@
     FILES.forEach((f) => {
       const el = document.createElement("div");
       el.className = "df";
-      el.innerHTML = `<div class="tbx">${thumb(f)}</div><div class="dn"><span class="o">${f.o}</span><span class="n${f.f === "trash" ? " gone" : ""}">${f.n}</span></div>`;
+      el.innerHTML = `<div class="tbx">${thumb(f)}</div><div class="dn"><span class="o">${f.o}</span><span class="n">${f.n}</span></div>`;
       desk.appendChild(el);
       f.el = el; f.dt = $(".dt", el);
       el.addEventListener("pointerenter", () => fileTip(f, true));
@@ -694,7 +688,7 @@
         else { say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(free)} free of ${DISK} GB`); setBtn(`Free up ${gb(SAFE_GB)}`); }
       } else {
         say(sortedNow ? "Your <span class=\"ac\">Downloads</span>, put away" : "Your <span class=\"ac\">Downloads</span>, ready to sort",
-          sortedNow ? `${TOTAL} files renamed and filed · ${gb(TRASH_GB)} of installers in the Trash` : `${TOTAL} files with names like IMG_4240.HEIC and document (3).pdf`);
+          sortedNow ? `${TOTAL} files, each with a clear name in the right folder` : `${TOTAL} files with names like IMG_4240.HEIC and document (3).pdf`);
         setBtn(sortedNow ? "Sorted" : `Sort ${TOTAL} files`, !sortedNow);
       }
     }
@@ -1000,23 +994,22 @@
     function fileTip(f, on) {
       if (!on || f.el.classList.contains("fly")) return stip.classList.remove("on");
       const fo = FID[f.f], read = f.el.classList.contains("read");
-      tipAt(f.x0 + 46, f.y0 + 2, `<span class="tl" style="--ac:${fo.trash ? "#8b8377" : fo.d};--bg:${fo.trash ? "#d8d1c5" : fo.c}"><svg><use href="#${fo.trash ? "i-bin" : "i-fold"}"/></svg></span>
-        <span class="tx"><b>${read ? f.n : f.o}</b><small>${f.m}</small><span class="tg ${fo.trash ? "l" : "s"}">${fo.trash ? "Goes to the Trash" : "Goes to " + fo.name}</span><em>${read ? (fo.trash ? `${f.o} is no longer needed.` : `Was ${f.o}`) : "Kipple reads it on your Mac, then names it and puts it away."}</em></span>`);
+      tipAt(f.x0 + 46, f.y0 + 2, `<span class="tl" style="--ac:${fo.d};--bg:${fo.c}"><svg><use href="#i-fold"/></svg></span>
+        <span class="tx"><b>${read ? f.n : f.o}</b><small>${f.m}</small><span class="tg s">Goes to ${fo.name}</span><em>${!read ? "Kipple reads it on your Mac, then names it and puts it away." : f.n === f.o ? "Its name was already clear." : `Was ${f.o}`}</em></span>`);
     }
     function folderTip(fo, on) {
       fo.el.classList.toggle("open", on && fo.items.length > 0);
       if (!on || !fo.items.length) return stip.classList.remove("on");
       const p = boxIn(fo.el, board), list = fo.items.slice(0, 4).map((f) => f.n.replace(/\.(\w+)$/, "")).join("<br>") + (fo.items.length > 4 ? `<br>and ${fo.items.length - 4} more` : "");
-      tipAt(p.x + p.w / 2, p.y - 18, `<span class="tl" style="--ac:${fo.trash ? "#8b8377" : fo.d};--bg:${fo.trash ? "#d8d1c5" : fo.c}"><svg><use href="#${fo.trash ? "i-bin" : "i-fold"}"/></svg></span>
-        <span class="tx"><b>${fo.name}</b><small>${fo.trash ? gb(fo.items.reduce((a, f) => a + f.x, 0)) + " of installers" : fo.items.length + " files"}</small><em>${list}</em></span>`);
+      tipAt(p.x + p.w / 2, p.y - 18, `<span class="tl" style="--ac:${fo.d};--bg:${fo.c}"><svg><use href="#i-fold"/></svg></span>
+        <span class="tx"><b>${fo.name}</b><small>${fo.items.length} files</small><em>${list}</em></span>`);
     }
     // A file lands in its folder: a little copy drops in behind the front, its top peeking out.
     function file(f, fo) {
       fo.items.push(f); f.home = fo;
-      $(".fc", fo.el).textContent = fo.trash ? gb(fo.items.reduce((a, q) => a + q.x, 0)) : `${fo.items.length} file${fo.items.length > 1 ? "s" : ""}`;
+      $(".fc", fo.el).textContent = `${fo.items.length} file${fo.items.length > 1 ? "s" : ""}`;
       fo.el.classList.add("has");
       fo.el.animate([{ transform: "none" }, { transform: "translateY(-3px) scale(1.06)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.3,1.5,.5,1)" });
-      if (fo.trash) return;
       const n = fo.items.length - 1, w = f.dt.offsetWidth, h = f.dt.offsetHeight, sc = Math.min(0.62, 52 / w);
       const pp = document.createElement("div");
       pp.className = "pp";
@@ -1049,32 +1042,28 @@
       const order = FILES.slice().sort((a, b) => a.order - b.order);
       say(null, `Putting away ${TOTAL} files…`, true);
       setBtn("Sorting…", false);
-      let trashed = 0;
       const STEP = 60, LIFT = 230;
-      const bin = FID.trash;
       order.forEach((f, i) => {
-        const fo = FID[f.f], p = boxIn(fo.el, board), k = p.w / 96, to = { x: p.x + p.w / 2 - 46, y: p.y + (fo.trash ? 6 : 12) * k - 34, r: 0, s: 0.5 * k };
+        const fo = FID[f.f], p = boxIn(fo.el, board), k = p.w / 96, to = { x: p.x + p.w / 2 - 46, y: p.y + 12 * k - 34, r: 0, s: 0.5 * k };
         setTimeout(() => {
           if (t !== token) return;
           f.el.classList.add("read", "lift");
           if (i % 4 === 0) say(null, `${f.o}  →  ${f.n}`, true);
         }, reduce ? 0 : i * STEP);
-        setTimeout(() => { if (t === token) { f.el.classList.add("fly"); if (fo.trash) $(".blid", bin.el).classList.add("open"); } }, reduce ? 0 : i * STEP + LIFT);
+        setTimeout(() => { if (t === token) { f.el.classList.add("fly"); } }, reduce ? 0 : i * STEP + LIFT);
         flight(f, { x: f.x0, y: f.y0, r: f.r0, s: 1 }, to, rnd(760, 920), i * STEP + LIFT, 0.5).onfinish = () => {
           if (t !== token) return;
           file(f, fo);
           f.el.style.display = "none";
           $("#sbCount").textContent = TOTAL - FILES.filter((q) => q.home).length || "";
-          if (fo.trash) { trashed += f.x; setFree(sortBase + trashed); }
         };
       });
       await sleep(TOTAL * STEP + LIFT + 1050, t);
-      $(".blid", bin.el).classList.remove("open");
       sortedNow = true;
       $("#deskDone").classList.add("in");
-      say("Your <span class=\"ac\">Downloads</span>, put away", `${TOTAL} files renamed and filed · ${gb(TRASH_GB)} of installers in the Trash`);
+      say("Your <span class=\"ac\">Downloads</span>, put away", `${TOTAL} files, each with a clear name in the right folder`);
       setBtn("Sorted", false);
-      $("#nT").textContent = `Sorted ${TOTAL} files`; $("#nS").textContent = `Renamed and filed · ${gb(TRASH_GB)} to the Trash`;
+      $("#nT").textContent = `Sorted ${TOTAL} files`; $("#nS").textContent = `Named and filed by what's inside`;
       await sleep(300, t);
       notice.classList.add("in");
     }
@@ -1269,7 +1258,7 @@
         <svg viewBox="0 0 96 80"><path d="M2.5 29 Q2.5 25.5 6 25.5 H90 Q93.5 25.5 93.5 29 L90.5 74.5 Q90 78 86.5 78 H9.5 Q6 78 5.5 74.5 Z" fill="${c}"/><path d="M6 27 H90" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/></svg><em>${name}</em></div>`;
       const sm = (cls, inner = "") => `<div class="dt ${cls}" style="transform:scale(.55);transform-origin:0 0">${inner}</div>`;
       $("#art3").innerHTML = `<div class="gain"><b id="s3g">+0 GB</b><span>40 files put away · 41 GB to the Trash</span></div>
-        <div class="row3">${fold("#eeb497", "#c4785d", "Photos", [sm("photo photo-beach"), sm("photo photo-city")], `<div class="drop">${sm("photo photo-hills")}</div>`)}
+        <div class="row3">${fold("#eeb497", "#c4785d", "Pictures", [sm("photo photo-beach"), sm("photo photo-city")], `<div class="drop">${sm("photo photo-hills")}</div>`)}
           ${fold("#97b6e0", "#5a83bf", "Invoices", [sm("invoice", '<i class="bar" style="background:#3f6fd6"></i>'), sm("invoice", '<i class="bar" style="background:#e0873b"></i>')])}
           <div class="mbin"><svg viewBox="0 0 96 84"><path d="M22 24 L27 76 Q28 80 32 80 H64 Q68 80 69 76 L74 24 Z" fill="rgba(255,255,255,.6)" stroke="#8b8377" stroke-width="2.4" stroke-linejoin="round"/><path d="M39 34 L40 70 M48 34 V70 M57 34 L56 70" stroke="#8b8377" stroke-width="2" stroke-linecap="round" opacity=".26"/><ellipse cx="48" cy="24" rx="26" ry="4" fill="rgba(255,255,255,.7)" stroke="#8b8377" stroke-width="2.2"/><path d="M18 15 H78" stroke="#8b8377" stroke-width="3.2" stroke-linecap="round"/></svg><em>Trash</em></div></div>
         <div class="mshelf"></div>`;

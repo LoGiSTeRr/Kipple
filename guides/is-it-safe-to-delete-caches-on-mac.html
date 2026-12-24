@@ -1,0 +1,100 @@
+<!--
+{
+  "title": "Is It Safe to Delete Caches on a Mac? The Exceptions",
+  "h1": "Is it safe to delete <span class=\"ac\">caches on a Mac?</span>",
+  "description": "Mostly yes, one app at a time, with that app closed. Which folders in ~/Library/Caches hold more than a cache, and what you'd lose with each.",
+  "cluster": "safe",
+  "pillar": false,
+  "order": 2,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Mostly yes. Nearly everything in ~/Library/Caches is a copy that apps make again, so with an app closed you can move its cache to the Trash. Go folder by folder, never all at once. A few folders hold more than a cache: unsaved InDesign work, progress in some old games, edit history in programming apps. Leave those, and what starts with com.apple.",
+  "facts": [
+    ["Where it is", "<code>~/Library/Caches</code>, in your home folder"],
+    ["Comes back?", "Yes, if you keep using the app"],
+    ["In your backup?", "No, Time Machine skips it by default"],
+    ["Leave alone", "<code>com.apple.…</code>, <code>CloudKit</code> and the folders in the tables below"]
+  ],
+  "card": "Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.",
+  "faq": [
+    { "q": "Can I delete the whole Caches folder?", "a": "Don't. That takes the exceptions along with the rest, and every app starts from nothing on the same day. Open the folder and remove the few big ones inside it." },
+    { "q": "I already deleted everything in Caches. What now?", "a": "Don't empty the Trash yet. Look in it for the names in the two tables above and put those back, then restart your Mac. If the Trash is already empty, restart and use your Mac normally. Most apps make their files again, a little slower the first time. What you can really have lost is in those tables, and only if you use one of those apps." },
+    { "q": "Will I lose passwords or get signed out?", "a": "Not from the usual app caches. Passwords live in the Passwords app, and Chrome keeps your profile, cookies included, in <a href=\"https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md\">Application Support</a>, not in Caches. The one sign-in we found in this folder is in <code>ms-playwright-mcp</code>, a tool for programmers." },
+    { "q": "How often should I clear caches?", "a": "Only when there's a reason: one of them has grown to many gigabytes, or an app misbehaves and its maker suggests it. On a schedule you delete files your apps are about to make again." }
+  ],
+  "related": ["what-can-i-delete-from-mac-library-folder", "can-i-delete-application-support-folder", "is-it-safe-to-delete-containers-folder-mac", "clear-npm-pip-gradle-caches-mac"],
+  "checked": "On December 24, 2026, folders and what they hold were checked in documentation from Apple, JetBrains, Google, Unity, Poetry, Playwright, Cypress and rclone. We could read Adobe's help only as quoted in search results. Its page on recovery spells the InDesign path slightly differently from its own list of file locations. Ours follows the list, and Adobe's community agrees with it. Apple publishes no list of what Time Machine skips: that, like Deno's folder and what macOS cleans up by itself, comes from the articles we link to. Sizes and the Xcode test come from a test Mac with macOS 15.8.3 (Xcode 16.4). We didn't delete the exceptions to see what breaks.",
+  "cta": { "h": "See which apps keep the biggest caches", "p": "Open Kipple and your app caches are listed by size, next to everything else that fills your disk. Apple's own are left out. Looking is free." }
+}
+-->
+<h2>Which caches should you not delete?</h2>
+<p>Apple gives apps this folder for <a href="https://developer.apple.com/documentation/foundation/url/cachesdirectory">"discardable cache files"</a>, and tells developers <a href="https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/MacOSXDirectories/MacOSXDirectories.html">never to rely on them</a>. Most apps play by that rule. The ones below keep something else in here too, so look for these names before you delete anything.</p>
+<p class="gnote gwarn">Don't count on a backup. Time Machine <a href="https://forum.restic.net/t/exclude-patterns-for-caches/7219">leaves this folder out</a> by default, because caches are supposed to be replaceable. Once the Trash is empty, what's in these tables is gone.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder in ~/Library/Caches</th><th>What else is in it</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th>Adobe InDesign<br><code>Adobe InDesign</code></th><td>The <a href="https://community.adobe.com/t5/indesign-discussions/recovery-folders/m-p/10296348">InDesign Recovery</a> folder. InDesign <a href="https://helpx.adobe.com/indesign/kb/indesign-document-recovery.html">saves your changes there every minute</a> and uses them after a crash</td><td><span class="v v-care">Your call</span> Open InDesign first, save whatever it recovers, then quit it. Delete the folder before that, and work you hadn't saved is gone.</td></tr>
+<tr><th>After Effects<br><code>Adobe</code></th><td>Rendered frames, which it makes again. Since version 27 also Object Mattes you haven't frozen, and those are your work</td><td><span class="v v-care">Your call</span> <a href="/guides/is-adobe-media-cache-safe-to-delete#project">Freeze the mattes and save</a> first.</td></tr>
+<tr><th>Older games<br><code>unity.</code> and a company name</th><td>Your progress. Older versions of Unity, the engine behind many games, <a href="https://docs.unity3d.com/2019.4/Documentation/ScriptReference/Application-persistentDataPath.html">stored players' data here</a>. The game Never Alone <a href="https://gog.com/forum/never_alone_arctic_collection/save_file_location_for_never_alone">is one of them</a></td><td><span class="v v-keep">Leave it</span> You'd start the game from the beginning.</td></tr>
+<tr><th>iCloud<br><code>CloudKit</code></th><td>Working files of apps that sync through iCloud. Apple doesn't say what they are, so nobody can promise you that no upload is waiting there</td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th>macOS and Apple's apps<br><code>com.apple.…</code>, <code>GeoServices</code>, <code>PassKit</code></th><td>Caches of parts of macOS that are running right now, so you can't close them first</td><td><span class="v v-keep">Leave it</span> There's little to gain: on a clean test Mac the biggest of them was 40 MB. The exception is <code>com.apple.dt.Xcode</code>, <a href="/guides/why-is-xcode-taking-up-so-much-space">safe with Xcode closed</a>.</td></tr>
+</tbody>
+</table></div>
+<h3>If you write code or work in Terminal</h3>
+<div class="gtable"><table>
+<thead><tr><th>Folder in ~/Library/Caches</th><th>What else is in it</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th>IntelliJ, PyCharm, WebStorm …<br><code>JetBrains</code></th><td><a href="https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html">Local History</a>: about five working days of changes, including <a href="https://www.jetbrains.com/help/idea/local-history.html">deleted files that were never in version control</a></td><td><span class="v v-keep">Leave it</span> Use <b>File › Invalidate Caches</b> in the app. It <a href="https://www.jetbrains.com/help/idea/invalidate-caches.html">keeps Local History</a> unless you tick the option that clears it.</td></tr>
+<tr><th>Android Studio<br><code>Google/AndroidStudio…</code></th><td>The same Local History. Google <a href="https://developer.android.com/studio/troubleshoot#directories">puts it here</a>, right beside Chrome's cache</td><td><span class="v v-keep">Leave it</span> Never remove the whole <code>Google</code> folder to clear Chrome.</td></tr>
+<tr><th>rclone<br><code>rclone</code></th><td>Files you changed on a mounted cloud drive that <a href="https://rclone.org/commands/rclone_mount/">haven't been uploaded yet</a></td><td><span class="v v-care">Your call</span> Only when every upload has finished.</td></tr>
+<tr><th>Deno<br><code>deno/location_data</code></th><td>Databases your own scripts made with <code>Deno.openKv()</code>. Unless a script names another file, <a href="https://til.simonwillison.net/deno/deno-kv">Deno saves them here</a></td><td><span class="v v-keep">Leave it</span> The rest of <code>deno</code> can go.</td></tr>
+<tr><th>Poetry<br><code>pypoetry/virtualenvs</code></th><td>The <a href="https://python-poetry.org/docs/configuration/">working environment of each project</a>, with everything installed in it</td><td><span class="v v-care">Your call</span> No code is lost, but nothing runs until you do <code>poetry install</code> in each project.</td></tr>
+<tr><th>Playwright, Cypress<br><code>ms-playwright</code>, <code>Cypress</code></th><td>Whole <a href="https://playwright.dev/docs/browsers">test browsers</a>, 180 to 281 MB each for Playwright, and <a href="https://docs.cypress.io/app/references/advanced-installation">the Cypress app itself</a>. The neighbor <code>ms-playwright-mcp</code> holds a <a href="https://github.com/microsoft/playwright-mcp">browser profile with its sign-ins</a></td><td><span class="v v-care">Your call</span> Tests fail until you run <code>npx playwright install</code> or <code>npx cypress install</code>.</td></tr>
+</tbody>
+</table></div>
+<p>These are the ones we could confirm, and there will be others. If a folder is big and you don't know it, open it. Files with names you gave them yourself, or a folder called Recovery, Backup or Saves, mean it's more than a cache. Don't know the name at all? <a href="/guides/what-is-this-folder-on-my-mac#library">Look it up in our list of folder names</a>.</p>
+<p>Homebrew, pip and Yarn keep plain downloads in here. Those are safe, and each has <a href="/guides/clear-npm-pip-gradle-caches-mac">its own command for clearing them</a>.</p>
+
+<h2>How do you clear a cache without breaking the app?</h2>
+<p>Quit the app, move its one folder to the Trash, and don't empty the Trash until you've used the app again. That way every step can be undone.</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, type <code>~/Library/Caches</code> and press <kbd>Return</kbd>.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>. Click <b>Size</b> to put the biggest on top.</li>
+<li>Pick one big folder and check it against the tables above. The name says whose it is: <code>com.spotify.client</code> is Spotify. Ignore the small ones.</li>
+<li>Quit that app with <kbd>Command</kbd> <kbd>Q</kbd>. Closing its window isn't enough, because a running app is still writing to these files.</li>
+<li>Drag the folder to the Trash and open the app again. It makes a new folder, and the first start takes longer.</li>
+<li>If everything works, empty the Trash. The space comes back only then.</li>
+</ol>
+<p>If something is missing, quit the app and move its new folder to the Trash. Then select the old one there and choose <b>File › Put Back</b>.</p>
+<p>Clear a browser's cache in the browser. It knows which files it's using, and it lets you remove cached files without touching history or sign-ins. In Chrome that's <b>Delete browsing data</b> with only <a href="https://support.google.com/chrome/answer/2392709?hl=en&amp;co=GENIE.Platform%3DDesktop"><b>Cached images and files</b></a> ticked. In Safari it's <b>Develop › Empty Caches</b>, once you've turned on <b>Show features for web developers</b> in <b>Settings › Advanced</b>.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists app caches by size and explains them for free. Moving them to the Trash from the app is part of Pro. It leaves out everything named <code>com.apple</code>, CloudKit, and what holds more than a cache: JetBrains, Android Studio, InDesign, Unity's old saves, rclone, Poetry, Playwright and Cypress. The other caches start out selected, except Adobe's. If a name from the tables above still shows up there, deselect it first.</p>
+<p>Mole, a free tool for Terminal, clears caches as well. It deletes them at once and empties your Trash along the way, so <a href="/guides/is-mole-safe-on-mac">read what it did in our test</a> before you run it.</p>
+
+<h2>Which Caches folder are you looking at?</h2>
+<p>A Mac has several, and only the one in your home folder is meant for you to clear. The <code>~</code> makes the difference: it stands for your home folder.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>Whose cache</th><th>Delete?</th></tr></thead>
+<tbody>
+<tr><th><code>~/Library/Caches</code></th><td>The apps you use</td><td><span class="v v-safe">Safe</span> One app at a time, apart from the exceptions.</td></tr>
+<tr><th><code>/Library/Caches</code></th><td>macOS and background services, for every account on the Mac</td><td><span class="v v-keep">Leave it</span> It held 14 MB on a clean test Mac.</td></tr>
+<tr><th><code>/System/Library/Caches</code></th><td>macOS alone</td><td><span class="v v-keep">Leave it</span> Apple counts <code>/System</code> among the <a href="https://support.apple.com/en-us/102149">parts of macOS it protects</a>.</td></tr>
+<tr><th><code>~/Library/Containers/…/Data/Library/Caches</code></th><td>Apps from the App Store and many of Apple's: each has a Caches folder of its own</td><td><span class="v v-care">Your call</span> Only that inner folder. <a href="/guides/is-it-safe-to-delete-containers-folder-mac">The rest of a container is your data</a>.</td></tr>
+<tr><th><code>~/Library/Application Support</code></th><td>Some apps keep a cache here, next to your data. Adobe's <a href="/guides/is-adobe-media-cache-safe-to-delete">media cache</a> is the big one</td><td><span class="v v-care">Your call</span> Clear it in the app's settings. <a href="/guides/can-i-delete-application-support-folder">What surrounds it</a> doesn't come back.</td></tr>
+<tr><th><code>/private/var/folders</code></th><td>Hidden temporary files and caches of apps that are running, 471 MB on the test Mac</td><td><span class="v v-keep">Leave it</span> macOS removes old temporary files there itself.</td></tr>
+</tbody>
+</table></div>
+
+<h2>How much space do you get back, and for how long?</h2>
+<p>It depends on one or two apps, not on the folder. A test Mac with macOS 15.8 that nobody uses had 431 MB in <code>~/Library/Caches</code>, and more than half of that came from a single programming tool. At the other end, one person's Lightroom Classic cache <a href="https://community.adobe.com/questions-675/have-any-mac-users-seen-users-username-library-caches-com-adobe-lightroomclassiccc7-com-apple-e5rt-e5bundlecache-grow-out-of-control-1635770">reached about 865 GB</a>, according to a report from August 2026, and grew back after it was deleted.</p>
+<p>That's what happens with any app you keep using. We measured it with the build files Xcode keeps in a folder of its own: 439 MB before we deleted them, and 440 MB after building the same small app once more, 78 seconds later. So clearing a cache helps you through a full disk today. The space stays free only if you've stopped using the app, or if the cache had grown out of control.</p>
+<p>Don't wait for macOS to do it. When space runs low it clears some of its own caches, but from other makers' apps <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">normally only the files an app has marked</a> as <a href="/guides/can-i-delete-purgeable-space-mac">space it may take back</a>.</p>
+<p>If you emptied the Trash and the number in Settings hasn't moved, <a href="/guides/mac-storage-still-full-after-deleting-files">something else is holding on to the space</a>.</p>
+
+<h2>Does clearing caches make a Mac faster?</h2>
+<p>No, it makes apps slower for a while. A cache is there to save an app from downloading or working something out twice. Apple's guide for developers says an app <a href="https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html">doesn't need its cache to work, only to work faster</a>. Take it away, and the next start or the next page takes longer until it's rebuilt.</p>
+<p>There are two exceptions. A disk that's almost full does slow a Mac down: it's the <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">first cause on Apple's list</a>, and any space you free helps, from caches or elsewhere. And a damaged cache can make one app stall or show old content. Clearing that app's cache is a fair thing to try. Neither is a reason to clean every week, and <a href="/guides/do-you-need-a-mac-cleaner">most Macs don't need a cleaner app</a>. If you still want one, <a href="/guides/cleanmymac-alternatives#test">look at what it ticks by itself</a> before you press the button.</p>
+
+<h2>Does a restart or safe mode clear caches?</h2>
+<p>Not the ones in <code>~/Library/Caches</code>. macOS <a href="https://www.ctrl.blog/entry/darwin-user-cache-gigabytes/">doesn't clean that folder</a> on a schedule or when it starts, so what you see there today is still there tomorrow.</p>
+<p>Safe mode clears <a href="https://support.apple.com/en-us/116946">some system caches</a>, such as the ones for fonts, and macOS makes them again. It's meant for finding out why a Mac misbehaves, and it frees very little: about 170 MB, once the Mac had started normally again, in <a href="https://eclecticlight.co/2026/09/08/what-does-safe-mode-do-and-when-to-use-it/">a test on a virtual Mac with macOS 26.6</a>.</p>
+<p>If Caches turns out to be small, your space is in another folder. Next, go through <a href="/guides/what-can-i-delete-from-mac-library-folder">the rest of your Library, folder by folder</a>.</p>

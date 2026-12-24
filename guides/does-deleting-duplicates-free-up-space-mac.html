@@ -1,0 +1,102 @@
+<!--
+{
+  "title": "Does Deleting Duplicate Files Free Up Space on a Mac?",
+  "h1": "Does deleting <span class=\"ac\">duplicates</span> free up space on a Mac?",
+  "description": "Copies made in Finder share their space, so deleting them frees nothing. Which copies are real, how to test one pair, and where duplicates do cost you.",
+  "cluster": "organize",
+  "pillar": false,
+  "order": 5,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Only if the copy has data of its own. A copy you made in Finder on the same disk shares its data with the original, so deleting it frees nothing: on our test Macs, a 2 GB copy took no space and gave none back. Files you downloaded twice, or copied from another disk, are real copies, and each one frees its full size. In iCloud Drive, every copy counts in full.",
+  "facts": [
+    ["Copied in Finder, same disk", "Frees nothing"],
+    ["Downloaded twice, or from another disk", "Frees its full size"],
+    ["In your iCloud storage", "Every copy counts in full"],
+    ["When the space is back", "Once you empty the Trash"]
+  ],
+  "card": "Copies made in Finder share their space. Which duplicates are worth deleting, and a two-minute test before you spend an evening on it.",
+  "faq": [
+    { "q": "If I delete the original, does the copy still work?", "a": "Yes. Both are complete files, and neither depends on the other. macOS keeps the data for as long as one of them uses it. An alias is different: it only points to a file, and it stops working when that file is gone." },
+    { "q": "If I edit the copy, does the original change too?", "a": "No. macOS stores what you changed separately, and the two files slowly grow apart. That's also when the copy starts to take space of its own." },
+    { "q": "Does Time Machine back up both copies?", "a": "Copies that share their data are <a href=\"https://eclecticlight.co/2025/04/07/how-robust-are-apfs-clone-and-sparse-files/\">stored once in the backup as well</a>. Restoring them is another matter: each one comes back as a full, separate file, so a restored Mac can be fuller than it was before." }
+  ],
+  "related": ["how-to-organize-files-on-mac", "mac-storage-still-full-after-deleting-files", "organize-downloads-folder-automatically-mac", "mac-storage-full-but-cant-find-files"],
+  "checked": "The table was measured on December 23, 2026, on one test Mac with macOS 15.8.3. The 2 GB copy was made and deleted on two, with macOS 15.8.3 and 26.7.3. The song was added to Music on the second. How Time Machine and iCloud treat such copies, and what Precize shows, comes from the articles by Eclectic Light linked here. What Photos and iCloud.com do was read in Apple's guides. We haven't tried Hyperspace or other duplicate finders ourselves.",
+  "cta": { "h": "Find the copies that came in twice", "p": "Kipple compares what's inside the files, not their names, and suggests which copy to keep. Finding duplicates is free." }
+}
+-->
+<h2 id="which">Which copies take up space?</h2>
+<p>That depends on how the copy was made. Its name says nothing. So we made each kind from a 1 GB file on a test Mac with macOS 15.8, and asked the disk how much belongs to that copy alone.</p>
+<div class="gtable"><table>
+<thead><tr><th>How the 1 GB copy was made</th><th>Space of its own</th><th>Deleting it frees</th></tr></thead>
+<tbody>
+<tr><th>In Finder, on the same disk: Duplicate, or copied to another folder</th><td>None</td><td>Nothing</td></tr>
+<tr><th>In Finder, as part of a whole folder</th><td>None</td><td>Nothing</td></tr>
+<tr><th>In Finder, and then we changed 100 MB of it</th><td>About 100 MB</td><td>About 100 MB</td></tr>
+<tr><th>Unpacked a second time from the same .zip</th><td>All of it</td><td>1 GB</td></tr>
+<tr><th>Copied to another disk, and back again</th><td>All of it</td><td>1 GB</td></tr>
+<tr><th>In Terminal, with <code>cp</code>, <code>ditto</code> or <code>rsync</code></th><td>All of it</td><td>1 GB</td></tr>
+</tbody>
+</table></div>
+<p>A second download is like the second unpacking: your browser writes a new file, and it knows nothing about the first.</p>
+<p>The Music app makes the first kind. We added a song from another folder on macOS 26.7, and the copy in the library had no space of its own. So deleting the file you added frees nothing either.</p>
+<p>The reason is a feature of the Mac's disk format, APFS. When Finder copies a file to another place on the same disk, it writes a second file that <a href="https://eclecticlight.co/2026/11/16/when-deleting-files-may-disappoint/">uses the data of the first</a>. Technicians call that a clone. It's why duplicating a 50 GB video takes a second.</p>
+
+<h2 id="test">How do you find out on your own Mac?</h2>
+<p>Finder won't tell you. It shows both files at full size, and so do Storage settings and most apps. So test it with one big pair before you go through hundreds.</p>
+<ol>
+<li>Pick two files that are the same, a gigabyte or more. <a href="#same">Make sure they really are the same</a>.</li>
+<li>Open Disk Utility, choose <b>View › Show All Devices</b> and click the line that starts with <b>Container</b>. Write down the number at <b>Free</b>. You're only reading here: leave <b>Erase</b> alone.</li>
+<li>Look through the Trash, because the next step deletes everything in it for good.</li>
+<li>Move one of the two files to the Trash and empty it.</li>
+<li>Wait a few seconds and look at <b>Free</b> again.</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>What Free did</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><th>Went up by the file's full size</th><td>The copy was real. Others that came the same way are worth deleting</td></tr>
+<tr><th>Hardly moved</th><td>The two shared their data, or <a href="/guides/mac-storage-still-full-after-deleting-files#snapshots">a Time Machine snapshot still holds the file</a>. If you use Time Machine, look again after a day</td></tr>
+<tr><th>Went up by a part of it</th><td>Someone changed one of the two after copying. Only the changed part was separate</td></tr>
+</tbody>
+</table></div>
+<p>If you'd rather look than delete, <a href="https://eclecticlight.co/2026/12/14/precize-2-0-everything-you-might-want-to-know-about-files-folders/">Precize</a> is a free app that tells you whether a file you drop on it has been cloned. It can't tell you <a href="https://eclecticlight.co/2023/04/22/should-you-remove-duplicate-files/">how much the two still share</a>.</p>
+
+<h2 id="find">How do you find the ones worth deleting?</h2>
+<p>Look where files arrive from outside, and look only at big ones. One video that you downloaded twice is worth it. Ten copies of a PDF aren't. If you can't tell your PDFs apart, <a href="/guides/rename-pdfs-by-content-mac">better names</a> help more than deleting.</p>
+<ol>
+<li>Open Downloads in Finder and choose <b>View › as List</b>. Click the <b>Size</b> column so the biggest are on top.</li>
+<li>Files of the same size now sit next to each other. A name with <b>(1)</b> or <b>-1</b> at the end was usually downloaded again. A name that ends in <b>copy</b> was made in Finder, so skip it.</li>
+<li>Do the same in Movies and Documents, and in folders you once copied from an old Mac or an external disk.</li>
+</ol>
+<h3 id="same">Are they really the same?</h3>
+<p>The same size is a hint, no more. Open both and look. If you can't see a difference and it matters, let the Mac compare them:</p>
+<ol>
+<li>Open Terminal and type <code>shasum -a 256</code>, then a space.</li>
+<li>Drag both files into the Terminal window and press <kbd>Return</kbd>.</li>
+</ol>
+<p>The command only reads. It prints a long row of letters and digits for each file. If the two rows are the same, so are the files.</p>
+
+<h2 id="keep">Which duplicates should you leave alone?</h2>
+<p>The ones an app put there, even if you find the same file somewhere else:</p>
+<ul>
+<li><b>Photos and Music.</b> Don't open their libraries to look for copies. Photos has its own tool: <b>Duplicates</b>, under Utilities in the sidebar. It <a href="https://support.apple.com/guide/photos/pht5a3157c1d/mac">merges copies into one</a> and keeps the others in Recently Deleted for 30 days.</li>
+<li><b>Lightroom, Final Cut, Logic and similar.</b> Their projects point to an exact file in an exact place. Delete that one, and the project says it's missing.</li>
+<li><b>Anything in your Library folder, or in a folder with code.</b> Files are often there twice on purpose.</li>
+<li><b>The copy on your backup disk.</b> Being a second copy is its job.</li>
+</ul>
+<p>Of the rest, keep the one that sits where you'd look for it, and delete the one in Downloads or on the Desktop.</p>
+
+<h2 id="icloud">Do duplicates count in iCloud?</h2>
+<p>Yes, every one in full, even if they share their data on your Mac. In a test by Eclectic Light, two copies of a 5 GB file took 5 GB on the Mac and <a href="https://eclecticlight.co/2025/04/07/how-robust-are-apfs-clone-and-sparse-files/">10 GB of the iCloud plan</a>. So if iCloud is what's full, Finder's copies are worth deleting after all. That includes your Desktop and Documents, if they sync.</p>
+<p class="gnote gwarn">What you delete in iCloud Drive also goes from your iPhone and your other Macs. It stays under <a href="https://support.apple.com/guide/icloud/recover-deleted-files-mmae56ea1ca5/icloud">Recently Deleted on iCloud.com</a> for 30 days.</p>
+<p>Sharing doesn't last there either. If your Mac removes the local files to save space and downloads them again later, each copy comes back with its own data, as far as Eclectic Light could tell.</p>
+
+<h2 id="apps">Can you trust what a duplicate finder promises?</h2>
+<p>Trust the list. Doubt the total. These apps compare what's inside the files, and that works well. Then most of them add up the sizes, and that's too much as soon as Finder's own copies are among them. macOS <a href="https://keith.github.io/xcode-man-pages/getattrlist.2.html">can tell an app which files share their data</a>, so ask the maker whether the total takes it into account. Or use the test above.</p>
+<p>Our own app, Kipple, asks the disk which files share their space. It compares contents, suggests which copy to keep, and stays out of your Photos and Music libraries and out of folders with code. Copies that share everything are counted once, and it leaves them alone unless you choose otherwise. Finding duplicates is free, removing them is part of Kipple Pro.</p>
+<p><a href="https://hypercritical.co/hyperspace/">Hyperspace</a> works the other way round. It deletes nothing you can see: it turns real duplicates into copies that share their data, like Finder's. That suits you if you need the same big file in two places. Scanning is free and reclaiming space costs money. It only works on one disk at a time, and iCloud or a restored backup can undo it.</p>
+
+<h2 id="nothing">Nothing came back. What now?</h2>
+<p>Don't delete the original to force the number down. Put your time into something else: here's <a href="/guides/mac-storage-full-but-cant-find-files">where big files hide when you can't find them</a>. If you also deleted things that weren't copies, look at <a href="/guides/mac-storage-still-full-after-deleting-files">what can still hold the space</a>.</p>
+<p>And if duplicates keep turning up, the cause is usually a full Downloads folder, where it's quicker to download a file again than to find it. A free shortcut can <a href="/guides/organize-downloads-folder-automatically-mac">keep Downloads to the last 30 days</a>.<span data-when-live="how-to-organize-files-on-mac"> A <a href="/guides/how-to-organize-files-on-mac">small set of folders you can remember</a> helps more than any duplicate finder.</span></p>

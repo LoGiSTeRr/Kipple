@@ -1,0 +1,132 @@
+<!--
+{
+  "title": "How to Delete Old iOS Simulators and Get the Space Back",
+  "h1": "How do I delete old <span class=\"ac\">iOS simulators?</span>",
+  "description": "Old iOS versions, simulated iPhones and caches are three separate things. The commands for each, what you lose, and why a deleted version can come back.",
+  "cluster": "developer",
+  "pillar": false,
+  "order": 4,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Delete the old iOS version first, then the simulators that used it. In Xcode, open Settings › Components, click the ⓘ next to the version and choose Delete. In Terminal, use <code>xcrun simctl runtime delete</code> with the version's ID, then <code>xcrun simctl delete unavailable</code>. Apps and test data inside those simulators are gone for good. If a deleted version returns after a restart, that's a bug Apple fixed in Xcode 27.2: update, then delete it again.",
+  "facts": [
+    ["Where the gigabytes are", "Mostly in <code>/System/Library/AssetsV2</code>, not in your home folder"],
+    ["Can it be undone?", "No. Nothing goes to the Trash"],
+    ["Can you get it back?", "A version, by downloading it again. Test data, never"],
+    ["Don't use", "<code>rm</code>, <code>sudo</code> with simctl, or anything that turns off System Integrity Protection"]
+  ],
+  "card": "Versions, devices and caches: what each layer takes, the command for it, and what to do when a deleted iOS version comes back.",
+  "faq": [
+    { "q": "Can I just delete the CoreSimulator folder?", "a": "No. The one in your home folder holds every simulator with its data, and simctl keeps its own list of them. The one in <code>/Library/Developer</code> holds the caches and shows disks that are stored elsewhere. Use the commands: they take care of the list and the files together." },
+    { "q": "I'm done with Xcode. What do I delete first?", "a": "The simulators, then Xcode. <code>simctl</code> is part of Xcode, and the versions <a href=\"https://bleepingswift.com/blog/delete-simulator-runtimes-without-disabling-sip\">stay on the disk</a> when you delete the app. <code>xcrun simctl delete all</code> removes every simulator with its data, and <code>xcrun simctl runtime delete all</code> every version. After that, Xcode can go to the Trash.<span data-when-live=\"why-is-xcode-taking-up-so-much-space\"> Here's <a href=\"/guides/why-is-xcode-taking-up-so-much-space\">what else Xcode leaves on the disk</a>.</span>" },
+    { "q": "How do I get an old iOS version back?", "a": "In Xcode, open <b>Settings › Components</b> and click <b>Add Platforms</b> <a href=\"https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components\">under Other Installed Platforms</a>. Or in Terminal, with the version you need: <code>xcodebuild -downloadPlatform iOS -buildVersion 18.0</code>. New simulators for it start out empty." }
+  ],
+  "related": ["what-can-developers-delete-on-mac", "why-is-xcode-taking-up-so-much-space", "can-i-delete-ios-devicesupport", "why-is-system-data-so-big-on-mac"],
+  "checked": "On test Macs with macOS 15.8 (Xcode 16.4) and macOS 26.7 (Xcode 26.6) we listed the versions, created a simulator, started, erased and deleted it, deleted one iOS version and measured the free space before and after. We have no test Mac with Xcode 27: its menus, Device Hub and the fix for returning versions come from Apple's documentation and release notes up to Xcode 27.3, read on December 24, 2026. We haven't run the options for age and dry run, scan-and-mount, match list, or the commands for previews and tests. They come from simctl's help text and from developers who published what they got with Xcode 26 and 27. Apple's developer forum was read only as quoted in search results.",
+  "cta": { "h": "See which iOS versions no simulator uses", "p": "Kipple lists every simulator version on your Mac with its size and how many simulators use it, next to DerivedData, Docker and other developer files. Looking is free." }
+}
+-->
+<h2 id="layers">Where does the space go?</h2>
+<p>Into three layers. Deleting one leaves the others in place. That's why you can remove every simulator you see and get almost nothing back.</p>
+<div class="gtable"><table>
+<caption>Sizes are from our test Macs with macOS 15.8 and 26.7, and from the reports linked on this page.</caption>
+<thead><tr><th>Layer</th><th>How big</th><th>What's in it</th></tr></thead>
+<tbody>
+<tr><th>1. Versions of iOS, watchOS, tvOS and visionOS. Apple calls them runtimes<br><code>/System/Library/AssetsV2</code></th><td>8 to 11 GB each for iOS and visionOS, 4 to 5 GB for watchOS and tvOS</td><td><span class="v v-safe">Safe</span> A copy of the system, with nothing of yours in it. Keep the ones you test on</td></tr>
+<tr><th>2. Devices, the simulated iPhones and iPads<br><code>~/Library/Developer/CoreSimulator/Devices</code></th><td>18 MB when new, 1.4 GB after the first start, then it grows</td><td><span class="v v-care">Your call</span> Your apps with their databases, test accounts, photos you dragged in</td></tr>
+<tr><th>3. Caches that make a version start faster<br><code>/Library/Developer/CoreSimulator/Caches</code></th><td>55 GB in total on a test Mac with 16 versions</td><td><span class="v v-keep">Leave it</span> A version's cache goes when the version goes</td></tr>
+</tbody>
+</table></div>
+<p>Work from the top: versions first, then the devices that can't start without them. The caches need no step. Clear them by hand and <a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-26_4-release-notes">Xcode makes them again</a> for each version you keep.</p>
+
+<h2 id="look">How do you list what you have?</h2>
+<p>These three commands only look. The first lists the versions:</p>
+<pre><code>xcrun simctl runtime list -v</code></pre>
+<p>Each one has an ID, the long code after the dash, plus its size and when a simulator <a href="https://diskling.com/blog/delete-old-ios-simulators/">last used it</a>. visionOS is called xrOS here. A size of 9.7G is 10.4 GB in Finder, which counts differently.</p>
+<pre><code>xcrun simctl list devices</code></pre>
+<p>This lists the devices, grouped by version, each with an ID of its own.</p>
+<pre><code>du -sh ~/Library/Developer/CoreSimulator/Devices/* | sort -h | tail -5</code></pre>
+<p>This shows your five biggest devices. The folder names are the IDs from the list before. It's worth a look: on one developer's Mac, <a href="https://dev.to/chamav/where-51-gb-of-xcode-simulator-storage-went-on-my-mac-4a99">one of 53 simulators held 9.6 of the 20 GB</a>.</p>
+<p class="gnote">Does Terminal say it's "unable to find utility simctl"? Then it's using Apple's small Command Line Tools instead of Xcode. <code>sudo xcode-select -s /Applications/Xcode.app</code> points Terminal's developer tools to the full Xcode. It asks for your Mac's password.</p>
+
+<h2 id="keep">Which versions should you keep?</h2>
+<p>None of this touches your projects. But if you delete a version you need, you'll wait for a download of several gigabytes. The day before a release, keep these:</p>
+<ul>
+<li><b>The one your Xcode builds with.</b> <code>xcrun simctl runtime match list</code> shows the build it has chosen for each platform. Up to Xcode 26, storyboards and xib files needed an installed version even to compile. Xcode 27 <a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes">no longer does</a>.</li>
+<li><b>The oldest iOS your app supports,</b> if you test on it. With Xcode 27, <a href="https://developer.apple.com/support/xcode/">simulators start at iOS 17</a>. With Xcode 26 it was iOS 15.</li>
+<li><b>Any version named in an open bug report.</b></li>
+<li><b>The iPhone Duo version,</b> if you test for it. Xcode 27.2 installs <a href="https://discuss.bitrise.io/t/notice-ios-27-2-simulator-runtimes/26441">iOS 27.2 twice</a>, and one of the two works only for the Duo: build 24B91016s, <a href="https://bleepingswift.com/blog/delete-simulator-runtimes-without-disabling-sip">about 8 GB</a>. <code>match list</code> doesn't show it as needed, even if you use it.</li>
+</ul>
+<p>In a hurry? Skip the versions and only <a href="#devices">remove the simulators that can't start anyway</a>.</p>
+
+<h2 id="versions">How do you delete an old iOS version?</h2>
+<p class="gnote gwarn">This deletes at once, without the Trash. Simulators on that version stop working until you download it again. Their data stays on the disk until you delete them too.</p>
+<h3>In Xcode</h3>
+<ol>
+<li>Choose <b>Xcode › Settings</b> and click <b>Components</b>. In older versions it's called Platforms.</li>
+<li>Find the version under <b>Other Installed Platforms</b>.</li>
+<li>Click the ⓘ next to it, then <a href="https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components"><b>Delete</b></a>.</li>
+</ol>
+<h3>In Terminal</h3>
+<p>Quit Xcode and the Simulator, or Device Hub in Xcode 27. Copy the ID from <code>runtime list</code>. With <code>--dry-run</code> the command only says what it would delete:</p>
+<pre><code>xcrun simctl runtime delete 48331E9A-F0E7-42C3-B74D-5B3E4F9F9CF5 --dry-run</code></pre>
+<p>Is that the right one? Run it again without <code>--dry-run</code>. The version may be listed as "Deleting" for a few minutes.</p>
+<p>On a test Mac we deleted iOS 26.2, listed at 10.4 GB. Five seconds later there were <b>15.4 GB</b> more free, because its caches went too. Don't count on that extra with iOS 27: its versions <a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes">come with that cache built in</a>.</p>
+<h3>Several at once</h3>
+<pre><code>xcrun simctl runtime delete --notUsedSinceDays 90 --dry-run</code></pre>
+<p>This picks the versions no simulator has used for 90 days. Read the result before you run it for real. A version that was never used has no date, and on one Mac the command <a href="https://mintstorage.app/build-journey/the-junk-your-mac-wont-let-you-delete/">skipped those</a>, so delete them by ID.</p>
+<p>There's also <code>--outdated</code>, which finds less than its name promises: only <a href="https://devsweepmac.com/blog/delete-old-simulator-runtimes/">an older build of the same version</a>, such as a beta. iOS 18.1 isn't outdated because you have 18.5.</p>
+
+<h2 id="devices">How do you delete the simulators themselves?</h2>
+<p class="gnote gwarn">Everything inside goes with them: apps, databases, test accounts. Need something? Start that simulator and run <code>xcrun simctl get_app_container booted com.example.MyApp data</code> with your app's bundle ID. It prints the folder with the app's data. Copy it somewhere else first.</p>
+<p>Once the old versions are gone, this lists the simulators that can't start any more:</p>
+<pre><code>xcrun simctl list devices unavailable</code></pre>
+<p>And this deletes all of them. It prints nothing when it works. If you keep two versions of Xcode, read <a href="#unavailable">what "unavailable" means</a> first:</p>
+<pre><code>xcrun simctl delete unavailable</code></pre>
+<p>To delete a single one, put its ID at the end:</p>
+<pre><code>xcrun simctl delete &lt;ID&gt;</code></pre>
+<p>To keep a simulator but empty it, shut it down and erase it. One on our test Mac went from 1.41 GB back to 18 MB:</p>
+<pre><code>xcrun simctl erase &lt;ID&gt;</code></pre>
+<p>Leave out <code>sudo</code>. With it, simctl works on <a href="https://developer.apple.com/forums/thread/817922">the simulators of the root user</a>, not on yours.</p>
+<h3 id="unavailable">What does "unavailable" mean?</h3>
+<p>In the words of simctl's own help: <a href="https://pub.dev/documentation/autocomplete/0.1.5/specs_simctl/simctlSpec.html">"not supported by the current Xcode SDK"</a>. Usually their version is gone. But "current" means the Xcode that Terminal uses. If you keep two, check which one with <code>xcode-select -p</code> and read the list first. A simulator that Xcode 27 can't use may still be one you need in Xcode 26.</p>
+<h3>Without Terminal</h3>
+<p>Xcode 27 has moved simulators to a new app. Choose <b>Xcode › Open Developer Tool › Device Hub</b>, Control-click the simulator in the sidebar and choose <a href="https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub"><b>Remove</b></a>. Apple doesn't say whether that deletes the data as well. <code>simctl delete</code> does. In Xcode 26 and older it's <b>Window › Devices and Simulators › Simulators</b>, then Control-click and <a href="https://developer.apple.com/documentation/safari-developer-tools/adding-additional-simulators"><b>Delete</b></a>.</p>
+
+<h2 id="back">Why does a deleted version come back?</h2>
+<p>Because it was only taken off the list. Its files stayed on the disk, and after a restart Xcode finds them again. Apple listed this as <a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-27-release-notes">a known issue in Xcode 27</a>, and as <a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-27_2-release-notes">fixed in Xcode 27.2</a>. Files are left behind <a href="https://backspace.tedydev.com/guides/xcode-simulators-disk-space/">with Xcode 26 too</a>.</p>
+<ol>
+<li>Update to Xcode 27.2 or newer. You need macOS 26.6 or later for it. Open it once so it can install its parts, then restart the Mac.</li>
+<li>Run <code>xcrun simctl runtime list</code>. Is the old version there again? Good. What's on this list can be deleted.</li>
+<li>If it isn't, run <code>xcrun simctl runtime scan-and-mount</code>. That looks for versions that are on the disk but not on the list, and <a href="https://mintstorage.app/build-journey/the-junk-your-mac-wont-let-you-delete/">adds them again</a>.</li>
+<li>Delete the version by its ID. Copy it again, because it <a href="https://diskling.com/blog/delete-old-ios-simulators/">can change</a>.</li>
+<li>Check the folders, now and after the next restart:</li>
+</ol>
+<pre><code>du -shx /System/Library/AssetsV2/*SimulatorRuntime</code></pre>
+<p>If they got smaller, the space is yours. One developer deleted the same versions three times. On Xcode 27.0 the list shrank and the folder didn't. On 27.2 <a href="https://diskling.com/blog/delete-old-ios-simulators/">about 42 GB went</a>, and 17 days later it was still gone.</p>
+<h3>It's in one list but not in the other</h3>
+<p>There are two lists with almost the same name. <code>simctl list runtimes</code> shows what simulators can run. <code>simctl runtime list</code> shows what can be deleted. A version that's only in the first is one of these leftovers. Start with step 1. One marked "Unusable" is usually a download that failed: delete it by its ID like any other.</p>
+<h3>You can't update to Xcode 27.2</h3>
+<p>Then leave the files where they are. macOS 15, for example, <a href="https://developer.apple.com/support/xcode/">stops at Xcode 26.3</a>. Some posts tell you to turn off System Integrity Protection and delete the folder by hand. Don't. It protects the whole system, and in <a href="https://developer.apple.com/forums/thread/812992">the thread about this on Apple's developer forum</a>, others advise against it too.</p>
+<p>And if you once loosened the permissions on <code>/Library/Developer</code> to get rid of something, put them back. Since Xcode 27.3, <a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-27_3-release-notes">your simulators may not show up</a> otherwise. Apple's default is owner <code>root:wheel</code>, permissions <code>755</code>.</p>
+
+<h2 id="du">Why does du show more than the disk can hold?</h2>
+<p>Because it counts the versions twice. Each is a disk image, and macOS mounts it like a drive in <code>/Library/Developer/CoreSimulator/Volumes</code>. <code>du</code> walks in and adds up the contents as well. On a test Mac it reported 373 GB for the CoreSimulator folder, on a disk of 343 GB. The images themselves took 121 GB. With <code>du -shx</code> it stays out of them.</p>
+<p>That's also why <code>rm</code> fails. What you see in <code>Volumes</code> can only be read, and the real file is <a href="https://support.apple.com/en-us/102149">in a folder macOS protects</a>. Don't eject these disks in Disk Utility either: Xcode can then <a href="https://developer.apple.com/documentation/xcode-release-notes/xcode-14-release-notes">lose track of what's installed</a>. If you did, restart.</p>
+<p>In Storage settings, versions are part of System Data. The Developer row leaves them out. Here's <a href="/guides/why-is-system-data-so-big-on-mac">what else ends up in System Data</a>.</p>
+
+<h2 id="sets">Previews and tests have simulators of their own</h2>
+<p>The lists above don't show them, and <code>delete unavailable</code> doesn't touch them. Quit Xcode before you clear either.</p>
+<p><b>SwiftUI previews</b> keep theirs in <code>~/Library/Developer/Xcode/UserData/Previews</code>. This deletes them all, and the next preview makes a new one. On Apple's forum someone's folder went <a href="https://developer.apple.com/forums/thread/682439">from 110 to 6 GB</a>:</p>
+<pre><code>xcrun simctl --set previews delete all</code></pre>
+<p><b>Tests that run in parallel</b> use clones in <code>~/Library/Developer/XCTestDevices</code>. This deletes them, but don't expect as much as <code>du</code> says. One developer removed 371 clones that added up to 1.4 TB, and <a href="https://backspace.tedydev.com/guides/mac-system-data/">free space stayed at 18 GB</a>. Clones share their data with the original.<span data-when-live="does-deleting-duplicates-free-up-space-mac"> It's the same with <a href="/guides/does-deleting-duplicates-free-up-space-mac">copies you make in Finder</a>.</span></p>
+<pre><code>xcrun simctl --set testing delete all</code></pre>
+
+<h2 id="prevent">How do you stop them piling up?</h2>
+<ul>
+<li><b>When a new Xcode starts for the first time,</b> it can ask which platforms to install. Choose only the ones you build for. You can add others later.</li>
+<li><b>Look in your setup scripts.</b> <code>xcodebuild -downloadAllPlatforms</code> brings watchOS, tvOS and visionOS along. For an iPhone app, <a href="https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components"><code>xcodebuild -downloadPlatform iOS</code></a> is enough.</li>
+<li><b>After every Xcode update,</b> delete the version you no longer test on, then run <code>xcrun simctl delete unavailable</code>. The new Xcode brings its own iOS, and the old one usually stays.</li>
+</ul>
+<p>Kipple, a Mac app that shows what fills your disk, does the same from a list. "Simulator system versions" shows each version with its size and how many simulators use it. Those that none uses are ticked already, so compare the ticks with what you test on. "Broken simulators" are the unavailable ones, and they go all together. "Simulator caches" means a cache folder in your home folder, not the big one in the table above. Looking is free. Removing things is part of Pro. For versions and broken simulators Kipple runs <code>simctl runtime delete</code> and <code>simctl delete unavailable</code>, and says first that it can't be undone. It takes Xcode's word that a version is gone, so before Xcode 27.2, check the folder yourself. It doesn't list the simulators of previews and tests, or single ones you could do without.</p>
+<p>Still short of space? Simulators are one part of it.<span data-when-live="what-can-developers-delete-on-mac"> Go on with <a href="/guides/what-can-developers-delete-on-mac">what else a developer can clear, and what it costs</a>.</span><span data-when-live="can-i-delete-ios-devicesupport"> If you connect real iPhones, look at <a href="/guides/can-i-delete-ios-devicesupport">the folder Xcode keeps for each iOS version on them</a>.</span></p>

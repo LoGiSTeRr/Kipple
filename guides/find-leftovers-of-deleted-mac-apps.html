@@ -1,0 +1,104 @@
+<!--
+{
+  "title": "Find Leftover Files of Deleted Mac Apps",
+  "h1": "How to find what deleted apps <span class=\"ac\">left on your Mac</span>",
+  "description": "We deleted 13 popular apps and looked at what stayed: 4 GB, nearly all of it in five folders. How to find yours, and how to tell if one can go.",
+  "cluster": "safe",
+  "order": 7,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Look in the Library folder of your home folder, and sort by size. When you drag an app to the Trash, its data stays there. We deleted 13 popular apps and 4 GB were left, 95 percent of it in only five folders. So look for the few big ones in Application Support and Caches, and ignore the many tiny files. Before you delete a folder, make sure that nothing else uses it and that nothing of yours is inside.",
+  "facts": [
+    ["Where most of it is", "Application Support and Caches, in your Library"],
+    ["How much", "4 GB from 13 apps in our test"],
+    ["Worth your time", "Only the big folders"],
+    ["Don't touch", "Names that start with com.apple"]
+  ],
+  "card": "We put 13 popular apps in the Trash and measured what stayed. Where the big part hides, a line that finds an app by name, and three questions before you delete.",
+  "faq": [
+    { "q": "Do leftovers slow down my Mac?", "a": "Files that only lie there don't. A part that still starts with your Mac can, and <a href=\"#start\">you can switch that off</a>. If your disk is nearly full, a big leftover matters too." },
+    { "q": "Can I just install the app again to remove it properly?", "a": "Yes, and it's often the easiest way. Install it from its maker, don't sign in, and use its own uninstaller. If it has none, <a href=\"#again\">AppCleaner finds what belongs to it</a>." },
+    { "q": "Why did the app remember me when I installed it again?", "a": "Because its folder was still in your Library, with your settings and often your sign-in. That's the good side of leftovers. If you might come back to an app, keep its folder." }
+  ],
+  "related": ["what-is-this-folder-on-my-mac", "is-it-safe-to-delete-containers-folder-mac", "can-i-delete-group-containers-mac", "do-you-need-a-mac-cleaner"],
+  "checked": "On December 24, 2026, we installed 13 apps with Homebrew on a rented test Mac with macOS 26.7.3, opened each for about 40 seconds, moved it to the Trash with Finder (Zoom by hand) and emptied the Trash. We compared the places apps write to before and after, and left out what belongs to macOS and Safari. An app you've used for years leaves more. The search line and Homebrew's lists were compared with those results on paper. So was Kipple's rule. We didn't try AppCleaner or the way over installing again.",
+  "cta": { "h": "Looking for space, not for leftovers?", "p": "Kipple shows the big things on your Mac, such as caches and iPhone backups, and says which can go. Looking is free." }
+}
+-->
+<h2 id="how-much">What do apps leave behind?</h2>
+<p>We installed 13 popular apps on a test Mac with macOS 26.7.3, opened each one for less than a minute without signing in, put it in the Trash and emptied that. This is what stayed:</p>
+<div class="gtable"><table>
+<thead><tr><th>App we deleted</th><th>What it left</th><th>Where the big part was, in <code>~/Library</code></th></tr></thead>
+<tbody>
+<tr><th>Visual Studio Code</th><td>1.37 GB</td><td><code>Caches/com.microsoft.VSCode.ShipIt</code>, an update it had downloaded</td></tr>
+<tr><th>Steam</th><td>888 MB</td><td><code>Application Support/Steam</code>. Most of the program is in there, and later your games</td></tr>
+<tr><th>Discord</th><td>853 MB</td><td><code>Application Support/discord</code>. The app we deleted was only 18 MB</td></tr>
+<tr><th>Notion</th><td>548 MB</td><td><code>Application Support/Notion</code></td></tr>
+<tr><th>Signal</th><td>156 MB</td><td><code>Application Support/Signal</code>. Once you've signed in, your messages are in there too</td></tr>
+<tr><th>Spotify</th><td>98 MB</td><td><code>Caches/com.spotify.client</code></td></tr>
+<tr><th>Dropbox, Figma, Slack</th><td>39, 23 and 10 MB</td><td>A folder with the app's name in Application Support</td></tr>
+<tr><th>Zoom, Telegram, WhatsApp</th><td>4 to 6 MB each</td><td>Nothing big, but 15 to 22 files and folders each</td></tr>
+<tr><th>VLC</th><td>Nearly nothing</td><td>Two tiny files</td></tr>
+</tbody>
+<caption>Measured on December 24, 2026. Files that macOS or Safari made meanwhile aren't counted.</caption>
+</table></div>
+<p>Together that's 4 GB in 112 places, and five folders hold 95 percent of it. So don't chase every file: find the big folders, and you're nearly done. After months of real use they'd be bigger, because chats, games and downloads go there as well.</p>
+
+<h2 id="find">How do I find them?</h2>
+<h3 id="big">You don't remember which apps you had</h3>
+<p>Start with size. That's what gives you space back, and it's the shortest list.</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, type <code>~/Library/Application Support</code> and press Return.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>. Click <b>Size</b> to put the biggest first. The sizes take a few minutes to appear.</li>
+<li>Go down the list to about 100 MB, and ask for each folder: do I still have this app? The smaller ones aren't worth the risk of being wrong.</li>
+<li>Do the same in <code>~/Library/Caches</code>, then in <code>~/Library/Containers</code> and <code>~/Library/Group Containers</code>. Apps from the App Store keep their files in the last two.</li>
+</ol>
+<p>A name you can't place? Here's <a href="/guides/what-is-this-folder-on-my-mac#find">how to find out whose folder it is</a>.</p>
+
+<h3 id="name">You know the app's name</h3>
+<p>Many guides tell you to search Library in Finder. That misses a lot: Finder skips system folders, and the setting that included them <a href="https://forums.macrumors.com/threads/after-updating-to-sequoia-finder-does-not-find-system-files-anymore.2445615/">has stopped working for people since macOS 15</a>. Terminal searches all of it. Put your app's name in place of slack:</p>
+<pre><code>find ~/Library /Library -maxdepth 2 -iname "*slack*" 2>/dev/null</code></pre>
+<p>This only looks and prints a list. It deletes nothing. It goes two folders deep, which is where apps put theirs.  To open a folder from the list, copy its path, choose <b>Go › Go to Folder…</b> in Finder and paste it there.</p>
+<p>This would have found the big folder of 12 of our 13 apps. The one it misses is Visual Studio Code, which calls itself <code>VSCode</code> in one place and <code>Code</code> in another. So try short names and the maker's name too.</p>
+<p>If you want to be sure, look the app up on <a href="https://formulae.brew.sh/cask/">Homebrew</a>, a site many people install Mac apps from. On the app's page, click the link next to <b>Cask code</b>. Under <code>zap trash:</code> is a list of the places this app writes to, kept up by volunteers. You don't need to install Homebrew for that. For all 13 apps, the biggest leftover was on that list.</p>
+
+<h3 id="again">You want it gone without searching</h3>
+<p>Install the app again, from its maker or the App Store, and remove it the proper way. If it comes with <a href="https://support.apple.com/en-us/102610">an uninstaller, that's the best way</a>, says Apple. If not, drop it on <a href="https://freemacsoft.net/appcleaner/">AppCleaner</a>, which is free: it shows what belongs to the app, and you delete all of it together. This works for old leftovers too, because the names are the same.</p>
+
+<h2 id="sure">Is it really a leftover?</h2>
+<p>A folder without an app isn't always one. Three questions, and you want a yes to each:</p>
+<ol>
+<li><b>Is the app really gone?</b> Search for it with Spotlight. It may be in another folder, on an external disk, or have a new name. <code>Code</code> belongs to Visual Studio Code.</li>
+<li><b>Is nothing else from the same maker left?</b> Folders like <code>Google</code>, <code>Adobe</code> and <code>Microsoft</code> are shared. If you deleted Google Drive but use Chrome, that folder is still in use.</li>
+<li><b>Has nothing inside changed for a while?</b> Three months is a good rule. Look at the dates of the files inside, not of the folder. A file from last week means something still writes there.</li>
+</ol>
+<p>And one about you: <b>is there anything in it you made?</b> Some apps keep the only copy of your things in Library: messages, notes, game progress, a wallet. Look inside before you decide. Here are <a href="/guides/can-i-delete-application-support-folder">the folders where that happens most</a>.</p>
+
+<h2 id="delete">How do I delete them safely?</h2>
+<ol>
+<li>Drag the folder to the Trash. Only that one, never the folder around it.</li>
+<li>Use your Mac for a week or two. If an app complains or forgets its settings, open the Trash, select the folder and choose <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac"><b>File › Put Back</b></a>.</li>
+<li>Empty the Trash. The space comes back now, not before.</li>
+</ol>
+<p>Leave everything that starts with <code>com.apple</code>. It belongs to macOS or to one of Apple's apps, even if you've never heard of the name.</p>
+
+<h2 id="start">Is a deleted app still running something?</h2>
+<p>Some apps install a small helper that starts with your Mac, and it can outlive the app. This is the only kind of leftover that does something, so check it even if you don't need the space.</p>
+<p>Open <b>System Settings › General › <a href="https://support.apple.com/guide/mac-help/mtusr003/mac">Login Items &amp; Extensions</a></b>. Look through the list of what may run in the background, and switch off what belongs to an app you no longer have. You <a href="https://eclecticlight.co/2025/12/03/manage-login-and-background-items/">can only switch things off there</a>, not remove them.</p>
+<p>To remove one, open these three folders with <b>Go › Go to Folder…</b> and look for a file with the app's name or its maker's. Move that file to the Trash, and restart:</p>
+<ul>
+<li><code>~/Library/LaunchAgents</code></li>
+<li><code>/Library/LaunchAgents</code></li>
+<li><code>/Library/LaunchDaemons</code></li>
+</ul>
+<p>The last two want your password. In our test, three of the 13 apps left something that could still start: Zoom a service with administrator rights, Dropbox its updater, and Figma a helper app inside its folder in Application Support.</p>
+
+<h2 id="tools">Can an app find them for me?</h2>
+<p>Only partly. It has to guess that an app is gone and that a folder was its own, and a careful tool leaves out what it isn't sure of. We let two tools look for the leftovers above, after setting their dates back by six months. A third isn't made for that:</p>
+<ul>
+<li><b>Mole 1.77</b>, a free cleaner for Terminal, listed two of the 112 places as leftovers, 193 KB together. Another part of it would have cleared 522 MB from Notion's folder, as a cache. Here's <a href="/guides/is-mole-safe-on-mac">what else it does</a>.</li>
+<li><b>Pearcleaner 5.4.3</b> has a search for this. Its Terminal version gave us nothing in two and a half minutes, so we can't judge it. Its maker has <a href="https://github.com/alienator88/Pearcleaner">put the project on hold</a>.</li>
+<li><b>AppCleaner</b> is made for apps you still have. That's why the <a href="#again">trick with installing again</a> helps.</li>
+</ul>
+<p>So for old leftovers, your own look at the biggest folders beats all three. For the next app you delete, use an uninstaller from the start.</p>
+<p class="gnote"><b>We make Kipple,</b> so judge for yourself. It lists folders in Application Support and Containers whose app it can't find and that haven't changed in 90 days, once they come to 50 MB together. It knows them by names like <code>com.company.app</code>, and about 20 popular apps by their ordinary name, such as Slack, Discord and Notion. Of the five big folders in our test, it lists Discord's and Notion's as leftovers, and VS Code's under App caches. Signal's and Steam's it leaves out on purpose, because messages and saved games may exist nowhere else. Looking is free. Moving things to the Trash with it costs $27 once.</p>

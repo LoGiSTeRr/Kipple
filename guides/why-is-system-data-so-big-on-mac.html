@@ -1,0 +1,152 @@
+<!--
+{
+  "title": "Why Is System Data So Big on My Mac? How to Find Out",
+  "h1": "Why is <span class=\"ac\">System Data</span> so big on my Mac?",
+  "description": "It's whatever macOS couldn't put in another row. What people really found behind hundreds of gigabytes of it, and how to find the cause on your own Mac.",
+  "cluster": "storage",
+  "pillar": true,
+  "order": 1,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Because it holds everything macOS can't put in another row: caches, logs, Time Machine snapshots, files your apps keep. It isn't macOS itself, and there's no one thing to delete. When it's huge, a few big items usually explain most of it. If yours just jumped, restart, and after a macOS update give it a few days. Otherwise look for snapshots in Disk Utility first, then sort your Library folder by size in Finder.",
+  "facts": [
+    ["What it is", "What's left after macOS has counted every other row"],
+    ["Normal size", "Apple gives none. People who call theirs fine report about 10 to 100 GB"],
+    ["Look first", "Snapshots in Disk Utility, then your Library folder"],
+    ["Clear it all at once?", "Not possible. You deal with what's inside"]
+  ],
+  "card": "What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.",
+  "faq": [
+    { "q": "Is 100 GB of System Data too much?", "a": "Not by itself. If you have enough free space and the number stays about the same, leave it alone. If the disk is nearly full, or the number is higher every week, sort your Library folder by size and see which folder it is." },
+    { "q": "Does System Data go down by itself?", "a": "Partly. Time Machine <a href=\"https://support.apple.com/en-us/102154\">keeps its hourly snapshots for 24 hours</a>, and the extra space a macOS update takes <a href=\"https://eclecticlight.co/2026/09/18/how-did-golden-gate-affect-free-disk-space/\">can shrink a lot over the next days</a>. What your apps keep, like WhatsApp videos or Docker's disk, stays until you remove it in the app." },
+    { "q": "Why did System Data grow when I deleted files?", "a": "Most likely a Time Machine snapshot still holds them. The files no longer count as documents, but their space is still in use, so it <a href=\"https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/\">often lands in System Data</a> until the snapshot is gone. Here's <a href=\"/guides/mac-storage-still-full-after-deleting-files\">how to tell what still holds a deleted file</a>." }
+  ],
+  "related": ["mac-storage-still-full-after-deleting-files", "delete-time-machine-local-snapshots", "what-can-i-delete-from-mac-library-folder", "mac-storage-full-but-cant-find-files"],
+  "checked": "On December 24, 2026, Apple's description of each row in Storage settings was read in its guides for macOS 15, 26 and 27: the text is the same in all three. How Settings arrives at the number comes from Eclectic Light and from the published notes of the developer of MacSpace, a free cleaner, who tested it on one Mac with macOS 27.2. We haven't repeated those tests. The sizes in the first table were reported by the people linked there. The size of the search index was measured on our own test Mac with macOS 15.8.",
+  "cta": { "h": "Give the grey bar some names", "p": "Kipple shows your disk as a jar with a pebble for each thing in it: caches, WhatsApp media, Docker, AI models, old backups. It says what each one is and what happens if it goes. Looking is free." }
+}
+-->
+<h2 id="suspects">What could it be on my Mac?</h2>
+<p>These are the usual suspects, in the order we'd check them. The sizes come from people who tracked down the cause on their own Mac. They show how far it can go, not what to expect on yours.</p>
+<div class="gtable"><table>
+<thead><tr><th>Suspect</th><th>What someone found</th><th>Where to look</th></tr></thead>
+<tbody>
+<tr><th>Time Machine snapshots</th><td>System Data fell <a href="https://forums.macrumors.com/threads/system-data-is-over-now-205gb.2489464/">from over 450 to 212 GB</a> when two were removed. On another Mac, <a href="https://talk.tidbits.com/t/33460">one old snapshot held 300 GB</a></td><td><a href="#snapshots">Disk Utility</a></td></tr>
+<tr><th>App caches</th><td><a href="https://community.adobe.com/questions-712/adobe-cache-takes-up-too-much-space-in-my-macbook-s-system-data-1177582">350 GB</a> from Adobe's video apps</td><td><a href="#library">Library</a>, Caches<span data-when-live="is-adobe-media-cache-safe-to-delete">. <a href="/guides/is-adobe-media-cache-safe-to-delete">Empty Adobe's from inside the app</a></span></td></tr>
+<tr><th>Chats and files an app keeps</th><td>WhatsApp, <a href="https://pub.towardsai.net/whatsapp-claude-and-cursor-quietly-ate-60-gb-of-my-mac-heres-where-it-hides-1bcf3bc00c49">42 GB</a>. Mail's temporary folder, <a href="https://forums.macrumors.com/threads/system-data-taking-up-my-whole-boot-drive.2494763/">about 600 GB</a></td><td><a href="#library">Library</a>, Containers and Group Containers<span data-when-live="whatsapp-taking-up-space-on-mac">. <a href="/guides/whatsapp-taking-up-space-on-mac">Shrinking WhatsApp</a></span></td></tr>
+<tr><th>Developer tools</th><td><a href="https://dev.to/juliojeanfils1/my-mac-said-system-data-was-using-300-gb-heres-how-i-actually-cleared-it-22ij">About 160 GB</a>: Docker, old iOS simulators, Xcode's files</td><td><a href="#library">Library</a>, Developer and Containers<span data-when-live="can-i-delete-docker-raw-mac">. <a href="/guides/can-i-delete-docker-raw-mac">Docker's one big file</a></span></td></tr>
+<tr><th>Cloud files kept on the Mac</th><td><a href="https://osxdaily.com/2025/05/14/huge-system-data-on-mac-why-how-fix/">From 680 to 72 GB</a> once iCloud Drive kept fewer files on the Mac</td><td>Is <a href="/guides/does-icloud-drive-take-up-space-on-mac"><b>Optimize Mac Storage</b> on for iCloud Drive</a>? OneDrive and others: <a href="#library">Library</a>, CloudStorage</td></tr>
+<tr><th>AI models and other tools in hidden folders</th><td><a href="https://news.ycombinator.com/item?id=47219568">Over 100 GB</a> for one virtual machine made by Podman</td><td><a href="#hidden">Your home folder</a></td></tr>
+<tr><th>Moving wallpapers</th><td><a href="https://dev.to/frr149/apple-installed-84gb-of-jellyfish-on-my-mac-duplicated-nf4">84 GB</a>, the same videos stored twice</td><td><a href="/guides/mac-wallpaper-videos-taking-up-space">The two wallpaper folders</a></td></tr>
+<tr><th>What Spotlight stores for search</th><td><a href="https://forums.macrumors.com/threads/why-is-sequoia-taking-154gb-of-system-data-need-to-clear-it.2453366/">104 GB</a> on macOS 15</td><td><a href="#library">Library</a>, Metadata</td></tr>
+<tr><th>Memory parked on the disk</th><td><a href="https://forums.macrumors.com/threads/tahoe-endlessly-consumes-all-free-space-270-gb-on-macbook-pro.2465906/">23 files of 1 GB each</a>, gone after a restart</td><td><a href="#unseen">Activity Monitor</a></td></tr>
+<tr><th>Temporary system files</th><td>System Data fell <a href="https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/">from 163 to 17 GB</a> without old clipboard files</td><td><a href="#unseen">A folder Finder hides</a></td></tr>
+</tbody>
+</table></div>
+<p>Logs get blamed a lot. On the developer's Mac above, with 300 GB of System Data, they took 465 MB.</p>
+<p>Is the disk completely full right now, so full that you can't even delete things? <a href="/guides/mac-disk-full-cant-delete-files">Make some room first</a>, then come back for the cause.</p>
+
+<h2 id="elsewhere">What isn't in System Data?</h2>
+<p>Several of the biggest things on a Mac have a row of their own. Cleaning them frees space, but the grey bar won't move. <a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">Apple's guide</a> puts them here:</p>
+<ul>
+<li><b>iOS Files:</b> <a href="/guides/can-i-delete-old-iphone-backups-on-mac">backups of your iPhone and iPad</a>. Many articles list them under System Data. Apple doesn't.</li>
+<li><b>Photos, Mail and Messages:</b> your photo library, <a href="/guides/photos-library-so-big-with-icloud-photos">which can stay big with iCloud Photos on</a>, your mail with its attachments, and <a href="/guides/can-i-delete-messages-attachments-mac">the pictures and videos people sent you</a>.</li>
+<li><b>Documents:</b> downloads, virtual machines and everything else in your home folder that has no row of its own.</li>
+<li><b>Other Users &amp; Shared:</b> the files of anyone else with an account on this Mac.</li>
+</ul>
+<p>Apple Intelligence isn't in there either. Its size is <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">under macOS</a>: click the ⓘ on that row. On macOS 27 <a href="/guides/apple-intelligence-storage-macos-27">it can be a big one</a>.</p>
+<h3>Where it isn't clear</h3>
+<p>Apple says "app support files" belong to System Data. But a developer who <a href="https://github.com/1architect/macspace-releases/issues/35">put test files in place on macOS 27.2</a> saw the whole Application Support folder counted under Applications, on no app's own line. The <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">same notes</a> put the containers of other makers' apps there too, and hidden folders in your home folder under Documents. Other people saw <a href="https://github.com/warpdotdev/warp/issues/11995">a container</a> and <a href="https://github.com/zed-industries/zed/issues/62261">a hidden folder</a> turn up in System Data. And iCloud Drive has its own row in Apple's guide, yet the person with 680 GB saw it here.</p>
+<p>So go by the folder, not by the bar. If you clear 20 GB of an app's files, Applications may shrink and System Data may not. You have the 20 GB either way.</p>
+
+<h2 id="normal">How much System Data is normal?</h2>
+<p>Nobody can tell you. Apple gives no figure, and we found no survey, only people who say theirs is fine: <a href="https://forums.macrumors.com/threads/why-does-system-data-keep-increasing.2419555/">one with about 10 GB and one with 101</a>, and another with <a href="https://forums.macrumors.com/threads/my-free-ssd-space-drops-15-20gb-every-day-help-needed.2485565/">49 GB after almost three years</a>. Howard Oakley, who has written about the insides of macOS for years on Eclectic Light, <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">had 72.71 GB in November 2026</a>. That's a handful of Macs, so don't read an average into it.</p>
+<p>What the number does tells you more than how big it is:</p>
+<ul>
+<li><b>It stays about the same, and you have free space.</b> Leave it alone.</li>
+<li><b>It jumped within a day, or after an update.</b> Give it a few days, then check <a href="#snapshots">the snapshots</a>.</li>
+<li><b>It's higher every week.</b> One folder is growing. Sort <a href="#library">your Library</a> by size now and again in a few days, and compare.</li>
+</ul>
+
+<h2 id="jumps">Why does the number keep changing?</h2>
+<p>Because macOS doesn't measure System Data. It <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">adds up the other rows and calls the rest System Data</a>, so anything it hasn't sorted yet lands there first. In <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">the tests mentioned above</a>, a new 25 GB download showed up in System Data, then moved to Documents a few minutes later. On <a href="https://forums.macrumors.com/threads/why-does-system-data-keep-increasing.2419555/">one iMac</a> it read 165 GB in the morning, and 13 GB after the Mac was shut down and started again.</p>
+<p>After a macOS update it's at its worst. Spotlight goes through your files again, which Apple says <a href="https://support.apple.com/en-us/102321">can take hours or even days</a>, and snapshots may still hold what the update replaced. One Mac mini had <a href="https://forums.macrumors.com/threads/system-data-is-over-now-205gb.2489464/">90 GB of System Data four days after moving to macOS 27</a>. Later it dropped to 43 GB overnight.</p>
+<p>So don't use this row to check whether a clean-up worked. Use <a href="/guides/mac-storage-still-full-after-deleting-files#check">the Free number in Disk Utility</a>. It also settles the case where your Mac says <a href="/guides/mac-says-not-enough-disk-space-but-there-is">there isn't enough space</a> although Settings shows plenty.</p>
+
+<h2 id="find">How do I find out what's in it?</h2>
+<p>Not in Settings: System Data is <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">the only row without a button to open it</a>. The five steps below only look. They delete nothing, and you can stop as soon as you've found something big.</p>
+
+<h3 id="restart">1. Restart and let it count</h3>
+<p>Save your work and restart. That clears the memory your Mac has parked on the disk, and lets go of deleted files an app still had open. Then open <b>System Settings › General › Storage</b> and wait until it stops calculating, which <a href="https://computingforgeeks.com/mac-system-data-storage/">can take a minute or two</a>. If you updated macOS this week and still have room, give it a few more days before you go looking.</p>
+
+<h3 id="snapshots">2. Look for snapshots</h3>
+<p>A snapshot is a record of your whole disk at one moment, so it also holds files you've deleted since. Time Machine makes them. They have no row of their own, and Eclectic Light calls huge ones <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">the most common reason for a sudden loss of space</a>.</p>
+<ol>
+<li>Open Disk Utility and choose <a href="https://support.apple.com/guide/disk-utility/view-apfs-snapshots-dskuf82354dc/mac"><b>View › Show APFS Snapshots</b></a>. Stay away from the <b>Erase</b> button: you're only reading.</li>
+<li>In the sidebar, click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>.</li>
+<li>Look at the dates in the list at the bottom. Snapshots from the last day are normal. One that's weeks old is a good suspect.</li>
+</ol>
+<p>The sizes in that list don't add up to what you'd get back, and Finder may already count part of it as <a href="/guides/can-i-delete-purgeable-space-mac">purgeable, space macOS can take back</a>. Before you remove any, read <a href="/guides/delete-time-machine-local-snapshots">which snapshots can go and what you lose with them</a>.</p>
+
+<h3 id="library">3. Sort your Library folder by size</h3>
+<p>This is where most of the rest is. Finder hides the folder, but it can show how big everything in it is.</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, type <code>~/Library</code> and press <kbd>Return</kbd>.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>.</li>
+<li>Click <b>Size</b> at the top of the list and wait for the numbers to appear. Then open the biggest folder and do the same inside it.</li>
+</ol>
+<p>That's how the 600 GB in Mail turned up: Containers, then Mail, then a folder called tmp with 839 files of the same size.</p>
+<div class="gtable"><table>
+<thead><tr><th>The big one is</th><th>What's in it</th><th>Before you delete anything</th></tr></thead>
+<tbody>
+<tr><th><code>Caches</code></th><td>Copies that apps can mostly make again</td><td><a href="/guides/is-it-safe-to-delete-caches-on-mac">A few hold unsaved work</a></td></tr>
+<tr><th><code>Application Support</code></th><td>Your apps' own data, and iPhone backups</td><td><a href="/guides/can-i-delete-application-support-folder">What can shrink, and what's the only copy</a></td></tr>
+<tr><th><code>Containers</code></th><td>Data of your apps, and Docker's disk</td><td><a href="/guides/is-it-safe-to-delete-containers-folder-mac">Find the app behind it and clean up there</a></td></tr>
+<tr><th><code>Group Containers</code></th><td>WhatsApp, Telegram, Outlook, Podcasts</td><td><a href="/guides/can-i-delete-group-containers-mac">Which odd name belongs to which app</a></td></tr>
+<tr><th><code>Developer</code></th><td><a href="/guides/why-is-xcode-taking-up-so-much-space">Xcode's build files, simulators and archives</a></td><td><a href="/guides/what-can-developers-delete-on-mac">Most of it is rebuilt, but archives of your apps aren't</a></td></tr>
+<tr><th><code>CloudStorage</code></th><td>OneDrive, Google Drive and Dropbox files</td><td><a href="/guides/onedrive-google-drive-dropbox-mac-storage">Keep them online, don't delete them here</a></td></tr>
+<tr><th><code>Metadata</code></th><td>What Spotlight has stored about your apps' content</td><td>Restart and give it a day. If it stays huge, <a href="/guides/what-can-i-delete-from-mac-library-folder#whats-in-each-library-folder-and-can-it-go">update macOS before you delete anything in it</a></td></tr>
+</tbody>
+</table></div>
+<p>Then do the same with <code>/Library</code>, without the <code>~</code>. That one serves everybody who uses the Mac, and it's where a technician found <a href="https://forums.macrumors.com/threads/tahoe-endlessly-consumes-all-free-space-270-gb-on-macbook-pro.2465906/">a backup app's file that kept growing</a>. Finder can miss things, too: <a href="https://osxdaily.com/2025/05/14/huge-system-data-on-mac-why-how-fix/">one reader</a> found 27 GB of Safari's page pictures inside a folder that claimed to be a couple of gigabytes.</p>
+<p>If you use Xcode, note that the simulators it downloads aren't in your Library at all. <a href="https://computingforgeeks.com/mac-system-data-storage/">On one test Mac</a> the Developer row said 1.74 GB, while about 30 GB of simulators sat in System Data. <a href="/guides/how-to-delete-old-ios-simulators">Old iOS versions are removed in Xcode</a>.</p>
+
+<h3 id="hidden">4. Show the hidden folders in your home folder</h3>
+<p>Choose <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). Folders whose names start with a dot appear. Set this window to a list with sizes as well. The big ones usually belong to tools you once tried:</p>
+<ul>
+<li><code>.ollama</code>, <code>.lmstudio</code> and <code>.cache</code> can hold <a href="/guides/delete-ai-models-on-mac">AI models of several gigabytes each</a>.</li>
+<li><code>.npm</code> and <code>.gradle</code> hold <a href="/guides/clear-npm-pip-gradle-caches-mac">downloads for programmers' tools</a>. In <code>.gradle</code> there are settings and passwords as well, so don't delete all of it.</li>
+</ul>
+<p>Don't throw one away because the name means nothing to you. Some hold settings and keys, such as <code>.ssh</code>. Here's <a href="/guides/what-is-this-folder-on-my-mac#dot">what the common hidden folders are for</a>. Press the same keys again to hide them all.</p>
+
+<h3 id="unseen">5. Check what Finder can't show</h3>
+<ul>
+<li><b>Memory parked on the disk.</b> When your Mac runs short of memory it uses the disk. Open Activity Monitor, click <b>Memory</b> and read <a href="https://support.apple.com/guide/activity-monitor/view-memory-usage-actmntr1004/mac"><b>Swap Used</b></a>. If it's many gigabytes, quit the heavy apps and restart.</li>
+<li><b>Spotlight's main index.</b> On our test Mac it was 1.58 GB for a disk with 295 GB on it. If an app that maps your disk shows a far bigger one, <a href="https://support.apple.com/en-us/102321">rebuild it from Spotlight's settings</a>.</li>
+<li><b>Temporary files,</b> in <code>/private/var/folders</code>. Apps and macOS use them all day. Let a restart or safe mode clear them, not the Trash.</li>
+<li><b>Saved versions of your documents.</b> They took 6.35 GB on <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">the Mac in the tests above</a>.</li>
+</ul>
+<p>An app that maps your disk shows more than Finder. <a href="https://grandperspectiv.sourceforge.net/">GrandPerspective</a> and <a href="https://www.omnigroup.com/more">OmniDiskSweeper</a> are good free ones.<span data-when-live="daisydisk-vs-omnidisksweeper-vs-grandperspective"> <a href="/guides/daisydisk-vs-omnidisksweeper-vs-grandperspective">How they differ, and when DaisyDisk is worth paying for</a>.</span> None of them sees everything: on that same Mac, about 7 of 43 GB stayed unexplained, partly because macOS lets no app into some of its folders. A small rest is nothing to worry about.</p>
+
+<h3>Or let an app name it</h3>
+<p>Going folder by folder takes a while, and the names don't help. Kipple, a Mac app that shows what fills your disk and explains it, measures many of these suspects in one go: Adobe's and other caches, WhatsApp's media, Docker, simulators, AI models from Ollama and LM Studio. It lists Time Machine's snapshots, and says of each thing what it is and what happens if you delete it. That part is free. It doesn't cover everything on this page: a Podman machine or Mail's temporary folder you'd still find by hand, and it can't measure Spotlight's index.</p>
+<figure><img src="/assets/guides/kipple-storage-jar.webp" alt="Kipple showing a Mac's disk as a glass jar, with pebbles labeled Adobe, Photos, iPhone and Docker, and a list that sorts the space into safe to clean, yours to decide and Apple's own tools" width="954" height="490" loading="lazy"><figcaption>Kipple with sample data. Each pebble is one thing with a name, sized by the space it takes.</figcaption></figure>
+
+<h2 id="leave">What should I leave alone?</h2>
+<ul>
+<li><b>Everything in <code>/System</code>, <code>/private/var/vm</code> and <code>/private/var/db</code>.</b> macOS runs on these and looks after them itself.</li>
+<li><b>Whole folders in your Library.</b> Containers and Application Support hold chats, notes and projects, sometimes the only copy. Go one app at a time.</li>
+<li><b>Commands from a web page that promise to clear System Data.</b> Eclectic Light warns that this is <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">a known trick to make you install malware yourself</a>, however convincing it looks.</li>
+<li><b>Apps that promise to remove it in one click.</b> It isn't one thing, so no app can, and that includes ours. What most of them empty is caches, and those come back.<span data-when-live="do-you-need-a-mac-cleaner"> Here's <a href="/guides/do-you-need-a-mac-cleaner">when a cleaner is worth having</a>.</span></li>
+</ul>
+
+<h2 id="still">I found nothing big. What now?</h2>
+<p>Start the Mac in safe mode once. Apple says that <a href="https://support.apple.com/en-us/116946">clears some system caches</a>, and it helped a MacBook Air owner whose System Data kept growing to 70 GB: <a href="https://forums.macrumors.com/threads/my-free-ssd-space-drops-15-20gb-every-day-help-needed.2485565/">it was about 9 GB afterwards</a>, though not for good.</p>
+<ol>
+<li>Shut the Mac down. Hold the power button until you see the startup options.</li>
+<li>Select your disk, hold <kbd>Shift</kbd> and click <b>Continue in Safe Mode</b>. On an Intel Mac, hold <kbd>Shift</kbd> while it starts.</li>
+<li>Log in, leave it alone for a few minutes, then restart normally.</li>
+</ol>
+<p>If the space is still missing, the cause may not be in System Data at all.<span data-when-live="mac-storage-full-but-cant-find-files"> Continue with <a href="/guides/mac-storage-full-but-cant-find-files">a full disk when you can't find the files</a>.</span></p>
+<h3>Would reinstalling macOS fix it?</h3>
+<p>Probably not. Reinstalling <a href="https://support.apple.com/en-us/102655">leaves your apps and personal data in place</a>, and the big things are usually among those. Erasing the Mac first does clear everything. But if you then bring it all back from Time Machine, <a href="https://www.macworld.com/article/676493/how-to-delete-system-data-mac.html">you may bring the cause back with it</a>. Keep that for the very end, and only with a backup you've opened to check.</p>

@@ -1,0 +1,114 @@
+<!--
+{
+  "title": "Mac Says Not Enough Disk Space but There Is? Here's Why",
+  "h1": "Why does my Mac say there <span class=\"ac\">isn't enough disk space</span> when there is?",
+  "description": "The space you see includes gigabytes macOS only promises to clear. How to read the real number, what to clear first, and what else causes the message.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 5,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Because the number you see includes a promise. Finder and Storage settings add space macOS says it could clear, such as old snapshots and caches, to what's really free. Many apps count only what's free now, and macOS doesn't always clear the rest in time. For the real number, open Disk Utility, choose View › Show All Devices, click the Container line and read Free. If that's too small, delete old Time Machine snapshots first. If it's enough, look at the disk you're copying to.",
+  "facts": [
+    ["The number to trust", "<b>Free</b> on the <b>Container</b> line in Disk Utility"],
+    ["The sum", "Available = free now + what macOS says it could clear (\"purgeable\")"],
+    ["If Free is too small", "Delete old snapshots, or move something big to another disk"],
+    ["If Free is big enough", "Check the other disk's format, or the app's own limit"]
+  ],
+  "card": "Take the number your Mac shows apart into free now and only promised, then find the fix, from old snapshots to a USB stick in the wrong format.",
+  "faq": [
+    { "q": "Why does Terminal show even less space than Disk Utility?", "a": "Because <code>df -h</code> <a href=\"https://keith.github.io/xcode-man-pages/df.1.html\">counts in bigger units</a>. On our test Mac with macOS 15.8 it said 44Gi, while macOS's own disk tool said 47.7 GB. That's the same space. <code>df -H</code> counts the way Finder does." },
+    { "q": "Can I install a macOS update anyway?", "a": "Don't look for a way around the check. In early 2021 the installer for macOS Big Sur didn't check for free space before it started, <a href=\"https://www.macrumors.com/2021/02/15/macos-big-sur-11-2-1-revised/\">which could cost people their data</a>. If you can't delete enough, move big files to an external disk and bring them back after the update." },
+    { "q": "I have no snapshots. Why is so much of my space purgeable?", "a": "Some of it is normal. Howard Oakley of the Mac blog Eclectic Light says it's <a href=\"https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/#comment-118073\">typically 20 to 30 GB</a>, even without snapshots. So plan as if you didn't have it." }
+  ],
+  "related": ["delete-time-machine-local-snapshots", "mac-storage-still-full-after-deleting-files", "mac-disk-full-cant-delete-files", "can-i-delete-purgeable-space-mac"],
+  "checked": "On December 24, 2026, we read Apple's current guides for macOS 27, its notes for developers and the manuals of the commands. The gap between available and free, the numbers from Terminal, the size of Spotlight's index and the answer from thinlocalsnapshots come from our two test Macs, with macOS 15.8 and 26.7. Those Macs couldn't make snapshots, so we haven't seen a refused copy ourselves: that test is Eclectic Light's, on macOS 26.6.2. What Photoshop, Lightroom and Epic's launcher count comes from one user's report each. What Kipple counts was read in its source code.",
+  "cta": { "h": "Find something big that can go", "p": "Open Kipple and see what fills your disk: old iPhone backups, Time Machine snapshots, app caches, each with its size and what you'd lose. Looking is free." }
+}
+-->
+<h2 id="check">How much space does my Mac really have?</h2>
+<p>Disk Utility tells you in half a minute. You're only reading, so leave the <b>Erase</b> button alone.</p>
+<ol>
+<li>Open Disk Utility and choose <b>View › Show All Devices</b>.</li>
+<li>In the sidebar, click the line that starts with <b>Container</b>, just above Macintosh HD. <b>Free</b> is what's there right now.</li>
+<li>Click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>. <b>Available</b> is the number with the promise in it. <b>Purgeable</b> is how big the promise is.</li>
+</ol>
+<p>So <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">available is free plus purgeable</a>. The purgeable part is in use today, by things macOS says it could clear if it had to. The gap can be tiny or enormous:</p>
+<div class="gtable"><table>
+<caption>The first three come from the linked reports, the last one from our own measurement.</caption>
+<thead><tr><th>The disk</th><th class="num">Shown</th><th class="num">Only promised</th><th class="num">Really free</th></tr></thead>
+<tbody>
+<tr><th><a href="https://community.adobe.com/questions-712/photoshop-27-6-0-nearly-unusable-on-macos-26-4-1-apparent-scratch-disk-misread-of-apfs-purgeable-space-1560006">A MacBook Air with 1 TB</a></th><td class="num">243 GB</td><td class="num">184 GB</td><td class="num">59 GB</td></tr>
+<tr><th><a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/#comment-118066">A Mac without Time Machine snapshots</a></th><td class="num">71 GB</td><td class="num">21 GB</td><td class="num">50 GB</td></tr>
+<tr><th><a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">A 100 GB test disk, its files deleted but held by snapshots</a></th><td class="num">100 GB</td><td class="num">95 GB</td><td class="num">5 GB</td></tr>
+<tr><th>Our test Mac with macOS 26.7</th><td class="num">104.1 GB</td><td class="num">1.0 GB</td><td class="num">103.1 GB</td></tr>
+</tbody>
+</table></div>
+<p>If something needs 100 GB, the first Mac looks ready for it. It has 59.</p>
+<p>Finder can show the same split: select Macintosh HD and choose <b>File › Get Info</b>. But it <a href="https://eclecticlight.co/2026/08/24/arent-snapshots-purgeable/">sometimes leaves the purgeable part out</a>, and its numbers can be old. If you prefer Terminal, <code>diskutil info /</code> only prints information. Look for <b>Container Free Space</b>.</p>
+<p>Now compare Free with what you need. If it's smaller, or only just enough, go on with the next section. If it's clearly bigger, skip to <a href="#other">the causes that have nothing to do with purgeable space</a>.</p>
+
+<h2 id="fix">What should I do if Free is too small?</h2>
+<p>Make real space yourself instead of waiting for macOS. Go down this list, look at Free after each step, and stop when it's enough.</p>
+<p class="gnote gwarn">Emptying the Trash and deleting snapshots can't be undone. If you're missing a file, or your last backup is old, take care of that first.</p>
+<ol>
+<li><b>Empty the Trash, restart and try once more.</b> Is Free down to 1 GB or less? Then <a href="/guides/mac-disk-full-cant-delete-files#running">copy the files you can't lose to another disk first</a>, because a full Mac may not start again. Otherwise it costs you a few minutes and whatever is in the Trash, so look through it. On the 100 GB test disk above, Finder refused a copy, and about seven minutes later <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">another try went through</a>. By then macOS had noticed what it could clear.</li>
+<li><b>Delete old Time Machine snapshots.</b> This takes minutes too, and it's the likely fix when Purgeable is huge. A snapshot holds on to files you've already deleted, <a href="https://support.apple.com/en-us/102154">normally for 24 hours</a>. With <b>Data</b> selected, choose <b>View › Show APFS Snapshots</b> to see if you have any, then read <a href="/guides/delete-time-machine-local-snapshots">which ones can go and what you lose</a>. Did you update macOS yesterday? The update to 27.2 could leave <a href="https://eclecticlight.co/2026/10/26/apple-has-just-released-updates-to-golden-gate-27-2-26-7-2-and-15-8-2/">a snapshot of about 30 GB</a> that goes by itself after a day.</li>
+<li><b>Send iCloud files back to iCloud.</b> In iCloud Drive, Control-click something big and choose <a href="https://support.apple.com/guide/mac-help/work-with-folders-and-files-in-icloud-drive-mchl1a02d711/mac"><b>Remove Download</b></a>. It stays in iCloud, but you'll need the internet to open it. If the command is missing, <a href="/guides/does-icloud-drive-take-up-space-on-mac#missing">turn on Optimize Mac Storage first</a>.</li>
+<li><b>Move something big to an external disk.</b> Copy it, open the copy to be sure, then delete the original and empty the Trash. If you don't know what's big, start with <a href="/guides/mac-storage-full-but-cant-find-files">the row in Storage settings that tells you where to look</a>.</li>
+<li><b>Start in safe mode.</b> It costs two restarts and nothing else. Apple suggests it <a href="https://support.apple.com/en-us/102624">when an update needs a bit more room for a while</a>. Don't expect gigabytes: on a nearly full test system, Free <a href="https://eclecticlight.co/2026/09/08/what-does-safe-mode-do-and-when-to-use-it/">went from 136 to 341 MB</a>. Snapshots stay.</li>
+</ol>
+<p>Deleted something and Free didn't move? A snapshot may have caught it, or <a href="/guides/mac-storage-still-full-after-deleting-files">something else still holds the file</a>.<span data-when-live="mac-disk-full-cant-delete-files"> If your Mac can't even make a new folder any more, begin with <a href="/guides/mac-disk-full-cant-delete-files">what to do when the disk is too full to delete anything</a>.</span></p>
+
+<h3 id="update">How much room does a macOS update need?</h3>
+<p>Much more than its download. On one Mac mini, the step from macOS 26.2 to 26.3 was a 3.68 GB download, but macOS <a href="https://eclecticlight.co/2026/08/12/why-do-macos-update-sizes-vary-so-much/">reckoned with almost 17 GB</a> to unpack and prepare it. For 27.3 the download alone is <a href="https://eclecticlight.co/2026/12/14/what-has-changed-in-macos-golden-gate-27-3/">19 to 24 GB</a>.</p>
+<p>Apple gives no figure. Its pages on <a href="https://support.apple.com/en-us/127455">moving to macOS 27</a> and on <a href="https://support.apple.com/en-us/102531">updates that fail</a> don't name one. MacPaw lists <a href="https://macpaw.com/how-to/not-enough-disk-space-macos-golden-gate">35 GB as Apple's recommendation</a> for macOS 27, but we couldn't find that at Apple. If the message on your Mac names an amount, go by that. And use Software Update, which Apple says <a href="https://support.apple.com/en-us/102662">can need less space</a> than the other ways to install.</p>
+
+<h2 id="other">What if there really is enough space?</h2>
+<p>Then the message is about something else: another disk, a limit, or your iCloud plan. Look for the line that fits.</p>
+<div class="gtable"><table>
+<thead><tr><th>What you see</th><th>What's going on</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th>"Too large for the volume's format"</th><td>The USB stick or disk has an old format that can't hold big files</td><td><a href="#usb">Change its format</a>, after saving what's on it</td></tr>
+<tr><th>You save to a big external disk, and the app still complains</th><td>The app does its work on another disk first. Photoshop calls it the scratch disk</td><td>Pick another one in the app. In Photoshop: <a href="https://helpx.adobe.com/photoshop/desktop/troubleshoot/troubleshoot-tools-resources/set-up-and-manage-scratch-disks.html"><b>Settings › Scratch Disks</b></a></td></tr>
+<tr><th>The message comes from Docker, from Windows in Parallels, or while you fill a disk image</th><td>Each is a disk inside one file, with a size limit of its own</td><td>Raise that limit: <a href="https://kb.parallels.com/en/113972">in Parallels</a>, in Disk Utility with <a href="https://support.apple.com/guide/disk-utility/resize-a-disk-image-dskuc033a48f/mac"><b>Images › Resize</b></a>, or in Docker, where <a href="/guides/can-i-delete-docker-raw-mac#limit">raising is fine but lowering wipes everything</a></td></tr>
+<tr><th>One external disk shows up as two or more</th><td>It may be split into parts of a fixed size. Room in one is no use to the other</td><td>Save to the part that has room. To make one bigger, <a href="https://support.apple.com/guide/disk-utility/partition-a-physical-disk-dskutl14027/mac">the part after it has to be deleted</a>, with everything on it</td></tr>
+<tr><th>The disk has a second volume that somebody added</th><td>Both draw on the same free space. In a test, macOS <a href="https://eclecticlight.co/2026/08/24/arent-snapshots-purgeable/">didn't clear purgeable space on one</a> to make room on the other. A volume can also have <a href="https://support.apple.com/guide/disk-utility/add-delete-or-erase-apfs-volumes-dskua9e6a110/mac">a quota, a maximum set when it was made</a></td><td>Clean up on the volume that holds the purgeable space, or save there</td></tr>
+<tr><th>The copy needs more room than the files take on your Mac</th><td>Virtual machines and duplicates can take less than their full size. On another disk <a href="https://eclecticlight.co/2024/10/08/apfs-incompatibilities-and-how-to-live-with-them/">they can swell back to it</a></td><td>If Get Info shows two sizes, plan with the bigger one</td></tr>
+<tr><th>A file in iCloud Drive says "Out of Space"</th><td><a href="https://support.apple.com/guide/mac-help/check-icloud-drive-file-folder-status-mac-mchlc994344b/mac">Your iCloud plan is full</a>, not your Mac</td><td>Delete something from iCloud, or get a bigger plan. Until then the file is only on your Mac</td></tr>
+<tr><th>The App Store refuses, on macOS 14 or older</th><td>For a first install it wanted twice the app's size. Since macOS 15 it needs <a href="https://developer.apple.com/documentation/macos-release-notes/macos-15-release-notes">the app's size and a little more</a></td><td>Free up twice the app's size</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="usb">How do I get a file over 4 GB onto a USB stick?</h3>
+<p>Give the stick another format. First make sure that's the problem: select it in Finder, choose <b>File › Get Info</b> and read <b>Format</b>. If it says MS-DOS, the stick can't hold <a href="https://learn.microsoft.com/en-us/windows/win32/fileio/filesystem-functionality-comparison">a file of more than about 4 GB</a>, however empty it is.</p>
+<p class="gnote gwarn">Changing the format erases everything on the stick. Copy what you need to your Mac first, and check that the stick is selected, not your Mac's own disk.</p>
+<p>In Disk Utility, select the stick, click <b>Erase</b> and pick <b>ExFAT</b> if Windows computers have to read it too, or <b>APFS</b> if it's only for Macs. Apple's guide recommends <a href="https://support.apple.com/guide/disk-utility/format-a-disk-for-windows-computers-dskutl1010/mac">MS-DOS (FAT) for anything up to 32 GB</a>. Follow that, and the 4 GB limit comes with it.</p>
+
+<h2 id="apps">Why does one app copy the file and another refuse?</h2>
+<p>Because macOS keeps more than one number, and each app picks which to ask for. <a href="https://github.com/swiftlang/swift/blob/swift-5.3-RELEASE/stdlib/public/Darwin/Foundation/URL.swift#L300-L313">Apple's notes for developers</a> describe one as the "total free space". Another includes "space expected to be cleared by purging". Some programs also have macOS do the clearing. Others just stop.</p>
+<div class="gtable"><table>
+<thead><tr><th>Program</th><th>What it goes by</th></tr></thead>
+<tbody>
+<tr><th>Finder, when you copy</th><td>If Free is too small, it <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">has macOS clear the rest</a>. That fails while macOS hasn't noticed what it can clear</td></tr>
+<tr><th>A macOS update</th><td>Works out what it needs and <a href="https://eclecticlight.co/2026/09/10/prepare-to-update-or-upgrade-macos/">clears what it can along the way</a></td></tr>
+<tr><th>Boot Camp Assistant, on Intel Macs</th><td><a href="https://support.apple.com/guide/bootcamp-assistant/install-windows-newer-mac-boot-camp-bcmp173b3bf2/mac">Removes older snapshots and cached iCloud files</a> to make room for Windows. That can take long, so don't click Stop too soon</td></tr>
+<tr><th>Photoshop</th><td>What's really free. On the MacBook Air in the first table it saw 54 GB, and Finder 243</td></tr>
+<tr><th>Lightroom</th><td>Also what's really free, <a href="https://community.adobe.com/bug-reports-711/lightroom-does-not-trigger-macos-to-clear-purgeable-diskspace-time-machine-snapshots-657279">according to a 2024 bug report</a></td></tr>
+<tr><th>Epic Games Launcher</th><td>In 2019 it counted <a href="https://forums.unrealengine.com/t/says-not-enough-space-but-there-is/459508">15.89 GB on a Mac that showed 74</a></td></tr>
+</tbody>
+</table></div>
+<p>The last three are one person's report each, and a newer version may count differently. The Lightroom user's way around it is worth trying with other apps: copy the files to your Mac with Finder first, because Finder does make macOS clear space.</p>
+<h3>So is it a bug?</h3>
+<p>The two numbers are intended. That macOS doesn't always keep its promise is a real weakness. Apple tells Mac owners <a href="https://support.apple.com/en-us/102154">they don't need to think about</a> the space snapshots take. But in Eclectic Light's test, macOS answered that it had nothing to clear, while snapshots held 95 GB. Apple's own note to developers is more careful: for anything that can't be replaced, the larger number "should not be used".</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, shows the larger number too. What it calls "free" includes space that's only promised. So use Disk Utility to decide whether an update will fit, and Kipple to find what could make room. It lists Time Machine's snapshots by date, and old backups and caches by size, for free.</p>
+
+<h2 id="tips">Which popular tips can I skip?</h2>
+<ul>
+<li><b>Filling the disk with a giant file</b>, so that macOS has to clear up. What you get back is <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">unpredictable, and can be next to nothing</a>. Meanwhile, with about 1 GB left, <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">even making a new folder can fail</a>, and your apps can't save.<span data-when-live="can-i-delete-purgeable-space-mac"> Another guide answers <a href="/guides/can-i-delete-purgeable-space-mac">whether you can clear purgeable space yourself</a>.</span></li>
+<li><b>Pasting <code>tmutil thinlocalsnapshots</code> with a made-up number.</b> The number is <a href="https://keith.github.io/xcode-man-pages/tmutil.8.html">how many bytes to free</a>. Ask for far too many and you can lose every snapshot, the newest included. Our two test Macs had no snapshots, and there the command just reported that it had failed.</li>
+<li><b>Turning off Optimize Mac Storage.</b> <a href="https://iboysoft.com/howto/mac-says-not-enough-disk-space-but-there-is.html">iBoysoft recommends it</a>, but it works against you. While it's on, macOS <a href="https://support.apple.com/guide/mac-help/store-files-in-icloud-drive-mchle5a61431/mac">can move older files to iCloud</a> when space is needed. Turn it off, and your Mac <a href="https://www.macrumors.com/how-to/enable-disable-optimize-mac-storage/">may download files again</a>.</li>
+<li><b>Rebuilding Spotlight's index.</b> It was 1.6 GB on one of our test Macs and 1.3 GB on the other, and macOS makes it again.</li>
+<li><b>First Aid.</b> It <a href="https://support.apple.com/guide/disk-utility/repair-a-storage-device-dskutl1040/mac">repairs errors in how the disk is organized</a>. It doesn't free space.</li>
+</ul>
+<p>Once the job is done, find out what keeps eating your space, or you'll be back here at the next update. If the grey bar in Storage settings is the biggest one, look at <a href="/guides/why-is-system-data-so-big-on-mac">what other people found inside System Data</a>.</p>

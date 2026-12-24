@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Is My Mac Storage Still Full After Deleting Files?</title>
+  <meta name="description" content="Something still holds them: a Trash you missed, a Time Machine snapshot, a twin copy or an open app. How to tell which one, and how long to wait.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/mac-storage-still-full-after-deleting-files">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Why Is My Mac Storage Still Full After Deleting Files?">
+  <meta property="og:description" content="Something still holds them: a Trash you missed, a Time Machine snapshot, a twin copy or an open app. How to tell which one, and how long to wait.">
+  <meta property="og:url" content="https://kippleclean.app/guides/mac-storage-still-full-after-deleting-files">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/mac-storage-still-full-after-deleting-files.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is my Mac's storage still full after I deleted files?","description":"Something still holds them: a Trash you missed, a Time Machine snapshot, a twin copy or an open app. How to tell which one, and how long to wait.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/mac-storage-still-full-after-deleting-files.jpg","mainEntityOfPage":"https://kippleclean.app/guides/mac-storage-still-full-after-deleting-files","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Why is my Mac's storage still full after I deleted files?","item":"https://kippleclean.app/guides/mac-storage-still-full-after-deleting-files"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is there a Terminal command that frees the space?","acceptedAnswer":{"@type":"Answer","text":"You don't need one. Every step here works in Finder, Disk Utility, System Settings or the app itself. Be careful with pages that ask you to paste a \"free up space\" command: that's a known way to get malware onto a Mac."}},{"@type":"Question","name":"Can I still get back a file I deleted by mistake?","acceptedAnswer":{"@type":"Answer","text":"Maybe, if you use Time Machine. The snapshot that keeps the space also keeps the file. Open the folder it was in, then open Time Machine and go back to a time before you deleted it. Apple says this works from local snapshots when the backup disk isn't connected. Do it before you remove any snapshots."}},{"@type":"Question","name":"Why do Finder and Disk Utility show different amounts of free space?","acceptedAnswer":{"@type":"Answer","text":"Finder's \"available\" adds space macOS says it could clear if it had to. On a test Mac with macOS 15.8 it said 48.9 GB when 47.7 GB was really free. Large snapshots can make the gap much bigger."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
+    <h1>Why is my Mac's storage <span class="ac">still full</span> after I deleted files?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#which-case-is-yours">Which case is yours?</a><a href="#check">How do I know if the space really came back?</a><a href="#wait">How long should I wait?</a><a href="#trash">Is it still in one of the Trashes?</a><a href="#restart">Why does restarting help?</a><a href="#snapshots">Is Time Machine still holding the files?</a><a href="#nothing">When does deleting give nothing back?</a><a href="#less">Why did only part of the space come back?</a><a href="#growing">What if the space comes back and disappears again?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Something still holds them. Often it's a Trash: the one in the Dock, or those in Photos, Mail and Messages. If you use Time Machine, its snapshots can keep deleted files for another 24 hours. And some files never give space back: a copy whose original you kept, or a file that was only in iCloud. Empty every Trash and restart, unless the disk is nearly full: then copy your files first. After that, check Free in Disk Utility, because Finder's number can be old.</p></div>
+    <dl class="gfacts"><div><dt>Try first</dt><dd>Empty the Trash with your external disks connected, then restart</dd></div><div><dt>Normal wait</dt><dd>Seconds, or up to 24 hours if you use Time Machine</dd></div><div><dt>Number to trust</dt><dd><b>Free</b> in Disk Utility</dd></div><div><dt>Gives nothing back</dt><dd>A copy whose original you kept, a file that was only in iCloud</dd></div></dl>
+
+<h2 id="which-case-is-yours">Which case is yours?</h2>
+<p>Start at the top. The likely causes and the ones you can check in a second come first.</p>
+<div class="gtable"><table>
+<thead><tr><th>What you did</th><th>Why it's still full</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th data-th="What you did">Moved files to the Trash</th><td data-th="Why it's still full">They keep their full size until it's emptied</td><td data-th="What to do"><a href="#trash">Empty it</a> with your external disks connected</td></tr>
+<tr><th data-th="What you did">Deleted in Photos, Mail or Messages</th><td data-th="Why it's still full">Each app has a bin of its own</td><td data-th="What to do"><a href="#trash">Empty it in that app</a></td></tr>
+<tr><th data-th="What you did">Emptied it all, and the number didn't move</th><td data-th="Why it's still full">The number is old, or an app still has the file open</td><td data-th="What to do"><a href="#restart">Restart the Mac</a></td></tr>
+<tr><th data-th="What you did">Deleted files with a cloud and a down arrow</th><td data-th="Why it's still full">They were only in iCloud and took no space here</td><td data-th="What to do"><a href="#cloud">Put them back</a> if you still want them</td></tr>
+<tr><th data-th="What you did">Deleted a duplicate</th><td data-th="Why it's still full">It may have shared its space with the original</td><td data-th="What to do"><a href="#copies">Look for something else to delete</a></td></tr>
+<tr><th data-th="What you did">None of these, and you use Time Machine</th><td data-th="Why it's still full">A snapshot still holds the files</td><td data-th="What to do"><a href="#snapshots">Wait a day, or remove the snapshots</a></td></tr>
+<tr><th data-th="What you did">Got back less than you deleted</th><td data-th="Why it's still full">Part of the file is held, or it was smaller than it looked</td><td data-th="What to do"><a href="#less">Two common reasons</a></td></tr>
+<tr><th data-th="What you did">Got the space back, then lost it</th><td data-th="Why it's still full">Something else is growing</td><td data-th="What to do"><a href="#growing">Find out what</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="check">How do I know if the space really came back?</h2>
+<p>Look in Disk Utility. Finder mixes in space macOS could clear if it had to, and it <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">updates its number less often</a>.</p>
+<p class="gnote">You're only reading numbers here. Stay away from the <b>Erase</b> button: it wipes the disk you've selected.</p>
+<ol>
+<li>Press <kbd>Command</kbd> <kbd>Space</kbd>, type "Disk Utility" and open it. Choose <b>View › Show All Devices</b>.</li>
+<li>In the sidebar, click the line that starts with <b>Container</b>, above Macintosh HD. <b>Free</b> is the space nothing is using.</li>
+<li>Below it, click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>. <b>Purgeable</b> is the space macOS says it can clear when it's needed.</li>
+</ol>
+<p>If Purgeable is about as big as what you deleted, a snapshot is holding it. If you have more to delete, there's a clearer test: write both numbers down, delete one big thing, empty the Trash and look again.</p>
+<div class="gtable"><table>
+<thead><tr><th>What moved</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><th data-th="What moved">Free went up</th><td data-th="What it means">It worked. Finder is showing an old number, and a restart fixes that.</td></tr>
+<tr><th data-th="What moved">Only Purgeable went up</th><td data-th="What it means">A snapshot holds the files. Your Mac already counts that space as available.</td></tr>
+<tr><th data-th="What moved">Neither moved</th><td data-th="What it means">The files are still in a Trash, open in an app, or were never taking space of their own. It can also be a snapshot macOS hasn't counted yet.</td></tr>
+</tbody>
+</table></div>
+<p>Don't rule out a snapshot too early. In <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">a test on macOS 26.6.2</a>, about 95 GB was deleted from each of two volumes while snapshots still held the files. One showed the space as purgeable 29 minutes later. The other still didn't after 36.</p>
+
+<h2 id="wait">How long should I wait?</h2>
+<p>If nothing holds the files, seconds. On a test Mac with macOS 15.8, removing one big item, an iOS version for Apple's developer tools, gave back 15.4 GB within 5 seconds. A longer wait has a reason:</p>
+<ul>
+<li><b>Time Machine is on:</b> up to 24 hours. If your backup disk has been away, until the next backup is done.</li>
+<li><b>Photos and Messages:</b> 30 days, unless you empty their Recently Deleted yourself.</li>
+<li><b>Shared copies and cloud files:</b> no wait helps.</li>
+</ul>
+<p>So stop waiting once every Trash is empty, you've restarted, and a day has passed with a finished backup. The space is going somewhere else.</p>
+
+<h2 id="trash">Is it still in one of the Trashes?</h2>
+<p>There are more than you think. The Trash in the Dock <a href="https://eclecticlight.co/2026/11/10/dumpster-diving-how-the-trash-works/">gathers a hidden folder from every connected disk</a>, and everyone who uses the Mac has their own.</p>
+<p class="gnote gwarn">Look through each one before you empty it. Emptying can't be undone. What you delete in Photos with iCloud Photos on, or in Messages with Messages in iCloud on, also goes from your iPhone and other devices.</p>
+<ul>
+<li><b>The Dock:</b> click the Trash, then <b>Empty</b>. Files you deleted from an external disk stay on that disk until you do this with it connected. They free space there, not on your Mac.</li>
+<li><b>Photos:</b> under Utilities in the sidebar, open <b>Recently Deleted</b> and click <a href="https://support.apple.com/guide/photos/delete-photos-videos-recover-deleted-pht3bfab2f96/mac"><b>Delete All</b></a>. If Photos is set to <a href="https://support.apple.com/guide/photos/optimize-storage-in-photos-on-mac-phta9b4673b4/mac">Optimize Mac Storage</a>, expect less back than you'd think, because the Mac may only have had small versions.</li>
+<li><b>Mail:</b> choose <a href="https://support.apple.com/guide/mail/delete-emails-and-manage-storage-mlhlp1001/mac"><b>Mailbox › Erase Deleted Items</b></a>, then the account.</li>
+<li><b>Messages:</b> choose <a href="https://support.apple.com/guide/messages/delete-messages-and-conversations-icht1035/mac"><b>View › Recently Deleted</b></a>, select the conversations and click <b>Delete</b>. Deleted photos in Storage settings instead? Those <a href="/guides/can-i-delete-messages-attachments-mac">skip Recently Deleted and can go from your iPhone too</a>.</li>
+</ul>
+<p>If the Mac is so full that the Trash won't empty, start with <a href="/guides/mac-disk-full-cant-delete-files">what to do when a full Mac refuses to delete</a>.</p>
+
+<h2 id="restart">Why does restarting help?</h2>
+<p class="gnote gwarn">If less than about 1 GB is free, don't restart yet. A full Mac may not start again, so <a href="/guides/mac-disk-full-cant-delete-files#running">copy the files you can't lose first</a>.</p>
+<p>It clears up two causes at once. Finder <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">gets fresh numbers</a> shortly after you log in. And a file that an app still has open <a href="https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/unlink.2.html">isn't really removed until the app lets go of it</a>. Quitting that app is enough, but a restart saves you guessing which one it is. Save your work first.</p>
+
+<h2 id="snapshots">Is Time Machine still holding the files?</h2>
+<p>If it backs up automatically, probably. About every hour Time Machine takes a snapshot, a record of your whole disk at that moment, and <a href="https://support.apple.com/en-us/102154">keeps it for 24 hours</a>. Any file that was on the disk at that moment, even in the Trash, keeps its space until the snapshot goes.</p>
+<p>One snapshot can stay much longer. When the backup disk is away, Time Machine keeps <a href="https://eclecticlight.co/2022/02/15/understanding-and-managing-time-machine-snapshots/">the one from your last backup</a>, and after a few days it can hold tens of gigabytes. It normally goes once the next backup is done, so connect the disk and let one finish.</p>
+<p>To see them, select the Data volume in Disk Utility and choose <a href="https://support.apple.com/guide/disk-utility/view-apfs-snapshots-dskuf82354dc/mac"><b>View › Show APFS Snapshots</b></a>. Any snapshot made before you deleted the files can be the one. Don't be fooled by a tiny <b>Private Size</b>: that <a href="https://eclecticlight.co/2021/11/13/understanding-snapshot-data-in-disk-utility/">counts only what a single snapshot holds alone</a>, so a file that's in five of them shows up in none.</p>
+<h3>Do I have to remove them?</h3>
+<p>Not if you can wait. Apple counts their space as available, and macOS is meant to clear them when it needs room. It doesn't always: in the test above, a copy was refused 24 minutes after the files were deleted. So remove them first if you're about to install an update or copy something big, or if your Mac says there's <a href="/guides/mac-says-not-enough-disk-space-but-there-is">not enough space when there seems to be</a>.</p>
+<p class="gnote gwarn">Removing snapshots can't be undone. Your backup disk isn't touched, but you lose the versions kept on the Mac, and with them a chance to get back a file you deleted by mistake. If your last backup is old, back up first.</p>
+<ol>
+<li>Open <b>System Settings › General › Time Machine</b> and click <b>Options</b>.</li>
+<li>Note what <b>Backup Frequency</b> says, change it to <b>Manually</b> and click <b>Done</b>.</li>
+<li>Wait a few minutes, then set it back to what it was. The next backup may take longer than usual.</li>
+</ol>
+<p>That's Apple's own method. It leaves snapshots made by other backup apps, such as Carbon Copy Cloner. Delete those in the app that made them. If you'd rather <a href="/guides/delete-time-machine-local-snapshots">remove Time Machine's one at a time</a>, use the list in Disk Utility.</p>
+
+<h2 id="nothing">When does deleting give nothing back?</h2>
+<p>When the file had no space of its own. There are two common kinds.</p>
+<h3 id="copies">Copies made on the same Mac</h3>
+<p>When you duplicate a file in Finder on your Mac's own disk, the data isn't written twice. Both files share it. We measured it with a 2 GB file on macOS 15.8: free space didn't change when we duplicated it, and moved by 1 MB when we deleted the duplicate. Once you edit one of the two, they slowly grow apart, and deleting one <a href="https://eclecticlight.co/2026/11/16/when-deleting-files-may-disappoint/">frees anything from zero to its full size</a>.</p>
+<p>Don't delete the original just to force the number. Copies that came from a download, an email or another disk are real, so those are the ones to look for. More on that in <a href="/guides/does-deleting-duplicates-free-up-space-mac">when removing duplicates pays off</a>.</p>
+<h3 id="cloud">Files that were only in iCloud</h3>
+<p>A <a href="https://support.apple.com/guide/mac-help/check-icloud-drive-file-folder-status-mac-mchlc994344b/mac">cloud with a down arrow</a> beside a file in iCloud Drive means its contents aren't on your Mac. Deleting it frees space in iCloud, not here, and removes it from your other devices too.</p>
+<p>If that isn't what you wanted, open the Trash, Control-click the file and choose <b>Put Back</b>. If the Trash is already empty, look under <a href="https://support.apple.com/guide/icloud/recover-deleted-files-mmae56ea1ca5/icloud">Recently Deleted on iCloud.com</a>, where files stay for 30 days. Online-only files in <a href="https://support.microsoft.com/en-us/office/save-disk-space-with-onedrive-files-on-demand-for-mac-529f6d53-e572-4922-a585-e7a318c135f0">OneDrive</a> take no space either.</p>
+
+<h2 id="less">Why did only part of the space come back?</h2>
+<ul>
+<li><b>A snapshot caught half of it.</b> In <a href="https://eclecticlight.co/2026/11/16/when-deleting-files-may-disappoint/">one example</a>, a snapshot was taken 10 GB into a 26 GB download. Deleting the file gave back 16 GB at once, and the other 10 GB only when that snapshot was gone.</li>
+<li><b>The file looked bigger than it was.</b> This happens with the disks of virtual machines. Get Info shows two sizes, for example 107 GB and "34 GB on disk", and only the second comes back.</li>
+</ul>
+
+<h2 id="growing">What if the space comes back and disappears again?</h2>
+<p>Then something is filling the disk while you clean. Note <b>Free</b> in Disk Utility, leave the Mac alone for an hour, and look again. If it dropped, these are worth checking:</p>
+<ul>
+<li><b>Memory.</b> When your Mac runs short of it, it uses the disk instead. <a href="https://support.apple.com/guide/activity-monitor/view-memory-usage-actmntr1004/mac">Swap Used</a> in Activity Monitor's Memory tab says how much. Quit the heavy apps and restart.</li>
+<li><b>New snapshots and caches.</b> Time Machine makes the next snapshot within the hour, and apps rebuild the caches you cleared.</li>
+<li><b>Moving wallpapers.</b> macOS can <a href="/guides/mac-wallpaper-videos-taking-up-space">download gigabytes of video again</a> after you delete them.</li>
+</ul>
+<p>If it's the grey part in Storage settings that grows, go through <a href="/guides/why-is-system-data-so-big-on-mac">what's inside System Data</a>. For anything else, look at the whole disk. Kipple, a Mac app that shows what fills your disk and explains it, does that for free. It counts the Trash separately, lists Time Machine's snapshots, and says how much of a cloud folder is really on your Mac.</p>
+<figure><img src="/assets/guides/kipple-storage-jar.webp" alt="Kipple showing a Mac's disk as a jar of pebbles, with 38.2 GB free and 5.3 GB waiting in the Trash beside it" width="954" height="490" loading="lazy"><figcaption>Kipple with sample data. The Trash stands beside the jar, because its space only comes back when you empty it.</figcaption></figure>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Is there a Terminal command that frees the space?</summary><p>You don't need one. Every step here works in Finder, Disk Utility, System Settings or the app itself. Be careful with pages that ask you to paste a "free up space" command: <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">that's a known way to get malware onto a Mac</a>.</p></details>
+      <details><summary>Can I still get back a file I deleted by mistake?</summary><p>Maybe, if you use Time Machine. The snapshot that keeps the space also keeps the file. Open the folder it was in, then open Time Machine and go back to a time before you deleted it. Apple says this <a href="https://support.apple.com/en-us/102154">works from local snapshots</a> when the backup disk isn't connected. Do it before you remove any snapshots.</p></details>
+      <details><summary>Why do Finder and Disk Utility show different amounts of free space?</summary><p>Finder's "available" adds space macOS says it could clear if it had to. On a test Mac with macOS 15.8 it said 48.9 GB when 47.7 GB was really free. Large snapshots can make the gap much bigger.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, menu names were read in Apple's current guides for macOS, Photos, Mail, Messages and Disk Utility. The duplicate, the 5 seconds and the gap between available and free were measured on a test Mac with macOS 15.8. That Mac couldn't make Time Machine snapshots, so everything about them comes from Apple and from Eclectic Light's articles, linked in the text. Its newest tests are on macOS 26.6.2; what it says about the snapshot of your last backup is from 2022.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See what's still taking the space</b><p>Open Kipple and your disk is a jar with a pebble for each thing in it, and the Trash counted beside it. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/delete-time-machine-local-snapshots"><b>How do I delete Time Machine local snapshots?</b><span>Which ones can go, which ones are really your backups, and what to do when macOS refuses to delete one.</span></a>
+      <a class="gcard" href="/guides/why-is-system-data-so-big-on-mac"><b>Why is System Data so big on my Mac?</b><span>What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-purgeable-space-mac"><b>Can I delete purgeable space on a Mac?</b><span>When to leave it alone, how to find out what the big part is, and what really happens with the tricks that promise to clear it.</span></a>
+      <a class="gcard" href="/guides/does-deleting-duplicates-free-up-space-mac"><b>Does deleting duplicates free up space on a Mac?</b><span>Copies made in Finder share their space. Which duplicates are worth deleting, and a two-minute test before you spend an evening on it.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

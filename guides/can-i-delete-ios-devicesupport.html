@@ -1,0 +1,83 @@
+<!--
+{
+  "title": "Can I Delete iOS DeviceSupport? What to Keep",
+  "h1": "Can I delete <span class=\"ac\">iOS DeviceSupport?</span>",
+  "description": "Yes. Xcode copies the files for your iPhone's current iOS again. Older versions don't come back, which matters only for some crash reports. What to keep.",
+  "cluster": "developer",
+  "pillar": false,
+  "order": 5,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Yes. The folder holds copies of iOS system files from every iPhone and iPad you connected to Xcode, and nothing you made. Keep the one for the iOS version your phone runs now, or Xcode has to copy it again. Older ones can go, but an updated phone can't give you the old files back. You'd miss them only for reading crash reports from that old version.",
+  "facts": [
+    ["Where it is", "<code>~/Library/Developer/Xcode/iOS DeviceSupport</code>"],
+    ["Size", "5.6 to 6.4 GB for each iOS version on <a href=\"https://dev.to/sujitneoconcepts/how-i-reclaimed-44-gib-47-gb-on-my-256gb-mac-without-breaking-my-flutter-ios-or-web-dev-30ok\">one developer's Mac</a>"],
+    ["Comes back?", "Only for the version a connected device runs now"],
+    ["Can it be undone?", "Yes, until you empty the Trash"]
+  ],
+  "card": "Which folders to keep, why an old iOS version can't be copied again, and the one kind of crash report that needs it.",
+  "faq": [
+    { "q": "Does Xcode clean this folder up by itself?", "a": "Don't count on it. A developer's blog reported in 2020 that since Xcode 12, folders unused for 180 days are <a href=\"https://www.donnywals.com/delete-old-simulators-and-device-support-files-to-free-disk-space/\">marked as deletable</a>, and macOS decides when they go. We found nothing about it in Apple's release notes from Xcode 10 to 27.3." },
+    { "q": "Can I delete the whole folder at once?", "a": "Yes. Apple itself <a href=\"https://developer.apple.com/documentation/xcode-release-notes/xcode-12_2-release-notes\">told developers to do that</a> to get around a bug in Xcode 12.2. Xcode makes a new one when you connect a device. You then wait for the current version, and the old ones are gone." },
+    { "q": "Does deleting it change anything on my iPhone?", "a": "No. These are copies on your Mac. The iPhone, its apps and its data stay as they are." }
+  ],
+  "related": ["what-can-developers-delete-on-mac", "how-to-delete-old-ios-simulators", "why-is-xcode-taking-up-so-much-space", "mac-storage-still-full-after-deleting-files"],
+  "checked": "Where the folder is, what's in it and how to get it back come from Apple's Xcode documentation, read on December 24, 2026. We also searched Apple's release notes from Xcode 10 to 27.3 for these folders. Folder names, sizes and waiting times come from developers who published theirs. Our test Macs have no iPhone connected and don't have this folder: we haven't watched Xcode fill it, and we haven't run the commands on this page. Apple's developer forum was read only as quoted in search results. The location of the developer disk images comes from there.",
+  "cta": { "h": "See which iOS versions are still on your Mac", "p": "Kipple lists every device support folder with its size, next to simulators, DerivedData and other developer files. Looking is free." }
+}
+-->
+<h2 id="keep">Which folders should you keep?</h2>
+<p>Go by the version in the name. <a href="https://github.com/doronz88/apple-symbols"><code>iPhone17,3 26.4 (23E246)</code></a> is a model, its iOS version and the build. Older folders may leave out the model, like <code>15.0.1 (19A348) arm64e</code>. On the device, <b>Settings › General › About</b> <a href="https://support.apple.com/en-us/109065">shows what it runs now</a>.</p>
+<div class="gtable"><table>
+<thead><tr><th>The version in the name</th><th>Delete it?</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr><th>One of your devices runs it now</th><td><span class="v v-care">Your call</span></td><td>Xcode copies it again, and you wait</td></tr>
+<tr><th>None of your devices runs it, and you don't read its crash reports. Old betas too</th><td><span class="v v-safe">Safe</span></td><td>Nothing you'll notice</td></tr>
+<tr><th>None of your devices runs it, but you still get crash report files from it</th><td><span class="v v-keep">Leave it</span></td><td>You can't copy it again</td></tr>
+</tbody>
+</table></div>
+<p>If you no longer develop for iPhone, all of them can go.</p>
+
+<h2 id="why">Why are there so many?</h2>
+<p>Because Xcode makes one for each model and each version. Apple says the files are <a href="https://developer.apple.com/documentation/xcode/acquiring-operating-system-symbol-information">specific to the iOS release, the model and its processor</a>: even iOS 26 and 26.2 on the same iPhone need separate ones. So every update adds a folder, and the one before it stays. A developer with a single iPhone 12 had <a href="https://dev.to/sujitneoconcepts/how-i-reclaimed-44-gib-47-gb-on-my-256gb-mac-without-breaking-my-flutter-ios-or-web-dev-30ok">three of them, 17.6 GB together</a>: iOS 26.7, 26.7.1 and 27.0.1.</p>
+<p>You may read that iPhones with iOS 17 or later don't use this folder any more. They do, as that last one shows.</p>
+
+<h2 id="again">What happens when you connect the iPhone again?</h2>
+<p>Xcode copies the files for the version that's on it now. The iPhone has to be connected and unlocked. Use a cable: one developer waited <a href="https://hongcheung.com/post/how-to-fix-copying-shared-cache-symbols-from-iphone-taking-too-long/">more than 15 minutes over Wi-Fi</a> and was still at 45%, then finished in a few minutes with a cable.</p>
+<p>Let Xcode finish before you run your app, above all if you normally start it from Flutter. Without these files the debugger reads from the iPhone's memory, which is very slow. In one report with Xcode 27, a Flutter app showed <a href="https://github.com/flutter/flutter/issues/189284">a white screen for about 5 minutes</a>. You can also start the copy in Terminal, with your iPhone's name:</p>
+<pre><code>xcodebuild -prepareDeviceSupport -destination "name=My iPhone"</code></pre>
+
+<h2 id="lost">What can't you get back?</h2>
+<p>The files for an iOS version that none of your devices runs any more. For iPhone and iPad, Apple describes only one source: a device with that version on it.</p>
+<p>You'd notice when you open a crash report file (<code>.ips</code> or <code>.crash</code>) from that version, or read one your app sent you <a href="https://recoursive.com/2024/09/04/symbolicating-MetricKit-crashDiagnostic-MXCrashDiagnostic/">through MetricKit</a>. Lines from Apple's own frameworks then stay numbers. Here's one line with the files and one without, both from <a href="https://developer.apple.com/documentation/xcode/adding-identifiable-symbol-names-to-a-crash-report">Apple's examples</a>:</p>
+<pre><code>UIKitCore   0x1a6cff6ec forwardMethod1 + 108
+UIKitCore   0x00000001b3da6230 0x1b3348000 + 10871344</code></pre>
+<p>Lines from your own app don't depend on this folder. They need the dSYM files in Xcode's Archives. And reports in Xcode's Crashes organizer, from TestFlight and the App Store, <a href="https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs">come with the names in them</a> if you uploaded your app with its symbols.</p>
+<p>Did you delete one you need? Ask a colleague who still has it: <a href="https://github.com/Zuikyo/iOS-System-Symbols">a copy from another Mac works</a>. Or use <a href="https://blacktop.github.io/ipsw/docs/guides/symbolicate/">ipsw</a>, a free tool that isn't from Apple. It downloads the firmware for a model and version and reads the crash report with that.</p>
+<h3 id="watch">Apple Watch is the exception</h3>
+<p>For watchOS, Apple has a download, and <a href="https://developer.apple.com/documentation/xcode/acquiring-operating-system-symbol-information">you don't need the watch</a>. This gets watchOS 26.3:</p>
+<pre><code>xcodebuild -prepareDeviceSupport -platform watchOS -osVersion 26.3 -buildVersion 23S618</code></pre>
+<p>From watchOS 11 on, one download covers all models. For older versions, add <code>-modelCode</code> and the model, such as <code>"Watch7,5"</code>. So in <code>watchOS DeviceSupport</code> you can be less careful. Apple describes no such download for tvOS and visionOS.</p>
+
+<h2 id="delete">How do you delete them?</h2>
+<p class="gnote gwarn">Once the Trash is empty, Xcode can't bring an old iOS version back. If you're unsure about one, copy its folder to an external drive first.</p>
+<ol>
+<li>Quit Xcode and disconnect your devices.</li>
+<li>In Finder, choose <b>Go › Go to Folder</b>, paste <code>~/Library/Developer/Xcode</code> and press Return.</li>
+<li>Open <b>iOS DeviceSupport</b>. To see sizes, switch to list view, choose <b>View › Show View Options</b> and tick <a href="https://www.macrumors.com/how-to/reveal-finder-folder-sizes-macos/"><b>Calculate all sizes</b></a>.</li>
+<li>Drag the folders you don't need to the Trash. Leave <b>Archives</b>, one level up, where it is: it holds the app versions you've archived, and <a href="/guides/why-is-xcode-taking-up-so-much-space#archives">not even Apple can replace those</a>.</li>
+<li>Look in <b>watchOS</b>, <b>tvOS</b> and <b>visionOS DeviceSupport</b> too, if you have them.</li>
+<li>Empty the Trash. Only then do you get the space. If the number doesn't move, here's <a href="/guides/mac-storage-still-full-after-deleting-files">why a Mac can stay full after you delete things</a>.</li>
+</ol>
+
+<h2 id="stuck">Does it help when Xcode is stuck preparing a device?</h2>
+<p>It can, if copying was interrupted. Try a cable first. Still stuck? Disconnect the iPhone, delete <a href="https://sweetpad.hyzyla.dev/blog/2025/08/03/what-is-symbols/">only the folder for its model and version</a>, and connect it again. You can follow the copy in <b>Window › Devices and Simulators</b>, or in Device Hub if you have Xcode 27.</p>
+<p>It won't help if the message mentions a "developer disk image" or "DDI". Those are other files, and Xcode is missing them for this device or iOS version. Update Xcode. Between updates, Apple's command for <a href="https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components">new hardware support</a> is <code>xcodebuild -runFirstLaunch -checkForNewerComponents</code>.</p>
+
+<h2 id="similar">Which similar folders should you leave alone?</h2>
+<ul>
+<li><code>~/Library/Developer/CoreDevice/DeviceFS</code>, called Devices in Finder. This is no copy. It shows <a href="https://developer.apple.com/documentation/xcode/interacting-with-devices-using-the-command-line">the files on your iPhones and simulators themselves</a>, and some of them can be changed from here. Don't tidy up in it.</li>
+<li><code>/Library/Developer/DeveloperDiskImages</code>, and a folder named DeviceSupport inside the Xcode app. Xcode needs these disk images to debug on a device.</li>
+</ul>
+<p>Kipple, a Mac app that shows what fills your disk, lists the device support folders one by one under "Old iPhone &amp; iPad support files", with those for Apple Watch, Apple TV and Vision Pro. Its Clean up button takes them all along. To keep some, open the list and untick the version your phone runs now and any you still read crash reports from. What you remove goes to the Trash. Looking is free, removing is part of Pro.</p>
+<p>These folders come from real devices. The simulated ones take space of their own: here's <a href="/guides/how-to-delete-old-ios-simulators">how to delete old iOS simulators so they stay gone</a>.<span data-when-live="what-can-developers-delete-on-mac"> For everything else, see <a href="/guides/what-can-developers-delete-on-mac">what a developer can clear on a full Mac</a>.</span></p>

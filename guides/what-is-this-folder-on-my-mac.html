@@ -1,0 +1,205 @@
+<!--
+{
+  "title": "What Is This Folder on My Mac, and Can I Delete It?",
+  "h1": "What is <span class=\"ac\">this folder</span> on my Mac, and can I delete it?",
+  "description": "Find out in two minutes whose folder it is, then look it up: an A to Z of more than 60 names, with what's inside and whether it can go.",
+  "cluster": "safe",
+  "pillar": false,
+  "order": 6,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Look at where it is before you look at its name. Anything in System, private, usr or bin is part of macOS: leave it. A folder in Library belongs to an app, and the name often says which. Delete it only if you know whose it is, nothing of yours is inside, and the app is gone or can make it again. Still don't know after two minutes? Leave it. If it's small, there's nothing to win.",
+  "facts": [
+    ["Look first", "Where the folder is"],
+    ["Then the name", "<code>com.spotify.client</code> is Spotify, <code>com.apple</code> is Apple"],
+    ["Never test with the Trash", "Anything in iCloud Drive, OneDrive, Google Drive or Dropbox"],
+    ["No answer?", "Leave it"]
+  ],
+  "card": "Whose is it, and can it go? Five quick checks for any folder, and an A to Z of more than 60 names with a verdict for each.",
+  "faq": [
+    { "q": "Is a folder with a strange name a virus?", "a": "The name can't tell you. Codes and backwards web addresses are normal on a Mac. Malware can pick a name that looks perfectly ordinary: a spy program found in 2026 <a href=\"https://www.jamf.com/blog/lawfulrat-macos-rat/\">called its folder <code>com.apple.updateservice</code></a>. A better sign is something in <b>System Settings › General › Login Items &amp; Extensions</b> that you never installed. If you find one, deleting its folder isn't enough: check the Mac with a malware scanner from a maker you know." },
+    { "q": "Why does the folder come back after I delete it?", "a": "Because something on your Mac still uses it. An app, a small helper or macOS makes the folder again, usually empty at first. So it isn't a leftover. If it keeps getting big, change the setting that fills it, or remove the app and its helpers first." },
+    { "q": "Why can't I find the folder in Finder?", "a": "Finder hides some folders. Press <kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd> to show them, and the same keys again to hide them. Or choose <b>Go › Go to Folder…</b> and paste the whole path from your disk app. In Containers, Finder may also show the app's name where a disk app shows a code." }
+  ],
+  "related": ["what-can-i-delete-from-mac-library-folder", "mac-storage-full-but-cant-find-files", "find-leftovers-of-deleted-mac-apps", "why-is-system-data-so-big-on-mac"],
+  "checked": "On December 24, 2026, each name in the tables was checked against documentation from Apple or the app's maker, an article or report we link to, or one of our own guides, where the sources are listed. Apple doesn't describe many of its hidden folders: for those we rely mostly on Howard Oakley's work at Eclectic Light. Sizes come from our test Macs (macOS 15.8 and 26.7) or from the linked report. We put the two Terminal lines together from their manuals and didn't test them with these apps. We had no Mac with macOS 27, and we didn't delete these folders to see what breaks. Names we couldn't back up aren't in the list.",
+  "cta": { "h": "See your big folders with their real names", "p": "Kipple looks for a few dozen things that fill a Mac, from app caches to old iPhone backups, and says in plain words what each one is and what you'd lose. Looking is free, and you decide what goes." }
+}
+-->
+<p>Got the name already? Look it up in one of four lists: <a href="#dot">names that start with a dot</a>, <a href="#library">folders in your Library</a>, <a href="#outside">folders outside your home folder</a>, or <a href="#deep">folders deep inside macOS</a>. If it isn't there, these five steps work for any folder. None of them changes anything on your Mac.</p>
+
+<h2 id="find">How do I find out whose folder it is?</h2>
+
+<h3 id="where">1. See where it is</h3>
+<p>Select the folder in Finder and choose <a href="https://support.apple.com/guide/mac-help/get-file-folder-and-disk-information-on-mac-mchlp1774/mac"><b>View › Show Path Bar</b></a>. The path appears at the bottom of the window. Got a path from a disk app or Terminal? Choose <a href="https://support.apple.com/guide/mac-help/go-directly-to-a-specific-folder-on-mac-mchlp1236/mac"><b>Go › Go to Folder…</b></a> in Finder and paste it.</p>
+<ul>
+<li><b>It starts with <code>/System/Volumes/Data</code>:</b> skip that part and go by the rest. Disk apps and Terminal often <a href="https://eclecticlight.co/2024/10/22/boot-volume-layout-and-structure-in-macos-sequoia/">write your own disk this way</a>.</li>
+<li><b>It starts with <code>/System</code>, <code>/private</code>, <code>/usr</code>, <code>/bin</code> or <code>/sbin</code>:</b> it's part of macOS. Leave it, and stop here. The exception is <code>/usr/local</code>, where <a href="https://support.apple.com/en-us/102149">other makers may put things</a>.</li>
+<li><b>It's in Library:</b> it belongs to an app, or to macOS working for you. Most mystery folders are here. There's <a href="/guides/what-can-i-delete-from-mac-library-folder#which-of-the-three-library-folders-are-you-in">more than one Library</a>, so check whether yours is in your home folder or at the top of the disk.</li>
+<li><b>It's under <code>Mobile Documents</code> or <code>CloudStorage</code>:</b> these are your own files in a cloud. Delete one here and it's gone everywhere.</li>
+<li><b>It's in your home folder and starts with a dot:</b> it belongs to a tool somebody installed.</li>
+</ul>
+<p class="gnote">What this can't tell you: whether you still need it.</p>
+
+<h3 id="name">2. Read the name</h3>
+<div class="gtable"><table>
+<thead><tr><th>A name like</th><th>How to read it</th></tr></thead>
+<tbody>
+<tr><th><code>com.spotify.client</code></th><td>A web address <a href="https://developer.apple.com/help/glossary/bundle-id/">written backwards</a>. This one is Spotify</td></tr>
+<tr><th><code>UBF8T346G9.Office</code></th><td>The maker's ten-character code, here Microsoft's. Here's <a href="/guides/can-i-delete-group-containers-mac#what-does-ubf8t346g9-mean-how-to-read-the-names">how to look up another code</a></td></tr>
+<tr><th><code>group.net.whatsapp…</code></th><td>Shared by several apps of one maker. Skip "group" and read the rest backwards: whatsapp.net</td></tr>
+<tr><th><code>.ollama</code></th><td>The dot only hides the folder. The rest is often the tool's name</td></tr>
+<tr><th><code>EC171034-219A-…</code></th><td>A long code and nothing else. In Containers that's <a href="/guides/is-it-safe-to-delete-containers-folder-mac#which-app-is-taking-the-space">an iPhone or iPad app</a>. In MobileSync it's a backup of a phone</td></tr>
+<tr><th><code>com_apple_MobileAsset_…</code></th><td>A download of macOS's own</td></tr>
+</tbody>
+</table></div>
+<p class="gnote">What this can't tell you: whether the name is honest. Any program can call its folder what it likes.</p>
+
+<h3 id="inside">3. Look inside, and at the dates</h3>
+<p>Open the folder and choose <b>View › as List</b>. Don't open files you don't know.</p>
+<ul>
+<li><b>Names you gave yourself,</b> or your photos, projects or chats: then it's yours, whatever the folder is called.</li>
+<li><b>Folders called Backup, Saves, Recovery or Profiles:</b> this is more than a cache, and it may be the only copy.</li>
+<li><b>A file changed this week:</b> something still uses it. Go by the files inside, because a folder's own date <a href="https://macmost.com/forum-sorting-in-finder-using-date-modified.html">often stays the same when a file in it changes</a>.</li>
+</ul>
+<p class="gnote">What this can't tell you: whether an old folder can go. Your photos from 2014 are old too.</p>
+
+<h3 id="app">4. Find the app</h3>
+<ul>
+<li><b>Look in Applications</b> for the app or its maker. The names don't always match: <code>Blackmagic Design</code> is DaVinci Resolve, and <code>Code</code> is Visual Studio Code.</li>
+<li><b>Look for helpers.</b> In <b>System Settings › General › <a href="https://support.apple.com/guide/mac-help/mtusr003/mac">Login Items &amp; Extensions</a></b> you see what runs without a window. The list is called App Background Activity on macOS 26 and 27, and Allow in the Background on macOS 15.</li>
+</ul>
+<p>No luck? Terminal can search for a backwards name and show where the app is. Put the folder's name in place of Spotify's. The line <a href="https://www.iclarified.com/21612/how-to-locate-os-x-apps-on-your-mac-by-bundle-id">only searches</a>:</p>
+<pre><code>mdfind "kMDItemCFBundleIdentifier == 'com.spotify.client'"</code></pre>
+<p>Or start from an app you suspect. This one <a href="https://keith.github.io/xcode-man-pages/codesign.1.html">reads the app's signature</a>. Compare what it says after <code>Identifier</code> and <code>TeamIdentifier</code> with the name of your folder:</p>
+<pre><code>codesign -dv /Applications/Spotify.app</code></pre>
+<p class="gnote">What this can't tell you: that an app is really gone. An empty answer is a hint. A plug-in, or another app from the same maker, may still use the folder.</p>
+
+<h3 id="nothing">5. Nothing fits?</h3>
+<p>Choose <b>File › Get Info</b> and look at the size. If it's a few hundred megabytes, stop. Leaving it costs you nothing. If it's many gigabytes, search the web for the exact name in quotation marks, with the word Mac. Trust the app's maker first, and skip any page that wants you to paste a command or download a cleaner.<span data-when-live="is-it-safe-to-let-ai-clean-your-mac"> A chatbot can explain a name too, if you know <a href="/guides/is-it-safe-to-let-ai-clean-your-mac">what to keep out of its hands</a>.</span></p>
+<p>Still nothing? Leave it. A folder you don't know, at a size you can live with, is no problem.</p>
+
+<h2 id="decide">Leave it, look inside or delete it?</h2>
+<ul>
+<li><b>Leave it</b> if it's part of macOS, if it's in a cloud folder, or if you still don't know whose it is.</li>
+<li><b>Go through the app</b> if you still use the app. Delete chats, downloads or models there, and the folder shrinks by itself.</li>
+<li><b>Delete it</b> if you can say yes three times. I know whose it is. Nothing of mine is inside. The app is gone, or its maker says it makes this again.</li>
+</ul>
+<p>A name that sounds like rubbish isn't a yes. <code>.cache</code> can hold your chats with an AI model, and <code>Previously Relocated Items</code> has held someone's own files.</p>
+
+<h2 id="az">A to Z: which folders can go?</h2>
+<p><span class="v v-safe">Safe</span> means it comes back by itself, or nobody misses it. <span class="v v-care">Your call</span> means some of it can go, or all of it, once you've read the line. <span class="v v-keep">Leave it</span> means don't delete it in Finder, even if it's huge. To find a name on this page, press <kbd>Command</kbd> <kbd>F</kbd>.</p>
+
+<h3 id="dot">Names that start with a dot</h3>
+<p>Most of these are in your home folder, the one with your name.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>Whose it is, and what's inside</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th><code>.cache</code></th><td>Terminal and AI tools. Downloads, often AI models</td><td><span class="v v-care">Your call</span> Never all of it. Here's <a href="/guides/delete-ai-models-on-mac#where">which model folders in it can go</a></td></tr>
+<tr><th><code>.cargo</code>, <code>.gradle</code>, <code>.m2</code></th><td>Programming tools for Rust, Android and Java</td><td><span class="v v-care">Your call</span> Only the downloads. <a href="/guides/clear-npm-pip-gradle-caches-mac#keep">Passwords and settings</a> are right next to them, and <code>.m2</code> can hold <a href="/guides/clear-npm-pip-gradle-caches-mac#maven-own">packages you built yourself</a></td></tr>
+<tr><th><code>.config</code>, <code>.local</code></th><td>Terminal tools. <a href="https://specifications.freedesktop.org/basedir/latest/">Their settings, data and programs</a></td><td><span class="v v-keep">Leave it</span> Remove the tool it belongs to instead</td></tr>
+<tr><th><code>.DS_Store</code><br>a file, in almost every folder</th><td>Finder. How the folder looks, and <a href="https://eclecticlight.co/2021/11/27/explainer-ds_store-files/">comments you typed in Get Info</a></td><td><span class="v v-keep">Leave it</span> It's tiny, and Finder makes a new one without your comments</td></tr>
+<tr><th><code>.gnupg</code>, <code>.ssh</code></th><td>Terminal tools. Keys that open servers and sign your work</td><td><span class="v v-keep">Leave it</span> Tiny, and <a href="/guides/what-can-developers-delete-on-mac#keep">there may be no second copy</a></td></tr>
+<tr><th><code>.lmstudio</code>, <code>.ollama</code></th><td>LM Studio and Ollama. AI models of many gigabytes, and in LM Studio your chats</td><td><span class="v v-care">Your call</span> Remove <a href="/guides/delete-ai-models-on-mac">models you don't use</a>, not the whole folder</td></tr>
+<tr><th><code>.npm</code></th><td>npm, a tool for programmers. Downloads</td><td><span class="v v-safe">Safe</span> They're fetched again when needed. <a href="/guides/clear-npm-pip-gradle-caches-mac#npm">The command that empties it</a></td></tr>
+<tr><th><code>.Trash</code><br><code>.Trashes</code> on other disks</th><td>What's in the Trash now</td><td><span class="v v-safe">Safe</span> after a last look. Empty it from the Dock. <a href="/guides/mac-storage-still-full-after-deleting-files#trash">Why there's more than one Trash</a></td></tr>
+</tbody>
+</table></div>
+
+<h3 id="library">In your Library</h3>
+<p>Your Library is hidden. In Finder, choose <b>Go › Go to Folder…</b> and type <code>~/Library</code>.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>Whose it is, and what's inside</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th><code>Biome</code>, <code>DuetExpertCenter</code>, <code>IntelligencePlatform</code>, <code>Trial</code></th><td>macOS. Mostly what it has worked out for Siri, search and suggestions</td><td><span class="v v-keep">Leave it</span> <a href="/guides/what-can-i-delete-from-mac-library-folder#how-big-are-these-folders-on-a-clean-mac">Under 150 MB each</a> on our test Macs</td></tr>
+<tr><th><code>CloudDocs</code><br>in Application Support</th><td>iCloud Drive. Its list of what's still waiting to upload</td><td><span class="v v-keep">Leave it</span> <a href="/guides/does-icloud-drive-take-up-space-on-mac#clouddocs">Why it grows</a>, and shrinks again</td></tr>
+<tr><th><code>CloudKit</code><br>in Caches</th><td>macOS. Working files of apps that use iCloud</td><td><span class="v v-keep">Leave it</span> One of <a href="/guides/is-it-safe-to-delete-caches-on-mac#which-caches-should-you-not-delete">the caches that aren't safe</a></td></tr>
+<tr><th><code>CloudStorage</code></th><td>OneDrive, Google Drive, Dropbox. Your own files</td><td><span class="v v-keep">Leave it</span> Deleting here deletes online too. <a href="/guides/onedrive-google-drive-dropbox-mac-storage">Free the space and keep the files</a></td></tr>
+<tr><th><code>com.apple.mediaanalysisd</code><br>in Containers</th><td>macOS. What it has recognized in your photos, not the photos</td><td><span class="v v-care">Your call</span> Only if it's huge, and <a href="/guides/is-it-safe-to-delete-containers-folder-mac#what-should-you-clean-instead">only the cache inside</a></td></tr>
+<tr><th><code>com.apple.wallpaper</code><br>in Application Support</th><td>macOS 26 and 27. Videos for moving wallpapers</td><td><span class="v v-safe">Safe</span> Only the videos, and only after <a href="/guides/mac-wallpaper-videos-taking-up-space">changing two settings</a>, or they return</td></tr>
+<tr><th><code>com.docker.docker</code>, <code>Docker.raw</code><br>in Containers</th><td>Docker. Everything you have in it, databases too</td><td><span class="v v-care">Your call</span> Clean up in Docker. <a href="/guides/can-i-delete-docker-raw-mac#lose">What you lose with the file</a></td></tr>
+<tr><th><code>CoreSimulator</code><br>in Developer</th><td>Xcode. Simulated iPhones, with the data in them</td><td><span class="v v-care">Your call</span> Not in Finder. <a href="/guides/how-to-delete-old-ios-simulators#devices">Apple's own command does it</a></td></tr>
+<tr><th><code>CoreSpotlight</code>, <code>SpotlightKnowledgeEvents</code><br>in Metadata</th><td>macOS. Notes for its search</td><td><span class="v v-care">Your call</span> Only if it's many gigabytes, and <a href="/guides/what-can-i-delete-from-mac-library-folder#whats-in-each-library-folder-and-can-it-go">update macOS first</a></td></tr>
+<tr><th><code>DerivedData</code><br>in Developer › Xcode</th><td>Xcode. Files it makes when it builds an app</td><td><span class="v v-safe">Safe</span> The next build <a href="/guides/why-is-xcode-taking-up-so-much-space#deriveddata">makes them again</a></td></tr>
+<tr><th><code>group.net.whatsapp.WhatsApp.shared</code><br>in Group Containers</th><td>WhatsApp. Your chats, photos and videos</td><td><span class="v v-keep">Leave it</span> <a href="/guides/whatsapp-taking-up-space-on-mac#how-do-i-free-the-space-and-keep-my-chats">Make it smaller in WhatsApp</a></td></tr>
+<tr><th><code>iOS DeviceSupport</code><br>in Developer › Xcode</th><td>Xcode. System files copied from iPhones you connected</td><td><span class="v v-care">Your call</span> Keep <a href="/guides/can-i-delete-ios-devicesupport#keep">the version your phone runs now</a></td></tr>
+<tr><th><code>iPhone Software Updates</code><br>in iTunes</th><td>Finder. iPhone systems it downloaded for an update</td><td><span class="v v-safe">Safe</span> Only files that <a href="https://everywherefast.com/blog/ipsw-location-mac">end in <code>.ipsw</code></a></td></tr>
+<tr><th><code>Media Cache Files</code><br>in Application Support › Adobe</th><td>Premiere and After Effects. Working copies, not your videos</td><td><span class="v v-safe">Safe</span> <a href="/guides/is-adobe-media-cache-safe-to-delete#premiere">Empty it in Premiere's settings</a></td></tr>
+<tr><th><code>Mobile Documents</code>, <code>com~apple~CloudDocs</code></th><td>iCloud Drive itself, with your own files</td><td><span class="v v-keep">Leave it</span> Deleting here deletes on your iPhone too. <a href="/guides/does-icloud-drive-take-up-space-on-mac">Make space and keep the files</a></td></tr>
+<tr><th><code>MobileSync</code><br>in Application Support</th><td>Finder. Backups of your iPhone or iPad</td><td><span class="v v-care">Your call</span> First see <a href="/guides/can-i-delete-old-iphone-backups-on-mac#which">which phone each one is from</a></td></tr>
+<tr><th><code>OptGuideOnDeviceModel</code><br>in Application Support › Google</th><td>Chrome. An AI model of about 4 GB</td><td><span class="v v-care">Your call</span> Turn off <b>On-device AI</b> in Chrome's settings, and <a href="https://support.google.com/chrome/answer/16961953">Chrome removes it</a></td></tr>
+<tr><th><code>ScreenRecordings</code></th><td>macOS. Recordings of your screen that were never saved</td><td><span class="v v-care">Your call</span> Play them first. They're <a href="https://hkdocs.com/en/blog/2026/01/14/recover-mac-disk-space-screenrecordings/">your own videos</a>, and they don't come back</td></tr>
+<tr><th><code>UBF8T346G9.Office</code><br>in Group Containers</th><td>Microsoft. Outlook's mail and your Word templates</td><td><span class="v v-keep">Leave it</span> Delete big mail in Outlook. <a href="/guides/can-i-delete-group-containers-mac">The other names in there</a></td></tr>
+<tr><th><code>vm_bundles</code><br>in Application Support › Claude</th><td>Claude's app. A small Linux system it works in</td><td><span class="v v-care">Your call</span> About 10 GB. <a href="/guides/can-i-delete-claudevm-bundle-mac#stop">Why it returns, and how to stop that</a></td></tr>
+</tbody>
+</table></div>
+
+<h3 id="outside">Outside your home folder</h3>
+<p>In Finder, choose <b>Go › Computer</b> and open Macintosh HD.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>Whose it is, and what's inside</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th><code>com.apple.idleassetsd</code><br>in Library › Application Support</th><td>macOS 14 and 15. Videos for moving wallpapers. On newer versions it can be a leftover</td><td><span class="v v-safe">Safe</span> Only the videos. <a href="/guides/mac-wallpaper-videos-taking-up-space#how-do-i-delete-the-wallpaper-videos-so-they-stay-gone">How to stop them coming back</a></td></tr>
+<tr><th><code>Deleted Users</code><br>in Users</th><td>The home folder of an account someone removed, <a href="https://support.apple.com/guide/mac-help/delete-a-user-or-group-mchlp1557/mac">saved as one file</a></td><td><span class="v v-care">Your call</span> Everything that person had is in it. Open it and ask them first</td></tr>
+<tr><th><code>GarageBand</code>, <code>Logic</code><br>in Library › Application Support<br><code>Apple Loops</code><br>in Library › Audio</th><td>Apple's music apps. Instruments and <a href="https://support.apple.com/en-us/101933">loops</a></td><td><span class="v v-care">Your call</span> Your songs may use them. <a href="/guides/can-i-delete-application-support-folder#is-library-application-support-the-same-folder">Remove them in Storage settings</a></td></tr>
+<tr><th><code>homebrew</code><br>in <code>/opt</code>, or in <code>/usr/local</code> on Intel Macs</th><td>Homebrew. <a href="https://docs.brew.sh/Installation">Programs for Terminal</a>, sometimes with databases</td><td><span class="v v-care">Your call</span> Remove <a href="/guides/what-can-developers-delete-on-mac#versions">single programs, with Homebrew itself</a></td></tr>
+<tr><th><code>Install macOS …</code><br>in Applications</th><td>Apple. The installer for a version of macOS, not your system</td><td><span class="v v-care">Your call</span> You can <a href="https://support.apple.com/en-us/102662">download it again</a> while Apple offers that version</td></tr>
+<tr><th><code>pkg</code><br>next to Applications</th><td>macOS 26.4 and later. <a href="https://eclecticlight.co/2026/09/19/macos-tahoe-26-4-changed-boot-volume-structure/">New and almost empty</a>. Apple hasn't said what it's for</td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th><code>Relocated Items</code>, <code>Previously Relocated Items</code><br>in Users › Shared</th><td>macOS. <a href="https://support.apple.com/en-us/101400">Files an update couldn't put back</a>, mostly old settings</td><td><span class="v v-care">Your call</span> Look first: one person found <a href="https://www.macrumors.com/guide/relocated-items/">about 300 GB of their own files</a></td></tr>
+<tr><th><code>Shared</code><br>in Users</th><td>Everyone on this Mac. Parallels and Epic Games put big things here</td><td><span class="v v-care">Your call</span> Keep the folder, <a href="/guides/mac-storage-full-but-cant-find-files#users">check what's in it</a></td></tr>
+<tr><th><code>Volumes</code><br>hidden, next to Applications</th><td>macOS. <a href="https://eclecticlight.co/2018/03/01/what-are-all-those-hidden-folders-then/">Every disk that's connected</a></td><td><span class="v v-keep">Leave it</span> What you delete here is deleted on that disk</td></tr>
+</tbody>
+</table></div>
+
+<h3 id="deep">Deep inside macOS</h3>
+<p>You'll meet these in a disk app or in Terminal. Don't delete any of them, but some you can shrink another way.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>Whose it is, and what's inside</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th><code>AssetsV2</code><br>in <code>/System/Library</code></th><td>macOS. AI models, fonts, dictation, Xcode's simulators</td><td><span class="v v-keep">Leave it</span> Here's <a href="/guides/apple-intelligence-storage-macos-27">what you can do about the AI models</a>, and <a href="/guides/how-to-delete-old-ios-simulators#versions">how to remove old iOS versions</a></td></tr>
+<tr><th><code>bin</code>, <code>cores</code>, <code>etc</code>, <code>private</code>, <code>sbin</code>, <code>tmp</code>, <code>usr</code>, <code>var</code><br>hidden, next to Applications</th><td>macOS. <a href="https://eclecticlight.co/2018/03/01/what-are-all-those-hidden-folders-then/">Parts it can't run without</a></td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th><code>Data</code><br>in <code>/System/Volumes</code></th><td>Your own disk, <a href="#where">seen by a second route</a>. Your files are in it</td><td><span class="v v-keep">Leave it</span> It isn't a second copy. Delete here and the real file goes</td></tr>
+<tr><th><code>.DocumentRevisions-V100</code><br>hidden, at the top of a disk</th><td>macOS. Earlier versions of your documents. <a href="https://eclecticlight.co/2025/09/08/managing-macos-versioning-and-the-documentrevisions-v100-folder/">Can pass 100 GB</a></td><td><span class="v v-keep">Leave it</span> To drop one document's versions, duplicate it in Finder and delete the original</td></tr>
+<tr><th><code>folders</code><br>in <code>/private/var</code></th><td>macOS and your open apps. Temporary files</td><td><span class="v v-keep">Leave it</span> Restart instead. <a href="/guides/is-it-safe-to-delete-caches-on-mac#which-caches-folder-are-you-looking-at">Which caches are yours to clear</a></td></tr>
+<tr><th><code>.fseventsd</code><br>hidden, at the top of a disk</th><td>macOS. A log of changed files that <a href="https://eclecticlight.co/2021/12/09/hidden-files-and-folders-on-apfs-volumes/">Time Machine uses</a></td><td><span class="v v-keep">Leave it</span> Without it, the next backup can take longer</td></tr>
+<tr><th><code>sleepimage</code>, <code>swapfile0</code><br>in <code>/private/var/vm</code></th><td>macOS. A copy of the memory <a href="https://keith.github.io/xcode-man-pages/pmset.1.html">for when the Mac sleeps</a>, and <a href="https://keith.github.io/xcode-man-pages/dynamic_pager.8.html">what doesn't fit in it</a></td><td><span class="v v-keep">Leave it</span> Many swapfiles? <a href="/guides/why-is-system-data-so-big-on-mac#unseen">Quit heavy apps and restart</a></td></tr>
+<tr><th><code>.Spotlight-V100</code><br>hidden, at the top of a disk</th><td>macOS. The index for its search</td><td><span class="v v-keep">Leave it</span> If it's far too big, <a href="https://support.apple.com/en-us/102321">let Spotlight build it again</a></td></tr>
+</tbody>
+</table></div>
+<p>An app can name part of this for you. Kipple, a Mac app that shows what fills your disk, knows a few dozen things from a fixed list and explains each in plain words, for free. Everything else it shows as one lump with a size and no advice, so it won't answer for every folder either.</p>
+<figure><img src="/assets/guides/kipple-app-caches.webp" alt="Kipple's page about app caches: 13.4 GB, marked safe to remove, with a plain explanation, steps to do it yourself, and Spotify, Google Chrome and Slack listed with their sizes" width="660" height="629" loading="lazy"><figcaption>Kipple with sample data. Folders get the app's name instead of a code.</figcaption></figure>
+
+<h2 id="normal">Which folders at the top are normal?</h2>
+<p>At the top of the disk, Finder shows <a href="https://support.apple.com/guide/mac-help/folders-that-come-with-your-mac-mchlp1143/mac">Applications, Library, System and Users</a>. Since macOS 26.4 there can be <code>pkg</code> too. With hidden files showing you'll also see the Unix names from the last table, plus <code>dev</code>, <code>home</code>, <code>opt</code> and <code>Volumes</code>. All normal. You can't store files at the top of the disk yourself <a href="https://support.apple.com/en-us/101400">since macOS Catalina</a>, so a strange folder there is hardly ever something you put there.</p>
+<p>Your home folder starts with Desktop, Documents, Downloads, Movies, Music, Pictures and Public, and a hidden Library. Apple says it's best not to rename or move any of them. Everything else came later, from you or an app:</p>
+<ul>
+<li><b>Applications</b> with only a few apps in it, or none: a second one, <a href="https://macmost.com/why-do-macs-have-multiple-applications-folders.html">for apps only you can use</a>. Normal.</li>
+<li><b>Parallels:</b> your virtual machines. Each one is a whole computer. Start it and look before you delete it.</li>
+<li><b>Zotero:</b> <a href="https://www.zotero.org/support/zotero_data">your whole Zotero library</a>, with every PDF. Not a leftover.</li>
+</ul>
+
+<h2 id="test">Can I move it to the Trash and see what happens?</h2>
+<p>For a folder in your Library, yes, if the app is gone or closed. It's a fair test, because you can undo it:</p>
+<ol>
+<li>Open <b>Finder › Settings › Advanced</b>. If <b>Remove items from the Trash after 30 days</b> is on, that's how long you have.</li>
+<li>Quit the app. Move the one folder to the Trash, never the folder around it and never a single file out of it.</li>
+<li>Restart, and use your Mac for a week or two. Open the apps you rarely use too. Don't run a cleaner meanwhile: <a href="/guides/is-mole-safe-on-mac">Mole, for one, empties the Trash</a>.</li>
+<li>Something missing? Quit the app. If it has made a new, empty folder, move that away first. Then select the old one in the Trash and choose <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac"><b>File › Put Back</b></a>. All fine? Empty the Trash. Only then do you get the space, and there's no way back.</li>
+</ol>
+<p>Renaming the folder tests the same thing, but only the Trash remembers where it was.</p>
+<p class="gnote gwarn">Don't try this with the folders below. Here the test itself can do the damage.</p>
+<ul>
+<li><b>Cloud folders.</b> The files vanish from your other devices too. iCloud Drive empties them from the Trash <a href="https://support.apple.com/guide/mac-help/delete-files-and-folders-on-mac-mchlp1093/mac">after 30 days, whatever you set in Finder</a>.</li>
+<li><b>Anything an open app is using.</b> The Trash is only another folder on the same disk, so the app may keep writing to its files there. A database that's moved while it's in use <a href="https://www.sqlite.org/howtocorrupt.html">can break for good</a>. Many apps keep chats, notes and mail in one.</li>
+<li><b>Folders on a network drive.</b> Those usually have no Trash. The files <a href="https://eclecticlight.co/2026/11/10/dumpster-diving-how-the-trash-works/">are deleted straight away</a>.</li>
+<li><b>Anything macOS refuses to move.</b> Take that as your answer.</li>
+</ul>
+
+<h2 id="never">What should I never do?</h2>
+<ul>
+<li><b>Delete by the name alone.</b> Neither "cache" nor "com.apple" proves anything.</li>
+<li><b>Delete from <code>/System</code>, <code>/private/var</code>, <code>/usr</code> or <code>/bin</code>.</b> macOS <a href="https://support.apple.com/en-us/102149">protects a lot of it from you</a>. The rest isn't rubbish either.</li>
+<li><b>Paste <code>sudo rm -rf</code> from a forum.</b> It deletes without the Trash and without asking, as the administrator. Scripts that promise free space are also <a href="https://eclecticlight.co/2026/11/19/free-up-space-quickly-on-your-startup-volume/">a well-known way to spread malware</a>.</li>
+<li><b>Delete a whole Library, Containers or Application Support folder.</b> Go one app at a time.</li>
+</ul>
+<p>If you came here because the disk is full, you may not need this folder at all. <a href="/guides/mac-storage-full-but-cant-find-files">Look for the biggest thing you do recognize</a>, and start there.</p>

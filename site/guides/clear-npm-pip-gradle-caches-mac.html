@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clear npm, pip, Gradle and Other Package Caches on a Mac</title>
+  <meta name="description" content="One table for 23 tools: where the cache is, the command that clears it, what it costs you, and which folders you should never delete by hand.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/clear-npm-pip-gradle-caches-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Clear npm, pip, Gradle and Other Package Caches on a Mac">
+  <meta property="og:description" content="One table for 23 tools: where the cache is, the command that clears it, what it costs you, and which folders you should never delete by hand.">
+  <meta property="og:url" content="https://kippleclean.app/guides/clear-npm-pip-gradle-caches-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/clear-npm-pip-gradle-caches-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-24">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I clear npm, pip, Gradle and other package caches on a Mac?","description":"One table for 23 tools: where the cache is, the command that clears it, what it costs you, and which folders you should never delete by hand.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/clear-npm-pip-gradle-caches-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/clear-npm-pip-gradle-caches-mac","articleSection":"Developer files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I clear npm, pip, Gradle and other package caches on a Mac?","item":"https://kippleclean.app/guides/clear-npm-pip-gradle-caches-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is npm cache clean --force dangerous?","acceptedAnswer":{"@type":"Answer","text":"No. npm wants --force because its cache repairs itself, so there's no reason to clear it except to save space. Your projects, the tools you installed with -g and your npm login stay as they are."}},{"@type":"Question","name":"Can I delete the whole .npm, .gradle, .m2 or .cargo folder?","acceptedAnswer":{"@type":"Answer","text":".npm, yes: on our test Macs it held only caches and logs. The other three, no. They also hold settings, passwords or installed programs. Take only the folders named in the table."}},{"@type":"Question","name":"I don't write code. Why do I have these?","acceptedAnswer":{"@type":"Answer","text":"Probably because you once followed setup steps for an AI tool or an app, and they used Homebrew, npm or Python. You can clear everything marked Safe. If an AI app starts a helper with npx or uvx, it may have to download it again the next time, so be online."}}]}</script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/#pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#developer">Developer files</a></p>
+    <h1>How do I clear <span class="ac">npm, pip, Gradle</span> and other package caches on a Mac?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#table">Which command clears which cache?</a><a href="#sizes">Which of them are big on your Mac?</a><a href="#start">Where do you start?</a><a href="#leave">When should you leave a cache alone?</a><a href="#keep">What's next to the cache that you must not delete?</a><a href="#by-hand">How do you clear Gradle, Maven or Cargo by hand?</a><a href="#less">Why did you get less space back than it said?</a><a href="#projects">What frees space for longer than a cache?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Use each tool's own command, such as <code>npm cache clean --force</code>, <code>pip cache purge</code> or <code>brew cleanup -s --prune=all</code>. Your projects keep working, and packages are downloaded again when you next install something. Gradle, Maven, Go and Cargo are different: projects build straight from those folders, so after clearing you need the internet to build at all. Maven's folder can also hold things that exist nowhere else.</p></div>
+    <dl class="gfacts"><div><dt>Does it come back?</dt><dd>Yes, as you install and build</dd></div><div><dt>Can you undo it?</dt><dd>Not the commands. They skip the Trash</dd></div><div><dt>Don't delete by hand</dt><dd>The caches of uv, pnpm, conda and Go modules</dd></div><div><dt>Look here too</dt><dd><code>node_modules</code> and <code>.venv</code> in old projects</dd></div></dl>
+
+<h2 id="table">Which command clears which cache?</h2>
+<p>Find your tool, look first, then clear. The command after <b>Look</b> changes nothing.</p>
+<p><span class="v v-safe">Safe</span> means your projects keep working, and you only download things again when you next install. <span class="v v-care">Your call</span> means your projects need this folder to run or build, or it can hold something you'd lose.</p>
+<p class="gnote gwarn">The command after <b>Clear</b> deletes for good. Nothing goes to the Trash, and most tools don't ask first.</p>
+<div class="gtable"><table>
+<caption>These are the standard places. If a setting moved your cache, most of the commands after Look show where it is now.</caption>
+<thead><tr><th>Tool and folder</th><th>Look, then clear</th><th>What it costs</th></tr></thead>
+<tbody>
+<tr id="npm"><th>npm<br><code>~/.<wbr>npm/<wbr>_cacache</code></th><td><b>Look:</b> <code>npm config get cache</code><br><b>Clear:</b> <code>npm cache clean <span class="opt">--force</span></code><br>By hand: fine</td><td><span class="v v-safe">Safe</span> What <code>npx</code> downloaded stays, in <code>~/.npm/_npx</code>. From npm 11.2 you clear that with <a href="https://docs.npmjs.com/cli/v11/commands/npm-cache"><code>npm cache npx rm <span class="opt">--force</span></code></a></td></tr>
+<tr id="pnpm"><th>pnpm<br><code>~/<wbr>Library/<wbr>pnpm/<wbr>store</code></th><td><b>Look:</b> <code>pnpm store path</code><br><b>Clear:</b> <a href="https://pnpm.io/cli/store"><code>pnpm store prune</code></a><br>By hand: don't</td><td><span class="v v-safe">Safe</span> Removes only what no project uses, so <a href="#start">clear out old projects first</a>. Tools you installed with <code>pnpm add <span class="opt">-g</span></code> <a href="https://pnpm.io/global-packages">live in this folder</a>: delete it by hand and they stop working</td></tr>
+<tr id="yarn"><th>Yarn 1<br><code>~/<wbr>Library/<wbr>Caches/<wbr>Yarn</code></th><td><b>Look:</b> <code>yarn cache dir</code><br><b>Clear:</b> <a href="https://classic.yarnpkg.com/en/docs/cli/cache/"><code>yarn cache clean</code></a><br>By hand: fine</td><td><span class="v v-safe">Safe</span> Not sure which Yarn you have? Type <code>yarn <span class="opt">--version</span></code> in the project</td></tr>
+<tr id="yarn-4"><th>Yarn 2 to 4<br><code>~/.<wbr>yarn/<wbr>berry/<wbr>cache</code></th><td><b>Look:</b> <code>yarn config get cacheFolder</code><br><b>Clear:</b> <a href="https://v4.yarnpkg.com/cli/cache/clean"><code>yarn cache clean <span class="opt">--all</span></code></a><br>By hand: fine</td><td><span class="v v-care">Your call</span> Projects without a <code>node_modules</code> folder <a href="https://v4.yarnpkg.com/features/pnp">run straight from here</a>: type <code>yarn install</code> in each. If a project keeps its packages in <code>.yarn/cache</code>, run in that project, the command empties that folder too</td></tr>
+<tr id="bun"><th>Bun<br><code>~/.<wbr>bun/<wbr>install/<wbr>cache</code></th><td><b>Look:</b> <code>bun pm cache</code><br><b>Clear:</b> <a href="https://bun.com/docs/pm/cli/pm"><code>bun pm cache rm</code></a><br>By hand: fine</td><td><span class="v v-safe">Safe</span> If Bun complains about a missing <code>package.<wbr>json</code>, run it in a project folder</td></tr>
+<tr id="deno"><th>Deno<br><code>~/<wbr>Library/<wbr>Caches/<wbr>deno</code></th><td><b>Look:</b> <code>deno info</code><br><b>Clear:</b> <a href="https://docs.deno.com/runtime/reference/cli/clean/"><code>deno clean</code></a><br>By hand: all but <code>location_data</code></td><td><span class="v v-care">Your call</span> The command also deletes <a href="https://github.com/denoland/deno/blob/main/libs/resolver/cache/deno_dir.rs"><code>location_data</code></a>. That's where <a href="https://til.simonwillison.net/deno/deno-kv">databases your scripts made with <code>Deno.<wbr>openKv()</code></a> are</td></tr>
+<tr id="pip"><th>pip<br><code>~/<wbr>Library/<wbr>Caches/<wbr>pip</code></th><td><b>Look:</b> <code>python3 <span class="opt">-m</span> pip cache info</code><br><b>Clear:</b> <a href="https://pip.pypa.io/en/stable/topics/caching/"><code>python3 <span class="opt">-m</span> pip cache purge</code></a><br>By hand: fine</td><td><span class="v v-safe">Safe</span> Packages that were compiled on your Mac are compiled again</td></tr>
+<tr id="uv"><th>uv<br><code>~/.cache/uv</code></th><td><b>Look:</b> <code>uv cache size</code><br><b>Clear:</b> <code>uv cache prune</code> for what's unused, <code>uv cache clean</code> for all<br>By hand: don't</td><td><span class="v v-safe">Safe</span> But uv says it's <a href="https://docs.astral.sh/uv/concepts/cache/">"never safe"</a> to change this folder yourself. Frees <a href="#less">less than it says</a> while your <code>.venv</code> folders exist</td></tr>
+<tr id="poetry"><th>Poetry<br><code>~/<wbr>Library/<wbr>Caches/<wbr>pypoetry</code></th><td><b>Look:</b> <code>poetry config cache-dir</code><br><b>Clear:</b> <a href="https://python-poetry.org/docs/cli/#cache-clear"><code>poetry cache clear <span class="opt">--all</span></code></a>, then <code>artifacts</code> by hand</td><td><span class="v v-care">Your call</span> The command <a href="https://github.com/python-poetry/poetry/blob/main/src/poetry/config/config.py">leaves <code>artifacts</code></a>, a folder of downloaded packages. Move only that to the Trash. <code>virtualenvs</code> next to it are your projects' environments. Before Poetry 2.3: <code>poetry cache clear PyPI <span class="opt">--all</span></code></td></tr>
+<tr id="conda"><th>conda<br><code>pkgs</code> in your conda folder, such as <code>~/<wbr>miniconda3/<wbr>pkgs</code></th><td><b>Look:</b> <code>conda clean <span class="opt">--all</span> <span class="opt">--dry-run</span></code><br><b>Clear:</b> <a href="https://docs.conda.io/projects/conda/en/stable/commands/clean.html"><code>conda clean <span class="opt">--all</span></code></a><br>By hand: don't</td><td><span class="v v-safe">Safe</span> Removes packages no environment uses. First type <code>conda info <span class="opt">--envs</span></code>: conda <a href="https://docs.conda.io/projects/conda/en/stable/commands/clean.html">doesn't check environments missing from that list</a>. The folder <code>envs</code> next to <code>pkgs</code> is not a cache: it holds your environments</td></tr>
+<tr id="homebrew"><th>Homebrew<br><code>~/<wbr>Library/<wbr>Caches/<wbr>Homebrew</code></th><td><b>Look:</b> <code>brew cleanup <span class="opt">-s</span> <span class="opt">--prune</span>=all <span class="opt">-n</span></code><br><b>Clear:</b> <a href="https://docs.brew.sh/Manpage"><code>brew cleanup <span class="opt">-s</span> <span class="opt">--prune</span>=all</code></a><br>By hand: fine</td><td><span class="v v-safe">Safe</span> Also removes old versions of installed programs. Plain <code>brew cleanup</code> keeps the downloads of everything you have: on a test Mac it left all 100 MB, and this command brought it to 45 MB</td></tr>
+<tr id="cocoapods"><th>CocoaPods<br><code>~/<wbr>Library/<wbr>Caches/<wbr>CocoaPods</code></th><td><b>Look:</b> <code>pod cache list</code><br><b>Clear:</b> <a href="https://guides.cocoapods.org/terminal/commands.html"><code>pod cache clean <span class="opt">--all</span></code></a><br>By hand: fine</td><td><span class="v v-safe">Safe</span> CocoaPods stopped taking new pods in December 2026, but says <a href="https://blog.cocoapods.org/">existing builds won't break</a></td></tr>
+<tr id="swift"><th>Swift packages<br><code>~/<wbr>Library/<wbr>Caches/<wbr>org.<wbr>swift.<wbr>swiftpm</code></th><td><b>Look:</b> <code>du <span class="opt">-sh</span> ~/Library/Caches/org.swift.swiftpm</code><br><b>Clear:</b> <a href="https://github.com/swiftlang/swift-package-manager/blob/main/Sources/Commands/PackageCommands/ResetCommands.swift"><code>swift package purge-cache</code></a><br>By hand: fine</td><td><span class="v v-safe">Safe</span> Each project has its own copy as well, in <code>.build</code> or <a href="/guides/why-is-xcode-taking-up-so-much-space">among Xcode's build files</a></td></tr>
+<tr id="gradle"><th>Gradle, Android Studio<br><code>~/.<wbr>gradle/<wbr>caches</code></th><td><b>Look:</b> <code>du <span class="opt">-sh</span> ~/.gradle/caches</code><br><b>Clear:</b> no command. Move <code>caches</code> to the Trash <a href="#by-hand">in Finder</a></td><td><span class="v v-care">Your call</span> The next build downloads everything again. Old Gradle versions in <code>wrapper/<wbr>dists</code> can go too. <a href="#keep">Keep <code>gradle.<wbr>properties</code></a></td></tr>
+<tr id="maven"><th>Maven<br><code>~/.<wbr>m2/<wbr>repository</code></th><td><b>Look:</b> <code>du <span class="opt">-sh</span> ~/.m2/repository</code><br><b>Clear:</b> no command for all of it. Move it to the Trash <a href="#by-hand">in Finder</a></td><td><span class="v v-care">Your call</span> <a href="#maven-own">Can hold the only copy</a> of something you installed yourself. Keep <code>settings.<wbr>xml</code></td></tr>
+<tr id="flutter"><th>Flutter, Dart<br><code>~/.<wbr>pub-cache</code></th><td><b>Look:</b> <code>du <span class="opt">-sh</span> ~/.pub-cache</code><br><b>Clear:</b> <a href="https://dart.dev/tools/pub/cmd/pub-cache"><code>dart pub cache clean</code></a><br>By hand: the same</td><td><span class="v v-care">Your call</span> Run <code>pub get</code> again in every project. Tools you added with <code>dart pub global activate</code> go too, because it <a href="https://github.com/dart-lang/pub/blob/master/lib/src/command/cache_clean.dart">empties the whole folder</a></td></tr>
+<tr id="cargo"><th>Rust (Cargo)<br><code>~/.<wbr>cargo/<wbr>registry</code>, <code>~/.<wbr>cargo/<wbr>git</code></th><td><b>Look:</b> <code>du <span class="opt">-sh</span> ~/.cargo/registry ~/.cargo/git</code><br><b>Clear:</b> no command yet. Move <a href="https://doc.rust-lang.org/cargo/guide/cargo-home.html">those two folders</a> to the Trash <a href="#by-hand">in Finder</a></td><td><span class="v v-care">Your call</span> Builds need them. Cargo already deletes <a href="https://doc.rust-lang.org/cargo/reference/config.html#cache">what you haven't used for three months</a>. <code>cargo clean</code> is something else: it empties a project's <code>target</code> folder</td></tr>
+<tr id="go"><th>Go modules<br><code>~/<wbr>go/<wbr>pkg/<wbr>mod</code></th><td><b>Look:</b> <code>go env GOMODCACHE</code><br><b>Clear:</b> <a href="https://go.dev/ref/mod#module-cache"><code>go clean <span class="opt">-modcache</span></code></a><br>By hand: don't</td><td><span class="v v-care">Your call</span> Builds need it, and Go never shrinks it by itself. The files are read-only on purpose, which gets in the way when you delete them by hand</td></tr>
+<tr id="go-build"><th>Go builds<br><code>~/<wbr>Library/<wbr>Caches/<wbr>go-build</code></th><td><b>Look:</b> <code>go env GOCACHE</code><br><b>Clear:</b> <a href="https://pkg.go.dev/cmd/go#hdr-Build_and_test_caching"><code>go clean <span class="opt">-cache</span></code></a><br>By hand: fine</td><td><span class="v v-safe">Safe</span> The next build compiles everything again. Go removes old entries itself</td></tr>
+<tr id="nuget"><th>.NET (NuGet)<br><code>~/.<wbr>nuget/<wbr>packages</code></th><td><b>Look:</b> <code>dotnet nuget locals all <span class="opt">--list</span></code><br><b>Clear:</b> <a href="https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders"><code>dotnet nuget locals all <span class="opt">--clear</span></code></a><br>By hand: fine</td><td><span class="v v-care">Your call</span> Projects use the packages from here. Run <code>dotnet restore</code> in each</td></tr>
+<tr id="composer"><th>PHP (Composer)<br><code>~/<wbr>Library/<wbr>Caches/<wbr>composer</code></th><td><b>Look:</b> <code>composer config <span class="opt">--global</span> cache-dir</code><br><b>Clear:</b> <code>composer clear-cache</code><br>By hand: fine</td><td><span class="v v-safe">Safe</span> Hardly worth it: Composer keeps its downloads <a href="https://getcomposer.org/doc/06-config.md#cache-files-maxsize">to about 300 MB</a> unless you changed that</td></tr>
+<tr id="browsers"><th>Test browsers<br><code>~/<wbr>Library/<wbr>Caches/<wbr>ms-playwright</code>, <code>~/<wbr>Library/<wbr>Caches/<wbr>Cypress</code>, <code>~/.<wbr>cache/<wbr>puppeteer</code></th><td><b>Look:</b><br><code>npx playwright install <span class="opt">--list</span></code><br><code>npx cypress cache list <span class="opt">--size</span></code><br><code>npx puppeteer browsers list</code><br><b>Clear:</b><br><a href="https://playwright.dev/docs/browsers#uninstall-browsers"><code>npx playwright uninstall <span class="opt">--all</span></code></a><br><a href="https://docs.cypress.io/app/references/command-line"><code>npx cypress cache prune</code></a><br><a href="https://pptr.dev/browsers-api"><code>npx puppeteer browsers clear</code></a></td><td><span class="v v-care">Your call</span> Run them in a project that uses the tool. Tests fail until you install the browsers again, for example with <code>npx playwright install</code>. The one for Cypress keeps the version you use now</td></tr>
+<tr id="electron"><th>Electron<br><a href="https://github.com/electron/get"><code>~/<wbr>Library/<wbr>Caches/<wbr>electron</code></a></th><td><b>Look:</b> <code>du <span class="opt">-sh</span> ~/Library/Caches/electron</code><br><b>Clear:</b> no command. Move it to the Trash</td><td><span class="v v-safe">Safe</span> Downloaded again when you next install or package an Electron app</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="sizes">Which of them are big on your Mac?</h2>
+<p>This measures the main ones in one go. <code>du</code> adds up sizes and changes nothing, <code>2&gt;/<wbr>dev/<wbr>null</code> hides the messages about folders you don't have, and <code>sort <span class="opt">-rh</span></code> puts the biggest on top. It can take a minute.</p>
+<pre><code>du -sh ~/.npm ~/Library/pnpm/store ~/Library/Caches/Yarn ~/.yarn/berry \
+  ~/.bun/install/cache ~/Library/Caches/deno ~/Library/Caches/pip \
+  ~/.cache/uv ~/Library/Caches/pypoetry ~/Library/Caches/Homebrew \
+  ~/Library/Caches/CocoaPods ~/.gradle ~/.m2/repository ~/.pub-cache \
+  ~/.cargo/registry ~/.cargo/git ~/go/pkg/mod ~/Library/Caches/go-build \
+  ~/.nuget/packages ~/Library/Caches/ms-playwright \
+  ~/Library/Caches/Cypress ~/.cache/puppeteer 2&gt;/dev/null | sort -rh</code></pre>
+<p>Without Terminal: in Finder, choose <b>Go › Go to Folder…</b>, paste one path from the table, press <kbd>Return</kbd>, then <kbd>Command</kbd> <kbd>I</kbd>.</p>
+<p>Leave anything under a gigabyte. It isn't what fills your disk, and you'd only download it again.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists six of these for you as "Developer download caches": Homebrew, npm, Yarn 1, pip, Gradle and CocoaPods. For pnpm it shows only the side folder <code>~/<wbr>Library/<wbr>Caches/<wbr>pnpm</code>, not the store, and it doesn't list Maven, Cargo or Go's modules. For uv's cache it shows the size and uv's own commands, and leaves the cleaning to those. Looking is free. Moving them to the Trash from the app is part of Pro.</p>
+
+<h2 id="start">Where do you start?</h2>
+<p>With whatever is big and marked Safe. This order gives you the most space for the least trouble:</p>
+<ol>
+<li><b>npm, pip, uv and Homebrew.</b> One command each, and no project notices. They can grow a lot: when one developer's Mac ran full, <a href="https://simonwillison.net/2025/Jul/8/uv-cache-prune/">uv's folder had reached 63.4 GB</a>, and <code>uv cache prune</code> removed more than half.</li>
+<li><b>Old projects.</b> Remove <code>node_modules</code>, <code>.venv</code> and build folders from <a href="#projects">projects you don't work on now</a>. That space stays free.</li>
+<li><b>pnpm, after that.</b> <code>pnpm store prune</code> keeps everything a project still uses, old projects included. That's why it comes after step 2.</li>
+<li><b>Gradle, Maven, Go, Cargo, Flutter and .NET.</b> Only if you still need space. Do one at a time, and build something before you do the next.</li>
+</ol>
+
+<h2 id="leave">When should you leave a cache alone?</h2>
+<p>When you can't download it again right now, or maybe ever:</p>
+<ul>
+<li><b>You'll be offline, or on slow internet.</b> With npm you can't install anything new. With Gradle, Maven, Go or Cargo you may not be able to build what built this morning.</li>
+<li><b>You have to deliver something today.</b> The first build afterward is the slowest one.</li>
+<li><b>An old project needs a package that's gone.</b> A company registry may have dropped that version, or shut down. It happens to public ones too: JCenter, once a standard source for Android projects, <a href="https://jfrog.com/blog/jcenter-sunset/">closed in August 2024</a>, and its owner warned that some packages might exist only there. Then the copy in your cache may be the last one you have.</li>
+</ul>
+
+<h2 id="keep">What's next to the cache that you must not delete?</h2>
+<p>Passwords, settings and programs. The usual mistake is to delete the whole hidden folder instead of the cache inside it.</p>
+<div class="gtable"><table>
+<thead><tr><th>Leave alone</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><th data-th="Leave alone"><code>~/.<wbr>gradle/<wbr>gradle.<wbr>properties</code>, <code>~/.<wbr>gradle/<wbr>init.<wbr>d</code></th><td data-th="What it is">Your settings and scripts. Gradle itself <a href="https://docs.gradle.org/current/userguide/signing_plugin.html">recommends this file for signing passwords</a></td></tr>
+<tr><th data-th="Leave alone"><code>~/.<wbr>m2/<wbr>settings.<wbr>xml</code></th><td data-th="What it is">Maven's settings, with <a href="https://maven.apache.org/settings.html">the logins for your company's servers</a></td></tr>
+<tr><th data-th="Leave alone"><code>~/.<wbr>cargo/<wbr>bin</code>, <code>~/.<wbr>cargo/<wbr>credentials.<wbr>toml</code></th><td data-th="What it is">Programs you installed with Cargo or rustup, and your login for publishing</td></tr>
+<tr><th data-th="Leave alone"><code>~/go/bin</code></th><td data-th="What it is">Programs you installed with <code>go install</code></td></tr>
+<tr><th data-th="Leave alone"><code>~/.<wbr>local/<wbr>share/<wbr>uv</code></th><td data-th="What it is">Python versions and <a href="https://docs.astral.sh/uv/reference/storage/">tools that uv installed</a></td></tr>
+<tr><th data-th="Leave alone"><code>~/.npmrc</code></th><td data-th="What it is">Your npm login. It's a separate file, so clearing the cache doesn't touch it</td></tr>
+</tbody>
+</table></div>
+<h3 id="maven-own">How do you find what exists only in Maven's folder?</h3>
+<p>Maven keeps two things in <code>~/.<wbr>m2/<wbr>repository</code>: downloads, and <a href="https://maven.apache.org/repositories/local.html">what you built and installed on this Mac</a>. That second kind comes from <code>mvn install</code>, from a file somebody gave you, or from Gradle's <code>publish<wbr>To<wbr>Maven<wbr>Local</code>. Both tools leave a small file next to it, and this command lists those files. It only searches:</p>
+<pre><code>find ~/.m2/repository -name maven-metadata-local.xml</code></pre>
+<p>If it finds nothing, the folder holds only downloads, unless someone copied a file into it by hand. If it finds something, the path tells you what it is. You can make that again if you have the project it came from. If you don't, copy its folder somewhere else first.</p>
+
+<h2 id="by-hand">How do you clear Gradle, Maven or Cargo by hand?</h2>
+<p>In Finder, one folder at a time. It has an advantage over a command: until you empty the Trash, you can put it back.</p>
+<ol>
+<li>Quit Android Studio, IntelliJ, VS Code or whatever you build with. For Gradle, also type <code>./gradlew <span class="opt">--stop</span></code> in your project's folder. It ends <a href="https://docs.gradle.org/current/userguide/gradle_daemon.html">the helper that Gradle keeps running</a> after a build, for three hours if nothing uses it.</li>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, type <code>~/.gradle</code>, <code>~/.m2</code> or <code>~/.cargo</code> and press <kbd>Return</kbd>.</li>
+<li>Drag only the folder from the table to the Trash: <code>caches</code> for Gradle, <code>repository</code> for Maven, <code>registry</code> and <code>git</code> for Cargo.</li>
+<li>Build a project you care about, online. If it works, empty the Trash. The space comes back only then.</li>
+</ol>
+<p>If the build can't find something, delete the new folder, select the old one in the Trash and choose <b>File › Put Back</b>.</p>
+<p>Many guides give you <code>rm <span class="opt">-rf</span></code> for this. It deletes at once and doesn't ask, so one wrong space in the path can cost you far more than a cache.</p>
+<p>With Gradle, waiting can be enough. It <a href="https://docs.gradle.org/current/userguide/directory_layout.html#dir:gradle_user_home:cache_cleanup">deletes downloads it hasn't used for 30 days</a>, as long as you still use Gradle now and then.</p>
+
+<h2 id="less">Why did you get less space back than it said?</h2>
+<p>Because some of these tools share files with your projects. pnpm, uv and Bun don't copy a package into each project. On a Mac they make <a href="https://pnpm.io/settings/node-modules#packageimportmethod">a clone</a>, which takes no space of its own, and conda does something similar with <a href="https://docs.conda.io/projects/conda/en/stable/user-guide/configuration/custom-env-and-pkg-locations.html">hard links</a>. <code>du</code> counts the clones as if they were full copies. Clear the cache, and the data stays on your disk for as long as a project uses it.</p>
+<p>So the space comes back when both are gone: the cache and the old project's <code>node_modules</code> or <code>.venv</code>. It's the same reason why <a href="/guides/does-deleting-duplicates-free-up-space-mac">deleting a duplicate can free nothing</a>.</p>
+<p>If you cleared npm, pip or Homebrew, which don't work this way, and free space still hasn't moved, look for <a href="/guides/mac-storage-still-full-after-deleting-files">what else can hold on to deleted files</a>. If you use Time Machine, it's usually the snapshots it keeps for up to a day.</p>
+
+<h2 id="projects">What frees space for longer than a cache?</h2>
+<p>The packages inside your old projects. A cache is shared, and it fills up again. <code>node_modules</code> is there once per project, and stays until you delete it.</p>
+<p>We measured it on a test Mac with macOS 15.8: one new Next.js app, before writing a line of code, had a <code>node_modules</code> folder of 514 MB with 22,063 files. A Python environment with PyTorch, pandas and JupyterLab took 1.11 GB. Installing the app's packages again took 5 seconds with npm's cache and 8 without, on a data center's internet. At home it takes longer.</p>
+<p>This lists such folders with their sizes, and changes nothing. Put the folder you keep your projects in where it says <code>~/Projects</code>:</p>
+<pre><code>find ~/Projects -type d \( -name node_modules -o -name .venv -o -name target \) \
+  -prune -exec du -sh {} + | sort -rh</code></pre>
+<p>Before you delete one, check that the project has the file that brings it back:</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder in the project</th><th>Check first</th><th>Get it back with</th></tr></thead>
+<tbody>
+<tr><th data-th="Folder in the project"><code>node_modules</code></th><td data-th="Check first"><code>package-lock.<wbr>json</code>, <code>pnpm-lock.<wbr>yaml</code>, <code>yarn.lock</code> or <code>bun.lock</code> is there</td><td data-th="Get it back with"><code>npm ci</code>, or <code>install</code> with pnpm, Yarn or Bun</td></tr>
+<tr><th data-th="Folder in the project"><code>.venv</code> or <code>venv</code></th><td data-th="Check first"><code>uv.lock</code>, <code>poetry.lock</code> or a complete <code>requirements.<wbr>txt</code> is there. If not, make one first: <code>.venv/bin/python <span class="opt">-m</span> pip freeze &gt; requirements.txt</code>. Open the file and make sure it isn't empty. If uv made the environment, it will be: use <code>uv pip freeze &gt; requirements.txt</code></td><td data-th="Get it back with"><code>uv sync</code>, <code>poetry install</code>, or a new environment and <code>pip install <span class="opt">-r</span> requirements.txt</code></td></tr>
+<tr><th data-th="Folder in the project"><code>target</code> (Rust), <code>.next</code></th><td data-th="Check first">Nothing in it is a program you still need</td><td data-th="Get it back with">The next build</td></tr>
+</tbody>
+</table></div>
+<p>Then open the project in Finder, press <kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd> to show hidden folders such as <code>.venv</code>, and drag only that folder to the Trash. Your code, and files like <code>.env</code>, are outside it.</p>
+<p>Still full? Docker, Xcode and AI models are the next places to look. Go on with <a href="/guides/what-can-developers-delete-on-mac">everything a developer can clear on a Mac</a>. Or go straight to <a href="/guides/can-i-delete-docker-raw-mac">what Docker's disk file really takes</a>, and to <a href="/guides/delete-ai-models-on-mac">models from Ollama, LM Studio and Hugging Face</a>, which are in <code>.cache</code> and other hidden folders too.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Is npm cache clean --force dangerous?</summary><p>No. npm wants <code><span class="opt">--force</span></code> because its cache repairs itself, so there's <a href="https://docs.npmjs.com/cli/commands/npm-cache">no reason to clear it except to save space</a>. Your projects, the tools you installed with <code><span class="opt">-g</span></code> and your npm login stay as they are.</p></details>
+      <details><summary>Can I delete the whole .npm, .gradle, .m2 or .cargo folder?</summary><p><code>.npm</code>, yes: on our test Macs it held only caches and logs. The other three, no. They also hold settings, passwords or installed programs. Take only the folders named in the table.</p></details>
+      <details><summary>I don't write code. Why do I have these?</summary><p>Probably because you once followed setup steps for an AI tool or an app, and they used Homebrew, npm or Python. You can clear everything marked Safe. If an AI app starts a helper with <code>npx</code> or <code>uvx</code>, it may have to download it again the next time, so be online.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On test Macs with macOS 15.8 and 26.7 we ran the npm, pnpm, pip, uv and Homebrew commands and measured the sizes given here. The rest we haven't run: on December 24, 2026, we looked up each folder and command in the tool's current documentation or source code, including npm 12, pnpm 12, Yarn 4, Bun 1.5, Poetry 2.5, conda 26.11, Gradle 9.9 and Cypress 16. That deno clean takes your databases along, that Poetry's command leaves a folder behind, and that Maven and Gradle mark what you installed yourself comes from their source code.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See which caches are big before you clear them</b><p>Kipple lists the caches of Homebrew, npm, Yarn, pip, Gradle and CocoaPods by size, next to Xcode, Docker, AI models and everything else on your disk. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/what-can-developers-delete-on-mac"><b>What can a developer safely delete when a Mac is full?</b><span>One table for the whole developer disk: how big each part gets, what it costs to get back, and which parts have no second copy.</span></a>
+      <a class="gcard" href="/guides/why-is-xcode-taking-up-so-much-space"><b>Why is Xcode taking up so much space?</b><span>Every part of Xcode with its folder, what clearing it costs, and why an archive you delete can't be replaced, not even from App Store Connect.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-docker-raw-mac"><b>Can I delete Docker.raw on a Mac?</b><span>What the file really takes, how to tell if your database is in it, what each prune deletes, and what to do when the space doesn't come back.</span></a>
+      <a class="gcard" href="/guides/is-it-safe-to-delete-caches-on-mac"><b>Is it safe to delete caches on a Mac?</b><span>Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

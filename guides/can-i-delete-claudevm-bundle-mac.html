@@ -1,0 +1,126 @@
+<!--
+{
+  "title": "Can I Delete claudevm.bundle on My Mac?",
+  "h1": "Can I delete <span class=\"ac\">claudevm.bundle</span> on my Mac?",
+  "description": "What Claude's 10 GB claudevm.bundle is, how to delete it from Claude's own menu, why it comes back even if you never use Cowork, and how to stop that.",
+  "cluster": "developer",
+  "pillar": false,
+  "order": 7,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Yes. It's a virtual computer that Claude's Mac app runs some tasks in, and Claude can download it again. Delete it from Claude's own menu: Help › Troubleshooting › Delete Cowork VM Bundle and Restart. Your chats stay. Files that exist only inside it are lost, so save those first. It often comes back by itself, even for people who never use Cowork, unless you also switch it off in Claude's settings file.",
+  "facts": [
+    ["Where it is", "<code>vm_bundles</code>, in Claude's folder in Application Support"],
+    ["How big", "10 to 14 GB in most reports, up to 25"],
+    ["Does it come back?", "Yes, unless you switch it off"],
+    ["What you can lose", "Task files that were never saved outside it"]
+  ],
+  "card": "What Claude's 10 GB file is, how to delete it from Claude's own menu, and the setting that stops it coming back.",
+  "faq": [
+    { "q": "Can I delete only rootfs.img, the biggest file inside?", "a": "It won't last. Claude keeps a compressed copy next to it, <code>rootfs.img.zst</code>, and <a href=\"https://github.com/anthropics/claude-code/issues/22543#issuecomment-4306381619\">unpacks it again in under a minute</a>. Remove the whole bundle, from Claude's menu." },
+    { "q": "Can I move it to an external disk?", "a": "No. If Claude's folder is really a link to another disk, the virtual computer <a href=\"https://claude.com/docs/cowork/changelog\">can't start</a>. Anthropic's release notes for November 24, 2026 say so." },
+    { "q": "Should I lock the folder with chmod, as people suggest?", "a": "The setting on this page is the better way. Locking the folder also keeps the bundle away, but it takes a Terminal command to do and another to undo, and in a year you won't remember why Claude's tasks fail. The setting is one line that says what it does." },
+    { "q": "I only use Claude Code in Terminal. Do I need it?", "a": "No. The bundle belongs to Claude's desktop app. Claude Code in Terminal keeps its things in <code>~/.claude</code>, a different folder, and that one holds <a href=\"https://code.claude.com/docs/en/claude-directory\">your settings and past sessions</a>. Leave it alone." }
+  ],
+  "related": ["what-can-developers-delete-on-mac", "can-i-delete-docker-raw-mac", "delete-ai-models-on-mac", "can-i-delete-application-support-folder"],
+  "checked": "On December 24, 2026, we read Anthropic's documentation and its release notes up to version 19.56994.1, and went through the 89 comments on the public report about this file. The menu names come from two other Mac app makers who quote them from Claude's app this month. That the bundle returns by itself, and that the settings line stops it, comes from the people linked, not from Anthropic. We haven't tried it on a Mac of our own.",
+  "cta": { "h": "What else is taking your gigabytes?", "p": "Kipple shows Claude's bundle with its size and the steps above. It also names AI models, developer files, app caches and old iPhone backups, with sizes. Looking is free." }
+}
+-->
+<h2 id="what">What is claudevm.bundle?</h2>
+<p>A small Linux computer that exists only as a file. When Claude's app works on a task on your Mac, it runs its commands in there. An Anthropic engineer explained why: it should be <a href="https://github.com/anthropics/claude-code/issues/22543#issuecomment-3986073362">a computer that isn't yours</a>, so Claude can install and change things without touching your Mac.</p>
+<p>The feature is called Cowork. In September 2026 it became <a href="https://claude.com/docs/cowork/overview">part of the normal chat</a>, so you may have the bundle without ever having heard the name. People who <a href="https://github.com/anthropics/claude-code/issues/22543">never opened Cowork</a> have it too.</p>
+<p>Three files take the space:</p>
+<div class="gtable"><table>
+<thead><tr><th>File</th><th>What it is</th><th>If you delete the bundle</th></tr></thead>
+<tbody>
+<tr><th><code>rootfs.img</code></th><td>The Linux system, about 10 GB</td><td>Downloaded again</td></tr>
+<tr><th><code>rootfs.img.zst</code></th><td>A compressed copy of it, 1 to 2 GB</td><td>Downloaded again</td></tr>
+<tr><th><code>sessiondata.img</code></th><td><a href="https://claude.com/docs/third-party/claude-desktop/data-storage">The working files of your tasks</a>. Small at first, and grows with use</td><td><b>Gone for good</b></td></tr>
+</tbody>
+</table></div>
+<p>To see yours, choose <b>Go › Go to Folder…</b> in Finder and paste <code>~/Library/Application Support/Claude/vm_bundles</code>. Select <code>claudevm.bundle</code> and press <kbd>Command</kbd> <kbd>I</kbd>. Go by the number followed by "on disk". The other one can be several gigabytes too high.</p>
+
+<h2 id="which">Should you delete it, or only tidy it?</h2>
+<p>That depends on how you use Claude's app:</p>
+<div class="gtable"><table>
+<thead><tr><th>You</th><th>Do this</th><th>What to expect</th></tr></thead>
+<tbody>
+<tr><th>Only chat</th><td><a href="#delete">Delete it</a>, then <a href="#stop">switch it off</a></td><td>The space stays free</td></tr>
+<tr><th>Give Claude a task on your Mac now and then</th><td><a href="#delete">Delete it</a></td><td>It's downloaded again, by the next task at the latest</td></tr>
+<tr><th>Use it for tasks most days</th><td>Keep it, and <a href="#tidy">clear out old tasks</a></td><td>You get back less, but it lasts</td></tr>
+<tr><th>Don't use Claude any more</th><td><a href="#uninstall">Remove the app and its folder</a></td><td>The app alone leaves the bundle behind</td></tr>
+</tbody>
+</table></div>
+<p>Is your Mac almost full, and do you need Claude's tasks today? Then make room somewhere else first. With less than about 16 GB free, Claude <a href="https://claude.com/docs/third-party/claude-desktop/installation">can refuse to download the bundle</a>, and you'd be without it.</p>
+
+<h2 id="delete">How do you delete it safely?</h2>
+<p>From inside Claude. It stops the virtual computer first, which Finder can't do.</p>
+<p class="gnote gwarn">Claude's own warning says that files kept only in the virtual computer are deleted <a href="https://diskdiary.com/guides/claude-vm-bundles-mac/">for every account used in the app</a>, and that this can't be undone. If a task made something you need, open that task and save the file to a normal folder first.</p>
+<ol>
+<li>Let running tasks finish.</li>
+<li>Choose <b>Help › Troubleshooting › Delete Cowork VM Bundle and Restart…</b> and confirm.</li>
+<li>Claude restarts, and your chats are where they were.</li>
+</ol>
+<p>Read the name twice before you click. Two other items in Claude do much more:</p>
+<ul>
+<li><b>Delete Cowork Data and Restart</b> removes your tasks, memory and settings as well.</li>
+<li><b>Reset App Data</b> can also delete your tasks <a href="https://claude.com/docs/cowork/changelog">from Anthropic's servers</a>. It says so before it starts.</li>
+</ul>
+<h3 id="finder">What if Claude won't open?</h3>
+<p>Then do it in Finder. Press <kbd>Command</kbd> <kbd>Option</kbd> <kbd>Esc</kbd> and make sure Claude isn't running. Open <code>~/Library/Application Support/Claude/vm_bundles</code> as above and drag <code>claudevm.bundle</code> to the Trash. Take nothing else from Claude's folder. Empty the Trash once Claude works again and you know you're not missing a file.</p>
+
+<h2 id="stop">Why does it come back, and how do you stop it?</h2>
+<p>Because the app can fetch it before you need it. You may read that the space stays free until you next use Cowork. People's logs show otherwise:</p>
+<ul>
+<li>On one Mac, Claude noticed on December 17, 2026 that the file was missing, <a href="https://github.com/anthropics/claude-code/issues/22543#issuecomment-7900455272">downloaded it again and started it</a>. Its owner hadn't opened Cowork.</li>
+<li>On another, the virtual computer hadn't run since April. Claude still <a href="https://github.com/anthropics/claude-code/issues/22543#issuecomment-6619095336">downloaded it twice</a>, in September and October.</li>
+</ul>
+<p>There's no button to turn it off. There is a setting, <code>secureVmFeaturesEnabled</code>. Anthropic describes it for <a href="https://support.claude.com/en/articles/12622667-enterprise-configuration-for-claude-desktop">companies that manage their Macs</a>: it switches off tasks that run on the computer, and tasks in the cloud go on working. It also works in Claude's settings file on your own Mac. Anthropic doesn't document that, but several people report it. Three days after one of them did it, <a href="https://github.com/anthropics/claude-code/issues/22543#issuecomment-6438663533">the folder was at 83 MB</a>.</p>
+<ol>
+<li>In Claude, open <b>Settings › Developer</b> and click <a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers"><b>Edit Config</b></a>. Finder shows a file called <code>claude_desktop_config.json</code>.</li>
+<li>Quit Claude with <kbd>Command</kbd> <kbd>Q</kbd>.</li>
+<li>Select the file and press <kbd>Command</kbd> <kbd>D</kbd>. That makes a copy, in case something goes wrong.</li>
+<li>Control-click the original and choose <b>Open With › TextEdit</b>. Look for <code>"preferences": {</code> and paste this on a new line right below it:
+<pre><code>"secureVmFeaturesEnabled": false,</code></pre></li>
+<li>Save, and open Claude again.</li>
+</ol>
+<p>Paste the line rather than typing it: TextEdit can turn straight quotes into curly ones, and then Claude can't read the file. If nothing else stands between the brackets after <code>"preferences"</code>, leave out the comma at the end. If Claude complains or forgets your settings, quit it, throw the changed file away and give the copy its old name back.</p>
+<p>Then delete the bundle and look at the folder again after a day or two.</p>
+<p>What do you give up? Tasks that need the virtual computer on your Mac. One person found that chat <a href="https://github.com/anthropics/claude-code/issues/22543#issuecomment-6619095336">still made files and read local ones</a>. Another said in April that it <a href="https://github.com/anthropics/claude-code/issues/22543#issuecomment-4312033873">broke Claude Code inside the app</a>, so if you use the Code tab, try it right away. To go back, delete the line.</p>
+
+<h2 id="tidy">How do you make it smaller and keep using it?</h2>
+<p>Clear out old tasks. Claude has two places for that:</p>
+<ul>
+<li><b>Help › Troubleshooting › Free Up Cowork Disk Space</b>, if your version shows it, clears caches and temporary files. Since December 8, 2026 it can <a href="https://claude.com/docs/cowork/changelog">also delete the working files of old sessions</a>, so read what it's about to remove.</li>
+<li>Type <code>/storage</code> in Claude's message box. A window shows what Claude uses and <a href="https://claude.com/docs/third-party/claude-desktop/data-storage">lets you delete inactive chats and tasks</a>, with their files. Pin the ones you want to keep, because this can't be undone.</li>
+</ul>
+<p>Don't let the disk run completely full while Claude works. Anthropic warns that files just written in the virtual computer <a href="https://claude.com/docs/cowork/changelog">can be damaged</a> then. The same note, from December 15, says the bundle can use less space after its next update.</p>
+
+<h2 id="keep">What else is in Claude's folder?</h2>
+<p>Things you may want to keep. So don't throw out <code>~/Library/Application Support/Claude</code> as a whole while you use the app.</p>
+<div class="gtable"><table>
+<thead><tr><th>In Claude's folder</th><th>What it is</th><th>Delete it?</th></tr></thead>
+<tbody>
+<tr><th><code>local-agent-mode-sessions</code></th><td>Tasks that ran on this Mac, with <a href="https://claude.com/docs/third-party/claude-desktop/data-storage">the files you attached and the files Claude made</a></td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th><code>claude_desktop_config.json</code></th><td>Your settings and the connectors you added</td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th><code>claude-code</code> and <code>claude-code-vm</code></th><td>Copies of Claude Code that the app uses</td><td><span class="v v-keep">Leave it</span> Claude downloads them itself</td></tr>
+<tr><th><code>Cache</code> and <code>Code Cache</code></th><td>What any app built like a browser keeps</td><td><span class="v v-safe">Safe</span> with Claude closed, but <a href="https://github.com/anthropics/claude-code/issues/22543#issuecomment-3985541886">back at once</a></td></tr>
+</tbody>
+</table></div>
+<p>Other apps keep their big files in the same place. Here's <a href="/guides/can-i-delete-application-support-folder">which folders in Application Support can shrink, and which hold your only copy</a>.</p>
+
+<p>If you want Claude to help with the rest of your disk, read <a href="/guides/is-it-safe-to-let-ai-clean-your-mac">what it does before it deletes a file</a> first.</p>
+
+<h2 id="uninstall">What if you're done with Claude's app?</h2>
+<p>Dragging the app to the Trash isn't enough. The bundle stays behind, with everything in the table above.</p>
+<ol>
+<li>Look in Claude for tasks whose files you still need, and save them to a normal folder.</li>
+<li>Quit Claude and drag it from Applications to the Trash.</li>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, paste <code>~/Library/Application Support</code> and drag the folder <code>Claude</code> to the Trash.</li>
+</ol>
+<p>Chats in your Claude account stay online. Leave two other folders alone: <code>Claude</code> in your home folder or in Documents, where <a href="https://claude.com/docs/third-party/claude-desktop/data-storage">Claude puts things it made for you</a>, and the hidden <code>.claude</code>, if you use Claude Code in Terminal.</p>
+
+<h2 id="space">Is the disk still full afterwards?</h2>
+<p>If you used Finder, empty the Trash. If you use Time Machine, its snapshots can hold the deleted file for up to a day. Here's <a href="/guides/mac-storage-still-full-after-deleting-files">how to see what still holds the space</a>.</p>
+<p>Claude isn't the only app with a whole computer in one file. Docker does the same, and <a href="/guides/can-i-delete-docker-raw-mac">its file holds your databases</a>. Tools that run AI on the Mac itself leave something else: <a href="/guides/delete-ai-models-on-mac">models of several gigabytes in hidden folders</a>. If you write code, start with <a href="/guides/what-can-developers-delete-on-mac">what a developer can clear, sorted by risk</a>.</p>

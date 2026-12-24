@@ -1,0 +1,131 @@
+<!--
+{
+  "title": "How to Delete AI Models on Mac: Ollama, LM Studio and More",
+  "h1": "How do I delete <span class=\"ac\">AI models</span> stored on my Mac?",
+  "description": "Where Ollama, LM Studio, ComfyUI and other AI tools hide their models on a Mac, how to remove one or all of them, and what you must keep.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 6,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Delete them in the tool that downloaded them: <code>ollama rm</code> for Ollama, My Models in LM Studio, <code>hf cache rm</code> for Hugging Face. ComfyUI has no button, so you move the file to the Trash. If you've stopped using a tool, its whole models folder can go to the Trash. Take only that folder: your chats, pictures or sign-in can be right next to it. Downloaded models can be downloaded again. Ones you made yourself can't.",
+  "facts": [
+    ["Where they hide", "Mostly in <code>.ollama</code>, <code>.lmstudio</code> and <code>.cache</code> in your home folder"],
+    ["Gone when you delete the app?", "No, the models usually stay"],
+    ["Can you get one back?", "Yes, by downloading it again, if it's still offered"],
+    ["Can't be replaced", "Models and LoRAs you made yourself, and your chats"]
+  ],
+  "card": "Which hidden folder belongs to which AI tool, the right way to remove a model from each, and the chats and pictures to leave alone.",
+  "faq": [
+    { "q": "Can I delete the whole .cache folder?", "a": "Better not. It sounds disposable, but LM Studio can keep <a href=\"https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/230\">your chats and settings</a> in it, and Hugging Face <a href=\"https://huggingface.co/docs/huggingface_hub/en/package_reference/environment_variables\">your sign-in</a>. Go into it and remove only the model folders in the table above." },
+    { "q": "Do ChatGPT and Claude keep AI models on my Mac?", "a": "No. Their models run on the companies' own computers.<span data-when-live=\"can-i-delete-claudevm-bundle-mac\"> Claude's app can take about 10 GB for something else, <a href=\"/guides/can-i-delete-claudevm-bundle-mac\">a small virtual computer called claudevm.bundle</a>.</span> Chrome does download a model, of about 4 GB. You <a href=\"https://support.google.com/chrome/answer/16961953?hl=en\">turn it off in Chrome's settings</a>, and Chrome deletes it.<span data-when-live=\"apple-intelligence-storage-macos-27\"> Apple's own models are another matter: <a href=\"/guides/apple-intelligence-storage-macos-27\">what Apple Intelligence takes on macOS 27</a>.</span>" },
+    { "q": "Where do AI models show up in Storage settings?", "a": "Not under their own name. In <a href=\"https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md\">a developer's test on macOS 27.2</a>, hidden folders in the home folder counted as Documents. Someone else saw <a href=\"https://github.com/zed-industries/zed/issues/62261\">one in System Data</a>. So check the folder itself, not the bar. More on <a href=\"/guides/why-is-system-data-so-big-on-mac#elsewhere\">what macOS counts where</a>." }
+  ],
+  "related": ["mac-storage-full-but-cant-find-files", "why-is-system-data-so-big-on-mac", "mac-storage-still-full-after-deleting-files", "can-i-delete-application-support-folder"],
+  "checked": "On December 24, 2026, every folder was looked up in the tool's current documentation or its source code: Ollama 0.40.25, huggingface_hub 2.8, Comfy Desktop, LM Studio, Jan, Draw Things, GPT4All, DiffusionBee, Automatic1111, Forge and MacWhisper. On test Macs with macOS 15.8 and 26.7 we downloaded a small model with Ollama 0.40 and deleted it again, and looked at what Hugging Face's tool stores and which commands it has. We haven't run the other apps. LM Studio's menu comes from another site's screenshots, taken on Linux.",
+  "cta": { "h": "See which models are on your disk", "p": "Kipple looks in the hidden folders of Ollama, LM Studio and Hugging Face and shows what's in them, with sizes. Looking is free. ComfyUI and the other tools you check by hand." }
+}
+-->
+<h2 id="where">Where are the models, and how do you remove one?</h2>
+<p>Each tool has its own folder, and most of them are hidden. Read the last column before you delete anything: it lists what's in the same place but isn't a download.</p>
+<div class="gtable"><table>
+<thead><tr><th>Tool and its models folder</th><th>Remove one model</th><th>Leave alone</th></tr></thead>
+<tbody>
+<tr><th>Ollama<br><code>~/.ollama/models</code></th><td>With <a href="#ollama">one command</a></td><td>The rest of <code>.ollama</code>: settings, and <a href="https://docs.ollama.com/faq">the key for your Ollama account</a></td></tr>
+<tr><th>LM Studio<br><code>~/.lmstudio/models</code> or <code>~/.cache/lm-studio/models</code></th><td>In the app, <a href="#lm-studio">under My Models</a></td><td><a href="https://lmstudio.ai/docs/app/basics/chat"><code>conversations</code></a> and <a href="https://lmstudio.ai/docs/app/presets"><code>config-presets</code></a>: your chats and presets</td></tr>
+<tr><th>Hugging Face, also used by MLX and llama.cpp<br><code>~/.cache/huggingface/hub</code></th><td>With <a href="#hugging-face">one command</a></td><td>The file <code>token</code> next to <code>hub</code>: your sign-in</td></tr>
+<tr><th>ComfyUI<br><code>~/ComfyUI-Shared/models</code>, or <code>models</code> in your ComfyUI folder</th><td><a href="#comfyui">In Finder</a></td><td><code>input</code>, <code>output</code> and <code>user</code>: your pictures and workflows. LoRAs you trained</td></tr>
+<tr><th>Automatic1111 and Forge<br><a href="https://github.com/AUTOMATIC1111/stable-diffusion-webui/blob/master/modules/paths_internal.py"><code>models</code></a> in the folder you installed</th><td>In Finder</td><td><code>outputs</code>: the pictures you made</td></tr>
+<tr><th>Draw Things<br><a href="https://github.com/drawthingsai/draw-things-community"><code>~/Library/Containers/com.liuliu.draw-things/Data/Documents/Models</code></a></th><td>In Finder</td><td>Everything outside <code>Models</code>. LoRAs you trained</td></tr>
+<tr><th>DiffusionBee<br><a href="https://github.com/divamgupta/diffusionbee-stable-diffusion-ui/blob/master/electron_app/src/native_functions.js"><code>~/.diffusionbee/downloaded_assets</code></a></th><td>In Finder</td><td><code>images</code> beside it: the pictures you made</td></tr>
+<tr><th>GPT4All<br><a href="https://docs.gpt4all.io/gpt4all_desktop/settings.html"><code>~/Library/Application Support/nomic.ai/GPT4All</code></a></th><td>In the app: <b>Models</b>, then <b>Remove</b></td><td>Files ending in <code>.chat</code>: <a href="https://github.com/nomic-ai/gpt4all/blob/main/gpt4all-chat/src/chatlistmodel.cpp">your chats</a>, in the same folder. The models end in <code>.gguf</code></td></tr>
+<tr><th>Jan<br><a href="https://www.jan.ai/docs/desktop/data-folder"><code>~/Library/Application Support/Jan/data</code></a>, in <code>llamacpp/models</code> and <code>mlx/models</code></th><td>All at once: <b>Settings › Llama.cpp</b> or <b>MLX</b>, then <a href="https://docs.jan.ai/desktop/manage-models"><b>Delete All</b></a></td><td><code>threads</code>: your chats</td></tr>
+<tr><th>MacWhisper<br><a href="https://docs.macwhisper.com/article/54-file-locations"><code>~/Library/Application Support/MacWhisper</code></a>, in <code>Models</code></th><td>In Finder</td><td>The database and media beside it: your transcripts and recordings</td></tr>
+</tbody>
+</table></div>
+<p>Other folders hold only downloads: <a href="https://github.com/openai/whisper/blob/main/whisper/__init__.py"><code>~/.cache/whisper</code></a> from OpenAI's whisper command, <a href="https://docs.pytorch.org/docs/stable/hub.html"><code>~/.cache/torch/hub</code></a> from PyTorch, and <code>~/Library/Caches/llama.cpp</code> from older versions of llama.cpp. If you run models with Docker, they're in <code>~/.docker/models</code>, and <a href="/guides/can-i-delete-docker-raw-mac#others">Docker has its own command to remove them</a>.</p>
+<h3 id="open">How to open a hidden folder and see its size</h3>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b>, paste a path from the table and press <kbd>Return</kbd>. If Finder can't find it, that tool has nothing there.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Calculate all sizes</b>.</li>
+</ol>
+<p>To see all hidden folders at once, choose <b>Go › Home</b> and press <a href="https://www.macrumors.com/how-to/show-hidden-files-on-a-mac/"><kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd></a> (the full stop). The same keys hide them again.</p>
+<p>You may have picked another folder when you set the tool up. Ollama's app shows it in its settings, under <b>Model location</b>. LM Studio shows it in <b>My Models</b>.</p>
+
+<h2 id="again">Can you download a model again later?</h2>
+<p>Yes, if you downloaded it and its page is still online. You lose time, not work. Check the page first if the model came from a small maker or a private link.</p>
+<p class="gnote gwarn">Some files in these folders exist nowhere else: a LoRA you trained, a model you converted, or one you built with <a href="https://docs.ollama.com/import"><code>ollama create</code></a>. They look just like downloads. Copy them to another disk before you clear anything.</p>
+
+<h2 id="ollama">How do you delete an Ollama model?</h2>
+<p>With a short command in Terminal. Ollama's app lets you choose where models are kept, but it has no button to delete one.</p>
+<p class="gnote gwarn"><code>ollama rm</code> deletes at once. It doesn't ask, and nothing goes to the Trash.</p>
+<ol>
+<li>Open Ollama, then open Terminal.</li>
+<li>Type <code>ollama list</code> and press <kbd>Return</kbd>. This only shows your models and their sizes.</li>
+<li>Type <code>ollama rm</code>, a space and the name exactly as it's listed, for example <code>ollama rm smollm2:135m</code>. This deletes that one model.</li>
+</ol>
+<p>On a test Mac that model took 271 MB, and the space was back at once.</p>
+<h3>Why not delete the big files in Finder?</h3>
+<p>Because you can't tell whose they are. The folder <code>blobs</code> holds files with names like <code>sha256-58d1…</code>, and two models can share one. Ollama <a href="https://github.com/ollama/ollama/blob/main/manifest/manifest.go">checks for that</a> before it removes a file. If you delete one by hand, every model that uses it stops working. Sharing is also why removing a model can free less than the list says.</p>
+<h3 id="backups">Is the folder much bigger than the list adds up to?</h3>
+<p>Quit Ollama and open it again. On starting, it removes files that no model uses.</p>
+<p>If that doesn't help, you may have hidden second copies. Versions 0.40.0 to 0.40.2, from late September and early October 2026, converted some models the first time you ran them and <a href="https://github.com/ollama/ollama/releases/tag/v0.40.2">kept the original as a backup</a>. The list shows each model once. One Mac owner measured <a href="https://github.com/ollama/ollama/issues/18830">20.6 GB extra for four models</a>. Later versions <a href="https://github.com/ollama/ollama/releases/tag/v0.40.3">stopped making these copies</a>, but we found none, up to 0.40.25, that clears the old ones.</p>
+<p>The simple way out: update Ollama, quit it, and move the whole <code>models</code> folder to the Trash. Then download the models you still use again. If you made any yourself, or you're at home in Terminal, use the command in the 0.40.2 release notes instead. It removes only the backups.</p>
+
+<h2 id="lm-studio">How do you delete a model in LM Studio?</h2>
+<p>In the app, under <b>My Models</b>. LM Studio <a href="https://www.simplified.guide/lm-studio/model-delete">deletes it for good</a>, not to the Trash.</p>
+<ol>
+<li>Open <b>Library</b> and look at <b>My Models</b>. In LM Studio Bionic, the newer app, it's under <a href="https://lmstudio.ai/docs/bionic/models/download-local-models"><b>Settings › Local Models › Library</b></a>.</li>
+<li>If the model is in use, click <b>Eject</b>.</li>
+<li>Click the three dots next to it, choose <b>Delete</b> and confirm.</li>
+</ol>
+<h3 id="lm-studio-folder">Which of the two folders is yours?</h3>
+<p>If you've had LM Studio for a long time, it may still be the old one, <code>~/.cache/lm-studio</code>. LM Studio's <a href="https://github.com/lmstudio-ai/lmstudio-js/blob/main/packages/lms-common-server/src/findLMStudioHome.ts">own code</a> goes on using that folder if it's there, also after updates. Newer installs use <code>~/.lmstudio</code>. <b>My Models</b> shows which one you have.</p>
+<p class="gnote gwarn">Don't clear <code>~/.cache/lm-studio</code> as if it were a cache. If LM Studio uses it, it holds everything: models, settings and all your chats. On Windows, where the folder has the same name, someone <a href="https://github.com/lmstudio-ai/lmstudio-bug-tracker/issues/996">lost all their chats</a> this way. Only the <code>models</code> folder inside it is safe to move to the Trash.</p>
+
+<h2 id="hugging-face">How do you delete Hugging Face models?</h2>
+<p>With its own command, <code>hf</code>. You have models here if you followed instructions that used Python, MLX or llama.cpp.</p>
+<ol>
+<li>In Terminal, type <code>hf cache ls</code>. It lists what's there, with sizes, and changes nothing.</li>
+<li>Type <code>hf cache rm</code>, a space and the name from the list, such as <code>hf cache rm model/google/gemma-3-1b-it</code>. It tells you how much it will delete and <a href="https://huggingface.co/docs/huggingface_hub/en/guides/manage-cache">asks first</a>. After that it's gone for good.</li>
+<li>Type <code>hf cache prune</code>. This clears broken downloads and data that no model uses any more. It asks as well.</li>
+</ol>
+<h3 id="hf-finder">Why does deleting a model's folder free almost nothing?</h3>
+<p>Because the data can be somewhere else. Finder shows a folder for each model, such as <code>models--google--gemma-3-1b-it</code>. But <a href="https://github.com/huggingface/huggingface_hub/releases/tag/v1.32.0">since September 2026</a> big files from new downloads are stored once, in a shared folder called <code>blobs</code> next to them. The model's own folder only points there. Move the model's folder to the Trash, and the gigabytes stay in <code>blobs</code>. If you've already done that, <code>hf cache prune</code> clears them.</p>
+<p>Does Terminal say it doesn't know <code>hf</code>? Then clear everything at once: quit the tools that use it and move the whole <code>hub</code> folder to the Trash. All models and datasets from Hugging Face go with it. Your tools download what they need again.</p>
+
+<h2 id="comfyui">How do you delete ComfyUI models?</h2>
+<p>In Finder. ComfyUI's guide says there's <a href="https://docs.comfy.org/basic-concepts/models">no uninstall button yet</a>, and tells you to delete the model's file.</p>
+<ol>
+<li>Quit ComfyUI and open its models folder:
+<ul>
+<li>Comfy Desktop: <a href="https://docs.comfy.org/installation/desktop/usage/settings"><code>~/ComfyUI-Shared/models</code></a>. Each build in <code>~/ComfyUI-Installs</code> can have a <code>models</code> folder too.</li>
+<li>The older desktop app: the folder you chose then. It suggested <code>~/Documents/ComfyUI</code>.</li>
+<li>Installed by hand: the <code>ComfyUI</code> folder you downloaded.</li>
+</ul></li>
+<li>Look through the folders inside, such as <code>checkpoints</code>, <code>diffusion_models</code> and <code>loras</code>, for big files you no longer use. Note their names: workflows ask for a model by its file name.</li>
+<li>Drag them to the Trash. Until you empty it, you can put them back.</li>
+</ol>
+<p>Take files from <code>models</code> only. <code>ComfyUI-Shared</code> as a whole also holds your <code>input</code> and <code>output</code> folders, with every picture you made. In the older app's folder, <a href="https://docs.comfy.org/installation/desktop/usage/migrate"><code>user</code> has your workflows</a>.</p>
+<p>If iCloud syncs your Documents folder, models in <code>Documents/ComfyUI</code> use your iCloud storage as well, and deleting them there <a href="https://support.apple.com/en-us/109344">deletes them on all your devices</a>.</p>
+
+<h2 id="everything">How do you clear out a tool you don't use any more?</h2>
+<p>Models first, then the app. Dragging the app to the Trash leaves the models behind: <a href="https://docs.ollama.com/macos">Ollama</a> and <a href="https://docs.comfy.org/installation/desktop/install#uninstall-comfy-desktop">Comfy Desktop</a> both list their folders as something you remove yourself.</p>
+<ol>
+<li>Quit the tool. Ollama also has an icon in the menu bar: quit it there.</li>
+<li>Open its folder and look for the things in the table's last column. Copy what you want to keep.</li>
+<li>Drag the models folder to the Trash, then the app. In GPT4All, take only the files ending in <code>.gguf</code>.</li>
+<li>Check that the tools you kept still work, then empty the Trash. Only then does the space come back.</li>
+</ol>
+<p>For Ollama, look in <code>~/Library/Caches/ollama</code> too. Since December 2026 it keeps working copies of recent conversations there, <a href="https://docs.ollama.com/faq">up to a tenth of the disk's size</a>, and only tidies up while it's running. Once the app is gone, that folder can go to the Trash too.</p>
+<p>Some guides give a Terminal command for all this. It skips the Trash, so a slip can't be undone. You don't need it.</p>
+<p>Kipple, a Mac app that shows what fills your disk, checks three of these places for you: Ollama's models as one item, LM Studio's in both folders, grouped by who published them, and Hugging Face's <code>hub</code>. It doesn't look in folders you chose yourself, and it doesn't list ComfyUI or the others. Looking is free. Moving things to the Trash from the app is part of Pro. It's meant for clearing out: to remove a single Ollama or Hugging Face model, use the commands above.</p>
+
+<h2 id="twice">Why do I have the same model more than once?</h2>
+<p>Because the tools don't share. If you tried one model in Ollama, LM Studio and Jan, you downloaded it three times, into three folders. Decide which tool you'll keep, and clear the others.</p>
+<p>It also happens inside one tool. Files with <code>Q4</code> and <code>Q8</code> in their names can be <a href="https://lmstudio.ai/docs/app/basics/download-model">the same model in different quality</a>. Keep the one that runs well on your Mac.</p>
+
+<h2 id="space">Why didn't the space come back?</h2>
+<p>If the Trash is empty and you use Time Machine, its snapshots are the likely reason. They stay on your Mac and hold deleted files for up to a day. Here's <a href="/guides/mac-storage-still-full-after-deleting-files">how to check what still holds the space</a>, and <a href="/guides/delete-time-machine-local-snapshots">what you give up if you delete the snapshots</a>.</p>
+<p>Models also fill your backup disk. Ollama has <a href="https://github.com/ollama/ollama/issues/11322">no setting to keep them out</a>. To do it yourself, open <b>System Settings › General › Time Machine</b>, click <b>Options</b>, then <a href="https://support.apple.com/guide/mac-help/exclude-files-from-a-time-machine-backup-mh15622/mac">add the folder</a>. Press <kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd> in that window to see hidden folders. Choose only <code>models</code> or <code>hub</code>, so your chats are still backed up.</p>
+<p>Were the models small, and is the disk still full?<span data-when-live="mac-storage-full-but-cant-find-files"> Go on to <a href="/guides/mac-storage-full-but-cant-find-files">other big files that don't show up when you search</a>.</span> Look at <a href="/guides/can-i-delete-application-support-folder">what your apps keep in Application Support</a> next.</p>

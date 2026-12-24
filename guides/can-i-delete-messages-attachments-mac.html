@@ -1,0 +1,124 @@
+<!--
+{
+  "title": "Can I Delete Messages Attachments on My Mac?",
+  "h1": "Can I delete <span class=\"ac\">Messages attachments</span> on my Mac?",
+  "description": "Yes, but with Messages in iCloud on, they go from your iPhone too. What each way of deleting does on your phone, and how to save your photos first.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 4,
+  "published": "2026-12-24",
+  "updated": "2026-12-24",
+  "answer": "Yes, but check one switch first. If Messages in iCloud is on, what you delete in Messages or in Storage settings goes from your iPhone and iPad too. If it's off, only this Mac loses it. The text of your chats stays, and other people keep their copies. Save the photos you want before you start, because what you delete in Storage settings can't be brought back. Leave the files in Finder alone.",
+  "facts": [
+    ["Where they are", "<code>~/Library/Messages/Attachments</code>"],
+    ["Gone from your iPhone too?", "Yes, if Messages in iCloud is on"],
+    ["Can it be undone?", "In Messages, for 30 days. In Storage settings, no"],
+    ["What stays", "The text, if you delete only attachments"]
+  ],
+  "card": "What each way of deleting does on your iPhone, which photos to save first, and why switching off iCloud can fill your Mac.",
+  "faq": [
+    { "q": "Is it counted under Messages or under System Data?", "a": "The <b>Messages</b> line in Storage settings <a href=\"https://support.apple.com/guide/mac-help/find-and-delete-files-on-your-mac-syspf5a64aa6/mac\">covers your conversations and their attachments</a>. Apple doesn't say where the second, hidden library of the same pictures is counted. If the big number is System Data, start with <a href=\"/guides/why-is-system-data-so-big-on-mac\">what makes System Data grow</a>." },
+    { "q": "If I delete a photo, does the other person lose it too?", "a": "No. Deleting <a href=\"https://support.apple.com/guide/messages/delete-messages-and-conversations-icht1035/mac\">changes only your own conversations</a>, not those of the people you wrote to." },
+    { "q": "Does this free up iCloud storage as well?", "a": "With Messages in iCloud on, it should, because attachments <a href=\"https://support.apple.com/guide/icloud/what-you-can-do-with-icloud-and-messages-mma17ed475f7/icloud\">count toward your iCloud storage</a>. It isn't instant: a deleted message leaves iCloud for good <a href=\"https://support.apple.com/guide/messages/delete-messages-and-conversations-icht1035/mac\">after 40 days</a>. One person who deleted dozens of large videos in Storage settings <a href=\"https://forums.macrumors.com/threads/how-to-delete-messages-attachments-from-icloud.2485371/\">saw no change after 30</a>." }
+  ],
+  "related": ["whatsapp-taking-up-space-on-mac", "photos-library-so-big-with-icloud-photos", "mac-storage-full-but-cant-find-files", "can-i-delete-old-iphone-backups-on-mac"],
+  "checked": "On December 24, 2026, we read Apple's current guides to Messages for macOS 15, 26 and 27, and the ones for iPhone, iCloud and Photos. What Storage settings shows, and the question macOS asks when you turn off Messages in iCloud, come from screenshots other writers published in November 2026 and November 2025. What happens after deleting in Finder, and that two hidden copies share their space, are single reports, linked in the text. Our test Macs have no messages on them, so we haven't deleted any ourselves.",
+  "cta": { "h": "See how much of your disk is Messages", "p": "Open Kipple and allow Full Disk Access. Messages attachments get their own line with a size, beside your photos, backups and caches. Looking is free." }
+}
+-->
+<h2 id="icloud">Is Messages in iCloud on?</h2>
+<p>This switch decides whether your Mac and your iPhone share one history or each keep their own.</p>
+<ul>
+<li><b>On the Mac:</b> in Messages, choose <b>Messages › Settings</b>, click <b>iMessage</b> and look at <a href="https://support.apple.com/guide/messages/change-imessage-settings-in-messages-on-mac-icht39422/mac"><b>Enable Messages in iCloud</b></a>.</li>
+<li><b>On the iPhone:</b> open <b>Settings › your name › iCloud</b>, tap <b>See All</b>, then <a href="https://support.apple.com/guide/personal-safety/manage-safety-settings-in-messages-ipsdccb7919d/web"><b>Messages in iCloud</b></a>.</li>
+</ul>
+<p>If it's on for both, deleting on one means deleting on the other. If it's off on either, the phone loses nothing. But then the Mac may have photos that are nowhere else, for example from before you changed phones. Look before you delete.</p>
+
+<h2 id="iphone">What happens on my iPhone when I delete on the Mac?</h2>
+<p>With Messages in iCloud on, a photo you delete on the Mac is deleted on the iPhone and iPad as well. The first three rows below reach your phone.</p>
+<div class="gtable"><table>
+<thead><tr><th>What you do on the Mac</th><th>On your iPhone, if Messages in iCloud is on</th><th>Can you get it back?</th></tr></thead>
+<tbody>
+<tr><th>Delete photos or a conversation in Messages</th><td><b>Deleted too.</b> Apple says it goes from <a href="https://support.apple.com/guide/messages/delete-messages-and-conversations-icht1035/mac">all your devices where the switch is on</a></td><td>Yes, for 30 days, in Recently Deleted</td></tr>
+<tr><th>Delete attachments in Storage settings</th><td><b>Deleted too.</b> Apple's window <a href="https://sixcolors.com/post/2026/11/the-unbearable-heaviness-of-messages-in-icloud/">doesn't mention your phone</a>, but Mac writer Glenn Fleishman confirms they go "everywhere and forever"</td><td>No</td></tr>
+<tr><th>Set <b>Keep messages</b> to a year or 30 days</th><td><b>Older chats are deleted there too</b>, words included. All your devices <a href="https://apple.stackexchange.com/questions/427723/does-the-preference-in-messages-keep-messages-affect-whats-stored-in-icloud">share this setting</a></td><td>Don't count on it</td></tr>
+<tr><th>Turn off Messages in iCloud, for this Mac only</th><td><b>Nothing</b></td><td>Nothing is deleted, but <a href="#mac-only">the Mac may fill up first</a></td></tr>
+<tr><th>Delete the files in Finder</th><td><b>Nothing, according to people who did it.</b> <a href="#finder">Apple doesn't say</a></td><td>Until you empty the Trash</td></tr>
+</tbody>
+</table></div>
+<p>With the switch off on this Mac, deleting attachments <a href="https://sixcolors.com/post/2026/11/the-unbearable-heaviness-of-messages-in-icloud/">stays on this Mac</a>.</p>
+<p class="gnote">Syncing doesn't always work as promised. Howard Oakley, who tests how macOS behaves, found that deletions <a href="https://eclecticlight.co/2025/12/12/did-you-know-your-photos-are-being-syndicated/">didn't always reach other devices</a>. So a photo that's still on your iPhone an hour later isn't safe there. Treat it as deleted everywhere.</p>
+
+<h2 id="save">How do I save the photos I want first?</h2>
+<p>Seeing a picture in the Photos app doesn't mean it's saved. Photos also shows pictures from your chats. If there's a small Messages icon in the corner, the picture was only <a href="https://support.apple.com/en-us/118447">shared with you and isn't in iCloud Photos</a> yet.</p>
+<ul>
+<li><b>One photo or video:</b> in the conversation, click the <a href="https://support.apple.com/guide/messages/send-images-ichtb967d30b/mac">Save Photo button</a> next to it. You'll find it in Photos under <a href="https://support.apple.com/guide/photos/view-photos-and-videos-you-recently-saved-pht0d36e8b6c/mac"><b>Recently Saved</b></a>.</li>
+<li><b>Many from one conversation:</b> click the person's name or the group icon at the top, open <b>Photos</b>, select the ones you want and <a href="https://www.macworld.com/article/234031/how-to-export-and-delete-attachments-from-messages.html">drag them to a folder</a> in Finder.</li>
+<li><b>Everything on this Mac:</b> quit Messages, choose <b>Go › Go to Folder…</b> in Finder, enter <code>~/Library/Messages</code> and copy the <code>Attachments</code> folder to an external disk. The pictures are all in it, but in <a href="https://forums.macrumors.com/threads/why-are-message-attachments-saved-locally-on-mac.2477274/">hundreds of folders with codes for names</a>, and nothing tells you who sent them.</li>
+<li><b>The words too:</b> on macOS 15, <b>File › Print</b> can <a href="https://support.apple.com/guide/messages/print-or-create-a-pdf-of-a-conversation-icht3149a8ad/14.0/mac/15.0">make a PDF of a conversation</a>. Apple's guides for macOS 26 and 27 don't mention it any more.</li>
+</ul>
+<p>A photo with a download arrow is in iCloud but not on this Mac, so none of these ways can save it yet. Click the arrow first. For a whole conversation, there's a <a href="https://support.apple.com/guide/messages/download-photos-videos-icloud-messages-mac-icht02671c2f/14.0/mac/15.0"><b>Download</b> button</a> at the bottom of the panel that opens when you click the name.</p>
+<p>Open a few of the saved pictures from their new place before you delete anything.</p>
+
+<h2 id="delete">How do I delete the big ones?</h2>
+<h3>The biggest files from all chats: Storage settings</h3>
+<p class="gnote gwarn">This can't be undone. The window says the items <a href="https://sixcolors.com/post/2026/11/the-unbearable-heaviness-of-messages-in-icloud/">"will be deleted immediately"</a>, so don't expect to find them in Recently Deleted. With Messages in iCloud on, your iPhone loses them too.</p>
+<ol>
+<li>Open <b>System Settings › General › Storage</b>, wait for the sizes and click the ⓘ next to <b>Messages</b>. You get a list of files with their size, the largest on top.</li>
+<li>The list doesn't say who sent a file. Select one and press <kbd>Space</kbd> <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">to look at it</a>.</li>
+<li>If you want to keep it, click <b>Show in Finder</b> and copy the file to another folder. Copy it, don't move it.</li>
+<li>Select what can go, click <b>Delete…</b> and confirm.</li>
+</ol>
+<h3>From one conversation, with 30 days to change your mind</h3>
+<ol>
+<li>In Messages, select the conversation and click the name or group icon at the top.</li>
+<li>Scroll to <b>Photos</b> or another category and click <b>Show more</b>.</li>
+<li>Shift-click the items, Control-click one of them and choose <a href="https://support.apple.com/guide/messages/delete-messages-and-conversations-icht1035/mac"><b>Delete</b></a>.</li>
+</ol>
+<p>Some people find that <a href="https://forums.macrumors.com/threads/why-are-message-attachments-saved-locally-on-mac.2477274/">only one item goes at a time</a> this way. Then Storage settings is quicker. To get something back, choose <b>View › Recently Deleted</b>, select the conversation and click <b>Recover</b>.</p>
+<h3>Think twice about Keep messages</h3>
+<p>This setting, under <b>Messages › Settings › General</b>, deletes everything older than the limit: whole conversations, not just photos. With Messages in iCloud on, that happens on all your devices. One person expected it to clear only a single device and <a href="https://apple.stackexchange.com/questions/427723/does-the-preference-in-messages-keep-messages-affect-whats-stored-in-icloud">lost almost ten years of messages</a>. Leave it on <b>Forever</b> unless you want the old chats gone everywhere.</p>
+
+<h2 id="mac-only">Can I free up the Mac and keep everything on my iPhone?</h2>
+<p>There's no button for it. Apple says your Mac keeps <a href="https://support.apple.com/guide/icloud/what-you-can-do-with-icloud-and-messages-mma17ed475f7/icloud">only recent messages</a> once Messages in iCloud is on, yet many gigabytes can stay. The setting that sounds right, <b>Download Attachments</b>, <a href="https://sixcolors.com/post/2026/11/the-unbearable-heaviness-of-messages-in-icloud/">can't clear what's already here</a>, and its <b>Download All</b> button does the opposite.</p>
+<p>What should work is cutting the Mac loose from the shared history and then deleting. But there's a trap. When you turn off Messages in iCloud, macOS tells you that your Messages data <a href="https://nektony.com/how-to/turn-off-messages-on-mac">"will be downloaded to your device"</a> first. One person had <a href="https://forums.macrumors.com/threads/how-to-delete-messages-attachments-from-icloud.2485371/">57 GB of Messages on the Mac and 418 GB in iCloud</a>. On a Mac that's already full, this step could make things much worse.</p>
+<p class="gnote gwarn">Only do this if you're ready to leave the switch off on this Mac. If you turn it on again, the Mac gets the history from iCloud again, and Apple doesn't say what happens to things you deleted in the meantime.</p>
+<ol>
+<li>On the iPhone, open <b>Settings › your name › iCloud</b>, tap <b>See All</b>, then <b>Messages in iCloud</b>. Note the size next to <b>Manage Storage</b>.</li>
+<li>Compare it with the free space on your Mac. If it doesn't fit, stop here and delete only what you don't need on any device.</li>
+<li>Still on the iPhone, open the conversations that matter and scroll back. Make sure the old photos are there.</li>
+<li>On the Mac, choose <b>Messages › Settings › iMessage</b> and deselect <b>Enable Messages in iCloud</b>. Click <b>Disable This Device</b>. Don't click <b>Disable All</b>, which <a href="https://www.macworld.com/article/2557001/how-to-fix-messages-syncing-on-a-mac.html">turns it off on your other devices too</a>.</li>
+<li>Let the download finish. Then delete one unimportant photo in Storage settings and wait a day, because syncing can be slow.</li>
+<li>If that photo is still on your iPhone, delete the rest.</li>
+</ol>
+<p>New messages <a href="https://forums.macrumors.com/threads/dropping-large-imessage-backup-from-icloud.2484915/">still arrive on the Mac</a> afterwards, so it will slowly grow again.</p>
+
+<h2 id="finder">What if I delete the files in Finder?</h2>
+<p>We'd leave them. Apple doesn't describe this anywhere we could find, and the people who tried it had different results:</p>
+<ul>
+<li><b>The iPhone kept everything.</b> <a href="https://forums.macrumors.com/threads/does-deleting-library-messages-attachments-affect-icloud.2429819/">Someone who emptied the folder several times</a> could still open messages from years ago on the phone. In the same thread, another person says Apple's support told them the opposite.</li>
+<li><b>The Mac kept the chats, with gaps.</b> Where a photo was, there's <a href="https://forums.macrumors.com/threads/messages-still-taking-up-22gb-of-storage-after-deleting-attachments.2309734/">a download arrow</a>. For one person clicking it brought the photo back. For <a href="https://forums.macrumors.com/threads/why-are-message-attachments-saved-locally-on-mac.2477274/">another</a> it looked like a download, but nothing came.</li>
+<li><b>The folder filled up again.</b> It did for the first person, who has Messages in iCloud on.</li>
+<li><b>The space may not all come back.</b> One person got <a href="https://forums.macrumors.com/threads/help-messages-take-up-too-much-space-store-in-icloud-only.2445412/">73 GB</a>. But Messages keeps the same pictures in a second hidden place, and a reader of Howard Oakley's article about it found that <a href="https://eclecticlight.co/2025/12/12/did-you-know-your-photos-are-being-syndicated/">both share the same space on the disk</a>. Space shared like that comes back only when both are gone.</li>
+</ul>
+<p>With Messages in iCloud off, there's nothing to download from. If only this Mac had a picture, it's gone when you empty the Trash.</p>
+<p>Already done it? If the files are still in the Trash, quit Messages, select them there and choose <b>File › Put Back</b>. If the Trash is empty, look on your iPhone first. A Time Machine backup <a href="https://apple.stackexchange.com/questions/346664/how-do-i-extract-and-combine-messages-from-time-machine-backups-of-library-mes">has the Messages folder too</a>, so you can copy single pictures out of it.</p>
+
+<h2 id="folder">What else is in Messages' folders?</h2>
+<p>Two of these sound like caches, but Apple describes none of them. Delete attachments in Messages or Storage settings, and leave the rest.</p>
+<div class="gtable"><table>
+<thead><tr><th>In <code>~/Library/Messages</code></th><th>What it is</th><th>Delete?</th></tr></thead>
+<tbody>
+<tr><th><code>Attachments</code></th><td>Photos, videos, voice messages and files from your chats. Finder <a href="https://eclecticlight.co/2025/12/23/what-blocks-quicklook-from-some-directories/">can't preview them</a> in here</td><td><span class="v v-care">Your call</span> In Messages or Storage settings</td></tr>
+<tr><th><code>chat.db</code><br>and the two files ending in <code>-wal</code> and <code>-shm</code></th><td>The words of every conversation, and a list of its attachments. A photo stays on that list when its file is gone: <a href="https://github.com/unxmaal/imessage-md/issues/3">on one Mac</a>, only 1,190 of about 18,900 were really there</td><td><span class="v v-keep">Leave it</span></td></tr>
+<tr><th><code>Caches/Previews</code></th><td>Previews of the same pictures. On two Macs Howard Oakley checked, they took <a href="https://eclecticlight.co/2025/12/12/did-you-know-your-photos-are-being-syndicated/">about as much as the attachments</a>, over 3 GB</td><td><span class="v v-keep">Leave it</span> One cleaning app says Messages <a href="https://getpeekaboo.app/caches/">makes them again</a>. We found no independent test of that</td></tr>
+<tr><th><code>StickerCache</code></th><td>Stickers from your chats. Tools that export chats <a href="https://github.com/ReagentX/imessage-exporter/blob/develop/docs/faq.md">read stickers from here</a>, so it may be more than a cache</td><td><span class="v v-keep">Leave it</span></td></tr>
+</tbody>
+</table></div>
+<p>The second hidden place is a photo library called <code>Syndication.photoslibrary</code>, in <code>~/Library/Photos/Libraries</code>. Howard Oakley, who traced it, <a href="https://eclecticlight.co/2025/12/12/did-you-know-your-photos-are-being-syndicated/">strongly advises against deleting it</a>, and says the safe way to shrink it is to delete pictures in Messages. Its neighbors are explained in <a href="/guides/what-can-i-delete-from-mac-library-folder">which Library folders can go and which can't</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk, measures the <code>Attachments</code> folder too, once you allow Full Disk Access. So you can see whether Messages is where your space went. There's no button to empty it, because Kipple never touches Messages.</p>
+
+<h2 id="space">Why hasn't the space come back?</h2>
+<p>If you deleted in Messages, the files wait in Recently Deleted for up to 30 days. If you're sure, choose <b>View › Recently Deleted</b>, select the conversations and click <b>Delete</b>. You can't recover them after that.</p>
+<p>If you used Storage settings, a Time Machine snapshot may hold the files for another day. Here's <a href="/guides/mac-storage-still-full-after-deleting-files">how to check what's still holding deleted files</a>.</p>
+<p>If Messages was only a small part of it, WhatsApp keeps its own pile of photos, with <a href="/guides/whatsapp-taking-up-space-on-mac">its own rules about what disappears from your phone</a>.<span data-when-live="mac-storage-full-but-cant-find-files"> For the rest, go through <a href="/guides/mac-storage-full-but-cant-find-files">the places where large files hide</a>.</span></p>
