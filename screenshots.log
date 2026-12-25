@@ -1,0 +1,1081 @@
+Executable=/Users/runner/work/Kipple/Kipple/build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple
+Identifier=app.kipple.Kipple
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=650 flags=0x2(adhoc) hashes=10+7 location=embedded
+Signature=adhoc
+Info.plist entries=34
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=15
+Internal requirements count=0 size=12
+2026-12-25 08:28:47.730 Kipple[10901:34961] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/app.kipple.Kipple.savedState
+screenshot renderer starting: /Users/runner/work/Kipple/Kipple/ci-out/screenshots
+rendering…
+building sample data
+sample data ready: 43 culprits
+  hosting view
+  window
+  settle
+  capture
+rendered F1-jar-pour 0.25s
+  hosting view
+  window
+  settle
+  capture
+rendered F1-jar-pour 0.60s
+  hosting view
+  window
+  settle
+  capture
+rendered F1-jar-pour 1.00s
+  hosting view
+  window
+  settle
+  capture
+rendered F1-jar-pour 1.60s
+  hosting view
+  window
+  settle
+  capture
+rendered F1-jar-pour 2.60s
+  hosting view
+  window
+  settle
+  capture
+rendered F1-jar-pour 4.50s
+  hosting view
+  window
+  settle
+  capture
+rendered F2-jar-dust 0.20s
+  hosting view
+  window
+  settle
+  capture
+rendered F2-jar-dust 0.55s
+  hosting view
+  window
+  settle
+  capture
+rendered F2-jar-dust 0.95s
+  hosting view
+  window
+  settle
+  capture
+rendered F2-jar-dust 1.50s
+  hosting view
+  window
+  settle
+  capture
+rendered F2-jar-dust 2.40s
+  hosting view
+  window
+  settle
+  capture
+rendered F3-desk-sort 10pct
+  hosting view
+  window
+  settle
+  capture
+rendered F3-desk-sort 30pct
+  hosting view
+  window
+  settle
+  capture
+rendered F3-desk-sort 50pct
+  hosting view
+  window
+  settle
+  capture
+rendered F3-desk-sort 75pct
+  hosting view
+  window
+  settle
+  capture
+rendered F3-desk-sort 100pct
+01-welcome-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01-welcome-light
+01b-access-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01b-access-light
+01b2-access-macos-27-3-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01b2-access-macos-27-3-light
+02-scanning-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 02-scanning-light
+03-results-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 03-results-free-light
+04-emergency-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04-emergency-pro-light
+04b-storage-cleaned-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04b-storage-cleaned-light
+04c-storage-hover-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04c-storage-hover-light
+04d-storage-drag-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04d-storage-drag-light
+04e-storage-compact-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04e-storage-compact-light
+04f-storage-dust-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04f-storage-dust-light
+04g-storage-rescan-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04g-storage-rescan-light
+05-detail-review-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 05-detail-review-light
+06-detail-safe-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 06-detail-safe-light
+07-detail-guide-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 07-detail-guide-light
+08-confirm-trash-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 08-confirm-trash-light
+09-confirm-permanent-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 09-confirm-permanent-light
+09b-confirm-docker-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 09b-confirm-docker-light
+10-result-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 10-result-light
+11-full-disk-access-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 11-full-disk-access-light
+12-license-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12-license-light
+12b-license-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12b-license-pro-light
+13b-settings-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13b-settings-free-light
+13-settings-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13-settings-light
+14-menu-bar-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 14-menu-bar-light
+15-app-storage-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 15-app-storage-light
+16-tidy-choose-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 16-tidy-choose-light
+17-tidy-read-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 17-tidy-read-light
+18-tidy-ready-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18-tidy-ready-light
+18b-tidy-reading-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18b-tidy-reading-light
+18c-tidy-sorted-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18c-tidy-sorted-light
+18d-tidy-ready-narrow-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18d-tidy-ready-narrow-light
+19-duplicates-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 19-duplicates-light
+20-history-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 20-history-light
+04h-storage-hover-private-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04h-storage-hover-private-light
+06b-detail-leftovers-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 06b-detail-leftovers-light
+22-jar-info-private-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 22-jar-info-private-light
+22b-jar-info-macos-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 22b-jar-info-macos-light
+22c-jar-info-apps-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 22c-jar-info-apps-light
+01c-access-skip-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01c-access-skip-light
+21-support-new-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 21-support-new-light
+21b-support-chat-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 21b-support-chat-light
+24-ai-storage-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24-ai-storage-pro-light
+24b-ai-storage-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b-ai-storage-free-light
+24c-ai-consent-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24c-ai-consent-light
+24d-ai-running-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24d-ai-running-light
+24e-ai-asking-compact-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24e-ai-asking-compact-light
+24f-ai-results-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24f-ai-results-light
+24g-ai-detail-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24g-ai-detail-light
+24h-ai-detail-keep-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24h-ai-detail-keep-light
+24i-ai-no-credits-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24i-ai-no-credits-light
+24j-ai-settings-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24j-ai-settings-light
+24k-ai-level-chooser-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24k-ai-level-chooser-light
+24l-ai-out-of-credits-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24l-ai-out-of-credits-light
+24l2-ai-out-of-credits-buy-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24l2-ai-out-of-credits-buy-light
+24m-ai-not-enough-for-deep-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24m-ai-not-enough-for-deep-light
+24n-ai-redeem-link-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24n-ai-redeem-link-light
+24o-ai-own-key-storage-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24o-ai-own-key-storage-light
+24p-ai-settings-redeem-error-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24p-ai-settings-redeem-error-light
+24q-ai-settings-own-key-empty-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24q-ai-settings-own-key-empty-light
+24r-ai-settings-own-key-ok-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24r-ai-settings-own-key-ok-light
+24s-ai-settings-own-key-invalid-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24s-ai-settings-own-key-invalid-light
+25-unknown-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25-unknown-pro-light
+25b-unknown-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25b-unknown-free-light
+25c-unknown-ai-compact-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25c-unknown-ai-compact-light
+25d-unknown-legend-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25d-unknown-legend-light
+25e-jar-info-everything-else-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25e-jar-info-everything-else-light
+25f-unknown-looking-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25f-unknown-looking-light
+25g-unknown-long-names-compact-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25g-unknown-long-names-compact-light
+01-welcome-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01-welcome-dark
+01b-access-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01b-access-dark
+01b2-access-macos-27-3-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01b2-access-macos-27-3-dark
+02-scanning-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 02-scanning-dark
+03-results-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 03-results-free-dark
+04-emergency-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04-emergency-pro-dark
+04b-storage-cleaned-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04b-storage-cleaned-dark
+04c-storage-hover-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04c-storage-hover-dark
+04d-storage-drag-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04d-storage-drag-dark
+04e-storage-compact-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04e-storage-compact-dark
+04f-storage-dust-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04f-storage-dust-dark
+04g-storage-rescan-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04g-storage-rescan-dark
+05-detail-review-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 05-detail-review-dark
+06-detail-safe-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 06-detail-safe-dark
+07-detail-guide-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 07-detail-guide-dark
+08-confirm-trash-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 08-confirm-trash-dark
+09-confirm-permanent-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 09-confirm-permanent-dark
+09b-confirm-docker-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 09b-confirm-docker-dark
+10-result-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 10-result-dark
+11-full-disk-access-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 11-full-disk-access-dark
+12-license-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12-license-dark
+12b-license-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12b-license-pro-dark
+13b-settings-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13b-settings-free-dark
+13-settings-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13-settings-dark
+14-menu-bar-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 14-menu-bar-dark
+15-app-storage-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 15-app-storage-dark
+16-tidy-choose-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 16-tidy-choose-dark
+17-tidy-read-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 17-tidy-read-dark
+18-tidy-ready-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18-tidy-ready-dark
+18b-tidy-reading-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18b-tidy-reading-dark
+18c-tidy-sorted-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18c-tidy-sorted-dark
+18d-tidy-ready-narrow-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18d-tidy-ready-narrow-dark
+19-duplicates-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 19-duplicates-dark
+20-history-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 20-history-dark
+04h-storage-hover-private-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04h-storage-hover-private-dark
+06b-detail-leftovers-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 06b-detail-leftovers-dark
+22-jar-info-private-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 22-jar-info-private-dark
+22b-jar-info-macos-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 22b-jar-info-macos-dark
+22c-jar-info-apps-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 22c-jar-info-apps-dark
+01c-access-skip-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01c-access-skip-dark
+21-support-new-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 21-support-new-dark
+21b-support-chat-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 21b-support-chat-dark
+24-ai-storage-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24-ai-storage-pro-dark
+24b-ai-storage-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b-ai-storage-free-dark
+24c-ai-consent-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24c-ai-consent-dark
+24d-ai-running-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24d-ai-running-dark
+24e-ai-asking-compact-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24e-ai-asking-compact-dark
+24f-ai-results-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24f-ai-results-dark
+24g-ai-detail-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24g-ai-detail-dark
+24h-ai-detail-keep-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24h-ai-detail-keep-dark
+24i-ai-no-credits-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24i-ai-no-credits-dark
+24j-ai-settings-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24j-ai-settings-dark
+24k-ai-level-chooser-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24k-ai-level-chooser-dark
+24l-ai-out-of-credits-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24l-ai-out-of-credits-dark
+24l2-ai-out-of-credits-buy-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24l2-ai-out-of-credits-buy-dark
+24m-ai-not-enough-for-deep-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24m-ai-not-enough-for-deep-dark
+24n-ai-redeem-link-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24n-ai-redeem-link-dark
+24o-ai-own-key-storage-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24o-ai-own-key-storage-dark
+24p-ai-settings-redeem-error-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24p-ai-settings-redeem-error-dark
+24q-ai-settings-own-key-empty-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24q-ai-settings-own-key-empty-dark
+24r-ai-settings-own-key-ok-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24r-ai-settings-own-key-ok-dark
+24s-ai-settings-own-key-invalid-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24s-ai-settings-own-key-invalid-dark
+25-unknown-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25-unknown-pro-dark
+25b-unknown-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25b-unknown-free-dark
+25c-unknown-ai-compact-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25c-unknown-ai-compact-dark
+25d-unknown-legend-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25d-unknown-legend-dark
+25e-jar-info-everything-else-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25e-jar-info-everything-else-dark
+25f-unknown-looking-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25f-unknown-looking-dark
+25g-unknown-long-names-compact-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25g-unknown-long-names-compact-dark
+done
+renderer exit status: 0
+total 68440
+drwxr-xr-x  156 runner  staff    4992 Dec 25 08:38 .
+drwxr-xr-x   13 runner  staff     416 Dec 25 08:28 ..
+-rw-r--r--    1 runner  staff  102472 Dec 25 08:34 01-welcome-dark.png
+-rw-r--r--    1 runner  staff  109542 Dec 25 08:29 01-welcome-light.png
+-rw-r--r--    1 runner  staff   90700 Dec 25 08:34 01b-access-dark.png
+-rw-r--r--    1 runner  staff   94566 Dec 25 08:29 01b-access-light.png
+-rw-r--r--    1 runner  staff   98871 Dec 25 08:34 01b2-access-macos-27-3-dark.png
+-rw-r--r--    1 runner  staff  102293 Dec 25 08:29 01b2-access-macos-27-3-light.png
+-rw-r--r--    1 runner  staff   98170 Dec 25 08:36 01c-access-skip-dark.png
+-rw-r--r--    1 runner  staff   93434 Dec 25 08:31 01c-access-skip-light.png
+-rw-r--r--    1 runner  staff  188736 Dec 25 08:34 02-scanning-dark.png
+-rw-r--r--    1 runner  staff  157633 Dec 25 08:29 02-scanning-light.png
+-rw-r--r--    1 runner  staff  633060 Dec 25 08:34 03-results-free-dark.png
+-rw-r--r--    1 runner  staff  674149 Dec 25 08:29 03-results-free-light.png
+-rw-r--r--    1 runner  staff  445914 Dec 25 08:34 04-emergency-pro-dark.png
+-rw-r--r--    1 runner  staff  439818 Dec 25 08:29 04-emergency-pro-light.png
+-rw-r--r--    1 runner  staff  302698 Dec 25 08:34 04b-storage-cleaned-dark.png
+-rw-r--r--    1 runner  staff  279817 Dec 25 08:30 04b-storage-cleaned-light.png
+-rw-r--r--    1 runner  staff  340727 Dec 25 08:34 04c-storage-hover-dark.png
+-rw-r--r--    1 runner  staff  334005 Dec 25 08:30 04c-storage-hover-light.png
+-rw-r--r--    1 runner  staff  350100 Dec 25 08:34 04d-storage-drag-dark.png
+-rw-r--r--    1 runner  staff  333360 Dec 25 08:30 04d-storage-drag-light.png
+-rw-r--r--    1 runner  staff  313105 Dec 25 08:34 04e-storage-compact-dark.png
+-rw-r--r--    1 runner  staff  296520 Dec 25 08:30 04e-storage-compact-light.png
+-rw-r--r--    1 runner  staff  324917 Dec 25 08:34 04f-storage-dust-dark.png
+-rw-r--r--    1 runner  staff  301926 Dec 25 08:30 04f-storage-dust-light.png
+-rw-r--r--    1 runner  staff  325533 Dec 25 08:35 04g-storage-rescan-dark.png
+-rw-r--r--    1 runner  staff  307547 Dec 25 08:30 04g-storage-rescan-light.png
+-rw-r--r--    1 runner  staff  308906 Dec 25 08:36 04h-storage-hover-private-dark.png
+-rw-r--r--    1 runner  staff  296540 Dec 25 08:31 04h-storage-hover-private-light.png
+-rw-r--r--    1 runner  staff   97318 Dec 25 08:35 05-detail-review-dark.png
+-rw-r--r--    1 runner  staff  102916 Dec 25 08:30 05-detail-review-light.png
+-rw-r--r--    1 runner  staff   84212 Dec 25 08:35 06-detail-safe-dark.png
+-rw-r--r--    1 runner  staff   88940 Dec 25 08:30 06-detail-safe-light.png
+-rw-r--r--    1 runner  staff   87734 Dec 25 08:36 06b-detail-leftovers-dark.png
+-rw-r--r--    1 runner  staff   92449 Dec 25 08:31 06b-detail-leftovers-light.png
+-rw-r--r--    1 runner  staff   98537 Dec 25 08:35 07-detail-guide-dark.png
+-rw-r--r--    1 runner  staff  104325 Dec 25 08:30 07-detail-guide-light.png
+-rw-r--r--    1 runner  staff   74325 Dec 25 08:35 08-confirm-trash-dark.png
+-rw-r--r--    1 runner  staff   72689 Dec 25 08:30 08-confirm-trash-light.png
+-rw-r--r--    1 runner  staff   61953 Dec 25 08:35 09-confirm-permanent-dark.png
+-rw-r--r--    1 runner  staff   61396 Dec 25 08:30 09-confirm-permanent-light.png
+-rw-r--r--    1 runner  staff   60755 Dec 25 08:35 09b-confirm-docker-dark.png
+-rw-r--r--    1 runner  staff   60651 Dec 25 08:30 09b-confirm-docker-light.png
+-rw-r--r--    1 runner  staff   38925 Dec 25 08:35 10-result-dark.png
+-rw-r--r--    1 runner  staff   39181 Dec 25 08:30 10-result-light.png
+-rw-r--r--    1 runner  staff   69235 Dec 25 08:35 11-full-disk-access-dark.png
+-rw-r--r--    1 runner  staff   72061 Dec 25 08:30 11-full-disk-access-light.png
+-rw-r--r--    1 runner  staff  116133 Dec 25 08:35 12-license-dark.png
+-rw-r--r--    1 runner  staff  132144 Dec 25 08:30 12-license-light.png
+-rw-r--r--    1 runner  staff   47025 Dec 25 08:35 12b-license-pro-dark.png
+-rw-r--r--    1 runner  staff   47478 Dec 25 08:30 12b-license-pro-light.png
+-rw-r--r--    1 runner  staff   62605 Dec 25 08:35 13-settings-dark.png
+-rw-r--r--    1 runner  staff   61348 Dec 25 08:31 13-settings-light.png
+-rw-r--r--    1 runner  staff   64265 Dec 25 08:35 13b-settings-free-dark.png
+-rw-r--r--    1 runner  staff   63020 Dec 25 08:30 13b-settings-free-light.png
+-rw-r--r--    1 runner  staff   35580 Dec 25 08:35 14-menu-bar-dark.png
+-rw-r--r--    1 runner  staff   35803 Dec 25 08:31 14-menu-bar-light.png
+-rw-r--r--    1 runner  staff  398833 Dec 25 08:35 15-app-storage-dark.png
+-rw-r--r--    1 runner  staff  391845 Dec 25 08:31 15-app-storage-light.png
+-rw-r--r--    1 runner  staff  101142 Dec 25 08:35 16-tidy-choose-dark.png
+-rw-r--r--    1 runner  staff  117026 Dec 25 08:31 16-tidy-choose-light.png
+-rw-r--r--    1 runner  staff  272034 Dec 25 08:35 17-tidy-read-dark.png
+-rw-r--r--    1 runner  staff  326341 Dec 25 08:31 17-tidy-read-light.png
+-rw-r--r--    1 runner  staff  493266 Dec 25 08:35 18-tidy-ready-dark.png
+-rw-r--r--    1 runner  staff  557265 Dec 25 08:31 18-tidy-ready-light.png
+-rw-r--r--    1 runner  staff  316756 Dec 25 08:35 18b-tidy-reading-dark.png
+-rw-r--r--    1 runner  staff  361376 Dec 25 08:31 18b-tidy-reading-light.png
+-rw-r--r--    1 runner  staff  298667 Dec 25 08:35 18c-tidy-sorted-dark.png
+-rw-r--r--    1 runner  staff  359904 Dec 25 08:31 18c-tidy-sorted-light.png
+-rw-r--r--    1 runner  staff  342436 Dec 25 08:35 18d-tidy-ready-narrow-dark.png
+-rw-r--r--    1 runner  staff  370904 Dec 25 08:31 18d-tidy-ready-narrow-light.png
+-rw-r--r--    1 runner  staff  175775 Dec 25 08:35 19-duplicates-dark.png
+-rw-r--r--    1 runner  staff  195194 Dec 25 08:31 19-duplicates-light.png
+-rw-r--r--    1 runner  staff  146806 Dec 25 08:36 20-history-dark.png
+-rw-r--r--    1 runner  staff  166933 Dec 25 08:31 20-history-light.png
+-rw-r--r--    1 runner  staff   94507 Dec 25 08:36 21-support-new-dark.png
+-rw-r--r--    1 runner  staff   94502 Dec 25 08:31 21-support-new-light.png
+-rw-r--r--    1 runner  staff  113955 Dec 25 08:36 21b-support-chat-dark.png
+-rw-r--r--    1 runner  staff  114027 Dec 25 08:31 21b-support-chat-light.png
+-rw-r--r--    1 runner  staff   26738 Dec 25 08:36 22-jar-info-private-dark.png
+-rw-r--r--    1 runner  staff   26528 Dec 25 08:31 22-jar-info-private-light.png
+-rw-r--r--    1 runner  staff   18499 Dec 25 08:36 22b-jar-info-macos-dark.png
+-rw-r--r--    1 runner  staff   18034 Dec 25 08:31 22b-jar-info-macos-light.png
+-rw-r--r--    1 runner  staff   24407 Dec 25 08:36 22c-jar-info-apps-dark.png
+-rw-r--r--    1 runner  staff   24299 Dec 25 08:31 22c-jar-info-apps-light.png
+-rw-r--r--    1 runner  staff  324907 Dec 25 08:36 24-ai-storage-pro-dark.png
+-rw-r--r--    1 runner  staff  308322 Dec 25 08:31 24-ai-storage-pro-light.png
+-rw-r--r--    1 runner  staff  326527 Dec 25 08:36 24b-ai-storage-free-dark.png
+-rw-r--r--    1 runner  staff  310233 Dec 25 08:32 24b-ai-storage-free-light.png
+-rw-r--r--    1 runner  staff  126575 Dec 25 08:36 24c-ai-consent-dark.png
+-rw-r--r--    1 runner  staff  124994 Dec 25 08:32 24c-ai-consent-light.png
+-rw-r--r--    1 runner  staff  328440 Dec 25 08:36 24d-ai-running-dark.png
+-rw-r--r--    1 runner  staff  312136 Dec 25 08:32 24d-ai-running-light.png
+-rw-r--r--    1 runner  staff  316421 Dec 25 08:36 24e-ai-asking-compact-dark.png
+-rw-r--r--    1 runner  staff  300323 Dec 25 08:32 24e-ai-asking-compact-light.png
+-rw-r--r--    1 runner  staff  865318 Dec 25 08:36 24f-ai-results-dark.png
+-rw-r--r--    1 runner  staff  942668 Dec 25 08:32 24f-ai-results-light.png
+-rw-r--r--    1 runner  staff  106950 Dec 25 08:37 24g-ai-detail-dark.png
+-rw-r--r--    1 runner  staff  111510 Dec 25 08:32 24g-ai-detail-light.png
+-rw-r--r--    1 runner  staff   97817 Dec 25 08:37 24h-ai-detail-keep-dark.png
+-rw-r--r--    1 runner  staff  104390 Dec 25 08:32 24h-ai-detail-keep-light.png
+-rw-r--r--    1 runner  staff  330757 Dec 25 08:37 24i-ai-no-credits-dark.png
+-rw-r--r--    1 runner  staff  315110 Dec 25 08:32 24i-ai-no-credits-light.png
+-rw-r--r--    1 runner  staff  119154 Dec 25 08:37 24j-ai-settings-dark.png
+-rw-r--r--    1 runner  staff  116740 Dec 25 08:32 24j-ai-settings-light.png
+-rw-r--r--    1 runner  staff   29014 Dec 25 08:37 24k-ai-level-chooser-dark.png
+-rw-r--r--    1 runner  staff   29441 Dec 25 08:32 24k-ai-level-chooser-light.png
+-rw-r--r--    1 runner  staff   72156 Dec 25 08:37 24l-ai-out-of-credits-dark.png
+-rw-r--r--    1 runner  staff   81955 Dec 25 08:32 24l-ai-out-of-credits-light.png
+-rw-r--r--    1 runner  staff   76772 Dec 25 08:37 24l2-ai-out-of-credits-buy-dark.png
+-rw-r--r--    1 runner  staff   86604 Dec 25 08:32 24l2-ai-out-of-credits-buy-light.png
+-rw-r--r--    1 runner  staff   90509 Dec 25 08:37 24m-ai-not-enough-for-deep-dark.png
+-rw-r--r--    1 runner  staff  103856 Dec 25 08:33 24m-ai-not-enough-for-deep-light.png
+-rw-r--r--    1 runner  staff   51420 Dec 25 08:37 24n-ai-redeem-link-dark.png
+-rw-r--r--    1 runner  staff   57500 Dec 25 08:33 24n-ai-redeem-link-light.png
+-rw-r--r--    1 runner  staff  324771 Dec 25 08:37 24o-ai-own-key-storage-dark.png
+-rw-r--r--    1 runner  staff  308214 Dec 25 08:33 24o-ai-own-key-storage-light.png
+-rw-r--r--    1 runner  staff   63755 Dec 25 08:37 24p-ai-settings-redeem-error-dark.png
+-rw-r--r--    1 runner  staff   63212 Dec 25 08:33 24p-ai-settings-redeem-error-light.png
+-rw-r--r--    1 runner  staff   69271 Dec 25 08:37 24q-ai-settings-own-key-empty-dark.png
+-rw-r--r--    1 runner  staff   68496 Dec 25 08:33 24q-ai-settings-own-key-empty-light.png
+-rw-r--r--    1 runner  staff   73489 Dec 25 08:37 24r-ai-settings-own-key-ok-dark.png
+-rw-r--r--    1 runner  staff   72194 Dec 25 08:33 24r-ai-settings-own-key-ok-light.png
+-rw-r--r--    1 runner  staff   71635 Dec 25 08:37 24s-ai-settings-own-key-invalid-dark.png
+-rw-r--r--    1 runner  staff   71109 Dec 25 08:33 24s-ai-settings-own-key-invalid-light.png
+-rw-r--r--    1 runner  staff  800032 Dec 25 08:37 25-unknown-pro-dark.png
+-rw-r--r--    1 runner  staff  867157 Dec 25 08:33 25-unknown-pro-light.png
+-rw-r--r--    1 runner  staff  803009 Dec 25 08:38 25b-unknown-free-dark.png
+-rw-r--r--    1 runner  staff  870317 Dec 25 08:33 25b-unknown-free-light.png
+-rw-r--r--    1 runner  staff  857106 Dec 25 08:38 25c-unknown-ai-compact-dark.png
+-rw-r--r--    1 runner  staff  930639 Dec 25 08:34 25c-unknown-ai-compact-light.png
+-rw-r--r--    1 runner  staff  320330 Dec 25 08:38 25d-unknown-legend-dark.png
+-rw-r--r--    1 runner  staff  300774 Dec 25 08:34 25d-unknown-legend-light.png
+-rw-r--r--    1 runner  staff   28275 Dec 25 08:38 25e-jar-info-everything-else-dark.png
+-rw-r--r--    1 runner  staff   28239 Dec 25 08:34 25e-jar-info-everything-else-light.png
+-rw-r--r--    1 runner  staff   18515 Dec 25 08:38 25f-unknown-looking-dark.png
+-rw-r--r--    1 runner  staff   20641 Dec 25 08:34 25f-unknown-looking-light.png
+-rw-r--r--    1 runner  staff   71514 Dec 25 08:38 25g-unknown-long-names-compact-dark.png
+-rw-r--r--    1 runner  staff   81067 Dec 25 08:34 25g-unknown-long-names-compact-light.png
+-rw-r--r--    1 runner  staff  223369 Dec 25 08:28 F1-jar-pour-0.25s-light.png
+-rw-r--r--    1 runner  staff  248391 Dec 25 08:28 F1-jar-pour-0.60s-light.png
+-rw-r--r--    1 runner  staff  266792 Dec 25 08:29 F1-jar-pour-1.00s-light.png
+-rw-r--r--    1 runner  staff  276103 Dec 25 08:29 F1-jar-pour-1.60s-light.png
+-rw-r--r--    1 runner  staff  290182 Dec 25 08:29 F1-jar-pour-2.60s-light.png
+-rw-r--r--    1 runner  staff  310107 Dec 25 08:29 F1-jar-pour-4.50s-light.png
+-rw-r--r--    1 runner  staff  305457 Dec 25 08:29 F2-jar-dust-0.20s-light.png
+-rw-r--r--    1 runner  staff  302128 Dec 25 08:29 F2-jar-dust-0.55s-light.png
+-rw-r--r--    1 runner  staff  303132 Dec 25 08:29 F2-jar-dust-0.95s-light.png
+-rw-r--r--    1 runner  staff  307686 Dec 25 08:29 F2-jar-dust-1.50s-light.png
+-rw-r--r--    1 runner  staff  286985 Dec 25 08:29 F2-jar-dust-2.40s-light.png
+-rw-r--r--    1 runner  staff  359704 Dec 25 08:29 F3-desk-sort-100pct-light.png
+-rw-r--r--    1 runner  staff  468784 Dec 25 08:29 F3-desk-sort-10pct-light.png
+-rw-r--r--    1 runner  staff  464593 Dec 25 08:29 F3-desk-sort-30pct-light.png
+-rw-r--r--    1 runner  staff  439687 Dec 25 08:29 F3-desk-sort-50pct-light.png
+-rw-r--r--    1 runner  staff  388407 Dec 25 08:29 F3-desk-sort-75pct-light.png
