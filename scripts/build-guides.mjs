@@ -4,6 +4,9 @@
 //   node scripts/build-guides.mjs           build everything
 //   node scripts/check-guides.mjs           then check it (links, titles, structured data)
 //
+// The "What is this folder?" box on the guides page: guides/folders.json -> site/folders.json, read by site/folders.js.
+// Its answers are written by hand from the guides. If a guide's verdict changes, change it there too.
+//
 // The site itself still has no build step: the finished pages are committed, like site/culprits.js.
 // How to write a guide: guides/README.md.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync } from "node:fs";
@@ -19,6 +22,8 @@ export const ORIGIN = "https://kippleclean.app";
 export const CLUSTERS = JSON.parse(readFileSync(join(SRC, "clusters.json"), "utf8"));
 /// Every guide that is planned or written (docs/seo/TOPICAL_MAP.md explains the choice).
 export const PLAN = JSON.parse(readFileSync(join(SRC, "plan.json"), "utf8"));
+/// What the "What is this folder?" box knows: places, a verdict, what it is, what to do, and the guide that says more.
+export const FOLDERS = JSON.parse(readFileSync(join(SRC, "folders.json"), "utf8"));
 
 const esc = (s) => String(s).replace(/&(?!#?\w+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
@@ -55,7 +60,7 @@ const ICONS = `
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">`;
 
-function head({ title, description, url, type, extra = "", schema, picture = "/assets/og.png" }) {
+function head({ title, description, url, type, extra = "", schema, picture = "/assets/og.png", script }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -79,7 +84,7 @@ function head({ title, description, url, type, extra = "", schema, picture = "/a
   <meta property="og:image:height" content="630">${extra}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">${ICONS}
-  ${schema.map(ld).join("\n  ")}
+  ${schema.map(ld).join("\n  ")}${script ? `\n  <script src="${script}" defer></script>\n  <noscript><style>.fbox { display: none; }</style></noscript>` : ""}
 </head>`;
 }
 
@@ -251,7 +256,7 @@ function index(all) {
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Kipple", item: `${ORIGIN}/` }, { "@type": "ListItem", position: 2, name: "Guides", item: url }] },
   ];
-  return `${head({ title, description, url, type: "website", schema })}
+  return `${head({ title, description, url, type: "website", schema, script: "/folders.js" })}
 <body class="gpage">
 ${NAV}
 
@@ -261,6 +266,13 @@ ${NAV}
     <h1>What's filling your Mac, <span class="ac">explained.</span></h1>
     <p class="lede">What each thing is, whether it's safe to delete, and how to do it by hand. No app needed, though Kipple does most of it for you.</p>
   </header>
+
+  <section class="fbox" id="what-is-this-folder">
+    <label for="fq">What is this folder?</label>
+    <div class="ffield"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg><input id="fq" type="search" placeholder="A name or a path, like DerivedData" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="fhint"></div>
+    <p class="fhint" id="fhint"><span>Try</span> <button type="button">vm_bundles</button> <button type="button">Group Containers</button> <button type="button">AssetsV2</button> <button type="button">.npm</button> <span>What you type stays in your browser.</span></p>
+    <div class="fres" id="fres" aria-live="polite"></div>
+  </section>
 ${groups.map((c) => `
   <section class="ggroup" id="${c.id}">
     <h2>${c.name}</h2>
@@ -303,6 +315,9 @@ export function build() {
   mkdirSync(OUT, { recursive: true });
   for (const g of all) writeFileSync(join(OUT, `${g.slug}.html`), article(g, all));
   writeFileSync(join(OUT, "index.html"), index(all));
+
+  const titles = new Map(all.map((g) => [g.slug, plain(g.h1)]));
+  writeFileSync(join(SITE, "folders.json"), `[\n${FOLDERS.map((f) => JSON.stringify({ ...f, guide: titles.get(f.to.split("#")[0]) })).join(",\n")}\n]\n`);
 
   const newest = all.map((g) => g.updated).sort().at(-1);
   const sitemap = readFileSync(join(SITE, "sitemap.xml"), "utf8").replace(/\r\n/g, "\n");

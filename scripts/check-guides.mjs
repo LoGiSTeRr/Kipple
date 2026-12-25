@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readGuides, plain, ORIGIN, PLAN } from "./build-guides.mjs";
+import { readGuides, plain, ORIGIN, PLAN, FOLDERS } from "./build-guides.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..", "site");
 const only = new Set(process.argv.slice(2));
@@ -139,6 +139,18 @@ for (const [slug, from] of inbound) {
   if (from.size < need) warn(slug, `linked from the text of ${from.size} other guide(s); aim for ${need}`);
   const anchors = [...from.values()].map((a) => a.toLowerCase());
   if (anchors.length >= 4 && new Set(anchors).size === 1) warn(slug, `every link to it says "${anchors[0]}"`);
+}
+
+// The "What is this folder?" box: every answer is complete, no place is there twice, and its guide has that section.
+const places = new Set();
+for (const f of FOLDERS) {
+  const name = `folders.json, ${f.at[0]}`;
+  if (!["safe", "care", "keep"].includes(f.v) || !f.what || !f.then) error(name, "needs v (safe, care or keep), what and then");
+  if (/[—–!]/.test(f.what + f.then)) error(name, "dash or exclamation mark");
+  for (const p of f.at) { if (places.has(p.toLowerCase())) error(name, `there twice: ${p}`); places.add(p.toLowerCase()); }
+  const [slug, hash] = f.to.split("#");
+  if (!slugs.has(slug)) error(name, `no such guide: ${slug}`);
+  else if (hash && !idsIn(readFileSync(join(SITE, "guides", `${slug}.html`), "utf8")).has(hash)) error(name, `link to a section that isn't there: ${f.to}`);
 }
 
 const built = readdirSync(join(SITE, "guides")).filter((f) => f !== "index.html").length;
