@@ -25,6 +25,7 @@
 
 - [Which AI file organizers for Mac keep files on the Mac?](https://kippleclean.app/guides/ai-file-organizer-mac): Nine apps, and for each one what leaves your Mac, how to stop it and what it costs. Also why your own API key doesn't keep files private, and how to test an app with Wi-Fi off.
 - [How do I get back the space Apple Intelligence takes on macOS 27?](https://kippleclean.app/guides/apple-intelligence-storage-macos-27): Where Apple's switch went, which workarounds have really freed space for someone, and why 30 GB in Storage settings isn't 30 GB you can get back.
+- [How do I rename a lot of photos at once on a Mac?](https://kippleclean.app/guides/batch-rename-photos-mac): Finder's date option stamps today's date on old photos. What works instead, and how not to tear apart a photo and its movie.
 - [The best free Mac cleaner, and which ones are really free](https://kippleclean.app/guides/best-free-mac-cleaner): "Free" means four different things here. Twelve well-known cleaners sorted by what you get without paying, a pick for each job, and what none of them does well.
 - [Can I delete the Application Support folder?](https://kippleclean.app/guides/can-i-delete-application-support-folder): Not the folder, but some of what's in it. Which big folders can shrink, and which hold the only copy of your work.
 - [Can I delete claudevm.bundle on my Mac?](https://kippleclean.app/guides/can-i-delete-claudevm-bundle-mac): What Claude's 10 GB file is, how to delete it from Claude's own menu, and the setting that stops it coming back.
