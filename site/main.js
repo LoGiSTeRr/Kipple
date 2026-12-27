@@ -174,7 +174,9 @@
     phone: mk("#a69bda", "#7a6eb6", "#6a5cc0", "i-phone", "iPhone & iPad backups", "iPhone", "Backups of an old phone. Delete only if you have a newer one.", { tag: "l" }),
     docker: mk("#6ea9dc", "#3d7cb5", "#2577c4", "i-cube", "Docker disk image", "Docker", "Space Docker reserves for containers. Clean it inside Docker.", { tag: "l" }),
     wa: mk("#7fd3a0", "#45a872", "#21a458", "i-chat", "WhatsApp photos & videos", "WhatsApp", "Every photo and video people sent you. Keep the ones you love.", { tag: "l" }),
-    ai: mk("#e097b4", "#bb6a8c", "#c2507e", "i-sparkle", "Ollama AI models", "Ollama", "Downloaded AI models. Remove the ones you stopped using.", { tag: "l" }),
+    // what no list knows: only AI analysis can say (the app's own olive)
+    renders: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-sparkle", "Leftover video renders", "Renders", "Working copies a video tool made before each render. It makes fresh ones next time.", { tag: "l", by: "ai" }),
+    web: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-sparkle", "Packages of an old web project", "Packages", "Code an old project downloaded. Nothing you wrote is in here.", { tag: "l", by: "ai" }),
     os: mk("#c9c3b8", "#a39d92", "#7d776c", "i-gear", "macOS itself", "macOS", "Your Mac needs these. Kipple never touches them.", { grp: "o" }),
     // your own stuff
     xcodeapp: own("a", "#2f72d0", "i-hammer", "Xcode", "Xcode", "An app you installed."),
@@ -198,7 +200,7 @@
   const SPEC = [
     ["adobe", 6.4], ["adobe", 4.6], ["xb", 4.6], ["xb", 3.4], ["ios", 4.4], ["simc", 2.6], ["spot", 2.2], ["chr", 1.6],
     ["slk", 1.2], ["tg", 1.0], ["dev", 2.4], ["mac", 3.6], ["wall", 3.0],
-    ["phone", 28], ["phone", 26], ["docker", 31], ["wa", 7], ["ai", 5],
+    ["phone", 28], ["renders", 26], ["docker", 31], ["wa", 7], ["web", 5],
     ["os", 8], ["os", 6],
     ["xcodeapp", 11], ["office", 5], ["fcp", 5], ["ps", 4], ["logic", 3], ["apps", 6], ["apps", 5], ["apps", 5],
     ["proj", 8], ["zrec", 6], ["pdf", 5], ["desk", 4], ["key", 4], ["dl", 3],
@@ -404,7 +406,7 @@
       const layer = $("#pebLayer", jarSvg), shape = makeRng(5);
       list.forEach((p, i) => {
         const K = KIND[p.k], hidden = SYS_KINDS.includes(p.k), d = stonePath(p.r, shape);
-        const cls = K.tag || K.grp;
+        const cls = K.by || K.tag || K.grp;
         const g = document.createElementNS(NS, "g");
         g.setAttribute("class", `pb ${cls}`);
         g.style.display = "none";
@@ -416,7 +418,8 @@
           ${sticker(p, K)}
           ${hidden && p.r > 11 ? `<text class="q" y="${(p.r * 0.24).toFixed(1)}" font-size="${(p.r * 0.7).toFixed(1)}">?</text>` : ""}
           ${K.tag === "s" && p.r > 9 ? `<g class="bd" transform="translate(${(p.r * 0.7).toFixed(1)} ${(-p.r * 0.62).toFixed(1)})"><circle r="6.5" fill="#0e7468" stroke="#fff" stroke-width="1.5"/><path d="M-2.6 0.2 L-0.7 2.1 L2.8 -1.8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
-          ${K.tag === "l" ? `<circle class="lk" r="${(p.r + 3).toFixed(1)}" fill="none" stroke="#c8802a" stroke-width="1.6" stroke-dasharray="3 3.5"/>` : ""}</g>`;
+          ${K.tag === "l" ? `<circle class="lk" r="${(p.r + 3).toFixed(1)}" fill="none" stroke="#c8802a" stroke-width="1.6" stroke-dasharray="3 3.5"/>` : ""}
+          ${K.by ? `<circle class="ring" r="${(p.r + 2).toFixed(1)}"/>` : ""}</g>`;
         layer.appendChild(g);
         Object.assign(p, { el: g, pin: $(".pin", g), known: !hidden, gone: false, vis: false, x: 190, y: -100 });
         g.addEventListener("pointerenter", () => hoverOn(p));
@@ -485,10 +488,11 @@
     function showTip(p, msg) {
       const known = p.known, K = KIND[known ? p.k : "sys"], jp = boxIn(jarSvg, cboard);
       const same = pebs.filter((q, i) => q.k === p.k && !q.gone && world.alive[i]), total = same.reduce((a, q) => a + q.g, 0);
-      const tag = !known ? "" : K.tag === "s" ? `<span class="tg s">Safe to clean</span>` : K.tag === "l" ? `<span class="tg l">Yours to decide</span>` : K.grp === "o" ? `<span class="tg o">macOS</span>` : `<span class="tg y">Yours</span>`;
+      const mystery = !known && scanned && KIND[p.k].by;
+      const tag = !known ? "" : K.by ? `<span class="tg ai">Explained by AI · yours to decide</span>` : K.tag === "s" ? `<span class="tg s">Safe to clean</span>` : K.tag === "l" ? `<span class="tg l">Yours to decide</span>` : K.grp === "o" ? `<span class="tg o">macOS</span>` : `<span class="tg y">Yours</span>`;
       const hint = msg || (scanned && K.tag === "s" ? "Drag it to the Trash, or click it." : scanned && K.tag === "l" ? "Drag it to the Trash if you're sure." : "");
       tip.innerHTML = `${known && K.icon ? `<span class="tl" style="--ac:${K.ac};--bg:${K.c}"><svg><use href="#${K.icon}"/></svg></span>` : `<span class="tl q">?</span>`}
-        <span class="tx"><b>${K.name}</b><small>${known ? gb(total) + (same.length > 1 ? ` · ${same.length} pebbles` : "") : "152 GB, unexplained"}</small>${tag}<em>${known ? K.t : "macOS lumps this together. Kipple looks inside."}</em>${hint ? `<i>${hint}</i>` : ""}</span>`;
+        <span class="tx"><b>${mystery ? "A folder nobody recognises" : K.name}</b><small>${known ? gb(total) + (same.length > 1 ? ` · ${same.length} pebbles` : "") : mystery ? gb(p.g) : "152 GB, unexplained"}</small>${tag}<em>${known ? K.t : mystery ? "Press AI analysis and Kipple asks what it is." : "macOS lumps this together. Kipple looks inside."}</em>${hint ? `<i>${hint}</i>` : ""}</span>`;
       const x = Math.max(150, Math.min(cboard.offsetWidth - 150, jp.x + p.x));
       tip.style.left = x + "px"; tip.style.top = jp.y + p.y - p.r - 10 + "px";
       tip.classList.add("on");
@@ -666,7 +670,7 @@
       if (!sortedNow) FILES.forEach((f) => { if (!f.el.classList.contains("fly")) f.el.style.transform = `translate(${f.x0.toFixed(1)}px, ${f.y0.toFixed(1)}px) rotate(${f.r0.toFixed(1)}deg) scale(1)`; });
     }
 
-    let act = "clean", files = [], token = 0, auto = true, free = START_FREE, cleaned = false, scanned = false, sortBase = START_FREE;
+    let act = "clean", files = [], token = 0, auto = true, free = START_FREE, cleaned = false, scanned = false, asked = false, sortBase = START_FREE;
 
     const setFree = (v) => {
       free = v;
@@ -681,6 +685,8 @@
       lvl.classList.toggle("ok", v >= 10);
     };
     const say = (title, line, busy = false) => { if (title != null) h4.innerHTML = title; status.textContent = line; dot.classList.toggle("busy", busy); };
+    const aiBtn = $("#aiBtn"), AI_GB = SPEC.reduce((a, [k, g]) => a + (KIND[k].by ? g : 0), 0);
+    const setAi = (label = "AI analysis", enabled = true) => { $("span", aiBtn).textContent = label; aiBtn.disabled = !enabled; };
     const setBtn = (label, enabled = true) => { $("span", btn).textContent = label; btn.disabled = !enabled; };
 
     function setAct(a) {
@@ -706,8 +712,8 @@
       down = null; heldSvg.replaceChildren();
       pebs.forEach((p) => { p.gone = p.counted = false; p.vis = null; p.pin.getAnimations().forEach((an) => an.cancel()); reveal(p, false); });
       world = new World(pebs); draw();
-      scanned = cleaned = snapped = false;
-      jkey.classList.remove("scanned"); jarSvg.classList.remove("scanned"); focus(null);
+      scanned = asked = cleaned = snapped = false; setAi();
+      jkey.classList.remove("scanned", "asked"); jarSvg.classList.remove("scanned"); focus(null);
       $("#lid", jarSvg).setAttribute("class", "off");
       room(476, false); level();
       const rm = $("#room", jarSvg); rm.style.transition = "none"; requestAnimationFrame(() => requestAnimationFrame(() => (rm.style.transition = "")));
@@ -742,14 +748,33 @@
       const dur = reduce ? 1 : 2100;
       $("#scanG", jarSvg).animate([{ transform: "translateY(482px)", opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.9 }, { transform: "translateY(96px)", opacity: 0 }], { duration: dur, easing: "cubic-bezier(.45,0,.4,1)" });
       pebs.forEach((p, i) => {
-        if (p.known || !world.alive[i]) return;
+        if (p.known || !world.alive[i] || KIND[p.k].by) return;
         setTimeout(() => { if (t !== token) return; reveal(p, true); flash(p, 0.55); }, reduce ? 0 : Math.max(0, ((482 - p.y) / 386) * dur * 0.95));
       });
       await sleep(dur + 200, t);
-      pebs.forEach((p) => reveal(p, true));
+      pebs.forEach((p) => { if (!KIND[p.k].by || asked) reveal(p, true); });
       scanned = true;
       jkey.classList.add("scanned"); jarSvg.classList.add("scanned");
       say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag anything else to the Trash yourself`);
+    }
+    // The two grey stones left over: folders no list knows. AI says what they are; nothing goes by itself.
+    async function ask(t) {
+      await scan(t);
+      if (asked) return;
+      const mine = pebs.filter((p, i) => KIND[p.k].by && world.alive[i]);
+      setAi("Asking…", false);
+      say(null, `Asking AI about ${mine.length} folders nobody recognises…`, true);
+      focus("ai");
+      mine.forEach((p) => p.el.classList.add("asking"));
+      try { await sleep(1900, t); } finally { mine.forEach((p) => p.el.classList.remove("asking")); }
+      asked = true; setAi("AI analysis", false);
+      mine.forEach((p) => { reveal(p, true); flash(p, 0.8); });
+      jkey.classList.add("asked");
+      say(null, `AI explained ${gb(AI_GB)} more. You pick what goes.`);
+      const big = mine.sort((a, b) => b.r - a.r)[0];
+      if (big) showTip(big);
+      await sleep(2900, t);
+      tip.classList.remove("on"); focus(null);
     }
     function dust(p, jp, mouth) {
       const K = KIND[p.k], n = Math.min(44, Math.round(12 + p.r * 1.15));
@@ -848,10 +873,10 @@
     const cbPt = (e) => { const r = cboard.getBoundingClientRect(), k = cboard.offsetWidth / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
     const binBox = () => boxIn($("#binSvg"), cboard);
     const overBin = (x, y) => { const b = binBox(); return x > b.x - 24 && x < b.x + b.w + 24 && y > b.y - 40 && y < b.y + b.h; };
-    const movable = (p) => !!KIND[p.k].tag;
+    const movable = (p) => !!KIND[p.k].tag && p.known;
     function refuse(p) {
       p.pin.animate([{ transform: "rotate(0)" }, { transform: "rotate(-8deg)" }, { transform: "rotate(7deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(0)" }], { duration: 480, easing: "ease-in-out" });
-      showTip(p, KIND[p.k].grp === "o" ? "Kipple never touches these." : "This is yours. Kipple leaves it alone.");
+      showTip(p, !p.known ? " " : KIND[p.k].grp === "o" ? "Kipple never touches these." : "This is yours. Kipple leaves it alone.");
       clearTimeout(refuse.timer); refuse.timer = setTimeout(() => tip.classList.remove("on"), 2200);
     }
     function grab(e, p, i) {
@@ -1163,6 +1188,10 @@
         while (true) {
           await sleep(700, t);
           await scan(t);
+          await sleep(900, t);
+          await click(aiBtn, t);
+          await ask(t);
+          await sleep(300, t);
           focus("s");
           await sleep(1300, t);
           await click(btn, t);
@@ -1194,24 +1223,28 @@
     async function run(fn) { takeOver(); if (busy) return; busy = true; const t = token; try { await fn(t); } catch (e) { if (!(e instanceof Stop)) throw e; } finally { busy = false; } }
     const sorted = () => sortedNow;
     const cleanNow = () => run(async (t) => { if (act !== "clean") { setAct("clean"); await sleep(400, t); } if (cleaned) { await undoClean(t); await sleep(300, t); } await clean(t); });
+    const askNow = () => run(async (t) => { if (act !== "clean") { setAct("clean"); await sleep(400, t); } await ask(t); });
     const undoable = () => pebs.some((p) => p.gone);
     const sortNow = () => run(async (t) => { if (act !== "sort") { setAct("sort"); await sleep(400, t); } if (sorted()) { await undoSort(t); await sleep(300, t); } await sort(t); });
     const undoNow = () => run(async (t) => { if (act === "clean" && undoable()) await undoClean(t); else if (act === "sort" && sorted()) await undoSort(t); });
     const actNow = () => (act === "clean" ? cleanNow() : sortNow());
     btn.addEventListener("click", actNow);
     $("#nUndo").addEventListener("click", undoNow);
+    aiBtn.addEventListener("click", askNow);
+    $("#askChip").addEventListener("click", askNow);
     $("#cleanChip").addEventListener("click", cleanNow);
     $("#sortChip").addEventListener("click", sortNow);
     $("#undoChip").addEventListener("click", undoNow);
     [sbStorage, sbDown].forEach((el) => el.addEventListener("click", () => run(async (t) => { setAct(el.dataset.act); if (el.dataset.act === "clean") await scan(t); })));
     $("#playChip").addEventListener("click", () => { if (!auto) play(); });
-    // The demo's keys (S, C, ⌘Z) only while it's on screen, never while reading the rest of the page.
+    // The demo's keys (A, S, C, ⌘Z) only while it's on screen, never while reading the rest of the page.
     let demoVisible = false;
     new IntersectionObserver((es) => { demoVisible = es[0].isIntersecting; }, { threshold: 0.5 }).observe(clip);
     addEventListener("keydown", (e) => {
       if (!demoVisible || e.target.closest("input,textarea,a,button,summary") || e.altKey) return;
       if (!e.metaKey && !e.ctrlKey && (e.key === "s" || e.key === "S")) sortNow();
       if (!e.metaKey && !e.ctrlKey && (e.key === "c" || e.key === "C")) cleanNow();
+      if (!e.metaKey && !e.ctrlKey && (e.key === "a" || e.key === "A")) askNow();
       if (e.key === "z" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoNow(); }
     });
     emptyJar(); buildPile(); setAct("clean");
@@ -1300,9 +1333,28 @@
   // FEATURE SCENES (each loops while visible)
   // =====================================================================
   const scenes = {
+    ask(card) {
+      // The list of folders Kipple doesn't know, then the AI's answers, one row at a time. The button works too.
+      const rows = $$(".ar", card), b = $("#askBtn", card), lab = $("span", b);
+      let pressed = null;
+      b.addEventListener("click", () => pressed?.());
+      return {
+        reset() { card.classList.add("ask0"); rows.forEach((r) => r.classList.remove("on", "wait")); b.disabled = false; lab.textContent = "Ask AI about these"; },
+        async run() {
+          await Promise.race([wait(2400), new Promise((res) => (pressed = res))]);
+          pressed = null;
+          b.classList.add("press"); await wait(170); b.classList.remove("press");
+          b.disabled = true; lab.textContent = "Asking…"; rows.forEach((r) => r.classList.add("wait"));
+          await wait(1200);
+          for (const r of rows) { r.classList.remove("wait"); r.classList.add("on"); await wait(620); }
+          card.classList.remove("ask0"); lab.textContent = "Asked";
+          await wait(8000);
+        },
+      };
+    },
     map(card) {
       // One grey stone ("System Data, 152 GB, ?") cracks into the named things inside it.
-      const P = [["phone", 54], ["docker", 31], ["os", 14], ["adobe", 11], ["xb", 8], ["wa", 7], ["ai", 5], ["mac", 3.6]];
+      const P = [["docker", 31], ["phone", 28], ["renders", 26], ["os", 14], ["adobe", 11], ["xb", 8], ["wa", 7], ["mac", 3.6]];
       const wrap = $("#crack", card), svg = $("#crackSvg", card), key = $("#crackKey", card), rng = makeRng(23);
       const items = spiralPack(P.map(([k, g]) => ({ k, g, r: 8.6 * Math.sqrt(g) })), 4, 9);
       // Fit the cluster into the stage.
@@ -1325,8 +1377,8 @@
           <text class="t1" y="-20">System Data</text><text class="t2" y="16">152 GB</text><text class="t3" y="46">?</text>
           <g class="cracks">${crackLines.map((d) => `<path d="${d}"/>`).join("")}</g></g>`;
       key.innerHTML = items.slice().sort((a, b) => b.g - a.g).map((q, i) => {
-        const K = KIND[q.k], t = K.tag || "o";
-        return `<div class="cr" style="--d:${(0.45 + i * 0.07).toFixed(2)}s"><span class="kd" style="background:radial-gradient(circle at 35% 30%, ${mixHex(K.c, "#ffffff", 0.45)}, ${K.c} 60%)"></span><b>${K.name}</b><span class="g">${gb(q.g)}</span><span class="t ${t}">${t === "s" ? "Safe" : t === "l" ? "Look" : "macOS"}</span></div>`;
+        const K = KIND[q.k], t = K.by || K.tag || "o";
+        return `<div class="cr" style="--d:${(0.45 + i * 0.07).toFixed(2)}s"><span class="kd" style="background:radial-gradient(circle at 35% 30%, ${mixHex(K.c, "#ffffff", 0.45)}, ${K.c} 60%)"></span><b>${K.name}</b><span class="g">${gb(q.g)}</span><span class="t ${t}">${t === "s" ? "Safe" : t === "ai" ? "AI" : t === "l" ? "Look" : "macOS"}</span></div>`;
       }).join("");
       const big = $(".big", svg), frs = $$(".fr", svg);
       // SVG moves use the transform attribute: CSS transforms on SVG misdraw inside a zoomed card (phones).

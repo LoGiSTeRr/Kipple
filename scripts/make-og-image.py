@@ -65,17 +65,17 @@ draw.text((150, 84), "Kipple", font=inter_at(34, 600), fill=ink)
 
 y = 214
 
-draw.text((70, y), "Room to", font=serif, fill=ink)
+draw.text((70, y), "The AI cleaner", font=serif, fill=ink)
 
-draw.text((70 + draw.textlength("Room to ", font=serif), y), "breathe.", font=serif, fill=accent)
 
-draw.text((70, y + 74), "Files in their place.", font=serif, fill=ink)
 
-draw.text((72, y + 178), "Mac cleaner and file organizer in one.", font=sans, fill=muted)
+draw.text((70, y + 74), "and organizer for Mac.", font=serif, fill=accent)
 
-draw.text((72, y + 218), "Trash first · undo built in · nothing uploaded · $27 once", font=small, fill=muted)
+draw.text((72, y + 178), "AI that knows what fills your Mac.", font=sans, fill=muted)
 
-print("text right edge", 70 + draw.textlength("Files in their place.", font=serif), "jar left", x0)
+draw.text((72, y + 218), "Trash first · undo built in · files never uploaded · $27 once", font=small, fill=muted)
+
+print("text right edge", 70 + draw.textlength("and organizer for Mac.", font=serif), "jar left", x0)
 
 card.save("site/assets/og.png", optimize=True)
 

@@ -1,16 +1,16 @@
 # Kipple
 
-> Kipple is a Mac app (macOS 14 or later, Apple Silicon and Intel) that shows what is filling a Mac's disk, cleans it safely, and gives messy files clear names and folders. It is a Mac cleaner and a file organizer in one. Free to look around; Kipple Pro is $27 once (Family: $39 for up to 3 Macs), no subscription, every update included. Made by Daniel Borodin, an independent developer.
+> Kipple is a Mac app (macOS 14 or later, Apple Silicon and Intel) that uses AI to explain what is filling a Mac's disk, even big folders nobody recognises, cleans it safely, and gives messy files clear names and folders. It is an AI Mac cleaner and a file organizer in one. Free to look around; Kipple Pro is $27 once (Family: $39 for up to 3 Macs), no subscription, every update included. Made by Daniel Borodin, an independent developer.
 
 ## What it does
 
+- AI analysis (Kipple Pro, optional, off until the user turns it on; paid with AI credits that come with Pro, or with the user's own Anthropic API key): for big folders Kipple doesn't recognise, it asks Anthropic's Claude, through Kipple's license server, what each one is, whether it comes back by itself and whether it is safe to remove. It sends a short description of up to 20 folders (the path with the home folder and user name hidden, size, file types, dates, up to 8 file names, well-known project files such as package.json), never file contents. The server keeps only the license's credit balance. The AI never removes or pre-selects anything: the user ticks what goes, and it goes to the Trash with Put Back.
 - Explains "System Data" in plain English: app caches, iPhone and iPad backups, Xcode and simulator files, Docker, Time Machine snapshots, old macOS installers, AI models, app leftovers and more, each with its size and whether it is safe to remove.
 - Shows the disk as a jar of pebbles, one pebble per thing, sized by how much space it takes.
 - Cleans safely: removals go to the Trash first, with Put Back. Photos, Messages, mailboxes and passwords are never touched. The few things that can only be deleted for good (emptying the Trash, Time Machine snapshots, old simulators, Docker leftovers) need their own confirmation.
-- Tidies folders such as Downloads and Desktop: reads each file on the Mac with Apple's on-device tools, names it by what is inside (who it is from, what it is, amount, date) and sorts it into folders. Auto-tidy sorts new downloads about ten minutes after they arrive, while Kipple is open. Every rename and move can be undone.
+- Tidies folders such as Downloads and Desktop: reads each file on the Mac with Apple's on-device AI (text recognition and picture recognition), names it by what is inside (who it is from, what it is, amount, date) and sorts it into folders. Auto-tidy sorts new downloads about ten minutes after they arrive, while Kipple is open. Every rename and move can be undone.
 - Finds duplicate files by content and keeps one.
 - Watches from the menu bar and warns before the disk fills up.
-- AI analysis (Kipple Pro, optional, off until the user turns it on; paid with AI credits that come with Pro, or with the user's own Anthropic API key): for big folders Kipple doesn't recognise, it asks Anthropic's Claude, through Kipple's license server, what each one is, whether it comes back by itself and whether it is safe to remove. It sends a short description of up to 20 folders (the path with the home folder and user name hidden, size, file types, dates, up to 8 file names, well-known project files such as package.json), never file contents. The server keeps only the license's credit balance. The AI never removes or pre-selects anything: the user ticks what goes, and it goes to the Trash with Put Back.
 - Files are never uploaded. No account. The app goes online only for license and update checks, messages the user sends to the developer, and AI analysis when the user has turned it on and asks for one.
 
 ## Links

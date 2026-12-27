@@ -99,7 +99,10 @@
     const more = (isPath(q) ? (parent && parent.key !== "/volumes" ? [] : hits.filter((h) => h.s >= 80)) : rule ? [] : hits).slice(0, 4);
     if (isPath(q) && more.length) out.append(say("We know the same name in another place. That may be something else:"));
     out.append(...more.map((h) => known(h.e)));
-    if (!out.children.length) out.append(el("p", "", "We don't know this one yet. As long as you don't know what it is either, leave it where it is."));
+    if (!out.children.length) {
+      const p = el("p", "", "We don't know this one yet. As long as you don't know what it is either, leave it where it is. Is it big? "), a = el("a", "", "Kipple's AI can say what it is.");
+      a.href = "/#ai"; p.append(a); out.append(p);
+    }
   }
 
   input.addEventListener("focus", load, { once: true });

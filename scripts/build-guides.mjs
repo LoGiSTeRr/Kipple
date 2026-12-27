@@ -91,6 +91,7 @@ function head({ title, description, url, type, extra = "", schema, picture = "/a
 const NAV = `
 <nav class="nav" aria-label="Main">
   <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
@@ -194,7 +195,7 @@ function article(g, all) {
 
   const facts = (g.facts ?? []).length
     ? `\n    <dl class="gfacts">${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${softBreaks(v)}</dd></div>`).join("")}</dl>` : "";
-  const cta = g.cta ?? { h: "See what's filling your Mac", p: "Kipple lists what takes up space in plain English and says what's safe to remove. Looking around is free." };
+  const cta = g.cta ?? { h: "See what's filling your Mac", p: "Kipple explains what takes up space in plain English and says what's safe to remove. For folders nobody recognises, ask its AI. Looking around is free." };
 
   return `${head({ title: g.title, description: g.description, url, type: "article", schema, picture,
     extra: `\n  <meta property="article:published_time" content="${g.published}">\n  <meta property="article:modified_time" content="${g.updated}">` })}
@@ -228,7 +229,7 @@ ${g.checked ? `\n    <p class="gchecked"><b>How this was checked.</b> ${g.checke
 
     <aside class="gauthor">
       <b><a href="/about">Daniel Borodin</a></b>
-      <p>Independent developer and maker of Kipple, a Mac app that explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
     </aside>
   </article>
   </div>
