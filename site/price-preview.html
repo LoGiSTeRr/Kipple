@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview: the price page</title>
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script src="/count.js" defer></script>
+  <style>
+    .p2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; max-width: 980px; margin: 0 auto; }
+    .p2 .plan { min-height: 0; padding: 0 34px 34px; overflow: hidden; }
+    .p2 .pjar { position: relative; height: 262px; margin: 0 -34px; background: linear-gradient(#fbf7ee, #f6efe2); border-bottom: 1px solid rgba(66, 48, 20, 0.09); }
+    .p2 .pjar img { position: absolute; right: 26px; bottom: -8px; width: auto; height: 246px; }
+    .p2 .pjar p { position: absolute; left: 34px; top: 34px; margin: 0; max-width: 132px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+    .p2 .pjar b { display: block; margin-bottom: 6px; font-family: var(--serif); font-weight: 600; font-size: 38px; line-height: 1; letter-spacing: -0.03em; color: #b8473d; white-space: nowrap; }
+    .p2 .pro .pjar b { color: var(--accent); }
+    .p2 .nm { margin-top: 8px; } .p2 .price { font-size: 60px; }
+    .p2 .price small { white-space: nowrap; }
+    .seg { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: #efe7d8; font: 500 13px/1 var(--sans); letter-spacing: 0; }
+    .seg label { position: relative; z-index: 1; padding: 8px 13px; border-radius: 999px; cursor: pointer; color: var(--muted); transition: color .25s, background .25s, box-shadow .25s; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg input:checked + label { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(66, 48, 20, 0.18); }
+    .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .p2 [data-for="3"] { display: none; } .p2 .plan:has(#m3:checked) [data-for="3"] { display: revert; } .p2 .plan:has(#m3:checked) [data-for="1"] { display: none; }
+    .p2 .plan:has(#m3:checked) a.btn[data-for="3"] { display: inline-flex; }
+    .pprice .fine { margin-top: 30px; }
+    @media (max-width: 820px) { .p2 { grid-template-columns: minmax(0, 520px); justify-content: center; } .p2 .plan.pro { order: -1; } }
+    @media (max-width: 420px) { .p2 .plan { padding: 0 22px 26px; } .p2 .pjar { height: 280px; margin: 0 -22px; } .p2 .pjar img { height: 254px; right: 10px; } .p2 .pjar p { left: 22px; top: 24px; max-width: 104px; font-size: 13.5px; } .p2 .pjar b { font-size: 31px; } .p2 .nm { flex-wrap: wrap; gap: 10px; } }
+  </style>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap pprice">
+  <header class="head">
+    <span class="eyebrow">Pricing</span>
+    <h1>Look for free. <span class="ac">Pay once to clean.</span></h1>
+    <p class="lede">Seeing what fills your Mac is free. Kipple Pro costs $27 once for one Mac, or $39 once for up to 3 Macs.</p>
+  </header>
+
+  <div class="p2">
+    <div class="plan">
+      <div class="pjar"><p><b>6.4 GB</b>free, and now you know why</p><img src="/assets/pages/jar-explained.webp" alt="A jar full of labeled pebbles: every big thing on an example Mac, with a check mark on what can go" width="720" height="795"></div>
+      <div class="nm">Free</div>
+      <div class="price">$0 <small>forever</small></div>
+      <ul><li>See what fills your Mac, explained</li><li>One AI analysis of folders nobody knows</li><li>New names and folders for your files, as a preview</li><li>Your first 10 sorted files</li><li>Find duplicates</li></ul>
+      <a class="btn btn-line" href="https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg">Download for Mac</a>
+    </div>
+    <div class="plan pro">
+      <div class="pjar"><p><b>47.4 GB</b>free, one click later</p><img src="/assets/pages/jar-cleaned.webp" alt="The same jar after cleaning, with a lot more room at the top" width="720" height="795"></div>
+      <div class="nm">Kipple Pro
+        <span class="seg" role="radiogroup" aria-label="How many Macs"><input type="radio" name="macs" id="m1" checked><label for="m1">1 Mac</label><input type="radio" name="macs" id="m3"><label for="m3">Up to 3 Macs</label></span></div>
+      <div class="price"><span data-for="1">$27</span><span data-for="3">$39</span> <small>once, updates forever</small></div>
+      <ul><li>Everything in Free</li><li>One click to clean what's safe, into the Trash</li><li>Rename and sort without a limit</li><li>New downloads tidied by themselves</li><li>Remove duplicates</li><li><span>300 AI credits<span data-for="3"> for each Mac</span></span></li></ul>
+      <a class="btn btn-ink" data-for="1" href="https://whop.com/checkout/ch_MtsxJn6V5RY6exf/">Buy Kipple Pro</a>
+      <a class="btn btn-ink" data-for="3" href="https://whop.com/checkout/ch_euy5Iwy3jityjNl/">Buy for up to 3 Macs</a>
+    </div>
+  </div>
+  <p class="fine">No subscription · No account · 14 days to get your money back<br>Secure checkout by Whop. Your key comes by email, usually within a minute. The jar shows an example Mac.</p>
+
+  <article class="gbody">
+<h2 id="before-you-buy">Before you buy</h2>
+<dl class="gfacts">
+<div><dt>Will it renew?</dt><dd>No. One payment, nothing to cancel.</dd></div>
+<div><dt>Can it delete something important?</dt><dd>What you remove goes to the Trash. The few things that can't go there ask first.</dd></div>
+<div><dt>Does it send my files anywhere?</dt><dd>Never. <a href="/help/what-kipple-reads-and-sends">What it does send</a> is on one page.</dd></div>
+<div><dt>Will it run on my Mac?</dt><dd>Yes, from macOS 14 Sonoma on, Apple silicon and Intel.</dd></div>
+</dl>
+<h2 id="whats-in-free-and-whats-in-pro">What's in Free and what's in Pro?</h2>
+<div class="gtable"><table><thead><tr><th>What</th><th>Free</th><th>Kipple Pro</th></tr></thead><tbody>
+<tr><th data-th="What">See what fills your Mac, explained</th><td data-th="Free">Included</td><td data-th="Kipple Pro">Included</td></tr>
+<tr><th data-th="What">AI analysis of unknown folders</th><td data-th="Free">One</td><td data-th="Kipple Pro">300 AI credits for each Mac, or your own key</td></tr>
+<tr><th data-th="What">Preview new names and folders</th><td data-th="Free">Included</td><td data-th="Kipple Pro">Included</td></tr>
+<tr><th data-th="What">Rename and sort files</th><td data-th="Free">The first 10</td><td data-th="Kipple Pro">No limit</td></tr>
+<tr><th data-th="What">Find duplicates</th><td data-th="Free">Included</td><td data-th="Kipple Pro">Included</td></tr>
+<tr><th data-th="What">Remove duplicates</th><td data-th="Free" class="num">Not included</td><td data-th="Kipple Pro">Included</td></tr>
+<tr><th data-th="What">Move things to the Trash</th><td data-th="Free" class="num">Not included</td><td data-th="Kipple Pro">Included</td></tr>
+<tr><th data-th="What">Auto-tidy for new downloads</th><td data-th="Free" class="num">Not included</td><td data-th="Kipple Pro">Included</td></tr>
+<tr><th data-th="What">Emergency mode and menu bar</th><td data-th="Free" class="num">Not included</td><td data-th="Kipple Pro">Included</td></tr>
+</tbody></table></div>
+<p>Family is the same as Pro, with one key for up to 3 Macs.</p>
+<h2 id="what-do-mac-cleaners-cost-over-three-years">What do Mac cleaners cost over three years?</h2>
+<p>For one Mac, if you buy today and keep the app. Kipple isn't the cheapest one here.</p>
+<div class="gtable"><table><thead><tr><th>App</th><th>Price</th><th>After 3 years</th><th>Renews</th></tr></thead><tbody>
+<tr><th data-th="App">DaisyDisk <small>Shows what's big, you decide</small></th><td data-th="Price"><a href="https://daisydiskapp.com/support/pricing">$9.99</a> once</td><td data-th="After 3 years" class="num">$9.99</td><td data-th="Renews">No</td></tr>
+<tr><th data-th="App">Mole for Mac <small>Caches, removing apps, disk map</small></th><td data-th="Price"><a href="https://mole.fit/pricing">$19</a> once</td><td data-th="After 3 years" class="num">$19</td><td data-th="Renews">No</td></tr>
+<tr><th data-th="App">BuhoCleaner <small>Caches, removing apps, duplicates</small></th><td data-th="Price"><a href="https://www.drbuho.com/buhocleaner/buy">$25.99</a> once</td><td data-th="After 3 years" class="num">$25.99</td><td data-th="Renews">No</td></tr>
+<tr><th data-th="App">Kipple Pro <small>Explains what's big, cleans, finds duplicates, names and sorts files</small></th><td data-th="Price">$27 once</td><td data-th="After 3 years" class="num"><b>$27</b></td><td data-th="Renews">No</td></tr>
+<tr><th data-th="App">CleanMyMac <small>Caches, removing apps, duplicates, malware scan</small></th><td data-th="Price"><a href="https://cleanmymac.com/blog/cleanmymac-vs-cleanmymac-x">$39.95</a> a year</td><td data-th="After 3 years" class="num">$119.85</td><td data-th="Renews">Yes</td></tr>
+<tr><th data-th="App">MacKeeper <small>Virus scanner, cleaner, VPN, ad blocker</small></th><td data-th="Price"><a href="https://mackeeper.com/pricing">$71.40</a>, then $95.40 a year</td><td data-th="After 3 years" class="num">$262.20</td><td data-th="Renews">Yes</td></tr>
+</tbody><caption>US prices before tax, from the makers' own pages, read December 25 to 28, 2026. CleanMyMac also sells its current version once, for $119.95.</caption></table></div>
+<p><b>Take a cheaper one if</b> you only want a map of your disk (DaisyDisk) or a cleaner that also removes apps completely (Mole, BuhoCleaner). <b>Take Kipple if</b> you want to know what a folder is before you touch it, or if your Downloads folder is the mess. More of them, with their license rules, are in <a href="/guides/mac-cleaner-without-subscription">Mac cleaners without a subscription</a>.</p>
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Does it renew?</summary><p>No. You pay one time. There's no subscription, so there's nothing to cancel.</p></details>
+      <details><summary>Do I pay again for the next big version?</summary><p>No. Every future version of Kipple is included, big ones too.</p></details>
+      <details><summary>What happens when the AI credits are used up?</summary><p>Everything except the AI analysis goes on as before. If you want more analyses, you can use <a href="/help/own-key">your own Anthropic key</a>. 300 credits are about 300 Quick or 23 Deep analyses, and most Macs only need a few.</p></details>
+      <details><summary>Can I get my money back?</summary><p>Yes, within 14 days, from your orders page at Whop or by email to <a href="mailto:hello@kippleclean.app">hello@kippleclean.app</a>. You don't have to give a reason. The key then stops unlocking Pro.</p></details>
+      <details><summary>Can I move it to a new Mac?</summary><p>Yes, as often as you like. Remove the license in Kipple's Settings on the old Mac, then enter the key on the new one. <a href="/help/price-and-license">Here are the steps</a>, also for a Mac you don't have anymore.</p></details>
+      <details><summary>Is there a plan for teams or schools?</summary><p>No. A key covers one Mac, or up to 3 with Family. If you need more, write to <a href="mailto:hello@kippleclean.app">hello@kippleclean.app</a> first.</p></details>
+    </div>
+    <p class="gchecked">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple. Prices checked on <time datetime="2026-12-29">December 29, 2026</time>.</p>
+
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See it on your own Mac</b><p>Looking around is free, with one AI analysis and the first 10 sorted files.</p></div>
+      <a class="btn btn-ink" href="/download">Download free</a>
+    </aside>
+  </article>
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

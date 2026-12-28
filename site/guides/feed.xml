@@ -78,6 +78,13 @@
     <description>Yes, as long as no update is waiting to be installed. The folder holds what macOS unpacked for an update, and it normally disappears when that update is done. So finish the update first, or let Software Update run once. If the folder is still there, open it and move what's inside to the Trash. The empty folder may refuse to go, and that's fine: it takes no space. Don't switch off your Mac's protection for it.</description>
   </item>
   <item>
+    <title>Why is CapCut taking up so much space on my Mac?</title>
+    <link>https://kippleclean.app/guides/capcut-taking-up-space-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/capcut-taking-up-space-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Because CapCut keeps what it downloads and makes: effects, previews, lighter copies of your clips. Open its Settings and clear the cache on two tabs, Draft and Performance. Your projects stay. Don't throw away the CapCut folder in Movies, because your projects are in it. And keep the clips you imported. CapCut normally only points to them, so if you delete one from Downloads, it's missing from your project too.</description>
+  </item>
+  <item>
     <title>How do I change the name Mac screenshots get?</title>
     <link>https://kippleclean.app/guides/change-screenshot-name-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/change-screenshot-name-mac</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/mole-alternatives-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>For a window: Purge. It's free and open source, says why each thing is safe to remove, and moves it to the Trash. For Terminal: mac-cleanup-go, also free, which shows a list first and uses the Trash too. Fresher is the pick for developers who want every item explained. Burrow comes closest to Mole's whole set of tools. We make Kipple, which is here for a different job: files with bad names, and big folders you can't identify.</description>
-  </item>
-  <item>
-    <title>What's a good alternative to OnyX?</title>
-    <link>https://kippleclean.app/guides/onyx-alternatives-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/onyx-alternatives-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>If OnyX is only too much at once, take one of its parts: Maintenance for the cleaning and rebuilding, Deeper for the hidden settings. Both are free and come from the same maker. TinkerTool does hidden settings too, also for free, and can put every one of them back. If you came to OnyX because the disk is full, you need a different kind of app: Purge is free, and Kipple, which we make, explains what's big for $27 once.</description>
   </item>
 </channel>
 </rss>
