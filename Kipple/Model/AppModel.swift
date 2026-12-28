@@ -216,6 +216,9 @@ final class AppModel {
         case done
     }
 
+    /// The level of the analysis that's waiting for its answers (how long that takes depends on it).
+    private(set) var aiAskingLevel: AILevel = .quick
+
     /// Off until the user turns it on (the consent sheet, or Settings › AI analysis).
     var aiEnabled: Bool {
         didSet {
@@ -1511,6 +1514,7 @@ final class AppModel {
         if let ownKey { analyzer = makeOwnKeyAnalyzer(ownKey) } else { analyzer = aiAnalyzer }
 
         // 4. The answers. Once they're in, they're kept even if Cancel came in meanwhile: the analysis was paid for.
+        aiAskingLevel = level
         aiPhase = .asking
         AccessibilityNotification.Announcement("Asking AI about \(digests.count) folder\(digests.count == 1 ? "" : "s").").post()
         let answer: AIAnalysisOutcome

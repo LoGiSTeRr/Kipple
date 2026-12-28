@@ -13,6 +13,8 @@ struct AIAnalysisControl: View {
     /// doesn't recognise. The same button either way.
     let title: String
     @Environment(AppModel.self) private var model
+    /// The answer takes longer than it usually does: say so, so it doesn't look stuck.
+    @State private var slow = false
 
     init(title: String = "AI analysis") {
         self.title = title
@@ -34,6 +36,12 @@ struct AIAnalysisControl: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel("AI analysis")
             .accessibilityValue(status)
+            .task(id: model.aiPhase == .asking) {
+                slow = false
+                guard model.aiPhase == .asking else { return }
+                try? await Task.sleep(for: .seconds(45))
+                if !Task.isCancelled { slow = true }
+            }
         } else {
             Button {
                 model.runAIAnalysis()
@@ -50,7 +58,10 @@ struct AIAnalysisControl: View {
     }
 
     private var status: String {
-        if case .asking = model.aiPhase { return "Asking AI…" }
+        if case .asking = model.aiPhase {
+            // What real answers about 18 folders took: 16 to 20 seconds on Quick, 26 to 31 on Deep.
+            return slow ? "AI is still thinking…" : "Asking AI, about \(model.aiAskingLevel == .deep ? 30 : 20) seconds…"
+        }
         // No scan yet: AI analysis looks at the Mac first (the progress bar above is that look).
         if model.phase == .scanning { return "Looking at your Mac first…" }
         return "Finding folders Kipple doesn't recognise…"
