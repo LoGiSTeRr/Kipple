@@ -27,7 +27,8 @@ one is, whether it comes back by itself, and whether it's safe to remove.
   than the estimate shown before it ran plus a small margin; a failed analysis costs nothing.
 - **Off until the user turns it on.** The first press opens a sheet that says exactly what is sent and asks
   to turn it on. Settings › AI analysis turns it off again.
-- **Results** appear as two groups:
+- **Results** show on the folders' own rows in "Kipple doesn't recognise these" (which then becomes "What AI said"),
+  one list, every folder once. A click opens the details, which are two groups:
   - "Found by AI analysis" (review): folders the AI says are rebuildable or not needed. Nothing is pre-selected;
     the user ticks what goes, and it goes to the Trash with Put Back, like everything else Kipple removes.
   - "AI analysis: keep" (guide only): folders the AI says to keep, or isn't sure about. Explained, never removable
@@ -38,10 +39,12 @@ one is, whether it comes back by itself, and whether it's safe to remove.
 ## Privacy
 
 - Sent when the user presses the button: for up to 20 big folders, a short description: the path with the home
-  folder shown as `~` and the user's name replaced by `<user>` (in paths and file names), whether it is one folder
+  folder shown as `~`, the user's name replaced by `<user>`, email addresses by `<email>` and phone numbers by
+  `<number>` (in paths and file names), whether it is one folder
   or a group of similar folders (with the shared name pattern and how many), size, file and folder counts, the main
   file types (extension and share of the size), the newest and oldest change dates (day only), up to 8 file names
-  from inside, which well-known project files sit in it or above it (`package.json`, `.git`, `Cargo.toml`…), and
+  from inside, which well-known project files sit in it or above it (`package.json`, `.git`, `*.xcodeproj` without
+  the project's name…), and
   whether it is in cloud storage. Plus the license key, the same Mac hash the license check already sends, and the
   app version.
 - Sent while AI analysis is turned on: about once a day, a credit balance check with the license key and the
@@ -83,6 +86,10 @@ one is, whether it comes back by itself, and whether it's safe to remove.
    offered. The Storage list shows them with a lock.
 10. A group is only made of folders that look alike inside (at least half of their names in common, or the same kinds of
     files). Others with the same first word are looked at one by one.
+11. Sentences in an answer with a web address or a command that deletes or downloads something are dropped
+    (`AIVerdict.withoutInstructions`): they could come from a file name, and deleting by hand skips the Trash.
+12. When an answer leaves folders out, the earlier answer about the very same folder (same file number, at most 30 days
+    old) still counts.
 
 ## Architecture
 

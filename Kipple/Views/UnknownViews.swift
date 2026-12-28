@@ -62,8 +62,10 @@ struct UnknownFoldersSection: View {
         }
         return start + " Click one to read more. Nothing goes unless you choose it."
     }
-    /// Something here AI may be asked about.
-    private var canAsk: Bool { AIServices.isOffered && rows.contains { $0.privateApp == nil } }
+    /// Something here AI may be asked about. Not while the search field hides some: AI is asked about all of them.
+    private var canAsk: Bool {
+        AIServices.isOffered && rows.count == model.unknownRows.count && rows.contains { $0.privateApp == nil }
+    }
 
     var body: some View {
         if !rows.isEmpty {

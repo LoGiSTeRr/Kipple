@@ -11,6 +11,21 @@ public struct AIAnalysisRecord: Codable, Sendable, Equatable {
         self.candidates = candidates
         self.verdicts = verdicts
     }
+
+    /// What this analysis said about these folders, under their new ids: only for the very same folders, not for one
+    /// made again under the same name.
+    public func answers(for folders: [SpaceCandidate]) -> [AIVerdict] {
+        folders.compactMap { folder in
+            guard !folder.memberIdentities.isEmpty,
+                  let same = candidates.first(where: {
+                      $0.kind == folder.kind && $0.url == folder.url && $0.members == folder.members
+                          && $0.memberIdentities == folder.memberIdentities
+                  }),
+                  var verdict = verdicts.first(where: { $0.id == same.id }) else { return nil }
+            verdict.id = folder.id
+            return verdict
+        }
+    }
 }
 
 /// Application Support/Kipple/ai-analysis.json. Members that no longer exist are dropped by `AIFindings.build`.

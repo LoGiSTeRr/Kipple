@@ -8,6 +8,8 @@ struct CulpritDetailView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var selection: Set<String> = []
+    /// Opened by dragging a pebble onto the bin: what was in it is ticked.
+    @State private var dragged = false
 
     private var culprit: Culprit { result.culprit }
     /// Found by AI analysis (or AI analysis: keep): the AI's words per folder, grouped, and a footnote.
@@ -41,6 +43,7 @@ struct CulpritDetailView: View {
             // Dragged from the jar: exactly what was in that pebble. Otherwise what Kipple suggests.
             if let chosen = model.takeDetailPreselection() {
                 selection = tickable.intersection(chosen)
+                dragged = !selection.isEmpty
             } else {
                 selection = Set(result.items.filter(\.isSuggested).map(\.id))
             }
@@ -155,7 +158,8 @@ struct CulpritDetailView: View {
         if isAI {
             if culprit.risk == .review {
                 return [Fact("hand.point.up.left.fill", "You pick what goes", tint: Paper.amber),
-                        Fact("circle", "Nothing is ticked for you", tint: Paper.amber),
+                        dragged ? Fact("checkmark.circle", "Ticked: what you dragged", tint: Paper.amber)
+                            : Fact("circle", "Nothing is ticked for you", tint: Paper.amber),
                         Fact("trash.fill", "Goes to the Trash first"),
                         Fact("arrow.uturn.backward", "Put Back any time")]
             }
@@ -621,6 +625,7 @@ struct FixConfirmationView: View {
     private var subtitle: String {
         if isEmptyTrash { return "Deleted for good. This gives the space back." }
         if isPermanent { return "This can't be undone." }
+        if plans.contains(where: { AppModel.isAI($0.culprit) }) { return "AI can be wrong. Read the names below first." }
         return "Every item is listed below."
     }
 

@@ -1550,7 +1550,15 @@ final class AppModel {
                               ownKey: ownKey != nil)
 
         // 5. The safety rules (what may become removable), then 6. into the list, the jar and the path guard.
-        let record = AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: answer.verdicts)
+        var verdicts = answer.verdicts.map(\.withoutInstructions)
+        // No answer for some this time: what AI said about the very same folders before still counts.
+        let answered = Set(verdicts.map(\.id))
+        let unanswered = candidates.filter { !answered.contains($0.id) }
+        if !unanswered.isEmpty, let earlier = aiStore.load(),
+           Date().timeIntervalSince(earlier.analyzedAt) <= Self.aiRecordLifetime {
+            verdicts += earlier.answers(for: unanswered)
+        }
+        let record = AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: verdicts)
         let findings = await Task.detached(priority: .userInitiated) {
             AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
         }.value

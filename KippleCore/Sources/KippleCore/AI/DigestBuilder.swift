@@ -169,7 +169,14 @@ public enum DigestBuilder {
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
     }
 
-    /// Home → "~", then every occurrence of a name (≥ 3 characters, any case, inside words too) → "<user>".
+    /// An address like anna@example.com. Not "icon@2x.png" or "lodash@4.17.21": what follows the @ starts with a letter
+    /// (or is one of the all-number mail services).
+    static let emailPattern = #"[\p{L}\p{N}._%+-]+@(?:(?=\p{L})[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*|\p{N}+)\.\p{L}{2,}"#
+    /// A phone number with its country code: +994 50 123 45 67.
+    static let phonePattern = #"\+\d[\d ().-]{7,}\d"#
+
+    /// Home → "~", then every occurrence of a name (≥ 3 characters, any case, with or without its accents, inside words
+    /// too) → "<user>", email addresses → "<email>", phone numbers → "<number>".
     public static func redact(_ path: String, home: URL, names: [String]) -> String {
         var out = path
         let homePaths = PathKey.variants(of: home.standardizedFileURL.path)
@@ -180,13 +187,25 @@ public enum DigestBuilder {
             if out == h { out = "~"; break }
             if out.hasPrefix(h + "/") { out = "~" + out.dropFirst(h.count); break }
         }
-        // One pass over all names, longest first, so "<user>" itself is never matched again.
-        let usable = names.filter { $0.count >= 3 }.sorted { $0.count > $1.count }
-        guard !usable.isEmpty else { return out }
-        let pattern = usable.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return out }
-        let range = NSRange(out.startIndex..<out.endIndex, in: out)
-        return regex.stringByReplacingMatches(in: out, options: [], range: range, withTemplate: "<user>")
+        // "é" can be one character or an "e" with an accent after it; both look the same, so both have to match.
+        out = out.precomposedStringWithCanonicalMapping
+        let usable = Set(names.flatMap {
+            [$0.precomposedStringWithCanonicalMapping, $0.folding(options: .diacriticInsensitive, locale: nil)]
+        }).filter { $0.count >= 3 }.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+        // One pass over everything, longest name first, so what was put in is never matched again.
+        let anyName = usable.isEmpty ? #"[^\s\S]"# : usable.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+        guard let regex = try? NSRegularExpression(pattern: "(\(emailPattern))|(\(anyName))|(\(phonePattern))",
+                                                   options: [.caseInsensitive]) else { return out }
+        let text = out as NSString
+        var clean = ""
+        var end = 0
+        for match in regex.matches(in: out, options: [], range: NSRange(location: 0, length: text.length)) {
+            clean += text.substring(with: NSRange(location: end, length: match.range.location - end))
+            clean += match.range(at: 1).location != NSNotFound ? "<email>"
+                : match.range(at: 2).location != NSNotFound ? "<user>" : "<number>"
+            end = match.range.location + match.range.length
+        }
+        return clean + text.substring(from: end)
     }
 
     public static func digest(for candidate: SpaceCandidate,

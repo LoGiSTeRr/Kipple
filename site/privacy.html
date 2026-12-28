@@ -112,9 +112,14 @@
       address, and your Mac's hardware ID.</li>
     <li><b>Where it goes.</b> To Kipple's license server (on Cloudflare), which checks your key and passes only the
       folder descriptions to <a href="https://www.anthropic.com">Anthropic</a>'s Claude API, then sends the answers
-      back to your Mac. Anthropic processes the descriptions on Kipple's behalf, as our processor.</li>
-    <li><b>What's kept.</b> The license server keeps only your license's AI credits: how many were used and bought, and
-      which credit codes were redeemed. It never logs the descriptions or the answers. The answers are saved on your
+      back to your Mac. Anthropic processes the descriptions on Kipple's behalf, as our processor. By its own rules,
+      Anthropic <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">deletes
+      them within 30 days</a> (later if its systems flag misuse or the law requires it), and
+      <a href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training">doesn't train its
+      models on them</a>.</li>
+    <li><b>What's kept.</b> The license server keeps only what your license's AI credits need: how many were used and
+      bought, the last 20 changes with their time, how many analyses ran today (there's a daily limit), and which
+      credit codes were redeemed. It never logs the descriptions or the answers. The answers are saved on your
       Mac (see above).</li>
     <li><b>With your own Anthropic API key.</b> If you add one in Settings, the descriptions go from your Mac straight
       to Anthropic, under your own Anthropic account and its terms, and Kipple's license server isn't involved in the
