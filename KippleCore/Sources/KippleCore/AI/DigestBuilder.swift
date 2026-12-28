@@ -145,11 +145,18 @@ public enum DigestBuilder {
         "ProjectSettings", "project.godot",
     ]
 
-    /// Markers matched by their ending: Xcode projects and workspaces.
+    /// Markers matched by their ending: Xcode projects and workspaces, Unreal projects. Described by the ending alone
+    /// ("*.xcodeproj"): the name in front is the user's project, and says nothing about what a folder is.
     static let markerSuffixes = [".xcodeproj", ".xcworkspace", ".uproject"]
 
     static func isMarker(_ name: String) -> Bool {
-        markerNames.contains(name) || markerSuffixes.contains { name.hasSuffix($0) && name.count > $0.count }
+        markerName(name) != nil
+    }
+
+    /// How a project file is described: a well-known name as it is, "Acme Secret.xcodeproj" as "*.xcodeproj".
+    static func markerName(_ name: String) -> String? {
+        if markerNames.contains(name) { return name }
+        return markerSuffixes.first { name.hasSuffix($0) && name.count > $0.count }.map { "*" + $0 }
     }
 
     /// The user's short name and the parts of their full name of at least 3 characters.
@@ -276,7 +283,7 @@ public enum DigestBuilder {
     /// Marker names directly in a folder, sorted. Info.plist only for app bundles (Contents/Info.plist).
     static func listNames(_ dir: URL) -> [String] {
         guard let names = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return [] }
-        var found = names.filter(isMarker).sorted()
+        var found = Array(Set(names.compactMap(markerName))).sorted()
         if dir.pathExtension.lowercased() == "app",
            PathPattern.probe(dir.appendingPathComponent("Contents/Info.plist").path) == .exists {
             found.append("Info.plist")

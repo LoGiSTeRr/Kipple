@@ -211,6 +211,21 @@ final class DigestBuilderTests: XCTestCase {
         XCTAssertTrue(DigestBuilder.isMarker(".git"))
         XCTAssertFalse(DigestBuilder.isMarker(".xcodeproj"))
         XCTAssertFalse(DigestBuilder.isMarker("notes.txt"))
+        XCTAssertEqual(DigestBuilder.markerName("Cargo.toml"), "Cargo.toml")
+        XCTAssertEqual(DigestBuilder.markerName("Acme Secret.xcworkspace"), "*.xcworkspace")
+        XCTAssertNil(DigestBuilder.markerName(".xcworkspace"))
+    }
+
+    func testAProjectsOwnNameIsNeverInTheMarkers() throws {
+        let home = try TempHome()
+        try home.makeFile("Work/app/build/out.o", bytes: 100_000)
+        try home.makeFile("Work/app/Acme Secret.xcodeproj/project.pbxproj", bytes: 10)
+        try home.makeFile("Work/app/Acme Secret 2.xcodeproj/project.pbxproj", bytes: 10)
+        try home.makeFile("Work/app/Podfile", bytes: 10)
+        let build = home.path("Work/app/build")
+        let candidate = SpaceCandidate(id: "c1", kind: .folder, url: build, members: [build], bytes: 100_000)
+        let d = DigestBuilder.digest(for: candidate, home: home.url, names: [])
+        XCTAssertEqual(d.markers, ["../*.xcodeproj", "../Podfile"])
     }
 }
 

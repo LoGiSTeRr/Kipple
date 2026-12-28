@@ -309,7 +309,13 @@ enum FlowTests {
             return
         }
         check(true, "Found by AI analysis is in the list (\(shown.items.count) folders, \(shown.totalBytes.byteString))")
-        check(model.aiResults.count == findings.results.count, "the AI analysis section shows \(model.aiResults.count) group(s)")
+        check(model.aiResults.count == findings.results.count, "the list holds \(model.aiResults.count) group(s) of AI answers")
+        // With or without a search since: every answer has its place in the one list.
+        let answeredPaths = model.aiResults.flatMap(\.items).compactMap(\.url).map(norm)
+        let onRows = model.unknownRows.flatMap(\.members).map(norm)
+        check(!answeredPaths.isEmpty && answeredPaths.allSatisfy { path in onRows.filter { $0 == path }.count == 1 },
+              "every folder AI answered for is on one row, once (\(model.unknownRows.count) rows)")
+        check(model.unknownRows.allSatisfy { $0.aiCulpritID != nil && $0.ai?.verdict != nil }, "…with what AI called it")
         check(!model.safeCleanPlans.contains { AppModel.isAI($0.culprit) } && !model.emergencyPlans.contains { AppModel.isAI($0.culprit) },
               "AI findings are never part of Clean up or emergency mode")
         check(model.aiInfo(for: shown.items[0])?.verdict != nil, "the detail sheet knows what the AI said about each folder")
@@ -386,6 +392,7 @@ enum FlowTests {
         check(model.aiStore.save(old), "an analysis from 31 days ago is saved")
         let expired = await afterNewScan()
         check(expired.isEmpty, "one older than 30 days doesn't come back")
+        check(model.unknownRows.allSatisfy { $0.ai == nil }, "…on no row either")
         check(!fm.fileExists(atPath: storeURL.path), "…and its saved file is gone")
         model.aiStore = AIAnalysisStore()
 
@@ -444,7 +451,7 @@ enum FlowTests {
     }
 
     /// Pro presses "Ask AI about these": the folders on screen go to the (fake) server, and the answers come back
-    /// onto the same rows and into AI analysis's section.
+    /// onto the same rows.
     private static func askAIFlow(_ model: AppModel, base: ScanReport, disk: DiskInfo, home: URL, root: URL, out: URL) async {
         lines += ["", "## Ask AI about these: the list's folders to the fake server, the answers back on the rows"]
         model.loadPreview(report: base, disk: disk, license: .pro(licensee: "Flow test"), phase: .finished,
@@ -473,7 +480,8 @@ enum FlowTests {
         check(model.aiCredits?.remaining == 300 - quickCost && model.aiLastRun?.charged == quickCost
               && model.aiLastRun?.ownKey == false,
               "the balance and the list's line show what it cost (\(model.aiLastRun?.line ?? "no line"))")
-        check(model.result(id: AIFindings.reviewCulpritID) != nil, "the answers are in AI analysis's section")
+        check(model.result(id: AIFindings.reviewCulpritID) != nil, "the answers are in the list")
+        check(model.unknownRows.count == listed, "…on the same rows, none twice (\(model.unknownRows.count) of \(listed))")
         let bundles = model.unknownRows.first(where: \.isGroup)
         check(bundles?.ai?.verdict?.title == "Remotion render bundles", "the bundles' row now says what AI called them")
         check(bundles?.aiCulpritID == AIFindings.reviewCulpritID, "…and leads to Found by AI analysis, where you choose")

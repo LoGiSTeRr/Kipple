@@ -1005,7 +1005,7 @@ struct LicenseView: View {
             // The small print sits under both cards, where it has room (inside the card it spilled out).
             if !model.isPro, model.purchaseURL != nil {
                 VStack(spacing: 3) {
-                    Text("One Mac · Secure checkout by Whop · 14-day refund · Your key arrives by email from Daniel within a minute: paste it below.")
+                    Text("One Mac · Secure checkout by Whop · 14-day refund · Your key arrives by email within a minute")
                         .font(.caption).foregroundStyle(Paper.muted)
                     if let family = model.familyPurchaseURL {
                         Button("Several Macs at home? Kipple Pro Family: up to 3 Macs for $39") { openURL(family) }

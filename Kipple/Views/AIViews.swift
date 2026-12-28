@@ -876,43 +876,6 @@ struct OwnKeyStatusLine: View {
     }
 }
 
-// MARK: - The list
-
-/// "AI analysis" under the other sections: what was found and what to keep, each a row like any space hog.
-struct AIResultsSection: View {
-    let results: [CulpritResult]
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        if !results.isEmpty {
-            let total = results.reduce(Int64(0)) { $0 + $1.totalBytes }
-            let largest = results.map(\.totalBytes).max() ?? 1
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(title: "AI analysis", subtitle: subtitle, trailing: total > 0 ? total.byteString : nil,
-                              tint: CulpritCategory.aiAnalysis.color, symbol: "sparkles")
-                VStack(spacing: 0) {
-                    ForEach(results) { result in
-                        CulpritRow(result: result, largest: largest)
-                        if result.id != results.last?.id {
-                            Divider().padding(.leading, 70)
-                        }
-                    }
-                }
-                .card(padding: 0)
-            }
-        }
-    }
-
-    private var subtitle: String {
-        let analyzed = model.aiAnalyzedAt.map { " Analyzed \($0.formatted(date: .long, time: .omitted))." } ?? ""
-        // Right after an analysis: what it cost ("Used 1 credit · 286 left").
-        let when = analyzed + (model.aiLastRun.map { " \($0.line)." } ?? "")
-        // Right under "Kipple doesn't recognise these": the answers read as the next part of that story.
-        if !model.unknownRows.isEmpty { return "The folders above, sorted into what can go and what to keep.\(when) You pick what goes." }
-        return "Big folders Kipple doesn't recognise, explained by AI.\(when) You pick what goes."
-    }
-}
-
 // MARK: - The detail sheet
 
 /// What the AI said about a folder, in two or three words.

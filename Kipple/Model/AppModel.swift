@@ -69,17 +69,20 @@ enum OwnKeyStatus: Equatable {
     case failed(String)
 }
 
-/// What the last analysis cost, for the line under AI analysis's section.
+/// What the last analysis cost, for the list's last row and the detail sheet.
 struct AIRunCost: Equatable {
     var charged: Int
     /// Credits left after it (nil with the user's own key).
     var remaining: Int?
     var ownKey: Bool
 
+    /// "Used 1 credit", or "Used your own key" (where the balance is right beside it).
+    var used: String { ownKey ? "Used your own key" : "Used \(CreditsText.count(charged))" }
+
     /// "Used 1 credit · 286 left", or "Used your own key".
     var line: String {
-        if ownKey { return "Used your own key" }
-        return "Used \(CreditsText.count(charged))" + (remaining.map { " · \($0.formatted()) left" } ?? "")
+        if ownKey { return used }
+        return used + (remaining.map { " · \($0.formatted()) left" } ?? "")
     }
 }
 
@@ -411,7 +414,8 @@ final class AppModel {
     private(set) var hiddenByFullDiskAccess: [CulpritResult] = []
     private(set) var safeResults: [CulpritResult] = []
     private(set) var reviewResults: [CulpritResult] = []
-    /// What AI analysis found ("Found by AI analysis", then "AI analysis: keep"). Also in the lists above, by risk.
+    /// What AI analysis found ("Found by AI analysis", then "AI analysis: keep"). Also in the lists above, by risk. On
+    /// the Storage screen each folder shows once, on its row in "Kipple doesn't recognise these" (`unknownRows`).
     private(set) var aiResults: [CulpritResult] = []
 
     private func derive() {
@@ -429,12 +433,10 @@ final class AppModel {
     }
 
     /// The rows of "Kipple doesn't recognise these": the last search's folders, without what was cleaned since,
-    /// each with what AI analysis said about it (and where its answer sits in the list).
+    /// each with what AI analysis said about it (and where its answer sits in the list). A folder AI answered for that
+    /// the last search didn't list (it shrank below the list's size, or the search is still running) gets a row too, so
+    /// this one list always has every answer.
     private func deriveUnknown() {
-        guard !unknownFolders.isEmpty else {
-            if !unknownRows.isEmpty { unknownRows = [] }
-            return
-        }
         var holder: [String: String] = [:]
         for result in aiResults {
             for item in result.items {
@@ -463,7 +465,49 @@ final class AppModel {
             rows.append(UnknownFolderRow(candidate: candidate, members: members, bytes: max(0, candidate.bytes - gone),
                                          ai: info, aiCulpritID: culpritID, privateApp: PrivatePlaces.name(for: candidate.url)))
         }
+        let others = answeredRows(besides: rows)
+        if !others.isEmpty { rows = (rows + others).sorted { $0.bytes > $1.bytes } }
         if rows != unknownRows { unknownRows = rows }
+    }
+
+    /// Rows for AI's answers about folders none of these rows holds: one per folder or look-alike group it was asked about.
+    private func answeredRows(besides rows: [UnknownFolderRow]) -> [UnknownFolderRow] {
+        guard !aiResults.isEmpty else { return [] }
+        let listed = Set(rows.flatMap { $0.members.map { Self.normalizedPath($0) } })
+        var order: [String] = []
+        var gathered: [String: [(item: ScanItem, url: URL, culpritID: String)]] = [:]
+        var alreadyListed: Set<String> = []
+        for result in aiResults {
+            for item in result.items {
+                guard let url = item.url else { continue }
+                let path = Self.normalizedPath(url)
+                let key = aiItemInfo[path]?.candidateID ?? path
+                // Part of a group that has its row: that row opens the answer for all of it.
+                if listed.contains(path) { alreadyListed.insert(key) }
+                if gathered[key] == nil { order.append(key) }
+                gathered[key, default: []].append((item, url, result.id))
+            }
+        }
+        return order.compactMap { key in
+            guard !alreadyListed.contains(key), let found = gathered[key], let first = found.first else { return nil }
+            let info = aiItemInfo[Self.normalizedPath(first.url)]
+            let isGroup = info?.pattern != nil
+            let candidate = SpaceCandidate(id: "ai:" + key, kind: isGroup ? .group : .folder,
+                                           url: isGroup ? first.url.deletingLastPathComponent() : first.url,
+                                           members: found.map { $0.url }, pattern: info?.pattern,
+                                           bytes: found.reduce(Int64(0)) { $0 + $1.item.bytes },
+                                           newestModification: found.compactMap { $0.item.modified }.max(),
+                                           memberBytes: found.map { $0.item.bytes })
+            let choosable = found.contains { $0.culpritID == AIFindings.reviewCulpritID }
+            return UnknownFolderRow(candidate: candidate, members: candidate.members, bytes: candidate.bytes, ai: info,
+                                    aiCulpritID: choosable ? AIFindings.reviewCulpritID : first.culpritID)
+        }
+    }
+
+    /// The short privacy line under a scan. With AI analysis on, folder descriptions do go out (never files), so
+    /// "nothing" would be wrong.
+    var privacyLine: String {
+        AIServices.isOffered && aiEnabled ? "Your files stay on your Mac." : "Nothing leaves your Mac."
     }
 
     /// Rows nothing explains yet: no AI answer in the list for them. These are part of the grey "Everything else".

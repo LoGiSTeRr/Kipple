@@ -24,6 +24,7 @@ struct MainView: View {
             r.candidate.url.path.localizedCaseInsensitiveContains(q)
                 || (r.candidate.pattern ?? "").localizedCaseInsensitiveContains(q)
                 || (r.ai?.verdict?.title ?? "").localizedCaseInsensitiveContains(q)
+                || r.members.contains { $0.lastPathComponent.localizedCaseInsensitiveContains(q) }
         }
     }
     @Environment(\.openWindow) private var openWindow
@@ -55,14 +56,14 @@ struct MainView: View {
                             }
                             RiskSection(risk: .safe, results: matching(model.safeResults.filter { $0.culprit.id != PebbleBuilder.trashCulpritID }))
                             .id("section-safe")
-                            // AI analysis has a section of its own, so its answers read as AI's, not the catalog's.
+                            // AI's answers have their place in the list of folders Kipple doesn't recognise, so they
+                            // read as AI's, not the catalog's.
                             RiskSection(risk: .review, results: matching(model.reviewResults.filter { !AppModel.isAI($0.culprit) }))
                                 .id("section-review")
                             RiskSection(risk: .guideOnly, results: matching(model.guideResults.filter { !AppModel.isAI($0.culprit) }))
                                 .id("section-guide")
-                            // One story under the catalog: the big folders Kipple doesn't recognise, then what AI said.
+                            // Under the catalog: the big folders Kipple doesn't recognise, each with what AI said.
                             UnknownFoldersSection(rows: matchingFolders(model.unknownRows)).id("section-unknown")
-                            AIResultsSection(results: matching(model.aiResults)).id("section-ai")
                             UnexplainedCard().id("section-system")
                             ScanFooter(report: report)
                         }
@@ -439,11 +440,12 @@ struct UnexplainedCard: View {
 
 struct ScanFooter: View {
     let report: ScanReport
+    @Environment(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         HStack {
-            Text("\(report.fullDiskAccess ? "Looked at everything" : "Looked everywhere macOS allows") in \(max(1, Int(report.duration.rounded()))) second\(max(1, Int(report.duration.rounded())) == 1 ? "" : "s"), \(report.finishedAt.formatted(date: .omitted, time: .shortened)). Nothing leaves your Mac.")
+            Text("\(report.fullDiskAccess ? "Looked at everything" : "Looked everywhere macOS allows") in \(max(1, Int(report.duration.rounded()))) second\(max(1, Int(report.duration.rounded())) == 1 ? "" : "s"), \(report.finishedAt.formatted(date: .omitted, time: .shortened)). \(model.privacyLine)")
             Spacer()
             Button("Removal Log") { openWindow(id: WindowID.log) }
                 .buttonStyle(.plain).foregroundStyle(Paper.accent)
