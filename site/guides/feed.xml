@@ -8,6 +8,13 @@
   <language>en-us</language>
   <lastBuildDate>Tue, 29 Dec 2026 00:00:00 GMT</lastBuildDate>
   <item>
+    <title>Why is Android Studio taking up so much space on my Mac?</title>
+    <link>https://kippleclean.app/guides/android-studio-emulator-storage-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/android-studio-emulator-storage-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Because every simulated phone, Android version and tool stays until you remove it. The phones grow while you use them, and often take the most. Delete the ones you don't start anymore in Device Manager, then old versions in the SDK Manager. You can download or make all of that again, but not what you had inside a phone. Before you delete anything by hand, look for files ending in .jks or .keystore. One of them may be the only key to your app.</description>
+  </item>
+  <item>
     <title>Which app can clear System Data on a Mac?</title>
     <link>https://kippleclean.app/guides/app-to-clear-system-data-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/app-to-clear-system-data-mac</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/sparkle-review-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>For a few people, yes: if you have years of mixed files, want an AI to make up the folders, and don't mind that it reads them in the cloud. Then take the $179 lifetime plan, because two years of the yearly one cost $238. For Downloads alone it's too much. We haven't used Sparkle, the AI organizer from Every. This is from its checkout, help and terms, and from two users who wrote about it. We make Kipple, a rival.</description>
-  </item>
-  <item>
-    <title>How do I rename a lot of photos at once on a Mac?</title>
-    <link>https://kippleclean.app/guides/batch-rename-photos-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/batch-rename-photos-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Select the photos in Finder, Control-click one of them and choose Rename. You can number them, add a word, or swap one piece of text for another. If you don't like the result, Command-Z brings every old name back. Leave Name and Date alone, though: it writes the moment you rename them, not the day they were taken. For the real date you need ExifTool, which is free, or an app that reads it from the photo.</description>
   </item>
 </channel>
 </rss>

@@ -1,0 +1,105 @@
+<!--
+{
+  "title": "Android Studio Taking Up Space on a Mac? What Can Go",
+  "h1": "Why is Android Studio taking up so much space <span class=\"ac\">on my Mac?</span>",
+  "description": "Simulated phones, old Android versions, tools and caches: what each one costs you, how to delete it, and the one small file you can't replace.",
+  "cluster": "developer",
+  "pillar": false,
+  "order": 10,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Because every simulated phone, Android version and tool stays until you remove it. The phones grow while you use them, and often take the most. Delete the ones you don't start anymore in Device Manager, then old versions in the SDK Manager. You can download or make all of that again, but not what you had inside a phone. Before you delete anything by hand, look for files ending in .jks or .keystore. One of them may be the only key to your app.",
+  "facts": [
+    ["Simulated phones", "<code>~/.android/avd</code>. One developer had 66 GB there"],
+    ["Android versions and tools", "<code>~/Library/Android/sdk</code>, 15.5 GB on a test Mac"],
+    ["Comes back", "Versions and tools, as a download"],
+    ["Doesn't come back", "Apps and data inside a phone, your signing key"]
+  ],
+  "card": "Where Android Studio puts its gigabytes on a Mac, what you lose with each part, and why a file of a few kilobytes matters more than all of them.",
+  "faq": [
+    { "q": "Does the space come back if I delete Android Studio?", "a": "Only the space of the app itself. The SDK, the simulated phones, Gradle's downloads and <a href=\"https://developer.android.com/studio/troubleshoot#directories\">Studio's own folders</a> are all outside the app and stay. If you're done with Android for good, look for your signing keys first, then remove those folders too." },
+    { "q": "Why does the emulator say there isn't enough disk space?", "a": "It wants <a href=\"https://developer.android.com/studio/run/emulator-troubleshooting#disk-space\">at least 5 GB free</a> and doesn't start below that. Google asks for <a href=\"https://developer.android.com/studio/install\">16 GB free</a> to work with Android Studio and the emulator. Delete a phone or an old Android version first." },
+    { "q": "Can I move the simulated phones to an external disk?", "a": "Yes. Google has a setting for it, the variable <a href=\"https://developer.android.com/tools/variables\"><code>ANDROID_AVD_HOME</code></a>, and names a full disk as the reason. There are two catches. Next to each phone is a small .ini file with the old path in it, which you have to change. And Android Studio doesn't see the variable when you start it from the Dock. <a href=\"https://dev.to/oscherler/move-android-studio-virtual-devices-on-a-mac-5ej5\">One developer describes how to solve both</a>. We haven't tried it." }
+  ],
+  "related": ["what-can-developers-delete-on-mac", "clear-npm-pip-gradle-caches-mac", "how-to-delete-old-ios-simulators", "is-it-safe-to-delete-caches-on-mac"],
+  "checked": "On December 29, 2026, we read Google's pages about simulated phones, snapshots, the emulator's files, the SDK Manager, signing keys, folders and variables, Google's list of downloads with their sizes, and Google Play's help on lost keys. The name of the command for old folders comes from Android Studio's source code. The sizes of the SDK were measured on a rented test Mac with macOS 15.8 on December 23, a build machine without any simulated phone. The sizes of phones come from the two developers linked. We haven't deleted a phone, a snapshot or an Android version ourselves, so we can't say how much each one gives back.",
+  "cta": { "h": "Not sure Android is the big one?", "p": "Kipple shows what fills your Mac, with Android's system images and Gradle's downloads in the list, and says what you'd lose. Looking is free." }
+}
+-->
+<h2 id="where">What is taking up the space?</h2>
+<p>Usually the simulated phones, and after them the SDK, Google's collection of Android versions and tools. This shows both, with Gradle and Studio's caches, and the biggest at the bottom. It only reads:</p>
+<pre><code>du -d 1 -h ~/.android/avd ~/Library/Android/sdk ~/.gradle ~/Library/Caches/Google 2>/dev/null | sort -h</code></pre>
+<p>You won't find <code>~/.android</code> in Finder unless you press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>.</kbd> first, because names that start with a dot are hidden.</p>
+<div class="gtable"><table>
+<thead><tr><th>What</th><th>How big</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th>Simulated phones<br><code>~/.android/avd</code></th><td><a href="https://thoughtbot.com/blog/how-i-saved-100-gb-of-disk-space-on-my-mac">66 GB on one developer's Mac</a>, 45 GB of it a single phone</td><td><span class="v v-care">Your call</span> You can make a new one. The apps and data inside are gone</td></tr>
+<tr><th>System images: one whole Android per version<br><code>sdk/system-images</code></th><td>A download of <a href="https://dl.google.com/android/repository/sys-img/google_apis_playstore/sys-img2-4.xml">1.9 GB for Android 16</a>, larger once unpacked. The same developer saw 5 to 10 GB each</td><td><span class="v v-care">Your call</span> Downloads again. Until then, phones that use it can't start</td></tr>
+<tr><th>NDK, for code in C and C++<br><code>sdk/ndk</code></th><td>8.9 GB on our test Mac, over half of the SDK</td><td><span class="v v-care">Your call</span> Old versions pile up here. A project that needs one gets it back</td></tr>
+<tr><th>Platforms and build tools<br><code>sdk/platforms</code>, <code>sdk/build-tools</code></th><td>2.9 GB and 1 GB on our test Mac</td><td><span class="v v-safe">Safe</span> for versions your projects don't use. They download again</td></tr>
+<tr><th>Gradle's downloads<br><code>~/.gradle</code></th><td>Grows with every project</td><td><span class="v v-care">Your call</span> <a href="/guides/clear-npm-pip-gradle-caches-mac#gradle">What to clear and what to keep in there</a></td></tr>
+<tr><th>Folders of old Android Studio versions<br>in <code>~/Library</code></th><td>Differs a lot</td><td><span class="v v-safe">Safe</span> once you don't use that version. <a href="#studio">Studio finds them itself</a></td></tr>
+<tr><th>Signing keys<br><code>.jks</code>, <code>.keystore</code></th><td>A few KB</td><td><span class="v v-keep">Leave it</span> <a href="#keys">Read this first</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="keys">What must I never delete?</h2>
+<p>The key you sign your app with. It's in a small file ending in <code>.jks</code> or <code>.keystore</code>, and you chose its place yourself when you made it. It can be in the project, in Documents, or in <code>~/.android</code> next to the big folder you want to clear.</p>
+<p>What happens without it depends on who else has the key:</p>
+<ul>
+<li><b>Your app is in Google Play with Play App Signing.</b> That includes every app added since August 2021. Google has the real key, and yours is only for uploading. <a href="https://support.google.com/googleplay/android-developer/answer/9842756">Google can reset that one</a> if you lose it.</li>
+<li><b>You manage the key yourself.</b> That's an older app without Play App Signing, or one you give out some other way. Then <a href="https://developer.android.com/studio/publish/app-signing#opt-out">Google can't get it back for you, and you can't publish updates anymore</a>.</li>
+</ul>
+<p class="gnote gwarn">Find your keys before you delete a folder by hand. This only lists them:</p>
+<pre><code>find ~ \( -name "*.jks" -o -name "*.keystore" \) -not -path "*/node_modules/*" 2>/dev/null</code></pre>
+<p>macOS may ask whether Terminal can look into Documents or Downloads. Copy what you find to a safe place that isn't this Mac, along with its passwords. The file is useless without them.</p>
+<p><code>debug.keystore</code> is the exception. Android Studio makes it for testing and <a href="https://developer.android.com/studio/publish/app-signing#debug-mode">makes a new one if it's gone</a>. The new one has another fingerprint, though. If you registered the old one with a service, such as Google sign-in or Maps, you have to register again, and a phone with a test version of your app <a href="https://developer.android.com/studio/publish/app-signing#considerations">won't take a new one over it</a>. So there's no reason to delete it.</p>
+
+<h2 id="phones">Which simulated phones can I delete?</h2>
+<p>Every one you don't start anymore, as long as nothing inside is your only copy. Do it in Android Studio, not in Finder:</p>
+<ol>
+<li>Choose <b>Tools › Device Manager</b>.</li>
+<li>Next to a phone, open the menu with the three dots. <b>Show on Disk</b> takes you to its folder, so you can see how big it is.</li>
+<li><a href="https://developer.android.com/studio/run/managing-avds">Choose <b>Delete</b></a> to remove the phone, or <b>Wipe Data</b> to keep it and empty it.</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>What you do</th><th>What's gone</th><th>What stays</th></tr></thead>
+<tbody>
+<tr><th>Delete a snapshot</th><td>One saved moment, which you'd go back to</td><td>The phone with its apps and data</td></tr>
+<tr><th>Wipe Data</th><td>All apps, sign-ins and files in the phone</td><td>The phone, like new. A simulated SD card <a href="https://developer.android.com/studio/run/emulator-commandline">keeps its files</a></td></tr>
+<tr><th>Delete</th><td>The phone and everything in it</td><td><b>The Android version it ran on.</b> That's <a href="#sdk">a separate step</a></td></tr>
+</tbody>
+</table></div>
+<p>Wiping helps most with a phone you've used for years. For the developer with the 45 GB phone, <a href="https://thoughtbot.com/blog/how-i-saved-100-gb-of-disk-space-on-my-mac">10 GB were left after it</a>.</p>
+<h3 id="snapshots">What are snapshots, and do I need them?</h3>
+<p>A snapshot is the phone's whole state at one moment. By default the emulator <a href="https://developer.android.com/studio/run/emulator-snapshots">saves one for each phone every time you close it</a>, so that it starts up to ten times faster. That's called Quick Boot. It keeps only the latest, but any you save by hand stay until you delete them.</p>
+<p>To look, start the phone and open <b>Snapshots</b> in the emulator's toolbar. Click one you don't need and then the trash can below. If you'd rather have the space than the speed, open the Settings tab there and set <b>Auto-save current state to Quickboot</b> to <b>No</b>. It counts only for that phone.</p>
+
+<h2 id="sdk">How do I remove old Android versions and tools?</h2>
+<p>In the SDK Manager, so that Studio's list stays right.</p>
+<ol>
+<li>Choose <a href="https://developer.android.com/studio/intro/update#sdk-manager"><b>Tools › SDK Manager</b></a>.</li>
+<li>Tick <b>Show Package Details</b>. Without it you only see the main lines, not the system images below them.</li>
+<li>Under <b>SDK Platforms</b>, clear the checkbox of each system image that none of your phones uses. Device Manager shows which Android each phone runs.</li>
+<li>Under <b>SDK Tools</b>, do the same with old versions of the NDK and the build tools. Leave the emulator and the platform tools.</li>
+<li>A red X marks what will go. Click <b>Apply</b>.</li>
+</ol>
+<p><b>If the NDK comes back,</b> that's not a fault. Each project asks for one version, and Gradle <a href="https://developer.android.com/studio/projects/configure-agp-ndk">downloads it by itself</a> into a folder of its own. That's how you end up with several. One developer found <a href="https://github.com/momenbasel/PureMac/discussions/203">three of them, 6 GB, and used one</a>. Delete them all if you like: the next build brings back what it needs, if you're online.</p>
+
+<h2 id="studio">What about Android Studio's own folders?</h2>
+<p>Each version makes its own set: <a href="https://developer.android.com/studio/troubleshoot#directories">settings, caches and logs</a>, in three places in your Library. After a few years there's a row of them.</p>
+<ul>
+<li><b>Old versions:</b> choose <b>Help › Delete Leftover IDE Directories</b>. It lists the folders that belong to no installed version, with size and date, and deletes the ones you pick. The same window <a href="https://developer.android.com/studio/intro/update#delete">opens by itself</a> when you start a new major version for the first time. Google's page calls it Delete Unused Android Studio Directories.</li>
+<li><b>The version you use:</b> choose <b>File › Invalidate Caches</b>. Don't delete the folder in <code>~/Library/Caches/Google</code> by hand. It also holds <a href="/guides/is-it-safe-to-delete-caches-on-mac">Local History</a>, which can bring back code you never committed. And don't delete the whole <code>Google</code> folder, because Chrome keeps its cache there too.</li>
+</ul>
+
+<h2 id="order">In what order should I clean up?</h2>
+<ol>
+<li>Copy your signing keys to a safe place.</li>
+<li>Delete the phones you don't use, and wipe the big one you do.</li>
+<li>Remove their system images.</li>
+<li>Remove old NDK versions, then the folders of old Studio versions.</li>
+<li>Only then look at Gradle. It's the part that comes back first.</li>
+</ol>
+<p>Still short of space? Android may not be the biggest thing on your disk. Here's <a href="/guides/what-can-developers-delete-on-mac">what else developers can delete</a>, from Docker to Xcode.</p>
+<p class="gnote">Kipple, a Mac app that shows what fills your disk, lists Android's system images and Gradle's downloads with their sizes, and what you'd lose. It has no entry for simulated phones, and it leaves out Studio's cache because of Local History. For those two, Android Studio is the better tool anyway. Looking is free, and moving things to the Trash with it costs $27 once.</p>
