@@ -228,6 +228,19 @@ git push origin v1.0.0
 
 The site's Download button can point at `https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg` (`site/config.js`), which is always the newest release. To serve DMGs from somewhere else, set the repository variable `DOWNLOAD_BASE_URL`.
 
+### Early versions
+
+Before Apple signs the app, early versions (below 1.0.0) come from the branch `early-dmg`:
+`.github/workflows/early-dmg.yml` says how, and holds the version. Write `docs/release-notes/early-<version>.md` first.
+Kipple can't install an unsigned version by itself, so once the new one is out, tell the people who have the one
+before it. Kipple then shows the notes with a "Learn More…" button that opens the site:
+
+```sh
+node scripts/make-appcast.mjs --link 0.9.3 903 https://kippleclean.app/ site/appcast.xml docs/release-notes/early-0.9.3.md
+```
+
+The signed release writes the real feed over it.
+
 ### Releasing from your own Mac
 
 ```bash

@@ -843,7 +843,7 @@ struct JarSummary: View {
                     Text(model.progress.currentName.isEmpty ? "Getting started…" : "Looking at \(model.progress.currentName)")
                         .lineLimit(1)
                 }
-                Text("\(model.progress.filesVisited.formatted()) files so far. Nothing leaves your Mac.")
+                Text("\(model.progress.filesVisited.formatted()) files so far. \(model.privacyLine)")
                     .font(.caption).foregroundStyle(Paper.muted)
             }
             .font(.callout)
@@ -969,7 +969,8 @@ struct LegendRow: View {
         case .safe: jar.scrollRequest = "section-safe"
         case .review: jar.scrollRequest = "section-review"
         case .guide: jar.scrollRequest = "section-guide"
-        case .ai: jar.scrollRequest = "section-ai"
+        // AI's answers sit on the rows of the folders Kipple doesn't recognise.
+        case .ai: jar.scrollRequest = "section-unknown"
         case .apps: jar.showInfo(kind: .apps)
         case .files: jar.showInfo(kind: .files)
         case .system: jar.showInfo(kind: .system)

@@ -160,6 +160,14 @@ test("a webhook that carries only plan_id still gets the Family wording", async 
   assert.equal(planOf({}), null);
   assert.match(keyEmail({ key: "K", family: true, downloadURL: "https://x" }).text, /up to 3 Macs/);
   assert.match(keyEmail({ key: "K", family: false, downloadURL: "https://x" }).text, /Enter License Key/);
+  // The AI's credits are only promised when the AI is on.
+  const off = keyEmail({ key: "K", family: false, downloadURL: "https://x" });
+  assert.doesNotMatch(off.text + off.html, /AI|credits/);
+  const on = keyEmail({ key: "K", family: false, downloadURL: "https://x", credits: 300 });
+  for (const body of [on.text, on.html]) assert.match(body, /300 AI credits are included, and/);
+  assert.match(on.text, /^3\. Then let the AI look: press Ask AI about these under/m);
+  assert.match(on.html, /<b>Ask AI about these<\/b>/);
+  assert.match(keyEmail({ key: "K", family: true, downloadURL: "https://x", credits: 900 }).text, /900 AI credits are included, shared by your Macs,/);
 });
 
 // ---- AI credit packs ----

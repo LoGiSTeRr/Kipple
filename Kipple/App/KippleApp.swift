@@ -50,7 +50,7 @@ struct KippleApp: App {
             CommandGroup(after: .newItem) {
                 Button("Scan Again") { model.startScan() }
                     .keyboardShortcut("r")
-                    .disabled(model.phase == .scanning || !model.hasSeenWelcome || model.isFixing || model.tidy.isBusy)
+                    .disabled(model.phase == .scanning || !model.hasSeenWelcome || model.isFixing || model.tidy.isBusy || model.aiIsRunning)
                 // The Storage screen's AI analysis button, from the menu bar (and so from the keyboard).
                 if AIServices.isOffered {
                     Button("AI Analysis") {

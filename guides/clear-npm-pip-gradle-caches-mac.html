@@ -71,7 +71,7 @@
   ~/Library/Caches/Cypress ~/.cache/puppeteer 2&gt;/dev/null | sort -rh</code></pre>
 <p>Without Terminal: in Finder, choose <b>Go › Go to Folder…</b>, paste one path from the table, press <kbd>Return</kbd>, then <kbd>Command</kbd> <kbd>I</kbd>. The hidden folder <code>.cache</code> holds more than uv and Puppeteer: this is <a href="/guides/can-i-delete-dot-cache-folder-mac">what else can be in there</a>.</p>
 <p>Leave anything under a gigabyte. It isn't what fills your disk, and you'd only download it again.</p>
-<p>Kipple, a Mac app that shows what fills your disk, lists these as "Developer download caches": Homebrew, npm, Yarn 1, pnpm, Bun, pip, Cargo, Gradle, CocoaPods and Dart. It moves folders and doesn't run the tools' own commands, so untick pnpm there and use <code>pnpm store prune</code>. For uv and Go's modules it shows the size and the maker's command, and leaves the cleaning to that. It doesn't list Maven, conda or .NET. Looking is free. Moving them to the Trash from the app is part of Pro.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists these as "Developer download caches": Homebrew, npm, Yarn 1, Bun, pip, Cargo, Gradle, CocoaPods and Dart. It moves folders and doesn't run the tools' own commands. So for pnpm, uv and Go's modules it only shows the size and the maker's command, and leaves the cleaning to that. If you still have version 0.9.1, get the new one: the old one offered pnpm's folder too. It doesn't list Maven, conda or .NET. Looking is free. Moving them to the Trash from the app is part of Pro.</p>
 
 <h2 id="start">Where do you start?</h2>
 <p>With whatever is big and marked Safe. This order gives you the most space for the least trouble:</p>

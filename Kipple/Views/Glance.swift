@@ -259,8 +259,8 @@ struct AccessExplainer: View {
                 step(3, "Kipple carries on")
             }
             FactRow(facts: [
-                Fact("eye.fill", "Looks, never uploads"),
-                Fact("lock.fill", "Never leaves your Mac"),
+                Fact("eye.fill", "Only looks"),
+                Fact("lock.fill", "Your files stay on your Mac"),
                 Fact("trash.fill", "Asks before removing anything"),
             ], centered: true)
         }

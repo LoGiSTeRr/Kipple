@@ -33,9 +33,63 @@ public struct AIVerdict: Codable, Sendable, Equatable, Identifiable {
         self.advice = advice
     }
 
-    /// Only these may ever become removable (safety rule 3 in docs/ai-analysis.md).
+    /// Only these may ever become removable (safety rule 3 in docs/ai-analysis.md). "It comes back" without saying
+    /// how isn't an answer.
     public var isRemovable: Bool {
-        (verdict == .rebuildable || verdict == .notNeeded) && (confidence == .high || confidence == .medium)
+        guard confidence == .high || confidence == .medium else { return false }
+        switch verdict {
+        case .notNeeded: return true
+        case .rebuildable: return !comesBack.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .keep, .unsure: return false
+        }
+    }
+}
+
+extension AIVerdict {
+    /// A web address, or a command that removes or downloads something.
+    static let instructionPattern = #"https?://|\bwww\.|\bsudo\b|\brm\s+-|\brm\s+[~/"']|\brmdir\b|\b(?:curl|wget)\s+(?:-|["']?http)|\bdiskutil\b|\bdefaults\s+delete\b|\s-delete\b|\|\s*(?:ba|z)?sh\b"#
+
+    /// The same answer without the sentences that send people to a website or have them delete by hand. File names are
+    /// part of what AI reads, so such a sentence can come from one; and deleting by hand skips the Trash and Put Back.
+    /// "Run npm install" stays. When nothing is left that says what a folder is, the answer counts as "not sure".
+    public var withoutInstructions: AIVerdict {
+        var v = self
+        v.title = Self.harmless(title)
+        v.whatItIs = Self.harmless(whatItIs)
+        v.comesBack = Self.harmless(comesBack)
+        v.advice = Self.harmless(advice)
+        if v.title.isEmpty || v.whatItIs.isEmpty {
+            if v.title.isEmpty { v.title = "Not clear" }
+            if v.whatItIs.isEmpty { v.whatItIs = "AI had no clear answer for this one." }
+            v.verdict = .unsure
+            v.confidence = .low
+        }
+        return v
+    }
+
+    static func harmless(_ text: String) -> String {
+        func instructs(_ s: String) -> Bool {
+            s.range(of: instructionPattern, options: [.regularExpression, .caseInsensitive]) != nil
+        }
+        guard instructs(text) else { return text }
+        return sentences(text).filter { !instructs($0) }.joined(separator: " ")
+    }
+
+    /// Split after ".", "!" or "?" with a space behind it, and at line breaks.
+    static func sentences(_ text: String) -> [String] {
+        var out: [String] = []
+        var current = ""
+        let characters = Array(text)
+        for (i, ch) in characters.enumerated() {
+            current.append(ch)
+            let last = i + 1 == characters.count
+            if ch.isNewline || (".!?".contains(ch) && (last || characters[i + 1].isWhitespace)) || last {
+                let sentence = current.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !sentence.isEmpty { out.append(sentence) }
+                current = ""
+            }
+        }
+        return out
     }
 }
 
@@ -105,12 +159,15 @@ public struct AIAnalysisOutcome: Sendable, Equatable {
     public var charged: Int
     /// The model that answered (with a refusal fallback, not always the level's model).
     public var model: String
+    /// The ids the AI gave no answer for, even when asked again.
+    public var missing: [String]
 
-    public init(verdicts: [AIVerdict], credits: AICredits?, charged: Int, model: String) {
+    public init(verdicts: [AIVerdict], credits: AICredits?, charged: Int, model: String, missing: [String] = []) {
         self.verdicts = verdicts
         self.credits = credits
         self.charged = charged
         self.model = model
+        self.missing = missing
     }
 }
 

@@ -4,9 +4,9 @@ import KippleCore
 
 // "Kipple doesn't recognise these": the big folders nothing on Kipple's list explains, found after every scan, free.
 // Kipple doesn't know what they are, so it never offers to remove them here. "Ask AI about these" (AI analysis,
-// Pro) says what each one is; its answers then show on these rows and in the AI analysis section below.
+// Pro) says what each one is; its answers then show on these rows, and a click opens AI analysis's detail sheet.
 
-/// What a row here offers. Nothing that removes: removal happens only in AI analysis's own section, after asking.
+/// What a row here offers. Nothing that removes: removal happens only in AI analysis's own sheet, after asking.
 enum UnknownFolderAction: Hashable {
     /// Opens what AI analysis said about these folders (its detail sheet).
     case whatAISaid(culpritID: String)
@@ -29,7 +29,7 @@ enum FolderPath {
     }
 }
 
-/// The section, between the catalog's sections and AI analysis's answers. Same shape as `RiskSection`: a header
+/// The section, under the catalog's sections: the folders, and AI's answers once there are any. Same shape as `RiskSection`: a header
 /// with its total, then one card of rows; the AI analysis button closes the card.
 struct UnknownFoldersSection: View {
     /// The rows to show (the search field may have narrowed them).
@@ -39,20 +39,50 @@ struct UnknownFoldersSection: View {
     static let title = "Kipple doesn't recognise these"
     static let subtitle = "Big folders that aren't on Kipple's list. Kipple doesn't know what they are, so it doesn't offer to remove them."
     static let symbol = "questionmark.folder.fill"
+    /// The same section once AI has answered for every folder in it.
+    static let answeredTitle = "What AI said"
+
+    /// AI has answered for everything here it may be asked about. (Right after a scan the answers' names are here before
+    /// the answers are: Kipple is looking inside those folders again.)
+    private var allAnswered: Bool { someAnswered && rows.allSatisfy { answered($0) || $0.privateApp != nil } }
+    private var someAnswered: Bool { rows.contains(where: answered) }
+    private func answered(_ row: UnknownFolderRow) -> Bool {
+        row.aiCulpritID != nil || (model.aiIsRestoring && row.ai?.verdict != nil)
+    }
+
+    /// What these are and, once AI has answered, how much of it can go.
+    private var subtitle: String {
+        guard someAnswered else { return Self.subtitle }
+        let start = allAnswered ? "Big folders that aren't on Kipple's list, explained by AI."
+            : "Big folders that aren't on Kipple's list. AI has explained some of them."
+        // Not while the search field narrows the list: the number is for all of it.
+        if rows.count == model.unknownRows.count,
+           let bytes = model.result(id: AIFindings.reviewCulpritID)?.totalBytes, bytes > 0 {
+            return start + " It says \(bytes.byteString) can go. You choose: click one to read more."
+        }
+        return start + " Click one to read more. Nothing goes unless you choose it."
+    }
+    /// Something here AI may be asked about. Not while the search field hides some: AI is asked about all of them.
+    private var canAsk: Bool {
+        AIServices.isOffered && rows.count == model.unknownRows.count && rows.contains { $0.privateApp == nil }
+    }
 
     var body: some View {
         if !rows.isEmpty {
             let total = rows.reduce(Int64(0)) { $0 + $1.bytes }
             let largest = rows.map(\.bytes).max() ?? 1
             VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(title: Self.title, subtitle: Self.subtitle, trailing: total > 0 ? total.byteString : nil,
-                              tint: Paper.guide, symbol: Self.symbol)
+                SectionHeader(title: allAnswered ? Self.answeredTitle : Self.title,
+                              subtitle: subtitle,
+                              trailing: total > 0 ? total.byteString : nil,
+                              tint: allAnswered ? CulpritCategory.aiAnalysis.color : Paper.guide,
+                              symbol: allAnswered ? "sparkles" : Self.symbol)
                 VStack(spacing: 0) {
                     ForEach(rows) { row in
                         UnknownFolderRowView(row: row, largest: largest)
-                        if AIServices.isOffered || row.id != rows.last?.id { Divider().padding(.leading, 70) }
+                        if canAsk || row.id != rows.last?.id { Divider().padding(.leading, 70) }
                     }
-                    if AIServices.isOffered { AskAIStrip(allAnswered: rows.allSatisfy { $0.aiCulpritID != nil }) }
+                    if canAsk { AskAIStrip(allAnswered: allAnswered, someAnswered: someAnswered) }
                 }
                 .card(padding: 0)
             }
@@ -96,11 +126,12 @@ struct UnknownFolderRowView: View {
     private var groupName: String {
         let pattern = row.candidate.pattern ?? "*"
         let ext = (pattern as NSString).pathExtension
-        let noun = !ext.isEmpty && ext.contains(where: \.isLetter) ? "files" : "folders"
-        return "\(row.members.count) \(noun) named \(pattern)"
+        let noun = !ext.isEmpty && ext.contains(where: \.isLetter) ? "file" : "folder"
+        return "\(row.members.count) \(noun)\(row.members.count == 1 ? "" : "s") named \(pattern)"
     }
 
     private var title: String {
+        if let app = row.privateApp { return app }
         if let verdict { return verdict.title }
         return row.isGroup ? groupName : row.candidate.url.lastPathComponent
     }
@@ -109,6 +140,7 @@ struct UnknownFolderRowView: View {
     private var detail: String {
         var line = place
         if row.isGroup { line = verdict == nil ? "In \(place)" : "\(groupName) in \(place)" }
+        if row.privateApp != nil { line = "Private, never sent to AI · " + line }
         if let date = row.candidate.newestModification {
             line += " · changed \(date.formatted(date: .abbreviated, time: .omitted))"
         }
@@ -117,12 +149,12 @@ struct UnknownFolderRowView: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            SymbolTile(name: verdict != nil ? "sparkles" : row.isGroup ? "square.stack.3d.down.right.fill" : "folder.fill",
+            SymbolTile(name: row.privateApp != nil ? "lock.fill" : verdict != nil ? "sparkles" : row.isGroup ? "square.stack.3d.down.right.fill" : "folder.fill",
                        size: 42, tint: tint)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(verbatim: title).font(.headline).lineLimit(1).truncationMode(.middle)
-                    if let verdict { VerdictBadge(verdict: verdict) }
+                    if let verdict { VerdictBadge(verdict: verdict, kept: row.isKept) }
                 }
                 Text(verbatim: detail)
                     .foregroundStyle(Paper.muted)
@@ -171,15 +203,16 @@ struct UnknownFolderRowView: View {
 
     /// A row AI has answered for opens that answer, like a click on any other list row opens its details.
     private func openWhatAISaid() {
-        if let id = row.aiCulpritID { model.sheet = .detail(id) }
+        if let id = row.aiCulpritID { model.openAIAnswer(id, at: row.members) }
     }
 
     @ViewBuilder private func button(for action: UnknownFolderAction) -> some View {
         switch action {
         case .whatAISaid(let id):
-            Button("What AI said") { model.sheet = .detail(id) }
+            // "Review…" where there's something to choose, like every other row; "See why" where Kipple keeps it.
+            Button(id == AIFindings.reviewCulpritID ? "Review…" : "See why") { model.openAIAnswer(id, at: row.members) }
                 .buttonStyle(LineButtonStyle(compact: true))
-                .help("What AI analysis said about these folders")
+                .help("What AI analysis said about \(row.isGroup ? "these folders" : "this folder")")
         case .showInFinder:
             Button("Show in Finder") { showInFinder() }
                 .buttonStyle(LineButtonStyle(compact: true))
@@ -195,7 +228,7 @@ struct UnknownFolderRowView: View {
 
     private var accessibilityText: String {
         var parts = [title, row.bytes.byteString]
-        if let verdict { parts.append("AI says: \(VerdictBadge.text(for: verdict))") }
+        if row.isKept { parts.append("Kipple keeps this") } else if let verdict { parts.append("AI says: \(VerdictBadge.text(for: verdict))") }
         parts.append(detail)
         return parts.joined(separator: ", ")
     }
@@ -207,6 +240,8 @@ struct UnknownFolderRowView: View {
 struct AskAIStrip: View {
     /// Every folder here already has an AI answer: offer to ask again instead.
     let allAnswered: Bool
+    /// Some do: the question is about the rest.
+    let someAnswered: Bool
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -217,7 +252,7 @@ struct AskAIStrip: View {
                 .frame(width: 42)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(allAnswered ? "AI analysis has looked at these" : "Want to know what they are?")
+                Text(allAnswered ? "AI analysis has looked at these" : someAnswered ? "Want to know what the rest are?" : "Want to know what they are?")
                     .font(.headline)
                     .foregroundStyle(Paper.ink)
                 Text(caption)
@@ -245,8 +280,15 @@ struct AskAIStrip: View {
     }
 
     private var caption: String {
-        if allAnswered { return "Folders change. Ask again after big changes, like a finished project." }
-        if !model.isPro { return "AI analysis says what each one is and whether it's safe to remove. Part of Kipple Pro." }
+        if allAnswered { return lastTime + "Ask again after big changes, like a finished project." }
+        if someAnswered && model.isPro { return lastTime + "Ask again and AI looks at all of these. Nothing goes unless you choose it." }
+        if !model.isPro { return "AI analysis says what each one is and whether it's safe to remove. You choose what goes. Part of Kipple Pro." }
         return "AI analysis says what each one is and whether it's safe to remove. Nothing goes unless you choose it."
+    }
+
+    /// "Analyzed December 28, 2026. Used 1 credit. " (what's left is right under the button).
+    private var lastTime: String {
+        guard let date = model.aiAnalyzedAt else { return "" }
+        return "Analyzed \(date.formatted(date: .long, time: .omitted)). " + (model.aiLastRun.map { $0.used + ". " } ?? "")
     }
 }

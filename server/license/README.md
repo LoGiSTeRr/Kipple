@@ -17,19 +17,22 @@ Kipple.app  --POST {key, machine}-->  this Worker  --Bearer WHOP_API_KEY-->  api
   the buyer their key, the download and how to paste it in, through Resend (`RESEND_API_KEY`), once per
   purchase (KV `SENT`). If the key or the buyer's email can't be found, `FOUNDER_EMAIL` is told instead
   (see `keymail.js`).
-- `POST /v1/ai/credits`, `POST /v1/ai/analyze` and `POST /v1/ai/redeem` are AI analysis (`ai.js`, contract in
+- `POST /v1/ai/credits`, `/v1/ai/analyze`, `/v1/ai/cancel` and `/v1/ai/redeem` are AI analysis (`ai.js`, contract in
   [docs/ai-analysis.md](../../docs/ai-analysis.md)): the app sends short descriptions of up to 20 big folders
   Kipple doesn't recognise, and Claude says what each one is and whether it comes back by itself. Only for a
   valid key already bound to this Mac (`not_this_mac` otherwise; these never bind). Analyses are paid with AI
   credits (1 credit = $0.01 of Anthropic list price): every license includes `AI_INCLUDED_CREDITS` (300) per seat,
-  once, and credit packs add more. An analysis reserves its level's maximum before Claude is asked, then settles
-  to what it really used, or gives it all back on any failure or refusal. At most `AI_DAILY_LIMIT` (30) analyses
-  per license per UTC day. Without `ANTHROPIC_API_KEY` they answer `not_configured` and the app says AI analysis
+  once, and credit packs add more. An analysis holds its level's maximum before Claude is asked, then pays what it
+  really used, or nothing on any failure or refusal. A hold nobody comes back for lets go by itself after 5 minutes,
+  and an answer that got lost on its way is paid back (`cancel`). At most `AI_DAILY_LIMIT` (30) analyses per license
+  per UTC day, and `AI_DAILY_BUDGET` ($25) a day for everyone together. Trouble with Anthropic (key, balance, limits,
+  the budget) is mailed to `FOUNDER_EMAIL`, at most once in six hours each. Without `ANTHROPIC_API_KEY` they answer `not_configured` and the app says AI analysis
   isn't available. The descriptions and answers are never stored or logged, only counts, charges and status
   codes. (`/v1/ai/quota`, the monthly count before credits, answers 410.)
 - `machine` is a SHA-256 hash of the Mac's hardware UUID. The UUID itself never leaves the Mac, and the Worker
-  stores nothing about it. For AI analysis it keeps, per license (Whop membership id), the credit ledger and the
-  credit codes redeemed (KV, no expiry) and the day's analysis count (gone after 2 days).
+  stores nothing about it. For AI analysis it keeps, per license (Whop membership id), in a Durable Object
+  (`ledger.js`): credits spent and bought, the packs redeemed, today's count, and the last 20 changes (when, Quick or
+  Deep, how many credits) so support can explain a balance. Never folders or answers.
 
 The app (`WhopLicenseService` in KippleCore) re-confirms about once a week and keeps Pro for 30 days without a
 connection, so a trip without Wi-Fi never locks anyone out. A refund turns Pro off at the next check.
@@ -62,9 +65,10 @@ The step-by-step version, with what to click in Whop, is [docs/whop-setup.md](..
 ### AI analysis (optional)
 
 1. `cd server/license && npm ci`: the Worker has one dependency, Anthropic's SDK (`@anthropic-ai/sdk`), which
-   wrangler bundles in. No compatibility flags are needed.
-2. `wrangler secret put ANTHROPIC_API_KEY` (a key from console.anthropic.com). Set a monthly spend limit on that
-   Anthropic account as a backstop.
+   wrangler bundles in.
+2. `npm run connect-ai`: asks for the Anthropic API key (hidden), checks the answers with the real model, stores the
+   key in Cloudflare and deploys. The Durable Object class is created by that deploy. Set a monthly spend limit on the
+   Anthropic account as a backstop, and keep it above what `AI_DAILY_BUDGET` allows.
 3. Credit packs: a second Whop product, "Kipple AI credits", with license keys on and one $5 plan. Its product ID
    goes in `wrangler.toml` › `WHOP_CREDITS_PRODUCT_ID` (until then `/v1/ai/redeem` answers `not_configured`), and
    its checkout link in `Kipple/Info.plist` › `KippleCreditsPurchaseURL` (never on the website). The same
@@ -72,12 +76,11 @@ The step-by-step version, with what to click in Whop, is [docs/whop-setup.md](..
    `kipple://redeem?code=…` link (`creditsEmail` in `keymail.js`). A full refund of a pack cancels it, so an
    unredeemed code stops working.
 4. Optional `[vars]` in `wrangler.toml`, with their defaults: `AI_INCLUDED_CREDITS` (300 per seat),
-   `AI_PACK_CREDITS` (300), `AI_DAILY_LIMIT` (30), and for each level `AI_QUICK_MODEL` (`claude-haiku-5-5`),
+   `AI_PACK_CREDITS` (300), `AI_DAILY_LIMIT` (30), `AI_DAILY_BUDGET` (25 dollars a day for everyone; then 429 until
+   midnight UTC), `AI_PAUSED` ("1" switches only the AI off), and for each level `AI_QUICK_MODEL` (`claude-haiku-5-5`),
    `AI_QUICK_EFFORT` (`low`), `AI_QUICK_ESTIMATE` (1), `AI_QUICK_RESERVE` (3), `AI_DEEP_MODEL` (`claude-opus-5-5`),
    `AI_DEEP_EFFORT` (`medium`), `AI_DEEP_ESTIMATE` (13), `AI_DEEP_RESERVE` (40). The reserve is the most one
    analysis can cost the user; above it the owner pays the difference. A value that isn't valid is ignored.
-   Everything lives in the `SENT` KV namespace unless an `AI_USAGE` namespace is bound (bind it before launch if
-   you want one: the ledgers don't move by themselves).
 5. The prompt, schema and default levels are in `KippleCore/Sources/KippleCore/Resources/AIPrompt.json`, shared
    with the app's own-key mode. After editing it, run `bash scripts/build-ai-prompt.sh` (it copies it to
    `ai-prompt.json` here; CI fails if the copy is out of date).
@@ -85,26 +88,19 @@ The step-by-step version, with what to click in Whop, is [docs/whop-setup.md](..
 
 ### AI credits by hand (support)
 
-Each license's ledger is one KV entry, `ai:ledger:<membership id>` (the `mem_...` id from Whop › Users, not the
-license key), in `SENT` (or `AI_USAGE`): `{"spent":13,"purchased":300,"codes":["mem_..."]}`. The balance the app
-shows is `AI_INCLUDED_CREDITS × seats + purchased - spent`. Edit it in the Cloudflare dashboard (Workers & Pages ›
-KV › the namespace) or with wrangler:
+`npm run credits -- setup` once: it makes a password, stores it in Cloudflare (`AI_SUPPORT_TOKEN`) and in
+`~/.kipple/support-token`. Then:
 
 ```sh
-wrangler kv key get --binding SENT --remote "ai:ledger:mem_XXXX"
-wrangler kv key put --binding SENT --remote "ai:ledger:mem_XXXX" '{"spent":13,"purchased":600,"codes":["mem_PACK"]}'
+npm run credits -- KIPPLE-XXXX          # what this customer has, their packs and their last changes
+npm run credits -- KIPPLE-XXXX +50      # give 50 credits (-50 takes them back)
 ```
 
-- **Give credits:** add them to `purchased` (no entry yet: put `{"spent":0,"purchased":100}`). To undo a failed
-  analysis the user was charged for, lower `spent` instead.
-- **Refund a pack:** refund it in Whop. If its code was never redeemed, that's all (the refund cancels the pack,
-  so the code stops working). If it was redeemed, `ai:code:<pack membership id>` holds the license it went to: take
-  its credits back from that license's `purchased` (never below what they've spent, or the balance just shows 0)
-  and leave the code entry where it is, so the code can't be redeemed again.
-- **Move a redeemed code to another license:** change `purchased` on both ledgers, the code's entry in `codes`,
-  and the `ai:code:...` value.
-- **Two licenses got the same code:** KV can, rarely, let two redeems of one code from different places through
-  within seconds. The `ai:code:...` entry names one of them; take the credits back from the other.
+- **"I was charged for nothing":** look at the last changes. Give the credits of that line back.
+- **Refund a pack:** refund it in Whop. If its code was never redeemed, that's all (the refund cancels the pack, so the
+  code stops working). If it was, take its 300 credits back with `-300` (what they've already spent is gone: the
+  balance shows 0). The code can't be redeemed again.
+- **A pack went to the wrong license:** `-300` on the one, `+300` on the other.
 
 The Worker refuses to answer (`not_configured`) until both `WHOP_API_KEY` and `WHOP_PRODUCT_ID` are set, and
 it only accepts memberships of that product: the API key can see everything sold in the Whop business.
@@ -128,8 +124,8 @@ it only accepts memberships of that product: the API key can see everything sold
 `node --test` (Node 18+) runs `worker.test.mjs` and `keymail.test.mjs` (the key email, with Whop's published
 signature example) with Whop faked: binding, a second Mac, unknown and refunded
 keys, bad input, Whop outages (never reported as a bad key) and deactivation, and the credits email.
-`ai.test.mjs` covers AI analysis with Whop, Anthropic and KV faked: the request sent to Claude for each level,
-answers checked again, credits (included per seat, reserved, settled to the real usage, refunded on failures and
-refusals, capped at the reserve), pricing, the daily limit, levels from vars, redeeming packs, every error code,
+`ai.test.mjs` covers AI analysis with Whop and Anthropic faked: the request sent to Claude for each level,
+answers checked again, folders asked about a second time, credits (included per seat, held, settled to the real
+usage, given back on failures, refusals and lost answers, capped at the reserve), pricing, the budget and alerts, the daily limit, levels from vars, redeeming packs, every error code,
 the prompt file in sync with KippleCore's, and that no folder description, key or code ever reaches the logs. Run
 `npm ci` first (the SDK). CI runs them all on every push.

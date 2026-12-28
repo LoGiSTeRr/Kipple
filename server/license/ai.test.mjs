@@ -1,7 +1,8 @@
-// Tests for AI analysis (ai.js), with Whop, Anthropic and KV faked: no network. Run: node --test
+// Tests for AI analysis (ai.js), with Whop and Anthropic faked and the credit ledger in memory: no network. Run: node --test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.js";
+import { AILedger, HISTORY, HOLD_MS, MAX_RETURNS } from "./ledger.js";
 import { readFileSync } from "node:fs";
 import {
   PROMPT, SYSTEM_PROMPT, VERDICTS_SCHEMA, FALLBACK_BETA, LIMITS, PRICES, buildRequest, chargeFor, cleanDigest,
@@ -15,25 +16,51 @@ const CODE = "C-PACK-0001";
 const PRODUCT = "prod_kipple";
 const CREDITS_PRODUCT = "prod_credits";
 const NOW = "2026-12-23T10:00:00.000Z";
-const LEDGER = "ai:ledger:mem_1";
-const DAY = "ai:day:mem_1:2026-12-23";
-const CODE_MARK = "ai:code:mem_pack1";
+const LEDGER = "license:mem_1";
+const CODE_MARK = "code:mem_pack1";
+const TODAY = "today";
+const day = (count, date = "2026-12-23") => ({ day: { date, count } });
 
-/// In-memory KV with the two calls the Worker uses; records every write. `failPut(n)` makes the nth write throw.
-function fakeKV(initial = {}, { failPut = () => false } = {}) {
-  const data = new Map(Object.entries(initial).map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]));
+/// The AI_LEDGER binding with real AILedger objects over in-memory storage; records every write. `failPut(n, name)`
+/// makes the nth write throw.
+function fakeLedgers(initial = {}, { failPut = () => false } = {}) {
+  const objects = new Map();
   const puts = [];
+  const open = (name) => {
+    if (!objects.has(name)) {
+      const data = new Map(name in initial ? [["state", structuredClone(initial[name])]] : []);
+      const storage = {
+        async get(key) { await null; return structuredClone(data.get(key)); },
+        async put(key, value) {
+          await null;
+          if (failPut(puts.length + 1, name)) throw new Error("storage down");
+          puts.push({ name, value: structuredClone(value) });
+          data.set(key, structuredClone(value));
+        },
+      };
+      objects.set(name, { data, object: new AILedger({ storage }) });
+    }
+    return objects.get(name);
+  };
   return {
-    data, puts,
-    ledger(key = LEDGER) { return data.has(key) ? JSON.parse(data.get(key)) : null; },
-    async get(key) { return data.has(key) ? data.get(key) : null; },
-    async put(key, value, options) {
-      if (failPut(puts.length + 1, key)) throw new Error("kv down");
-      puts.push({ key, value, options });
-      data.set(key, String(value));
+    puts,
+    mine: () => puts.filter((p) => p.name === LEDGER).map((p) => p.value),
+    /// Spent, bought and packs; `null` when nothing was ever stored.
+    ledger(name = LEDGER) {
+      const state = open(name).data.get("state");
+      return state ? { spent: state.spent, purchased: state.purchased, codes: state.codes } : null;
     },
+    state: (name = LEDGER) => open(name).data.get("state") ?? null,
+    idFromName: (name) => ({ name }),
+    get: ({ name }) => ({ fetch: (url, init) => open(name).object.fetch(new Request(url, init)) }),
   };
 }
+
+/// The last changes, without the request ids.
+const changes = (env) => env.AI_LEDGER.state().history.map(({ id, ...rest }) => rest);
+
+/// Credits on hold in a stored state.
+const held = (state) => state.holds.reduce((n, h) => n + h.credits, 0);
 
 const member = (extra = {}) => ({
   id: "mem_1", status: "completed", metadata: { kipple_machine: MACHINE }, product: { id: PRODUCT }, ...extra,
@@ -82,7 +109,10 @@ function fakeUpstream({ membership = member(), memberships = null, whopStatus = 
     }
     if (url.host === "api.anthropic.com") {
       calls.claude.push({ url, headers: request.headers, body: await request.json() });
-      const answer = typeof claude === "function" ? claude() : claude;
+      // Like the real fetch, it gives up the moment its signal says so.
+      const stopped = new Promise((_, reject) => init.signal?.addEventListener("abort", () => reject(init.signal.reason), { once: true }));
+      const thinking = typeof claude === "function" ? claude(calls.claude.at(-1).body, calls.claude.length) : claude;
+      const answer = await Promise.race([thinking, stopped]);
       if (answer.status) {
         return new Response(JSON.stringify(answer.body), {
           status: answer.status, headers: { "Content-Type": "application/json", "x-should-retry": "false" },
@@ -99,15 +129,18 @@ function makeEnv(extra = {}) {
   return {
     WHOP_API_KEY: "secret-key", WHOP_PRODUCT_ID: PRODUCT, WHOP_API_BASE: "https://whop.test/api/v1",
     WHOP_CREDITS_PRODUCT_ID: CREDITS_PRODUCT, FAMILY_PLAN_IDS: "plan_family",
-    ANTHROPIC_API_KEY: "sk-ant-test", SENT: fakeKV(), ...extra,
+    ANTHROPIC_API_KEY: "sk-ant-test", AI_LEDGER: fakeLedgers(), ...extra,
   };
 }
 
+/// `ctx` like Cloudflare's; `settled()` waits for everything the answer didn't.
 function call(path, body, env, headers = {}) {
   return worker.fetch(new Request(`https://license.test${path}`, {
     method: "POST", headers, body: typeof body === "string" ? body : JSON.stringify(body),
-  }), env);
+  }), env, { waitUntil: (promise) => background.push(promise) });
 }
+const background = [];
+const settled = () => Promise.all(background);
 
 const analyze = (env, { level = "quick", digests = [digest()], ...extra } = {}) =>
   call("/v1/ai/analyze", { key: KEY, machine: MACHINE, appVersion: "1.1.0", level, digests, ...extra }, env);
@@ -134,12 +167,12 @@ test("credits: a license that never analyzed has its 300 included credits, and t
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true, credits: fresh(), levels: DEFAULT_LEVELS });
   assert.equal(calls.claude.length, 0);
-  assert.equal(env.SENT.puts.length, 0, "asking costs nothing");
+  assert.equal(env.AI_LEDGER.puts.length, 0, "asking costs nothing");
 });
 
 test("credits: spent and purchased come from the ledger", async () => {
   fakeUpstream();
-  const env = makeEnv({ SENT: fakeKV({ [LEDGER]: { spent: 13, purchased: 300, codes: ["mem_pack0"] } }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: { spent: 13, purchased: 300, codes: ["mem_pack0"] } }) });
   assert.deepEqual((await (await credits(env)).json()).credits, { included: 300, purchased: 300, spent: 13, remaining: 587 });
 });
 
@@ -150,7 +183,7 @@ test("credits: a family license gets the included credits once per seat, shared 
   assert.deepEqual((await (await credits(env)).json()).credits, fresh({ included: 900, remaining: 900 }));
   assert.deepEqual((await (await credits(makeEnv({ FAMILY_SEATS: "5" }))).json()).credits.included, 1500);
   await analyze(env);
-  assert.equal(env.SENT.ledger().spent, 1, "one ledger for the license, whichever Mac asked");
+  assert.equal(env.AI_LEDGER.ledger().spent, 1, "one ledger for the license, whichever Mac asked");
 });
 
 test("credits: AI_INCLUDED_CREDITS sets the included credits; nonsense falls back to 300", async () => {
@@ -164,7 +197,7 @@ test("credits: AI_INCLUDED_CREDITS sets the included credits; nonsense falls bac
 test("credits: a ledger that isn't readable counts as empty, never as a crash", async () => {
   fakeUpstream();
   for (const raw of ["{", "null", JSON.stringify({ spent: -4, purchased: "lots" })]) {
-    const body = await (await credits(makeEnv({ SENT: fakeKV({ [LEDGER]: raw }) }))).json();
+    const body = await (await credits(makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: raw }) }))).json();
     assert.deepEqual(body.credits, fresh(), raw);
   }
 });
@@ -189,7 +222,8 @@ test("analyze: verdicts come back checked, and the real usage is charged", async
   const res = await analyze(env, { digests: ["c1", "c2", "c3", "c4", "c5", "c6"].map((id) => digest(id)) });
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.deepEqual(Object.keys(body), ["ok", "verdicts", "credits", "charged", "model"]);
+  assert.deepEqual(Object.keys(body), ["ok", "verdicts", "credits", "charged", "model", "missing"]);
+  assert.deepEqual(body.missing, ["c3", "c4", "c5"], "asked again, and still no usable answer");
   assert.equal(body.ok, true);
   assert.equal(body.model, "claude-haiku-5-5");
   assert.equal(body.charged, 1);
@@ -205,25 +239,21 @@ test("analyze: verdicts come back checked, and the real usage is charged", async
   assert.ok(long.advice.startsWith("A"), "trimmed");
   assert.deepEqual(body.verdicts[2], verdict("c6", { verdict: "keep", confidence: "medium", comesBack: "" }));
 
-  // The day's count, then the reservation (3), then the settlement (1). No expiry on the ledger.
-  assert.deepEqual(env.SENT.puts.map((p) => p.key), [DAY, LEDGER, LEDGER]);
-  assert.deepEqual(env.SENT.puts.slice(1).map((p) => JSON.parse(p.value).spent), [3, 1]);
-  assert.equal(env.SENT.puts[1].options, undefined);
-  assert.equal(env.SENT.puts[2].options, undefined);
-  const ttl = env.SENT.puts[0].options.expirationTtl;
-  assert.ok(ttl >= 60 * 60 * 24 * 1.5 && ttl <= 60 * 60 * 24 * 3, "the day's count goes away by itself after about 2 days");
-  assert.deepEqual(env.SENT.ledger(), { spent: 1, purchased: 0, codes: [] });
+  // Held 3 (and counted for the day), then settled to 1.
+  assert.deepEqual(env.AI_LEDGER.mine().map((v) => [v.spent, held(v), v.day.count]), [[0, 3, 1], [1, 0, 1]]);
+  assert.deepEqual(changes(env), [{ at: NOW, what: "quick", credits: -1 }]);
+  assert.deepEqual(env.AI_LEDGER.ledger(), { spent: 1, purchased: 0, codes: [] });
 });
 
 test("analyze: Deep charges what Opus 5.5 really used", async (t) => {
   freeze(t);
   fakeUpstream({ claude: message([verdict()], { model: "claude-opus-5-5" }) });
-  const env = makeEnv({ SENT: fakeKV({ [LEDGER]: { spent: 10, purchased: 300 } }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: { spent: 10, purchased: 300 } }) });
   const body = await (await analyze(env, { level: "deep" })).json();
   assert.equal(body.charged, 3, "2.8 cents, rounded up");
   assert.equal(body.model, "claude-opus-5-5");
   assert.deepEqual(body.credits, { included: 300, purchased: 300, spent: 13, remaining: 587 });
-  assert.deepEqual(env.SENT.puts.slice(1).map((p) => JSON.parse(p.value).spent), [50, 13], "reserved 40, settled to 3");
+  assert.deepEqual(env.AI_LEDGER.mine().map((v) => [v.spent, held(v)]), [[10, 40], [13, 0]], "held 40, settled to 3");
 });
 
 test("analyze: the charge never goes above the level's reserve", async (t) => {
@@ -232,18 +262,18 @@ test("analyze: the charge never goes above the level's reserve", async (t) => {
   const env = makeEnv();
   const body = await (await analyze(env)).json();
   assert.equal(body.charged, 3);
-  assert.equal(env.SENT.ledger().spent, 3);
+  assert.equal(env.AI_LEDGER.ledger().spent, 3);
 });
 
 test("analyze: a refusal is a 422 and gives every reserved credit back", async (t) => {
   freeze(t);
   fakeUpstream({ claude: refusal() });
-  const env = makeEnv({ SENT: fakeKV({ [LEDGER]: { spent: 5, purchased: 0 } }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: { spent: 5, purchased: 0 } }) });
   const res = await analyze(env, { level: "deep" });
   assert.equal(res.status, 422);
   assert.deepEqual(await res.json(), { ok: false, reason: "refused" });
-  assert.deepEqual(env.SENT.puts.filter((p) => p.key === LEDGER).map((p) => JSON.parse(p.value).spent), [45, 5], "reserved, then given back");
-  assert.equal(env.SENT.data.get(DAY), "1", "it still counts toward the day");
+  assert.deepEqual(env.AI_LEDGER.mine().map((v) => [v.spent, held(v)]), [[5, 40], [5, 0]], "held, then let go");
+  assert.equal(env.AI_LEDGER.state().day.count, 1, "it still counts toward the day");
 });
 
 test("analyze: a refusal is caught before the content is read, even with a partial answer", async (t) => {
@@ -251,7 +281,7 @@ test("analyze: a refusal is caught before the content is read, even with a parti
   fakeUpstream({ claude: message([verdict()], { stop_reason: "refusal" }) });
   const env = makeEnv();
   assert.equal((await analyze(env)).status, 422);
-  assert.equal(env.SENT.ledger().spent, 0);
+  assert.equal(env.AI_LEDGER.ledger().spent, 0);
 });
 
 test("analyze: Anthropic errors are a 502 and give every reserved credit back", async (t) => {
@@ -269,7 +299,7 @@ test("analyze: Anthropic errors are a 502 and give every reserved credit back", 
     assert.equal(res.status, 502, String(error.status));
     assert.deepEqual(await res.json(), { ok: false, reason: "upstream" });
     assert.equal(calls.claude.length, 1);
-    assert.deepEqual(env.SENT.puts.filter((p) => p.key === LEDGER).map((p) => JSON.parse(p.value).spent), [40, 0]);
+    assert.deepEqual(env.AI_LEDGER.mine().map((v) => [v.spent, held(v), v.day.count]), [[0, 40, 1], [0, 0, 0]], "and the try doesn't count");
   }
 });
 
@@ -284,62 +314,338 @@ test("analyze: an answer that isn't usable is a 502 and gives every reserved cre
     fakeUpstream({ claude });
     const env = makeEnv();
     assert.equal((await analyze(env)).status, 502);
-    assert.equal(env.SENT.ledger().spent, 0);
+    assert.equal(env.AI_LEDGER.ledger().spent, 0);
   }
 });
 
-test("analyze: settling reads the ledger again, so a pack redeemed meanwhile isn't lost", async (t) => {
+test("analyze: a pack redeemed while Claude is thinking isn't lost", async (t) => {
   freeze(t);
-  const kv = fakeKV();
-  fakeUpstream({
-    claude: () => {
-      const ledger = JSON.parse(kv.data.get(LEDGER));
-      kv.data.set(LEDGER, JSON.stringify({ ...ledger, purchased: 300, codes: ["mem_pack9"] }));
-      return message([verdict()]);
-    },
-  });
-  const body = await (await analyze(makeEnv({ SENT: kv }))).json();
+  const env = makeEnv();
+  fakeUpstream({ claude: async () => { await redeem(env); return message([verdict()]); } });
+  const body = await (await analyze(env)).json();
   assert.deepEqual(body.credits, { included: 300, purchased: 300, spent: 1, remaining: 599 });
-  assert.deepEqual(kv.ledger(), { spent: 1, purchased: 300, codes: ["mem_pack9"] });
+  assert.deepEqual(env.AI_LEDGER.ledger(), { spent: 1, purchased: 300, codes: ["mem_pack1"] });
 });
 
-test("analyze: KV trouble before Claude is a 502 and nothing is asked", async (t) => {
+test("analyze: ledger trouble before Claude is a 502 and nothing is asked", async (t) => {
   freeze(t);
-  for (const failAt of [1, 2]) {
-    const calls = fakeUpstream();
-    const env = makeEnv({ SENT: fakeKV({}, { failPut: (n) => n === failAt }) });
-    assert.equal((await analyze(env)).status, 502, `write ${failAt}`);
-    assert.equal(calls.claude.length, 0);
-    assert.equal(env.SENT.ledger(), null, "no credits reserved");
-  }
+  const calls = fakeUpstream();
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({}, { failPut: (n) => n === 1 }) });
+  assert.equal((await analyze(env)).status, 502);
+  assert.equal(calls.claude.length, 0);
+  assert.equal(env.AI_LEDGER.ledger(), null, "no credits held");
 });
 
-test("analyze: KV trouble while settling still returns the verdicts, charged the reservation", async (t) => {
+test("analyze: ledger trouble while settling still returns the verdicts, for nothing", async (t) => {
   freeze(t);
   fakeUpstream();
-  const env = makeEnv({ SENT: fakeKV({}, { failPut: (n) => n === 3 }) });
+  let writes = 0;
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({}, { failPut: (_, name) => name === LEDGER && ++writes === 2 }) });
   const res = await analyze(env);
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.equal(body.charged, 3);
-  assert.deepEqual(body.credits, fresh({ spent: 3, remaining: 297 }));
+  assert.equal(body.charged, 0);
+  assert.deepEqual(body.credits, fresh());
   assert.equal(body.verdicts.length, 1);
+  t.mock.timers.setTime(Date.parse(NOW) + HOLD_MS);
+  assert.deepEqual((await (await credits(env)).json()).credits, fresh(), "the hold let go by itself");
+});
+
+test("analyze: an analysis nobody comes back for never costs credits", async (t) => {
+  freeze(t);
+  let writes = 0;
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({}, { failPut: (_, name) => name === LEDGER && ++writes === 2 }) });
+  fakeUpstream({ claude: { status: 529, body: { type: "error", error: { type: "overloaded_error", message: "busy" } } } });
+  assert.equal((await analyze(env, { level: "deep" })).status, 502);
+  assert.equal((await (await credits(env)).json()).credits.remaining, 260, "on hold for now");
+  t.mock.timers.setTime(Date.parse(NOW) + HOLD_MS - 1);
+  assert.equal((await (await credits(env)).json()).credits.remaining, 260);
+  t.mock.timers.setTime(Date.parse(NOW) + HOLD_MS);
+  assert.deepEqual((await (await credits(env)).json()).credits, fresh());
+});
+
+test("analyze: a fast answer is charged its price too, and five at once can't overdraw", async (t) => {
+  freeze(t);
+  fakeUpstream();
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: { spent: 294, purchased: 0 } }) }); // 6 left: two holds of 3
+  const statuses = (await Promise.all(Array.from({ length: 5 }, () => analyze(env)))).map((r) => r.status);
+  assert.deepEqual(statuses.sort(), [200, 200, 402, 402, 402]);
+  assert.equal(env.AI_LEDGER.ledger().spent, 296, "1 credit each, not the 3 on hold");
+});
+
+test("analyze: the app hangs up while Claude is thinking: Claude is stopped and nobody pays", async (t) => {
+  freeze(t);
+  const env = makeEnv();
+  const app = new AbortController();
+  const calls = fakeUpstream({ claude: () => { app.abort(); return new Promise(() => {}); } });
+  await worker.fetch(new Request("https://license.test/v1/ai/analyze", {
+    method: "POST", signal: app.signal, body: JSON.stringify({ key: KEY, machine: MACHINE, level: "deep", digests: [digest()] }),
+  }), env, { waitUntil: (p) => background.push(p) });
+  await settled();
+  assert.equal(calls.claude.length, 1);
+  assert.deepEqual((await (await credits(env)).json()).credits, fresh());
+  assert.equal(env.AI_LEDGER.state().day.count, 1, "but it was one of today's tries");
+  assert.equal(env.AI_LEDGER.state(TODAY).cents, 13, "and Anthropic wants to be paid");
+});
+
+test("analyze: the app hangs up just before the answer is in: nobody pays either", async (t) => {
+  freeze(t);
+  const env = makeEnv();
+  const app = new AbortController();
+  fakeUpstream();
+  const inner = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const res = await inner(input, init);
+    if (!String(input?.url ?? input).includes("anthropic")) return res;
+    const body = await res.text();
+    return { ok: true, status: 200, headers: res.headers, url: "", json: async () => { app.abort(); return JSON.parse(body); }, text: async () => body };
+  };
+  await worker.fetch(new Request("https://license.test/v1/ai/analyze", {
+    method: "POST", signal: app.signal, body: JSON.stringify({ key: KEY, machine: MACHINE, level: "quick", digests: [digest()] }),
+  }), env, { waitUntil: (p) => background.push(p) });
+  await settled();
+  assert.deepEqual((await (await credits(env)).json()).credits, fresh());
+});
+
+const REQUEST = "0b8f7c1e-1111-4222-8333-444455556666";
+const cancel = (env, request = REQUEST) => call("/v1/ai/cancel", { key: KEY, machine: MACHINE, request }, env);
+
+test("cancel: an answer that got lost on its way is paid back, once", async (t) => {
+  freeze(t);
+  fakeUpstream({ claude: message([verdict()], { model: "claude-opus-5-5" }) });
+  const env = makeEnv();
+  assert.equal((await (await analyze(env, { level: "deep", request: REQUEST })).json()).charged, 3);
+  assert.deepEqual(await (await cancel(env)).json(), { ok: true, returned: 3, credits: fresh() });
+  assert.deepEqual(await (await cancel(env)).json(), { ok: true, returned: 0, credits: fresh() });
+  assert.deepEqual(changes(env).map((h) => [h.what, h.credits]), [["deep", -3], ["returned", 3]]);
+  assert.equal(env.AI_LEDGER.state().day.count, 1);
+});
+
+test("cancel: while Claude is thinking the hold goes at once, and the answer costs nothing", async (t) => {
+  freeze(t);
+  const env = makeEnv();
+  let meanwhile;
+  fakeUpstream({ claude: async () => { meanwhile = await (await cancel(env)).json(); return message([verdict()]); } });
+  assert.equal((await (await analyze(env, { request: REQUEST })).json()).charged, 0);
+  assert.deepEqual(meanwhile, { ok: true, returned: 0, credits: fresh() });
+  assert.deepEqual((await (await credits(env)).json()).credits, fresh());
+});
+
+test("cancel: when it overtakes its own request, Claude is never asked", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream();
+  const env = makeEnv();
+  await cancel(env);
+  assert.equal((await analyze(env, { request: REQUEST })).status, 409);
+  assert.equal(calls.claude.length, 0);
+  assert.equal((await analyze(env, { request: REQUEST.replace("0b8f", "ffff") })).status, 200);
+});
+
+test("cancel: it's no way to analyze for free", async (t) => {
+  freeze(t);
+  fakeUpstream();
+  const env = makeEnv();
+  let returned = 0;
+  for (let i = 0; i < 8; i++) {
+    const request = REQUEST.slice(0, -1) + i;
+    await analyze(env, { request });
+    returned += (await (await cancel(env, request)).json()).returned;
+  }
+  assert.equal(returned, MAX_RETURNS);
+  assert.equal(env.AI_LEDGER.ledger().spent, 8 - MAX_RETURNS);
+});
+
+test("cancel: a request id that isn't one is a 400", async () => {
+  fakeUpstream();
+  for (const request of [undefined, 7, "short", "x".repeat(65), "has spaces in it, sixteen"]) assert.equal((await cancel(makeEnv(), request)).status, request === undefined ? 200 : 400);
+  assert.equal((await analyze(makeEnv(), { request: "nope" })).status, 400);
+});
+
+// ---- Asking again ----
+
+const folders = (n) => Array.from({ length: n }, (_, i) => digest(`c${i + 1}`));
+const askedAbout = (body) => body.messages[0].content.match(/^Give one verdict for each id: (.*)\.$/m)[1].split(", ");
+
+test("asking again: folders Claude left out are asked about once more, and only those", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream({
+    claude: (body, n) => message((n === 1 ? ["c1", "c3"] : askedAbout(body)).map((id) => verdict(id)), { model: "claude-opus-5-5" }),
+  });
+  const body = await (await analyze(makeEnv(), { level: "deep", digests: folders(4) })).json();
+  assert.deepEqual(calls.claude.map((c) => askedAbout(c.body)), [["c1", "c2", "c3", "c4"], ["c2", "c4"]]);
+  assert.deepEqual(body.verdicts.map((v) => v.id), ["c1", "c2", "c3", "c4"], "in the order asked");
+  assert.equal(body.charged, 6, "two answers of 2.8 cents");
+  assert.equal("missing" in body, false);
+});
+
+test("asking again: an answer cut off in the middle keeps what it finished", async (t) => {
+  freeze(t);
+  const whole = JSON.stringify({ verdicts: [verdict("c1", { advice: 'Braces } ] and "quotes" \\ are fine.' }), verdict("c2"), verdict("c3")] });
+  const calls = fakeUpstream({
+    claude: (body, n) => n === 1
+      ? message([], { content: [{ type: "text", text: whole.slice(0, whole.indexOf('"c3"') + 30) }], stop_reason: "max_tokens" })
+      : message(askedAbout(body).map((id) => verdict(id))),
+  });
+  const body = await (await analyze(makeEnv(), { digests: folders(3) })).json();
+  assert.deepEqual(askedAbout(calls.claude[1].body), ["c3"]);
+  assert.deepEqual(body.verdicts.map((v) => v.id), ["c1", "c2", "c3"]);
+  assert.equal(body.verdicts[0].advice, 'Braces } ] and "quotes" \\ are fine.');
+});
+
+test("asking again: an answer that broke the format doesn't count, and a second try usually works", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream({
+    claude: (_, n) => message([verdict()], n === 1 ? { stop_reason: "schema_enforcement_failed" } : {}),
+  });
+  const body = await (await analyze(makeEnv())).json();
+  assert.equal(calls.claude.length, 2);
+  assert.equal(body.verdicts.length, 1);
+});
+
+test("asking again: when Claude declines the list, each half is asked on its own", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream({
+    claude: (body) => askedAbout(body).includes("c4") ? refusal() : message(askedAbout(body).map((id) => verdict(id))),
+  });
+  const res = await analyze(makeEnv(), { digests: folders(4) });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.deepEqual(body.verdicts.map((v) => v.id), ["c1", "c2"]);
+  assert.deepEqual(body.missing, ["c3", "c4"]);
+  assert.equal(calls.claude.length, 3);
+});
+
+test("asking again: one folder that's declined isn't asked again", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream({ claude: refusal() });
+  assert.equal((await analyze(makeEnv())).status, 422);
+  assert.equal(calls.claude.length, 1);
+});
+
+// ---- The owner's side: budget, pause, alerts, support ----
+
+test("budget: when everyone together used AI_DAILY_BUDGET today, the AI rests until tomorrow", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream({ claude: message([verdict()], { model: "claude-opus-5-5" }) });
+  const env = makeEnv({ AI_DAILY_BUDGET: "1", AI_LEDGER: fakeLedgers({ [TODAY]: { ...day(9), cents: 98 } }) });
+  assert.equal((await analyze(env, { level: "deep" })).status, 200, "98 cents: one more");
+  await settled();
+  assert.equal(env.AI_LEDGER.state(TODAY).cents, 100.8);
+  const res = await analyze(env);
+  assert.deepEqual([res.status, await res.json()], [429, { ok: false, reason: "slow_down" }]);
+  assert.equal(calls.claude.length, 1);
+  assert.equal(env.AI_LEDGER.state().day.count, 1, "and it's not one of the user's tries");
+  t.mock.timers.setTime(Date.parse("2026-12-24T00:00:00.000Z"));
+  assert.equal((await analyze(env)).status, 200);
+  await settled();
+  assert.equal(env.AI_LEDGER.state(TODAY).cents, 2.8, "a new day starts at nothing");
+});
+
+test("pause: AI_PAUSED switches only the AI off", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream();
+  const env = makeEnv({ AI_PAUSED: "1" });
+  assert.equal((await analyze(env)).status, 429);
+  assert.equal(calls.claude.length, 0);
+  assert.equal((await credits(env)).status, 200);
+  assert.equal((await analyze(makeEnv({ AI_PAUSED: "0" }))).status, 200);
+});
+
+test("alerts: Daniel hears about trouble only he can fix, once in six hours, without anything about the user", async (t) => {
+  freeze(t);
+  const mails = [];
+  const error = (status, message) => ({ status, body: { type: "error", error: { type: "x", message } } });
+  const env = makeEnv({ RESEND_API_KEY: "re_1", FOUNDER_EMAIL: "daniel@example.test" });
+  const run = async (claude) => {
+    fakeUpstream({ claude });
+    const inner = globalThis.fetch;
+    globalThis.fetch = async (input, init) => {
+      const url = String(input?.url ?? input);
+      if (url.startsWith("https://api.resend.com/")) { mails.push(JSON.parse(init.body)); return new Response("{}"); }
+      return inner(input, init);
+    };
+    await analyze(env, { digests: [digest("c1", { path: "~/Phoenix" })] });
+    await settled();
+  };
+  await run(error(400, "Your credit balance is too low to access the Anthropic API. ~/Phoenix"));
+  await run(error(400, "Your credit balance is too low to access the Anthropic API."));
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].subject, /balance is empty/);
+  await run(error(401, "invalid x-api-key"));
+  await run(error(529, "overloaded")); // passes by itself
+  assert.equal(mails.length, 2);
+  t.mock.timers.setTime(Date.parse(NOW) + 6 * 60 * 60 * 1000);
+  await run(error(401, "invalid x-api-key"));
+  assert.equal(mails.length, 3);
+  assert.doesNotMatch(JSON.stringify(mails), /Phoenix|K-ABCDE|mem_1/);
+});
+
+test("alerts: five failures within half an hour are an outage, one now and then isn't", async (t) => {
+  freeze(t);
+  const mails = [];
+  const env = makeEnv({ RESEND_API_KEY: "re_1", FOUNDER_EMAIL: "daniel@example.test" });
+  const fail = async () => {
+    fakeUpstream({ claude: { status: 200, body: { ...message([]), content: [{ type: "text", text: "sorry" }] } } });
+    const inner = globalThis.fetch;
+    globalThis.fetch = async (input, init) => {
+      const url = String(input?.url ?? input);
+      if (url.startsWith("https://api.resend.com/")) { mails.push(JSON.parse(init.body)); return new Response("{}"); }
+      return inner(input, init);
+    };
+    const res = await analyze(env, { digests: [digest("c1", { path: "~/Phoenix" })] });
+    assert.equal((await res.json()).reason, "upstream");
+    await settled();
+  };
+  // One every ten minutes: at most four within any half hour.
+  for (let i = 0; i < 6; i++) { t.mock.timers.setTime(Date.parse(NOW) + i * 10 * 60_000); await fail(); }
+  assert.equal(mails.length, 0);
+  for (let i = 0; i < 4; i++) await fail();
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].subject, /keeps failing/);
+  assert.doesNotMatch(JSON.stringify(mails), /Phoenix|K-ABCDE|mem_1/);
+});
+
+test("support: Daniel can see and give credits; without the token the route doesn't exist", async (t) => {
+  freeze(t);
+  fakeUpstream();
+  const env = makeEnv({ AI_SUPPORT_TOKEN: "s3cret" });
+  await analyze(env);
+  const ask = (body, headers = { Authorization: "Bearer s3cret" }, e = env) => call("/v1/ai/support", { key: KEY, ...body }, e, headers);
+  let body = await (await ask({})).json();
+  assert.deepEqual(body.credits, fresh({ spent: 1, remaining: 299 }));
+  assert.deepEqual(body.state.history.map(({ id, ...rest }) => rest), [{ at: NOW, what: "quick", credits: -1 }]);
+  body = await (await ask({ add: 40 })).json();
+  assert.equal(body.credits.remaining, 339);
+  assert.equal(body.state.history.at(-1).what, "support");
+  for (const headers of [{}, { Authorization: "Bearer wrong" }]) assert.equal((await ask({ add: 5 }, headers)).status, 404);
+  assert.equal((await ask({ add: 5 }, undefined, makeEnv())).status, 404);
+  assert.equal((await ask({ add: 1.5 })).status, 400);
+  assert.equal(env.AI_LEDGER.ledger().purchased, 40);
+});
+
+test("the ledger remembers only its last changes", async (t) => {
+  freeze(t);
+  fakeUpstream();
+  const env = makeEnv({ AI_DAILY_LIMIT: "100" });
+  for (let i = 0; i < HISTORY + 5; i++) await analyze(env);
+  assert.equal(env.AI_LEDGER.state().history.length, HISTORY);
+  assert.equal(env.AI_LEDGER.ledger().spent, HISTORY + 5);
 });
 
 test("analyze: below the level's reservation is a 402 with the credits and levels, and Claude isn't asked", async (t) => {
   freeze(t);
   const calls = fakeUpstream();
-  const env = makeEnv({ SENT: fakeKV({ [LEDGER]: { spent: 290, purchased: 25 } }) });   // 35 left
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: { spent: 290, purchased: 25 } }) });   // 35 left
   const res = await analyze(env, { level: "deep" });
   assert.equal(res.status, 402);
   assert.deepEqual(await res.json(), {
     ok: false, reason: "no_credits", credits: { included: 300, purchased: 25, spent: 290, remaining: 35 }, levels: DEFAULT_LEVELS,
   });
   assert.equal(calls.claude.length, 0);
-  assert.equal(env.SENT.puts.length, 0);
+  assert.equal(env.AI_LEDGER.puts.length, 0);
   assert.equal((await analyze(env, { level: "quick" })).status, 200, "Quick still fits");
 
-  const empty = makeEnv({ SENT: fakeKV({ [LEDGER]: { spent: 302, purchased: 0 } }) });
+  const empty = makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: { spent: 302, purchased: 0 } }) });
   const body = await (await analyze(empty)).json();
   assert.equal(body.reason, "no_credits");
   assert.equal(body.credits.remaining, 0, "never negative");
@@ -348,10 +654,10 @@ test("analyze: below the level's reservation is a 402 with the credits and level
 test("analyze: purchased credits pay once the included ones are spent", async (t) => {
   freeze(t);
   fakeUpstream({ claude: message([verdict()], { model: "claude-opus-5-5" }) });
-  const env = makeEnv({ SENT: fakeKV({ [LEDGER]: { spent: 300, purchased: 300, codes: ["mem_pack0"] } }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: { spent: 300, purchased: 300, codes: ["mem_pack0"] } }) });
   const body = await (await analyze(env, { level: "deep" })).json();
   assert.deepEqual(body.credits, { included: 300, purchased: 300, spent: 303, remaining: 297 });
-  assert.deepEqual(env.SENT.ledger().codes, ["mem_pack0"], "the redeemed packs are kept");
+  assert.deepEqual(env.AI_LEDGER.ledger().codes, ["mem_pack0"], "the redeemed packs are kept");
 });
 
 // ---- Daily limit ----
@@ -359,13 +665,13 @@ test("analyze: purchased credits pay once the included ones are spent", async (t
 test("daily limit: more than AI_DAILY_LIMIT (30) analyses in a UTC day is a 429, and nothing is used", async (t) => {
   freeze(t);
   const calls = fakeUpstream();
-  const env = makeEnv({ SENT: fakeKV({ [DAY]: "30" }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: day(30) }) });
   const res = await analyze(env);
   assert.equal(res.status, 429);
   assert.deepEqual(await res.json(), { ok: false, reason: "slow_down" });
   assert.equal(calls.claude.length, 0);
-  assert.equal(env.SENT.puts.length, 0);
-  assert.equal((await analyze(makeEnv({ SENT: fakeKV({ [DAY]: "29" }) }))).status, 200);
+  assert.equal(env.AI_LEDGER.puts.length, 0);
+  assert.equal((await analyze(makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: day(29) }) }))).status, 200);
 });
 
 test("daily limit: AI_DAILY_LIMIT sets it, failed analyses count, and a new UTC day starts over", async (t) => {
@@ -378,8 +684,8 @@ test("daily limit: AI_DAILY_LIMIT sets it, failed analyses count, and a new UTC 
   assert.equal((await analyze(env)).status, 429);
   t.mock.timers.setTime(new Date("2026-12-24T00:00:00.000Z").getTime());
   assert.equal((await analyze(env)).status, 200);
-  assert.equal(env.SENT.data.get("ai:day:mem_1:2026-12-24"), "1");
-  assert.equal((await analyze(makeEnv({ AI_DAILY_LIMIT: "many", SENT: fakeKV({ [DAY]: "29" }) }))).status, 200, "nonsense is 30");
+  assert.deepEqual(env.AI_LEDGER.state().day, { date: "2026-12-24", count: 1 });
+  assert.equal((await analyze(makeEnv({ AI_DAILY_LIMIT: "many", AI_LEDGER: fakeLedgers({ [LEDGER]: day(29) }) }))).status, 200, "nonsense is 30");
 });
 
 test("daily limit: it's per license, not per Mac", async (t) => {
@@ -449,14 +755,14 @@ test("levels: an unknown or missing level is a 400, and nothing is asked or used
     assert.deepEqual(await res.json(), { ok: false, reason: "bad_request" });
   }
   assert.equal(calls.whop.length + calls.claude.length, 0);
-  assert.equal(env.SENT.puts.length, 0);
+  assert.equal(env.AI_LEDGER.puts.length, 0);
 });
 
 // ---- The request to Anthropic ----
 
 test("request: Quick asks Claude Haiku 5.5 at low effort, with no fallbacks (Haiku has none)", async (t) => {
   freeze(t);
-  const calls = fakeUpstream();
+  const calls = fakeUpstream({ claude: message([verdict("c1"), verdict("c2")]) });
   const sent = digest("c1", { unknownField: "never sent" });
   await analyze(makeEnv(), { digests: [sent, digest("c2", { kind: "folder", groupPattern: undefined, memberCount: undefined })] });
   assert.equal(calls.claude.length, 1);
@@ -605,14 +911,13 @@ test("analyze: a fallback's answer is charged at the fallback model's price", as
 test("redeem: a new code adds the pack's credits, marking the code first", async (t) => {
   freeze(t);
   const calls = fakeUpstream();
-  const env = makeEnv({ SENT: fakeKV({ [LEDGER]: { spent: 290, purchased: 0 } }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [LEDGER]: { spent: 290, purchased: 0 } }) });
   const res = await redeem(env);
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true, added: 300, credits: { included: 300, purchased: 300, spent: 290, remaining: 310 } });
-  assert.deepEqual(env.SENT.puts.map((p) => p.key), [CODE_MARK, LEDGER], "the code is marked before the credits are added");
-  assert.equal(env.SENT.data.get(CODE_MARK), "mem_1");
-  assert.equal(env.SENT.puts[0].options, undefined, "no expiry");
-  assert.deepEqual(env.SENT.ledger(), { spent: 290, purchased: 300, codes: ["mem_pack1"] });
+  assert.deepEqual(env.AI_LEDGER.puts.map((p) => p.name), [CODE_MARK, LEDGER], "the code is claimed before the credits are added");
+  assert.equal(env.AI_LEDGER.state(CODE_MARK).owner, "mem_1");
+  assert.deepEqual(env.AI_LEDGER.ledger(), { spent: 290, purchased: 300, codes: ["mem_pack1"] });
   assert.ok(calls.whop.some((c) => c.url.endsWith(`/memberships/${CODE}`)), "the code is looked up as a membership");
   assert.equal(calls.claude.length, 0);
 });
@@ -621,28 +926,35 @@ test("redeem: the same code again for the same license adds nothing", async () =
   fakeUpstream();
   const env = makeEnv();
   await redeem(env);
-  const writes = env.SENT.puts.length;
+  const writes = env.AI_LEDGER.puts.length;
   const res = await redeem(env);
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true, added: 0, credits: fresh({ purchased: 300, remaining: 600 }) });
-  assert.equal(env.SENT.puts.length, writes);
+  assert.equal(env.AI_LEDGER.puts.length, writes);
 });
 
 test("redeem: a code redeemed for another license is a 409", async () => {
   fakeUpstream();
-  const env = makeEnv({ SENT: fakeKV({ [CODE_MARK]: "mem_2" }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [CODE_MARK]: { owner: "mem_2" } }) });
   const res = await redeem(env);
   assert.equal(res.status, 409);
   assert.deepEqual(await res.json(), { ok: false, reason: "code_used" });
-  assert.equal(env.SENT.puts.length, 0);
+  assert.equal(env.AI_LEDGER.puts.length, 0);
+});
+
+test("redeem: two licenses redeeming one code at the same moment: only one gets it", async () => {
+  fakeUpstream({ memberships: { [KEY]: member(), "K-OTHER-1": member({ id: "mem_2" }), [CODE]: pack() } });
+  const env = makeEnv();
+  const both = await Promise.all([redeem(env), call("/v1/ai/redeem", { key: "K-OTHER-1", machine: MACHINE, code: CODE }, env)]);
+  assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
 });
 
 test("redeem: a code marked for this license whose credits never arrived adds them now", async () => {
   fakeUpstream();
-  const env = makeEnv({ SENT: fakeKV({ [CODE_MARK]: "mem_1", [LEDGER]: { spent: 3, purchased: 0 } }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [CODE_MARK]: { owner: "mem_1" }, [LEDGER]: { spent: 3, purchased: 0 } }) });
   const body = await (await redeem(env)).json();
   assert.equal(body.added, 300);
-  assert.deepEqual(env.SENT.ledger(), { spent: 3, purchased: 300, codes: ["mem_pack1"] });
+  assert.deepEqual(env.AI_LEDGER.ledger(), { spent: 3, purchased: 300, codes: ["mem_pack1"] });
 });
 
 test("redeem: an unknown code, a Pro key or another product's key is a 404 unknown_code", async () => {
@@ -657,7 +969,7 @@ test("redeem: an unknown code, a Pro key or another product's key is a 404 unkno
     const res = await redeem(env);
     assert.equal(res.status, 404, name);
     assert.deepEqual(await res.json(), { ok: false, reason: "unknown_code" }, name);
-    assert.equal(env.SENT.puts.length, 0, name);
+    assert.equal(env.AI_LEDGER.puts.length, 0, name);
     assert.equal(calls.claude.length, 0);
   }
 });
@@ -669,15 +981,15 @@ test("redeem: a refunded or canceled pack can't be redeemed", async () => {
     const res = await redeem(env);
     assert.equal(res.status, 404, status);
     assert.deepEqual(await res.json(), { ok: false, reason: "unknown_code" });
-    assert.equal(env.SENT.puts.length, 0);
+    assert.equal(env.AI_LEDGER.puts.length, 0);
   }
 });
 
 test("redeem: a pack already redeemed stays redeemed after a refund", async () => {
   fakeUpstream({ memberships: { [KEY]: member(), [CODE]: pack({ status: "canceled" }) } });
-  const env = makeEnv({ SENT: fakeKV({ [CODE_MARK]: "mem_1", [LEDGER]: { spent: 0, purchased: 300, codes: ["mem_pack1"] } }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [CODE_MARK]: { owner: "mem_1" }, [LEDGER]: { spent: 0, purchased: 300, codes: ["mem_pack1"] } }) });
   assert.deepEqual(await (await redeem(env)).json(), { ok: true, added: 0, credits: fresh({ purchased: 300, remaining: 600 }) });
-  assert.equal((await redeem(makeEnv({ SENT: fakeKV({ [CODE_MARK]: "mem_2" }) }))).status, 409);
+  assert.equal((await redeem(makeEnv({ AI_LEDGER: fakeLedgers({ [CODE_MARK]: { owner: "mem_2" } }) }))).status, 409);
 });
 
 test("redeem: AI_PACK_CREDITS sets what a pack adds; nonsense is 300", async () => {
@@ -698,7 +1010,7 @@ test("redeem: the license is checked like every AI endpoint", async () => {
   assert.deepEqual([res.status, (await res.json()).reason], [404, "unknown_key"]);
 });
 
-test("redeem: no credits product is not_configured; a bad code is a 400; Whop or KV trouble is a 502", async () => {
+test("redeem: no credits product is not_configured; a bad code is a 400; Whop or ledger trouble is a 502", async () => {
   let calls = fakeUpstream();
   let res = await redeem(makeEnv({ WHOP_CREDITS_PRODUCT_ID: "" }));
   assert.deepEqual([res.status, (await res.json()).reason], [503, "not_configured"]);
@@ -712,7 +1024,7 @@ test("redeem: no credits product is not_configured; a bad code is a 400; Whop or
   calls = fakeUpstream({ whopStatus: 500 });
   assert.equal((await redeem(makeEnv())).status, 502);
   fakeUpstream();
-  const env = makeEnv({ SENT: fakeKV({}, { failPut: () => true }) });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({}, { failPut: () => true }) });
   res = await redeem(env);
   assert.deepEqual([res.status, (await res.json()).reason], [502, "upstream"]);
 });
@@ -726,7 +1038,7 @@ test("an unknown key is a 404, and nothing is used", async () => {
   assert.equal(res.status, 404);
   assert.deepEqual(await res.json(), { ok: false, reason: "unknown_key" });
   assert.equal(calls.claude.length, 0);
-  assert.equal(env.SENT.puts.length, 0);
+  assert.equal(env.AI_LEDGER.puts.length, 0);
 });
 
 test("a key for another product is unknown too (a credits code isn't a license)", async () => {
@@ -759,7 +1071,7 @@ test("a Mac the key isn't bound to is refused, and never gets bound", async () =
     }
     assert.ok(calls.whop.every((c) => c.method === "GET"), "no binding write");
     assert.equal(calls.claude.length, 0);
-    assert.equal(env.SENT.puts.length, 0);
+    assert.equal(env.AI_LEDGER.puts.length, 0);
   }
 });
 
@@ -770,7 +1082,7 @@ test("Whop trouble is a 502, and nothing is used", async () => {
   assert.equal(res.status, 502);
   assert.deepEqual(await res.json(), { ok: false, reason: "upstream" });
   assert.equal(calls.claude.length, 0);
-  assert.equal(env.SENT.puts.length, 0);
+  assert.equal(env.AI_LEDGER.puts.length, 0);
 });
 
 test("without ANTHROPIC_API_KEY every endpoint says not_configured, before Whop or Claude", async () => {
@@ -782,12 +1094,12 @@ test("without ANTHROPIC_API_KEY every endpoint says not_configured, before Whop 
     assert.deepEqual(await res.json(), { ok: false, reason: "not_configured" });
   }
   assert.equal(calls.whop.length + calls.claude.length, 0);
-  assert.equal(env.SENT.puts.length, 0);
+  assert.equal(env.AI_LEDGER.puts.length, 0);
 });
 
-test("without Whop or a KV namespace the endpoints say not_configured too", async () => {
+test("without Whop or the ledger the endpoints say not_configured too", async () => {
   const calls = fakeUpstream();
-  for (const env of [makeEnv({ WHOP_API_KEY: undefined }), makeEnv({ WHOP_PRODUCT_ID: "" }), makeEnv({ SENT: undefined })]) {
+  for (const env of [makeEnv({ WHOP_API_KEY: undefined }), makeEnv({ WHOP_PRODUCT_ID: "" }), makeEnv({ AI_LEDGER: undefined })]) {
     assert.equal((await analyze(env)).status, 503);
   }
   assert.equal(calls.whop.length + calls.claude.length, 0);
@@ -826,6 +1138,8 @@ test("bad requests are a 400, and nothing is asked or used", async () => {
     "too many samples": [digest("c1", { samples: Array(9).fill("a.js") })],
     "sample too long": [digest("c1", { samples: ["a".repeat(81)] })],
     "too many markers": [digest("c1", { markers: Array(13).fill("package.json") })],
+    "marker not text": [digest("c1", { markers: [42] })],
+    "partial as text": [digest("c1", { partial: "yes" })],
     "marker four levels up": [digest("c1", { markers: ["../../../../package.json"] })],
     "marker as a path": [digest("c1", { markers: ["/Users/me/package.json"] })],
     "inCloud as text": [digest("c1", { inCloud: "no" })],
@@ -852,7 +1166,18 @@ test("bad requests are a 400, and nothing is asked or used", async () => {
   const declared = await call("/v1/ai/analyze", JSON.stringify({ key: KEY, machine: MACHINE, level: "quick", digests: [digest()] }), env, { "Content-Length": "100000" });
   assert.equal(declared.status, 400, "a declared size over the limit is refused before reading");
   assert.equal(calls.whop.length + calls.claude.length, 0);
-  assert.equal(env.SENT.puts.length, 0);
+  assert.equal(env.AI_LEDGER.puts.length, 0);
+});
+
+test("a project file with a very long name is left out, not a reason to refuse everything", async () => {
+  const calls = fakeUpstream();
+  const long = `../${"Client Presentation ".repeat(5)}.xcodeproj`;
+  assert.ok(long.length > LIMITS.marker);
+  const res = await analyze(makeEnv(), { digests: [digest("c1", { markers: [long, ".git"], partial: true, holdsLibrary: false })] });
+  assert.equal(res.status, 200);
+  const line = calls.claude[0].body.messages[0].content.split("<folders>\n")[1].split("\n")[0];
+  assert.deepEqual(JSON.parse(line).markers, [".git"]);
+  assert.ok(line.endsWith('"inCloud":false,"partial":true}'), "only what's true is sent");
 });
 
 test("twenty digests in a body just under 64 KB are fine", async () => {
@@ -864,17 +1189,6 @@ test("twenty digests in a body just under 64 KB are fine", async () => {
   assert.ok(body.length < 64 * 1024, `fixture is ${body.length} bytes`);
   const res = await call("/v1/ai/analyze", body, makeEnv());
   assert.equal(res.status, 200);
-});
-
-test("AI_USAGE is used when bound, instead of SENT", async (t) => {
-  freeze(t);
-  fakeUpstream();
-  const env = makeEnv({ AI_USAGE: fakeKV() });
-  assert.equal((await analyze(env)).status, 200);
-  assert.equal((await redeem(env)).status, 200);
-  assert.deepEqual(env.AI_USAGE.ledger(), { spent: 1, purchased: 300, codes: ["mem_pack1"] });
-  assert.equal(env.AI_USAGE.data.get(DAY), "1");
-  assert.equal(env.SENT.puts.length, 0);
 });
 
 test("the logs never hold folder descriptions, answers, keys or codes", async (t) => {

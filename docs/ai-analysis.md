@@ -27,7 +27,8 @@ one is, whether it comes back by itself, and whether it's safe to remove.
   than the estimate shown before it ran plus a small margin; a failed analysis costs nothing.
 - **Off until the user turns it on.** The first press opens a sheet that says exactly what is sent and asks
   to turn it on. Settings › AI analysis turns it off again.
-- **Results** appear as two groups:
+- **Results** show on the folders' own rows in "Kipple doesn't recognise these" (which then becomes "What AI said"),
+  one list, every folder once. A click opens the details, which are two groups:
   - "Found by AI analysis" (review): folders the AI says are rebuildable or not needed. Nothing is pre-selected;
     the user ticks what goes, and it goes to the Trash with Put Back, like everything else Kipple removes.
   - "AI analysis: keep" (guide only): folders the AI says to keep, or isn't sure about. Explained, never removable
@@ -38,10 +39,12 @@ one is, whether it comes back by itself, and whether it's safe to remove.
 ## Privacy
 
 - Sent when the user presses the button: for up to 20 big folders, a short description: the path with the home
-  folder shown as `~` and the user's name replaced by `<user>` (in paths and file names), whether it is one folder
+  folder shown as `~`, the user's name replaced by `<user>`, email addresses by `<email>` and phone numbers by
+  `<number>` (in paths and file names), whether it is one folder
   or a group of similar folders (with the shared name pattern and how many), size, file and folder counts, the main
   file types (extension and share of the size), the newest and oldest change dates (day only), up to 8 file names
-  from inside, which well-known project files sit in it or above it (`package.json`, `.git`, `Cargo.toml`…), and
+  from inside, which well-known project files sit in it or above it (`package.json`, `.git`, `*.xcodeproj` without
+  the project's name…), and
   whether it is in cloud storage. Plus the license key, the same Mac hash the license check already sends, and the
   app version.
 - Sent while AI analysis is turned on: about once a day, a credit balance check with the license key and the
@@ -49,7 +52,8 @@ one is, whether it comes back by itself, and whether it's safe to remove.
 - Never sent: file contents, anything from protected areas (Photos, Mail, Messages, Keychains…), the hardware ID
   itself.
 - With credits, the license server passes the descriptions to Anthropic's API (Claude) and returns the answers. It
-  stores only the license's credit ledger (credits used and bought, and which credit codes were redeemed). It
+  stores only the license's credit ledger (credits used and bought, which credit codes were redeemed, how many
+  analyses today, and the last 20 changes: when, Quick or Deep, how many credits). It
   never logs the descriptions or the answers.
 - With the user's own API key, the descriptions go from the Mac straight to Anthropic under the user's own
   Anthropic account; Kipple's server isn't involved and the key never leaves the Mac except to Anthropic.
@@ -65,6 +69,27 @@ one is, whether it comes back by itself, and whether it's safe to remove.
    beside them. Protected areas and "never trash" folders stay denied whatever the AI says; candidates in them are
    never even sent.
 5. Verdicts for IDs that weren't asked about are ignored. Missing verdicts mean "not analyzed", not "safe".
+6. **Kipple looks inside every folder itself** (`FolderCheck`, on this Mac, names, sizes and dates only) before it's
+   offered, and once more right before it goes to the Trash. The AI can't overrule it:
+   - *Kept, whatever the AI says:* photo, music and video libraries, keys and password databases, browser profiles,
+     mail archives, virtual machines, code projects that may exist only here (no server, commits that weren't
+     uploaded, stashed work), folders that are at least half the user's own photos, videos, music or documents, and
+     places where tools keep history and settings (`PersonalPlaces`: `~/.claude`, `~/.cursor`, `~/.config`…).
+   - *Shown with a note, and left out of "Select all":* synced folders (iCloud, Dropbox, Google Drive, OneDrive,
+     Syncthing…), a few files that look like the user's own, `.env` files, app sign-ins, code projects, changes in the
+     last two days, and anything Kipple couldn't read completely.
+   - A build tool's copies of files that are still in the project don't count as the user's own (`OriginalFiles`).
+7. An answer belongs to one folder, not to its name: every folder's file number is remembered, and one that was made
+   again or swapped is dropped, or refused at the last moment.
+8. "Rebuildable" without saying how it comes back is treated as "not sure".
+9. Wallets, password managers, mail apps and messengers (`PrivatePlaces`) are never described to the AI and never
+   offered. The Storage list shows them with a lock.
+10. A group is only made of folders that look alike inside (at least half of their names in common, or the same kinds of
+    files). Others with the same first word are looked at one by one.
+11. Sentences in an answer with a web address or a command that deletes or downloads something are dropped
+    (`AIVerdict.withoutInstructions`): they could come from a file name, and deleting by hand skips the Trash.
+12. When an answer leaves folders out, the earlier answer about the very same folder (same file number, at most 30 days
+    old) still counts.
 
 ## Architecture
 
@@ -75,7 +100,7 @@ Storage screen button
        2. UnknownSpaceFinder → [SpaceCandidate]          (KippleCore, local, read-only)
        3. DigestBuilder → [FolderDigest]                 (KippleCore, redacted metadata)
        4. AIAnalyzing.analyze → [AIVerdict] + credits   (license server, or Anthropic directly with own key)
-       5. AIFindings.build → CulpritResults + culprits   (KippleCore, safety rules)
+       5. AIFindings.build → CulpritResults + culprits   (KippleCore, safety rules, FolderCheck on each folder)
        6. merged into the report; culprits added to PathGuard; saved for the next launch
 ```
 
@@ -91,8 +116,8 @@ Storage screen button
 - Drill down: a folder of at least `minimumBytes` (1 GB) whose biggest child holds 70% or more of it (and is itself
   at least `minimumBytes`) is replaced by that child, up to 8 levels deep. Otherwise children whose names share a
   pattern (same name with the trailing digits, dates or version removed, at least 3 members together of at least
-  `minimumBytes`) become one **group** candidate (`bundle-*`); other big children are candidates on their own; and
-  what remains of the folder is not a candidate.
+  `minimumBytes`) and that look alike inside become one **group** candidate (`bundle-*`); other big children are
+  candidates on their own; and what remains of the folder is not a candidate.
 - Up to 20 candidates, biggest first, each at least `minimumBytes`. Cancellable; bounded concurrency like
   `DiskScanner`.
 
@@ -104,8 +129,11 @@ Mac, and share the per-address rate limit. Amounts are whole credits (1 credit =
 `POST /v1/ai/credits` `{ "key": "…", "machine": "<64 hex>" }`
 → `200 { "ok": true, "credits": Credits, "levels": [Level] }`
 
-`POST /v1/ai/analyze` `{ "key", "machine", "appVersion": "1.1.0", "level": "quick" | "deep", "digests": [FolderDigest] }`
-→ `200 { "ok": true, "verdicts": [Verdict], "credits": Credits, "charged": 1, "model": "claude-haiku-5-5" }`
+`POST /v1/ai/analyze` `{ "key", "machine", "appVersion": "1.1.0", "level": "quick" | "deep", "digests": [FolderDigest], "request": "<uuid>" }`
+→ `200 { "ok": true, "verdicts": [Verdict], "missing": ["c4"], "credits": Credits, "charged": 1, "model": "claude-haiku-5-5" }`
+
+`POST /v1/ai/cancel` `{ "key", "machine", "request": "<the id sent with analyze>" }`
+→ `200 { "ok": true, "returned": 0, "credits": Credits }`
 
 `POST /v1/ai/redeem` `{ "key", "machine", "code": "<credits pack license key>" }`
 → `200 { "ok": true, "added": 300, "credits": Credits }`
@@ -139,7 +167,9 @@ charged), `502 upstream` (Whop or Anthropic failed; nothing charged), `503 not_c
   "newest": "2026-11-20", "oldest": "2026-10-23",                  // YYYY-MM-DD or null
   "samples": [ "129.bundle.js", "129.bundle.js.map" ],             // ≤ 8 names, ≤ 80 chars each
   "markers": [ "../../package.json", "../../remotion.config.ts", "../../.git" ],  // ≤ 12; "../" per level up (max 3)
-  "inCloud": false
+  "inCloud": false,
+  "partial": true,                    // only when true: not everything in it could be looked at
+  "holdsLibrary": true                // only when true: there's a photo, music or video library inside (never opened)
 }
 
 // Verdict (≤ one per digest id)
@@ -158,10 +188,12 @@ charged), `502 upstream` (Whop or Anthropic failed; nothing charged), `503 not_c
 
 - Checks the key like `/v1/activate` (Whop membership of Kipple's product, valid status) **and** that `machine` is
   one of the Macs bound to it (`not_this_mac` otherwise). It never binds a new Mac.
-- Ledger: KV key `ai:ledger:<membership id>` = `{ "spent": n, "purchased": n }` in `env.AI_USAGE` if bound, else
-  `env.SENT`; no expiry. `included = AI_INCLUDED_CREDITS (default 300) × seats` (1 seat, or FAMILY_SEATS on a
-  family plan). An analysis **reserves** its level's `reserve` before Claude is asked (spent += reserve), then
-  settles to the real charge, or gives everything back on any failure or refusal. Real charge = ceil(cost in
+- Ledger: a Durable Object per license (`env.AI_LEDGER`, class `AILedger` in `ledger.js`), which handles one request
+  at a time; no expiry. `included = AI_INCLUDED_CREDITS (default 300) × seats` (1 seat, or FAMILY_SEATS on a
+  family plan). An analysis **holds** its level's `reserve` before Claude is asked, then settles to the
+  real charge, or lets go on any failure or refusal. A hold lets go by itself after 5 minutes. When the app never got
+  an answer (cancelled, offline, asleep), it calls `/v1/ai/cancel` with the `request` id it made up: the hold goes at
+  once, or a price already paid is given back (at most 3 times in the last 20 changes). Real charge = ceil(cost in
   cents) from `message.usage` (input, output, cache write, cache read tokens) × the answering model's list price
   (`message.model`, which can be the refusal-fallback model; an unknown model is priced as the most expensive known
   one), at least 1, never above `reserve`.
@@ -171,14 +203,16 @@ charged), `502 upstream` (Whop or Anthropic failed; nothing charged), `503 not_c
 - Credit packs: a separate Whop product (`WHOP_CREDITS_PRODUCT_ID`) with license keys on, $5 for
   `AI_PACK_CREDITS` (default 300). The buyer gets the pack's key by email (keymail.js, its own wording, with a
   `kipple://redeem?code=…` link) and redeems it in the app. Redeem checks the code is a valid membership of the
-  credits product, marks it used in KV (`ai:code:<pack membership id>` = the license's membership id) and adds the
+  credits product, claims it for this license (a Durable Object per pack) and adds the
   pack's credits to the license's ledger. A refunded pack (membership no longer valid) can't be redeemed; one
   already redeemed stays redeemed (support handles refunds by hand).
 - Details settled in code: when `usage.iterations` is present (a refusal fallback answered), every attempt is
   charged at its own model's price; an answer without usage is charged the full reserve. The ledger also lists
-  the redeemed pack codes, so a half-finished redeem completes on retry. A fully refunded pack is cancelled by the
+  the redeemed pack codes, so a half-finished redeem completes on retry. Folders Claude left out are asked about once
+  more, and a list it declines is asked again in two halves; the charge is for all of it together, never above the
+  reserve. What's still missing is named in `missing`. A fully refunded pack is cancelled by the
   refund webhook (like Pro), so it can't be redeemed afterwards. Every analysis that reaches Claude counts toward
-  the daily cap, refusals included (they can cost money); the cap is checked after the credit check.
+  the daily cap, refusals included (they can cost money); the cap is checked after the credit check. An analysis that failed on our side gives its try back.
 - Prompt and schema: one copy, `KippleCore/Sources/KippleCore/Resources/AIPrompt.json` (system prompt, verdict
   schema, version), shared by the server and the app's own-key mode. `scripts/build-ai-prompt.sh` copies it to
   `server/license/ai-prompt.json`; CI fails if the copy is out of date (like `site/culprits.js`).
@@ -195,7 +229,16 @@ charged), `502 upstream` (Whop or Anthropic failed; nothing charged), `503 not_c
   `https://api.anthropic.com/v1/messages` (raw HTTPS: there's no official Swift SDK) with the same prompt, schema,
   levels and validation as the server, read from the bundled `AIPrompt.json`. No credits are used and the license
   server isn't contacted for the analysis (Pro is still required, checked locally like every Pro feature).
+- Folders without an answer are asked about once more, and a list Claude declines is asked again in two halves, like the
+  server does. When the switch is on and the key is gone from the Keychain, Kipple says so and never uses credits instead.
 - Errors map to plain English: invalid key, no credit on the user's Anthropic account, rate limited, overloaded.
+
+### Answers that never arrive (app)
+
+Every analysis through the license server has its own `request` id, noted in UserDefaults (`kipple.ai.lostAnswers`)
+before it's sent. When no readable answer comes back (cancelled, offline, quit, a broken page), the app calls
+`/v1/ai/cancel`, right away or before the next balance check or analysis, for up to 7 days. A clear "no" from the server
+kept nothing, so it isn't reported.
 
 ### KippleCore API (KippleCore/Sources/KippleCore/AI/)
 

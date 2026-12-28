@@ -1,7 +1,7 @@
 // Switches AI analysis on, in one go:   npm run connect-ai
 //
 // Asks for the Anthropic API key (hidden while you paste it), checks with the real model that nothing people must keep
-// is called removable, then puts this server online and stores the key in Cloudflare as a secret. If a check fails,
+// is called removable, then stores the key in Cloudflare as a secret and puts this server online. If a check fails,
 // it stops before anything online has changed. The key isn't written to a file or shown.
 
 import { spawn } from "node:child_process";
@@ -9,6 +9,7 @@ import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const SERVER = "https://license.kippleclean.app";
+const WRANGLER = "wrangler@4.172.1"; // a version this server was tested with; newer ones want a newer Node
 const here = fileURLToPath(new URL(".", import.meta.url));
 
 function askHidden(question) {
@@ -48,12 +49,15 @@ const [quick, deep] = await Promise.all(["quick", "deep"].map((level) =>
 for (const [name, result] of [["Quick", quick], ["Deep", deep]]) console.log(`\n--- ${name} ---\n${result.output.trim()}`);
 if (!quick.ok || !deep.ok) stop("a check didn't pass (see above). Nothing online was changed.");
 
-console.log("\n2/4  Putting the license server online…");
-if (!(await run("npx", ["wrangler", "deploy"])).ok) stop("the server didn't go online. The one from before is still running.");
+// The key first: the server from before has no use for it, and the new one has it from its first second.
+console.log("\n2/4  Storing the key in Cloudflare…");
+if (!(await run("npx", [WRANGLER, "secret", "put", "ANTHROPIC_API_KEY"], { input: `${key}\n` })).ok) {
+  stop("the key wasn't stored. Licenses work as before. Run this again.");
+}
 
-console.log("\n3/4  Storing the key in Cloudflare…");
-if (!(await run("npx", ["wrangler", "secret", "put", "ANTHROPIC_API_KEY"], { input: `${key}\n` })).ok) {
-  stop("the key wasn't stored. Licenses work as before, and AI analysis says it isn't available yet. Run this again.");
+console.log("\n3/4  Putting the license server online…");
+if (!(await run("npx", [WRANGLER, "deploy"])).ok) {
+  stop("the new server didn't go online. The one from before is still running, and licenses work as before. Run this again.");
 }
 
 // A made-up license key: a server that's ready looks it up and doesn't know it.

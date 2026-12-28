@@ -13,6 +13,8 @@ struct AIAnalysisControl: View {
     /// doesn't recognise. The same button either way.
     let title: String
     @Environment(AppModel.self) private var model
+    /// The answer takes longer than it usually does: say so, so it doesn't look stuck.
+    @State private var slow = false
 
     init(title: String = "AI analysis") {
         self.title = title
@@ -34,6 +36,12 @@ struct AIAnalysisControl: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel("AI analysis")
             .accessibilityValue(status)
+            .task(id: model.aiPhase == .asking) {
+                slow = false
+                guard model.aiPhase == .asking else { return }
+                try? await Task.sleep(for: .seconds(45))
+                if !Task.isCancelled { slow = true }
+            }
         } else {
             Button {
                 model.runAIAnalysis()
@@ -50,7 +58,10 @@ struct AIAnalysisControl: View {
     }
 
     private var status: String {
-        if case .asking = model.aiPhase { return "Asking AI…" }
+        if case .asking = model.aiPhase {
+            // What real answers about 18 folders took: 16 to 20 seconds on Quick, 26 to 31 on Deep.
+            return slow ? "AI is still thinking…" : "Asking AI, about \(model.aiAskingLevel == .deep ? 30 : 20) seconds…"
+        }
         // No scan yet: AI analysis looks at the Mac first (the progress bar above is that look).
         if model.phase == .scanning { return "Looking at your Mac first…" }
         return "Finding folders Kipple doesn't recognise…"
@@ -207,6 +218,10 @@ struct AINoticeCard: View {
                 Button("Try Again") { model.runAIAnalysis() }
                     .buttonStyle(LineButtonStyle(compact: true))
             }
+            if retry {
+                Button("Tell Daniel") { model.support.start(with: "AI analysis stopped with: \(text)\n\n") }
+                    .buttonStyle(.plain).foregroundStyle(Paper.accent)
+            }
             Button {
                 model.aiPhase = .idle
                 model.aiNote = nil
@@ -242,7 +257,7 @@ struct AIPrivacyList: View {
 
     static let notSent = [
         "What's inside your files",
-        "Anything from Photos, Mail, Messages or your passwords",
+        "Anything from Photos, mail and messaging apps, wallets or password managers",
         "Your name, your email, or your Mac's hardware ID",
     ]
 
@@ -336,7 +351,7 @@ struct AIConsentView: View {
     /// "Each analysis uses about 1 credit on Quick, or about 13 on Deep."
     private var levelsLine: String {
         let quick = model.aiLevelInfo(.quick), deep = model.aiLevelInfo(.deep)
-        return "Each analysis uses \(CreditsText.about(quick)) on \(quick.label), or about \(deep.estimate.formatted()) on \(deep.label)."
+        return "Each analysis uses \(CreditsText.about(quick)) on \(quick.label), or about \(deep.estimate.formatted()) on \(deep.label). An answer usually takes about half a minute."
     }
 
     private func close() {
@@ -876,48 +891,13 @@ struct OwnKeyStatusLine: View {
     }
 }
 
-// MARK: - The list
-
-/// "AI analysis" under the other sections: what was found and what to keep, each a row like any space hog.
-struct AIResultsSection: View {
-    let results: [CulpritResult]
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        if !results.isEmpty {
-            let total = results.reduce(Int64(0)) { $0 + $1.totalBytes }
-            let largest = results.map(\.totalBytes).max() ?? 1
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(title: "AI analysis", subtitle: subtitle, trailing: total > 0 ? total.byteString : nil,
-                              tint: CulpritCategory.aiAnalysis.color, symbol: "sparkles")
-                VStack(spacing: 0) {
-                    ForEach(results) { result in
-                        CulpritRow(result: result, largest: largest)
-                        if result.id != results.last?.id {
-                            Divider().padding(.leading, 70)
-                        }
-                    }
-                }
-                .card(padding: 0)
-            }
-        }
-    }
-
-    private var subtitle: String {
-        let analyzed = model.aiAnalyzedAt.map { " Analyzed \($0.formatted(date: .long, time: .omitted))." } ?? ""
-        // Right after an analysis: what it cost ("Used 1 credit · 286 left").
-        let when = analyzed + (model.aiLastRun.map { " \($0.line)." } ?? "")
-        // Right under "Kipple doesn't recognise these": the answers read as the next part of that story.
-        if !model.unknownRows.isEmpty { return "What AI said about the folders above.\(when) You pick what goes." }
-        return "Big folders Kipple doesn't recognise, explained by AI.\(when) You pick what goes."
-    }
-}
-
 // MARK: - The detail sheet
 
 /// What the AI said about a folder, in two or three words.
 struct VerdictBadge: View {
     let verdict: AIVerdict
+    /// Kipple found something in it that's worth keeping: its word counts, not the AI's.
+    var kept = false
 
     var body: some View {
         Text(text)
@@ -927,10 +907,10 @@ struct VerdictBadge: View {
             .foregroundStyle(color)
             .background(color.opacity(0.13), in: Capsule())
             .fixedSize()
-            .accessibilityLabel("AI says: \(text)")
+            .accessibilityLabel(kept ? "Kipple keeps this" : "AI says: \(text)")
     }
 
-    private var text: String { Self.text(for: verdict) }
+    private var text: String { kept ? "Keep" : Self.text(for: verdict) }
 
     /// "Comes back by itself · fairly sure": also what rows elsewhere read out to VoiceOver.
     static func text(for verdict: AIVerdict) -> String {
@@ -949,6 +929,7 @@ struct VerdictBadge: View {
     }
 
     private var color: Color {
+        if kept { return Paper.guide }
         if verdict.confidence == .low { return Paper.amber }
         switch verdict.verdict {
         case .rebuildable, .notNeeded: return Paper.accent
@@ -966,6 +947,25 @@ struct AIItemGroup: Identifiable {
 
     var bytes: Int64 { items.reduce(0) { $0 + $1.bytes } }
     var title: String { info?.verdict?.title ?? items.first?.title ?? "" }
+    /// Kipple keeps these whatever the AI says.
+    var isKept: Bool { items.first?.subtitle == AIFindings.keptSubtitle }
+    /// The AI's advice, unless Kipple keeps these (then it would say the opposite).
+    var advice: String? { isKept ? nil : info?.verdict?.advice }
+
+    /// The note every folder here has: shown once, at the top.
+    var sharedCaution: String? {
+        guard let first = items.first?.caution, items.allSatisfy({ $0.caution == first }) else { return nil }
+        return first
+    }
+
+    /// What the tick at the top takes: a folder with a note of its own is left for its own tick.
+    var tickable: [String] {
+        let shared = sharedCaution
+        return items.filter { $0.caution == nil || $0.caution == shared }.map(\.id)
+    }
+
+    /// The folder they're all in.
+    var place: String? { items.first?.url.map { FolderPath.display($0.deletingLastPathComponent()) } }
 
     /// The AI's "what it is" and "comes back", as the item carries it (or from the answer itself).
     var explanation: String? {
@@ -981,7 +981,9 @@ struct AIItemGroup: Identifiable {
         var byKey: [String: AIItemGroup] = [:]
         for item in items {
             let found = info(item)
-            let key = found.map { "candidate:" + $0.candidateID } ?? "item:" + item.id
+            var key = found.map { "candidate:" + $0.candidateID } ?? "item:" + item.id
+            // Kept by Kipple: together only when it's for the same reason.
+            if item.subtitle == AIFindings.keptSubtitle { key += ":" + (item.explanation ?? "") }
             if byKey[key] == nil {
                 order.append(key)
                 byKey[key] = AIItemGroup(id: key, info: found, items: [])
@@ -1013,21 +1015,24 @@ struct AIGroupHeader: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
                     Text(group.title).font(.headline).foregroundStyle(Paper.ink)
-                    if let verdict = group.info?.verdict { VerdictBadge(verdict: verdict) }
+                    if let verdict = group.info?.verdict { VerdictBadge(verdict: verdict, kept: group.isKept) }
                 }
-                Text(countLine).font(.caption).foregroundStyle(Paper.muted)
+                Text(verbatim: countLine).font(.caption).foregroundStyle(Paper.muted)
+                    .lineLimit(1).truncationMode(.middle)
                 if let text = group.explanation {
                     Text(verbatim: text)
                         .font(.callout)
                         .foregroundStyle(Paper.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if let advice = group.info?.verdict?.advice, !advice.isEmpty, !(group.explanation ?? "").contains(advice) {
+                if let advice = group.advice, !advice.isEmpty, !(group.explanation ?? "").contains(advice) {
                     Text(verbatim: advice)
                         .font(.callout)
                         .foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if let caution = group.sharedCaution { CautionLine(text: caution) }
+                FinderLink(urls: group.items.compactMap(\.url))
             }
             Spacer(minLength: 12)
             Text(group.bytes.byteString)
@@ -1057,9 +1062,42 @@ struct AIGroupHeader: View {
 
     private var countLine: String {
         let n = group.items.count
-        let folders = "\(n) folder\(n == 1 ? "" : "s")"
-        if let pattern = group.info?.pattern, !pattern.isEmpty { return "\(folders) named \(pattern)" }
-        return folders
+        var line = "\(n) folder\(n == 1 ? "" : "s")"
+        if let pattern = group.info?.pattern, !pattern.isEmpty { line += " named \(pattern)" }
+        if let place = group.place { line += " in \(place)" }
+        return line
+    }
+}
+
+/// What Kipple saw in a folder that's worth reading before ticking it.
+struct CautionLine: View {
+    let text: String
+
+    var body: some View {
+        Label {
+            Text(verbatim: text).fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "exclamationmark.circle.fill")
+        }
+        .font(.caption)
+        .foregroundStyle(Paper.amber)
+        .padding(.top, 2)
+        .accessibilityLabel("Read this first: \(text)")
+    }
+}
+
+/// "Show in Finder" under what the AI said about a folder: looking is the best check.
+struct FinderLink: View {
+    let urls: [URL]
+
+    var body: some View {
+        if !urls.isEmpty {
+            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(Array(urls.prefix(200))) }
+                .buttonStyle(.plain)
+                .font(.callout)
+                .foregroundStyle(Paper.accent)
+                .padding(.top, 2)
+        }
     }
 }
 

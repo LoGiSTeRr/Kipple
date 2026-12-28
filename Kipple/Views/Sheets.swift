@@ -8,6 +8,8 @@ struct CulpritDetailView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var selection: Set<String> = []
+    /// Opened by dragging a pebble onto the bin: what was in it is ticked.
+    @State private var dragged = false
 
     private var culprit: Culprit { result.culprit }
     /// Found by AI analysis (or AI analysis: keep): the AI's words per folder, grouped, and a footnote.
@@ -16,6 +18,8 @@ struct CulpritDetailView: View {
     private var chosenItems: [ScanItem] { selectable ? result.items.filter { selection.contains($0.id) } : result.items }
     private var chosenBytes: Int64 { chosenItems.reduce(0) { $0 + $1.bytes } }
     private var largestItem: Int64 { result.items.map(\.bytes).max() ?? 1 }
+    /// What "Select all" ticks: a folder with a note to read first is left for a tick of its own.
+    private var tickable: Set<String> { Set(result.items.filter { $0.caution == nil }.map(\.id)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,38 +28,9 @@ struct CulpritDetailView: View {
                 .padding(.top, 22)
                 .padding(.bottom, 18)
             Divider()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    // One line, the facts as chips, and the long version only if you ask for it.
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(inline: culprit.summary.isEmpty ? culprit.explanation : culprit.summary)
-                            .font(.title3)
-                            .foregroundStyle(Paper.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !facts.isEmpty { FactRow(facts: facts) }
-                        if !culprit.summary.isEmpty && !culprit.explanation.isEmpty {
-                            WhyToggle(label: "More about it", text: culprit.explanation)
-                        }
-                    }
-
-                    notes
-
-                    if !culprit.doItYourselfSteps.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text(culprit.fix == .guide ? "How to free this space" : "Prefer to do it yourself?")
-                                .font(.headline)
-                            NumberedSteps(steps: culprit.doItYourselfSteps)
-                        }
-                        .card(padding: 16, radius: 12)
-                    }
-
-                    if !result.items.isEmpty {
-                        if isAI { aiItemsList } else { itemsList }
-                    }
-
-                    if isAI { AIFootnote() }
-                }
-                .padding(24)
+            ScrollViewReader { proxy in
+                ScrollView { content }
+                    .onAppear { showClickedFolder(proxy) }
             }
             Divider()
             footer
@@ -67,11 +42,57 @@ struct CulpritDetailView: View {
         .onAppear {
             // Dragged from the jar: exactly what was in that pebble. Otherwise what Kipple suggests.
             if let chosen = model.takeDetailPreselection() {
-                selection = Set(result.items.map(\.id)).intersection(chosen)
+                selection = tickable.intersection(chosen)
+                dragged = !selection.isEmpty
             } else {
                 selection = Set(result.items.filter(\.isSuggested).map(\.id))
             }
         }
+    }
+
+    /// Opened from a folder's row: starts at that folder's card, not at the top of the list.
+    private func showClickedFolder(_ proxy: ScrollViewProxy) {
+        guard isAI, let folders = model.takeDetailFocus() else { return }
+        let groups = AIItemGroup.groups(result.items) { model.aiInfo(for: $0) }
+        let clicked = groups.first { group in
+            group.items.contains { item in item.url.map { folders.contains(AppModel.normalizedPath($0)) } ?? false }
+        }
+        guard let clicked, clicked.id != groups.first?.id else { return }
+        Task { @MainActor in proxy.scrollTo(clicked.id, anchor: .top) }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            // One line, the facts as chips, and the long version only if you ask for it.
+            VStack(alignment: .leading, spacing: 12) {
+                Text(inline: culprit.summary.isEmpty ? culprit.explanation : culprit.summary)
+                    .font(.title3)
+                    .foregroundStyle(Paper.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !facts.isEmpty { FactRow(facts: facts) }
+                if !culprit.summary.isEmpty && !culprit.explanation.isEmpty {
+                    WhyToggle(label: "More about it", text: culprit.explanation)
+                }
+            }
+
+            notes
+
+            if !culprit.doItYourselfSteps.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(culprit.fix == .guide ? "How to free this space" : "Prefer to do it yourself?")
+                        .font(.headline)
+                    NumberedSteps(steps: culprit.doItYourselfSteps)
+                }
+                .card(padding: 16, radius: 12)
+            }
+
+            if !result.items.isEmpty {
+                if isAI { aiItemsList } else { itemsList }
+            }
+
+            if isAI { AIFootnote() }
+        }
+        .padding(24)
     }
 
     private var header: some View {
@@ -137,7 +158,8 @@ struct CulpritDetailView: View {
         if isAI {
             if culprit.risk == .review {
                 return [Fact("hand.point.up.left.fill", "You pick what goes", tint: Paper.amber),
-                        Fact("circle", "Nothing is ticked for you", tint: Paper.amber),
+                        dragged ? Fact("checkmark.circle", "Ticked: what you dragged", tint: Paper.amber)
+                            : Fact("circle", "Nothing is ticked for you", tint: Paper.amber),
                         Fact("trash.fill", "Goes to the Trash first"),
                         Fact("arrow.uturn.backward", "Put Back any time")]
             }
@@ -197,13 +219,15 @@ struct CulpritDetailView: View {
                     selectable: selectable, isSelected: selection.contains(item.id),
                     toggle: { toggle(item.id) },
                     explanation: group.explanation, verdict: group.info?.verdict,
-                    showsSubtitle: group.info?.verdict == nil)
+                    showsSubtitle: group.info?.verdict == nil, isKept: group.isKept,
+                    place: item.url.map(FolderPath.display), showsFinderLink: true)
                 .card(padding: 0, radius: 12)
         } else {
-            let ids = group.items.map(\.id)
+            let ids = group.tickable
+            let shared = group.sharedCaution
             let ticked = ids.filter { selection.contains($0) }.count
             VStack(spacing: 0) {
-                AIGroupHeader(group: group, selectable: selectable,
+                AIGroupHeader(group: group, selectable: selectable && !ids.isEmpty,
                               ticked: ticked == 0 ? .nothing : ticked == ids.count ? .all : .part) {
                     if ticked == ids.count { selection.subtract(ids) } else { selection.formUnion(ids) }
                 }
@@ -215,7 +239,8 @@ struct CulpritDetailView: View {
                                 sizeKnown: result.sizeIsKnown, fraction: Double(item.bytes) / Double(max(largest, 1)),
                                 selectable: selectable, isSelected: selection.contains(item.id),
                                 toggle: { toggle(item.id) },
-                                title: item.url?.lastPathComponent, showsSubtitle: false)
+                                title: item.url?.lastPathComponent, showsSubtitle: false,
+                                showsCaution: item.caution != shared)
                     }
                 }
             }
@@ -238,18 +263,21 @@ struct CulpritDetailView: View {
                     Button("Select suggested") { selection = Set(result.items.filter(\.isSuggested).map(\.id)) }
                         .buttonStyle(.plain).foregroundStyle(Paper.accent)
                 }
-                if selectable {
-                    Button(selection.count == result.items.count ? "Select none" : "Select all") {
-                        selection = selection.count == result.items.count ? [] : Set(result.items.map(\.id))
+                if selectable, !tickable.isEmpty {
+                    let all = selection.isSuperset(of: tickable)
+                    Button(all ? "Select none" : "Select all") {
+                        selection = all ? [] : selection.union(tickable)
                     }
                     .buttonStyle(.plain).foregroundStyle(Paper.accent)
+                    .help(tickable.count == result.items.count ? "" : "Folders with a note to read first need a tick of their own")
                 }
             }
     }
 
     @ViewBuilder private var footer: some View {
         HStack(spacing: 10) {
-            if let url = result.items.first?.url, result.status == .found, culprit.detector != .timeMachineSnapshots {
+            // AI analysis: every folder has its own Show in Finder.
+            if !isAI, let url = result.items.first?.url, result.status == .found, culprit.detector != .timeMachineSnapshots {
                 Button {
                     NSWorkspace.shared.activateFileViewerSelecting([url])
                 } label: {
@@ -334,6 +362,11 @@ struct ItemRow: View {
     /// is), and no subtitle (the badge or the group says it).
     var title: String? = nil
     var showsSubtitle = true
+    /// AI analysis: Kipple keeps it whatever the AI says, where it is, and a way to look at it.
+    var isKept = false
+    var place: String? = nil
+    var showsCaution = true
+    var showsFinderLink = false
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -349,14 +382,15 @@ struct ItemRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text(title ?? model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
-                    if let verdict { VerdictBadge(verdict: verdict) }
+                    if let verdict { VerdictBadge(verdict: verdict, kept: isKept) }
                 }
                 // What tells two backups or two installers apart: what the scan says, and when it last changed.
-                let details = [showsSubtitle ? item.subtitle : nil,
+                let details = [place, showsSubtitle ? item.subtitle : nil,
                                item.modified.map { "changed \($0.formatted(date: .abbreviated, time: .omitted))" }]
                     .compactMap { $0 }.filter { !$0.isEmpty }
                 if !details.isEmpty {
-                    Text(details.joined(separator: " · ")).font(.caption).foregroundStyle(Paper.muted).lineLimit(1)
+                    Text(verbatim: details.joined(separator: " · ")).font(.caption).foregroundStyle(Paper.muted)
+                        .lineLimit(1).truncationMode(.middle)
                 }
                 if let explanation, !explanation.isEmpty {
                     Text(verbatim: explanation)
@@ -366,12 +400,14 @@ struct ItemRow: View {
                         .padding(.top, 3)
                 }
                 // The item's explanation already ends with the advice (AIFindings puts it there); said once.
-                if let advice = verdict?.advice, !advice.isEmpty, !(explanation ?? "").contains(advice) {
+                if let advice = verdict?.advice, !isKept, !advice.isEmpty, !(explanation ?? "").contains(advice) {
                     Text(verbatim: advice)
                         .font(.callout)
                         .foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if showsCaution, let caution = item.caution { CautionLine(text: caution) }
+                if showsFinderLink, let url = item.url { FinderLink(urls: [url]) }
             }
             Spacer(minLength: 12)
             if sizeKnown {
@@ -495,7 +531,9 @@ struct FixConfirmationView: View {
                 }
                 FactRow(facts: (isPermanent || isEmptyTrash ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
                         + (plans.contains { Self.personal[$0.culprit.id] != nil } ? []
-                           : [Fact("lock.shield.fill", "Never Photos, Messages, mailboxes or passwords")]))
+                           : plans.contains { AppModel.isAI($0.culprit) }
+                               ? [Fact("lock.shield.fill", "Kipple looks inside each one again before it goes")]
+                               : [Fact("lock.shield.fill", "Never Photos, Messages, mailboxes or passwords")]))
             }
 
             ScrollView {
@@ -516,7 +554,11 @@ struct FixConfirmationView: View {
                                 Divider()
                                 HStack(spacing: 10) {
                                     ItemIcon(item: item, fallbackSymbol: plan.culprit.symbol, tint: plan.culprit.category.color)
-                                    Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
+                                    if AppModel.isAI(plan.culprit), let url = item.url {
+                                        ConfirmedFolder(item: item, url: url)
+                                    } else {
+                                        Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
+                                    }
                                     Spacer()
                                     if plan.culprit.detector != .timeMachineSnapshots && !plan.cleansInside {
                                         Text(item.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted)
@@ -583,6 +625,7 @@ struct FixConfirmationView: View {
     private var subtitle: String {
         if isEmptyTrash { return "Deleted for good. This gives the space back." }
         if isPermanent { return "This can't be undone." }
+        if plans.contains(where: { AppModel.isAI($0.culprit) }) { return "AI can be wrong. Read the names below first." }
         return "Every item is listed below."
     }
 
@@ -590,6 +633,28 @@ struct FixConfirmationView: View {
         if isEmptyTrash { return "Empty Trash" }
         if cleansInside { return "Clean Up" }
         return isPermanent ? "Remove" : "Move to Trash"
+    }
+}
+
+/// A folder AI analysis found, in the confirmation: its own name first (that's what goes), then where it is and what
+/// the AI called it, and what Kipple saw in it.
+struct ConfirmedFolder: View {
+    let item: ScanItem
+    let url: URL
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: url.lastPathComponent).lineLimit(1).truncationMode(.middle)
+            Text(verbatim: line).font(.caption).foregroundStyle(Paper.muted).lineLimit(1).truncationMode(.middle)
+            if let caution = item.caution { CautionLine(text: caution) }
+        }
+    }
+
+    private var line: String {
+        let place = "in " + FolderPath.display(url.deletingLastPathComponent())
+        guard let title = model.aiInfo(for: item)?.verdict?.title, !title.isEmpty else { return place }
+        return place + " · " + title
     }
 }
 
@@ -769,7 +834,12 @@ struct LicenseView: View {
     @State private var key = ""
     @State private var error: String?
     @State private var busy = false
-    @State private var activated = false
+    @State private var activated: Bool
+
+    /// `activated` lets a screenshot show the sheet right after the key worked.
+    init(activated: Bool = false) {
+        _activated = State(initialValue: activated)
+    }
     /// The field holds the key this Mac already remembers.
     @State private var recheck = false
     @State private var lifted = Motion.isStatic
@@ -838,8 +908,8 @@ struct LicenseView: View {
                     Text("This Mac · \(licensee)").font(.callout).foregroundStyle(Paper.muted)
                 }
             }
-            FactRow(facts: [
-                Fact("sparkles", "Clean up"), Fact("folder.fill", "Sort in Tidy"),
+            FactRow(facts: Self.aiFact + [
+                Fact(Self.cleanUpSymbol, "Clean up"), Fact("folder.fill", "Sort in Tidy"),
                 Fact("plus.square.on.square", "Remove duplicates"), Fact("bolt.fill", "Auto-tidy"),
                 Fact("arrow.down.circle", "Every update included"),
             ], centered: true)
@@ -869,6 +939,24 @@ struct LicenseView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// What Pro adds, AI first (where this version has it).
+    private static let proFeatures: [(String, String)] = {
+        var out: [(String, String)] = []
+        if AIServices.isOffered { out.append(("sparkles", "AI explains folders nobody recognises")) }
+        out += [
+            (cleanUpSymbol, "One-click clean up"),
+            ("text.viewfinder", "Rename and sort files by what's inside"),
+            ("bolt.fill", "Auto-tidy Downloads"),
+            ("plus.square.on.square", "Remove duplicate copies"),
+            ("exclamationmark.triangle", "Emergency mode and menu bar watcher"),
+            ("arrow.uturn.backward", "Trash first, Put Back built in"),
+        ]
+        return out
+    }()
+    /// Sparkles mean AI where there is AI.
+    private static let cleanUpSymbol = AIServices.isOffered ? "bubbles.and.sparkles" : "sparkles"
+    private static let aiFact: [Fact] = AIServices.isOffered ? [Fact("sparkles", "AI analysis")] : []
+
     private var salesContent: some View {
         VStack(spacing: 16) {
             if let reason = model.proReason {
@@ -881,7 +969,7 @@ struct LicenseView: View {
             VStack(spacing: 5) {
                 (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
                     .font(.serif(26)).foregroundStyle(Paper.ink)
-                Text("Looking is free. Cleaning and tidying: $27 once, every update included.")
+                Text("Looking is free. \(AIServices.isOffered ? "AI, cleaning" : "Cleaning") and tidying: $27 once, every update included.")
                     .font(.callout)
                     .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
@@ -904,14 +992,7 @@ struct LicenseView: View {
                         .padding(.vertical, 6)
                         .background(Paper.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
-                PlanCard(name: "Pro", price: "$27", note: "once, yours forever", highlighted: true, features: [
-                    ("sparkles", "One-click clean up"),
-                    ("text.viewfinder", "Rename and sort files by what's inside"),
-                    ("bolt.fill", "Auto-tidy Downloads"),
-                    ("plus.square.on.square", "Remove duplicate copies"),
-                    ("exclamationmark.triangle", "Emergency mode and menu bar watcher"),
-                    ("arrow.uturn.backward", "Trash first, Put Back built in"),
-                ]) {
+                PlanCard(name: "Pro", price: "$27", note: "once, yours forever", highlighted: true, features: Self.proFeatures) {
                     if model.isPro {
                         Label("Yours. Thank you!", systemImage: "checkmark.seal.fill")
                             .font(.callout.weight(.semibold))
@@ -934,7 +1015,7 @@ struct LicenseView: View {
             // The small print sits under both cards, where it has room (inside the card it spilled out).
             if !model.isPro, model.purchaseURL != nil {
                 VStack(spacing: 3) {
-                    Text("One Mac · Secure checkout by Whop · 14-day refund · Your key arrives by email from Daniel within a minute: paste it below.")
+                    Text("One Mac · Secure checkout by Whop · 14-day refund · Your key arrives by email within a minute")
                         .font(.caption).foregroundStyle(Paper.muted)
                     if let family = model.familyPurchaseURL {
                         Button("Several Macs at home? Kipple Pro Family: up to 3 Macs for $39") { openURL(family) }
@@ -949,11 +1030,31 @@ struct LicenseView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Kipple Pro is on. Thank you!", systemImage: "checkmark.seal.fill")
                         .font(.headline).foregroundStyle(Paper.accent)
-                    FactRow(facts: [
-                        Fact("sparkles", "One-click clean up"), Fact("folder.fill", "Sort in Tidy"),
+                    FactRow(facts: Self.aiFact + [
+                        Fact(Self.cleanUpSymbol, "One-click clean up"), Fact("folder.fill", "Sort in Tidy"),
                         Fact("plus.square.on.square", "Remove duplicates"), Fact("bolt.fill", "Auto-tidy (sidebar)"),
                         Fact("menubar.rectangle", "Menu bar watcher (Settings)"),
                     ])
+                    // The first thing Pro can do for them, one click away.
+                    let folders = model.foldersToAskAfterActivation
+                    if folders > 0 {
+                        HStack(spacing: 12) {
+                            Text("\(folders) big folder\(folders == 1 ? " is" : "s are") waiting for an explanation. \((model.aiCredits?.included ?? 300).formatted()) AI credits are included.")
+                                .foregroundStyle(Paper.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 8)
+                            Button {
+                                model.askAIAfterLicenseSheet()
+                                close()
+                            } label: {
+                                Label("Ask AI", systemImage: "sparkles").padding(.horizontal, 2)
+                            }
+                            .buttonStyle(InkButtonStyle(fill: Paper.accent, compact: true))
+                            .help("Shows what's sent before anything is")
+                        }
+                        .font(.callout)
+                        .padding(.top, 2)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)

@@ -48,9 +48,13 @@ struct UnknownFolderRow: Identifiable, Equatable {
     var ai: AIItemInfo?
     /// The AI analysis result in the list that holds these folders now (Found by AI analysis, or keep).
     var aiCulpritID: String?
+    /// The wallet, password manager, mail app or messenger these folders belong to: never described to AI.
+    var privateApp: String? = nil
 
     var id: String { candidate.id }
     var isGroup: Bool { candidate.kind == .group }
+    /// The AI would let it go, and Kipple's own look inside doesn't.
+    var isKept: Bool { aiCulpritID == AIFindings.keepCulpritID && ai?.verdict?.isRemovable == true }
 }
 
 /// Where the user's own Anthropic key stands, for Settings and the credits sheet.
@@ -65,17 +69,20 @@ enum OwnKeyStatus: Equatable {
     case failed(String)
 }
 
-/// What the last analysis cost, for the line under AI analysis's section.
+/// What the last analysis cost, for the list's last row and the detail sheet.
 struct AIRunCost: Equatable {
     var charged: Int
     /// Credits left after it (nil with the user's own key).
     var remaining: Int?
     var ownKey: Bool
 
+    /// "Used 1 credit", or "Used your own key" (where the balance is right beside it).
+    var used: String { ownKey ? "Used your own key" : "Used \(CreditsText.count(charged))" }
+
     /// "Used 1 credit · 286 left", or "Used your own key".
     var line: String {
-        if ownKey { return "Used your own key" }
-        return "Used \(CreditsText.count(charged))" + (remaining.map { " · \($0.formatted()) left" } ?? "")
+        if ownKey { return used }
+        return used + (remaining.map { " · \($0.formatted()) left" } ?? "")
     }
 }
 
@@ -209,6 +216,9 @@ final class AppModel {
         case done
     }
 
+    /// The level of the analysis that's waiting for its answers (how long that takes depends on it).
+    private(set) var aiAskingLevel: AILevel = .quick
+
     /// Off until the user turns it on (the consent sheet, or Settings › AI analysis).
     var aiEnabled: Bool {
         didSet {
@@ -251,6 +261,9 @@ final class AppModel {
     }
     /// When the findings on screen were analysed.
     private(set) var aiAnalyzedAt: Date? = nil
+    /// After a scan: Kipple is looking inside the folders of the last analysis again, before its answers join the list.
+    private(set) var aiIsRestoring = false
+    @ObservationIgnored private var aiRestoreTask: Task<Void, Never>?
 
     // MARK: Folders Kipple doesn't recognise
 
@@ -404,7 +417,8 @@ final class AppModel {
     private(set) var hiddenByFullDiskAccess: [CulpritResult] = []
     private(set) var safeResults: [CulpritResult] = []
     private(set) var reviewResults: [CulpritResult] = []
-    /// What AI analysis found ("Found by AI analysis", then "AI analysis: keep"). Also in the lists above, by risk.
+    /// What AI analysis found ("Found by AI analysis", then "AI analysis: keep"). Also in the lists above, by risk. On
+    /// the Storage screen each folder shows once, on its row in "Kipple doesn't recognise these" (`unknownRows`).
     private(set) var aiResults: [CulpritResult] = []
 
     private func derive() {
@@ -422,12 +436,10 @@ final class AppModel {
     }
 
     /// The rows of "Kipple doesn't recognise these": the last search's folders, without what was cleaned since,
-    /// each with what AI analysis said about it (and where its answer sits in the list).
+    /// each with what AI analysis said about it (and where its answer sits in the list). A folder AI answered for that
+    /// the last search didn't list (it shrank below the list's size, or the search is still running) gets a row too, so
+    /// this one list always has every answer.
     private func deriveUnknown() {
-        guard !unknownFolders.isEmpty else {
-            if !unknownRows.isEmpty { unknownRows = [] }
-            return
-        }
         var holder: [String: String] = [:]
         for result in aiResults {
             for item in result.items {
@@ -449,13 +461,56 @@ final class AppModel {
                 }
                 members.append(member)
                 if info == nil { info = aiItemInfo[path] }
-                if culpritID == nil { culpritID = holder[path] }
+                // A group can be in both lists: the one with something to choose comes first.
+                if let id = holder[path], culpritID == nil || id == AIFindings.reviewCulpritID { culpritID = id }
             }
             guard !members.isEmpty else { continue }
             rows.append(UnknownFolderRow(candidate: candidate, members: members, bytes: max(0, candidate.bytes - gone),
-                                         ai: info, aiCulpritID: culpritID))
+                                         ai: info, aiCulpritID: culpritID, privateApp: PrivatePlaces.name(for: candidate.url)))
         }
+        let others = answeredRows(besides: rows)
+        if !others.isEmpty { rows = (rows + others).sorted { $0.bytes > $1.bytes } }
         if rows != unknownRows { unknownRows = rows }
+    }
+
+    /// Rows for AI's answers about folders none of these rows holds: one per folder or look-alike group it was asked about.
+    private func answeredRows(besides rows: [UnknownFolderRow]) -> [UnknownFolderRow] {
+        guard !aiResults.isEmpty else { return [] }
+        let listed = Set(rows.flatMap { $0.members.map { Self.normalizedPath($0) } })
+        var order: [String] = []
+        var gathered: [String: [(item: ScanItem, url: URL, culpritID: String)]] = [:]
+        var alreadyListed: Set<String> = []
+        for result in aiResults {
+            for item in result.items {
+                guard let url = item.url else { continue }
+                let path = Self.normalizedPath(url)
+                let key = aiItemInfo[path]?.candidateID ?? path
+                // Part of a group that has its row: that row opens the answer for all of it.
+                if listed.contains(path) { alreadyListed.insert(key) }
+                if gathered[key] == nil { order.append(key) }
+                gathered[key, default: []].append((item, url, result.id))
+            }
+        }
+        return order.compactMap { key in
+            guard !alreadyListed.contains(key), let found = gathered[key], let first = found.first else { return nil }
+            let info = aiItemInfo[Self.normalizedPath(first.url)]
+            let isGroup = info?.pattern != nil
+            let candidate = SpaceCandidate(id: "ai:" + key, kind: isGroup ? .group : .folder,
+                                           url: isGroup ? first.url.deletingLastPathComponent() : first.url,
+                                           members: found.map { $0.url }, pattern: info?.pattern,
+                                           bytes: found.reduce(Int64(0)) { $0 + $1.item.bytes },
+                                           newestModification: found.compactMap { $0.item.modified }.max(),
+                                           memberBytes: found.map { $0.item.bytes })
+            let choosable = found.contains { $0.culpritID == AIFindings.reviewCulpritID }
+            return UnknownFolderRow(candidate: candidate, members: candidate.members, bytes: candidate.bytes, ai: info,
+                                    aiCulpritID: choosable ? AIFindings.reviewCulpritID : first.culpritID)
+        }
+    }
+
+    /// The short privacy line under a scan. With AI analysis on, folder descriptions do go out (never files), so
+    /// "nothing" would be wrong.
+    var privacyLine: String {
+        AIServices.isOffered && aiEnabled ? "Your files stay on your Mac." : "Nothing leaves your Mac."
     }
 
     /// Rows nothing explains yet: no AI answer in the list for them. These are part of the grey "Everything else".
@@ -575,11 +630,15 @@ final class AppModel {
     func startScan() {
         // Not while files are moving: the scan would measure them mid-move and bring cleaned items back.
         guard phase != .scanning, !isFixing, !tidy.isBusy, !AutoTidyWatcher.isBusy else { return }
+        // Not while AI analysis is on its way: its answers belong to this scan's list (it may start a scan itself).
+        guard !aiIsRunning || aiStartedScan else { return }
         scanTask?.cancel()
         // The folder search belongs to the last scan: this one starts a fresh search when it's done.
         unknownTask?.cancel()
         unknownTask = nil
         if unknownPhase == .looking { unknownPhase = .idle }
+        aiRestoreTask?.cancel()
+        aiIsRestoring = false
         refreshFullDiskAccess()
         phase = .scanning
         progress = .init()
@@ -599,9 +658,7 @@ final class AppModel {
             }
             defer { poller.cancel() }
             do {
-                let scanned = self.withoutHidden(try await scanner.scan(progress: tracker))
-                // The last AI analysis isn't part of the catalog: its answers come back into every new report.
-                let report = await self.restoreSavedAIFindings(into: scanned)
+                let report = self.withoutHidden(try await scanner.scan(progress: tracker))
                 self.report = report
                 self.disk = report.disk ?? DiskInfo.current()
                 self.phase = .finished
@@ -611,8 +668,9 @@ final class AppModel {
                 AccessibilityNotification.Announcement("Done looking. \(free)" + (safe > 0 ? "; \(safe.byteString) is safe to clean." : ".")).post()
                 // Looked while the person did something else: one bounce in the Dock says the jar is ready.
                 if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
-                // Then, quietly: the big folders nothing on Kipple's list explains.
+                // Then, quietly: the big folders nothing on Kipple's list explains, and what AI said about them before.
                 self.findUnknownFolders(for: report)
+                self.bringBackAIFindings()
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
                 self.jar.endScan()
@@ -844,6 +902,20 @@ final class AppModel {
         return detailPreselection
     }
 
+    /// The folders the detail sheet of AI analysis opens at (the row that was clicked). Read once.
+    @ObservationIgnored private var detailFocus: Set<String>?
+
+    /// Opens what AI said, at these folders.
+    func openAIAnswer(_ culpritID: String, at folders: [URL]) {
+        detailFocus = Set(folders.map(Self.normalizedPath))
+        sheet = .detail(culpritID)
+    }
+
+    func takeDetailFocus() -> Set<String>? {
+        defer { detailFocus = nil }
+        return detailFocus
+    }
+
     /// Everything safe the scan found, as the jar's legend counts it (the Trash is the bin, not a pebble).
     var safeFoundBytes: Int64 {
         safeResults.filter { $0.sizeIsKnown && $0.culprit.id != PebbleBuilder.trashCulpritID }
@@ -861,6 +933,17 @@ final class AppModel {
         proReason = reason
         afterPro = action
         sheet = .license
+    }
+
+    /// Pro was just turned on, with nothing waiting to be carried on, and there are folders AI can explain: how many.
+    var foldersToAskAfterActivation: Int {
+        guard AIServices.isOffered, afterPro == nil, canStartAIAnalysis else { return 0 }
+        return unknownRows.filter { $0.privateApp == nil && $0.aiCulpritID == nil }.count
+    }
+
+    /// Asks AI once the license sheet has closed.
+    func askAIAfterLicenseSheet() {
+        afterPro = { [weak self] in self?.runAIAnalysis() }
     }
 
     /// The license sheet closed: with Pro on, do what was blocked; either way, forget it.
@@ -1222,6 +1305,11 @@ final class AppModel {
     /// …and when a kipple://redeem link arrives without Pro.
     static let aiRedeemProReason = "AI credits are part of Kipple Pro. Your code waits until Pro is on."
     static let aiNothingToAnalyze = "Everything big on this Mac is already explained. Nothing was charged."
+    /// The same without Full Disk Access: most of the disk may be in folders Kipple can't open.
+    static let aiNothingWithoutAccess = "Everything big that Kipple can see is already explained. It can't look into Desktop, Documents and app data until you allow Full Disk Access. Nothing was charged."
+    /// Only wallets, password managers, mail and messengers are left.
+    static let aiOnlyPrivate = "The big folders left belong to apps Kipple keeps private, so nothing was sent to AI. Nothing was charged."
+    static let aiOwnKeyMissing = "Kipple couldn't find your Anthropic API key in the Keychain. Add it again in Settings › AI analysis, or switch to credits there. Nothing was sent."
     /// Where the owner explains how to get an Anthropic API key. Placeholder until that page is written.
     static let ownKeyHelpURL = URL(string: "https://kippleclean.app/help/own-key")!
 
@@ -1360,9 +1448,9 @@ final class AppModel {
         // 2. The big folders Kipple doesn't recognise (on this Mac, read-only). Earlier AI answers are left out of
         // what counts as explained, so this analysis looks at those folders again and replaces them. When the list
         // on screen was found for this very scan (and nothing was cleaned since), AI is asked about exactly those.
-        let candidates: [SpaceCandidate]
+        let listed: [SpaceCandidate]
         if unknownPhase == .done, unknownReportDate == base.finishedAt, unknownRemoved.isEmpty {
-            candidates = unknownFolders
+            listed = unknownFolders
         } else {
             unknownTask?.cancel()
             unknownTask = nil
@@ -1378,7 +1466,7 @@ final class AppModel {
                 }
             }
             do {
-                candidates = try await finder.find(progress: tracker)
+                listed = try await finder.find(progress: tracker)
                 poller.cancel()
             } catch {
                 poller.cancel()
@@ -1388,28 +1476,41 @@ final class AppModel {
                 return
             }
             // The list on screen is what AI is asked about.
-            setUnknownFolders(candidates, reportDate: base.finishedAt)
+            setUnknownFolders(listed, reportDate: base.finishedAt)
             unknownPhase = .done
         }
         if Task.isCancelled { aiPhase = .idle; return }
+        // Wallets, password managers, mail and messengers: AI never hears about those, not even their names.
+        let candidates = listed.filter { PrivatePlaces.name(for: $0.url) == nil }
         guard !candidates.isEmpty else {
+            let note = !listed.isEmpty ? Self.aiOnlyPrivate : fullDiskAccess ? Self.aiNothingToAnalyze : Self.aiNothingWithoutAccess
             aiPhase = .done
-            aiNote = Self.aiNothingToAnalyze
-            AccessibilityNotification.Announcement(Self.aiNothingToAnalyze).post()
+            aiNote = note
+            AccessibilityNotification.Announcement(note).post()
+            return
+        }
+        // Their own key is switched on but gone (removed from the Keychain, or it couldn't be read): never quietly
+        // use credits instead.
+        if aiUseOwnKey && loadOwnKey() == nil {
+            loadOwnKeyHint()
+            aiPhase = .failed(Self.aiOwnKeyMissing)
             return
         }
 
-        // 3. Short, redacted descriptions (names and sizes, never contents). One folder at a time, so Cancel
-        // is heard between them.
-        var digests: [FolderDigest] = []
-        for candidate in candidates {
-            if Task.isCancelled { aiPhase = .idle; return }
-            digests.append(await Task.detached(priority: .userInitiated) { DigestBuilder.digest(for: candidate) }.value)
+        // 3. Short, redacted descriptions (names, sizes, dates; never contents), several folders at a time. Cancel
+        // stops them all.
+        let digests = await withTaskGroup(of: (Int, FolderDigest).self) { group in
+            for (index, candidate) in candidates.enumerated() {
+                group.addTask(priority: .userInitiated) { (index, DigestBuilder.digest(for: candidate)) }
+            }
+            var described: [Int: FolderDigest] = [:]
+            for await (index, digest) in group { described[index] = digest }
+            return candidates.indices.compactMap { described[$0] }
         }
         if Task.isCancelled { aiPhase = .idle; return }
         // With the user's own key, the descriptions go straight to Anthropic and no credits are used (Pro was
         // checked above, on this Mac, like every Pro feature). Otherwise through the license server, with credits.
-        let ownKey = aiOwnKeyActive ? loadOwnKey() : nil
+        let ownKey = aiUseOwnKey ? loadOwnKey() : nil
         let rememberedKey: String?
         if let override = aiKeyOverride {
             rememberedKey = override
@@ -1424,6 +1525,7 @@ final class AppModel {
         if let ownKey { analyzer = makeOwnKeyAnalyzer(ownKey) } else { analyzer = aiAnalyzer }
 
         // 4. The answers. Once they're in, they're kept even if Cancel came in meanwhile: the analysis was paid for.
+        aiAskingLevel = level
         aiPhase = .asking
         AccessibilityNotification.Announcement("Asking AI about \(digests.count) folder\(digests.count == 1 ? "" : "s").").post()
         let answer: AIAnalysisOutcome
@@ -1459,7 +1561,15 @@ final class AppModel {
                               ownKey: ownKey != nil)
 
         // 5. The safety rules (what may become removable), then 6. into the list, the jar and the path guard.
-        let record = AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: answer.verdicts)
+        var verdicts = answer.verdicts.map(\.withoutInstructions)
+        // No answer for some this time: what AI said about the very same folders before still counts.
+        let answered = Set(verdicts.map(\.id))
+        let unanswered = candidates.filter { !answered.contains($0.id) }
+        if !unanswered.isEmpty, let earlier = aiStore.load(),
+           Date().timeIntervalSince(earlier.analyzedAt) <= Self.aiRecordLifetime {
+            verdicts += earlier.answers(for: unanswered)
+        }
+        let record = AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: verdicts)
         let findings = await Task.detached(priority: .userInitiated) {
             AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
         }.value
@@ -1472,6 +1582,9 @@ final class AppModel {
         if named == 0 {
             aiNote = "AI analysis looked at \(candidates.count) folder\(candidates.count == 1 ? "" : "s") but couldn't say what they are. Nothing changed."
             return
+        }
+        if !answer.missing.isEmpty {
+            aiNote = "AI had no answer for \(answer.missing.count) of the \(candidates.count) folders, so nothing changed for \(answer.missing.count == 1 ? "it" : "them"). Ask again later to try \(answer.missing.count == 1 ? "it" : "them") once more."
         }
         let removable = result(id: AIFindings.reviewCulpritID)
         AccessibilityNotification.Announcement("AI analysis done."
@@ -1501,24 +1614,41 @@ final class AppModel {
     /// Saved answers last this long. Folders change: an old "rebuildable" must not keep a folder removable.
     static let aiRecordLifetime: TimeInterval = 30 * 86_400
 
-    /// The saved analysis, back in a fresh scan's report (at launch and after every rescan). Folders that are gone
-    /// since are dropped by build. One older than 30 days is forgotten (its file deleted) and shows nothing.
-    func restoreSavedAIFindings(into report: ScanReport) async -> ScanReport {
-        guard let record = aiStore.load() else { return report }
+    /// The saved analysis joins a fresh scan's results (at launch and after every rescan), in the background: Kipple
+    /// first looks inside those folders again, and that never holds up the jar. Folders that are gone or were made
+    /// again since are dropped by build. One older than 30 days is forgotten (its file deleted) and shows nothing.
+    func bringBackAIFindings() {
+        aiRestoreTask?.cancel()
+        aiIsRestoring = false
+        guard let record = aiStore.load() else { return }
+        aiFindings = nil
         guard Date().timeIntervalSince(record.analyzedAt) <= Self.aiRecordLifetime else {
             aiStore.save(nil)
-            aiFindings = nil
             aiItemInfo = [:]
             aiAnalyzedAt = nil
-            return withoutAI(report)
+            return
         }
-        let findings = await Task.detached(priority: .userInitiated) {
-            AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
-        }.value
-        aiFindings = findings
+        // The names show right away; what can go shows once Kipple has looked.
         aiItemInfo = Self.itemInfo(from: record)
         aiAnalyzedAt = record.analyzedAt
-        return merging(findings.results, into: report)
+        aiIsRestoring = true
+        aiRestoreTask = Task { [weak self] in
+            let findings = await Task.detached(priority: .utility) {
+                AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
+            }.value
+            // Not while files are moving: the clean finishes its own changes to the list first.
+            while let self, self.isFixing, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(300)) }
+            guard let self, !Task.isCancelled else { return }
+            self.aiIsRestoring = false
+            // A newer analysis finished meanwhile: its answers count.
+            guard self.aiAnalyzedAt == record.analyzedAt else { return }
+            self.applyAIFindings(findings, record: record)
+        }
+    }
+
+    /// Waits for that (flow tests).
+    func waitForAIFindings() async {
+        await aiRestoreTask?.value
     }
 
     /// The report without AI analysis results.

@@ -13,7 +13,7 @@
 // its purchase. KV binding SENT (optional) stops a retried
 // webhook from sending the same email twice. FOUNDER_EMAIL hears about any purchase that couldn't be emailed.
 
-import { packCredits } from "./ai.js";
+import { includedPerSeat, packCredits } from "./ai.js";
 
 const TOLERANCE_S = 5 * 60;
 const SENT_TTL_S = 60 * 60 * 24 * 60;
@@ -193,7 +193,11 @@ export async function sendKeyEmail(membership, env, whop, kind = "pro") {
     .includes(plan ?? "");
   const mail = kind === "credits"
     ? creditsEmail({ code: key, credits: packCredits(env) })
-    : keyEmail({ key, family, downloadURL: env.DOWNLOAD_URL || "https://kippleclean.app/thank-you" });
+    : keyEmail({
+      key, family, downloadURL: env.DOWNLOAD_URL || "https://kippleclean.app/thank-you",
+      // Only when the AI is really on.
+      credits: env.ANTHROPIC_API_KEY && env.AI_PAUSED !== "1" ? includedPerSeat(env) * (family ? Number(env.FAMILY_SEATS ?? 3) : 1) : 0,
+    });
   const sent = await resend(env, { to: email, ...mail });
   if (!sent) throw new Error("resend failed");
   if (env.SENT) await env.SENT.put(membership.id, "1", { expirationTtl: SENT_TTL_S });
@@ -248,7 +252,7 @@ export async function revokeRefunded(refund, env, whop) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /// Best effort: tell Daniel something needs his hands. Never throws.
-async function alertFounder(env, subject, text) {
+export async function alertFounder(env, subject, text) {
   try { await resend(env, { to: env.FOUNDER_EMAIL, subject, text }); } catch {}
 }
 
@@ -275,7 +279,10 @@ function log(message, fields = {}) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /// The email itself: the key first, big and easy to copy; then download, paste, done.
-export function keyEmail({ key, family, downloadURL }) {
+export function keyEmail({ key, family, downloadURL, credits = 0 }) {
+  const ai = credits > 0
+    ? ["Then let the AI look: press ", "Ask AI about these", ` under the folders Kipple doesn't recognise. It says what they are and what can go. ${credits} AI credits are included${family ? ", shared by your Macs" : ""}, and one look usually takes 1.`]
+    : null;
   const hi = "Hi,";
   const seats = family ? "This key works on up to 3 Macs." : "This key works on one Mac at a time.";
   const text = [
@@ -287,6 +294,7 @@ export function keyEmail({ key, family, downloadURL }) {
     "",
     `1. Download Kipple: ${downloadURL}`,
     "2. Open Kipple and choose Kipple › Enter License Key… in the menu bar (any time, even on the first screens), paste the key, click Activate.",
+    ...(ai ? [`3. ${ai.join("")}`] : []),
     "",
     `${seats} Moving to a new Mac? In Kipple's Settings, choose Remove License from This Mac, then paste the key on the new one.`,
     "Not happy within 14 days? Reply and you get your money back.",
@@ -305,7 +313,8 @@ export function keyEmail({ key, family, downloadURL }) {
 <tr><td style="padding:16px 28px"><div style="background:#f5efe4;border:1px dashed #c9b994;border-radius:12px;padding:16px;text-align:center;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:18px;font-weight:600;letter-spacing:.04em;word-break:break-all">${esc(key)}</div></td></tr>
 <tr><td style="padding:0 28px;font-size:15px;line-height:1.6">
 <p style="margin:8px 0"><b>1.</b> <a href="${esc(downloadURL)}" style="color:#0e7468;font-weight:600">Download Kipple</a>, drag it to Applications and open it.</p>
-<p style="margin:8px 0"><b>2.</b> In Kipple, choose <b>Kipple › Enter License Key…</b> in the menu bar (it works from the very first screen), paste the key and click <b>Activate</b>.</p>
+<p style="margin:8px 0"><b>2.</b> In Kipple, choose <b>Kipple › Enter License Key…</b> in the menu bar (it works from the very first screen), paste the key and click <b>Activate</b>.</p>${ai ? `
+<p style="margin:8px 0"><b>3.</b> ${esc(ai[0])}<b>${esc(ai[1])}</b>${esc(ai[2])}</p>` : ""}
 </td></tr>
 <tr><td style="padding:12px 28px 0;font-size:13.5px;line-height:1.6;color:#6b6458">${esc(seats)} Moving to a new Mac? In Kipple's Settings, choose <i>Remove License from This Mac</i>, then paste the key on the new one. Not happy within 14 days? Reply and you get your money back.</td></tr>
 <tr><td style="padding:20px 28px 28px;font-size:15px;line-height:1.6">Anything at all, just reply to this email. I read every one.<br><br>Daniel</td></tr>

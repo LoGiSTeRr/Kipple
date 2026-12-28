@@ -178,7 +178,7 @@ struct SkipAccessView: View {
                 side(title: "With it", hidden: false, tint: Paper.accent, facts: [
                     Fact("checkmark.circle.fill", "Every big thing named"),
                     Fact("sparkles", "Biggest hogs found"),
-                    Fact("eye.fill", "Still nothing leaves your Mac"),
+                    Fact("eye.fill", "Your files still stay here"),
                 ])
             }
 

@@ -35,13 +35,22 @@ app = {
     "url": SITE,
     "image": SITE + "assets/og.png",
     "screenshot": SITE + "assets/og.png",
-    "softwareVersion": "0.9.1",
+    "softwareVersion": "0.9.2",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "macOS 14 or later (Apple Silicon and Intel)",
     "description": (
-        "Kipple shows what's filling your Mac, even System Data, cleans it safely (everything goes to the "
-        "Trash first, with Put Back) and gives messy files clear names and folders. Your files stay on your Mac."
+        "Kipple is an AI Mac cleaner and file organizer. It explains what fills your Mac, even System Data and big "
+        "folders nobody recognises, cleans safely (removals go to the Trash first, with Put Back) and gives messy "
+        "files clear names and folders. Your files stay on your Mac."
     ),
+    "featureList": [
+        "AI analysis: what big unknown folders are, whether they come back by themselves and whether they can go",
+        "Plain-English explanations of System Data",
+        "Files read on the Mac by on-device AI, named by what's inside and sorted into folders",
+        "Clean up with the Trash first and Put Back",
+        "Duplicate finder",
+        "Menu bar warning before the disk fills up",
+    ],
     "author": AUTHOR,
     "offers": [
         {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": SITE + "#pricing"},

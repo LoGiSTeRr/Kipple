@@ -174,7 +174,11 @@
     phone: mk("#a69bda", "#7a6eb6", "#6a5cc0", "i-phone", "iPhone & iPad backups", "iPhone", "Backups of an old phone. Delete only if you have a newer one.", { tag: "l" }),
     docker: mk("#6ea9dc", "#3d7cb5", "#2577c4", "i-cube", "Docker disk image", "Docker", "Space Docker reserves for containers. Clean it inside Docker.", { tag: "l" }),
     wa: mk("#7fd3a0", "#45a872", "#21a458", "i-chat", "WhatsApp photos & videos", "WhatsApp", "Every photo and video people sent you. Keep the ones you love.", { tag: "l" }),
-    ai: mk("#e097b4", "#bb6a8c", "#c2507e", "i-sparkle", "Ollama AI models", "Ollama", "Downloaded AI models. Remove the ones you stopped using.", { tag: "l" }),
+    // what no list knows: only AI analysis can say (the app's own olive)
+    renders: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-film", "Leftover video renders", "Renders", "Working copies a video tool made before each render. It makes fresh ones next time.", { tag: "l", by: "ai", raw: "render-a1f3c2", v: "back" }),
+    game: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-play", "Saves of a removed game", "Old game", "The game is gone from this Mac, its folder stayed behind.", { tag: "l", by: "ai", raw: "com.nk.data", v: "look" }),
+    web: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-stack", "Game engine cache", "Game cache", "Files a game engine prepared from your project. It makes them again when it needs them.", { tag: "l", by: "ai", raw: "DerivedDataCache", v: "back" }),
+    site: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-globe", "Copy of an old website", "Website", "A full copy of a site from 2021. It may be the only one.", { tag: "l", by: "ai", raw: "backup_final_2", v: "look" }),
     os: mk("#c9c3b8", "#a39d92", "#7d776c", "i-gear", "macOS itself", "macOS", "Your Mac needs these. Kipple never touches them.", { grp: "o" }),
     // your own stuff
     xcodeapp: own("a", "#2f72d0", "i-hammer", "Xcode", "Xcode", "An app you installed."),
@@ -198,7 +202,7 @@
   const SPEC = [
     ["adobe", 6.4], ["adobe", 4.6], ["xb", 4.6], ["xb", 3.4], ["ios", 4.4], ["simc", 2.6], ["spot", 2.2], ["chr", 1.6],
     ["slk", 1.2], ["tg", 1.0], ["dev", 2.4], ["mac", 3.6], ["wall", 3.0],
-    ["phone", 28], ["phone", 26], ["docker", 31], ["wa", 7], ["ai", 5],
+    ["phone", 28], ["renders", 14], ["game", 8], ["docker", 31], ["wa", 7], ["web", 5], ["site", 4],
     ["os", 8], ["os", 6],
     ["xcodeapp", 11], ["office", 5], ["fcp", 5], ["ps", 4], ["logic", 3], ["apps", 6], ["apps", 5], ["apps", 5],
     ["proj", 8], ["zrec", 6], ["pdf", 5], ["desk", 4], ["key", 4], ["dl", 3],
@@ -306,11 +310,11 @@
   if (clip && ui && screen) heroScene();
   async function heroScene() {
     // Phones get a compact app window (no laptop, no sidebar); everything else the full Mac.
-    let compact = null, deskReady = false;
+    let compact = null, deskReady = false, fitCam = null;
     const fit = () => {
       const c = clip.clientWidth < 700;
       if (c !== compact) { compact = c; clip.classList.toggle("compact", c); relayout(); }
-      ui.style.transform = `scale(${screen.clientWidth / (c ? 640 : 1200)})`;
+      ui.style.transform = fitCam ? fitCam() : `scale(${screen.clientWidth / (c ? 640 : 1200)})`;
     };
     fit(); addEventListener("resize", fit);
     drawEnso($("#enso"));
@@ -404,7 +408,7 @@
       const layer = $("#pebLayer", jarSvg), shape = makeRng(5);
       list.forEach((p, i) => {
         const K = KIND[p.k], hidden = SYS_KINDS.includes(p.k), d = stonePath(p.r, shape);
-        const cls = K.tag || K.grp;
+        const cls = K.by || K.tag || K.grp;
         const g = document.createElementNS(NS, "g");
         g.setAttribute("class", `pb ${cls}`);
         g.style.display = "none";
@@ -416,7 +420,8 @@
           ${sticker(p, K)}
           ${hidden && p.r > 11 ? `<text class="q" y="${(p.r * 0.24).toFixed(1)}" font-size="${(p.r * 0.7).toFixed(1)}">?</text>` : ""}
           ${K.tag === "s" && p.r > 9 ? `<g class="bd" transform="translate(${(p.r * 0.7).toFixed(1)} ${(-p.r * 0.62).toFixed(1)})"><circle r="6.5" fill="#0e7468" stroke="#fff" stroke-width="1.5"/><path d="M-2.6 0.2 L-0.7 2.1 L2.8 -1.8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ""}
-          ${K.tag === "l" ? `<circle class="lk" r="${(p.r + 3).toFixed(1)}" fill="none" stroke="#c8802a" stroke-width="1.6" stroke-dasharray="3 3.5"/>` : ""}</g>`;
+          ${K.tag === "l" ? `<circle class="lk" r="${(p.r + 3).toFixed(1)}" fill="none" stroke="#c8802a" stroke-width="1.6" stroke-dasharray="3 3.5"/>` : ""}
+          ${K.by ? `<circle class="ring" r="${(p.r + 2).toFixed(1)}"/>` : ""}</g>`;
         layer.appendChild(g);
         Object.assign(p, { el: g, pin: $(".pin", g), known: !hidden, gone: false, vis: false, x: 190, y: -100 });
         g.addEventListener("pointerenter", () => hoverOn(p));
@@ -485,10 +490,11 @@
     function showTip(p, msg) {
       const known = p.known, K = KIND[known ? p.k : "sys"], jp = boxIn(jarSvg, cboard);
       const same = pebs.filter((q, i) => q.k === p.k && !q.gone && world.alive[i]), total = same.reduce((a, q) => a + q.g, 0);
-      const tag = !known ? "" : K.tag === "s" ? `<span class="tg s">Safe to clean</span>` : K.tag === "l" ? `<span class="tg l">Yours to decide</span>` : K.grp === "o" ? `<span class="tg o">macOS</span>` : `<span class="tg y">Yours</span>`;
+      const mystery = !known && scanned && KIND[p.k].by;
+      const tag = !known ? "" : K.by ? `<span class="tg ai">Explained by AI · yours to decide</span>` : K.tag === "s" ? `<span class="tg s">Safe to clean</span>` : K.tag === "l" ? `<span class="tg l">Yours to decide</span>` : K.grp === "o" ? `<span class="tg o">macOS</span>` : `<span class="tg y">Yours</span>`;
       const hint = msg || (scanned && K.tag === "s" ? "Drag it to the Trash, or click it." : scanned && K.tag === "l" ? "Drag it to the Trash if you're sure." : "");
       tip.innerHTML = `${known && K.icon ? `<span class="tl" style="--ac:${K.ac};--bg:${K.c}"><svg><use href="#${K.icon}"/></svg></span>` : `<span class="tl q">?</span>`}
-        <span class="tx"><b>${K.name}</b><small>${known ? gb(total) + (same.length > 1 ? ` · ${same.length} pebbles` : "") : "152 GB, unexplained"}</small>${tag}<em>${known ? K.t : "macOS lumps this together. Kipple looks inside."}</em>${hint ? `<i>${hint}</i>` : ""}</span>`;
+        <span class="tx"><b>${mystery ? "A folder nobody recognises" : K.name}</b><small>${known ? gb(total) + (same.length > 1 ? ` · ${same.length} pebbles` : "") : mystery ? gb(p.g) : "152 GB, unexplained"}</small>${tag}<em>${known ? K.t : mystery ? "Press AI analysis and Kipple asks what it is." : "macOS lumps this together. Kipple looks inside."}</em>${hint ? `<i>${hint}</i>` : ""}</span>`;
       const x = Math.max(150, Math.min(cboard.offsetWidth - 150, jp.x + p.x));
       tip.style.left = x + "px"; tip.style.top = jp.y + p.y - p.r - 10 + "px";
       tip.classList.add("on");
@@ -666,7 +672,7 @@
       if (!sortedNow) FILES.forEach((f) => { if (!f.el.classList.contains("fly")) f.el.style.transform = `translate(${f.x0.toFixed(1)}px, ${f.y0.toFixed(1)}px) rotate(${f.r0.toFixed(1)}deg) scale(1)`; });
     }
 
-    let act = "clean", files = [], token = 0, auto = true, free = START_FREE, cleaned = false, scanned = false, sortBase = START_FREE;
+    let act = "clean", files = [], token = 0, auto = true, free = START_FREE, cleaned = false, scanned = false, asked = false, sortBase = START_FREE;
 
     const setFree = (v) => {
       free = v;
@@ -681,6 +687,8 @@
       lvl.classList.toggle("ok", v >= 10);
     };
     const say = (title, line, busy = false) => { if (title != null) h4.innerHTML = title; status.textContent = line; dot.classList.toggle("busy", busy); };
+    const aiBtn = $("#aiBtn");
+    const setAi = (label = "AI analysis", enabled = true) => { $("span", aiBtn).textContent = label; aiBtn.disabled = !enabled; };
     const setBtn = (label, enabled = true) => { $("span", btn).textContent = label; btn.disabled = !enabled; };
 
     function setAct(a) {
@@ -706,24 +714,13 @@
       down = null; heldSvg.replaceChildren();
       pebs.forEach((p) => { p.gone = p.counted = false; p.vis = null; p.pin.getAnimations().forEach((an) => an.cancel()); reveal(p, false); });
       world = new World(pebs); draw();
-      scanned = cleaned = snapped = false;
-      jkey.classList.remove("scanned"); jarSvg.classList.remove("scanned"); focus(null);
+      scanned = asked = cleaned = snapped = false; setAi();
+      jkey.classList.remove("scanned", "asked"); jarSvg.classList.remove("scanned"); focus(null);
       $("#lid", jarSvg).setAttribute("class", "off");
       room(476, false); level();
       const rm = $("#room", jarSvg); rm.style.transition = "none"; requestAnimationFrame(() => requestAnimationFrame(() => (rm.style.transition = "")));
       $$(".dust", cboard).forEach((d) => d.remove());
       jump(DISK, 0);
-    }
-    async function pour(t) {
-      say("This is <span class=\"ac\">your Mac</span>", "Apps, photos, downloads… and a lot of System Data", true);
-      setBtn(`Free up ${gb(SAFE_GB)}`, false);
-      pebs.forEach((p, i) => world.at(i * 8, () => { world.drop(i); if (act === "clean") { goal.free = jarFree(); push(); } }));
-      if (reduce) fastForward(); else { runWorld(2.1); await until(t, () => world.quiet); }
-      goal.free = START_FREE; push();
-      closeJar();
-      level();
-      say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(START_FREE)} free of ${DISK} GB`);
-      setBtn(`Free up ${gb(SAFE_GB)}`);
     }
     function closeJar() {
       if (!snapped) snapshot();
@@ -735,21 +732,6 @@
           $("#tag", jarSvg).animate([{ rotate: "0deg" }, { rotate: "9deg", offset: 0.3 }, { rotate: "-5deg", offset: 0.6 }, { rotate: "2deg", offset: 0.8 }, { rotate: "0deg" }], { duration: 1600, delay: 380, easing: "ease-out", composite: "add" });
         }
       }
-    }
-    async function scan(t) {
-      if (scanned) return;
-      say(null, "Looking inside System Data…", true);
-      const dur = reduce ? 1 : 2100;
-      $("#scanG", jarSvg).animate([{ transform: "translateY(482px)", opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.9 }, { transform: "translateY(96px)", opacity: 0 }], { duration: dur, easing: "cubic-bezier(.45,0,.4,1)" });
-      pebs.forEach((p, i) => {
-        if (p.known || !world.alive[i]) return;
-        setTimeout(() => { if (t !== token) return; reveal(p, true); flash(p, 0.55); }, reduce ? 0 : Math.max(0, ((482 - p.y) / 386) * dur * 0.95));
-      });
-      await sleep(dur + 200, t);
-      pebs.forEach((p) => reveal(p, true));
-      scanned = true;
-      jkey.classList.add("scanned"); jarSvg.classList.add("scanned");
-      say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag anything else to the Trash yourself`);
     }
     function dust(p, jp, mouth) {
       const K = KIND[p.k], n = Math.min(44, Math.round(12 + p.r * 1.15));
@@ -796,24 +778,6 @@
       $("#binLid").classList.add("open");
       setTimeout(() => { if (t !== token && auto) return; count(p); }, reduce ? 0 : 1450);
     }
-    async function clean(t) {
-      await scan(t);
-      const safe = pebs.map((p, i) => [p, i]).filter(([p, i]) => KIND[p.k].tag === "s" && !p.gone).sort((a, b) => a[0].y - b[0].y);
-      if (!safe.length) return finish(t);
-      if (!snapped) snapshot();
-      setBtn("Cleaning…", false);
-      say(null, "Moving to the Trash…", true);
-      focus("s");
-      const jp = boxIn(jarSvg, cboard), bp = boxIn($("#binSvg"), cboard), mouth = { x: bp.x + 60, y: bp.y + 44 };
-      $("#lid", jarSvg).setAttribute("class", "open");
-      await sleep(320, t);
-      safe.forEach(([p, i], n) => {
-        world.at(14 + 34 * n, () => flash(p, 0.95, true));
-        world.at(70 + 34 * n, () => vanish(p, i, t, jp, mouth));
-      });
-      if (reduce) fastForward(); else { runWorld(1.45); await until(t, () => world.quiet); }
-      await finish(t);
-    }
     async function finish(t) {
       await sleep(reduce ? 0 : 900, t);
       closeJar();
@@ -848,10 +812,10 @@
     const cbPt = (e) => { const r = cboard.getBoundingClientRect(), k = cboard.offsetWidth / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
     const binBox = () => boxIn($("#binSvg"), cboard);
     const overBin = (x, y) => { const b = binBox(); return x > b.x - 24 && x < b.x + b.w + 24 && y > b.y - 40 && y < b.y + b.h; };
-    const movable = (p) => !!KIND[p.k].tag;
+    const movable = (p) => !!KIND[p.k].tag && p.known;
     function refuse(p) {
       p.pin.animate([{ transform: "rotate(0)" }, { transform: "rotate(-8deg)" }, { transform: "rotate(7deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(0)" }], { duration: 480, easing: "ease-in-out" });
-      showTip(p, KIND[p.k].grp === "o" ? "Kipple never touches these." : "This is yours. Kipple leaves it alone.");
+      showTip(p, !p.known ? " " : KIND[p.k].grp === "o" ? "Kipple never touches these." : "This is yours. Kipple leaves it alone.");
       clearTimeout(refuse.timer); refuse.timer = setTimeout(() => tip.classList.remove("on"), 2200);
     }
     function grab(e, p, i) {
@@ -1040,40 +1004,6 @@
       }
       return f.el.animate(kf, { duration: reduce ? 1 : ms, delay: reduce ? 0 : delay, easing: "cubic-bezier(.45,.05,.35,1)", fill: "both" });
     }
-    async function sort(t) {
-      setBtn("Reading…", false);
-      sortBase = snapped ? jarFree() : START_FREE;
-      setFree(sortBase);
-      stip.classList.remove("on");
-      // Off the top of the piles: each file gets its real name as it lifts off, then goes home.
-      const order = FILES.slice().sort((a, b) => a.order - b.order);
-      say(null, `Putting away ${TOTAL} files…`, true);
-      setBtn("Sorting…", false);
-      const STEP = 60, LIFT = 230;
-      order.forEach((f, i) => {
-        const fo = FID[f.f], p = boxIn(fo.el, board), k = p.w / 96, to = { x: p.x + p.w / 2 - 46, y: p.y + 12 * k - 34, r: 0, s: 0.5 * k };
-        setTimeout(() => {
-          if (t !== token) return;
-          f.el.classList.add("read", "lift");
-          if (i % 4 === 0) say(null, `${f.o}  →  ${f.n}`, true);
-        }, reduce ? 0 : i * STEP);
-        setTimeout(() => { if (t === token) { f.el.classList.add("fly"); } }, reduce ? 0 : i * STEP + LIFT);
-        flight(f, { x: f.x0, y: f.y0, r: f.r0, s: 1 }, to, rnd(760, 920), i * STEP + LIFT, 0.5).onfinish = () => {
-          if (t !== token) return;
-          file(f, fo);
-          f.el.style.display = "none";
-          $("#sbCount").textContent = TOTAL - FILES.filter((q) => q.home).length || "";
-        };
-      });
-      await sleep(TOTAL * STEP + LIFT + 1050, t);
-      sortedNow = true;
-      $("#deskDone").classList.add("in");
-      say("Your <span class=\"ac\">Downloads</span>, put away", `${TOTAL} files, each with a clear name in the right folder`);
-      setBtn("Sorted", false);
-      $("#nT").textContent = `Sorted ${TOTAL} files`; $("#nS").textContent = `Named and filed by what's inside`;
-      await sleep(300, t);
-      notice.classList.add("in");
-    }
     async function undoSort(t) {
       notice.classList.remove("in");
       say(null, "Putting everything back…", true);
@@ -1092,100 +1022,265 @@
     }
 
     // Cursor
-    // Cursor to a point in cboard coordinates.
-    async function moveToPt(pt, t, ms = 950) {
-      const cb = posIn(cboard, ui), to = `translate(${cb.x + pt.x - 3}px, ${cb.y + pt.y - 2}px)`;
-      cursor.style.opacity = "1";
-      cursor.animate([{ transform: cursor.style.transform || "translate(640px, 560px)" }, { transform: to }], { duration: reduce ? 1 : ms, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
-      cursor.style.transform = to;
-      await sleep(ms, t);
-    }
     const ring = () => { cursor.classList.remove("click"); void cursor.offsetWidth; cursor.classList.add("click"); };
-    async function tour(t) {
-      const jp = boxIn(jarSvg, cboard), alive = (p) => world.alive[pebs.indexOf(p)] && !p.gone;
-      // Kipple cleaned what's safe. What's left is your call: show one, then move it by hand.
-      const p = pebs.find((q) => q.k === "wa" && alive(q)) || pebs.filter((q) => KIND[q.k].tag === "l" && alive(q)).sort((a, b) => a.r - b.r)[0];
-      if (!p) return;
-      const i = pebs.indexOf(p), start = { x: jp.x + p.x, y: jp.y + p.y };
-      notice.classList.remove("in");
-      await moveToPt({ x: start.x + p.r * 0.25, y: start.y + p.r * 0.2 }, t);
-      hoverOn(p);
-      await sleep(2300, t);
-      await moveToPt(start, t, 380);
-      ring(); await sleep(200, t);
-      beginHold(p, i, start);
-      const b = binBox(), end = { x: b.x + 60, y: b.y + 26 }, ctrl = { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - 110 };
-      const cb = posIn(cboard, ui);
-      await tween(0, 1, reduce ? 1 : 1300, (k) => {
-        if (t !== token || !hold) return;
-        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        const x = (1 - e) * (1 - e) * start.x + 2 * (1 - e) * e * ctrl.x + e * e * end.x, y = (1 - e) * (1 - e) * start.y + 2 * (1 - e) * e * ctrl.y + e * e * end.y;
-        moveHold(x, y);
-        cursor.style.transform = `translate(${cb.x + x - 3}px, ${cb.y + y - 2}px)`;
-      });
-      await sleep(120, t);
-      if (hold) dropHold(t);
-      await sleep(500, t);
-      await until(t, () => world.quiet);
-      await finish(t);
-    }
-    async function moveTo(el, t) {
-      const p = posIn(el, ui);
-      cursor.style.opacity = "1";
-      cursor.animate([{ transform: cursor.style.transform || "translate(640px, 560px)" }, { transform: `translate(${p.x + p.w * 0.6}px, ${p.y + p.h * 0.6}px)` }],
-        { duration: reduce ? 1 : 1000, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
-      cursor.style.transform = `translate(${p.x + p.w * 0.6}px, ${p.y + p.h * 0.6}px)`;
-      await sleep(1000, t);
-    }
-    async function click(el, t) {
-      await moveTo(el, t);
-      cursor.classList.remove("click"); void cursor.offsetWidth; cursor.classList.add("click");
-      el.classList.add("press"); await sleep(170, t); el.classList.remove("press");
-    }
     class Stop extends Error {}
     const sleep = (ms, t) => new Promise((res, rej) => setTimeout(() => (t !== token ? rej(new Stop()) : res()), reduce ? 0 : ms));
 
-    async function restart(t, first) {
-      if (!first) { ui.classList.add("blank"); await sleep(500, t); }
-      cursor.style.opacity = "0";
-      setAct("clean"); emptyJar(); buildPile(); setAct("clean");
-      ui.classList.remove("blank");
-      await sleep(first ? 200 : 450, t);
-      await pour(t);
+    // ---- The demo: a jar nobody understands, the camera goes in, Kipple's AI names it, what's safe flies out. ----
+    const jarAt = () => boxIn(jarSvg, cboard), aiStones = () => pebs.filter((p, i) => KIND[p.k].by && world.alive[i]);
+    const SPARK = `<svg class="sp"><use href="#i-sparkle"/></svg>`;
+    // The headline: old words leave, new ones rise. While the camera is close it stands big above the jar.
+    const cap = document.createElement("div");
+    cap.className = "cap"; cap.setAttribute("aria-hidden", "true"); ui.after(cap);
+    function title(html, line, busy = false) {
+      if (h4.innerHTML !== html) {
+        h4.innerHTML = html;
+        h4.animate([{ opacity: 0, transform: "translateY(9px)" }, { opacity: 1, transform: "none" }], { duration: 340, easing: ease });
+        const s = document.createElement("span"); s.innerHTML = html;
+        [...cap.children].forEach((o) => { o.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px)" }], { duration: 170, fill: "forwards", easing: "ease-in" }).onfinish = () => o.remove(); });
+        cap.append(s);
+        s.animate([{ opacity: 0, transform: "translateY(14px) scale(.98)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 90, fill: "backwards", easing: "cubic-bezier(.2,1.1,.3,1)" });
+      }
+      status.textContent = line; dot.classList.toggle("busy", busy);
+    }
+    const T_MAC = `This is <span class="ac">your Mac</span>`, T_THIS = `What is <span class="ac">all this?</span>`, T_AI = `Kipple's <span class="ai">AI</span> knows.`, T_SAFE = () => `<span class="ac">${gb(safeGB())}</span> can safely go.`, T_ROOM = `Room to <span class="ac">breathe</span> again`;
+
+    // ---- the camera ----
+    const cam = { z: 1, x: 0, y: 0 };
+    function camTf(z, cx, cy) {
+      const W = compact ? 640 : 1200, H = compact ? 720 : 760, k = screen.clientWidth / W;
+      const x = Math.max(W / 2 / z, Math.min(W - W / 2 / z, cx)), y = Math.max(H / 2 / z, Math.min(H - H / 2 / z, cy));
+      return `translate(${((W / 2 - x * z) * k).toFixed(2)}px, ${((H / 2 - y * z) * k).toFixed(2)}px) scale(${(k * z).toFixed(5)})`;
+    }
+    function look(z, cx = 600, cy = 380, ms = 900, curve = "cubic-bezier(.5,.02,.14,1)") {
+      const from = camTf(cam.z, cam.x, cam.y), to = camTf(z, cx, cy);
+      Object.assign(cam, { z, x: cx, y: cy });
+      ui.style.transform = to;
+      clip.classList.toggle("close", z > 1.05);
+      if (ms && !reduce) ui.animate([{ transform: from }, { transform: to }], { duration: ms, easing: curve });
+    }
+    fitCam = () => camTf(cam.z, cam.x, cam.y);
+    const jarView = (z, dy = 0, ms, dx = 0) => { const p = posIn(jarBox, ui); if (compact) look(z < 1.3 ? 1 : 1 + (z - 1) * 0.17, 640, p.y + 250 + dy, ms); else look(z, p.x + 190 + dx, p.y + 250 + dy, ms); }; // phones: a small step in, names stay whole
+
+    // ---- the light: one ring that goes over everything; what it touches gets its colour ----
+    function shine(from, ms = 820) {
+      const w = document.createElement("i");
+      w.className = "wave"; w.style.left = from.x + "px"; w.style.top = from.y + "px";
+      cboard.append(w);
+      w.animate([{ transform: "translate(-50%,-50%) scale(.02)", opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], { duration: reduce ? 1 : ms, easing: "linear" }).onfinish = () => w.remove();
+      return (x, y) => (Math.hypot(x - from.x, y - from.y) / 1000) * ms; // when the light gets there
+    }
+    function pop(p, k = 1.24) {
+      p.pin.animate([{ transform: "scale(1)" }, { transform: `scale(${k})`, offset: 0.3 }, { transform: "scale(.96)", offset: 0.62 }, { transform: "scale(1)" }], { duration: 480, easing: "ease-out" });
+    }
+    function learn(p, k) { reveal(p, true); $(".fl", p.el).animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: 420, easing: "ease-out" }); pop(p, k); }
+
+    // ---- name tags beside the jar: first the raw name, then what it is ----
+    const tags = document.createElement("div"); tags.className = "aitags"; cboard.append(tags);
+    let TAGS = [];
+    function tagsIn() {
+      const jp = jarAt(), list = aiStones().sort((a, b) => a.y - b.y), GAP = 58, LOW = compact ? 452 : 420;
+      const ys = list.map((p) => Math.min(LOW, jp.y + p.y));
+      for (let j = ys.length - 2; j >= 0; j--) ys[j] = Math.min(ys[j], ys[j + 1] - GAP);
+      tags.replaceChildren(); tags.classList.remove("out");
+      TAGS = list.map((p, j) => {
+        const K = KIND[p.k], el = document.createElement("div"); el.className = "aitag";
+        el.style.top = ys[j] + "px"; el.style.left = jp.x + (compact ? 268 : 394) + "px";
+        el.innerHTML = `<span class="raw">${K.raw}</span><span class="ans">${SPARK}<b>${K.name}</b><small>${gb(p.g)}</small></span>`;
+        el.style.setProperty("--d", (j * 0.06).toFixed(2) + "s");
+        tags.append(el);
+        return { p, el };
+      });
+      requestAnimationFrame(() => requestAnimationFrame(() => tags.classList.add("in")));
+    }
+    const tagsOut = () => { tags.classList.remove("in"); tags.classList.add("out"); if (jarSvg.dataset.focus === "ai") focus(null); };
+    // The lid comes back from just above the jar, never across the headline.
+    const shutJar = () => { const lid = $("#lid", jarSvg); if (lid.classList.contains("blown")) { lid.style.transition = "none"; lid.setAttribute("class", "off"); void lid.getBoundingClientRect(); lid.style.transition = ""; } closeJar(); };
+
+    /** The AI looks at everything. */
+    async function know(t) {
+      if (asked) return;
+      if (!snapped) snapshot();
+      if (!TAGS.length || !tags.classList.contains("in")) tagsIn();
+      const jp = jarAt(), at = shine({ x: jp.x + 190, y: jp.y + 270 });
+      title(T_AI, "It only gets a short description of each folder, never your files", true);
+      setAi("Asking…", false);
+      let end = 0;
+      pebs.forEach((p, i) => {
+        if (!world.alive[i]) return;
+        const ms = at(jp.x + p.x, jp.y + p.y); end = Math.max(end, ms);
+        const tag = TAGS.find((q) => q.p === p);
+        setTimeout(() => {
+          if (t !== token) return;
+          if (p.known) pop(p, 1.05); else learn(p, KIND[p.k].by ? 1.34 : 1.2);
+          if (tag) tag.el.classList.add("on");
+        }, reduce ? 0 : ms);
+      });
+      await sleep(end + 60, t);
+      pebs.forEach((p) => reveal(p, true));
+      TAGS.forEach((q) => q.el.classList.add("on"));
+      scanned = asked = true; setAi("AI analysis", false);
+      jkey.classList.add("scanned", "asked"); jarSvg.classList.add("scanned");
+      dot.classList.remove("busy");
+      setTimeout(() => { if (t === token && tags.classList.contains("in")) focus("ai"); }, 260);
     }
 
+    // ---- stones that can go fly out of the jar, over the rim, into the Trash ----
+    const mouthAt = () => { const b = boxIn($("#binSvg"), cboard), k = b.w / 120; return { x: b.x + 60 * k, y: b.y + 50 * k }; };
+    function flyOut(p, i, end) {
+      const jp = jarAt(), r = p.r + 6, a = { x: jp.x + p.x, y: jp.y + p.y }, neck = { x: jp.x + 190 + Math.max(-60, Math.min(60, (p.x - 190) * 0.5)), y: jp.y + 2 - rnd(0, 20) };
+      const el = document.createElement("div"); el.className = "fs"; el.style.width = el.style.height = r * 2 + "px"; el.style.margin = `${-r}px 0 0 ${-r}px`;
+      el.innerHTML = `<svg viewBox="${-r} ${-r} ${r * 2} ${r * 2}" width="${r * 2}" height="${r * 2}"><g class="pb known"></g></svg>`;
+      const c = p.pin.cloneNode(true); c.getAnimations?.().forEach((x) => x.cancel()); $("g", el).append(c); cboard.append(el);
+      p.gone = true; world.kill(i);
+      const kf = [], N = 14, s1 = Math.min(0.62, 15 / p.r), turn = rnd(-1, 1) * 200, up = 0.42;
+      const over = { x: (neck.x + end.x) / 2, y: Math.min(neck.y, end.y) - 34 };
+      for (let j = 0; j <= N; j++) {
+        const u = j / N; let x, y;
+        if (u < up) { const v = u / up, e = v * v * (3 - 2 * v); x = a.x + (neck.x - a.x) * e; y = a.y + (neck.y - a.y) * e; }
+        else { const v = (u - up) / (1 - up); x = (1 - v) * (1 - v) * neck.x + 2 * (1 - v) * v * over.x + v * v * end.x; y = (1 - v) * (1 - v) * neck.y + 2 * (1 - v) * v * over.y + v * v * end.y; }
+        const sc = u < up ? 1 : 1 + (s1 - 1) * Math.pow((u - up) / (1 - up), 1.4);
+        kf.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(turn * u).toFixed(1)}deg) scale(${sc.toFixed(3)})` });
+      }
+      $("#binLid").classList.add("open");
+      el.animate(kf, { duration: reduce ? 1 : 640, easing: "cubic-bezier(.4,.12,.6,.95)", fill: "both" }).onfinish = () => {
+        el.remove(); count(p);
+        const bin = $("#binSvg"); bin.animate([{ transform: "scale(1)" }, { transform: "scale(1.05,.93)", offset: 0.3 }, { transform: "scale(.98,1.03)", offset: 0.65 }, { transform: "scale(1)" }], { duration: 240, easing: "ease-out" });
+      };
+    }
+    async function openJar(t) {
+      if (!reduce) jarBox.animate([0, -3, 3.5, -4, 4, -3, 0].map((x) => ({ transform: `translateX(${x}px) rotate(${x * 0.25}deg)` })), { duration: 260, easing: "linear" });
+      await sleep(210, t);
+      const lid = $("#lid", jarSvg); lid.setAttribute("class", "off blown");
+      jarBox.animate([{ transform: "none" }, { transform: "translateY(5px) scale(1.025,.97)", offset: 0.3 }, { transform: "none" }], { duration: 320, easing: "ease-out" });
+    }
+    async function letGo(t) {
+      if (!asked) { await know(t); await sleep(900, t); }
+      const safe = pebs.map((p, i) => [p, i]).filter(([p, i]) => KIND[p.k].tag === "s" && !p.gone && world.alive[i]).sort((a, b) => a[0].y - b[0].y);
+      if (!safe.length) return;
+      if (!snapped) snapshot();
+      tip.classList.remove("on"); tagsOut();
+      title(T_SAFE(), "Everything goes to the Trash first, with Put Back", true); setBtn("Cleaning…", false); focus("s");
+      await openJar(t);
+      const end = mouthAt(), STEP = 52;
+      safe.forEach(([p, i], n) => setTimeout(() => { if (t !== token && !p.gone) return; if (!p.gone) flyOut(p, i, { x: end.x + rnd(-10, 10), y: end.y }); }, reduce ? 0 : n * STEP));
+      await sleep(180, t); runWorld(1.7);
+      await sleep(safe.length * STEP + 560, t);
+      if (!reduce) await until(t, () => world.quiet); else fastForward();
+      pebs.forEach(count);
+      shutJar(); $("#binLid").classList.remove("open"); focus(null);
+      cleaned = true;
+      title(T_ROOM, `${gb(START_FREE + freed())} free of ${DISK} GB`);
+      setBtn("Cleaned", false);
+      $("#cfree").animate([{ transform: "scale(1)" }, { transform: "scale(1.09)", offset: 0.35 }, { transform: "scale(1)" }], { duration: 520, easing: "ease-out" });
+      $("#nT").textContent = `Freed ${gb(freed())}`; $("#nS").textContent = `${pebs.filter((p) => p.gone).length} things moved to the Trash`;
+    }
+
+    // ---- Downloads: the light goes over the pile, every file gets its name, then all go home at once ----
+    async function tidy(t) {
+      if (sortedNow) return;
+      stip.classList.remove("on"); setBtn("Sorting…", false);
+      sortBase = snapped ? jarFree() : START_FREE; setFree(sortBase);
+      title(`Kipple's <span class="ai">AI</span> reads them.`, "On your Mac. Your files never leave it.", true);
+      const from = { x: 467, y: 150 }, w = document.createElement("i");
+      w.className = "wave"; w.style.left = from.x + "px"; w.style.top = from.y + "px"; board.append(w);
+      w.animate([{ transform: "translate(-50%,-50%) scale(.02)", opacity: 1 }, { opacity: 1, offset: 0.55 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], { duration: reduce ? 1 : 900, easing: "linear" }).onfinish = () => w.remove();
+      const PAIR = [["IMG_4240.HEIC", "Beach, 4 November"], ["document (3).pdf", "Lisbon rental contract"], ["Screenshot 2026-11-13…", "Flight status"]];
+      const box = document.createElement("div"); box.className = "pairs"; box.innerHTML = PAIR.map(([a, b], i) => `<div class="pair" style="--i:${i}"><s>${a}</s><span>${SPARK}<b>${b}</b></span></div>`).join(""); board.append(box);
+      requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("in")));
+      try {
+        FILES.forEach((f) => setTimeout(() => { if (t === token) f.el.classList.add("read"); }, reduce ? 0 : (Math.hypot(f.x0 + 46 - from.x, f.y0 + 40 - from.y) / 1000) * 900));
+        await sleep(1750, t);
+      } finally { box.classList.remove("in"); setTimeout(() => box.remove(), 260); }
+      const order = FILES.slice().sort((a, b) => a.order - b.order), STEP = 24;
+      title(`Every file, <span class="ac">in its place</span>`, `${TOTAL} files, each with a clear name in the right folder`);
+      order.forEach((f, i) => {
+        const fo = FID[f.f], p = boxIn(fo.el, board), k = p.w / 96, to = { x: p.x + p.w / 2 - 46, y: p.y + 12 * k - 34, r: 0, s: 0.5 * k };
+        setTimeout(() => { if (t === token) f.el.classList.add("fly"); }, reduce ? 0 : i * STEP);
+        flight(f, { x: f.x0, y: f.y0, r: f.r0, s: 1 }, to, rnd(520, 620), i * STEP, 0.5).onfinish = () => {
+          if (t !== token) return;
+          file(f, fo); f.el.style.display = "none";
+          $("#sbCount").textContent = TOTAL - FILES.filter((q) => q.home).length || "";
+        };
+      });
+      await sleep(TOTAL * STEP + 680, t);
+      sortedNow = true; setBtn("Sorted", false); $("#deskDone").classList.add("in");
+      $("#nT").textContent = `Sorted ${TOTAL} files`; $("#nS").textContent = "Named and filed by what's inside";
+    }
+
+    // ---- What the buttons do. A visitor who touches the demo sees the whole window: camera back, list and Trash there. ----
+    const phase = (p) => (clip.dataset.phase = p);
+    async function ask(t) { await filled(t); await know(t); setTimeout(() => { if (t === token && !cleaned) tagsOut(); }, 3400); }
+    async function clean(t) { phase("list"); look(1, 600, 380, 700); await filled(t); await letGo(t); }
+    async function sort(t) { phase("sort"); look(1, 600, 380, 500); await tidy(t); }
+
+    // ---- the loop ----
+    async function quick(el, t, ms = 420) {
+      const p = posIn(el, ui), to = `translate(${p.x + p.w * 0.6}px, ${p.y + p.h * 0.6}px)`;
+      cursor.style.opacity = "1";
+      cursor.animate([{ transform: cursor.style.transform || "translate(760px, 420px)" }, { transform: to }], { duration: reduce ? 1 : ms, easing: "cubic-bezier(.4,0,.1,1)", fill: "forwards" });
+      cursor.style.transform = to;
+      await sleep(ms, t); ring(); el.classList.add("press"); await sleep(110, t); el.classList.remove("press");
+    }
+    let filling = false;
+    async function fill(t) {
+      filling = true;
+      title(T_MAC, `${DISK} GB, and it fills up`);
+      setBtn(`Free up ${gb(SAFE_GB)}`, false);
+      pebs.forEach((p, i) => world.at(i * 7, () => { world.drop(i); if (act === "clean") { goal.free = jarFree(); push(); } }));
+      if (reduce) fastForward(); else { runWorld(3.1); await sleep(700, t); title(T_THIS, "152 GB of it is called System Data"); await until(t, () => world.quiet); }
+      full();
+    }
+    function full() { filling = false; goal.free = START_FREE; push(); closeJar(); level(); setBtn(`Free up ${gb(SAFE_GB)}`); }
+    // A button pressed while stones still fall: the jar fills up first, then the button does its job.
+    async function filled(t) { if (!filling) return; await until(t, () => world.quiet); full(); }
+    async function begin(t, first) {
+      if (!first) { ui.classList.add("blank"); cap.classList.add("blank"); await sleep(260, t); }
+      cursor.style.opacity = "0"; tags.replaceChildren(); TAGS = [];
+      $$(".fs, .wave, .pairs", ui).forEach((e) => e.remove());
+      ui.classList.add("snap"); setAct("clean"); emptyJar(); buildPile(); setAct("clean"); clip.dataset.phase = "fill";
+      title(T_MAC, `${DISK} GB, and it fills up`); h4.getAnimations().forEach((a) => a.finish());
+      jarView(1.2, -52, 0);
+      void ui.offsetWidth; ui.classList.remove("snap", "blank"); cap.classList.remove("blank");
+      if (!first) await sleep(120, t);
+      await fill(t);
+    }
+    async function story(t) {
+      phase("ask"); jarView(1.58, 34, 1000, 142); tagsIn();
+      await sleep(900, t);
+      await know(t);
+      await sleep(1900, t);
+      tagsOut(); title(T_SAFE(), "The rest is yours to decide"); focus("s"); jarView(1.24, -56, 800);
+      await sleep(820, t);
+      phase("list"); look(1, 600, 380, 1150);
+      await sleep(180, t);
+      await letGo(t);
+      await sleep(1900, t);
+    }
     let first = true;
     async function play() {
       const t = ++token; auto = true; setChips();
       try {
-        await restart(t, first);
-        first = false;
         while (true) {
-          await sleep(700, t);
-          await scan(t);
-          focus("s");
-          await sleep(1300, t);
-          await click(btn, t);
-          await clean(t);
-          await sleep(1800, t);
-          await tour(t);
-          await sleep(2600, t);
-          if (compact) await sleep(700, t); else await click(sbDown, t);
-          setAct("sort");
-          await sleep(1300, t);
-          await click(btn, t);
-          await sort(t);
-          await sleep(900, t);
-          { const fo = FID.pho; await moveTo(fo.el, t); folderTip(fo, true); await sleep(2400, t); folderTip(fo, false); }
-          await sleep(300, t);
-          await click($("#nUndo"), t);
-          await undoSort(t);
-          await sleep(1400, t);
-          await restart(t, false);
+          await begin(t, first); first = false;
+          await story(t);
+          if (!compact) await quick(sbDown, t, 420);
+          setAct("sort"); phase("sort");
+          title(`And <span class="ac">these names?</span>`, `${TOTAL} files called things like IMG_4240.HEIC and document (3).pdf`);
+          await sleep(1000, t);
+          cursor.style.opacity = "0";
+          await tidy(t);
+          await sleep(2200, t);
         }
       } catch (e) { if (!(e instanceof Stop)) throw e; }
     }
-    function takeOver() { if (!auto) return; auto = false; token++; cursor.style.opacity = "0"; ui.classList.remove("blank"); setChips(); }
+    function takeOver() {
+      if (!auto) return;
+      auto = false; token++;
+      if (act === "clean") { phase("list"); tagsOut(); }
+      if (cam.z > 1) look(1, 600, 380, 520);
+      cursor.style.opacity = "0"; ui.classList.remove("blank"); setChips();
+    }
     function setChips() {
       $("#playChip").classList.toggle("on", auto);
       $("span", $("#playChip")).textContent = auto ? "Playing on its own" : "Play again";
@@ -1194,24 +1289,28 @@
     async function run(fn) { takeOver(); if (busy) return; busy = true; const t = token; try { await fn(t); } catch (e) { if (!(e instanceof Stop)) throw e; } finally { busy = false; } }
     const sorted = () => sortedNow;
     const cleanNow = () => run(async (t) => { if (act !== "clean") { setAct("clean"); await sleep(400, t); } if (cleaned) { await undoClean(t); await sleep(300, t); } await clean(t); });
+    const askNow = () => run(async (t) => { if (act !== "clean") { setAct("clean"); await sleep(400, t); } await ask(t); });
     const undoable = () => pebs.some((p) => p.gone);
     const sortNow = () => run(async (t) => { if (act !== "sort") { setAct("sort"); await sleep(400, t); } if (sorted()) { await undoSort(t); await sleep(300, t); } await sort(t); });
     const undoNow = () => run(async (t) => { if (act === "clean" && undoable()) await undoClean(t); else if (act === "sort" && sorted()) await undoSort(t); });
     const actNow = () => (act === "clean" ? cleanNow() : sortNow());
     btn.addEventListener("click", actNow);
     $("#nUndo").addEventListener("click", undoNow);
+    aiBtn.addEventListener("click", askNow);
+    $("#askChip").addEventListener("click", askNow);
     $("#cleanChip").addEventListener("click", cleanNow);
     $("#sortChip").addEventListener("click", sortNow);
     $("#undoChip").addEventListener("click", undoNow);
-    [sbStorage, sbDown].forEach((el) => el.addEventListener("click", () => run(async (t) => { setAct(el.dataset.act); if (el.dataset.act === "clean") await scan(t); })));
-    $("#playChip").addEventListener("click", () => { if (!auto) play(); });
-    // The demo's keys (S, C, ⌘Z) only while it's on screen, never while reading the rest of the page.
+    [sbStorage, sbDown].forEach((el) => el.addEventListener("click", () => run(async (t) => { setAct(el.dataset.act); if (el.dataset.act === "clean") await ask(t); })));
+    $("#playChip").addEventListener("click", () => { if (reduce) cleanNow(); else if (!auto) play(); }); // reduced motion: before and after, no loop
+    // The demo's keys (A, S, C, ⌘Z) only while it's on screen, never while reading the rest of the page.
     let demoVisible = false;
     new IntersectionObserver((es) => { demoVisible = es[0].isIntersecting; }, { threshold: 0.5 }).observe(clip);
     addEventListener("keydown", (e) => {
       if (!demoVisible || e.target.closest("input,textarea,a,button,summary") || e.altKey) return;
       if (!e.metaKey && !e.ctrlKey && (e.key === "s" || e.key === "S")) sortNow();
       if (!e.metaKey && !e.ctrlKey && (e.key === "c" || e.key === "C")) cleanNow();
+      if (!e.metaKey && !e.ctrlKey && (e.key === "a" || e.key === "A")) askNow();
       if (e.key === "z" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoNow(); }
     });
     emptyJar(); buildPile(); setAct("clean");
@@ -1300,9 +1399,28 @@
   // FEATURE SCENES (each loops while visible)
   // =====================================================================
   const scenes = {
+    ask(card) {
+      // The list of folders Kipple doesn't know, then the AI's answers, one row at a time. The button works too.
+      const rows = $$(".ar", card), b = $("#askBtn", card), lab = $("span", b);
+      let pressed = null;
+      b.addEventListener("click", () => pressed?.());
+      return {
+        reset() { card.classList.add("ask0"); rows.forEach((r) => r.classList.remove("on", "wait")); b.disabled = false; lab.textContent = "Ask AI about these"; },
+        async run() {
+          await Promise.race([wait(2400), new Promise((res) => (pressed = res))]);
+          pressed = null;
+          b.classList.add("press"); await wait(170); b.classList.remove("press");
+          b.disabled = true; lab.textContent = "Asking…"; rows.forEach((r) => r.classList.add("wait"));
+          await wait(1200);
+          for (const r of rows) { r.classList.remove("wait"); r.classList.add("on"); await wait(620); }
+          card.classList.remove("ask0"); lab.textContent = "Asked";
+          await wait(8000);
+        },
+      };
+    },
     map(card) {
       // One grey stone ("System Data, 152 GB, ?") cracks into the named things inside it.
-      const P = [["phone", 54], ["docker", 31], ["os", 14], ["adobe", 11], ["xb", 8], ["wa", 7], ["ai", 5], ["mac", 3.6]];
+      const P = [["docker", 31], ["phone", 28], ["renders", 14], ["os", 14], ["adobe", 11], ["xb", 8], ["wa", 7], ["mac", 3.6]];
       const wrap = $("#crack", card), svg = $("#crackSvg", card), key = $("#crackKey", card), rng = makeRng(23);
       const items = spiralPack(P.map(([k, g]) => ({ k, g, r: 8.6 * Math.sqrt(g) })), 4, 9);
       // Fit the cluster into the stage.
@@ -1325,8 +1443,8 @@
           <text class="t1" y="-20">System Data</text><text class="t2" y="16">152 GB</text><text class="t3" y="46">?</text>
           <g class="cracks">${crackLines.map((d) => `<path d="${d}"/>`).join("")}</g></g>`;
       key.innerHTML = items.slice().sort((a, b) => b.g - a.g).map((q, i) => {
-        const K = KIND[q.k], t = K.tag || "o";
-        return `<div class="cr" style="--d:${(0.45 + i * 0.07).toFixed(2)}s"><span class="kd" style="background:radial-gradient(circle at 35% 30%, ${mixHex(K.c, "#ffffff", 0.45)}, ${K.c} 60%)"></span><b>${K.name}</b><span class="g">${gb(q.g)}</span><span class="t ${t}">${t === "s" ? "Safe" : t === "l" ? "Look" : "macOS"}</span></div>`;
+        const K = KIND[q.k], t = K.by || K.tag || "o";
+        return `<div class="cr" style="--d:${(0.45 + i * 0.07).toFixed(2)}s"><span class="kd" style="background:radial-gradient(circle at 35% 30%, ${mixHex(K.c, "#ffffff", 0.45)}, ${K.c} 60%)"></span><b>${K.name}</b><span class="g">${gb(q.g)}</span><span class="t ${t}">${t === "s" ? "Safe" : t === "ai" ? "AI" : t === "l" ? "Look" : "macOS"}</span></div>`;
       }).join("");
       const big = $(".big", svg), frs = $$(".fr", svg);
       // SVG moves use the transform attribute: CSS transforms on SVG misdraw inside a zoomed card (phones).
