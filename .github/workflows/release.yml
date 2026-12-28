@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag like v1.0.0 to build, sign, notarize and publish a DMG on GitHub Releases.
-# The secrets this needs are listed in README.md › Releasing.
+# The secrets this needs are listed in docs/development.md › Releasing.
 on:
   push:
     tags: ["v*"]

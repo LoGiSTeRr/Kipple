@@ -23,7 +23,7 @@ BUILD_NUMBER="${2:-$(( ${V_MAJOR:-0} * 10000 + ${V_MINOR:-0} * 100 + ${V_PATCH:-
 : "${DEVELOPER_ID_APPLICATION:?Set DEVELOPER_ID_APPLICATION}"
 : "${APPLE_TEAM_ID:?Set APPLE_TEAM_ID}"
 if [ "${SKIP_NOTARIZE:-0}" != "1" ]; then
-  : "${NOTARY_KEYCHAIN_PROFILE:?Set NOTARY_KEYCHAIN_PROFILE (see README)}"
+  : "${NOTARY_KEYCHAIN_PROFILE:?Set NOTARY_KEYCHAIN_PROFILE (see docs/development.md)}"
 fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
