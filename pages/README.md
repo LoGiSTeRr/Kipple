@@ -1,0 +1,9 @@
+# Facts, download, help and price pages
+
+`pages/facts.json` is the one place for version, price, limits and requirements. The pages use them as `{{version}}`, `{{price}}` and so on, so
+every page says the same. `node scripts/build-pages.mjs` writes `site/help/*.html`, `site/facts.html`, `site/download.html` (and previews),
+their lines in the sitemap and in llms.txt. `node scripts/check-pages.mjs` must pass before it goes live: it also compares the facts with the
+home page, the terms, the structured data, the update feed and the app's own code.
+
+A help page: the title is the question, the first two sentences are the whole answer, 200 to 400 words, the exact words of the buttons.
+After a new version: change `version`, `released` and `size`, add it to `pages/versions.json`, build, check. (The Release workflow does the first part.)

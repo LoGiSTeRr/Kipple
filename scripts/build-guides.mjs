@@ -25,14 +25,14 @@ export const PLAN = JSON.parse(readFileSync(join(SRC, "plan.json"), "utf8"));
 /// What the "What is this folder?" box knows: places, a verdict, what it is, what to do, and the guide that says more.
 export const FOLDERS = JSON.parse(readFileSync(join(SRC, "folders.json"), "utf8"));
 
-const esc = (s) => String(s).replace(/&(?!#?\w+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const esc = (s) => String(s).replace(/&(?!#?\w+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
   .replace(/&nbsp;/g, " ").replace(/&rsquo;/g, "’").replace(/&amp;/g, "&");
 export const plain = (html) => unescape(String(html).replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
 export const slugify = (s) => plain(s).toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // "<" would end the script element early.
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
-const day = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
+export const day = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
 
 export function readGuides() {
   return readdirSync(SRC).filter((f) => f.endsWith(".html")).sort().map((file) => {
@@ -60,7 +60,7 @@ const ICONS = `
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">`;
 
-function head({ title, description, url, type, extra = "", schema, picture = "/assets/og.png", script }) {
+export function head({ title, description, url, type, extra = "", schema, picture = "/assets/og.png", script, robots = "index, follow, max-image-preview:large, max-snippet:-1" }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -69,7 +69,7 @@ function head({ title, description, url, type, extra = "", schema, picture = "/a
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <meta name="author" content="Daniel Borodin">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="robots" content="${robots}">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f7f3eb">
   <link rel="canonical" href="${url}">
@@ -89,7 +89,7 @@ function head({ title, description, url, type, extra = "", schema, picture = "/a
 </head>`;
 }
 
-const NAV = `
+export const NAV = `
 <nav class="nav" aria-label="Main">
   <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
   <a class="link" href="/#ai">AI</a>
@@ -100,20 +100,20 @@ const NAV = `
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>`;
 
-const FOOTER = `
+export const FOOTER = `
 <footer>
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>
 </html>
 `;
 
-const PERSON = { "@type": "Person", name: "Daniel Borodin", url: `${ORIGIN}/about`, jobTitle: "Developer of Kipple", sameAs: ["https://x.com/danielborodin_"] };
-const ORG = { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "Kipple", url: `${ORIGIN}/`, logo: { "@type": "ImageObject", url: `${ORIGIN}/icon-512.png` } };
+export const PERSON = { "@type": "Person", name: "Daniel Borodin", url: `${ORIGIN}/about`, jobTitle: "Developer of Kipple", sameAs: ["https://x.com/danielborodin_"] };
+export const ORG = { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "Kipple", url: `${ORIGIN}/`, logo: { "@type": "ImageObject", url: `${ORIGIN}/icon-512.png` } };
 
 /// Guides may link to guides that are planned but not live yet: until then only the words show. The link appears by
 /// itself the next time the site is built with that guide in it.
@@ -124,7 +124,7 @@ function linkLive(html, live) {
 }
 
 /// Long paths and names may break after "/" and ".", and a very long name like DropboxFileProviderExtension between its words. Options like -a and --volumes, amounts, dates and the ending of a file name stay in one piece. Commands in <pre> stay as they are.
-function softBreaks(html) {
+export function softBreaks(html) {
   return html.split(/(<pre>[\s\S]*?<\/pre>)/).map((part, i) => (i % 2 ? part
     : part.replace(/<code>((?:[^<]*\s)?--?[a-zA-Z][^<]*)<\/code>/g, (_, t) => `<code>${t.replace(/(^|\s)(--?[a-zA-Z][\w-]*)/g, '$1<span class="opt">$2</span>')}</code>`)
       .replace(/<code>([^<]{12,})<\/code>/g, (_, t) => `<code>${t.replace(t.includes(" ") && !t.includes("/") ? /(\.(?!\d|\w{2,5}$))(?=[^\s\/.])/g : /(\/|\.(?!\d))(?=[^\s\/.])/g, "$1<wbr>")
@@ -133,7 +133,7 @@ function softBreaks(html) {
 }
 
 /// Each cell learns its column's heading, so phones can show a row as a small labelled card (guides.css).
-function labelCells(html) {
+export function labelCells(html) {
   return html.replace(/<table>([\s\S]*?)<\/table>/g, (table) => {
     const heads = [...(table.match(/<thead>([\s\S]*?)<\/thead>/)?.[1] ?? "").matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) => plain(m[1]));
     return table.replace(/<tbody>[\s\S]*?<\/tbody>/g, (body) => body.replace(/<tr>([\s\S]*?)<\/tr>/g, (row) => {
@@ -144,7 +144,7 @@ function labelCells(html) {
 }
 
 /// Every h2 gets an id (its own, or one made from its text) and a line in "On this page".
-function withAnchors(body) {
+export function withAnchors(body) {
   const toc = [];
   const html = body.replace(/<h2(?:\s+id="([^"]+)")?>([\s\S]*?)<\/h2>/g, (_, id, text) => {
     const anchor = id || slugify(text);
@@ -302,7 +302,7 @@ const HOMEPAGE = [
 ];
 
 /// Rewrites what's between two marker lines, adding the markers at `before` the first time.
-function between(text, open, close, content, before) {
+export function between(text, open, close, content, before) {
   const block = `${open}\n${content}\n${close}`;
   const a = text.indexOf(open), b = text.indexOf(close);
   if (a >= 0 && b > a) return text.slice(0, a) + block + text.slice(b + close.length);

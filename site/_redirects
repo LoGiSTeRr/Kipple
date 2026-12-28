@@ -1,0 +1,23 @@
+# Addresses people and AI tools guess. /pricing gets a page of its own soon: until then it leads to the prices on the home page.
+/pricing /#pricing 302
+/price /#pricing 302
+/plans /#pricing 302
+/features /#features 302
+/how-it-works /#steps 302
+/faq /help/ 302
+/support /help/ 302
+/docs /help/ 302
+/help/faq /help/ 302
+/contact /about 302
+/changelog /download#whats-new 302
+/whats-new /download#whats-new 302
+/releases /download#whats-new 302
+/mac /download 302
+/install /download 302
+/uninstall /help/uninstall 302
+/refund /help/price-and-license 302
+/license /help/price-and-license 302
+/security /help/what-kipple-reads-and-sends 302
+/compare /guides/#cleaners 302
+/alternatives /guides/#cleaners 302
+/blog /guides/ 302

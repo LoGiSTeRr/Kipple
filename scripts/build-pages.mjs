@@ -1,0 +1,174 @@
+// Builds the facts, download, help and price pages: pages/*.html and pages/help/*.html (a JSON header and the body, like the guides)
+// -> site/. The numbers come from pages/facts.json, so every page says the same. How to write one: pages/README.md.
+//
+//   node scripts/build-pages.mjs && node scripts/check-pages.mjs
+import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ORIGIN, head, NAV, FOOTER, PERSON, ORG, esc, plain, day, withAnchors, labelCells, softBreaks, between } from "./build-guides.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = join(ROOT, "pages");
+const SITE = join(ROOT, "site");
+const DMG = "https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg";
+
+export const FACTS = JSON.parse(readFileSync(join(SRC, "facts.json"), "utf8"));
+export const VERSIONS = JSON.parse(readFileSync(join(SRC, "versions.json"), "utf8"));
+const TOKENS = { ...FACTS, releasedLong: day(FACTS.released),
+  versions: VERSIONS.map((v) => `<h3>${v.v}, ${day(v.d)}</h3>\n<ul>${v.new.map((n) => `<li>${n}</li>`).join("")}</ul>`).join("\n") };
+const fill = (text, file) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => {
+  if (TOKENS[k] === undefined) throw new Error(`${file}: no fact called ${k} in pages/facts.json`);
+  return TOKENS[k];
+});
+
+function read(file, slug) {
+  const raw = readFileSync(join(SRC, file), "utf8").replace(/\r\n/g, "\n");
+  const m = raw.match(/^<!--\s*(\{[\s\S]*?\n\})\s*-->\n?([\s\S]*)$/);
+  if (!m) throw new Error(`${file}: starts with <!-- { …JSON… } -->`);
+  const meta = JSON.parse(fill(m[1], file));
+  for (const k of ["title", "h1", "description", "answer", "checked"]) if (!meta[k]) throw new Error(`${file}: "${k}" is missing`);
+  return { slug, file, ...meta, body: fill(m[2], file).trim() };
+}
+
+export const readHelp = () => readdirSync(join(SRC, "help")).filter((f) => f.endsWith(".html")).map((f) => read(`help/${f}`, f.replace(/\.html$/, ""))).sort((a, b) => a.order - b.order);
+export const readPages = () => ["facts", "download"].map((slug) => read(`${slug}.html`, slug));
+
+/// Written by hand, in the same folder: it belongs in the list too.
+const OWN_KEY = { slug: "own-key", h1: "How do I use my own Anthropic key?", short: "Use your own Anthropic key", card: "Get a key, add it to Kipple, and what an analysis costs with it." };
+const card = (h) => `<a class="gcard" href="/help/${h.slug}"><b>${h.h1.replace(/<\/?span[^>]*>/g, "")}</b><span>${h.card}</span></a>`;
+const crumbs = (list) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
+const pageSchema = (p, url, type = "WebPage") => ({ "@context": "https://schema.org", "@type": type, name: plain(p.h1), description: p.description, url, dateModified: p.checked, inLanguage: "en",
+  author: PERSON, publisher: ORG, about: { "@type": "SoftwareApplication", name: "Kipple", url: `${ORIGIN}/`, applicationCategory: "UtilitiesApplication", operatingSystem: FACTS.macos, softwareVersion: FACTS.version } });
+const by = (p) => `<p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Checked <time datetime="${p.checked}">${day(p.checked)}</time>, version ${FACTS.version}</p>`;
+
+const STUCK = `
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Still stuck?</b><p>In Kipple, choose Help › Talk to Daniel, or write to <a href="mailto:${FACTS.email}">${FACTS.email}</a>. You'll usually have an answer within a day.</p></div>
+    </aside>`;
+const TRY = `
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See it on your own Mac</b><p>Looking around is free, with one AI analysis and the first ${FACTS.freeSorts} sorted files.</p></div>
+      <a class="btn btn-ink" href="/download">Download free</a>
+    </aside>`;
+
+function helpPage(h, all) {
+  const url = `${ORIGIN}/help/${h.slug}`;
+  const { html } = withAnchors(labelCells(softBreaks(h.body)));
+  const list = [...all, OWN_KEY];
+  const next = h.next.map((s) => { const x = list.find((y) => y.slug === s); if (!x) throw new Error(`${h.file}: no help page called ${s}`); return x; });
+  return `${head({ title: h.title, description: h.description, url, type: "article",
+    schema: [pageSchema(h, url), crumbs([["Kipple", `${ORIGIN}/`], ["Help", `${ORIGIN}/help/`], [plain(h.h1), url]])] })}
+<body class="gpage">
+${NAV}
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/help/">Help</a> <span aria-hidden="true">›</span> ${esc(h.short)}</p>
+    <h1>${h.h1}</h1>
+    ${by(h)}
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="Help"><b>Help</b>${list.map((x) => `<a href="/help/${x.slug}"${x.slug === h.slug ? ' aria-current="page"' : ""}>${esc(x.short)}</a>`).join("")}</nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>${h.answer}</p></div>
+
+${html}
+${STUCK}
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="More help">
+    <h2>Read next</h2>
+    <div class="gcards">${next.map((x) => `\n      ${card(x)}`).join("")}
+    </div>
+  </section>
+</main>
+${FOOTER}`;
+}
+
+function helpIndex(all) {
+  const url = `${ORIGIN}/help/`;
+  const title = "Kipple Help: Answers in Plain English";
+  const description = "Help for the Mac app Kipple: what it reads and sends, what's free, the price, which Macs it runs on, AI analysis, undo, and how to uninstall it.";
+  const list = [...all, OWN_KEY];
+  return `${head({ title, description, url, type: "website", schema: [
+    { "@context": "https://schema.org", "@type": "CollectionPage", name: title, description, url, publisher: ORG,
+      mainEntity: { "@type": "ItemList", itemListElement: list.map((h, i) => ({ "@type": "ListItem", position: i + 1, url: `${ORIGIN}/help/${h.slug}`, name: plain(h.h1) })) } },
+    crumbs([["Kipple", `${ORIGIN}/`], ["Help", url]])] })}
+<body class="gpage">
+${NAV}
+
+<main class="gwrap">
+  <header class="ghead">
+    <span class="eyebrow">Help</span>
+    <h1>How can <span class="ac">I help?</span></h1>
+    <p class="lede">${FACTS.sentence} Here are the questions people ask before and after they install it.</p>
+  </header>
+
+  <section aria-label="All help pages">
+    <div class="gcards">${list.map((h) => `\n      ${card(h)}`).join("")}
+    </div>
+  </section>
+
+  <section class="ggroup" id="more">
+    <h2>Looking for something else?</h2>
+    <p>Price, version and limits are on <a href="/facts">the facts page</a>. If you want to know what a folder on your Mac is, the <a href="/guides/#what-is-this-folder">folder search in the guides</a> knows the usual ones. For everything else, choose <b>Help › Talk to Daniel</b> in Kipple or write to <a href="mailto:${FACTS.email}">${FACTS.email}</a>.</p>
+  </section>
+</main>
+${FOOTER}`;
+}
+
+function singlePage(p) {
+  const url = `${ORIGIN}/${p.slug}`;
+  const { html, toc } = withAnchors(labelCells(softBreaks(p.body)));
+  return `${head({ title: p.title, description: p.description, url, type: "website", schema: [pageSchema(p, url), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
+<body class="gpage">
+${NAV}
+
+<main class="gwrap">
+  <header class="ghead">
+    <h1>${p.h1}</h1>
+    ${by(p)}
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b>${toc.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join("")}</nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>${p.button ? "Official download" : "In short"}</b><p>${p.answer}</p></div>
+${p.button ? `    <p><a class="btn btn-ink" href="${DMG}">Download for Mac</a></p>\n` : ""}
+${html}
+${p.button ? STUCK : TRY}
+  </article>
+  </div>
+</main>
+${FOOTER}`;
+}
+
+export function build() {
+  const help = readHelp(), pages = readPages();
+  for (const h of help) writeFileSync(join(SITE, "help", `${h.slug}.html`), helpPage(h, help));
+  writeFileSync(join(SITE, "help", "index.html"), helpIndex(help));
+  for (const p of pages) writeFileSync(join(SITE, `${p.slug}.html`), singlePage(p));
+
+  const newest = help.map((h) => h.checked).sort().at(-1);
+  const map = readFileSync(join(SITE, "sitemap.xml"), "utf8").replace(/\r\n/g, "\n");
+  writeFileSync(join(SITE, "sitemap.xml"), between(map, "  <!-- pages -->", "  <!-- /pages -->", [
+    ...pages.map((p) => `  <url><loc>${ORIGIN}/${p.slug}</loc><lastmod>${p.checked}</lastmod><priority>0.8</priority></url>`),
+    `  <url><loc>${ORIGIN}/help/</loc><lastmod>${newest}</lastmod></url>`,
+    ...help.map((h) => `  <url><loc>${ORIGIN}/help/${h.slug}</loc><lastmod>${h.checked}</lastmod></url>`),
+    `  <url><loc>${ORIGIN}/help/own-key</loc><lastmod>2026-12-28</lastmod></url>`,
+  ].join("\n"), "  <!-- guides -->"));
+
+  const llms = readFileSync(join(SITE, "llms.txt"), "utf8").replace(/\r\n/g, "\n");
+  writeFileSync(join(SITE, "llms.txt"), between(llms, "<!-- pages -->", "<!-- /pages -->", ["## Facts and help", "",
+    ...pages.map((p) => `- [${plain(p.h1).replace(/\.$/, "")}](${ORIGIN}/${p.slug}): ${plain(p.answer)}`),
+    ...help.map((h) => `- [${plain(h.h1)}](${ORIGIN}/help/${h.slug}): ${plain(h.answer)}`), ""].join("\n"), "<!-- guides -->"));
+  return help.length + 1 + pages.length;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) console.log(`Built ${build()} pages.`);

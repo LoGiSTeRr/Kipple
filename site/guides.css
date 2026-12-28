@@ -17,7 +17,7 @@
 .gtoc { grid-column: 2; grid-row: 1; position: sticky; top: 96px; display: grid; gap: 2px; font-size: 14px; line-height: 1.4; }
 .gtoc b { margin-bottom: 8px; font-weight: 600; color: var(--ink); }
 .gtoc a { padding: 5px 0 5px 14px; border-left: 1.5px solid var(--line-2); color: var(--muted); text-decoration: none; transition: color 0.25s, border-color 0.25s; }
-.gtoc a:hover { color: var(--ink); border-color: var(--accent); }
+.gtoc a:hover, .gtoc a[aria-current] { color: var(--ink); border-color: var(--accent); }
 
 /* Text */
 .gbody > p, .gbody > ul, .gbody > ol { color: var(--ink-2); }

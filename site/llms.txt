@@ -20,6 +20,23 @@
 - [Privacy](https://kippleclean.app/privacy): what Kipple does with data
 - [Terms](https://kippleclean.app/terms): license, refunds (14 days) and updates
 - Contact: hello@kippleclean.app
+<!-- pages -->
+## Facts and help
+
+- [Kipple, the facts](https://kippleclean.app/facts): Kipple is a Mac app that shows what fills your disk, explains folders in plain words, and names and sorts messy files. It runs on macOS 14 Sonoma or later. Looking around is free, and Kipple Pro costs $27 once.
+- [Download Kipple for Mac](https://kippleclean.app/download): This is the official download of Kipple, the Mac app that explains what fills your disk. Version 0.9.4, 8 MB, for macOS 14 Sonoma or later, Apple silicon and Intel. It's free to open and look around, without an account.
+- [What is Kipple?](https://kippleclean.app/help/what-is-kipple): Kipple is a Mac app that shows what fills your disk, explains folders in plain words, and names and sorts messy files. It runs on macOS 14 Sonoma or later. Looking around is free, and Kipple Pro costs $27 once, not every month.
+- [What does Kipple read, and what does it send?](https://kippleclean.app/help/what-kipple-reads-and-sends): Kipple reads your files on your Mac and never uploads them. It goes online for four things only: checking a license, checking for updates, messages you write, and AI analysis, which sends short descriptions of big folders after you say yes.
+- [What does Kipple never touch?](https://kippleclean.app/help/what-kipple-never-touches): Kipple never removes anything from your Photos library, Messages, mailboxes, passwords or macOS itself. Those places are blocked in the app, whatever a scan or the AI says. Everything else stays too, until you choose it and confirm.
+- [Is Kipple free?](https://kippleclean.app/help/free-version): Looking is free for as long as you like: the scan, the explanations, the duplicate finder and previews of new names. You also get one AI analysis and can sort your first 10 files. Cleaning, and sorting more, needs Kipple Pro for $27 once.
+- [What does Kipple cost, and how does the license work?](https://kippleclean.app/help/price-and-license): Kipple Pro costs $27 once for one Mac, or $39 once for up to 3 Macs. There's no subscription, every future version is included, and you can get your money back within 14 days.
+- [Which Macs does Kipple run on?](https://kippleclean.app/help/which-macs): Kipple runs on macOS 14 Sonoma or later, on Macs with Apple silicon and on Intel Macs. It doesn't need Apple Intelligence, and the download is 8 MB.
+- [How does AI analysis work?](https://kippleclean.app/help/how-ai-analysis-works): Kipple finds big folders it doesn't recognise and asks Anthropic's Claude about them. You see what each one is, whether it comes back by itself and whether it can go. The AI only explains. It can't remove anything, and the first analysis is free.
+- [How do I undo something in Kipple?](https://kippleclean.app/help/undo): Cleaned something you need? Click Put Back in Kipple, as long as the Trash hasn't been emptied. Did a file get the wrong name or folder? Open History in the sidebar and click Undo. Both work for everything that wasn't deleted for good.
+- [Why does Kipple ask for Full Disk Access?](https://kippleclean.app/help/full-disk-access): macOS hides most of your disk from every app until you allow it. Without Full Disk Access, Kipple sees only a small part of what fills your Mac. You turn it on in System Settings, and you can turn it off again at any time.
+- [How do I uninstall Kipple?](https://kippleclean.app/help/uninstall): In the menu bar, choose Kipple › Uninstall Kipple. It frees your license for another Mac, stops opening at login, and moves itself to the Trash with its settings, History and Removal Log. Your files stay exactly as they are.
+
+<!-- /pages -->
 <!-- guides -->
 ## Guides
 
