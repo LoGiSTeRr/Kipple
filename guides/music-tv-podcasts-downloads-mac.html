@@ -1,0 +1,108 @@
+<!--
+{
+  "title": "Can I Delete Downloads From Music, TV and Podcasts on Mac?",
+  "h1": "Can I delete <span class=\"ac\">downloads from Music, TV and Podcasts</span> on my Mac?",
+  "description": "Yes, with Remove Download, not Delete from Library. How to see their size, remove them, turn off automatic downloads, and what you can't get back.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 24,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Yes, if you choose Remove Download. That takes the file off this Mac, and the song, film or episode stays in the app, ready to stream or download again. Don't choose Delete from Library, because that takes it out of your library too. Be careful with music from your own CDs and with videos you imported. Apple didn't sell you those, so the file on your Mac may be the only one there is.",
+  "facts": [
+    ["Click", "<b>Remove Download</b>, never Delete from Library"],
+    ["Comes back", "Apple Music songs, nearly all purchases, episodes the show still offers"],
+    ["May not", "<a href=\"#gone\">Your own CDs and imported videos</a>"],
+    ["Fills up again?", "Turn off <a href=\"#auto\">automatic downloads</a> in each app"]
+  ],
+  "card": "Remove Download is fine, Delete from Library isn't. How to tell songs you can download again from the ones only you have, and what to switch off.",
+  "faq": [
+    { "q": "If I remove a download on my Mac, is it gone from my iPhone too?", "a": "No. <a href=\"https://support.apple.com/en-us/102344\">Remove Download</a> only affects the device you're using. Delete from Library is different: with Sync Library on, a song disappears from all your other devices as well." },
+    { "q": "Can I delete the Music, TV and Podcasts apps themselves?", "a": "No, they're part of macOS. You wouldn't gain much either: on our test Mac with macOS 27.0.1 the three took 156 MB together. What you downloaded in them is the big part. Here's <a href=\"/guides/which-apps-can-i-delete-on-mac\">which of Apple's apps can go</a>." }
+  ],
+  "related": ["mac-storage-full-but-cant-find-files", "which-apps-can-i-delete-on-mac", "does-icloud-drive-take-up-space-on-mac", "can-i-delete-group-containers-mac"],
+  "checked": "On December 29, 2026. We read Apple's guides to Music and Podcasts for macOS 27, 26 and 15, its guide to the TV app, and its support pages about deleting, hiding, buying and syncing. The menu names come from there. On our own test Macs we measured the three apps (macOS 27.0.1) and added a song to Music (macOS 26.7.3). We haven't removed downloads from an account of our own, and we haven't tried what Remove Download does to a song from a CD. The reports about huge Podcasts folders come from other Mac owners. Apple explains only some of the words in the Cloud Status column, so the rest is from iDownloadBlog, 2023.",
+  "cta": { "h": "Not sure these three are the big ones?", "p": "Kipple shows what fills your Mac, with the size of each thing, what it is and what happens if you delete it. Looking is free." }
+}
+-->
+<h2 id="click">Remove Download or Delete from Library?</h2>
+<p><b>Remove Download</b>. In Music and TV both commands can be in the same menu, the one behind the three dots, and they do very different things:</p>
+<div class="gtable"><table>
+<thead><tr><th>Command</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><th>Remove Download</th><td><span class="v v-safe">Safe</span> for what came from Apple. The file leaves this Mac, and the title stays in the app. You can stream it or download it again</td></tr>
+<tr><th>Delete from Library</th><td><span class="v v-care">More than you want</span> In Music, the song also goes <a href="https://support.apple.com/en-us/102344">from your playlists, and with Sync Library on from your other devices</a>. In TV, it's the command <a href="https://support.apple.com/en-us/118400">for hiding a film you bought</a></td></tr>
+</tbody>
+</table></div>
+<p>With films it's easy to get this wrong, because Apple's own pages don't agree. <a href="https://support.apple.com/guide/tvapp/manage-your-library-atvb2030c6e3/web">The guide to the TV app</a> says Remove Download. <a href="https://support.apple.com/en-us/118410">A help page from March 2025</a> still sends you to Delete from Library. Go with the guide.</p>
+<p>Did you already delete a film that way? The purchase is still yours. In TV, choose <b>Account › Account Settings</b>, look for <b>Hidden Purchases</b> or <b>Hidden Items</b>, and click <b>Manage</b>. Then click <b>Unhide</b> under the film.</p>
+
+<h2 id="size">How big are they, and where are the files?</h2>
+<p>Open <b>System Settings › General › Storage</b> and look for the rows called Music, TV and Podcasts. Behind the ⓘ next to Music and TV you can remove downloads right away. <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">For Podcasts there's nothing useful in there</a>.</p>
+<p>These rows can miss a lot, though. On one Mac with more than 100 GB of music, <a href="/guides/mac-storage-numbers-dont-add-up#rows">the Music row showed less than 50</a>. The folders tell you more. Choose <b>Go › Go to Folder…</b> in Finder, paste one of these paths and press <kbd>Return</kbd>. <b>File › Get Info</b> shows the size.</p>
+<div class="gtable"><table>
+<thead><tr><th>App</th><th>Folder</th><th>What's in it</th></tr></thead>
+<tbody>
+<tr><th>Music</th><td><code>~/Music/Music/Media.localized</code></td><td>Two folders matter. <a href="https://kirkville.com/where-itunes-stores-apple-music-downloads-what-kind-of-files-they-are-and-how-to-delete-them/"><code>Apple Music</code></a> has the downloads from your subscription. <code>Music</code> has your own files and what you bought</td></tr>
+<tr><th>TV</th><td><code>~/Movies/TV</code></td><td>Films and series, and <a href="https://everywherefast.com/blog/apple-tv-downloads-location-mac">a folder called Home Videos</a> for what you imported</td></tr>
+<tr><th>Podcasts</th><td><code>~/Library/Group Containers/243LU875E5.groups.com.apple.podcasts</code></td><td>Episodes, with <a href="https://daringfireball.net/2020/02/catalina_media_file_locations">names you can't make sense of</a></td></tr>
+</tbody>
+</table></div>
+<p>If you've had Macs for a long time, your music may still be in a folder called iTunes. <b>Music › Settings › Files</b> shows the right place.</p>
+<p>Start with TV, if you use it. Two films that <a href="https://forums.macrumors.com/threads/apple-tv-movies-some-download-as-movpkg-filetype.2355658/">people measured in a forum</a> took 2.3 and 2.7 GB. And use these folders only for looking. If you delete a song in Finder, Music still lists it and <a href="https://support.apple.com/guide/music/symbols-used-in-music-mus131245dbe/mac">can't find it anymore</a>.</p>
+
+<h2 id="remove">How do I remove the downloads?</h2>
+<h3>In Music</h3>
+<p>For one song or album, click the three dots next to it and choose <b>Remove Download</b>. For many at once:</p>
+<ol>
+<li>Click <b>Songs</b> in the sidebar and choose <a href="https://support.apple.com/guide/music/play-songs-from-your-library-mus36265ad9/mac"><b>View › Only Downloaded Music</b></a>. Now you see everything that's stored on this Mac, your own CDs included.</li>
+<li>If you subscribe to Apple Music, choose <b>View › Show View Options</b> and tick <a href="https://support.apple.com/en-us/118287"><b>Cloud Status</b></a>. Click the heading of the new column to sort by it.</li>
+<li>Select the songs marked <b>Apple Music</b>. They come from your subscription. Control-click them and choose <b>Remove Download</b>.</li>
+</ol>
+<p class="gnote gwarn">Don't press <kbd>⌘A</kbd> and remove the whole list, as some guides suggest. Songs marked Matched, Waiting or Ineligible <a href="https://www.idownloadblog.com/2023/01/18/how-to-find-mac-folder-where-music-app-saves-song-files/">were your own files</a>, from a CD for example.</p>
+<p>Does Music ask whether to keep the file or move it to the Trash? Then you're deleting the song from your library, and it's probably one of your own. Apple says that <a href="https://support.apple.com/guide/music/delete-items-mus51db94bb1/mac">songs from Apple Music go without that question</a>.</p>
+<h3>In TV</h3>
+<p>Click <b>Downloaded</b> in the sidebar. Then click the three dots on the film or episode and choose <b>Remove Download</b>.</p>
+<h3>In Podcasts</h3>
+<p>On macOS 26 and 27, click <b>Downloaded</b> in the sidebar, then the three dots at the top right and <a href="https://support.apple.com/guide/podcasts/save-download-or-remove-episodes-poda4f6be01/mac"><b>Remove All Downloads</b></a>. On macOS 15 it's in the menu bar, under <a href="https://support.apple.com/guide/podcasts/remove-saved-or-downloaded-episodes-pod7cd10b233/1.1.0/mac/15.0"><b>View</b></a>. To clear only one show, open it first. Then the same three dots offer <b>Remove Downloads</b>. If you just click <b>Unsave</b> on an episode, its file stays.</p>
+
+<h2 id="gone">What can't I download again?</h2>
+<div class="gtable"><table>
+<thead><tr><th>What</th><th>Can you get it back?</th></tr></thead>
+<tbody>
+<tr><th>Songs from Apple Music</th><td><span class="v v-safe">Yes</span> As long as you pay for it, and <a href="https://support.apple.com/en-us/118287">the song is still in the catalog</a></td></tr>
+<tr><th>Music and films you bought from Apple</th><td><span class="v v-safe">Nearly always</span> Apple can <a href="https://support.apple.com/en-us/121877">lose the right to offer a title</a>. It can't take away one you've downloaded, so keep the few you'd really miss</td></tr>
+<tr><th>Podcast episodes</th><td><span class="v v-care">Mostly</span> The makers can <a href="https://podcasters.apple.com/support/901-archive-or-restore-a-channel-podcast-or-episode">take an episode or a whole show down</a></td></tr>
+<tr><th>Music from your CDs, or from other shops</th><td><span class="v v-keep">Don't count on it</span> Unless you still have the CD or another copy</td></tr>
+<tr><th>Videos you imported into TV</th><td><span class="v v-keep">Not from Apple</span> You need another copy</td></tr>
+</tbody>
+</table></div>
+<p><b>Sync Library</b> is the setting that puts your music on all your devices. With it on, your own songs are in Apple's cloud too, so it looks as if they could go. But Apple warns: "<a href="https://support.apple.com/en-us/118285">Apple Music isn't a backup service</a>." Sync Library <a href="https://support.apple.com/en-us/118399">turns off when your subscription ends</a>. And if Apple has the same song, its cloud keeps <a href="https://support.apple.com/guide/music/access-your-music-library-on-all-your-devices-musa3dd5209/mac">its own version at 256 kbps</a>, not your file. So copy the <code>Music</code> folder to an external disk before you remove any of your own songs.</p>
+<p class="gnote gwarn">Don't turn Sync Library off to save space. Apple says that <a href="https://support.apple.com/en-us/118287">removes all your downloaded music</a>, and doesn't say whether your own files count.</p>
+<p>Is there an episode you want to keep for good? You can <a href="https://daringfireball.net/2020/02/catalina_media_file_locations">drag it from Podcasts to your desktop</a>. That's from 2020, and we haven't tried it since. If it works, play the file once before you remove the download.</p>
+<p>Maybe you still have the file you once dragged into Music. Music makes a copy of its own, but on our test Mac with macOS 26 that copy took no extra space, because the two shared their data. So deleting only one of them won't free anything.</p>
+
+<h2 id="podcasts">Podcasts shows no downloads, but its folder is huge. Why?</h2>
+<p>We don't know, but you're not the only one. In December 2026 somebody found <a href="https://forums.macrumors.com/threads/storage-issue.2496504/">880 files with 50 GB</a> in it, with automatic downloads turned off. Somebody else had <a href="https://news.ycombinator.com/item?id=47237939">about 250 GB</a> while the app showed nothing. One thing to check: every show has <a href="https://support.apple.com/guide/podcasts/choose-show-and-episode-settings-pod48cadb787/mac">download settings of its own</a>. If the app can't remove the files, do it in Finder:</p>
+<ol>
+<li>Try <b>Remove All Downloads</b> in Podcasts first. Then choose <b>Podcasts › Quit Podcasts</b>.</li>
+<li>Open the Podcasts folder from <a href="#size">the table above</a>, and in it <code>Library</code>, then <code>Cache</code>.</li>
+<li>Sort by size and move only the big audio and video files to the Trash. Leave everything else, because the app keeps its list of shows in the same folder.</li>
+<li>Open Podcasts. If your shows are all there, empty the Trash.</li>
+</ol>
+<p>For the person with the 50 GB, the free space hardly moved at first. That can happen when <a href="/guides/mac-storage-still-full-after-deleting-files#snapshots">Time Machine still holds on to deleted files</a>, usually for a day.</p>
+
+<h2 id="auto">How do I stop them from filling up again?</h2>
+<p>Each app downloads by itself if you let it. Look here once:</p>
+<div class="gtable"><table>
+<thead><tr><th>Where</th><th>What to change</th></tr></thead>
+<tbody>
+<tr><th>Music › Settings › General</th><td>Untick <a href="https://support.apple.com/guide/music/general-settings-mus4130f48/mac"><b>Automatic Downloads</b></a>. It fetches what you buy or add on your iPhone</td></tr>
+<tr><th>TV › Settings › General</th><td>Under <a href="https://support.apple.com/guide/tvapp/general-settings-atvb3eb83450/web"><b>Automatic Downloads</b></a>, untick Movies and TV Shows</td></tr>
+<tr><th>TV › Settings › Files</th><td>Tick <a href="https://support.apple.com/guide/tvapp/files-settings-atvb5536de97/web"><b>Automatically delete watched movies and TV shows</b></a>. Apple doesn't say whether that includes videos you imported, so keep those somewhere else as well</td></tr>
+<tr><th>Podcasts › Settings › General</th><td>Set <a href="https://support.apple.com/guide/podcasts/change-settings-pod4130f48/mac"><b>Automatically Download</b></a> to off or to a few episodes. Untick <b>Download When Saving</b>. Tick <b>Remove Played Downloads</b>, and an episode goes 24 hours after you've heard it</td></tr>
+<tr><th>One show in Podcasts</th><td>Open it under Shows, click the three dots and choose <b>Settings</b></td></tr>
+</tbody>
+</table></div>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, has no entry for these three apps. A Podcasts folder larger than 1 GB can turn up among the big folders it doesn't recognize, if you give it Full Disk Access. For removing, the apps themselves are the better place: they delete only the file and keep the title in your library.</p>
+<p>Files in iCloud Drive have a Remove Download too, in Finder. It works the same way, and here's <a href="/guides/does-icloud-drive-take-up-space-on-mac#free">what to click there</a>. If music and films turn out to be small, go through <a href="/guides/mac-storage-full-but-cant-find-files#rows">the other rows in Storage settings</a>, biggest first.</p>

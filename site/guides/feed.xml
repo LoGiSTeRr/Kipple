@@ -176,6 +176,13 @@
     <description>Because the update isn't over when your Mac starts again. For some days it can hold a copy of the old state, called a snapshot, while Spotlight reads all your files again. Both swell System Data. On most Macs whose owners kept track, the space came back by itself within two to seven days. What stays, macOS 27 and its Apple Intelligence models, is shown under macOS instead. So wait a week before you delete anything, unless your disk is almost full.</description>
   </item>
   <item>
+    <title>Can I delete downloads from Music, TV and Podcasts on my Mac?</title>
+    <link>https://kippleclean.app/guides/music-tv-podcasts-downloads-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/music-tv-podcasts-downloads-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, if you choose Remove Download. That takes the file off this Mac, and the song, film or episode stays in the app, ready to stream or download again. Don't choose Delete from Library, because that takes it out of your library too. Be careful with music from your own CDs and with videos you imported. Apple didn't sell you those, so the file on your Mac may be the only one there is.</description>
+  </item>
+  <item>
     <title>Why is Outlook taking up so much space on my Mac?</title>
     <link>https://kippleclean.app/guides/outlook-office-taking-up-space-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/outlook-office-taking-up-space-mac</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-hazel</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Hazel, if you know what should happen to a file and want it done the same way every time, in any folder, with your own names: $42 once. Kipple is the right one if you'd rather not write rules: it reads each file, suggests a clear name and one of twenty folders, and you say yes, for $27 once. It also shows what fills your disk, which Hazel doesn't. We make Kipple.</description>
-  </item>
-  <item>
-    <title>Kipple or Mole: caches, or the whole mess?</title>
-    <link>https://kippleclean.app/guides/kipple-vs-mole</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-mole</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Take Mole if you want a cleaner and an uninstaller: its app costs $19 once for two Macs and has a map of the disk, and its Terminal version is free. Kipple is the one to take if your files are as messy as your caches: it explains what's big, finds duplicates, gives files clear names and folders, and puts what you remove in the Trash, for $27 once. We make Kipple.</description>
   </item>
 </channel>
 </rss>
