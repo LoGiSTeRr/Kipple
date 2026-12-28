@@ -94,7 +94,7 @@ jobs:
           else bad "the update can't be downloaded or its signature is wrong"; fi
 
           # Sparkle's own command line tool does to the older app what its update window does.
-          OLD=early-0.9.3
+          OLD=early-0.9.4
           curl -fsSL "https://github.com/LoGiSTeRr/Kipple/releases/download/$OLD/Kipple.dmg" -o w/old.dmg
           curl -fsSL https://github.com/sparkle-project/Sparkle/releases/download/2.6.4/Sparkle-2.6.4.tar.xz -o w/sparkle.tar.xz
           mkdir -p w/sparkle w/old && tar -xf w/sparkle.tar.xz -C w/sparkle

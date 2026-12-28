@@ -4,19 +4,18 @@
   <channel>
     <title>Kipple</title>
     <item>
-      <title>Kipple 0.9.3</title>
-      <pubDate>Mon, 28 Dec 2026 11:36:55 GMT</pubDate>
-      <sparkle:version>903</sparkle:version>
-      <sparkle:shortVersionString>0.9.3</sparkle:shortVersionString>
+      <title>Kipple 0.9.4</title>
+      <pubDate>Mon, 28 Dec 2026 19:51:34 GMT</pubDate>
+      <sparkle:version>904</sparkle:version>
+      <sparkle:shortVersionString>0.9.4</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <description><![CDATA[
 <p>An early version of Kipple, out before Apple has finished setting up the developer account that signs it. It's the full app: a license key from kippleclean.app works in it.</p>
-<p>New in 0.9.3:</p>
+<p>New in 0.9.4:</p>
 <ul>
-<li><b>AI analysis:</b> ask AI about the big folders Kipple doesn't recognise. It says what each one is and whether it can go. Kipple Pro includes 300 credits.</li>
-<li><b>Kipple checks for itself:</b> it looks inside every folder before it offers it. Your own files, code that's only on this Mac, photo and music libraries, and keys stay, whatever the AI says.</li>
-<li><b>Warnings where they matter:</b> Kipple tells you when a folder syncs with your other devices, and when something in it changed in the last two days.</li>
-<li>Results show as soon as the scan is done, with AI's answers on the folders themselves.</li>
+<li><b>Your first AI analysis is free.</b> Ask what the big folders on your Mac are, without a license key.</li>
+<li><b>Sort your first 10 files for free.</b> Kipple names them and puts them in folders. Undo puts them back, and then they don't count.</li>
+<li><b>After that you decide.</b> Kipple shows what it found on your own Mac, and what Kipple Pro would do with it.</li>
 </ul>
 <p><b>Because Apple hasn't checked this version yet, macOS stops it the first time you open it:</b></p>
 <p>1. Open the download and drag Kipple to Applications. If you have an earlier version, quit it first, then let the new one replace it.</p>

@@ -2,9 +2,9 @@
 
 Kipple tells Mac owners what is filling their disk, especially the mysterious "System Data" in Settings, in plain English, and fixes it safely. It also tidies messy folders: it reads files on the Mac, gives them clear names and sorts them into folders, with undo for everything.
 
-- **Free:** scan + explanations for everything it finds; preview of new names and folders; duplicate finder.
-- **Pro ($27, once):** one-click cleanup, renaming and sorting files by content, auto-tidy Downloads, duplicate removal, emergency mode, menu bar watcher, AI analysis of big folders Kipple doesn't recognise (300 AI credits included).
-- No subscription, no account, no analytics. The only network calls are license checks, update checks, messages sent with Talk to Daniel, and AI analysis (Pro, off until the user turns it on, and only when they press the button; it sends a short description of big folders, never file contents).
+- **Free:** scan + explanations for everything it finds; one AI analysis; preview of new names and folders, and the first 10 files sorted; duplicate finder.
+- **Pro ($27, once):** one-click cleanup, renaming and sorting any number of files by content, auto-tidy Downloads, duplicate removal, emergency mode, menu bar watcher, AI analysis of big folders Kipple doesn't recognise (300 AI credits included).
+- No subscription, no account, no analytics. The only network calls are license checks, update checks, messages sent with Talk to Daniel, and AI analysis (one free on every Mac, more with Pro; nothing is sent until the user says yes and presses the button; it sends a short description of big folders, never file contents).
 
 macOS 14+, universal (Apple Silicon + Intel), Swift 6 + SwiftUI, not sandboxed (Developer ID), hardened runtime.
 
@@ -176,7 +176,7 @@ A culprit that needs code (a new detector or action) needs a new app version. Ol
 
 ## AI analysis
 
-Pro only, off until the user turns it on. Paid with AI credits (300 included per license, 1 credit = $0.01 of Anthropic list price; $5 packs of 300 in the app) at two levels, Quick and Deep, or with the user's own Anthropic API key. One button on the Storage screen finds the big folders the catalog doesn't explain (up to 20), sends a short description of each (path with the home folder and user name hidden, size, file types, dates, up to 8 file names, well-known project files; never file contents) through the license server to Anthropic's Claude API, and shows the answers in the jar as "Found by AI analysis" (review, nothing pre-selected) and "AI analysis: keep" (guide only). The license server keeps only the license's credit ledger.
+One free analysis on every Mac, then Pro. Off until the user turns it on. Paid with AI credits (300 included per license, 1 credit = $0.01 of Anthropic list price; $5 packs of 300 in the app) at two levels, Quick and Deep, or with the user's own Anthropic API key. One button on the Storage screen finds the big folders the catalog doesn't explain (up to 20), sends a short description of each (path with the home folder and user name hidden, size, file types, dates, up to 8 file names, well-known project files; never file contents) through the license server to Anthropic's Claude API, and shows the answers in the jar as "Found by AI analysis" (review, nothing pre-selected) and "AI analysis: keep" (guide only). The license server keeps only the license's credit ledger.
 
 The contract (what's sent and never sent, the wire format, the safety rules, the KippleCore API) is **[docs/ai-analysis.md](docs/ai-analysis.md)**. Change it first when the feature changes.
 
@@ -239,7 +239,7 @@ Kipple can't install an unsigned version by itself, so once the new one is out, 
 before it. Kipple then shows the notes with a "Learn More…" button that opens the site:
 
 ```sh
-node scripts/make-appcast.mjs --link 0.9.3 903 https://kippleclean.app/ site/appcast.xml docs/release-notes/early-0.9.3.md
+node scripts/make-appcast.mjs --link 0.9.4 904 https://kippleclean.app/ site/appcast.xml docs/release-notes/early-0.9.4.md
 ```
 
 The signed release writes the real feed over it.
