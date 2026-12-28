@@ -8,6 +8,8 @@ name: Early DMG
 #   1. An ordinary commit builds and tests the DMG and puts it, with logs and pictures, on the branch `early-dmg-out`.
 #   2. A commit with [publish] in its message publishes exactly that DMG as the release `early-<version>`: the site's
 #      Download button (releases/latest/download/Kipple.dmg) then serves it. The signed v1.0.0 takes its place by itself.
+#   3. Then tell the people who have the version before it: `node scripts/make-appcast.mjs --link` writes
+#      site/appcast.xml (README › Early versions), and Kipple shows them there's a new one.
 on:
   push:
     branches: [early-dmg]
@@ -16,8 +18,8 @@ permissions:
   contents: write
 
 env:
-  VERSION: "0.9.2"
-  BUILD_NUMBER: "902"
+  VERSION: "0.9.3"
+  BUILD_NUMBER: "903"
 
 jobs:
   build:
@@ -95,7 +97,7 @@ jobs:
             build > out/build-debug.log 2>&1 \
             || { grep -E 'error:' out/build-debug.log | sort -u | head -50; exit 1; }
           mkdir -p out/screens
-          KIPPLE_RENDER_ONLY="02-,03-,04-,04b,04e,13,17-,18-,20-,24-,24b,24f,24j,25-,25b" KIPPLE_RENDER_SCREENSHOTS="$PWD/out/screens" \
+          KIPPLE_RENDER_ONLY="01-,02-,03-,04-,04b,04e,12-,13,17-,18-,20-,24-,24b,24f,24g,24h2,24j,25-,25b" KIPPLE_RENDER_SCREENSHOTS="$PWD/out/screens" \
             perl -e 'alarm 420; exec @ARGV' build/DebugData/Build/Products/Debug/Kipple.app/Contents/MacOS/Kipple \
             -ApplePersistenceIgnoreState YES > out/screens.log 2>&1
           ls out/screens
