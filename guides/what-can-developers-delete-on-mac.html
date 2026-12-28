@@ -7,7 +7,7 @@
   "pillar": true,
   "order": 1,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "answer": "Anything your tools can download or build again: iOS simulator versions you don't test on, package caches, Docker's build cache, and the build files and node_modules of old projects. In a hurry, start with an old iOS version. One gave back about 15 GB on our test Macs. Don't touch Docker volumes, local databases, Xcode archives, signing keys or projects with unpushed work. Often there's no other copy.",
   "facts": [
     ["Biggest quick win", "One old iOS simulator version: about 15 GB within 30 seconds on our test Macs"],
@@ -73,7 +73,7 @@
 <tr><th>Archives of published apps</th><td>Xcode's <code>Archives</code>. Flutter's are in each project, in <code>build/ios/archive</code></td><td>Move them to another disk. <a href="/guides/why-is-xcode-taking-up-so-much-space#archives">Which ones you must keep</a></td></tr>
 <tr><th>Signing keys and logins</th><td><code>~/.ssh</code>, <code>~/.gnupg</code>, files ending in <code>.jks</code> or <code>.keystore</code></td><td>They're tiny. Leave them. Without its signing key, an Android app outside Play App Signing <a href="https://developer.android.com/studio/publish/app-signing">can't be updated</a></td></tr>
 <tr><th>Virtual machines</th><td><a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-26-users-guide/advanced-topics/working-with-virtual-machines/about-virtual-machines/set-where-virtual-machines-are-stored"><code>~/Parallels</code></a>, or the list in UTM</td><td>Each is a whole computer. Start it and look before you delete it</td></tr>
-<tr><th>Chats with AI in your editor</th><td>VS Code: <a href="https://github.com/microsoft/vscode/issues/305818"><code>workspaceStorage</code></a>. Cursor, <a href="https://grok.com/news/cursor-is-now-grok-build">now Grok Build</a>: <code>state.vscdb</code>. Both in <code>~/Library/Application Support</code></td><td>Cursor's file <a href="https://forum.cursor.com/t/large-library-application-support-usage/169582">grows without a limit</a>. Here's <a href="/guides/can-i-delete-application-support-folder">how to shrink it from Cursor itself</a></td></tr>
+<tr><th>Chats with AI in your editor</th><td>VS Code: <a href="https://github.com/microsoft/vscode/issues/305818"><code>workspaceStorage</code></a>. Cursor, <a href="https://grok.com/news/cursor-is-now-grok-build">now Grok Build</a>: <code>state.vscdb</code>. Both in <code>~/Library/Application Support</code></td><td>Cursor's file <a href="https://forum.cursor.com/t/large-library-application-support-usage/169582">grows without a limit</a>. Here's <a href="/guides/cursor-codex-claude-code-storage-mac">how to shrink it from the app itself</a>, and what Codex and Claude Code keep</td></tr>
 </tbody>
 </table></div>
 

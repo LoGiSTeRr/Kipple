@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cursor, Codex or Claude Code Fills Your Mac: What to Delete</title>
+  <meta name="description" content="Where Cursor (now Grok Build), Codex and Claude Code keep old chats on a Mac, which commands shrink them safely, and which folders you should leave alone.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/cursor-codex-claude-code-storage-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Cursor, Codex or Claude Code Fills Your Mac: What to Delete">
+  <meta property="og:description" content="Where Cursor (now Grok Build), Codex and Claude Code keep old chats on a Mac, which commands shrink them safely, and which folders you should leave alone.">
+  <meta property="og:url" content="https://kippleclean.app/guides/cursor-codex-claude-code-storage-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/cursor-codex-claude-code-storage-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Cursor, Codex or Claude Code fills my Mac. What can I delete?","description":"Where Cursor (now Grok Build), Codex and Claude Code keep old chats on a Mac, which commands shrink them safely, and which folders you should leave alone.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/cursor-codex-claude-code-storage-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/cursor-codex-claude-code-storage-mac","articleSection":"Developer files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Cursor, Codex or Claude Code fills my Mac. What can I delete?","item":"https://kippleclean.app/guides/cursor-codex-claude-code-storage-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does deleting old chats delete my code?","acceptedAnswer":{"@type":"Answer","text":"No. Your project is in its own folder. According to Cursor's staff, state.vscdb holds chats and checkpoints, never project files. What you do lose is the way back: a checkpoint can't undo an AI's change once it's gone. So commit your work first."}},{"@type":"Question","name":"Why is Cursor's folder still called Cursor?","acceptedAnswer":{"@type":"Answer","text":"Only the name of the app has changed. Cursor became Grok Build on November 30, 2026. In December, people with the newest version still had their chats in the old folder, and copies in a new one called .grok."}},{"@type":"Question","name":"Can I just delete state.vscdb?","acceptedAnswer":{"@type":"Answer","text":"Better not. Staff warn that chats can then get stuck on \"Loading Chat\", and your sign-in is in the same file. The copy next to it, state.vscdb.backup, can go while the app is closed."}},{"@type":"Question","name":"And Claude's own Mac app?","acceptedAnswer":{"@type":"Answer","text":"It keeps something else: a virtual computer of about 10 GB. Here's how to delete claudevm.bundle and keep it from coming back."}}]}</script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#developer">Developer files</a></p>
+    <h1>Cursor, Codex or Claude Code <span class="ac">fills my Mac.</span> What can I delete?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#which">Which of the three is it?</a><a href="#cursor">How do I shrink Cursor's state.vscdb?</a><a href="#codex">What can I delete from Codex?</a><a href="#claude">What can I delete from Claude Code?</a><a href="#never">What should I be careful with?</a><a href="#again">How do I keep it small?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Old chats, and only with the tools' own commands. Cursor, now called Grok Build, keeps them in one file that can pass 100 GB: run Delete Old Chats, then GC Agent KV Blobs. In Codex, use codex delete for sessions you're done with. Claude Code removes most of its own after 30 days, and claude purge clears a project at once. Don't delete the whole .codex or .claude folder: your settings are in there too.</p></div>
+    <dl class="gfacts"><div><dt>Cursor</dt><dd><code>state.vscdb</code>, in Cursor's folder in Application Support</dd></div><div><dt>Codex</dt><dd><code>~/.<wbr>codex/<wbr>sessions</code></dd></div><div><dt>Claude Code</dt><dd><code>~/.<wbr>claude/<wbr>projects</code></dd></div><div><dt>What you lose</dt><dd>The old chats, for good. Your code stays</dd></div></dl>
+
+<p>These tools write down everything: each question, each answer, each file they looked at. When one agent starts ten others, all ten write too. Most of it is never opened again.</p>
+
+<h2 id="which">Which of the three is it?</h2>
+<p>Paste this into Terminal. It only measures, and it can take a few minutes:</p>
+<pre><code>du -sh ~/.cursor ~/.grok ~/.codex ~/.claude \
+  ~/Library/Application\ Support/Cursor \
+  ~/Library/Caches/claude-cli-nodejs 2&gt;/dev/null</code></pre>
+<p>Then look for your tool here:</p>
+<div class="gtable"><table>
+<caption>The largest cases we found. Most people have far less</caption>
+<thead><tr><th>Tool</th><th>What fills up</th><th>How bad it got</th><th>Clears itself?</th></tr></thead>
+<tbody>
+<tr><th data-th="Tool">Cursor, now Grok Build</th><td data-th="What fills up"><code>state.vscdb</code>, one file with all chats</td><td data-th="How bad it got"><a href="https://forum.cursor.com/t/cursor-is-using-231-gb-on-my-mac-i-guess-ive-been-building-an-operating-system-without-knowing-it/165602">188 GB</a> on a Mac in July 2026</td><td data-th="Clears itself?">No</td></tr>
+<tr><th data-th="Tool">Codex</th><td data-th="What fills up"><code>~/.<wbr>codex/<wbr>sessions</code>, one file per session</td><td data-th="How bad it got"><a href="https://github.com/openai/codex/issues/34061">About 755 GB</a> on a Mac, nearly all from agents that another agent had started</td><td data-th="Clears itself?">We found no such setting</td></tr>
+<tr><th data-th="Tool">Claude Code</th><td data-th="What fills up"><code>~/.<wbr>claude/<wbr>projects</code>, and logs</td><td data-th="How bad it got"><a href="https://github.com/anthropics/claude-code/issues/18869">472 GB of logs</a> on a Mac in January 2026, part of them in <code>~/<wbr>Library/<wbr>Caches/<wbr>claude-cli-nodejs</code></td><td data-th="Clears itself?">Mostly, after 30 days</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="cursor">How do I shrink Cursor's state.vscdb?</h2>
+<p>With two commands, in this order. The first removes old chats, the second makes the file smaller. Both are on <a href="https://docs.grok.com/build/agents-window/help/troubleshooting/install-issues">Grok Build's help page</a>.</p>
+<p class="gnote gwarn"><b>Deleted chats don't come back.</b> Open the ones you still need and export them first, from the chat's own menu.</p>
+<ol>
+<li><b>Make room.</b> The second command writes the whole file again. It needs as much free space as the file is big, <a href="https://forum.cursor.com/t/gc-agent-kv-blobs-silently-skips-all-deletion-forever-because-of-one-corrupt-blob-and-never-logs-which-one/174846">sometimes twice that</a>. If there's a <code>state.<wbr>vscdb.<wbr>backup</code> beside the file, <a href="https://forum.cursor.com/t/cursor-storage-has-grown-to-125gb-on-my-mac-how-can-i-safely-reduce-it-without-losing-history-context/172127">quit the app and delete that copy</a>. It isn't used anymore.</li>
+<li>Press <kbd>Command</kbd> <kbd>Shift</kbd> <kbd>P</kbd>, type <b>Delete Old Chats…</b> and choose an age, such as 30 days.</li>
+<li>Press the same keys again and run <b>GC Agent KV Blobs</b>. Let it finish, and don't run agents meanwhile. If you're offered <a href="https://forum.cursor.com/t/developer-delete-old-chats-claims-175-deleted-but-gc-reports-0-deleted-chats-reappear-after-reload-wsl2/167141"><b>Rewrite Now</b></a>, accept it: that's the part that gives the space back.</li>
+<li>Quit with <kbd>Command</kbd> <kbd>Q</kbd>. Closing the window isn't enough. Then look at the size again.</li>
+</ol>
+<p>How much can you expect? <a href="https://forum.cursor.com/t/macos-globalstorage-61-1gb/171211">On one Mac</a>, the second command alone brought the file from 52 to 32 GB without losing a chat. After deleting everything older than 30 days, it was 8.1 GB.</p>
+
+<h3 id="stuck">It didn't get smaller</h3>
+<ul>
+<li><b>The second command isn't in the list.</b> Two people <a href="https://forum.cursor.com/t/cursor-is-using-231-gb-on-my-mac-i-guess-ive-been-building-an-operating-system-without-knowing-it/165602">wrote that in December</a>. Update the app, and try the other window too: by its help page, both commands work in the Agents Window and in the classic editor.</li>
+<li><b>It says "0 deleted (1 errors)".</b> One damaged entry <a href="https://forum.cursor.com/t/gc-agent-kv-blobs-silently-skips-all-deletion-forever-because-of-one-corrupt-blob-and-never-logs-which-one/174846">stops the whole cleanup</a>, and it doesn't say which. There was no official fix for this in October. Report it in the forum with that line.</li>
+<li><b>It cleared little.</b> Parts of deleted chats are <a href="https://forum.cursor.com/t/developer-delete-old-chats-claims-175-deleted-but-gc-reports-0-deleted-chats-reappear-after-reload-wsl2/167141">kept for about a week</a>. Run it again after that.</li>
+<li><b>There isn't enough free space.</b> Clear something else first, for example <a href="/guides/find-and-delete-node-modules-mac">old node_modules folders</a>. Without room, <a href="https://forum.cursor.com/t/how-to-safely-reduce-a-237-gb-state-vscdb-with-only-46-gb-free/177244">there's no supported way</a> to make the file smaller and keep the chats.</li>
+</ul>
+
+<h3 id="twice">Your old chats may be there twice</h3>
+<p>The new Agents Window has a store of its own, and it copied your older chats into it. The original stays where it was. For one person, <a href="https://forum.cursor.com/t/using-the-cursor-codex-ide-has-caused-my-files/180846">that was 68 GB on top of 92</a>. On a Mac, look at <code>~/.<wbr>grok/<wbr>agent-host-daemon</code>. To clear it, open the Agents Window, run <b>Delete Old Chats…</b> there and choose <b>All chats</b>. Staff wrote on December 16 that chats are stored twice "right now", so this may change.</p>
+
+<h3 id="worktrees">Working copies of your projects</h3>
+<p>Agents often work in a copy of your project, in <code>~/.<wbr>cursor/<wbr>worktrees</code>. These are cleaned up by themselves, but only above 25 copies or 50 GB. Lower that in the Agents Window, under <b>Settings › Worktrees › Cleanup</b>. The page also lists each copy with a button to delete it. Look inside first: a copy can hold changes that you never committed.</p>
+
+<h2 id="codex">What can I delete from Codex?</h2>
+<p>Sessions you're done with. Inside a session, type <code>/delete</code>. For an older one, run this with its name or ID:</p>
+<pre><code>codex delete NAME</code></pre>
+<p>It asks before it deletes. <code>/delete</code> also removes the sessions that this one started. <b>Archiving doesn't free anything:</b> <code>codex archive</code> only <a href="https://developers.openai.com/codex/cli/reference">hides a session and keeps it</a>.</p>
+<p>To see how much there is, run <code>codex doctor</code>. For <a href="https://community.openai.com/t/must-be-improved-sections-and-features/1389757">one heavy user</a> it counted 608 sessions with 25 GB, and the app became extremely slow and restarted itself. With the sessions moved out of <code>~/.<wbr>codex/<wbr>sessions</code>, it worked again. So if you'd rather keep yours, quit Codex and move them to an external disk.</p>
+<p><b>Is <code>logs_2.<wbr>sqlite</code> the big one?</b> Then update Codex. Until June 2026 it wrote far too much into that file. <a href="https://github.com/openai/codex/issues/28224">Versions 0.142 and 0.143</a> write much less.</p>
+<p>Leave the rest of <code>.codex</code> alone. It holds <a href="https://developers.openai.com/codex/config-advanced">your settings, and it can hold your sign-in</a>.</p>
+
+<h2 id="claude">What can I delete from Claude Code?</h2>
+<p>Usually nothing, because it tidies up by itself: what's older than 30 days goes. There's one exception. Sessions you started in Claude's desktop app <a href="https://code.claude.com/docs/en/claude-directory">stay at any age</a>. To change both, add these lines to <code>~/.<wbr>claude/<wbr>settings.<wbr>json</code>, inside the outer braces. If there's another line after them, end the second one with a comma too:</p>
+<pre><code>"cleanupPeriodDays": 14,
+"desktopSessionCleanupPeriodDays": 30</code></pre>
+<p>To clear one project right away, look first and delete second:</p>
+<pre><code>claude purge ~/Projects/old-app --dry-run
+claude purge ~/Projects/old-app</code></pre>
+<p>You can also delete some folders in Finder. Quit Claude Code before you do. This is what Anthropic says you lose:</p>
+<div class="gtable"><table>
+<thead><tr><th>In <code>~/.claude</code></th><th>What you lose</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="In ~/.claude"><code>debug</code>, <code>shell-snapshots</code>, <code>plans</code></th><td data-th="What you lose">Nothing you'd notice</td><td data-th="Can it go?"><span class="v v-safe">Safe</span></td></tr>
+<tr><th data-th="In ~/.claude"><code>file-history</code></th><td data-th="What you lose">Undoing Claude's changes in past sessions</td><td data-th="Can it go?"><span class="v v-care">Your call</span></td></tr>
+<tr><th data-th="In ~/.claude"><code>projects</code></th><td data-th="What you lose">Going back to old sessions, and what Claude has remembered about every project</td><td data-th="Can it go?"><span class="v v-care">Your call</span> <code>claude purge</code> is the finer tool</td></tr>
+<tr><th data-th="In ~/.claude"><code>settings.<wbr>json</code>, <code>plugins</code>, <code>.<wbr>credentials.<wbr>json</code>, and <code>.<wbr>claude.<wbr>json</code> next to the folder</th><td data-th="What you lose">Your settings, plugins and sign-in</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="never">What should I be careful with?</h2>
+<ul>
+<li><b>Don't let the disk fill up completely.</b> In <a href="https://github.com/anthropics/claude-code/issues/24207">one report from February</a>, Claude Code couldn't save its settings on a full disk, and both the settings and the sign-in were gone. If you're at zero, <a href="/guides/mac-disk-full-cant-delete-files">start here</a>.</li>
+<li><b>Old sessions can contain passwords.</b> Claude Code saves them as plain text, with everything a command printed. If you move them, use a disk of your own, not a shared folder.</li>
+<li><b>Don't ask the agent to clean up after itself</b> without looking at what it wants to delete. Here's <a href="/guides/is-it-safe-to-let-ai-clean-your-mac">how that has gone wrong</a>.</li>
+</ul>
+
+<h2 id="again">How do I keep it small?</h2>
+<p>Put a reminder in your calendar, once a month: delete old chats in Cursor, and old sessions in Codex. As of December 2026, neither does it for you. With Claude Code, the setting above is enough. Starting fewer helper agents helps most, because each of them keeps a record of its own.</p>
+<p>These three are rarely the only thing. AI models, Docker and old build folders are often just as big, and most of them come back when you need them. Here's <a href="/guides/what-can-developers-delete-on-mac">what a developer can safely delete</a>, in order of size and effort. And if <a href="/guides/delete-ai-models-on-mac">you run models on your Mac</a>, look at those first.</p>
+<p class="gnote">Kipple, a Mac app that explains what fills your disk, doesn't delete these chats, and the tools' own commands are the right way to do it. It can tell you that they're the problem: for a big folder it doesn't know, you can ask its AI what's inside.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Does deleting old chats delete my code?</summary><p>No. Your project is in its own folder. According to Cursor's staff, <a href="https://forum.cursor.com/t/cursor-is-using-231-gb-on-my-mac-i-guess-ive-been-building-an-operating-system-without-knowing-it/165602"><code>state.vscdb</code> holds chats and checkpoints, never project files</a>. What you do lose is the way back: a checkpoint can't undo an AI's change once it's gone. So commit your work first.</p></details>
+      <details><summary>Why is Cursor's folder still called Cursor?</summary><p>Only the name of the app has changed. Cursor <a href="https://grok.com/news/cursor-is-now-grok-build">became Grok Build on November 30, 2026</a>. In December, people with the newest version <a href="https://forum.cursor.com/t/using-the-cursor-codex-ide-has-caused-my-files/180846">still had their chats in the old folder</a>, and copies in a new one called <code>.grok</code>.</p></details>
+      <details><summary>Can I just delete state.vscdb?</summary><p>Better not. Staff warn that chats can then <a href="https://forum.cursor.com/t/how-to-remove-local-archived-chats/158574">get stuck on "Loading Chat"</a>, and your sign-in is in the same file. The copy next to it, <code>state.<wbr>vscdb.<wbr>backup</code>, can go while the app is closed.</p></details>
+      <details><summary>And Claude's own Mac app?</summary><p>It keeps something else: a virtual computer of about 10 GB. Here's <a href="/guides/can-i-delete-claudevm-bundle-mac">how to delete claudevm.bundle</a> and keep it from coming back.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we read Grok Build's help page on disk space, OpenAI's command reference for Codex and Anthropic's page about the .claude folder. We also read nine threads in Cursor's forum, where staff answer, and five public reports about Codex and Claude Code. The sizes are what single people reported, not averages. We didn't run these commands on a Mac of our own.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Not sure it's one of these?</b><p>Kipple shows what's big on your Mac and says in plain words what each thing is. For a folder nobody recognizes, ask its AI. The first analysis is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/what-can-developers-delete-on-mac"><b>What can a developer safely delete when a Mac is full?</b><span>One table for the whole developer disk: how big each part gets, what it costs to get back, and which parts have no second copy.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-claudevm-bundle-mac"><b>Can I delete claudevm.bundle on my Mac?</b><span>What Claude's 10 GB file is, how to delete it from Claude's own menu, and the setting that stops it coming back.</span></a>
+      <a class="gcard" href="/guides/delete-ai-models-on-mac"><b>How do I delete AI models stored on my Mac?</b><span>Which hidden folder belongs to which AI tool, the right way to remove a model from each, and the chats and pictures to leave alone.</span></a>
+      <a class="gcard" href="/guides/find-and-delete-node-modules-mac"><b>How to find and delete every node_modules folder on a Mac</b><span>A search that lists them by size, the ones that belong to VS Code and npm, and a way to delete them that you can undo.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
