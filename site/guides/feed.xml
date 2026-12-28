@@ -106,6 +106,13 @@
     <description>macOS has no setting for it, but one line in Terminal does it: defaults write com.apple.screencapture name &quot;Invoice&quot;. Your next screenshot is then called Invoice, with the date and time. You don't have to restart anything. defaults delete com.apple.screencapture name brings the old name back. The word is the same for every screenshot, though. For names that say what's in the picture you need an app.</description>
   </item>
   <item>
+    <title>How do I clean up a messy desktop on my Mac?</title>
+    <link>https://kippleclean.app/guides/clean-up-messy-desktop-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/clean-up-messy-desktop-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Put everything into one folder first. Press Command A on the desktop, right-click one of the files and choose New Folder with Selection. In our test that cleared 300 files at once, and Undo brought all of them back. Then take out what you need this week, and go through the rest when you have time. Use Stacks is quicker still, but it only looks tidy: every file stays on the desktop.</description>
+  </item>
+  <item>
     <title>CleanMyMac or MacKeeper: which one should I take?</title>
     <link>https://kippleclean.app/guides/cleanmymac-vs-mackeeper</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-vs-mackeeper</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-mole</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Take Mole if you want a cleaner and an uninstaller: its app costs $19 once for two Macs and has a map of the disk, and its Terminal version is free. Kipple is the one to take if your files are as messy as your caches: it explains what's big, finds duplicates, gives files clear names and folders, and puts what you remove in the Trash, for $27 once. We make Kipple.</description>
-  </item>
-  <item>
-    <title>Kipple or OnyX: what's wrong with your Mac?</title>
-    <link>https://kippleclean.app/guides/kipple-vs-onyx</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-onyx</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Take OnyX if something on your Mac acts up, such as wrong icons or a hidden setting you'd like to change. It's free. Take Kipple if the disk is full: it shows how big each thing is, says in plain English what you'd lose, and moves what you remove to the Trash, for $27 once. OnyX's cleaning is a list of switches without sizes, so you don't see what's worth it. We make Kipple.</description>
   </item>
 </channel>
 </rss>
