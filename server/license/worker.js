@@ -20,8 +20,10 @@
 
 import { handleWebhook } from "./keymail.js";
 import { handleAI } from "./ai.js";
+import { packsPaid } from "./packs.js";
 
 export { AILedger } from "./ledger.js"; // the Durable Object that holds the AI credits (wrangler.toml)
+export { inside } from "./inside.js"; // for the admin dashboard only (server/admin), not reachable from outside
 
 const VALID_STATUSES = new Set(["active", "trialing", "completed"]);
 const MACHINE_FIELD = "kipple_machine";
@@ -52,7 +54,10 @@ export default {
     if (url.pathname === "/v1/whop-webhook") return handleWebhook(request, env, ctx, (path, init) => whop(env, path, init));
     if (limited(request)) return reply({ ok: false, reason: "slow_down" }, 429);
     if (url.pathname.startsWith("/v1/ai/")) {
-      return handleAI(url.pathname, request, env, { findMembership, machinesOf, seatsFor, validStatuses: VALID_STATUSES }, ctx);
+      return handleAI(url.pathname, request, env, {
+        findMembership, machinesOf, seatsFor, validStatuses: VALID_STATUSES,
+        packsPaid: (id, e) => packsPaid(id, e, (path) => whop(e, path)),
+      }, ctx);
     }
     if (url.pathname !== "/v1/activate" && url.pathname !== "/v1/deactivate") {
       return reply({ ok: false, reason: "not_found" }, 404);
@@ -146,7 +151,7 @@ async function findMembership(key, env, product = env.WHOP_PRODUCT_ID) {
   return product && found === product ? membership : null;
 }
 
-function whop(env, path, init = {}) {
+export function whop(env, path, init = {}) {
   return fetch((env.WHOP_API_BASE || DEFAULT_BASE) + path, {
     ...init,
     headers: {

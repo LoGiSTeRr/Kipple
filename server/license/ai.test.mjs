@@ -92,9 +92,16 @@ const message = (verdicts, extra = {}) => ({
 });
 const refusal = (extra = {}) => message([], { content: [], stop_reason: "refusal", stop_details: { type: "refusal", category: "cyber" }, ...extra });
 
+/// Whop's payment for an order of credit packs, as /payments lists it.
+const paidPack = (quantity = 1, extra = {}) => ({
+  id: "pay_1", paid_at: "2026-12-28T12:00:00.000Z", membership_id: "mem_pack1", product_id: CREDITS_PRODUCT,
+  total: { amount: `${quantity * 5}.00`, currency: "usd" }, refunded_amount: { amount: "0.00", currency: "usd" },
+  line_items: [{ id: "li_1", product_id: CREDITS_PRODUCT, variant_id: "plan_pack", quantity, refunded_quantity: 0 }], ...extra,
+});
+
 /// Fake Whop and Anthropic behind one fetch, routed by host. Whop knows the memberships in `memberships`, by key.
 /// `claude` is a message, { status, body } for an error, or a function returning either.
-function fakeUpstream({ membership = member(), memberships = null, whopStatus = 200, claude = message([verdict()]) } = {}) {
+function fakeUpstream({ membership = member(), memberships = null, whopStatus = 200, payments = [paidPack()], paymentsStatus = 200, claude = message([verdict()]) } = {}) {
   const known = memberships ?? { [KEY]: membership, [CODE]: pack() };
   const calls = { whop: [], claude: [] };
   globalThis.fetch = async (input, init = {}) => {
@@ -104,6 +111,7 @@ function fakeUpstream({ membership = member(), memberships = null, whopStatus = 
       calls.whop.push({ url: request.url, method: request.method });
       if (request.method !== "GET") return new Response("{}", { status: 200 });
       if (whopStatus !== 200) return new Response("{}", { status: whopStatus });
+      if (url.pathname.endsWith("/payments")) return new Response(JSON.stringify({ data: payments, page_info: { has_next_page: false } }), { status: paymentsStatus });
       const found = known[decodeURIComponent(url.pathname.split("/memberships/")[1] ?? "")];
       return found ? new Response(JSON.stringify(found), { status: 200 }) : new Response("{}", { status: 404 });
     }
@@ -990,6 +998,69 @@ test("redeem: a pack already redeemed stays redeemed after a refund", async () =
   const env = makeEnv({ AI_LEDGER: fakeLedgers({ [CODE_MARK]: { owner: "mem_1" }, [LEDGER]: { spent: 0, purchased: 300, codes: ["mem_pack1"] } }) });
   assert.deepEqual(await (await redeem(env)).json(), { ok: true, added: 0, credits: fresh({ purchased: 300, remaining: 600 }) });
   assert.equal((await redeem(makeEnv({ AI_LEDGER: fakeLedgers({ [CODE_MARK]: { owner: "mem_2" } }) }))).status, 409);
+});
+
+test("redeem: an order of three packs is one code that adds all three, once", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream({ payments: [paidPack(3)] });
+  const env = makeEnv();
+  assert.deepEqual(await (await redeem(env)).json(), { ok: true, added: 900, credits: fresh({ purchased: 900, remaining: 1200 }) });
+  assert.deepEqual(env.AI_LEDGER.ledger().codes, ["mem_pack1", "mem_pack1#2", "mem_pack1#3"]);
+  assert.equal((await (await redeem(env)).json()).added, 0);
+  const asked = new URL(calls.whop.find((c) => c.url.includes("/payments?")).url).searchParams;
+  assert.deepEqual([asked.get("membership_id"), asked.get("product_id")], ["mem_pack1", CREDITS_PRODUCT]);
+});
+
+test("redeem: packs added to the same code later are added too, and only those", async () => {
+  fakeUpstream({ payments: [paidPack(1), paidPack(2, { id: "pay_2" })] });
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [CODE_MARK]: { owner: "mem_1" }, [LEDGER]: { spent: 0, purchased: 300, codes: ["mem_pack1"] } }) });
+  assert.equal((await (await redeem(env)).json()).added, 600);
+});
+
+test("redeem: refunded packs don't count, someone else's or unpaid payments neither", async () => {
+  const usd = (amount) => ({ amount, currency: "usd" });
+  const three = (extra) => paidPack(3, extra);
+  const line = { id: "li_1", product_id: CREDITS_PRODUCT, quantity: 3 };
+  const cases = [
+    ["one of three refunded by item", [three({ refunded_amount: usd("5.00"), line_items: [{ ...line, refunded_quantity: 1 }] })], 600],
+    ["one of three refunded by amount", [three({ refunded_amount: usd("5.00") })], 600],
+    ["$2 off as a gesture", [paidPack(1, { refunded_amount: usd("2.00") })], 300],
+    ["another buyer's order", [paidPack(1), paidPack(9, { id: "pay_x", membership_id: "mem_other" })], 300],
+    ["an attempt that wasn't paid", [paidPack(1), paidPack(2, { id: "pay_y", paid_at: null })], 300],
+    ["free with a promo code", [three({ total: usd("0.00") })], 900],
+    ["no items listed", [paidPack(1, { line_items: [] })], 300],
+    ["the membership as an object", [three({ membership_id: undefined, membership: { id: "mem_pack1" } })], 900],
+  ];
+  for (const [name, payments, added] of cases) {
+    fakeUpstream({ payments });
+    assert.equal((await (await redeem(makeEnv())).json()).added, added, name);
+  }
+  fakeUpstream({ payments: [three({ refunded_amount: usd("15.00") })] });
+  const env = makeEnv();
+  assert.equal((await redeem(env)).status, 404, "all refunded, before the cancellation arrived");
+  assert.equal(env.AI_LEDGER.puts.length, 0);
+});
+
+test("redeem: no payment to count is one pack, and Daniel hears about it; Whop trouble there is a 502", async () => {
+  for (const setup of [{ payments: [] }, { paymentsStatus: 403 }]) {
+    fakeUpstream(setup);
+    const inner = globalThis.fetch, mails = [];
+    globalThis.fetch = async (url, init) => {
+      if (!String(url).startsWith("https://api.resend.com")) return inner(url, init);
+      mails.push(JSON.parse(init.body));
+      return new Response("{}", { status: 200 });
+    };
+    const env = makeEnv({ RESEND_API_KEY: "re", FOUNDER_EMAIL: "founder@example.com" });
+    assert.equal((await (await redeem(env)).json()).added, 300);
+    await redeem(env);
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(mails.length, 1, "once, not again on a repeat");
+    assert.match(mails[0].subject, /check a credit code \(mem_pack1\)/);
+  }
+  fakeUpstream({ paymentsStatus: 500 });
+  const env = makeEnv();
+  assert.equal((await redeem(env)).status, 502);
+  assert.equal(env.AI_LEDGER.puts.length, 0, "nothing is claimed, so trying again gives all of it");
 });
 
 test("redeem: AI_PACK_CREDITS sets what a pack adds; nonsense is 300", async () => {

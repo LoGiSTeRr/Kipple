@@ -14,6 +14,7 @@
 // webhook from sending the same email twice. FOUNDER_EMAIL hears about any purchase that couldn't be emailed.
 
 import { includedPerSeat, packCredits } from "./ai.js";
+import { packsPaid } from "./packs.js";
 
 const TOLERANCE_S = 5 * 60;
 const SENT_TTL_S = 60 * 60 * 24 * 60;
@@ -191,8 +192,15 @@ export async function sendKeyEmail(membership, env, whop, kind = "pro") {
 
   const family = String(env.FAMILY_PLAN_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean)
     .includes(plan ?? "");
+  // The payment can be a moment behind the membership. Still nothing to count: the email leaves the number out.
+  let packs = null;
+  for (const wait of kind === "credits" ? [0, 4000] : []) {
+    if (wait) await sleep(wait);
+    packs = await packsPaid(membership.id, env, whop).catch(() => null);
+    if (packs) break;
+  }
   const mail = kind === "credits"
-    ? creditsEmail({ code: key, credits: packCredits(env) })
+    ? creditsEmail({ code: key, credits: packs ? packs * packCredits(env) : null })
     : keyEmail({
       key, family, downloadURL: env.DOWNLOAD_URL || "https://kippleclean.app/thank-you",
       // Only when the AI is really on.
@@ -255,6 +263,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export async function alertFounder(env, subject, text) {
   try { await resend(env, { to: env.FOUNDER_EMAIL, subject, text }); } catch {}
 }
+/// The same, saying whether it went out (inside.js).
+export const alertFounderNow = (env, subject, text) => resend(env, { to: env.FOUNDER_EMAIL, subject, text });
 
 async function resend(env, { to, subject, text, html }) {
   if (!env.RESEND_API_KEY || !to) return false;
@@ -326,14 +336,14 @@ export function keyEmail({ key, family, downloadURL, credits = 0 }) {
 }
 
 /// The credits email: the code, big and easy to copy; a link that opens Kipple and redeems it; and how to paste it
-/// in by hand (a mail app may not open kipple:// links).
+/// in by hand (a mail app may not open kipple:// links). `credits` is what the code adds, null when that isn't known.
 export function creditsEmail({ code, credits }) {
   const link = `kipple://redeem?code=${encodeURIComponent(code)}`;
   const where = "Settings › AI analysis › Redeem credits";
   const text = [
     "Hi,",
     "",
-    `Thank you for buying Kipple AI credits! Here is your code for ${credits} credits:`,
+    `Thank you for buying Kipple AI credits! Here is your code${credits ? ` for ${credits} credits` : ""}:`,
     "",
     `    ${code}`,
     "",
@@ -353,7 +363,7 @@ export function creditsEmail({ code, credits }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5efe4"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fcfaf6;border:1px solid #e6dccb;border-radius:18px">
 <tr><td style="padding:28px 28px 8px"><img src="https://kippleclean.app/icon-192.png" width="48" height="48" alt="Kipple" style="display:block;border-radius:12px"></td></tr>
-<tr><td style="padding:8px 28px 0;font-size:16px;line-height:1.6">Hi,<br>Thank you for buying <b>Kipple AI credits</b>! Here is your code for ${esc(credits)} credits:</td></tr>
+<tr><td style="padding:8px 28px 0;font-size:16px;line-height:1.6">Hi,<br>Thank you for buying <b>Kipple AI credits</b>! Here is your code${credits ? ` for ${esc(credits)} credits` : ""}:</td></tr>
 <tr><td style="padding:16px 28px"><div style="background:#f5efe4;border:1px dashed #c9b994;border-radius:12px;padding:16px;text-align:center;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:18px;font-weight:600;letter-spacing:.04em;word-break:break-all">${esc(code)}</div></td></tr>
 <tr><td align="center" style="padding:4px 28px 8px"><a href="${esc(link)}" style="display:inline-block;background:#0e7468;color:#ffffff;font-weight:600;font-size:15px;text-decoration:none;padding:12px 22px;border-radius:10px">Open in Kipple</a></td></tr>
 <tr><td style="padding:8px 28px 0;font-size:15px;line-height:1.6">If the button doesn't open Kipple, open Kipple yourself, choose <b>${esc(where)}</b>, and paste the code.</td></tr>

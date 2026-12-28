@@ -350,8 +350,9 @@ Also in KippleCore:
    spend limit on that Anthropic account as a backstop.
 3. Whop: a second product "Kipple AI credits" with license keys on and one $5 plan; put its product ID in
    `wrangler.toml` › `WHOP_CREDITS_PRODUCT_ID`, and its checkout link in `Kipple/Info.plist` ›
-   `KippleCreditsPurchaseURL` (not linked from the website). The existing `membership.activated` webhook sends the
-   pack's code by email.
+   `KippleCreditsPurchaseURL` (not linked from the website). Both are set since Dec 28, 2026. The existing
+   `membership.activated` webhook sends the pack's code by email. An order of several packs gives one code that adds
+   them all: `packs.js` counts what was paid for and not refunded.
 4. Optional `[vars]`: `AI_INCLUDED_CREDITS` (300), `AI_PACK_CREDITS` (300), `AI_DAILY_LIMIT` (30), the level
    models, efforts, estimates and reserves (see Server above).
 5. `npm run deploy`. Without `ANTHROPIC_API_KEY` the AI endpoints answer `not_configured` and the app explains that

@@ -390,7 +390,7 @@ async function answer(pathname, request, env, license, note, ctx) {
       return reply({ ok: false, reason: "upstream" }, 502);
     }
   }
-  if (route === "redeem") return redeem(body.code, membership, included, env, license, note);
+  if (route === "redeem") return redeem(body.code, membership, included, env, license, note, ctx);
   return analyze(body, membership, included, levels, env, note, ctx, request.signal);
 }
 
@@ -562,11 +562,14 @@ function later(ctx, promise) {
 }
 
 /// A credit pack's code is the license key of a membership of WHOP_CREDITS_PRODUCT_ID. The first license to redeem it
-/// owns it, and its ledger remembers the packs it got, so a retry after a failure in between adds them once.
-async function redeem(code, membership, included, env, license, note) {
-  let pack;
+/// owns it, and its ledger remembers the packs it got, so a retry after a failure in between adds them once. An order of
+/// several packs is one code that adds them all (packs.js).
+async function redeem(code, membership, included, env, license, note, ctx) {
+  let pack, valid, packs = 1;
   try {
     pack = await license.findMembership(code, env, env.WHOP_CREDITS_PRODUCT_ID);
+    valid = pack && license.validStatuses.has(pack.status);
+    if (valid) packs = await license.packsPaid(pack.id, env);
   } catch {
     return reply({ ok: false, reason: "upstream" }, 502);
   }
@@ -574,10 +577,15 @@ async function redeem(code, membership, included, env, license, note) {
   try {
     let { state: { owner } } = await ledger(env, codeLedger(pack.id), "read");
     // A refunded pack can't be redeemed. One already claimed by this license was valid then: finish the job.
-    if (!owner && !license.validStatuses.has(pack.status)) return reply({ ok: false, reason: "unknown_code" }, 404);
+    if (!owner && (!valid || packs === 0)) return reply({ ok: false, reason: "unknown_code" }, 404);
     if (!owner) ({ state: { owner } } = await ledger(env, codeLedger(pack.id), "claim", { owner: membership.id }));
     if (owner !== membership.id) return reply({ ok: false, reason: "code_used" }, 409);
-    const { added, state } = await ledger(env, licenseLedger(membership.id), "add", { pack: pack.id, credits: packCredits(env) });
+    const { added, state } = await ledger(env, licenseLedger(membership.id), "add", { pack: pack.id, packs: packs || 1, credits: packCredits(env) });
+    if (added && packs === null) {
+      later(ctx, alertFounder(env, `Kipple: check a credit code (${pack.id})`,
+        `Someone redeemed a credit code, but Whop shows no payment for it, so it counted as one pack (${packCredits(env)} credits).\n\n` +
+        `Did you give the pack away for free? Then all is well. Otherwise look at the order in Whop: if it has more packs, add the rest by hand (server/license/README.md, "npm run credits").\n\nLicense: ${membership.id}`));
+    }
     note.added = added;
     return reply({ ok: true, added, credits: creditsOf(state, included) }, 200);
   } catch {

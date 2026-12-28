@@ -69,11 +69,12 @@ The step-by-step version, with what to click in Whop, is [docs/whop-setup.md](..
 2. `npm run connect-ai`: asks for the Anthropic API key (hidden), checks the answers with the real model, stores the
    key in Cloudflare and deploys. The Durable Object class is created by that deploy. Set a monthly spend limit on the
    Anthropic account as a backstop, and keep it above what `AI_DAILY_BUDGET` allows.
-3. Credit packs: a second Whop product, "Kipple AI credits", with license keys on and one $5 plan. Its product ID
-   goes in `wrangler.toml` › `WHOP_CREDITS_PRODUCT_ID` (until then `/v1/ai/redeem` answers `not_configured`), and
+3. Credit packs: a second Whop product, "Kipple Credit Pack", with license keys on and one $5 plan. Its product ID
+   is in `wrangler.toml` › `WHOP_CREDITS_PRODUCT_ID` (empty: `/v1/ai/redeem` answers `not_configured`), and
    its checkout link in `Kipple/Info.plist` › `KippleCreditsPurchaseURL` (never on the website). The same
    `membership.activated` webhook emails the buyer the pack's license key as their credits code, with a
-   `kipple://redeem?code=…` link (`creditsEmail` in `keymail.js`). A full refund of a pack cancels it, so an
+   `kipple://redeem?code=…` link (`creditsEmail` in `keymail.js`). An order of several packs is one code that adds them all: `packs.js` counts the
+   packs paid for and not refunded. A full refund of a pack cancels it, so an
    unredeemed code stops working.
 4. Optional `[vars]` in `wrangler.toml`, with their defaults: `AI_INCLUDED_CREDITS` (300 per seat),
    `AI_PACK_CREDITS` (300), `AI_DAILY_LIMIT` (30), `AI_DAILY_BUDGET` (25 dollars a day for everyone; then 429 until

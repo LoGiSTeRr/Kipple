@@ -94,10 +94,9 @@ The early version 0.9.1 has the button already. Tick these before tagging 1.0 (d
       It also prints what a run really costs in credits; if that's far from 1 (Quick) or 13 (Deep), change the
       estimates (docs/ai-analysis.md › Server). Until it's done, the app says AI analysis isn't available yet and
       licenses work as before.
-- [ ] **Credit packs in Whop.** A second product, "Kipple AI credits", $5, license keys on. Its ID goes in
+- [ ] **Credit packs in Whop.** The product is made ("Kipple Credit Pack (300 credits)", $5); its ID is in
       `server/license/wrangler.toml` (`WHOP_CREDITS_PRODUCT_ID`), its checkout link in `Kipple/Info.plist`
-      (`KippleCreditsPurchaseURL`). Until the link is there, the app hides Buy and says packs aren't available yet.
-      Buy one yourself and redeem it. The packs stay off the website.
+      (`KippleCreditsPurchaseURL`). Left to do: check that license keys are on for it, buy one yourself and redeem it. The packs stay off the website.
 - [x] **Own-key help page.** The app links to kippleclean.app/help/own-key (site/help/own-key.html). A video can go on it later.
 - [ ] **Privacy page and terms.** Read the "AI analysis" section of site/privacy.html and the AI line in
       site/terms.html next to docs/ai-analysis.md › Privacy: what's sent, where it goes (Kipple's license server,

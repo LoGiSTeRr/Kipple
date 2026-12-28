@@ -89,13 +89,16 @@ const OPERATIONS = {
     return [{ returned: -paid.credits }, true];
   },
 
-  /// A pack's credits, once per pack.
-  add(s, { pack, credits }, now) {
-    if (s.codes.includes(pack)) return [{ added: 0 }, false];
-    s.codes.push(pack);
-    s.purchased += count(credits);
-    note(s, now, "pack", count(credits));
-    return [{ added: count(credits) }, true];
+  /// The credits of the packs behind one code (`packs`, 1 unless said), each pack once: the first is remembered as
+  /// "mem_x", the others as "mem_x#2", "mem_x#3"...
+  add(s, { pack, packs = 1, credits }, now) {
+    const fresh = Array.from({ length: count(packs) }, (_, i) => (i ? `${pack}#${i + 1}` : pack)).filter((c) => !s.codes.includes(c));
+    if (!fresh.length) return [{ added: 0 }, false];
+    s.codes.push(...fresh);
+    const added = fresh.length * count(credits);
+    s.purchased += added;
+    note(s, now, "pack", added);
+    return [{ added }, true];
   },
 
   /// Credits given (or taken back) by hand, for support.
