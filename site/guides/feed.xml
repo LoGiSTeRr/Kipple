@@ -134,6 +134,13 @@
     <description>Old chats, and only with the tools' own commands. Cursor, now called Grok Build, keeps them in one file that can pass 100 GB: run Delete Old Chats, then GC Agent KV Blobs. In Codex, use codex delete for sessions you're done with. Claude Code removes most of its own after 30 days, and claude purge clears a project at once. Don't delete the whole .codex or .claude folder: your settings are in there too.</description>
   </item>
   <item>
+    <title>Does a Mac have a Disk Cleanup like Windows?</title>
+    <link>https://kippleclean.app/guides/does-mac-have-disk-cleanup</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/does-mac-have-disk-cleanup</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>No, a Mac has no single tool like it. macOS splits up the job. It clears caches, logs and downloaded updates by itself when space runs low, and a restart clears temporary files. For the rest, open System Settings › General › Storage. That page shows what fills your disk, and you can remove apps and big files there. The one thing you'll miss is a list of temporary files with boxes to tick.</description>
+  </item>
+  <item>
     <title>Which free and open-source Mac cleaners are worth using?</title>
     <link>https://kippleclean.app/guides/free-open-source-mac-cleaners</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/free-open-source-mac-cleaners</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-daisydisk</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>DaisyDisk if you want to see where every gigabyte is and you'll judge for yourself: a map of the whole disk, $9.99 once for five Macs. Kipple if you see a big folder and don't know what it is: it explains what it finds and whether it comes back, for $27 once. The bigger difference shows when you delete. DaisyDisk removes files for good after five seconds, Kipple moves them to the Trash. We make Kipple.</description>
-  </item>
-  <item>
-    <title>Kipple or Hazel: 20 rules, or none?</title>
-    <link>https://kippleclean.app/guides/kipple-vs-hazel</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-hazel</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Hazel, if you know what should happen to a file and want it done the same way every time, in any folder, with your own names: $42 once. Kipple is the right one if you'd rather not write rules: it reads each file, suggests a clear name and one of twenty folders, and you say yes, for $27 once. It also shows what fills your disk, which Hazel doesn't. We make Kipple.</description>
   </item>
 </channel>
 </rss>
