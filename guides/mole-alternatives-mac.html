@@ -1,0 +1,69 @@
+<!--
+{
+  "title": "Mole Alternatives for Mac That Use the Trash",
+  "h1": "What's a good <span class=\"ac\">alternative to Mole?</span>",
+  "description": "Mole deletes caches for good. Five free alternatives, in a window or in Terminal, by where your deleted files go, and what you lose by leaving Mole.",
+  "cluster": "cleaners",
+  "pillar": false,
+  "order": 24,
+  "published": "2026-12-28",
+  "updated": "2026-12-28",
+  "answer": "For a window: Purge. It's free and open source, says why each thing is safe to remove, and moves it to the Trash. For Terminal: mac-cleanup-go, also free, which shows a list first and uses the Trash too. Fresher is the pick for developers who want every item explained. Burrow comes closest to Mole's whole set of tools. We make Kipple, which is here for a different job: files with bad names, and big folders you can't identify.",
+  "facts": [
+    ["Instead of the $19 app", "Purge, free"],
+    ["Instead of the <code>mo</code> command", "mac-cleanup-go, free"],
+    ["For developers", "Fresher, free"],
+    ["Most like Mole", "Burrow, free"]
+  ],
+  "card": "Mole deletes caches at once. These cleaners put them in the Trash first, and most are free and open source. Which one replaces the command, and which the app.",
+  "faq": [
+    { "q": "Is Mole itself unsafe, then?", "a": "No. It's a careful cleaner, and <a href=\"/guides/is-mole-safe-on-mac\">in our test it left everything personal alone</a>. The point is only what happens after a mistake. With <code>mo clean</code>, the way back is your backup. With the apps here, it's the Trash." },
+    { "q": "Do I have to empty the Trash afterwards?", "a": "Yes, or nothing gets free. Files in the Trash take up the same space as before. Use the Mac for a few days, see that nothing's missing, then empty it. That wait is the whole advantage over deleting at once." },
+    { "q": "Is there a Mole alternative for Windows?", "a": "Mole has its own Windows version by now, for $19. Burrow has an early Windows version. Another free cleaner, <a href=\"https://mangodisk.app\">MangoDisk</a>, runs on Mac, Windows and Linux, but warns that what it removes may not come back." }
+  ],
+  "related": ["mole-review-mac", "is-mole-safe-on-mac", "best-free-mac-cleaner", "best-mac-cleaner-for-developers"],
+  "checked": "Versions, dates and where each app puts deleted files come from the makers' own pages and their release lists on GitHub, read on December 28, 2026. We've run Mole's free command. We haven't run Purge, Fresher, Burrow, mac-cleanup-go or MacPaw's command, so nothing here says how well they find things. We make Kipple, version 0.9.3."
+}
+-->
+<p>Mole cleans well, so that's no reason to look elsewhere. These three are: it deletes at once, its free version lives in Terminal, and its list says <i>what</i> goes but not <i>why that's fine</i>. We sorted the others by exactly that.</p>
+
+<h2 id="table">Where do your deleted files go?</h2>
+<div class="gtable"><table>
+<caption>Read on the makers' pages on December 28, 2026. All of these are free except the last one.</caption>
+<thead><tr><th>Cleaner</th><th>Where it runs</th><th>Deleted files go</th><th>Newest version</th></tr></thead>
+<tbody>
+<tr><th><a href="https://purgemac.com/">Purge</a></th><td>Window, macOS 13</td><td><span class="v v-safe">Trash</span> A few exceptions, such as simulators and snapshots</td><td>1.23.0, December 28</td></tr>
+<tr><th><a href="https://getfresher.app">Fresher</a></th><td>Window, macOS 13</td><td><span class="v v-safe">Trash</span> With a history that puts things back</td><td>0.5.0, December 27</td></tr>
+<tr><th><a href="https://github.com/2ykwang/mac-cleanup-go">mac-cleanup-go</a></th><td>Terminal</td><td><span class="v v-safe">Trash</span> Except Docker, shell history and the Trash itself</td><td>2.1.0, December 27</td></tr>
+<tr><th><a href="https://github.com/caezium/burrow">Burrow</a></th><td>Window, macOS 14</td><td><span class="v v-care">Partly</span> Build folders go to the Trash. For caches its page doesn't say</td><td>0.14.0, August 10</td></tr>
+<tr><th><a href="https://github.com/MacPaw/cleanmymac-cli">CleanMyMac's command</a></th><td>Terminal, macOS 11</td><td><span class="v v-care">Not stated</span> You confirm before it deletes</td><td>1.0.0, July 17</td></tr>
+<tr><th>Kipple, $27 once</th><td>Window, macOS 14</td><td><span class="v v-safe">Trash</span> Except simulators, snapshots and Docker's leftovers</td><td>0.9.3, December</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="app">Which one replaces the $19 app?</h2>
+<p><b>Purge, for most people.</b> It clears app caches, developer files, old installers, duplicates and large files, and it removes apps with their leftovers. Each thing is marked as safe or as something to check first, and it says why. There's no paid version, and more than fifty updates have come out since May. What it doesn't have: a map of the disk, startup items, app updates, or anything for fans and battery.</p>
+<p>Two of those you can do without any app. Startup items are in <b>System Settings › General › Login Items &amp; Extensions</b>. For the map, there are <a href="/guides/best-disk-space-analyzer-mac">free ones that do nothing else</a>.</p>
+<p>One warning, from Purge's own list of open problems: if you uninstall an app while its list is still loading, <a href="https://github.com/jithin-sabu/purge-app/issues/662">files that another app needs can end up in the Trash</a>. Wait until the list is complete. Since it's the Trash, you'd get them back.</p>
+<p><b>Burrow, if you want all of Mole's tools.</b> It copies the set of commands one by one: clean, purge, installers, uninstall, optimize, a map and a live status, in one window. It's made by somebody else and has nothing to do with Mole's maker. There hasn't been a new version since August, though, while Mole and Purge had one this month.</p>
+
+<h2 id="terminal">Which one replaces the command?</h2>
+<p><b>mac-cleanup-go.</b> Install it with Homebrew, then start it:</p>
+<pre><code>brew install mac-cleanup-go
+mac-cleanup</code></pre>
+<p>The first line installs it, the second scans and shows a list. Nothing goes until you've looked at the preview and pressed <kbd>Y</kbd>. Things that could hold your own data start unticked. It doesn't uninstall apps and doesn't "optimize" anything.</p>
+<p>MacPaw, who make CleanMyMac, also have a free command now. It's still a beta, and unlike the others it isn't open source.</p>
+
+<h2 id="why">What if I want to know what a file is?</h2>
+<p>Mole's list is made of names. If those mean nothing to you, take one of the two that explain.</p>
+<p><b>Fresher</b> is written for people who build software. For each of its 53 kinds of files it says what it is, what made it, how risky it is to remove, and whether it comes back. It never goes online, never asks for your password, and does nothing in the background. Its first version came out at the end of November, so give it a careful first run.</p>
+<p><b>Kipple is the right alternative to Mole if caches were never the problem, and the space is in old phone backups, in folders you can't name, and in a Downloads folder full of scans.</b> Kipple, a Mac app that explains what fills your disk, does the same for everyday things, and it also finds duplicates and gives files clear names and folders. For folders on nobody's list it can ask an AI. AI analysis is part of Kipple Pro. For caches alone, don't pay us: Purge and Fresher do that for free.</p>
+
+<h2 id="lose">What do I lose by leaving Mole?</h2>
+<ul>
+<li><b>Many eyes.</b> About 79,000 people follow Mole on GitHub with a star, against 2,300 for Purge. Its mistakes were found and fixed in public.</li>
+<li><b>Quick answers.</b> Half of the reports about its Mac app are <a href="/guides/mole-review-mac#support">closed within 17 hours</a>.</li>
+<li><b>Space that's free at once.</b> With the Trash, there's one more step.</li>
+</ul>
+<p>If the Trash is your only reason, you may not have to change. The $19 app has a setting for it, and <code>mo clean --whitelist</code> at least stops the command from emptying your Trash. And if you hoped for a faster Mac, don't switch for that. <a href="/guides/do-you-need-a-mac-cleaner">Cleaning makes room, not speed</a>.</p>
+<p>Leaving for good? <code>mo remove</code> takes the command off your Mac. The list of what it deleted stays in <code>~/Library/Logs/mole</code>, and it's worth keeping for a month.</p>
