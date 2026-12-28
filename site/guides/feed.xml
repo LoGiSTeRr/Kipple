@@ -78,6 +78,13 @@
     <description>Yes, as long as no update is waiting to be installed. The folder holds what macOS unpacked for an update, and it normally disappears when that update is done. So finish the update first, or let Software Update run once. If the folder is still there, open it and move what's inside to the Trash. The empty folder may refuse to go, and that's fine: it takes no space. Don't switch off your Mac's protection for it.</description>
   </item>
   <item>
+    <title>Can Siri organize the files on your Mac?</title>
+    <link>https://kippleclean.app/guides/can-siri-organize-files-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-siri-organize-files-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, since macOS 27.3 from December 14, 2026. With Siri AI (Beta) turned on, Siri can make folders and move, copy, rename and delete files in Finder, up to a thousand at a time. You need a Mac with an Apple chip. Ask it to move old files into a folder you check yourself, and not to delete them: Apple doesn't say whether they'd go to the Trash.</description>
+  </item>
+  <item>
     <title>Why is CapCut taking up so much space on my Mac?</title>
     <link>https://kippleclean.app/guides/capcut-taking-up-space-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/capcut-taking-up-space-mac</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/mackeeper-alternatives-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>It depends on what you paid MacKeeper for. For virus protection: Avast One's free version, or Norton AntiVirus Plus. For everything in one app again: Intego ONE Complete. For a VPN: Proton VPN, free. If it was to free up space, Kipple, which we make, is the right replacement: it shows what's big, explains it, finds duplicates and uses the Trash, for $27 once instead of $95.40 every year. It doesn't look for viruses.</description>
-  </item>
-  <item>
-    <title>What's a good alternative to Mole?</title>
-    <link>https://kippleclean.app/guides/mole-alternatives-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/mole-alternatives-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>For a window: Purge. It's free and open source, says why each thing is safe to remove, and moves it to the Trash. For Terminal: mac-cleanup-go, also free, which shows a list first and uses the Trash too. Fresher is the pick for developers who want every item explained. Burrow comes closest to Mole's whole set of tools. We make Kipple, which is here for a different job: files with bad names, and big folders you can't identify.</description>
   </item>
 </channel>
 </rss>
