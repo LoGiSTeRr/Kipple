@@ -84,7 +84,7 @@
   {"id": "E3", "slug": "is-cleanmymac-safe", "cluster": "cleaners", "pillar": false, "batch": 13, "question": "Is CleanMyMac safe, and is it worth paying for?"},
   {"id": "E12", "slug": "is-onyx-safe-mac", "cluster": "cleaners", "pillar": false, "batch": 13, "question": "Is OnyX safe to use on a Mac?"},
   {"id": "E13", "slug": "is-mackeeper-safe", "cluster": "cleaners", "pillar": false, "batch": 13, "question": "Is MacKeeper safe, and how do I remove it?"},
-  {"id": "F8", "slug": "best-free-duplicate-file-finder-mac", "cluster": "organize", "pillar": false, "batch": 12, "question": "What is the best free duplicate file finder for Mac?"},
+  {"id": "F8", "slug": "best-duplicate-file-finder-mac", "cluster": "organize", "pillar": false, "batch": 16, "question": "What is the best duplicate file finder for Mac?"},
   {"id": "A27", "slug": "why-is-documents-taking-up-so-much-space-mac", "cluster": "storage", "pillar": false, "batch": 12, "question": "Why is Documents taking up so much space on my Mac?"},
   {"id": "E16", "slug": "best-ai-mac-cleaner", "cluster": "cleaners", "pillar": false, "batch": 15, "question": "What's the best AI Mac cleaner?"},
   {"id": "E17", "slug": "kipple-vs-cleanmymac", "cluster": "cleaners", "pillar": false, "batch": 15, "question": "Kipple or CleanMyMac: which one should I buy?"},
@@ -93,5 +93,12 @@
   {"id": "E19", "slug": "best-disk-space-analyzer-mac", "cluster": "cleaners", "pillar": false, "batch": 15, "question": "What's the best disk space analyzer for Mac?"},
   {"id": "C9", "slug": "best-mac-cleaner-for-developers", "cluster": "developer", "pillar": false, "batch": 15, "question": "What's the best Mac cleaner for developers?"},
   {"id": "F10", "slug": "sparkle-alternatives-mac", "cluster": "organize", "pillar": false, "batch": 15, "question": "What's a good alternative to Sparkle for Mac?"},
-  {"id": "E20", "slug": "is-kipple-safe", "cluster": "cleaners", "pillar": false, "batch": 15, "question": "Is Kipple safe?"}
+  {"id": "E20", "slug": "is-kipple-safe", "cluster": "cleaners", "pillar": false, "batch": 15, "question": "Is Kipple safe?"},
+  {"id": "E21", "slug": "kipple-vs-mole", "cluster": "cleaners", "pillar": false, "batch": 16, "question": "Kipple or Mole: which one should clean my Mac?"},
+  {"id": "F11", "slug": "kipple-vs-hazel", "cluster": "organize", "pillar": false, "batch": 16, "question": "Kipple or Hazel: which one should sort my files?"},
+  {"id": "E22", "slug": "kipple-vs-onyx", "cluster": "cleaners", "pillar": false, "batch": 16, "question": "Kipple or OnyX for a full Mac?"},
+  {"id": "F12", "slug": "best-app-to-organize-files-mac", "cluster": "organize", "pillar": false, "batch": 16, "question": "What's the best app to organize files on a Mac?"},
+  {"id": "D20", "slug": "best-mac-cleaner-for-video-editors", "cluster": "apps", "pillar": false, "batch": 16, "question": "What's the best Mac cleaner for video editors?"},
+  {"id": "E23", "slug": "daisydisk-alternatives-mac", "cluster": "cleaners", "pillar": false, "batch": 16, "question": "What's a good alternative to DaisyDisk?"},
+  {"id": "E24", "slug": "mackeeper-alternatives-mac", "cluster": "cleaners", "pillar": false, "batch": 16, "question": "What's a good alternative to MacKeeper?"}
 ]

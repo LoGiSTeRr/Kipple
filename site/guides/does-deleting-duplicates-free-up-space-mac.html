@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-28">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -32,7 +32,7 @@
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Does deleting duplicates free up space on a Mac?","description":"Copies made in Finder share their space, so deleting them frees nothing. Which copies are real, how to test one pair, and where duplicates do cost you.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/does-deleting-duplicates-free-up-space-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/does-deleting-duplicates-free-up-space-mac","articleSection":"Organizing files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Does deleting duplicates free up space on a Mac?","description":"Copies made in Finder share their space, so deleting them frees nothing. Which copies are real, how to test one pair, and where duplicates do cost you.","datePublished":"2026-12-24","dateModified":"2026-12-28","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/does-deleting-duplicates-free-up-space-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/does-deleting-duplicates-free-up-space-mac","articleSection":"Organizing files","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Does deleting duplicates free up space on a Mac?","item":"https://kippleclean.app/guides/does-deleting-duplicates-free-up-space-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"If I delete the original, does the copy still work?","acceptedAnswer":{"@type":"Answer","text":"Yes. Both are complete files, and neither depends on the other. macOS keeps the data for as long as one of them uses it. An alias is different: it only points to a file, and it stops working when that file is gone."}},{"@type":"Question","name":"If I edit the copy, does the original change too?","acceptedAnswer":{"@type":"Answer","text":"No. macOS stores what you changed separately, and the two files slowly grow apart. That's also when the copy starts to take space of its own."}},{"@type":"Question","name":"Does Time Machine back up both copies?","acceptedAnswer":{"@type":"Answer","text":"Copies that share their data are stored once in the backup as well. Restoring them is another matter: each one comes back as a full, separate file, so a restored Mac can be fuller than it was before."}}]}</script>
   <script src="/count.js" defer></script>
@@ -53,7 +53,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#organize">Organizing files</a></p>
     <h1>Does deleting <span class="ac">duplicates</span> free up space on a Mac?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-28">December 28, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -130,7 +130,7 @@
 <p>Sharing doesn't last there either. If your Mac removes the local files to save space and downloads them again later, each copy comes back with its own data, as far as Eclectic Light could tell.</p>
 
 <h2 id="apps">Can you trust what a duplicate finder promises?</h2>
-<p>Trust the list. Doubt the total. These apps compare what's inside the files, and that works well. Then most of them add up the sizes, and that's too much as soon as Finder's own copies are among them. macOS <a href="https://keith.github.io/xcode-man-pages/getattrlist.2.html">can tell an app which files share their data</a>, so ask the maker whether the total takes it into account. Or use the test above.</p>
+<p>Trust the list. Doubt the total. These apps compare what's inside the files, and that works well. Then most of them add up the sizes, and that's too much as soon as Finder's own copies are among them. macOS <a href="https://keith.github.io/xcode-man-pages/getattrlist.2.html">can tell an app which files share their data</a>, so ask the maker whether the total takes it into account. Or use the test above. In our own trial, two finders <a href="/guides/best-duplicate-file-finder-mac#test">promised 515 MB where 309 were worth deleting</a>.</p>
 <p>Our own app, Kipple, asks the disk which files share their space. It compares contents, suggests which copy to keep, and stays out of your Photos and Music libraries and out of folders with code. Copies that share everything are counted once, and it leaves them alone unless you choose otherwise. Finding duplicates is free, removing them is part of Kipple Pro.</p>
 <p><a href="https://hypercritical.co/hyperspace/">Hyperspace</a> works the other way round. It deletes nothing you can see: it turns real duplicates into copies that share their data, like Finder's. That suits you if you need the same big file in two places. Scanning is free and reclaiming space costs money. It only works on one disk at a time, and iCloud or a restored backup can undo it.</p>
 
@@ -145,7 +145,7 @@
       <details><summary>Does Time Machine back up both copies?</summary><p>Copies that share their data are <a href="https://eclecticlight.co/2025/04/07/how-robust-are-apfs-clone-and-sparse-files/">stored once in the backup as well</a>. Restoring them is another matter: each one comes back as a full, separate file, so a restored Mac can be fuller than it was before.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> The table was measured on December 23, 2026, on one test Mac with macOS 15.8.3. The 2 GB copy was made and deleted on two, with macOS 15.8.3 and 26.7.3. The song was added to Music on the second. How Time Machine and iCloud treat such copies, and what Precize shows, comes from the articles by Eclectic Light linked here. What Photos and iCloud.com do was read in Apple's guides. We haven't tried Hyperspace or other duplicate finders ourselves.</p>
+    <p class="gchecked"><b>How this was checked.</b> The table was measured on December 23, 2026, on one test Mac with macOS 15.8.3. The 2 GB copy was made and deleted on two, with macOS 15.8.3 and 26.7.3. The song was added to Music on the second. How Time Machine and iCloud treat such copies, and what Precize shows, comes from the articles by Eclectic Light linked here. What Photos and iCloud.com do was read in Apple's guides. We haven't tried Hyperspace. The two finders we did run, on December 24, are described on the page linked in the text.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Find the copies that came in twice</b><p>Kipple compares what's inside the files, not their names, and suggests which copy to keep. Finding duplicates is free.</p></div>

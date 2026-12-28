@@ -1,0 +1,31 @@
+name: Try again when no Mac was free
+
+# GitHub sometimes has no free Mac for 15 minutes. The run then fails without having started a single step. This starts
+# it again, up to six times, as long as the same workflow has no newer run on that branch (a website-only commit starts none).
+on:
+  workflow_run:
+    workflows: ["CI", "Early DMG"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: ${{ github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 7 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          R: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          started=$(gh api "repos/$R/actions/runs/$RUN/jobs" --jq '[.jobs[] | select(.conclusion != "skipped") | .steps | length] | add // 0')
+          newest=$(gh api "repos/$R/actions/workflows/$WORKFLOW/runs?branch=$BRANCH&per_page=1" --jq ".workflow_runs[0].id")
+          echo "steps that ran: $started, newest run: $newest, this one: $RUN"
+          if [ "$started" = 0 ] && [ "$newest" = "$RUN" ]; then gh run rerun "$RUN" --repo "$R" && echo "started again"; else echo "a real result, or an old run: nothing to do"; fi

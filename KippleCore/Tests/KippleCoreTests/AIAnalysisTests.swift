@@ -643,7 +643,7 @@ final class AIAnalysisClientTests: XCTestCase {
 
     // MARK: The free analysis (no license)
 
-    private let freeAnswer = #"{"ok":true,"model":"claude-haiku-5-5","verdicts":[{"id":"c1","title":"Render bundles","whatItIs":"Copies.","verdict":"rebuildable","confidence":"high"}]}"#
+    private let freeAnswer = #"{"ok":true,"model":"claude-haiku-5-5","verdicts":[{"id":"c1","title":"Render bundles","whatItIs":"Copies.","verdict":"rebuildable","confidence":"high","comesBack":"The app makes it again.","advice":""}]}"#
 
     func testTheFreeAnalysisSendsNoKeyAndNoLevel() async throws {
         let fake = AIFakeTransport([(200, freeAnswer)])

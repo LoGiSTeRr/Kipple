@@ -1,0 +1,88 @@
+<!--
+{
+  "title": "Best Duplicate File Finder for Mac in 2026: 9 Compared",
+  "h1": "What's the best <span class=\"ac\">duplicate file finder for Mac?</span>",
+  "description": "Two finders promised us 515 MB, and only 309 were worth deleting. Nine apps by what they find, where removed files go, and whether they count honestly.",
+  "cluster": "organize",
+  "pillar": false,
+  "order": 10,
+  "published": "2026-12-28",
+  "updated": "2026-12-28",
+  "answer": "For photos, the Photos app that's on your Mac. For files, Nektony's Duplicate File Finder: its free version also removes what it finds, to the Trash. If you'd rather lose nothing, Hyperspace turns duplicates into copies that share their space. Kipple, which we make, is the right one if you don't want to judge every pair yourself: it leaves out photo libraries, apps and code, and counts only copies that take real space. Finding is free, removing is part of the $27 app.",
+  "facts": [
+    ["Photos", "The Photos app, under Duplicates. Free"],
+    ["Files, free", "Nektony Duplicate File Finder, or PureMac if you want open source"],
+    ["Delete nothing, still save space", "Hyperspace or diskDedupe"],
+    ["In our test", "515 MB promised, 309 MB worth deleting"]
+  ],
+  "card": "We gave two well-known finders a folder with 19 planted files. They found every pair and still promised too much. Nine apps, and which of them say how they count.",
+  "faq": [
+    { "q": "Is it safe to delete all duplicates a finder lists?", "a": "No. Some copies belong to an app, a photo library or a project, and it needs them where they are. Delete the ones in folders you filled yourself, such as Downloads or Documents, and leave the rest." },
+    { "q": "Is Gemini 2 still worth it?", "a": "It works, and it's one of the few that also find similar photos. But it costs $19.99 a year in the App Store, and since 2023 its help hasn't named a newer macOS than Sonoma. If you pay for Setapp anyway, you already have it." },
+    { "q": "Can a Mac find duplicate files without an app?", "a": "Photos can, for pictures. Finder can't. For a few big files, sort a folder by size: two files with exactly the same size next to each other are suspects. <a href=\"/guides/does-deleting-duplicates-free-up-space-mac#same\">Here's how to make sure they're the same</a>." }
+  ],
+  "related": ["does-deleting-duplicates-free-up-space-mac", "best-app-to-organize-files-mac", "best-free-mac-cleaner", "find-large-files-on-mac"],
+  "checked": "On December 24, 2026, we ran two finders from Homebrew on a test Mac with macOS 26.7.3: Czkawka's command and fclones 0.35.0, on a folder with 19 planted files. Gemini 2 and PureMac didn't open in that test, so we have no result for them. Everything else about the nine comes from their makers' pages and the App Store, read on December 28, 2026. What Kipple counts and leaves out is taken from its code, version 0.9.3. It wasn't part of the test.",
+  "cta": { "h": "Which copies really take space?", "p": "Kipple finds identical files, says which copy to keep, and counts only what you'd get back. Finding them is free." }
+}
+-->
+<p>Every one of these apps can find two identical files. That's the easy part. They differ in what comes after: do they tell you how much you'd really get back, and do they keep away from copies that something still needs?</p>
+
+<h2 id="test">What did two finders promise us, and what was true?</h2>
+<p>We made a folder with 19 files on a test Mac and knew exactly what was in it. Then we ran two popular free finders, Czkawka and fclones. Both gave the same answer: eight files can go, 515 MB.</p>
+<div class="gtable"><table>
+<thead><tr><th>What we had planted</th><th>Both said</th><th>What's true</th></tr></thead>
+<tbody>
+<tr><th>A 300 MB file, really there twice</th><td>300 MB to win</td><td><b>Right</b></td></tr>
+<tr><th>A 200 MB file and a copy made in Finder</th><td>200 MB to win</td><td><b>Nothing to win.</b> <a href="/guides/does-deleting-duplicates-free-up-space-mac">Finder's copies share their space</a></td></tr>
+<tr><th>A 3 MB report, four times in normal folders</th><td>9 MB to win</td><td><b>Right</b></td></tr>
+<tr><th>The same report inside an app and in a hidden folder</th><td>6 MB to win</td><td>Better left alone. The app may need it</td></tr>
+<tr><th>A photo that's also in a Photos library</th><td>Listed</td><td>Never delete inside a library. Photos loses track of it</td></tr>
+<tr><th>Two files that differ in one single byte</th><td>Not listed</td><td><b>Right</b></td></tr>
+<tr><th>One file with two names</th><td>Not listed</td><td><b>Right.</b> It exists only once</td></tr>
+</tbody>
+</table></div>
+<p>So they found every copy, and the sum was 206 MB too high. In a real home folder the gap can be much bigger, because everyone duplicates files in Finder. Trust the list of a finder, not its total.</p>
+
+<h2 id="table">How do the nine compare?</h2>
+<p>Read the last column first: it tells you whether to believe the total. "Not said" means that we found nothing about it on the maker's pages, so assume the total is too high.</p>
+<div class="gtable"><table>
+<caption>From the makers' pages and the App Store, December 28, 2026.</caption>
+<thead><tr><th>App</th><th>Good for</th><th>Price</th><th>Removed files go</th><th>Knows Finder's copies take no space</th></tr></thead>
+<tbody>
+<tr><th>Photos, by Apple</th><td>Photos and videos in your library</td><td>Free</td><td>One is kept, the others stay in <a href="https://support.apple.com/guide/photos/pht5a3157c1d/mac">Recently Deleted for 30 days</a></td><td>Not said</td></tr>
+<tr><th><a href="https://apps.apple.com/us/app/duplicate-file-finder-remover/id1032755628">Nektony Duplicate File Finder</a><br>9.2.6</th><td>Files, one pair at a time. Pro: whole folders and picking many at once</td><td>Free. Pro $25.99 once or $14.99 a year</td><td>To the Trash. You can change that</td><td>Not said</td></tr>
+<tr><th><a href="https://github.com/momenbasel/PureMac">PureMac</a><br>3.6.0</th><td>Files, in a free cleaner</td><td>Free, open source</td><td>To the Trash. It checks once more before that</td><td>Not said. It does skip files with two names</td></tr>
+<tr><th><a href="https://github.com/qarmin/czkawka">Krokiet</a><br>12.0</th><td>Files, similar pictures, videos and music. The new face of Czkawka</td><td>Free, open source. Only for Apple silicon, and not signed, so macOS blocks it at first</td><td>To the Trash or gone. There are two buttons</td><td>Its older command didn't, in our test</td></tr>
+<tr><th><a href="https://github.com/pkolaczk/fclones">fclones</a><br>0.35.0</th><td>Very many files, in Terminal</td><td>Free, open source</td><td>Its page mentions no Trash</td><td>No, in our test</td></tr>
+<tr><th><a href="https://apps.apple.com/us/app/gemini-2-the-duplicate-finder/id1090488118">Gemini 2</a><br>2.10.2</th><td>Similar photos, and one click for everything</td><td>$19.99 a year in the App Store</td><td>To the Trash. Its Smart Cleanup does that without a look first</td><td>Not said</td></tr>
+<tr><th><a href="https://hypercritical.co/hyperspace/">Hyperspace</a><br>1.8.4</th><td>Keeping every file and still saving space</td><td>Scan free. $9.99 for a month, $49.99 for good. macOS 15</td><td>Nothing is removed</td><td><b>Yes</b></td></tr>
+<tr><th><a href="https://apps.apple.com/us/app/diskdedupe/id1457961323">diskDedupe</a><br>2.23</th><td>The same as Hyperspace</td><td>$19.99 once. macOS 15.5</td><td>Nothing is removed</td><td><b>Yes</b></td></tr>
+<tr><th>Kipple<br>0.9.3, ours</th><td>Files, with the risky places left out</td><td>Finding is free. Removing is part of the $27 app, paid once</td><td>To the Trash, with an Undo</td><td><b>Yes.</b> It asks the disk, and counts them as zero</td></tr>
+</tbody>
+</table></div>
+<p>Two more for special cases: <a href="https://overmacs.com/">PhotoSweeper</a> ($14.99) compares photos that look alike, also outside of Photos. And <a href="https://dougscripts.com/dupin">Dupin</a> ($15) looks for songs that are in Music twice.</p>
+
+<h2 id="pick">Which one should I take?</h2>
+<ul>
+<li><b>Only photos:</b> none of these. Open Photos and click <b>Duplicates</b> in the sidebar. It keeps the best version and merges the details.</li>
+<li><b>A one-time cleanup of Downloads and Documents:</b> Nektony, in the free version. You tick each pair yourself, which is slow but safe.</li>
+<li><b>Big files you need in two places,</b> such as footage in two projects: Hyperspace. Both stay, and the space comes back.</li>
+<li><b>You're not sure what a pair is good for:</b> Kipple, a Mac app that also explains and sorts what's on your disk. It skips hidden folders, apps, photo libraries and code on its own, and suggests which copy to keep. If duplicates are all you want to get rid of, $27 is too much. Take a free one.</li>
+<li><b>You're used to Terminal and have 100,000 files:</b> fclones. Look at its list before you let it remove anything.</li>
+</ul>
+
+<h2 id="old">Which names from older lists are out of date?</h2>
+<ul>
+<li><b>Czkawka</b> has been replaced. Version 12.0 was <a href="https://github.com/qarmin/czkawka">the last one with a window</a>, and its maker asks everyone to move to Krokiet.</li>
+<li><b>dupeGuru</b> had its last release, 4.3.1, <a href="https://github.com/arsenetar/dupeguru/releases">in July 2022</a>. It may still run. We wouldn't start with it now.</li>
+</ul>
+
+<h2 id="before">What should I do before I delete anything?</h2>
+<ol>
+<li><b>Point the app at your own folders,</b> such as Downloads, Documents and Movies. Not at the whole disk, and never at Library.</li>
+<li><b>Start with the biggest pair.</b> Ten pairs of films are worth more than 2,000 small pictures.</li>
+<li><b>Keep the copy in the better place.</b> The one in Downloads is usually the one to drop.</li>
+<li><b>Use the Trash, and wait a few days.</b> If nothing is missing, empty it. Only then is the space free.</li>
+</ol>
+<p>Duplicates are rarely why a Mac is full. If the finder comes up with 2 GB and you need 50, <a href="/guides/find-large-files-on-mac">look for the big files instead</a>. And if the same papers keep coming back twice, the cause is a folder where nobody finds anything. <a href="/guides/how-to-organize-files-on-mac">A handful of clear folders</a> stops that.</p>

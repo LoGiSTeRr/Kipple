@@ -1,0 +1,81 @@
+<!--
+{
+  "title": "Best Mac Cleaner for Video Editors: Who Finds What",
+  "h1": "What's the best <span class=\"ac\">Mac cleaner for video editors?</span>",
+  "description": "Final Cut's render files and Resolve's cache aren't where cleaners look. Six places where a video Mac fills up, the free button for each, and who finds it.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 19,
+  "published": "2026-12-28",
+  "updated": "2026-12-28",
+  "answer": "Start with your editing app: Premiere, Final Cut and Resolve each have a button that clears their own cache, free. If you have many projects on many disks, add a tool made for your editor: Vacuum or Arctic for Final Cut, Clip Sweeper for Premiere, Cache Kid for a mix. Kipple, which we make, is the right one for the rest of the Mac: it clears Adobe's media cache and explains other big things, from iPhone backups to old installers, for $27 once.",
+  "facts": [
+    ["Final Cut", "Vacuum, free to scan, $12.99 to clean. Arctic, $49"],
+    ["Premiere", "Its own settings. Clip Sweeper for unused footage, $19.99"],
+    ["Resolve", "Playback › Manage Render Cache, free"],
+    ["Several apps", "Cache Kid, two cleanings free, then $14.99"]
+  ],
+  "card": "Render files, proxies, previews, unused footage: the biggest things on an editor's disk aren't where cleaners look. Who finds what, and what to do the day before a deadline.",
+  "faq": [
+    { "q": "Does CleanMyMac clear Premiere or Final Cut caches?", "a": "Its help doesn't promise it. MacPaw's page about <a href=\"https://macpaw.com/support/cleanmymac/knowledgebase/system-junk\">what counts as system junk</a> named no video app when we read it on December 28, 2026. It clears caches in the usual folder, and some video caches are there. Render files in a Final Cut library or next to a Premiere project aren't." },
+    { "q": "Can I just delete old Final Cut libraries?", "a": "Only if your clips aren't inside. Final Cut often copies them into the library, so the library can be the only place where your footage is. <a href=\"/guides/imovie-final-cut-library-too-big\">Look inside with Library Properties first</a>." },
+    { "q": "Will clearing caches make my editing app faster?", "a": "No. At first it's slower, because the app has to make them again. Clear them to get space, or when playback shows old or broken pictures." }
+  ],
+  "related": ["davinci-resolve-cache-mac", "imovie-final-cut-library-too-big", "is-adobe-media-cache-safe-to-delete", "find-large-files-on-mac"],
+  "checked": "We haven't run these apps, and our test Macs have no editing apps on them. What each one finds, where files go and what it costs comes from the makers' pages and the App Store, read on December 28, 2026. The menus are from our guides on each editor, which were checked in the makers' manuals. What Kipple finds is taken from its own list, version 0.9.3. We make Kipple.",
+  "cta": { "h": "What else is on that disk?", "p": "Kipple shows Adobe's media cache with its size, next to iPhone backups, installers and other big things, each with an explanation. Looking is free." }
+}
+-->
+<p>A cleaner looks in <code>~/Library/Caches</code>. An editor's gigabytes are mostly somewhere else: inside Final Cut's libraries, in Movies, next to the project, on the external disk. So the question isn't which cleaner is best. It's which tool looks where your files are.</p>
+
+<h2 id="where">Who finds what?</h2>
+<div class="gtable"><table>
+<caption>From the makers' pages, December 28, 2026.</caption>
+<thead><tr><th>What's big</th><th>Free, in the app itself</th><th>A tool that finds it for all projects</th><th>In Kipple</th></tr></thead>
+<tbody>
+<tr><th>Adobe's media cache</th><td>Premiere › <b>Settings › Media Cache › Delete</b></td><td>Cache Kid. Mole's app lists it too, <a href="https://mole.fit/releases">since November</a></td><td><b>Yes, ticked for you</b></td></tr>
+<tr><th>After Effects' disk cache</th><td><b>Edit › Purge › All Memory &amp; Disk Cache</b></td><td>Cache Kid</td><td>Listed, not ticked. <a href="/guides/is-adobe-media-cache-safe-to-delete#project">Unfrozen Object Mattes</a> can be in it</td></tr>
+<tr><th>Premiere's previews, next to each project</th><td><b>Sequence › Delete Render Files</b>, one at a time</td><td><a href="https://clipsweeper.com/">Clip Sweeper</a>. For these it skips the Trash</td><td>No</td></tr>
+<tr><th>Render files, proxies and optimized media in Final Cut</th><td><b>File › Delete Generated Library Files</b>, one library at a time</td><td>Vacuum, Arctic, Render Sweep, Render Cleaner</td><td>No</td></tr>
+<tr><th>Resolve's render cache</th><td><b>Playback › Manage Render Cache</b>, all projects at once</td><td>Cache Kid</td><td>Not by name. A big <code>CacheClip</code> can show up as an unknown folder</td></tr>
+<tr><th>Footage that no project uses</th><td>No button that looks across projects</td><td>Clip Sweeper for Premiere, and for Resolve with an extra step</td><td>No</td></tr>
+</tbody>
+</table></div>
+<p>As you see, our own app has one clear yes. If your disk is full of render files, Kipple won't help much, and we found no other general cleaner that promises to.</p>
+
+<h2 id="tools">Which tool fits your editor?</h2>
+<h3>Final Cut</h3>
+<p>Final Cut's own command works well, but only on the library you have open. These look at all your drives at once:</p>
+<ul>
+<li><b><a href="https://apps.apple.com/us/app/vacuum-for-final-cut-pro/id6762354336">Vacuum</a>.</b> Scanning is free, and cleaning costs $12.99 once. It moves things to the Trash, can put them back, and warns you if two libraries share a cache. It also finds old backups of libraries that are long gone. We'd start here, because you see the numbers before you pay.</li>
+<li><b><a href="https://hedge.video/arctic">Arctic</a>.</b> $49 once, or $9 for a single month, with a 10-day trial. It used to be called Final Cut Library Manager, and it's the one with years behind it. Good if you manage libraries for a team.</li>
+<li><b><a href="https://apps.apple.com/us/app/render-sweep/id6763284089">Render Sweep</a></b> and <b><a href="https://apps.apple.com/us/app/render-cleaner/id6446053584">Render Cleaner</a>.</b> $3.99 each, for the same basic job. Render Sweep moves what it finds to the Trash. Render Cleaner's page doesn't say where things go.</li>
+</ul>
+<h3>Premiere and After Effects</h3>
+<p>For the cache, you need nothing: Premiere can delete it by age, once you <a href="/guides/is-adobe-media-cache-safe-to-delete#premiere">switch that on in its settings</a>. What Premiere can't tell you is which clips no timeline uses. <a href="https://clipsweeper.com/">Clip Sweeper</a> reads all your projects together and lists them. Looking is free, cleaning is $19.99 once. Give it every project, because a clip used only in one you left out looks unused.</p>
+<h3>DaVinci Resolve</h3>
+<p>Its own menu is the best tool there is, since it clears the cache of all projects at once. It leaves optimized media behind, though. <a href="/guides/davinci-resolve-cache-mac#finder">Here's how to get rid of that part</a> without touching your stills and backups, which are right next to it.</p>
+<h3>A bit of everything</h3>
+<p><a href="https://apps.apple.com/us/app/cache-kid/id6769947512">Cache Kid</a> knows the caches of Premiere, After Effects, Final Cut, Resolve, Blender and more, and moves them to the Trash. It won't clean while the app is open. Scans are free, and so are the first two cleanings. After that it's $14.99 once. It came out this June, so check its list the first few times.</p>
+
+<h2 id="rest">What about the rest of the Mac?</h2>
+<p>Editors' Macs fill up with ordinary things too: installers of old plug-ins, iPhone backups, stock clips downloaded twice, apps nobody has opened this year. For that part, a general tool is right.</p>
+<p><b>Kipple, a Mac app that explains what fills your disk,</b> lists those with their size, says what each one is and whether it comes back, and moves what you remove to the Trash. It finds identical files, and it doesn't count copies that Finder made without using space, which matters with footage. It costs $27 once. To see where single big clips are, <a href="/guides/best-disk-space-analyzer-mac">a disk map</a> is better, and there are free ones.</p>
+
+<h2 id="deadline">The disk is full and I deliver tomorrow. What now?</h2>
+<ol>
+<li><b>Leave the caches of this project alone.</b> Making them again can take hours.</li>
+<li><b>Clear the finished jobs.</b> In Resolve, tick only old projects. In Final Cut, open an old library and delete its render files. In Premiere, choose <b>Delete unused media cache files</b>.</li>
+<li><b>Empty the Trash,</b> but look into it first.</li>
+<li><b>Move something big, don't delete it.</b> A finished library can go to an external disk. Copy it, open it there, and only then remove the first one.</li>
+<li><b>Still not enough?</b> Export to an external disk. That needs no space on the Mac.</li>
+</ol>
+
+<h2 id="never">What should no cleaner touch?</h2>
+<ul>
+<li><b>Anything inside a Final Cut or iMovie library, by hand.</b> Use the app's menu or a tool that knows the format.</li>
+<li><b>Folders from the camera card,</b> such as <code>DCIM</code>, <code>PRIVATE</code> or <code>BPAV</code>. They look like clutter and are your originals.</li>
+<li><b>Auto-saves and project backups.</b> They're usually small, and one day you'll need them.</li>
+<li><b>Proxies, until you've checked for the originals.</b> If the card has been wiped, <a href="/guides/davinci-resolve-cache-mac#originals">the proxy may be all that's left</a>.</li>
+</ul>
+<p>Once a job is delivered and paid, clear its caches that same day. You know then what belongs to it. In a year you won't.</p>

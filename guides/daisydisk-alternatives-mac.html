@@ -1,0 +1,69 @@
+<!--
+{
+  "title": "DaisyDisk Alternatives: What Replaces Each Trick",
+  "h1": "What's a good <span class=\"ac\">alternative to DaisyDisk?</span>",
+  "description": "The map is easy to replace for free. Snapshots, hidden space and cloud scans need other tools you already have. Seven tricks, and what does each instead.",
+  "cluster": "cleaners",
+  "pillar": false,
+  "order": 21,
+  "published": "2026-12-28",
+  "updated": "2026-12-28",
+  "answer": "For the map, GrandPerspective: free, and deleted files go to the Trash. For Time Machine snapshots, Disk Utility, which is on your Mac. For a full Google Drive or Dropbox, their own websites. So you can replace nearly all of DaisyDisk for nothing, just not in one window. Kipple, which we make, is the alternative if the map only left you guessing: it has no map, but it says what the big folders are and whether they come back, for $27 once.",
+  "facts": [
+    ["The map, free", "GrandPerspective or OmniDiskSweeper"],
+    ["Snapshots, free", "Disk Utility › View › Show APFS Snapshots"],
+    ["A map and a cleaner in one", "Mole's app, $19 once"],
+    ["DaisyDisk itself", "$9.99 once for five Macs, version 4.34.5"]
+  ],
+  "card": "Seven things DaisyDisk does, and what does each of them without it. Most are free and already on your Mac. One isn't replaceable, and we say which.",
+  "faq": [
+    { "q": "Is DaisyDisk worth $9.99?", "a": "For most people who look for lost space more than once, yes. It's paid once, covers five Macs, and saves you the walk through three other tools. Look for something else only if you have a reason, such as that it deletes for good." },
+    { "q": "Which alternative also shows rings?", "a": "Clutterfall, for 99 cents, on macOS 26 or later. Or gdu, which is free: started with <code>--web</code>, it draws rings in your browser. Both are in our <a href=\"/guides/best-disk-space-analyzer-mac\">comparison of nine disk analyzers</a>." },
+    { "q": "I bought DaisyDisk in the App Store and parts are missing. Do I need another app?", "a": "No. The version from its website can do more, and <a href=\"https://daisydiskapp.com/guide/4/en/Editions/\">you get it free of charge</a> if you own the other one. It opens the hidden space, clears purgeable space and scans as administrator." }
+  ],
+  "related": ["best-disk-space-analyzer-mac", "daisydisk-vs-omnidisksweeper-vs-grandperspective", "kipple-vs-daisydisk", "delete-time-machine-local-snapshots"],
+  "checked": "What DaisyDisk does comes from its manual and price page, version 4.34.5, and we haven't run it. The replacements in macOS are from Apple's guides, those for the clouds from Google, Dropbox and Microsoft. All were read on December 28, 2026. GrandPerspective and OmniDiskSweeper we ran ourselves on December 24. We make Kipple, and what it does is taken from version 0.9.3.",
+  "cta": { "h": "Seen the big folders, but not sure what they are?", "p": "Kipple measures the ones that usually get big and explains each in plain English. Looking is free." }
+}
+-->
+<p>Most lists of alternatives name five other disk maps. But the map is the part of DaisyDisk that's easiest to replace. What people miss afterwards are the small tricks around it. So here they are one by one.</p>
+
+<h2 id="tricks">What replaces each thing DaisyDisk does?</h2>
+<div class="gtable"><table>
+<thead><tr><th>DaisyDisk can</th><th>Instead, for free</th><th>What you give up</th></tr></thead>
+<tbody>
+<tr><th>Draw everything on the disk</th><td><b><a href="https://grandperspectiv.sourceforge.net/">GrandPerspective</a></b>, a mosaic, or <b><a href="https://www.omnigroup.com/more">OmniDiskSweeper</a></b>, a list. <a href="/guides/daisydisk-vs-omnidisksweeper-vs-grandperspective#test">We tried both</a></td><td>The rings, and right sizes for copies made in Finder</td></tr>
+<tr><th>List Time Machine snapshots with their sizes, and delete them</th><td><b>Disk Utility</b>. Choose <a href="https://support.apple.com/guide/disk-utility/view-apfs-snapshots-dskuf82354dc/mac">View › Show APFS Snapshots</a> and click your disk's volume. Each one has a date and a size</td><td>Nothing, really</td></tr>
+<tr><th>Clear purgeable space</th><td><b>Nothing.</b> macOS frees it when an app needs room, as <a href="https://daisydiskapp.com/guide/4/en/PurgeableSpace/">DaisyDisk's manual says too</a></td><td>Doing it by force, for the rare case, such as before you split the disk</td></tr>
+<tr><th>Explain "hidden space"</th><td><b>A few looks by hand,</b> <a href="#hidden">see below</a></td><td><b>The one number.</b> Nothing free gives you that so neatly</td></tr>
+<tr><th>Scan Google Drive, Dropbox and OneDrive</th><td>Google <a href="https://support.google.com/drive/answer/6374270">lists your files from largest to smallest</a>. On dropbox.com you can <a href="https://help.dropbox.com/organize/sort-files">sort files by size</a>. In OneDrive on the web, <a href="https://support.microsoft.com/en-us/onedrive/my-onedrive-says-it-s-full">click <b>Storage used</b></a> at the bottom left</td><td>Folders by size, and several accounts in one window</td></tr>
+<tr><th>Preview a file before you delete it</th><td><b>Finder.</b> Select it and press the space bar</td><td>Nothing</td></tr>
+<tr><th>Collect files and delete them all at once</th><td><b>The Trash.</b> Everything waits there until you empty it</td><td>The space at once. In return you get a way back</td></tr>
+</tbody>
+</table></div>
+<p>The last line is the best reason to change. DaisyDisk deletes <a href="https://daisydiskapp.com/guide/4/en/DeletingFiles/">for good after five seconds</a>. If that worries you, you don't need to leave it, though. Use its <b>Show in Finder</b> and delete there.</p>
+
+<h2 id="hidden">How do I find hidden space without DaisyDisk?</h2>
+<p>Your files add up to 250 GB, and the Mac says 400 are used? The rest is <a href="https://daisydiskapp.com/guide/4/en/HiddenSpace/">in one of these places</a>. Go through them in this order:</p>
+<ol>
+<li><b>Folders the app wasn't allowed to see.</b> Give your disk map access in <b>System Settings › Privacy &amp; Security › Full Disk Access</b>, and scan again. Start here, because it's the easiest to fix.</li>
+<li><b>Snapshots.</b> Look in Disk Utility, as in the table. If they're big, <a href="/guides/delete-time-machine-local-snapshots">read what you lose</a> before you delete them.</li>
+<li><b>Other people's accounts.</b> No normal scan sees another user's files. Log in to that account and scan there.</li>
+<li><b>A second volume.</b> In Disk Utility, choose <b>View › Show All Devices</b>. Several volumes can share one disk, for example an old test version of macOS.</li>
+<li><b>An error on the disk.</b> If still far too much is missing, click <b>First Aid</b> in Disk Utility.</li>
+</ol>
+<p>A few gigabytes always stay unexplained. The makers of DaisyDisk say the same about their own app.</p>
+
+<h2 id="why">Which one fits my reason?</h2>
+<ul>
+<li><b>I don't want to pay:</b> GrandPerspective, plus Disk Utility when space is missing.</li>
+<li><b>I want the Trash:</b> OmniDiskSweeper uses it right away, GrandPerspective once you've switched deleting on.</li>
+<li><b>I see the folders and don't know what they are:</b> then you need another kind of tool. <b>Kipple, a Mac app that explains what fills your disk,</b> knows a few dozen things that often get big and says for each what it is, whether it comes back and what you'd lose. Or look the name up <a href="/guides/what-is-this-folder-on-my-mac">in our guide to strange folders</a>.</li>
+<li><b>I want it to clean, too:</b> <a href="https://mole.fit/">Mole's app</a>, $19 once for two Macs. It has a map of the whole disk, with a sentence about more than 5,000 folders, and it clears caches and removes apps. Here's <a href="/guides/kipple-vs-mole">how it differs from ours</a>.</li>
+<li><b>I use a PC as well:</b> WizTree. It's known from Windows and has had <a href="https://diskanalyzer.com/wiztreemac-vs-wiztree">a Mac version since September</a>.</li>
+<li><b>My Mac runs macOS 11:</b> OmniDiskSweeper. DaisyDisk wants macOS 12.</li>
+</ul>
+
+<h2 id="stay">When should I just take DaisyDisk?</h2>
+<p>When space goes missing again and again. All the free steps above work, but they're four tools and twenty minutes. DaisyDisk shows files, snapshots and hidden space in one place, and it counts Finder's copies correctly. $9.99 is a fair price for that, and it's paid once. We'd rather you bought it than went through the list above every month.</p>
+<p>And if you only want to know what the one big thing is, you need no app. Finder can <a href="/guides/mac-storage-full-but-cant-find-files#home">sort your folders by size</a>.</p>

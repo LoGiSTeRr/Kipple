@@ -6,7 +6,7 @@
   "cluster": "cleaners",
   "order": 2,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-28",
   "answer": "Probably not one that does everything. CleanMyMac is seven tools in one app, and most people use one or two. To see what fills the disk, take GrandPerspective, or DaisyDisk for $9.99. To remove apps, AppCleaner. To clear caches, PureMac or OnyX. All but DaisyDisk are free. If you want one app and no subscription, Mole's Mac app costs $19 once. If the virus scan is what you pay for, staying makes sense. We make a rival too, and it isn't on this list.",
   "facts": [
     ["CleanMyMac", "$39.95 a year, or $119.95 once, for one Mac"],
@@ -21,7 +21,7 @@
     { "q": "What happens to my Mac when I remove CleanMyMac?", "a": "Nothing bad. The caches it cleared come back as your apps need them, and macOS works as before. Dragging it to the Trash works, but MacPaw recommends <a href=\"https://macpaw.com/support/cleanmymac/knowledgebase/uninstall-cleanmymac\">its own Uninstaller, under Applications</a>, which takes the supporting files along. The subscription is <a href=\"#cancel\">a separate thing to cancel</a>." }
   ],
   "related": ["do-you-need-a-mac-cleaner", "is-mole-safe-on-mac", "daisydisk-vs-omnidisksweeper-vs-grandperspective", "mac-cleaner-without-subscription"],
-  "checked": "On December 24, 2026, prices, features, trials and where files go were read on each maker's own pages. We ran only PureMac 3.4.0, the version Homebrew installs, and BuhoCleaner 1.19.2: one scan each on a rented test Mac with macOS 26.7.3, with Full Disk Access, and no cleaning. CleanMyMac, Mole's Mac app, MacCleaner Pro, OnyX, AppCleaner, Latest and Malwarebytes we know only from their pages and the reviews we link to.",
+  "checked": "On December 24, 2026, prices, features, trials and where files go were read on each maker's own pages. Smart Insights was read about on December 28. We ran only PureMac 3.4.0, the version Homebrew installs, and BuhoCleaner 1.19.2: one scan each on a rented test Mac with macOS 26.7.3, with Full Disk Access, and no cleaning. CleanMyMac, Mole's Mac app, MacCleaner Pro, OnyX, AppCleaner, Latest and Malwarebytes we know only from their pages and the reviews we link to.",
   "cta": { "h": "Only want to know what's big?", "p": "Kipple shows what fills your Mac and explains it in plain words. Looking is free, and you can delete most of it yourself." }
 }
 -->
@@ -34,7 +34,7 @@
 <tr><th>Clear caches and junk<br>(Cleanup)</th><td>Clears some by itself <a href="/guides/do-you-need-a-mac-cleaner#macos">when space runs short</a></td><td><a href="https://github.com/momenbasel/PureMac">PureMac</a> or <a href="https://www.titanium-software.fr/en/onyx.html">OnyX</a>. For Terminal: <a href="/guides/is-mole-safe-on-mac">Mole</a></td></tr>
 <tr><th>Remove apps with their data<br>(Applications)</th><td>Only the app, if you drag it to the Trash. Some apps bring an uninstaller</td><td><a href="https://freemacsoft.net/appcleaner/">AppCleaner</a>. Drop the app on it before you delete it</td></tr>
 <tr><th>Update apps</th><td>App Store apps update by themselves, and most others tell you</td><td><a href="https://github.com/mangerlahn/Latest">Latest</a> lists them in one place</td></tr>
-<tr><th>Find duplicates<br>(My Clutter)</th><td>Photos <a href="https://support.apple.com/guide/photos/pht5a3157c1d/mac">collects them under Duplicates</a>. Finder has nothing</td><td>PureMac finds identical files. <a href="/guides/does-deleting-duplicates-free-up-space-mac">Not every duplicate takes space</a>, though</td></tr>
+<tr><th>Find duplicates<br>(My Clutter)</th><td>Photos <a href="https://support.apple.com/guide/photos/pht5a3157c1d/mac">collects them under Duplicates</a>. Finder has nothing</td><td>PureMac finds identical files. <a href="/guides/does-deleting-duplicates-free-up-space-mac">Not every duplicate takes space</a>, though. <a href="/guides/best-duplicate-file-finder-mac">More finders, tested and compared</a></td></tr>
 <tr><th>Scan for malware<br>(Protection)</th><td>macOS <a href="https://support.apple.com/guide/security/protecting-against-malware-sec469d47bd8/web">blocks and removes what it knows</a></td><td><a href="https://www.malwarebytes.com/mac">Malwarebytes Free</a> cleans up after an infection. Watching all the time costs money, there as well</td></tr>
 <tr><th>Make the Mac faster<br>(Performance)</th><td><b>Activity Monitor</b> shows which app is busy. <b>System Settings › General › <a href="https://support.apple.com/guide/mac-help/mtusr003/mac">Login Items &amp; Extensions</a></b> shows what starts with your Mac</td><td>None needed. <a href="/guides/do-you-need-a-mac-cleaner#faster">Cleaning rarely makes a Mac faster</a></td></tr>
 </tbody>
@@ -75,10 +75,11 @@
 <li><b>You're at home in Terminal.</b> The free <code>mo</code> command. <a href="/guides/is-mole-safe-on-mac">Read what it deletes at once</a> before you run it.</li>
 <li><b>You only wanted a faster Mac.</b> None of these. Quit what you don't use, and check what opens at login.</li>
 </ul>
-<p>OnyX is good, but built for people who know what they're looking for. There's <a href="https://www.titanium-software.fr/en/onyx.html">a separate version for each macOS</a>, and the one for macOS 27 needs a Mac with Apple silicon. Before the first run, look at <a href="/guides/is-onyx-safe-mac#switches">what its switches delete</a>.</p>
+<p>OnyX is good, but built for people who know what they're looking for. There's <a href="https://www.titanium-software.fr/en/onyx.html">a separate version for each macOS</a>, and the one for macOS 27 needs a Mac with Apple silicon. Before the first run, look at <a href="/guides/is-onyx-safe-mac#switches">what its switches delete</a>. For a full disk it's the wrong tool: <a href="/guides/kipple-vs-onyx">what OnyX is for, and what our own app is for</a>.</p>
 
 <h2 id="stay">Who should stay with CleanMyMac?</h2>
-<p>You, if you like that one app does it all and you use most of it, the malware scan included. None of the four above has one. MacKeeper does, but it costs <a href="/guides/is-mackeeper-safe#price">$71.40 the first year and $95.40 every year after that</a>. Macworld also put it first in its <a href="https://www.macworld.com/article/673271/best-mac-cleaner-tested-compared.html">July 2026 comparison</a> for being easy to use, and listed two things against it that fit this page: it costs more than others, and it "occasionally flags needed files".</p>
+<p>You, if you like that one app does it all and you use most of it, the malware scan included. None of the four above has one. MacKeeper does, but it costs <a href="/guides/is-mackeeper-safe#price">$71.40 the first year and $95.40 every year after that</a>, and <a href="/guides/mackeeper-alternatives-mac">others do parts of it for less</a>. Macworld also put it first in its <a href="https://www.macworld.com/article/673271/best-mac-cleaner-tested-compared.html">July 2026 comparison</a> for being easy to use, and listed two things against it that fit this page: it costs more than others, and it "occasionally flags needed files".</p>
+<p>There's also a newer reason to stay. If you don't know what an item is, <a href="https://macpaw.com/news/introducing-smart-insights">Smart Insights</a> explains it when you click it. Apple's own AI writes the answer on your Mac, so nothing is sent. It needs an Apple chip, macOS 26 or later, and Apple Intelligence switched on. Here's <a href="/guides/best-ai-mac-cleaner">what other cleaners do with AI</a>.</p>
 <p>If you stay, open each category and look at the list before you click Clean. And if you've paid every year for a while, do the math once: the one-time price is three years of the plan.</p>
 
 <h2 id="kipple">Where does our own app fit?</h2>

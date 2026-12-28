@@ -543,6 +543,10 @@ enum PersonalPlaces {
             ("~/Library/Application Support/Steam/userdata", "Your saved games are in it.", true),
             ("~/Library/Application Support/obsidian", "Your Obsidian settings are in it.", false),
             ("~/Library/Application Support/Anki2", "Your Anki cards are in it.", true),
+            // The stores of sync apps: removing them loses what isn't uploaded yet.
+            ("~/Library/Application Support/Google/DriveFS", "Files Google Drive hasn't uploaded yet can be in it.", true),
+            ("~/.dropbox", "Files Dropbox hasn't uploaded yet can be in it.", true),
+            ("~/.pcloud", "Files pCloud hasn't uploaded yet can be in it.", true),
         ]
         for editor in ["Code", "Code - Insiders", "Cursor", "Windsurf", "VSCodium"] {
             out.append(("~/Library/Application Support/\(editor)/User", "Your settings and history of an editor are in it.", true))

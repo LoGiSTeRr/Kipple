@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 7,
   "published": "2026-12-25",
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "answer": "Search the folder your projects are in, not the whole Mac. <code>find ~/Projects -name node_modules -type d -prune -exec du -sh {} +</code> lists each one with its size and deletes nothing. Then move the ones from projects you're done with to the Trash. <code>npm ci</code> brings one back, as long as the project still has its lockfile. Leave the ones inside apps and in <code>.vscode</code>: those programs need them.",
   "facts": [
     ["What's in it", "Copies of packages. None of your own code"],
@@ -22,7 +22,7 @@
     { "q": "Why did deleting them free less than the list said?", "a": "If you use pnpm, most of the files are shared with <a href=\"/guides/clear-npm-pip-gradle-caches-mac#less\">one common store</a>, and each project only looks full size. Run <code>pnpm store prune</code> afterwards. With npm, check that you've emptied the Trash. After that, a <a href=\"/guides/mac-storage-still-full-after-deleting-files\">Time Machine snapshot may still hold the files</a> for a day." }
   ],
   "related": ["what-can-developers-delete-on-mac", "clear-npm-pip-gradle-caches-mac", "can-i-delete-docker-raw-mac", "why-is-xcode-taking-up-so-much-space"],
-  "checked": "We ran the search, the trash command, npm ci and the builds on December 24, 2026, on a test Mac with macOS 26.7 and an Apple chip, with Node 24 and npm 11 and three new projects. It's a build machine on fast internet, so your sizes and times will differ. Sizes are as du shows them. What npm, pnpm and npkill do comes from their own documentation, read on December 25. We didn't try pnpm, Yarn, Bun or npkill for this page.",
+  "checked": "We ran the search, the trash command, npm ci and the builds on December 24, 2026, on a test Mac with macOS 26.7 and an Apple chip, with Node 24 and npm 11 and three new projects. It's a build machine on fast internet, so your sizes and times will differ. Sizes are as du shows them. What npm and pnpm do comes from their own documentation, read on December 25, and what npkill does from its page and its code, read on December 28. We didn't try pnpm, Yarn, Bun or npkill for this page.",
   "cta": { "h": "Rather see them in a list?", "p": "Kipple finds node_modules, .next, .venv and Rust's target in your projects, shows the size of each and says which command brings it back. Projects you changed in the last 30 days aren't ticked." }
 }
 -->
@@ -88,7 +88,7 @@ Our test folder had 22,025 files and was in the Trash in under a second. macOS 2
 <p>How do you recognize a project whose packages are gone? Its commands fail with something like <code>sh: tsc: command not found</code>. Nothing is broken. It only needs that one command.</p>
 
 <h2 id="tools">Is there a tool for this?</h2>
-<p>Yes, <a href="https://github.com/voidcosmos/npkill">npkill</a> is the best known. In your projects folder, run <code>npx npkill</code>. You get a list with sizes and the date you last worked on each project, and you pick with the arrow keys. It hides folders that installed apps need, and marks doubtful ones with a warning sign if you ask to see them. But the <kbd>Space</kbd> key deletes the selected folder, and its page doesn't mention the Trash. So press it only when you're sure. For more than <code>node_modules</code>, see <a href="/guides/best-mac-cleaner-for-developers#compare">what each developer cleaner clears</a>.</p>
+<p>Yes, <a href="https://github.com/voidcosmos/npkill">npkill</a> is the best known. In your projects folder, run <code>npx npkill</code>. You get a list with sizes and the date you last worked on each project, and you pick with the arrow keys. It hides folders that installed apps need, and marks doubtful ones with a warning sign if you ask to see them. But the <kbd>Space</kbd> key deletes the selected folder for good: <a href="https://github.com/voidcosmos/npkill">its code</a> removes it with <code>rm -rf</code>, not through the Trash. So press it only when you're sure. Since version 1.0, from November 2026, it finds other tools' folders as well, so read the name in each line. For more than <code>node_modules</code>, see <a href="/guides/best-mac-cleaner-for-developers#compare">what each developer cleaner clears</a>.</p>
 <p>With pnpm, <a href="https://pnpm.io/cli/clean"><code>pnpm clean</code></a> empties the folders of a whole workspace. And pnpm is worth a look if you have many projects: it keeps <a href="https://pnpm.io/motivation">one copy of each package</a> for all of them, so twenty projects don't take twenty times the space.</p>
 <p>Kipple, a Mac app that shows what fills your disk, lists the <code>node_modules</code> of your projects by size as well, next to the rest: <a href="/guides/how-to-delete-old-ios-simulators">old simulators</a>, <a href="/guides/can-i-delete-docker-raw-mac">Docker</a>, caches. It moves the ones you tick to the Trash.</p>
 
