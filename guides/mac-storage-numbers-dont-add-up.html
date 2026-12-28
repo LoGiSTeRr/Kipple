@@ -1,0 +1,115 @@
+<!--
+{
+  "title": "Mac Storage Numbers Don't Add Up? What Each Row Counts",
+  "h1": "Why don't the numbers in my Mac's <span class=\"ac\">Storage settings</span> add up?",
+  "description": "The rows do add up, because System Data is whatever is left over. But they aren't folders, and free space comes in three versions. Which number to trust.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 22,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "The rows do add up. On our test Mac, they came to the space in use, because System Data is simply whatever the other rows leave over. Two other things don't match. The rows aren't folders: Documents counts most of your home folder, not just your Documents folder. And Finder may count space as available that macOS has only promised to clear. For free space, trust Disk Utility. To find what's big, go by folders, not rows.",
+  "facts": [
+    ["The rows, added up", "172.63 GB, of 172.6 GB in use, on our test Mac with macOS 27.0.1"],
+    ["The real free space", "Disk Utility, the <b>Container</b> line, <b>Free</b>"],
+    ["Documents", "Your home folder without Library, hidden folders included"],
+    ["System Data", "The remainder. macOS doesn't measure it"]
+  ],
+  "card": "We added up every row in Storage settings and compared three kinds of free space at the same moment. What each number counts, and which one to trust.",
+  "faq": [
+    { "q": "Why does my Mac show less storage than the box says?", "a": "Because some of it never reaches you. Apple says the formatting and the system <a href=\"https://support.apple.com/en-us/102119\">use some of the space</a>. The disk also has small hidden parts that your Mac needs to start, so the part you see is <a href=\"https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/\">slightly smaller than the whole disk</a>. That's normal on every Mac." },
+    { "q": "Why do the numbers change while I'm looking at them?", "a": "Because the page is still counting. On our test Mac with macOS 27.0.1, it took more than four minutes to settle the first time, and 19 to 74 seconds after that. New files can also start out in the wrong row: on another Mac, <a href=\"https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md\">a big download was in System Data first</a> and moved to Documents minutes later." },
+    { "q": "Which row are Time Machine snapshots in?", "a": "Our sources disagree. Howard Oakley of Eclectic Light found that they <a href=\"https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/\">often end up in System Data</a>. The maker of a storage app, who took macOS 27.2 apart, says macOS <a href=\"https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md\">treats them as space it can clear</a>, not as System Data. Don't look for them there. Disk Utility lists them: select the <b>Data</b> volume and choose <b>View › Show APFS Snapshots</b>." }
+  ],
+  "related": ["why-is-system-data-so-big-on-mac", "why-is-documents-taking-up-so-much-space-mac", "mac-says-not-enough-disk-space-but-there-is", "mac-storage-still-full-after-deleting-files"],
+  "checked": "In December 2026, on test Macs with macOS 27.0.1, we added up the rows of Storage settings, put files of known sizes in different folders to see which row grows, and read the free space in three places at the same moment. Units and Finder copies were checked on macOS 15.8.3. What we couldn't test there, such as Photos, Mail, iCloud Drive and Music, comes from Apple's guide and the articles linked beside it, read on December 29, 2026. Our numbers come from a few test Macs, so yours will differ. How they're counted shouldn't.",
+  "cta": { "h": "See the folders behind the rows", "p": "Kipple goes by folders and files, not by rows, and says in plain words what each big one is and whether it can go. Its free number includes the space macOS promises to clear, as Finder's does, so use Disk Utility for the exact one. Looking is free." }
+}
+-->
+<h2 id="add">Do the rows in Storage settings add up?</h2>
+<p>Yes, once the page has finished counting. We added them up on a test Mac with macOS 27.0.1. The page said 172.6 GB were in use:</p>
+<div class="gtable"><table>
+<caption>System Settings › General › Storage on our test Mac, December 24, 2026</caption>
+<thead><tr><th>Row</th><th>Size</th></tr></thead>
+<tbody>
+<tr><th>Applications</th><td class="num">19.87 GB</td></tr>
+<tr><th>Developer</th><td class="num">24.49 GB</td></tr>
+<tr><th>Documents</th><td class="num">22.83 GB</td></tr>
+<tr><th>Other Users &amp; Shared</th><td class="num">1.78 GB</td></tr>
+<tr><th>macOS</th><td class="num">25.88 GB</td></tr>
+<tr><th>System Data</th><td class="num">77.78 GB</td></tr>
+<tr><th>Together</th><td class="num"><b>172.63 GB</b></td></tr>
+</tbody>
+</table></div>
+<p>The maker of a storage app did the same sum on a Mac with macOS 27.2, and <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">it fit there too</a>. That isn't proof of good counting. It can't come out any other way: macOS sizes the other rows, takes them away from the space in use, and <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">calls the rest System Data</a>. Anything it doesn't know, or hasn't got to yet, ends up there. That's why System Data is <a href="/guides/why-is-system-data-so-big-on-mac">so often the biggest row, and so hard to explain</a>.</p>
+<p>So if your sum is far off, wait a few minutes and read the page again.</p>
+
+<h2 id="rows">What does each row really count?</h2>
+<p>Often more, or less, than its name suggests. The surprises are in the last column. Rows you don't have, macOS leaves out.</p>
+<div class="gtable"><table>
+<thead><tr><th>Row</th><th>What it counts</th><th>What surprises people</th></tr></thead>
+<tbody>
+<tr><th>Applications</th><td>The apps you installed. Apple's own <a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">system apps aren't in it</a></td><td>It also holds what apps keep in <code>~/Library/Application Support</code>. That's why the list behind the ⓘ can <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">add up to 13 GB while the row says 21</a></td></tr>
+<tr><th>Documents</th><td>Everything in your home folder that no other row takes, except Library</td><td>Desktop, Downloads and hidden folders are in it. <a href="#documents">More below</a></td></tr>
+<tr><th>iCloud Drive</th><td><a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">Files stored in iCloud Drive</a></td><td>If you keep Desktop and Documents in iCloud, they can count here instead</td></tr>
+<tr><th>Photos</th><td>One library only, <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">the System Photo Library</a></td><td>A second library, or pictures in ordinary folders, aren't in this row</td></tr>
+<tr><th>Music</th><td><a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">What you bought in Music</a>, says Apple</td><td>It can miss a lot. One Mac had over 100 GB of music, and <a href="https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/">the row showed less than 50</a></td></tr>
+<tr><th>Other Users &amp; Shared</th><td>Other accounts on this Mac, and the Shared folder</td><td>The folder of an account you deleted <a href="/guides/other-users-and-shared-mac-storage">moves to System Data</a></td></tr>
+<tr><th>macOS</th><td>macOS and the hidden parts it starts from</td><td>On our test Mac it was exactly three volumes: System 13.65, Preboot 10.73 and Recovery 1.50 GB. An update that waits to be installed counts here too, <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">10.7 GB on another Mac</a></td></tr>
+<tr><th>System Data</th><td>The remainder</td><td>Files you downloaded can be in it: <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">12 GB from OneDrive</a> on one Mac, because cloud folders sit in Library</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="documents">Why isn't Documents the size of my Documents folder?</h2>
+<p>Because the row means documents of any kind, wherever they are in your home folder. On the Mac above, the Documents folder held 4.3 GB. The row said 22.83.</p>
+<p>The rest was in Movies, Downloads, folders we'd made ourselves, and above all in hidden folders of programming tools. When we added up the whole home folder without Library, we got 22.8 GB, which is the row. Tidying up your Documents folder may therefore change very little. Here's <a href="/guides/why-is-documents-taking-up-so-much-space-mac">how to find what fills the Documents row</a>, hidden folders included.</p>
+
+<h2 id="free">Why do Finder, Storage settings and Disk Utility show different free space?</h2>
+<p>Because "available" and "free" aren't the same. Free is empty right now. Available can also include purgeable space: files that are still there, but that macOS says it could clear if it had to. We read all three at the same moment, on a test Mac with macOS 27.0.1:</p>
+<div class="gtable"><table>
+<thead><tr><th>Where</th><th>It said</th><th>What that is</th></tr></thead>
+<tbody>
+<tr><th>Disk Utility, Container, Free</th><td class="num">45.1 GB</td><td>Empty right now</td></tr>
+<tr><th>Storage settings</th><td class="num">45.2 GB</td><td>Almost the same, on this Mac</td></tr>
+<tr><th>Finder</th><td class="num">46.9 GB</td><td>With 1.8 GB that macOS only promises</td></tr>
+</tbody>
+</table></div>
+<p>A small gap like this is normal, and no reason to do anything. But it can be huge. One owner of a 1 TB Mac saw <a href="https://talk.tidbits.com/t/why-is-disk-free-space-inconsistent/31373">634 GB free in Finder, and 267 in Disk Utility</a>. It can also turn around: on another Mac, Finder said 86 GB and <a href="https://forums.macrumors.com/threads/give-me-my-mac-back.2490661/">Storage settings said 104</a>. Finder <a href="https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/">refreshes its number only now and then</a>, while Disk Utility does it when you click.</p>
+<p>Terminal seems to disagree with all of them. On a test Mac with macOS 15.8, <code>df -h</code> said 44 where Disk Utility said 47.7. It's the same space in bigger units. Apple's windows call <a href="https://support.apple.com/en-us/102119">a billion bytes one gigabyte</a>. For <a href="https://keith.github.io/xcode-man-pages/df.1.html">the units of <code>df -h</code></a> it takes about 7 percent more.</p>
+
+<h2 id="folders">Why don't my folders add up to the space in use?</h2>
+<p><b>If you get less,</b> you haven't seen everything:</p>
+<ul>
+<li>Finder hides folders that start with a dot, and your Library folder.</li>
+<li>You can't look into another account. On our test Mac, Get Info said "Zero bytes" for one with 2.2 GB in it.</li>
+<li>Almost half of macOS, on our test Mac, sits on volumes that Finder doesn't show. <a href="/guides/other-volumes-in-container-mac">Here's how to see all of them</a>.</li>
+<li>Snapshots have no folder at all.</li>
+</ul>
+<p><b>If you get more,</b> something was counted twice:</p>
+<ul>
+<li><b>Copies made in Finder.</b> A duplicate on the same disk shares its space with the original until you change one of them. With a 2 GB file, our free space stayed the same after <b>Duplicate</b>. Added up, the two still look like 4 GB. That's also why <a href="/guides/does-deleting-duplicates-free-up-space-mac">deleting such a duplicate frees nothing</a>.</li>
+<li><b>Files with empty room in them,</b> such as the disks of virtual machines. A 20 GB disk image on our test Mac took 16 KB in reality. Finder's list shows 20 GB.</li>
+</ul>
+<p>Storage settings gets the second one right: it shows <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">the space a file really takes</a>, not the size it claims.</p>
+
+<h2 id="trust">Which number should you trust for what?</h2>
+<div class="gtable"><table>
+<thead><tr><th>You want to know</th><th>Look here</th><th>Don't go by</th></tr></thead>
+<tbody>
+<tr><th>Does this file, app or update fit?</th><td>Disk Utility: <b>View › Show All Devices</b>, click <b>Container</b>, read <b>Free</b></td><td>Available in Finder</td></tr>
+<tr><th>Did my clean-up work?</th><td>The same Free number, before and after emptying the Trash</td><td>System Data, or the colored bar</td></tr>
+<tr><th>Where should I start looking?</th><td>Storage settings, the biggest row</td><td>The names of the rows</td></tr>
+<tr><th>What exactly is big?</th><td>Finder sorted by size, or <a href="/guides/best-disk-space-analyzer-mac">an app that shows folders by size</a></td><td>The lists behind the ⓘ, which leave out hidden folders</td></tr>
+<tr><th>How big is macOS?</th><td>Storage settings, the row <b>macOS</b></td><td>The System folder in Finder</td></tr>
+</tbody>
+</table></div>
+<p>Compare a number only with the same number from before. Yesterday's Finder and today's Disk Utility tell you nothing about what changed.</p>
+
+<h2 id="problem">When is a difference a real problem?</h2>
+<ul>
+<li><b>Finder says there's plenty, but your Mac says the disk is full.</b> Then a large part is only promised. Here's <a href="/guides/mac-says-not-enough-disk-space-but-there-is">how to turn it into real space</a>.</li>
+<li><b>You deleted a lot, and Free hasn't moved.</b> The Trash, a snapshot or an open app may still hold it. <a href="/guides/mac-storage-still-full-after-deleting-files">Go through the causes in this order</a>.</li>
+<li><b>System Data grows every week.</b> A folder that no other row counts is getting bigger. Right after an update, <a href="/guides/macos-27-system-data-huge">that's normal for some days</a>.</li>
+</ul>
+<p>In all other cases, leave it. A few gigabytes between two windows are two ways of counting, not lost space.</p>
+<p>If you'd rather see folders than rows, Kipple, a Mac app that shows what fills your disk and explains it, does that for free, hidden folders included. Its sizes won't match the rows either, for the reasons on this page.</p>
