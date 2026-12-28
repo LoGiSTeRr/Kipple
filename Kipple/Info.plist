@@ -62,7 +62,7 @@
 	<!-- The Whop checkout for a pack of AI credits (docs/ai-analysis.md › Owner setup). Opened from the app only, never
 	     linked from the website. Empty: the app hides Buy and says credit packs aren't available yet. -->
 	<key>KippleCreditsPurchaseURL</key>
-	<string></string>
+	<string>https://whop.com/checkout/plan_k4myOVfhZxd2F</string>
 	<!-- "Talk to Daniel" (server/support, a Cloudflare Worker). Empty: the tab opens a pre-filled email instead. -->
 	<key>KippleSupportServer</key>
 	<string>https://support.kippleclean.app</string>

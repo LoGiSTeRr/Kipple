@@ -33,7 +33,7 @@ async function signed(event, secret = SECRET, now = Date.now()) {
 }
 
 /// Fake Whop (a member with an email) and Resend (records emails). A tiny in-memory KV.
-function fakes({ memberEmail = "anna@example.com", resendOk = true } = {}) {
+function fakes({ memberEmail = "anna@example.com", resendOk = true, packs = 1 } = {}) {
   const emails = [];
   globalThis.fetch = async (url, init = {}) => {
     if (String(url).startsWith("https://api.resend.com")) {
@@ -42,6 +42,10 @@ function fakes({ memberEmail = "anna@example.com", resendOk = true } = {}) {
     }
     if (String(url).includes("/members/")) {
       return new Response(JSON.stringify({ id: "mber_1", email: memberEmail, user: { name: "Anna Svensson" } }), { status: 200 });
+    }
+    if (String(url).includes("/payments?")) {
+      const data = packs ? [{ id: "pay_1", paid_at: "2026-12-28T12:00:00.000Z", membership_id: "mem_pack1", line_items: [{ quantity: packs }] }] : [];
+      return new Response(JSON.stringify({ data }), { status: 200 });
     }
     return new Response(JSON.stringify({ id: "mem_1", license_key: "K-LATE-KEY" }), { status: 200 });
   };
@@ -204,6 +208,25 @@ test("a credit pack's email says what AI_PACK_CREDITS adds; a code missing from 
   await worker.fetch(await signed(packBought({ license_key: null })), { ...env(kv), AI_PACK_CREDITS: "500" });
   assert.match(emails[0].text, /500 credits/);
   assert.match(emails[0].text, /kipple:\/\/redeem\?code=K-LATE-KEY/);
+});
+
+test("an order of three packs: one email, one code, for 900 credits", async () => {
+  const { emails, kv } = fakes({ packs: 3 });
+  await worker.fetch(await signed(packBought()), env(kv));
+  assert.equal(emails.length, 1);
+  assert.match(emails[0].text, /Here is your code for 900 credits:/);
+  assert.match(emails[0].html, /Here is your code for 900 credits:/);
+});
+
+test("how many packs isn't known: the email goes out without a number", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { emails, kv } = fakes({ packs: 0 });
+  const sent = worker.fetch(await signed(packBought()), env(kv));
+  for (let i = 0; i < 50 && !emails.length; i++) { await new Promise((r) => setImmediate(r)); t.mock.timers.tick(1000); }
+  await sent;
+  assert.match(emails[0].text, /Here is your code:/);
+  assert.match(emails[0].text, /C-PACK-0001/);
+  assert.doesNotMatch(emails[0].text + emails[0].html, /null|undefined| 0 credits/);
 });
 
 test("a credit pack without a buyer email: Daniel is told how to send the code again", async () => {

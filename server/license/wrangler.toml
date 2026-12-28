@@ -30,7 +30,7 @@ MAIL_DOMAIN = "kippleclean.app"
 DOWNLOAD_URL = "https://kippleclean.app/thank-you"   # the key email's Download link (the page has the button)
 # AI analysis (ai.js), paid with AI credits (1 credit = $0.01 of Anthropic list price). Credit packs are a second
 # Whop product with license keys on ($5 for AI_PACK_CREDITS); with it empty, /v1/ai/redeem answers not_configured.
-WHOP_CREDITS_PRODUCT_ID = ""   # "Kipple AI credits" on whop.com ("prod_..."); its checkout link goes in Kipple/Info.plist
+WHOP_CREDITS_PRODUCT_ID = "prod_0cUhAg3JbPnWo"   # Kipple Credit Pack on whop.com (plan_k4myOVfhZxd2F, $5); its checkout link is in Kipple/Info.plist
 # Optional, with their defaults (check a model or effort change with `node ai-eval.mjs quick|deep` first):
 #   AI_INCLUDED_CREDITS = "300"   credits every Pro license gets once, per seat (a family license gets 3 × 300)
 #   AI_PACK_CREDITS = "300"       credits one pack adds

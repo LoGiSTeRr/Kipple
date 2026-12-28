@@ -48,7 +48,7 @@ jobs:
         run: |
           set -o pipefail
           npm ci --prefix server/license
-          node --test server/license/worker.test.mjs server/license/keymail.test.mjs server/license/ai.test.mjs server/support/worker.test.mjs 2>&1 | tee ci-out/license.log
+          node --test server/license/worker.test.mjs server/license/keymail.test.mjs server/license/inside.test.mjs server/license/ai.test.mjs server/support/worker.test.mjs 2>&1 | tee ci-out/license.log
 
       - name: Unit tests (KippleCore)
         id: tests
