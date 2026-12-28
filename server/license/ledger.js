@@ -1,6 +1,7 @@
 // AI credits, one Durable Object per license ("license:<membership id>"), plus one per credit pack
 // ("code:<membership id>", which license redeemed it) and one for everyone ("today": what the AI cost today, and
-// which alerts Daniel already got). A Durable Object handles one request at a time, so two Macs on a family key
+// which alerts Daniel already got). A Mac without Pro that tried AI analysis for free has "free:<scrambled ID>", where
+// one credit is one analysis, and "free today" is what those cost all together. A Durable Object handles one request at a time, so two Macs on a family key
 // can't spend the same credits, and one code can't be redeemed twice.
 //
 // An analysis first holds its level's `reserve`. When Claude has answered, the hold becomes what the answer really
@@ -78,12 +79,12 @@ const OPERATIONS = {
   },
 
   /// The app never got this answer: lets its hold go, or gives its price back when it was already paid.
-  cancel(s, { id }, now) {
+  cancel(s, { id, most = MAX_RETURNS }, now) {
     if (s.cancelled.includes(id)) return [{ returned: 0 }, false];
     s.cancelled = [...s.cancelled, id].slice(-CANCELLED);
     s.holds = s.holds.filter((h) => h.id !== id);
     const paid = s.history.find((h) => h.id === id && h.credits < 0);
-    if (!paid || s.history.filter((h) => h.what === "returned").length >= MAX_RETURNS) return [{ returned: 0 }, true];
+    if (!paid || s.history.filter((h) => h.what === "returned").length >= Math.min(most, MAX_RETURNS)) return [{ returned: 0 }, true];
     s.spent = Math.max(0, s.spent + paid.credits);
     note(s, now, "returned", -paid.credits);
     return [{ returned: -paid.credits }, true];
@@ -172,4 +173,6 @@ export async function ledger(env, name, op, args = {}) {
 
 export const licenseLedger = (membershipId) => `license:${membershipId}`;
 export const codeLedger = (packId) => `code:${packId}`;
+export const freeLedger = (machine) => `free:${machine}`;
 export const TODAY = "today";
+export const FREE_TODAY = "free today";

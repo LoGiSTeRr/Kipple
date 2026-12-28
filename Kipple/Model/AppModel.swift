@@ -75,15 +75,28 @@ struct AIRunCost: Equatable {
     /// Credits left after it (nil with the user's own key).
     var remaining: Int?
     var ownKey: Bool
+    /// The one analysis every Mac gets without Pro.
+    var free = false
 
     /// "Used 1 credit", or "Used your own key" (where the balance is right beside it).
-    var used: String { ownKey ? "Used your own key" : "Used \(CreditsText.count(charged))" }
+    var used: String {
+        if free { return "Your free analysis" }
+        return ownKey ? "Used your own key" : "Used \(CreditsText.count(charged))"
+    }
 
     /// "Used 1 credit · 286 left", or "Used your own key".
     var line: String {
-        if ownKey { return used }
+        if ownKey || free { return used }
         return used + (remaining.map { " · \($0.formatted()) left" } ?? "")
     }
+}
+
+/// What the buy window opens with when Kipple has just shown what it can do on this Mac: the person's own number.
+enum ProPitch: Equatable {
+    /// What AI found that could go.
+    case ai(Int64)
+    /// AI found nothing to remove, but Kipple's own list did.
+    case cleanUp(Int64)
 }
 
 /// Credits, said the same way everywhere.
@@ -192,7 +205,11 @@ final class AppModel {
     /// A note under the license in Settings (e.g. the server couldn't free the key).
     var licenseNote: String? = nil
     @ObservationIgnored private var licenseCheckedAt: Date?
-    var sheet: ActiveSheet? = nil
+    var sheet: ActiveSheet? = nil {
+        didSet {
+            if case .detail(let id)? = oldValue, sheet == nil { freeAnswersClosed(id) }
+        }
+    }
     var sidebarSelection: SidebarItem? = .storage
     var isFixing = false
     var growthAlerts: [GrowthAlert] = []
@@ -250,6 +267,18 @@ final class AppModel {
     var aiOwnKeyStatus: OwnKeyStatus = .unknown
     /// What the last analysis cost (this session), for the line under AI analysis's section.
     private(set) var aiLastRun: AIRunCost? = nil
+    /// Without Pro: this Mac has had its one free analysis. The server counts it too, and has the last word.
+    private(set) var aiFreeUsed: Bool {
+        didSet {
+            guard !isPreview else { return }
+            UserDefaults.standard.set(aiFreeUsed, forKey: DefaultsKey.aiFreeUsed)
+        }
+    }
+    /// Free said yes to what the free analysis sends. Only until Kipple quits: with Pro more is sent (the license
+    /// key, the daily look at the credits), so Pro is asked by its own sheet.
+    @ObservationIgnored private var aiFreeAgreed = false
+    /// The free analysis's answers are open for the first time: closing them opens the buy window, once.
+    @ObservationIgnored private var aiFreeJustAnswered = false
     var aiPhase: AIPhase = .idle
     /// A friendly word after an analysis that didn't need the server ("everything big is already explained").
     var aiNote: String? = nil
@@ -368,6 +397,7 @@ final class AppModel {
         }
         aiLevel = defaults.string(forKey: DefaultsKey.aiLevel).flatMap(AILevel.init(rawValue:)) ?? .quick
         aiUseOwnKey = defaults.bool(forKey: DefaultsKey.aiUseOwnKey)
+        aiFreeUsed = defaults.bool(forKey: DefaultsKey.aiFreeUsed)
         fullDiskAccess = FullDiskAccess.isGranted()
         disk = DiskInfo.current()
         do {
@@ -507,10 +537,10 @@ final class AppModel {
         }
     }
 
-    /// The short privacy line under a scan. With AI analysis on, folder descriptions do go out (never files), so
-    /// "nothing" would be wrong.
+    /// The short privacy line under a scan. With AI analysis on (or the free one used), folder descriptions do go out
+    /// (never files), so "nothing" would be wrong.
     var privacyLine: String {
-        AIServices.isOffered && aiEnabled ? "Your files stay on your Mac." : "Nothing leaves your Mac."
+        AIServices.isOffered && (aiEnabled || aiFreeUsed) ? "Your files stay on your Mac." : "Nothing leaves your Mac."
     }
 
     /// Rows nothing explains yet: no AI answer in the list for them. These are part of the grey "Everything else".
@@ -864,7 +894,11 @@ final class AppModel {
             return
         }
         guard isPro else {
-            needPro("Cleaning \(result.culprit.name) is part of Kipple Pro.") { [weak self] in self?.requestFix(result, items: items) }
+            // What AI found has no name of its own to clean: say how much was picked instead.
+            let ai = Self.isAI(result.culprit)
+            let picked = items.reduce(Int64(0)) { $0 + $1.bytes }
+            needPro(ai ? "Moving \(picked.byteString) to the Trash is part of Kipple Pro." : "Cleaning \(result.culprit.name) is part of Kipple Pro.",
+                    pitch: ai ? .ai(result.totalBytes) : nil) { [weak self] in self?.requestFix(result, items: items) }
             return
         }
         guard !items.isEmpty else { return }
@@ -925,14 +959,47 @@ final class AppModel {
     /// The bin's Empty Trash button.
     /// What the person just tried that needs Pro, said at the top of the license sheet.
     var proReason: String? = nil
+    /// The number the license sheet opens with (nil: the usual heading).
+    private(set) var proPitch: ProPitch? = nil
     /// …and that action, carried on once Pro is on (no hunting for the button again).
     @ObservationIgnored private var afterPro: (@MainActor () -> Void)?
 
     /// Free tried something Pro does: open the license sheet saying what, and resume it after activation.
-    func needPro(_ reason: String, then action: @escaping @MainActor () -> Void) {
+    func needPro(_ reason: String?, pitch: ProPitch? = nil, then action: @escaping @MainActor () -> Void) {
+        aiFreeJustAnswered = false   // the buy window is open now: it doesn't open again by itself
         proReason = reason
+        proPitch = pitch
         afterPro = action
         sheet = .license
+    }
+
+    /// The free analysis's answers were just closed: the moment to say what Pro does with them. Once, and only when
+    /// there is something to free up.
+    private func freeAnswersClosed(_ id: String) {
+        guard aiFreeJustAnswered, id == AIFindings.reviewCulpritID || id == AIFindings.keepCulpritID else { return }
+        aiFreeJustAnswered = false
+        guard !isPro else { return }
+        let pitch: ProPitch
+        if let found = result(id: AIFindings.reviewCulpritID)?.totalBytes, found > 0 {
+            pitch = .ai(found)
+        } else if safeCleanBytes > 0 {
+            pitch = .cleanUp(safeCleanBytes)
+        } else {
+            return
+        }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(450))   // let the answers finish closing first
+            guard let self, self.sheet == nil, !self.isPro, !self.aiIsRunning, self.phase != .scanning else { return }
+            self.needPro(nil, pitch: pitch) { [weak self] in
+                guard let self else { return }
+                // Back to where they were, now with the way to act on it.
+                if case .ai = pitch, self.result(id: AIFindings.reviewCulpritID) != nil {
+                    self.sheet = .detail(AIFindings.reviewCulpritID)
+                } else {
+                    self.cleanAllSafe()
+                }
+            }
+        }
     }
 
     /// Pro was just turned on, with nothing waiting to be carried on, and there are folders AI can explain: how many.
@@ -951,6 +1018,7 @@ final class AppModel {
         let action = afterPro
         afterPro = nil
         proReason = nil
+        proPitch = nil
         guard isPro, let action else { return }
         // Let the license sheet finish closing, then carry on: a new sheet can't open mid-dismissal.
         Task { @MainActor in
@@ -1300,15 +1368,18 @@ final class AppModel {
 
     // MARK: AI analysis
 
-    /// What the license sheet says when Free presses AI analysis.
-    static let aiProReason = "AI analysis explains the big folders Kipple doesn't recognise, in plain English."
+    /// What the license sheet says when Free presses AI analysis again (the first one is free).
+    static let aiProReason = "Your free AI analysis is used. Kipple Pro includes 300 AI credits for more."
     /// …and when a kipple://redeem link arrives without Pro.
     static let aiRedeemProReason = "AI credits are part of Kipple Pro. Your code waits until Pro is on."
-    static let aiNothingToAnalyze = "Everything big on this Mac is already explained. Nothing was charged."
+    static let aiNothingToAnalyze = "Everything big on this Mac is already explained."
     /// The same without Full Disk Access: most of the disk may be in folders Kipple can't open.
-    static let aiNothingWithoutAccess = "Everything big that Kipple can see is already explained. It can't look into Desktop, Documents and app data until you allow Full Disk Access. Nothing was charged."
+    static let aiNothingWithoutAccess = "Everything big that Kipple can see is already explained. It can't look into Desktop, Documents and app data until you allow Full Disk Access."
     /// Only wallets, password managers, mail and messengers are left.
-    static let aiOnlyPrivate = "The big folders left belong to apps Kipple keeps private, so nothing was sent to AI. Nothing was charged."
+    static let aiOnlyPrivate = "The big folders left belong to apps Kipple keeps private, so nothing was sent to AI."
+    /// What that cost: nothing. Said after every analysis that didn't happen.
+    static let aiNotCharged = "Nothing was charged."
+    static let aiFreeKept = "Your free analysis is still there."
     static let aiOwnKeyMissing = "Kipple couldn't find your Anthropic API key in the Keychain. Add it again in Settings › AI analysis, or switch to credits there. Nothing was sent."
     /// Where the owner explains how to get an Anthropic API key. Placeholder until that page is written.
     static let ownKeyHelpURL = URL(string: "https://kippleclean.app/help/own-key")!
@@ -1325,7 +1396,10 @@ final class AppModel {
         }
     }
 
-    /// The AI analysis button can be pressed (Free and "not on yet" can: they lead to Pro and to the consent sheet;
+    /// Without Pro, this Mac can still have its one free analysis.
+    var aiFreeAvailable: Bool { AIServices.isOffered && !isPro && !aiFreeUsed }
+
+    /// The AI analysis button can be pressed (Free and "not on yet" can: they lead to the consent sheet, or to Pro;
     /// out of credits can: it leads to the credits sheet).
     var canStartAIAnalysis: Bool { !aiIsRunning && phase != .scanning && !isFixing }
 
@@ -1374,14 +1448,23 @@ final class AppModel {
         return URL(string: raw)
     }
 
-    /// The Storage screen's AI analysis button. Free → Pro (and carries on after); not on yet → the consent sheet;
-    /// out of credits → the credits sheet; then: a scan if there's none, the folders Kipple doesn't recognise, the
-    /// AI's answers, merged into the list. `level`: Quick or Deep, the chosen one when nil.
+    /// The Storage screen's AI analysis button. Free → its one free analysis, then Pro (and carries on after); not on
+    /// yet → the consent sheet; out of credits → the credits sheet; then: a scan if there's none, the folders Kipple
+    /// doesn't recognise, the AI's answers, merged into the list. `level`: Quick or Deep, the chosen one when nil.
     func runAIAnalysis(level: AILevel? = nil) {
         guard AIServices.isOffered, !aiIsRunning, phase != .scanning, !isFixing else { return }
         let level = level ?? aiLevel
         guard isPro else {
-            needPro(Self.aiProReason) { [weak self] in self?.runAIAnalysis(level: level) }
+            guard aiFreeAvailable else {
+                needPro(Self.aiProReason) { [weak self] in self?.runAIAnalysis(level: level) }
+                return
+            }
+            // Nothing leaves the Mac before a yes, free or not.
+            guard aiFreeAgreed else {
+                sheet = .aiConsent(analyzeAfter: true)
+                return
+            }
+            startAIAnalysis(level: .quick, free: true)
             return
         }
         guard aiEnabled else {
@@ -1394,10 +1477,14 @@ final class AppModel {
             sheet = .aiCredits(.outOfCredits(level))
             return
         }
+        startAIAnalysis(level: level, free: false)
+    }
+
+    private func startAIAnalysis(level: AILevel, free: Bool) {
         aiNote = nil
         aiPhase = .finding(.init())
         aiTask = Task { [weak self] in
-            await self?.performAIAnalysis(level: level)
+            await self?.performAIAnalysis(level: level, free: free)
         }
     }
 
@@ -1411,9 +1498,13 @@ final class AppModel {
 
     /// The consent sheet's yes: on, and (from the Storage button) the analysis that was asked for.
     func acceptAIConsent(analyze: Bool) {
-        aiEnabled = true
+        if isPro {
+            aiEnabled = true
+            Task { await refreshAICredits(force: true) }
+        } else {
+            aiFreeAgreed = true
+        }
         sheet = nil
-        Task { await refreshAICredits(force: true) }
         guard analyze else { return }
         // Let the sheet finish closing first: the results open the detail sheet.
         Task { @MainActor [weak self] in
@@ -1431,7 +1522,9 @@ final class AppModel {
         }
     }
 
-    private func performAIAnalysis(level: AILevel) async {
+    /// `free`: this Mac's one analysis without Pro (no license key, no credits, always Quick).
+    private func performAIAnalysis(level: AILevel, free: Bool) async {
+        let kept = free ? Self.aiFreeKept : Self.aiNotCharged
         // 1. Something to go on: a scan, when there's none yet.
         if report == nil {
             aiStartedScan = true
@@ -1441,7 +1534,7 @@ final class AppModel {
             if Task.isCancelled { aiPhase = .idle; return }
         }
         guard let base = report else {
-            aiPhase = .failed("Kipple couldn't finish looking at your Mac, so there was nothing to analyze. Nothing was charged.")
+            aiPhase = .failed("Kipple couldn't finish looking at your Mac, so there was nothing to analyze. \(kept)")
             return
         }
 
@@ -1472,7 +1565,7 @@ final class AppModel {
                 poller.cancel()
                 unknownPhase = unknownFolders.isEmpty ? .idle : .done
                 if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
-                aiPhase = .failed("Kipple couldn't look through your folders this time. Nothing was charged. Try again in a moment.")
+                aiPhase = .failed("Kipple couldn't look through your folders this time. \(kept) Try again in a moment.")
                 return
             }
             // The list on screen is what AI is asked about.
@@ -1483,7 +1576,7 @@ final class AppModel {
         // Wallets, password managers, mail and messengers: AI never hears about those, not even their names.
         let candidates = listed.filter { PrivatePlaces.name(for: $0.url) == nil }
         guard !candidates.isEmpty else {
-            let note = !listed.isEmpty ? Self.aiOnlyPrivate : fullDiskAccess ? Self.aiNothingToAnalyze : Self.aiNothingWithoutAccess
+            let note = (!listed.isEmpty ? Self.aiOnlyPrivate : fullDiskAccess ? Self.aiNothingToAnalyze : Self.aiNothingWithoutAccess) + " " + kept
             aiPhase = .done
             aiNote = note
             AccessibilityNotification.Announcement(note).post()
@@ -1491,7 +1584,7 @@ final class AppModel {
         }
         // Their own key is switched on but gone (removed from the Keychain, or it couldn't be read): never quietly
         // use credits instead.
-        if aiUseOwnKey && loadOwnKey() == nil {
+        if !free && aiUseOwnKey && loadOwnKey() == nil {
             loadOwnKeyHint()
             aiPhase = .failed(Self.aiOwnKeyMissing)
             return
@@ -1510,14 +1603,17 @@ final class AppModel {
         if Task.isCancelled { aiPhase = .idle; return }
         // With the user's own key, the descriptions go straight to Anthropic and no credits are used (Pro was
         // checked above, on this Mac, like every Pro feature). Otherwise through the license server, with credits.
-        let ownKey = aiUseOwnKey ? loadOwnKey() : nil
+        // The free one needs no license: the server knows this Mac by its scrambled ID.
+        let ownKey = aiUseOwnKey && !free ? loadOwnKey() : nil
         let rememberedKey: String?
-        if let override = aiKeyOverride {
+        if free {
+            rememberedKey = nil
+        } else if let override = aiKeyOverride {
             rememberedKey = override
         } else {
             rememberedKey = await license.rememberedKey()
         }
-        if ownKey == nil && rememberedKey == nil {
+        if !free && ownKey == nil && rememberedKey == nil {
             aiPhase = .failed(AIAnalysisError.notPro.errorDescription ?? "AI analysis needs Kipple Pro on this Mac.")
             return
         }
@@ -1530,10 +1626,28 @@ final class AppModel {
         AccessibilityNotification.Announcement("Asking AI about \(digests.count) folder\(digests.count == 1 ? "" : "s").").post()
         let answer: AIAnalysisOutcome
         do {
-            // Anthropic gets neither the license key nor this Mac's ID: those are only for Kipple's server.
-            answer = try await analyzer.analyze(key: ownKey == nil ? (rememberedKey ?? "") : "",
-                                                machine: ownKey == nil ? MachineID.hashed : "", level: level, digests: digests)
+            if free {
+                guard let freeAnalyzer = analyzer as? any AIFreeAnalyzing else { throw AIAnalysisError.notConfigured }
+                answer = try await freeAnalyzer.analyzeFree(machine: MachineID.hashed, digests: digests)
+            } else {
+                // Anthropic gets neither the license key nor this Mac's ID: those are only for Kipple's server.
+                answer = try await analyzer.analyze(key: ownKey == nil ? (rememberedKey ?? "") : "",
+                                                    machine: ownKey == nil ? MachineID.hashed : "", level: level, digests: digests)
+            }
         } catch let error as AIAnalysisError {
+            if free {
+                aiTask = nil
+                // Used before (Kipple was reinstalled, say): the server remembers this Mac.
+                if case .freeUsed = error { aiFreeUsed = true }
+                if Task.isCancelled { aiPhase = .idle; return }
+                if case .freeUsed = error, sheet == nil {
+                    aiPhase = .idle
+                    needPro(Self.aiProReason) { [weak self] in self?.runAIAnalysis(level: level) }
+                } else {
+                    aiPhase = .failed(error.freeDescription)
+                }
+                return
+            }
             if case .noCredits(let credits) = error {
                 // Not enough left for this level: nothing was charged. The sheet offers the ways on.
                 setAICredits(credits)
@@ -1553,12 +1667,14 @@ final class AppModel {
             return
         } catch {
             if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
-            aiPhase = .failed("AI analysis didn't work this time. Nothing was charged. Try again in a moment.")
+            aiPhase = .failed("AI analysis didn't work this time. \(kept) Try again in a moment.")
             return
         }
         if let credits = answer.credits { setAICredits(credits) }
-        aiLastRun = AIRunCost(charged: answer.charged, remaining: ownKey == nil ? (answer.credits?.remaining ?? aiCredits?.remaining) : nil,
-                              ownKey: ownKey != nil)
+        if free { aiFreeUsed = true }
+        aiLastRun = AIRunCost(charged: answer.charged,
+                              remaining: ownKey == nil && !free ? (answer.credits?.remaining ?? aiCredits?.remaining) : nil,
+                              ownKey: ownKey != nil, free: free)
 
         // 5. The safety rules (what may become removable), then 6. into the list, the jar and the path guard.
         var verdicts = answer.verdicts.map(\.withoutInstructions)
@@ -1590,6 +1706,7 @@ final class AppModel {
         AccessibilityNotification.Announcement("AI analysis done."
             + (removable.map { " \($0.totalBytes.byteString) may be yours to remove." } ?? "")).post()
         if sheet == nil {
+            aiFreeJustAnswered = free
             if removable != nil {
                 sheet = .detail(AIFindings.reviewCulpritID)
             } else if result(id: AIFindings.keepCulpritID) != nil {
@@ -1873,7 +1990,7 @@ final class AppModel {
     /// Call after loadPreview. Nothing is saved and nothing goes online (the Keychain isn't read either).
     func previewAI(enabled: Bool, credits: AICredits?, level: AILevel = .quick, ownKeyHint: String? = nil,
                    ownKeyStatus: OwnKeyStatus = .unknown, useOwnKey: Bool = false, lastRun: AIRunCost? = nil,
-                   phase: AIPhase = .idle, note: String? = nil,
+                   phase: AIPhase = .idle, note: String? = nil, freeUsed: Bool = false,
                    results: [CulpritResult] = [], info: [String: AIItemInfo] = [:], analyzedAt: Date? = nil) {
         isPreview = true
         aiEnabled = enabled
@@ -1885,12 +2002,19 @@ final class AppModel {
         aiLastRun = lastRun
         aiPhase = phase
         aiNote = note
+        aiFreeUsed = freeUsed
         aiItemInfo = info
         aiAnalyzedAt = analyzedAt
         guard !results.isEmpty, let report else { return }
         let merged = merging(results, into: report)
         self.report = merged
         jar.load(report: merged, disk: disk, animated: false, force: true)
+    }
+
+    /// The buy window as it opens with a number of their own.
+    func previewPitch(_ pitch: ProPitch?, reason: String? = nil) {
+        proPitch = pitch
+        proReason = reason
     }
 
     /// A balance the server would have given (flow tests: what the model starts from). Nothing is saved.

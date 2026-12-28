@@ -43,12 +43,12 @@ jobs:
           git diff --exit-code server/license/ai-prompt.json || { echo "::error::Run scripts/build-ai-prompt.sh and commit server/license/ai-prompt.json"; exit 1; }
           git ls-files --error-unmatch server/license/ai-prompt.json > /dev/null || { echo "::error::Commit server/license/ai-prompt.json"; exit 1; }
 
-      - name: Server tests (license and support Workers, Whop, email and Claude faked)
+      - name: Server tests (license, support and admin Workers; Whop, email and Claude faked)
         id: license
         run: |
           set -o pipefail
           npm ci --prefix server/license
-          node --test server/license/worker.test.mjs server/license/keymail.test.mjs server/license/inside.test.mjs server/license/ai.test.mjs server/support/worker.test.mjs 2>&1 | tee ci-out/license.log
+          node --test server/license/worker.test.mjs server/license/keymail.test.mjs server/license/inside.test.mjs server/license/ai.test.mjs server/support/worker.test.mjs server/admin/worker.test.mjs server/admin/stats.test.mjs 2>&1 | tee ci-out/license.log
 
       - name: Unit tests (KippleCore)
         id: tests

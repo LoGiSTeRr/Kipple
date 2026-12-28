@@ -87,13 +87,15 @@ If any box stays empty, don't announce: tell Claude what happened.
 
 The early version 0.9.1 has the button already. Tick these before tagging 1.0 (docs/ai-analysis.md › Owner setup).
 
-- [ ] **Connect AI.** On the Anthropic account (platform.claude.com) buy credit, set a monthly spend limit and create an
+- [x] **Connect AI.** (On since Dec 28, 2026.) On the Anthropic account (platform.claude.com) buy credit, set a monthly spend limit and create an
       API key. Then, on the PC, in `server/license`: `npm ci`, `npm run connect-ai`, and paste the key. It checks both
       levels with the real model (no folder that has to be kept may be called removable), puts the server online, stores
       the key as a Cloudflare secret and asks the server whether it's ready. If a check fails, nothing online changes.
       It also prints what a run really costs in credits; if that's far from 1 (Quick) or 13 (Deep), change the
       estimates (docs/ai-analysis.md › Server). Until it's done, the app says AI analysis isn't available yet and
       licenses work as before.
+- [x] **Analytics.** kippleclean.app/admin (`server/admin`), live since Dec 28, 2026. Links in launch posts get
+      `?utm_source=...&utm_campaign=launch`, so the dashboard shows which post brought whom.
 - [ ] **Credit packs in Whop.** The product is made ("Kipple Credit Pack (300 credits)", $5); its ID is in
       `server/license/wrangler.toml` (`WHOP_CREDITS_PRODUCT_ID`), its checkout link in `Kipple/Info.plist`
       (`KippleCreditsPurchaseURL`). Left to do: check that license keys are on for it, buy one yourself and redeem it. The packs stay off the website.

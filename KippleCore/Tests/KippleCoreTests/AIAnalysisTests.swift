@@ -641,6 +641,92 @@ final class AIAnalysisClientTests: XCTestCase {
         XCTAssertEqual(left, [])
     }
 
+    // MARK: The free analysis (no license)
+
+    private let freeAnswer = #"{"ok":true,"model":"claude-haiku-5-5","verdicts":[{"id":"c1","title":"Render bundles","whatItIs":"Copies.","verdict":"rebuildable","confidence":"high"}]}"#
+
+    func testTheFreeAnalysisSendsNoKeyAndNoLevel() async throws {
+        let fake = AIFakeTransport([(200, freeAnswer)])
+        let outcome = try await AIAnalysisClient(endpoint: server, transport: fake, appVersion: "0.9.4")
+            .analyzeFree(machine: machine, digests: [digest()])
+        XCTAssertEqual(outcome.verdicts.map(\.id), ["c1"])
+        XCTAssertNil(outcome.credits)
+        XCTAssertEqual(outcome.charged, 0)
+        XCTAssertEqual(outcome.model, "claude-haiku-5-5")
+        XCTAssertEqual(outcome.missing, [])
+        let requests = await fake.requests
+        XCTAssertEqual(requests.map { $0.url.absoluteString }, ["https://license.test/v1/ai/free"])
+        let body = try json(try XCTUnwrap(requests.first?.body))
+        XCTAssertEqual(Set(body.keys), ["machine", "appVersion", "request", "digests"])
+        XCTAssertEqual(body["machine"] as? String, machine)
+    }
+
+    func testTheFreeAnalysisIsThereOnce() async {
+        let cases: [((Int, String), AIAnalysisError)] = [
+            ((402, #"{"ok":false,"reason":"free_used"}"#), .freeUsed),
+            ((429, #"{"ok":false,"reason":"slow_down"}"#), .tooBusy),
+            ((503, #"{"ok":false,"reason":"not_configured"}"#), .notConfigured),
+            ((404, #"{"ok":false,"reason":"not_found"}"#), .notConfigured),   // a server from before it existed
+            ((200, #"{"ok":true}"#), .server),   // no answers: not a real answer
+        ]
+        for (reply, expected) in cases {
+            let client = AIAnalysisClient(endpoint: server, transport: AIFakeTransport([reply]))
+            await assertAIError(expected, "\(reply)") {
+                _ = try await client.analyzeFree(machine: machine, digests: [digest()])
+            }
+        }
+        await assertAIError(.nothingToAnalyze) {
+            _ = try await AIAnalysisClient(endpoint: server, transport: AIFakeTransport([])).analyzeFree(machine: machine, digests: [])
+        }
+    }
+
+    func testALostFreeAnswerComesBackWithoutAKey() async throws {
+        let fake = AIFlakyTransport([(200, #"{"ok":true,"verd"#), (200, #"{"ok":true,"returned":1}"#)])
+        let client = AIAnalysisClient(endpoint: server, transport: fake)
+        await assertAIError(.server) {
+            _ = try await client.analyzeFree(machine: machine, digests: [digest()])
+        }
+        await client.waitForGivingBack()
+        let paths = await fake.paths()
+        XCTAssertEqual(paths, ["/v1/ai/free", "/v1/ai/cancel"])
+        let ids = try await fake.requestIDs()
+        XCTAssertEqual(Set(ids).count, 1, "the very analysis that was asked for")
+        let asked = await fake.asked
+        let body = try json(try XCTUnwrap(asked.last?.body))
+        XCTAssertEqual(Set(body.keys), ["machine", "request"])
+        let left = await client.unanswered
+        XCTAssertEqual(left, [])
+    }
+
+    /// A paid answer that got lost can only be given back with its license key: a free analysis leaves it waiting.
+    func testAFreeAnalysisLeavesALostPaidOneForLater() async throws {
+        let place = "kipple.tests.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removeObject(forKey: place) }
+        let client = AIAnalysisClient(endpoint: server, transport: AIFlakyTransport([]), lostKey: place)
+        await assertAIError(.network) {
+            _ = try await client.analyze(key: key, machine: machine, level: .quick, digests: [digest()])
+        }
+        await client.waitForGivingBack()
+        let online = AIFlakyTransport([(200, freeAnswer), (200, #"{"ok":true}"#), (200, #"{"ok":true,"credits":\#(creditsJSON)}"#)])
+        let later = AIAnalysisClient(endpoint: server, transport: online, lostKey: place)
+        _ = try await later.analyzeFree(machine: machine, digests: [digest()])
+        let waiting = await later.unanswered
+        XCTAssertEqual(waiting.count, 1)
+        _ = try await later.status(key: key, machine: machine)
+        let paths = await online.paths()
+        XCTAssertEqual(paths, ["/v1/ai/free", "/v1/ai/cancel", "/v1/ai/credits"])
+        let left = await later.unanswered
+        XCTAssertEqual(left, [])
+    }
+
+    func testFreeFailuresNeverTalkAboutCredits() {
+        for error in [AIAnalysisError.notConfigured, .refused, .network, .server, .nothingToAnalyze, .tooBusy, .notThisMac] {
+            XCTAssertTrue(error.freeDescription.contains("Your free analysis is still there."), "\(error)")
+            XCTAssertFalse(error.freeDescription.localizedCaseInsensitiveContains("credit"), "\(error)")
+        }
+        XCTAssertEqual(AIAnalysisError.freeUsed.freeDescription, AIAnalysisError.freeUsed.errorDescription)
+    }
+
     // MARK: Redeem
 
     func testRedeemingAPackAddsItsCredits() async throws {
@@ -730,7 +816,7 @@ final class AIAnalysisClientTests: XCTestCase {
                        "Your Anthropic account is out of credit. Add some at console.anthropic.com, or use Kipple's AI credits.")
         let all: [AIAnalysisError] = [.notPro, .notConfigured, .unknownKey, .inactive, .notThisMac, .noCredits(out),
                                       .noCredits(some), .refused, .network, .server, .nothingToAnalyze, .tooBusy,
-                                      .unknownCode, .codeUsed, .ownKeyInvalid, .ownKeyNoBalance, .ownKeyRateLimited]
+                                      .freeUsed, .unknownCode, .codeUsed, .ownKeyInvalid, .ownKeyNoBalance, .ownKeyRateLimited]
         for error in all {
             let text = error.errorDescription ?? ""
             XCTAssertFalse(text.isEmpty, "\(error)")

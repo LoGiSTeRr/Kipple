@@ -1356,3 +1356,137 @@ test("the eval's labelled folders are valid digests that fit in one request", ()
   const body = JSON.stringify({ key: KEY, machine: MACHINE, appVersion: "1.1.0", level: "quick", digests });
   assert.ok(new TextEncoder().encode(body).length <= 64 * 1024);
 });
+
+// ---- One free analysis for every Mac ----
+
+const FREE = `free:${MACHINE}`;
+const FREE_TODAY = "free today";
+const FREE_REQUEST = "11111111-2222-3333-4444-555555555555";
+const tryFree = (env, { digests = [digest()], ...extra } = {}, headers) =>
+  call("/v1/ai/free", { machine: MACHINE, appVersion: "1.0.0", digests, ...extra }, env, headers);
+const giveBackFree = (env, request = FREE_REQUEST) => call("/v1/ai/cancel", { machine: MACHINE, request }, env);
+
+test("free: a Mac without a license gets one Quick analysis, and Whop never hears of it", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream();
+  const env = makeEnv();
+  const res = await tryFree(env);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, verdicts: [verdict()], model: "claude-haiku-5-5" }, "no credits: there are none");
+  await settled();
+  assert.equal(calls.whop.length, 0);
+  assert.equal(calls.claude[0].body.model, "claude-haiku-5-5");
+  assert.deepEqual(env.AI_LEDGER.state(FREE).history.map(({ id, ...h }) => h), [{ at: NOW, what: "free", credits: -1 }]);
+  assert.equal(env.AI_LEDGER.state(LEDGER), null, "no license's credits are touched");
+
+  const again = await tryFree(env);
+  assert.equal(again.status, 402);
+  assert.deepEqual(await again.json(), { ok: false, reason: "free_used" });
+  assert.equal(calls.claude.length, 1, "the second one never reaches Claude");
+});
+
+test("free: another Mac has its own; a level in the body doesn't get Deep", async () => {
+  const calls = fakeUpstream();
+  const env = makeEnv();
+  assert.equal((await tryFree(env, { level: "deep" })).status, 200);
+  assert.equal((await tryFree(env, { machine: OTHER })).status, 200);
+  assert.deepEqual(calls.claude.map((c) => c.body.model), ["claude-haiku-5-5", "claude-haiku-5-5"]);
+});
+
+test("free: no answer doesn't use it up", async () => {
+  for (const claude of [refusal(), { status: 529, body: { type: "error", error: { type: "overloaded_error", message: "x" } } }]) {
+    fakeUpstream({ claude });
+    const env = makeEnv();
+    assert.ok((await tryFree(env)).status >= 422);
+    fakeUpstream();
+    assert.equal((await tryFree(env)).status, 200);
+  }
+});
+
+test("free: two at the same moment from one Mac are one", async () => {
+  const calls = fakeUpstream();
+  const env = makeEnv();
+  const statuses = (await Promise.all([tryFree(env), tryFree(env)])).map((r) => r.status).sort();
+  assert.deepEqual(statuses, [200, 402]);
+  assert.equal(calls.claude.length, 1);
+});
+
+test("free: an answer that got lost gives it back, once", async () => {
+  fakeUpstream();
+  const env = makeEnv();
+  assert.equal((await tryFree(env, { request: FREE_REQUEST })).status, 200);
+  const back = await giveBackFree(env);
+  assert.equal(back.status, 200);
+  assert.deepEqual(await back.json(), { ok: true, returned: 1 });
+  const second = FREE_REQUEST.replaceAll("1", "9");
+  assert.equal((await tryFree(env, { request: second })).status, 200);
+  assert.deepEqual(await (await giveBackFree(env, second)).json(), { ok: true, returned: 0 }, "it's no way to analyze for free forever");
+  assert.equal((await tryFree(env)).status, 402);
+});
+
+test("free: all of them together have a budget of their own, and customers never notice", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream();
+  const env = makeEnv({ AI_LEDGER: fakeLedgers({ [FREE_TODAY]: { ...day(900), cents: 500 }, [TODAY]: { ...day(900), cents: 500 } }) });
+  const res = await tryFree(env);
+  assert.equal(res.status, 429);
+  assert.equal(calls.claude.length, 0);
+  assert.equal((await analyze(env)).status, 200, "a customer's analysis still runs");
+  await settled();
+  assert.equal(env.AI_LEDGER.state(FREE_TODAY).cents, 500, "and isn't counted as a free one");
+  assert.ok(env.AI_LEDGER.state(TODAY).cents > 500);
+  assert.equal(env.AI_LEDGER.state(FREE), null, "the Mac still has its free one tomorrow");
+});
+
+test("free: what it cost counts as free and in the day's total; the day's total stops it too", async (t) => {
+  freeze(t);
+  fakeUpstream();
+  const env = makeEnv();
+  await tryFree(env);
+  await settled();
+  assert.ok(env.AI_LEDGER.state(FREE_TODAY).cents > 0);
+  assert.equal(env.AI_LEDGER.state(FREE_TODAY).cents, env.AI_LEDGER.state(TODAY).cents);
+  const full = makeEnv({ AI_LEDGER: fakeLedgers({ [TODAY]: { ...day(9), cents: 2500 } }) });
+  assert.equal((await tryFree(full)).status, 429);
+});
+
+test("free: a Mac whose analyses keep failing stops at five a day", async (t) => {
+  freeze(t);
+  const calls = fakeUpstream({ claude: refusal() });
+  const env = makeEnv();
+  for (let i = 0; i < 7; i++) await tryFree(env);
+  assert.equal(calls.claude.length, 5);
+});
+
+test("free: one address can't take everybody's", async () => {
+  const calls = fakeUpstream();
+  const env = makeEnv();
+  let refused = 0;
+  for (let i = 0; i < 12; i++) {
+    const machine = i.toString(16).padStart(64, "0");
+    if ((await tryFree(env, { machine }, { "CF-Connecting-IP": "203.0.113.77" })).status === 429) refused++;
+  }
+  assert.equal(refused, 2);
+  assert.equal(calls.claude.length, 10);
+});
+
+test("free: switched off, or without the AI key, it says so; the pause covers it too", async () => {
+  const calls = fakeUpstream();
+  assert.equal((await tryFree(makeEnv({ AI_FREE_ANALYSES: "0" }))).status, 503);
+  assert.equal((await tryFree(makeEnv({ ANTHROPIC_API_KEY: "" }))).status, 503);
+  assert.equal((await tryFree(makeEnv({ AI_PAUSED: "1" }))).status, 429);
+  assert.equal((await tryFree(makeEnv({ WHOP_API_KEY: "" }))).status, 200, "it doesn't need Whop");
+  assert.equal(calls.claude.length, 1);
+});
+
+test("free: the same checks as for customers; without a key nothing else works", async () => {
+  const calls = fakeUpstream();
+  const env = makeEnv();
+  for (const body of [{ digests: [] }, { digests: [digest("x")] }, { machine: "abc" }, { request: "short" }, { digests: Array.from({ length: 21 }, (_, i) => digest(`c${i}`)) }]) {
+    assert.equal((await tryFree(env, body)).status, 400);
+  }
+  for (const path of ["/v1/ai/analyze", "/v1/ai/credits", "/v1/ai/redeem"]) {
+    assert.equal((await call(path, { machine: MACHINE, level: "quick", digests: [digest()], code: CODE }, env)).status, 400);
+  }
+  assert.equal(calls.claude.length, 0);
+});

@@ -35,6 +35,7 @@
     .legal a { color: var(--accent); }
     .legal .box { background: var(--card); border: 1px solid rgba(66, 48, 20, 0.1); border-radius: 14px; padding: 18px 20px; margin: 18px 0; }
   </style>
+  <script src="/count.js" defer></script>
 </head>
 <body>
 <main class="legal">
@@ -46,8 +47,8 @@
   <div class="box">
     <p><b>In short:</b> Kipple looks at your disk and reads your files on your Mac, with Apple's own on-device tools.
     It has no account and no tracking. It goes online for four things only: checking your license, checking for
-    updates, sending a message when you write to Daniel, and <a href="#ai-analysis">AI analysis</a>, a Kipple Pro
-    feature that is off until you turn it on. AI analysis sends a short description of your biggest unknown folders,
+    updates, sending a message when you write to Daniel, and <a href="#ai-analysis">AI analysis</a>, which
+    sends nothing until you've seen what it sends and said yes. AI analysis sends a short description of your biggest unknown folders,
     never what's in your files.</p>
   </div>
 
@@ -86,16 +87,17 @@
       <a href="https://resend.com">Resend</a>. Nothing about your files is sent unless it's in your message: "Tell
       Daniel about it" after a clean starts a message with the names of the items that stayed, which you can edit or
       delete before sending. Email hello@kippleclean.app and we'll delete a conversation.</li>
-    <li><b>AI analysis, if you turn it on.</b> Only when you press <b>AI analysis</b>: a short description of up to 20
+    <li><b>AI analysis, if you say yes to it.</b> Only when you press <b>AI analysis</b>: a short description of up to 20
       big folders, never what's in your files. The details are in the next section.</li>
   </ul>
   <p>That's all. Kipple has no analytics, no crash reporting service and no advertising.</p>
 
   <h2 id="ai-analysis">AI analysis</h2>
-  <p>AI analysis is part of Kipple Pro. For the big folders Kipple doesn't recognise, it asks an AI what each one is,
-    whether it comes back by itself and whether it's safe to remove. It's off until you turn it on: the first time
-    you press <b>AI analysis</b>, Kipple shows exactly what it will send and asks. After that it sends folder
-    descriptions only when you press the button. While it's on, Kipple also asks the license server about once a day
+  <p>AI analysis is part of Kipple Pro, and from Kipple 0.9.4 on every Mac can try it once for free. For the big
+    folders Kipple doesn't recognise, it asks an AI what each one is, whether it comes back by itself and whether it's
+    safe to remove. It's off until you say yes: the first time you press <b>AI analysis</b>, Kipple shows exactly what
+    it will send and asks. After that it sends folder descriptions only when you press the button. With Pro, while
+    it's on, Kipple also asks the license server about once a day
     how many AI credits are left, with your license key and your Mac's anonymous ID only, so the button can show the
     number.</p>
   <ul>
@@ -106,7 +108,8 @@
       <code>package.json</code> or <code>.git</code>) sit in it or above it. For a group of look-alike folders, it
       also sends their shared name pattern and how many there are, and for each folder whether it's in cloud
       storage. With it go your license key, the same anonymous ID for your Mac that license checks use, and Kipple's
-      version number, so the server can check that this Mac has Pro.</li>
+      version number, so the server can check that this Mac has Pro. The free analysis sends no license key: only
+      the anonymous ID and the version number, so each Mac gets one.</li>
     <li><b>What's never sent.</b> What's inside your files. Anything from the places Kipple never touches (your
       Photos library, Mail, Messages, Keychains and the like): folders there aren't even described. Your email
       address, and your Mac's hardware ID.</li>
@@ -119,7 +122,8 @@
       models on them</a>.</li>
     <li><b>What's kept.</b> The license server keeps only what your license's AI credits need: how many were used and
       bought, the last 20 changes with their time, how many analyses ran today (there's a daily limit), and which
-      credit codes were redeemed. It never logs the descriptions or the answers. The answers are saved on your
+      credit codes were redeemed. For a free analysis it keeps your Mac's anonymous ID and when the analysis ran, so
+      it counts once. It never logs the descriptions or the answers. The answers are saved on your
       Mac (see above).</li>
     <li><b>With your own Anthropic API key.</b> If you add one in Settings, the descriptions go from your Mac straight
       to Anthropic, under your own Anthropic account and its terms, and Kipple's license server isn't involved in the
@@ -137,8 +141,19 @@
     sell them.</p>
 
   <h2>This website</h2>
-  <p>The site has no trackers, analytics or cookies. Like every website, it's served by a hosting provider that may
-    keep standard, short-lived server logs (such as IP addresses) for security.</p>
+  <p>The site has no cookies, no ads and no outside trackers. We count visits ourselves, on our own server (on
+    Cloudflare), to see which pages help and where visitors come from.</p>
+  <ul>
+    <li><b>What's counted.</b> The pages you open and for how long, the site you came from, your country and city, your
+      browser and kind of device, and whether you played the demo, downloaded Kipple, went to the checkout or bought
+      it. Nothing is stored on your computer for it.</li>
+    <li><b>What isn't kept.</b> Your IP address. It's used for a moment, to find the city and to make a random-looking
+      number that tells visitors apart. The secret behind that number changes every day and is deleted the next, so
+      we can't recognise you on another day. The counts aren't tied to your name, email or license.</li>
+    <li><b>How long.</b> The counts are deleted after two years. We don't sell or share them.</li>
+  </ul>
+  <p>Like every website, it's served by a hosting provider that may keep standard, short-lived server logs (such as IP
+    addresses) for security.</p>
 
   <h2>Your choices</h2>
   <ul>

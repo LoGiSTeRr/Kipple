@@ -75,7 +75,7 @@
 <h2 id="folders">What if it's many small files?</h2>
 <p>Then no search for large files will ever show it. Scanned papers, a year of voice messages, or the folders of a programming project: each file is small, and together they're gigabytes. Look at folders instead:</p>
 <pre><code>du -hd 1 ~ 2>/dev/null | sort -rh | head -15</code></pre>
-<p>It lists the 15 biggest folders in your home folder. It took 25 seconds here. Take the biggest and look inside it, with its name in place of the <code>~</code>, such as <code>~/Documents</code>. In our test that's how 2,000 scans turned up, 1.9 GB in one folder.</p>
+<p>It lists the 15 biggest folders in your home folder. It took 25 seconds here. Take the biggest and look inside it, with its name in place of the <code>~</code>, such as <code>~/Documents</code>. In our test that's how 2,000 scans turned up, 1.9 GB in one folder. If you'd rather see it as a picture, <a href="/guides/best-disk-space-analyzer-mac">a disk space analyzer draws your folders by size</a>.</p>
 
 <h2 id="wrong">Why is the size sometimes wrong?</h2>
 <p>Because some files are mostly empty. A virtual computer, or Docker, keeps its disk in one file and reserves room it doesn't use yet. We made such a disk with room for 20 GB. Finder showed 20 GB. It took up 16 KB.</p>

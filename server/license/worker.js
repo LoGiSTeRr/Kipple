@@ -10,6 +10,7 @@
 // POST /v1/ai/credits, /v1/ai/analyze, /v1/ai/redeem
 //                                        AI analysis of folders Kipple doesn't recognise, paid with AI credits (ai.js,
 //                                        ledger.js)
+// POST /v1/ai/free                       the one analysis every Mac may try without Pro (no key)
 //
 // `machine` is a SHA-256 hash of the Mac's hardware UUID (the app hashes it; the UUID itself never
 // leaves the Mac). A key is bound to the first Mac that activates it (the first three on the family plan),

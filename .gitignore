@@ -32,3 +32,7 @@ xcuserdata/
 .dev.vars*
 support-token
 *.env
+
+# Cloudflare and npm
+.wrangler/
+node_modules/

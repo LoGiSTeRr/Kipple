@@ -36,6 +36,8 @@ WHOP_CREDITS_PRODUCT_ID = "prod_0cUhAg3JbPnWo"   # Kipple Credit Pack on whop.co
 #   AI_PACK_CREDITS = "300"       credits one pack adds
 #   AI_DAILY_LIMIT = "30"         analyses per license per UTC day (then 429 slow_down)
 #   AI_DAILY_BUDGET = "25"        dollars all analyses together may cost per UTC day (then 429, and a mail to FOUNDER_EMAIL)
+#   AI_FREE_ANALYSES = "1"        Quick analyses a Mac without Pro may try (0 switches them off)
+#   AI_FREE_DAILY_BUDGET = "5"    dollars all free ones together may cost per UTC day, inside AI_DAILY_BUDGET
 #   AI_PAUSED = "1"               switches only the AI off, licenses keep working
 #   AI_QUICK_MODEL = "claude-haiku-5-5"   AI_QUICK_EFFORT = "low"      AI_QUICK_ESTIMATE = "1"   AI_QUICK_RESERVE = "3"
 #   AI_DEEP_MODEL = "claude-opus-5-5"     AI_DEEP_EFFORT = "medium"    AI_DEEP_ESTIMATE = "13"   AI_DEEP_RESERVE = "40"

@@ -184,6 +184,8 @@ public enum AIAnalysisError: LocalizedError, Sendable, Equatable {
     case notThisMac
     /// Not enough credits left for this level (the balance comes along).
     case noCredits(AICredits)
+    /// Without Pro: this Mac has had its free analysis.
+    case freeUsed
     /// The AI declined to answer. Nothing was charged.
     case refused
     case network
@@ -219,6 +221,8 @@ public enum AIAnalysisError: LocalizedError, Sendable, Equatable {
             credits.remaining > 0
                 ? "You have \(credits.remaining == 1 ? "1 AI credit" : "\(credits.remaining) AI credits") left, not enough for this analysis. Buy more, use your own Anthropic key, or keep going without AI — scans and cleaning stay free."
                 : "You've used your AI credits. Buy more, use your own Anthropic key, or keep going without AI — scans and cleaning stay free."
+        case .freeUsed:
+            "This Mac has had its free AI analysis. Kipple Pro includes 300 AI credits for more."
         case .refused:
             "The AI couldn't look at these folders this time. No credits were used."
         case .network:
@@ -239,6 +243,22 @@ public enum AIAnalysisError: LocalizedError, Sendable, Equatable {
             "Your Anthropic account is out of credit. Add some at console.anthropic.com, or use Kipple's AI credits."
         case .ownKeyRateLimited:
             "Anthropic is limiting requests for your API key right now. Wait a minute, then try again."
+        }
+    }
+}
+
+extension AIAnalysisError {
+    /// What to say when the free analysis didn't work: there are no credits to talk about, only whether it's still there.
+    public var freeDescription: String {
+        let kept = "Your free analysis is still there."
+        switch self {
+        case .notConfigured: return "AI analysis isn't available right now. Try again later. \(kept)"
+        case .refused: return "The AI couldn't look at these folders this time. \(kept)"
+        case .network: return "Couldn't connect for AI analysis. Check that you're online, then try again. \(kept)"
+        case .nothingToAnalyze: return "Kipple already knows everything big on this Mac, so there's nothing for AI analysis to look at. \(kept)"
+        case .tooBusy: return "AI analysis is busy right now. Wait a while, then try again. \(kept)"
+        case .freeUsed: return errorDescription ?? ""
+        default: return "AI analysis is having trouble right now. Try again in a few minutes. \(kept)"
         }
     }
 }

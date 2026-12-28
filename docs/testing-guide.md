@@ -39,6 +39,15 @@ ask for Full Disk Access again after each new test build.
 4. **Sort**. Then **Undo** in the header. Did every file go back under its old name?
 5. Try **Duplicates** and **History**.
 
+**The free parts (no key needed, in the download from the website)**
+
+1. On **Storage**, press **AI analysis** ("The first one is free"). A sheet says what is sent. Press **Analyze for Free**.
+2. Do the answers make sense for folders you know? Is anything called safe to remove that you'd miss?
+3. Close the answers: the buy window opens once, with the amount AI found. **Not now** closes it for good.
+4. Press **AI analysis** again: it has a lock now and leads to Kipple Pro.
+5. In **Tidy**, the button says "Sort 10 files free" (or fewer, if there are fewer). Sort, look at the result, then
+   **Undo**: the files are back, and so are the free ones.
+
 **AI analysis (Pro, needs a real Pro key)**
 
 AI analysis asks an AI about the big folders Kipple doesn't recognise. It goes through Kipple's license server,

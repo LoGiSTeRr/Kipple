@@ -73,7 +73,7 @@ Push to GitHub. `.github/workflows/ci.yml` runs on a macOS runner for every push
 5. **Screenshots:** a Debug build renders every screen with realistic sample data, light and dark (`KIPPLE_RENDER_SCREENSHOTS`)
 6. **Launch smoke test:** starts the app fresh and fails if it crashes or uses CPU while idle (catches SwiftUI update loops)
 7. **Real-disk scan:** scans the runner's Mac read-only and reports every culprit, size and timing (`KIPPLE_SCAN_BENCHMARK`)
-8. Runs `scripts/verify-culprits.sh` on macOS 14, 15 and 26 runners
+8. Runs `scripts/verify-culprits.sh` on macOS 15 and 26 runners
 
 Every run pushes its logs and screenshots to the **`ci-logs`** branch, so you don't need the GitHub CLI or the website:
 
@@ -87,9 +87,12 @@ git archive origin/ci-logs screenshots | tar -x -C ./ci-screens   # all screensh
 
 Culprit verification reports land on `ci-verify-macos-15` and `ci-verify-macos-26`.
 
+A run that fails after about 15 minutes with no steps and no new `ci-logs` never started: GitHub had no free Mac ("The job was not acquired by Runner"). Run it again later. An empty commit doesn't start one. `SUMMARY.md` names the commit it tested, so check that it's yours.
+
 ## Website (`site/`)
 
-Plain HTML, CSS and JavaScript. No build step, no frameworks, no trackers.
+Plain HTML, CSS and JavaScript. No build step, no frameworks, no outside trackers. `site/count.js` counts visits for
+our own dashboard at kippleclean.app/admin (`server/admin`), without cookies.
 
 - **Preview:** double-click `site/index.html`, or run `python -m http.server 8765 --directory site` and open http://127.0.0.1:8765.
 - **Try-it demo:** the "Try it right here" section is a clickable copy of the app (Make room / Make order) with sample data.

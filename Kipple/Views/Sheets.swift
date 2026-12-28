@@ -939,6 +939,21 @@ struct LicenseView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// What Free includes: a real taste of both halves, one analysis and ten sorted files.
+    private static let freeFeatures: [(String, String)] = {
+        var out = [("magnifyingglass", "See everything filling your Mac"),
+                   ("text.bubble", "Plain-English explanations")]
+        if AIServices.isOffered { out.append(("sparkles", "One AI analysis")) }
+        out += [
+            ("text.viewfinder", "Preview new names and folders"),
+            ("tray.and.arrow.down", "Sort your first \(TidyModel.freeSorts) files"),
+            ("plus.square.on.square", "Find duplicates"),
+            // With an analysis in it, "nothing leaves your Mac" would be wrong.
+            ("lock.shield", AIServices.isOffered ? "Your files stay on your Mac" : "Nothing leaves your Mac"),
+        ]
+        return out
+    }()
+
     /// What Pro adds, AI first (where this version has it).
     private static let proFeatures: [(String, String)] = {
         var out: [(String, String)] = []
@@ -967,9 +982,11 @@ struct LicenseView: View {
                     .background(Paper.accent.opacity(0.1), in: Capsule())
             }
             VStack(spacing: 5) {
-                (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
+                heading
                     .font(.serif(26)).foregroundStyle(Paper.ink)
-                Text("Looking is free. \(AIServices.isOffered ? "AI, cleaning" : "Cleaning") and tidying: $27 once, every update included.")
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                Text(subheading)
                     .font(.callout)
                     .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
@@ -978,13 +995,7 @@ struct LicenseView: View {
             .padding(.horizontal, 26)
 
             HStack(alignment: .bottom, spacing: 14) {
-                PlanCard(name: "Free", price: "$0", note: "forever", highlighted: false, features: [
-                    ("magnifyingglass", "See everything filling your Mac"),
-                    ("text.bubble", "Plain-English explanations"),
-                    ("text.viewfinder", "Preview new names and folders"),
-                    ("plus.square.on.square", "Find duplicates"),
-                    ("lock.shield", "Nothing leaves your Mac"),
-                ]) {
+                PlanCard(name: "Free", price: "$0", note: "forever", highlighted: false, features: Self.freeFeatures) {
                     Text(model.isPro ? "Included" : "Your current plan")
                         .font(.callout.weight(.medium))
                         .foregroundStyle(Paper.muted)
@@ -1107,6 +1118,29 @@ struct LicenseView: View {
         .padding(.horizontal, 24)
         .padding(.top, 22)
         .padding(.bottom, 20)
+    }
+
+    /// Right after the free analysis: what it found on this very Mac. Otherwise the promise. Once Pro is on, too.
+    private var heading: Text {
+        switch activated ? nil : model.proPitch {
+        case .ai(let bytes)?:
+            Text("AI found ") + Text(bytes.byteString).foregroundStyle(Paper.accent) + Text(" you could free up.")
+        case .cleanUp(let bytes)?:
+            Text("Kipple can free up ") + Text(bytes.byteString).foregroundStyle(Paper.accent) + Text(" right now.")
+        case nil:
+            Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place.")
+        }
+    }
+
+    private var subheading: String {
+        switch activated ? nil : model.proPitch {
+        case .ai?:
+            "With Pro, you pick what goes and Kipple moves it to the Trash, with Put Back. $27 once, every update included."
+        case .cleanUp?:
+            "All of it safe to clean, and it goes to the Trash first, with Put Back. $27 once, every update included."
+        case nil:
+            "Looking is free. \(AIServices.isOffered ? "AI, cleaning" : "Cleaning") and tidying: $27 once, every update included."
+        }
     }
 
     private func activate() {

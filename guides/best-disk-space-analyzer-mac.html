@@ -1,0 +1,79 @@
+<!--
+{
+  "title": "Best Disk Space Analyzer for Mac in 2026: 9 Compared",
+  "h1": "What's the best <span class=\"ac\">disk space analyzer for Mac?</span>",
+  "description": "GrandPerspective is the free pick, DaisyDisk the one for missing space. New in 2026: WizTree runs on the Mac. Nine tools, and where deleted files go.",
+  "cluster": "cleaners",
+  "pillar": false,
+  "order": 17,
+  "published": "2026-12-28",
+  "updated": "2026-12-28",
+  "answer": "For most people: GrandPerspective. It's free, still updated, and shows every file on your Mac as a block you can't miss. Pay $9.99 for DaisyDisk if your files add up to less than the used space, because it also shows hidden space and snapshots. Coming from Windows? WizTree has had a Mac version since September 2026. If you like the Terminal, take gdu. To find one big folder, Finder is enough.",
+  "facts": [
+    ["Best free one", "GrandPerspective 3.8.3"],
+    ["Best for missing space", "DaisyDisk 4.34.5, $9.99 once"],
+    ["New on the Mac in 2026", "WizTree, free for personal use"],
+    ["Don't install anymore", "Disk Inventory X. Its maker has stopped"]
+  ],
+  "card": "Nine tools by what they're good at, which of them skip the Trash, and two pieces of news most lists have missed: WizTree on the Mac, and the end of Disk Inventory X.",
+  "faq": [
+    { "q": "Is there a WinDirStat for Mac?", "a": "GrandPerspective is the closest: the same kind of colored mosaic, free. WizTree, which many Windows users moved to from WinDirStat, now has an official Mac version as well. Disk Inventory X, the answer you'll find in older lists, is no longer developed." },
+    { "q": "Does macOS have a disk space analyzer built in?", "a": "Half of one. <b>System Settings › General › Storage</b> shows groups such as Applications and Documents, but no folders. Finder can show folder sizes once you switch on <b>Calculate all sizes</b>. Here's <a href=\"/guides/mac-storage-full-but-cant-find-files#home\">how to sort your whole home folder that way</a>." },
+    { "q": "Why do two analyzers show different sizes?", "a": "Mostly for two reasons. Some count 1,000 bytes as a kilobyte like Finder, others 1,024, which looks about 7 percent smaller in gigabytes. And a copy made in Finder shares its space with the original, but many tools count it twice." }
+  ],
+  "related": ["daisydisk-vs-omnidisksweeper-vs-grandperspective", "find-large-files-on-mac", "mac-storage-full-but-cant-find-files", "kipple-vs-daisydisk"],
+  "checked": "We ran two of the nine: GrandPerspective 3.8.2 and OmniDiskSweeper 1.16, on a test Mac with macOS 26.7.3, on December 24, 2026. The other seven we haven't tried. Everything else here, including versions and prices, comes from each maker's own site, App Store page or manual, read on December 28, 2026.",
+  "cta": { "h": "The map says it's big. Now what?", "p": "A disk analyzer shows size. Kipple says what a folder is, whether it comes back and what you'd lose. Looking is free." }
+}
+-->
+<h2 id="pick">Which analyzer fits my case?</h2>
+<ul>
+<li><b>I want it free and simple:</b> <a href="https://grandperspectiv.sourceforge.net/">GrandPerspective</a>. The whole disk is one mosaic, and a forgotten film is a big block in it. We tried it: <a href="/guides/daisydisk-vs-omnidisksweeper-vs-grandperspective#test">it found everything we had hidden</a>, and deleting is switched off until you allow it.</li>
+<li><b>I'd rather read a list:</b> <a href="https://www.omnigroup.com/more">OmniDiskSweeper</a>, free. Biggest first, folder by folder, like Finder's columns.</li>
+<li><b>100 GB are gone and no folder explains it:</b> <a href="https://daisydiskapp.com/">DaisyDisk</a>. It takes the <a href="https://daisydiskapp.com/guide/4/en/HiddenSpace/">hidden part</a> apart and lists snapshots one by one, with their sizes.</li>
+<li><b>I know WizTree from my PC:</b> <a href="https://diskanalyzer.com/wiztreemac-vs-wiztree">WizTreeMac</a>, by the same makers. It looks the same, and a code you bought for Windows works on the Mac too.</li>
+<li><b>I live in the Terminal:</b> <a href="https://github.com/dundee/gdu">gdu</a>. More on it <a href="#terminal">below</a>, because it can do something the others can't.</li>
+<li><b>I want the map to tell me what things are:</b> <a href="https://apps.apple.com/us/app/clutterfall/id6757666681">Clutterfall</a>, for 99 cents. It draws rings and says in a sentence what each big thing is. It needs macOS 26.</li>
+</ul>
+
+<h2 id="compare">How do the nine compare?</h2>
+<p>The third column is the one to read first. Some of these skip the Trash.</p>
+<div class="gtable"><table>
+<caption>From the makers' own pages, December 28, 2026.</caption>
+<thead><tr><th>Tool</th><th>What you see</th><th>What you delete goes</th><th>Price</th><th>Needs</th></tr></thead>
+<tbody>
+<tr><th>GrandPerspective 3.8.3 <small>December 22, 2026</small></th><td>Mosaic</td><td>To the Trash, once you switch deleting on</td><td>Free, or $2.99 in the App Store</td><td>macOS 14</td></tr>
+<tr><th>OmniDiskSweeper 1.16</th><td>List in columns</td><td>To the Trash, without asking</td><td>Free</td><td>macOS 11</td></tr>
+<tr><th>DaisyDisk 4.34.5 <small>December 14, 2026</small></th><td>Rings</td><td><b>Gone for good</b> <a href="https://daisydiskapp.com/guide/4/en/DeletingFiles/">after five seconds</a></td><td>$9.99 once, five Macs</td><td>macOS 12</td></tr>
+<tr><th>WizTreeMac 1.01 <small>November 17, 2026</small></th><td>List and mosaic together</td><td>Its Mac pages don't say</td><td><a href="https://diskanalyzer.com/donate">Free at home</a>, from $25 to support it or for work</td><td>macOS 12</td></tr>
+<tr><th>gdu 6.0.0 <small>December 7, 2026</small></th><td>List in Terminal, or rings and a mosaic in your browser</td><td><kbd>D</kbd> to the Trash, <kbd>d</kbd> <b>for good</b></td><td>Free, open source</td><td>Homebrew or a download</td></tr>
+<tr><th>ncdu 2.9.2</th><td>List in Terminal</td><td><b>For good</b></td><td>Free, open source</td><td>Homebrew</td></tr>
+<tr><th>Clutterfall 1.3.4 <small>December 18, 2026</small></th><td>Rings, with explanations</td><td>To the Trash</td><td>$0.99</td><td>macOS 26</td></tr>
+<tr><th>DiskNebula 1.2.0 <small>June 9, 2026</small></th><td>Mosaic, with an AI chat</td><td>To the Trash</td><td><a href="https://apps.apple.com/us/app/disknebula/id6760475559">$7.99</a></td><td>Apple chip, macOS 26</td></tr>
+<tr><th>Nektony Disk Space Analyzer</th><td>Rings and a list</td><td>Its pages don't say. Removing needs the paid version</td><td><a href="https://apps.apple.com/us/app/disk-space-analyzer-inspector/id446243721">Free to look, with the 8 biggest items</a>. <a href="https://nektony.com/store">$19.99 once</a> for the rest, on sale until January 4</td><td>macOS 12</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="news">What do older lists get wrong?</h2>
+<p><b>WizTree is not Windows only anymore.</b> The first Mac version came out <a href="https://diskanalyzer.com/whats-new">on September 16, 2026</a>. One thing doesn't carry over: its famous speed. On Windows it reads the disk's own table of contents. A Mac disk has nothing like that to read, <a href="https://diskanalyzer.com/wiztreemac-vs-wiztree">say the makers themselves</a>. It's built to be quick on a Mac too, but don't expect the numbers from Windows.</p>
+<p><b>Disk Inventory X is over.</b> It's still in most lists, as "the free one". Its maker now writes on <a href="https://www.derlien.com/">the app's own page</a> that he won't develop it further, and links to five projects by other people that carry on with its code. If you liked it, look there. If you never used it, GrandPerspective does the same job.</p>
+
+<h2 id="terminal">What can gdu do that the others can't?</h2>
+<p>It can tell you what you'd really get back. Say you duplicate a 10 GB film in Finder. Both files say 10 GB, but the copy takes no space of its own, and deleting it frees nothing. Most analyzers show you 20 GB. gdu has a switch that <a href="https://github.com/dundee/gdu/releases/tag/v6.0.0">counts only what deleting would free</a>, new on the Mac in version 6.</p>
+<p>If you have <a href="https://brew.sh/">Homebrew</a>, install it and look at your home folder:</p>
+<pre><code>brew install gdu
+gdu-go --exclusive-size ~</code></pre>
+<p>It's called <code>gdu-go</code> here because another tool already uses the short name. With <code>gdu-go --web ~</code> you get the same thing as rings in your browser.</p>
+<p class="gnote gwarn"><b>Update an old gdu before you delete with it.</b> Its makers fixed <a href="https://github.com/dundee/gdu/releases/tag/v6.0.0">several ways it could delete something you hadn't picked</a> in version 6. If you only want to look, add <code>--no-delete</code>.</p>
+
+<h2 id="before">What should I do before the first scan?</h2>
+<ol>
+<li><b>Give the app Full Disk Access</b> in <b>System Settings › Privacy &amp; Security › Full Disk Access</b>. Without it, macOS hides Mail, Messages and iPhone backups, and the total comes out too low. For the two Terminal tools, Terminal needs it. Take it away again afterwards.</li>
+<li><b>Scan your home folder,</b> not the whole disk. What's outside is mostly macOS.</li>
+<li><b>Delete in Finder,</b> not in the analyzer. There you have the Trash, whatever the tool does.</li>
+</ol>
+<p>Nothing found, and the disk is still full? <a href="/guides/find-large-files-on-mac#missed">Some places are easy to miss</a>, even for a good tool.</p>
+
+<h2 id="kipple">Why isn't Kipple in the list?</h2>
+<p>Because it isn't an analyzer. <b>We make Kipple, a Mac app that explains what fills your disk.</b> It looks for a few dozen things that often get big and tells you what each one is, whether it comes back and what you'd lose. It has no map, and it won't show you every file. If you want to see everything, take one of the nine. If you've seen everything and still don't know what <code>MobileSync</code> is, that's where Kipple comes in. Here's <a href="/guides/kipple-vs-daisydisk">the same disk seen by DaisyDisk and by Kipple</a>. For one or two names, <a href="/guides/what-is-this-folder-on-my-mac">looking them up</a> is free.</p>
+<p>And if your Mac has plenty of room, <a href="/guides/do-you-need-a-mac-cleaner">leave it all alone</a>.</p>
