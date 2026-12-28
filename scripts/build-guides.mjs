@@ -63,7 +63,7 @@ const ICONS = `
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">`;
 
-export function head({ title, description, url, type, extra = "", schema, picture = "/assets/og.png", script, robots = "index, follow, max-image-preview:large, max-snippet:-1" }) {
+export function head({ title, description, url, type, extra = "", schema, picture = "/assets/og.png", script, copy, robots = "index, follow, max-image-preview:large, max-snippet:-1" }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -87,7 +87,7 @@ export function head({ title, description, url, type, extra = "", schema, pictur
   <meta property="og:image:height" content="630">${extra}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">${ICONS}
-  ${schema.map(ld).join("\n  ")}${script ? `\n  <script src="${script}" defer></script>\n  <noscript><style>.fbox { display: none; }</style></noscript>` : ""}
+  ${schema.map(ld).join("\n  ")}${script ? `\n  <script src="${script}" defer></script>\n  <noscript><style>.fbox { display: none; }</style></noscript>` : ""}${copy ? `\n  <script src="/copy.js" defer></script>` : ""}
   <script src="/count.js" defer></script>
 </head>`;
 }
@@ -209,7 +209,7 @@ function article(g, all) {
     ? `\n    <dl class="gfacts">${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${softBreaks(v)}</dd></div>`).join("")}</dl>` : "";
   const cta = g.cta ?? { h: "See what's filling your Mac", p: "Kipple explains what takes up space in plain English and says what's safe to remove. For folders nobody recognizes, ask its AI. Looking around is free." };
 
-  return `${head({ title: g.title, description: g.description, url, type: "article", schema, picture, script: g.search && "/folders.js",
+  return `${head({ title: g.title, description: g.description, url, type: "article", schema, picture, script: g.search && "/folders.js", copy: /<pre>/.test(g.body),
     extra: `\n  <meta property="article:published_time" content="${g.published}">\n  <meta property="article:modified_time" content="${g.updated}">` })}
 <body class="gpage">
 ${NAV}

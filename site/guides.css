@@ -34,6 +34,13 @@
 .gbody pre { margin: 0 0 20px; padding: 16px 18px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow-sm); overflow-x: auto; font-size: 14.5px; line-height: 1.6; }
 .gbody code .opt { white-space: nowrap; }
 .gbody pre code.wrap { white-space: pre-wrap; } /* prose to copy, not a command */
+.gcode { display: flex; align-items: flex-start; margin: 0 0 20px; border-radius: 14px; background: var(--card); box-shadow: var(--shadow-sm); }
+.gbody .gcode pre { flex: 1; min-width: 0; margin: 0; background: none; box-shadow: none; }
+.gcode button { flex: none; min-width: 76px; margin: 11px 11px 11px 6px; padding: 0 13px; height: 34px; border: 0; border-radius: 999px; background: rgba(66, 48, 20, 0.07); font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink-2); cursor: pointer; transition: background 0.25s, color 0.25s; }
+.gcode button:hover { background: var(--accent-soft); color: var(--accent); }
+.gbody li > pre, .gbody li > .gcode { margin-top: 10px; }
+/* On a phone, only the texts to paste into an AI get the button. Nobody types into Terminal there. */
+@media (max-width: 600px) { .gcode { display: block; } .gcode button { display: none; } .gcode:has(.wrap) button { display: block; margin: -4px 0 0 14px; } .gcode:has(.wrap) { padding-bottom: 14px; } }
 .gbody pre code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; }
 .gbody kbd { font: inherit; font-size: 0.88em; padding: 1px 7px; border-radius: 6px; background: var(--white); box-shadow: 0 0 0 1px var(--line-2), 0 1px 0 var(--line-2); }
 

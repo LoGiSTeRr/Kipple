@@ -36,6 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I rename a lot of photos at once on a Mac?","description":"Finder renames hundreds of photos in one go, but its date is today's, not the day you took them. What each way does, and how to keep pairs together.","datePublished":"2026-12-25","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/batch-rename-photos-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/batch-rename-photos-mac","articleSection":"Organizing files","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I rename a lot of photos at once on a Mac?","item":"https://kippleclean.app/guides/batch-rename-photos-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does renaming change the photo or its date?","acceptedAnswer":{"@type":"Answer","text":"No. The name isn't part of the picture. The day it was taken is stored inside the file and stays the same, and so does the quality."}},{"@type":"Question","name":"What happens if a name is already taken?","acceptedAnswer":{"@type":"Answer","text":"Finder doesn't overwrite anything. It puts a number behind the new name. When we tried it, the photo became IMG_0002 2.HEIC, but its video became IMG_0002.MOV. So check pairs afterwards."}},{"@type":"Question","name":"Which characters can't I use?","acceptedAnswer":{"@type":"Answer","text":"No colon, and no period at the start. Some apps don't like a slash either. For a date, use dashes: 2026-07-14."}},{"@type":"Question","name":"Can I rename photos while they're in Lightroom or Capture One?","acceptedAnswer":{"@type":"Answer","text":"Do it in that program, not in Finder. It remembers each photo by its name and place. After a change from outside, it reports the photo as missing."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -91,10 +92,10 @@
 
 <h2 id="date">Why does Finder write the wrong date?</h2>
 <p>Because <b>Name and Date</b> means the date of today. We gave it four photos taken between July 2023 and March 2025. All four got the minute in which we clicked <b>Rename</b>:</p>
-<pre><code>File 2026-12-24 at 8.36.58 PM.JPG
-File 2026-12-24 at 8.36.58 PM 2.JPG
-File 2026-12-24 at 8.36.58 PM 3.JPG
-File 2026-12-24 at 8.36.58 PM 4.JPG</code></pre>
+<pre class="out"><code>File <span class="opt">2026-12-24</span> at 8.36.58 PM.<wbr>JPG
+File <span class="opt">2026-12-24</span> at 8.36.58 PM 2.<wbr>JPG
+File <span class="opt">2026-12-24</span> at 8.36.58 PM 3.<wbr>JPG
+File <span class="opt">2026-12-24</span> at 8.36.58 PM 4.JPG</code></pre>
 <p>The day a photo was taken is stored inside it, and Finder doesn't look there. The free <a href="https://exiftool.org/">ExifTool</a> does. It has no window, so you need Terminal:</p>
 <ol>
 <li>Install the <a href="https://exiftool.org/install.html">macOS package</a> from its maker's site.</li>
