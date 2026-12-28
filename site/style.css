@@ -86,25 +86,20 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 
 /* ---------- Hero ---------- */
 /* Roost-style: short text block, the live demo above the fold. Sizes follow the window's height too. */
-.hero { padding: 80px 0 40px; text-align: center; }
-.hero h1 { margin: 14px 0 8px; font-size: clamp(36px, min(4vw, 7.4vh), 62px); line-height: 1.05; letter-spacing: -0.03em; }
-.hero h1 .ln { display: inline-block; overflow: hidden; padding: 0.02em 0 0.08em; vertical-align: top; }
+.hero { padding: 88px 0 40px; text-align: center; }
+.hero h1 { margin: 0 0 8px; font-size: clamp(36px, min(4vw, 7.4vh), 62px); line-height: 1.05; letter-spacing: -0.03em; }
+.hero h1 .ln { display: inline-block; overflow: hidden; padding: 0.02em 0 0.14em; margin-bottom: -0.16em; vertical-align: top; }
 .hero h1 .ln > span { display: inline-block; transform: translateY(108%); animation: up 1.2s var(--ease) forwards; }
 .hero h1 .ln:nth-child(2) > span { animation-delay: 0.1s; }
 @keyframes up { to { transform: none; } }
 .in-1, .in-2, .in-3, .in-4, .in-5 { opacity: 0; animation: rise 1s var(--ease) forwards; }
 .in-1 { animation-delay: 0.05s; } .in-2 { animation-delay: 0.35s; } .in-3 { animation-delay: 0.45s; } .in-4 { animation-delay: 0.55s; } .in-5 { animation-delay: 0.7s; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.hero .lede { margin: 0 auto 18px; max-width: 1000px; font-size: clamp(16px, min(1.25vw, 2.5vh), 19px); text-wrap: balance; }
+.hero .lede { margin: 0 auto 16px; max-width: 1000px; font-size: clamp(16px, min(1.25vw, 2.5vh), 19px); text-wrap: balance; }
 .hero .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .hero .btn { height: 46px; padding: 0 20px; font-size: 15px; }
 .hero .micro { margin: 10px auto 0; font-size: 13.5px; color: var(--muted); }
-.vpill { display: inline-flex; align-items: center; gap: 10px; padding: 4px 13px 4px 4px; border-radius: 999px; font-size: 13.5px; font-weight: 550;
-  text-decoration: none; background: var(--white); color: var(--ink-2); box-shadow: var(--shadow-sm); transition: box-shadow 0.25s; }
-.vpill:hover { box-shadow: var(--shadow-md, var(--shadow-sm)); }
-.vpill b { padding: 2px 10px; border-radius: 999px; font-size: 12.5px; background: var(--accent); color: #fff; }
-.vpill::after { content: "›"; font-size: 17px; opacity: 0.6; }
-.hero .mac { width: min(1040px, 100%, 124vh); margin-top: 22px; }
+.hero .mac { width: min(1000px, 100%, 112vh); margin-top: 12px; }
 
 /* ---------- The demo: a MacBook with Kipple full screen ---------- */
 .mac { position: relative; width: min(1140px, 100%); margin: 60px auto 0; }
@@ -497,13 +492,31 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .notice b { display: block; font-size: 12.5px; } .notice span { font-size: 11.5px; color: #7a7266; }
 .notice button { margin-left: auto; border: 0; background: rgba(66, 48, 20, 0.08); border-radius: 8px; padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
 
-.controls { display: flex; justify-content: center; gap: 10px; margin-top: 34px; flex-wrap: wrap; }
+/* The three steps: they say where the demo is, and jump there. */
+.acts { display: flex; justify-content: center; gap: 6px; width: min(640px, 100%); margin: 16px auto 0; }
+.act { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 12px; border: 0; border-radius: 12px; background: none;
+  font: inherit; font-size: 14.5px; white-space: nowrap; color: var(--muted); cursor: pointer; transition: color 0.3s, background 0.3s; }
+.act:hover { color: var(--ink); background: rgba(66, 48, 20, 0.05); }
+.act b { font-weight: 600; }
+.act svg { width: 15px; height: 15px; flex: none; }
+.act.on { color: var(--ink); }
+.act.on svg { color: var(--accent); }
+.act#askChip.on svg { color: #6e8c2a; }
+.act::after, .act i { content: ""; position: absolute; left: 12px; right: 12px; bottom: 1px; height: 2px; border-radius: 2px; background: rgba(66, 48, 20, 0.13); }
+.act i { z-index: 1; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+.act.done i, .act.on:not(.run) i { transform: none; }
+.act.run i { animation: actrun var(--t) linear both; }
+@keyframes actrun { from { transform: scaleX(0); } to { transform: none; } }
+
+.under { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; flex-wrap: wrap; }
+.under p { margin: 0 8px 0 0; font-size: 14.5px; color: var(--muted); }
+.under .tap { display: none; }
+@media (hover: none) { .under .tap { display: inline; } .under .hov { display: none; } }
+[data-demo] #jarSvg .pb:not(.known) { cursor: pointer; }
 .chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 15px; border-radius: 999px; border: 0; cursor: pointer; font-size: 13.5px; color: var(--ink-2);
   background: rgba(252, 250, 246, 0.85); box-shadow: var(--shadow-sm); transition: background 0.25s, color 0.25s; }
 .chip.on { background: var(--ink); color: #f8f3ea; }
 .chip svg { width: 13px; height: 13px; }
-.chip kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 5px; background: rgba(66, 48, 20, 0.08); }
-.chip.on kbd { background: rgba(255, 255, 255, 0.18); }
 
 /* ---------- Stats band ---------- */
 .band { padding: 60px 0 0; }
@@ -532,6 +545,13 @@ h3 { font-size: 26px; line-height: 1.2; letter-spacing: -0.015em; }
 .fade-row { opacity: 0; transform: translateY(6px); transition: opacity 0.45s var(--ease), transform 0.45s var(--ease); }
 .fade-row.in { opacity: 1; transform: none; }
 
+@media (max-width: 720px) {
+  .hero { padding-top: 78px; }
+  .act { font-size: 14px; padding: 0 6px; }
+  .act span { display: none; }
+  .under { margin-top: 18px; gap: 8px; }
+  .under p { width: 100%; margin: 0 0 4px; }
+}
 @media (max-width: 520px) { .hero h1 { font-size: 8.2vw; white-space: nowrap; } .hero h1 .ln { display: block; } }
 
 /* ---------- AI: the app's own list of folders it doesn't recognise, before and after asking ---------- */

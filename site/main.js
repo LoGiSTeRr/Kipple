@@ -1,4 +1,4 @@
-/* Kipple website v4. Vanilla JS, no dependencies, no trackers. */
+/* Kipple website v5. Vanilla JS, no dependencies, no trackers. */
 (() => {
   "use strict";
   const CONFIG = window.KIPPLE_CONFIG || { buyURL: "#pricing", downloadURL: "#pricing" }; // set in config.js
@@ -487,12 +487,13 @@
       jarSvg.dataset.focus = f || "";
       $$(".kr[data-f]", jkey).forEach((r) => r.classList.toggle("on", r.dataset.f === f));
     }
+    const CLICK = matchMedia("(hover: none)").matches ? "Tap" : "Click";
     function showTip(p, msg) {
       const known = p.known, K = KIND[known ? p.k : "sys"], jp = boxIn(jarSvg, cboard);
       const same = pebs.filter((q, i) => q.k === p.k && !q.gone && world.alive[i]), total = same.reduce((a, q) => a + q.g, 0);
       const mystery = !known && scanned && KIND[p.k].by;
       const tag = !known ? "" : K.by ? `<span class="tg ai">Explained by AI · yours to decide</span>` : K.tag === "s" ? `<span class="tg s">Safe to clean</span>` : K.tag === "l" ? `<span class="tg l">Yours to decide</span>` : K.grp === "o" ? `<span class="tg o">macOS</span>` : `<span class="tg y">Yours</span>`;
-      const hint = msg || (scanned && K.tag === "s" ? "Drag it to the Trash, or click it." : scanned && K.tag === "l" ? "Drag it to the Trash if you're sure." : "");
+      const hint = msg || (!known ? `${CLICK} it to ask.` : K.tag === "s" ? `Drag it to the Trash, or ${CLICK.toLowerCase()} it.` : K.tag === "l" ? "Drag it to the Trash if you're sure." : "");
       tip.innerHTML = `${known && K.icon ? `<span class="tl" style="--ac:${K.ac};--bg:${K.c}"><svg><use href="#${K.icon}"/></svg></span>` : `<span class="tl q">?</span>`}
         <span class="tx"><b>${mystery ? "A folder nobody recognises" : K.name}</b><small>${known ? gb(total) + (same.length > 1 ? ` · ${same.length} pebbles` : "") : mystery ? gb(p.g) : "152 GB, unexplained"}</small>${tag}<em>${known ? K.t : mystery ? "Press AI analysis and Kipple asks what it is." : "macOS lumps this together. Kipple looks inside."}</em>${hint ? `<i>${hint}</i>` : ""}</span>`;
       const x = Math.max(150, Math.min(cboard.offsetWidth - 150, jp.x + p.x));
@@ -794,7 +795,7 @@
         await sleep(300, t);
         notice.classList.add("in");
       } else if (got) {
-        say(null, `${gb(got)} in the Trash · ${gb(safeGB())} more is safe to clean`);
+        say("Your Mac is <span class=\"ac\">almost full</span>", `${gb(got)} in the Trash · ${gb(safeGB())} more is safe to clean`);
         setBtn(`Free up ${gb(safeGB())}`);
       } else {
         say(null, `Found ${gb(SAFE_GB)} that's safe to clean · drag anything else to the Trash yourself`);
@@ -815,12 +816,13 @@
     const movable = (p) => !!KIND[p.k].tag && p.known;
     function refuse(p) {
       p.pin.animate([{ transform: "rotate(0)" }, { transform: "rotate(-8deg)" }, { transform: "rotate(7deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(0)" }], { duration: 480, easing: "ease-in-out" });
-      showTip(p, !p.known ? " " : KIND[p.k].grp === "o" ? "Kipple never touches these." : "This is yours. Kipple leaves it alone.");
+      showTip(p, !p.known ? "Ask what it is first." : KIND[p.k].grp === "o" ? "Kipple never touches these." : "This is yours. Kipple leaves it alone.");
       clearTimeout(refuse.timer); refuse.timer = setTimeout(() => tip.classList.remove("on"), 2200);
     }
     function grab(e, p, i) {
-      if (act !== "clean" || !scanned || p.gone || !world.alive[i] || (e.button || 0) > 0) return;
+      if (act !== "clean" || p.gone || !world.alive[i] || (e.button || 0) > 0) return;
       e.preventDefault();
+      if (!auto && cam.z > 1) back(420);
       down = { p, i, x: e.clientX, y: e.clientY };
     }
     function beginHold(p, i, pt) {
@@ -895,14 +897,15 @@
       if (!down) return;
       const d = down; down = null;
       if (hold) { dropHold(token); return; }
-      if (KIND[d.p.k].tag === "s") pick(d.p, d.i);
+      if (!d.p.known) askOne(d.p);
+      else if (KIND[d.p.k].tag === "s") pick(d.p, d.i);
       else if (KIND[d.p.k].tag === "l") { showTip(d.p); clearTimeout(refuse.timer); refuse.timer = setTimeout(() => tip.classList.remove("on"), 2600); }
       else refuse(d.p);
     });
 
     // Click a safe pebble to clean just that one.
     function pick(p, i) {
-      if (act !== "clean" || !scanned || KIND[p.k].tag !== "s" || p.gone || !world.alive[i]) return;
+      if (act !== "clean" || !p.known || KIND[p.k].tag !== "s" || p.gone || !world.alive[i]) return;
       takeOver();
       const t = token, jp = boxIn(jarSvg, cboard), bp = boxIn($("#binSvg"), cboard), mouth = { x: bp.x + 60, y: bp.y + 44 };
       if (!snapped) snapshot();
@@ -1208,11 +1211,48 @@
       $("#nT").textContent = `Sorted ${TOTAL} files`; $("#nS").textContent = "Named and filed by what's inside";
     }
 
+    /** One grey stone, clicked: only that one gets its name. */
+    const askOne = (p) => run(async (t) => {
+      await filled(t);
+      if (p.known || p.gone) return;
+      if (!snapped) snapshot();
+      const K = KIND[p.k];
+      clearTimeout(refuse.timer); hoverOff(); tab("ask");
+      title(K.by ? `Asking <span class="ai">Kipple's AI</span>…` : `Let's <span class="ac">look inside</span>…`, K.by ? "It only gets a short description of the folder, never your files" : "Kipple knows this kind by heart", true);
+      if (!reduce) p.pin.animate([{ transform: "scale(1)" }, { transform: "scale(1.1) rotate(-4deg)" }, { transform: "scale(1) rotate(0)" }, { transform: "scale(1.1) rotate(4deg)" }, { transform: "scale(1)" }], { duration: 640, easing: "ease-in-out" });
+      await sleep(660, t);
+      learn(p, 1.3);
+      title(`${K.by ? '<span class="ai">' : '<span class="ac">'}${K.name}</span>`, `${gb(p.g)} · ${K.tag === "s" ? "safe to clean" : K.grp === "o" ? "Kipple never touches these" : "yours to decide"}`);
+      showTip(p);
+      clearTimeout(refuse.timer); refuse.timer = setTimeout(() => tip.classList.remove("on"), 5200);
+      if (!pebs.some((q) => !q.known)) { scanned = asked = true; jkey.classList.add("scanned", "asked"); jarSvg.classList.add("scanned"); }
+    });
+
+    // ---- The three steps above the screen: where the story is, and the buttons to jump there. ----
+    const TABS = { ask: $("#askChip"), clean: $("#cleanChip"), sort: $("#sortChip") };
+    function tab(k, ms) {
+      const order = Object.keys(TABS), at = order.indexOf(k);
+      order.forEach((n, i) => {
+        const b = TABS[n]; b.classList.remove("run"); void b.offsetWidth;
+        b.classList.toggle("on", n === k); b.classList.toggle("done", !!ms && i < at); b.setAttribute("aria-pressed", String(n === k));
+        if (n === k && ms) { b.style.setProperty("--t", ms + "ms"); b.classList.add("run"); }
+      });
+    }
+
     // ---- What the buttons do. A visitor who touches the demo sees the whole window: camera back, list and Trash there. ----
     const phase = (p) => (clip.dataset.phase = p);
-    async function ask(t) { await filled(t); await know(t); setTimeout(() => { if (t === token && !cleaned) tagsOut(); }, 3400); }
-    async function clean(t) { phase("list"); look(1, 600, 380, 700); await filled(t); await letGo(t); }
-    async function sort(t) { phase("sort"); look(1, 600, 380, 500); await tidy(t); }
+    // Asked by hand, the camera goes in just like in the story, and comes back by itself.
+    const back = (ms = 700) => { tagsOut(); phase("list"); if (cam.z > 1) look(1, 600, 380, ms); };
+    async function ask(t) {
+      tab("ask"); await filled(t);
+      if (cleaned || asked) { if (!cleaned) { focus("ai"); setTimeout(() => { if (t === token) focus(null); }, 2600); } return; }
+      phase("ask"); jarView(1.58, 34, 800, 142); tagsIn();
+      await sleep(760, t);
+      await know(t);
+      setTimeout(() => { if (t === token && cam.z > 1 && !cleaned && act === "clean") back(); }, 3400);
+    }
+    async function clean(t) { tab("clean"); phase("list"); look(1, 600, 380, 700); await filled(t); await letGo(t); }
+    async function sort(t) { tab("sort"); phase("sort"); look(1, 600, 380, 500); await tidy(t); }
 
     // ---- the loop ----
     async function quick(el, t, ms = 420) {
@@ -1222,6 +1262,7 @@
       cursor.style.transform = to;
       await sleep(ms, t); ring(); el.classList.add("press"); await sleep(110, t); el.classList.remove("press");
     }
+    const ASK_MS = 5200, CLEAN_MS = 5000, SORT_MS = 6600; // about how long each part of the story takes
     let filling = false, waiting = false; // waiting: the jar is empty and its stones haven't started to fall
     function pour() {
       waiting = false; filling = true;
@@ -1239,6 +1280,7 @@
     // A button pressed before the stones fall, or while they do: the jar fills up first, then the button does its job.
     async function filled(t) { if (waiting) pour(); if (!filling) return; await until(t, () => world.quiet); full(); }
     async function begin(t, first) {
+      tab("ask", ASK_MS);
       if (!first) { ui.classList.add("blank"); cap.classList.add("blank"); await sleep(260, t); }
       cursor.style.opacity = "0"; tags.replaceChildren(); TAGS = [];
       $$(".fs, .wave, .pairs", ui).forEach((e) => e.remove());
@@ -1254,6 +1296,7 @@
       await sleep(900, t);
       await know(t);
       await sleep(1900, t);
+      tab("clean", CLEAN_MS);
       tagsOut(); title(T_SAFE(), "The rest is yours to decide"); focus("s"); jarView(1.24, -56, 800);
       await sleep(820, t);
       phase("list"); look(1, 600, 380, 1150);
@@ -1269,6 +1312,7 @@
           await begin(t, first); first = false;
           await story(t);
           if (!compact) await quick(sbDown, t, 420);
+          tab("sort", SORT_MS);
           setAct("sort"); phase("sort");
           title(`And <span class="ac">these names?</span>`, `${TOTAL} files called things like IMG_4240.HEIC and document (3).pdf`);
           await sleep(1000, t);
@@ -1283,7 +1327,7 @@
       auto = false; token++;
       if (act === "clean") { phase("list"); tagsOut(); }
       if (cam.z > 1) look(1, 600, 380, 520);
-      cursor.style.opacity = "0"; ui.classList.remove("blank"); setChips();
+      cursor.style.opacity = "0"; ui.classList.remove("blank"); setChips(); tab(act === "sort" ? "sort" : asked ? "clean" : "ask");
     }
     function setChips() {
       $("#playChip").classList.toggle("on", auto);
@@ -1318,7 +1362,7 @@
       if (e.key === "z" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoNow(); }
     });
     emptyJar(); waiting = !reduce; buildPile(); setAct("clean");
-    if (reduce) { pebs.forEach((p, i) => world.at(i * 8, () => world.drop(i))); fastForward(); jump(START_FREE, 0); closeJar(); level(); }
+    if (reduce) { pebs.forEach((p, i) => world.at(i * 8, () => world.drop(i))); fastForward(); jump(START_FREE, 0); closeJar(); level(); setAct("clean"); }
     $$(".kr[data-f]", jkey).forEach((r) => {
       r.addEventListener("mouseenter", () => scanned && focus(r.dataset.f));
       r.addEventListener("mouseleave", () => focus(null));
@@ -1555,6 +1599,7 @@
       };
     },
   };
+
   const fitScenes = () => {
     // Measure everything first, then change it: one layout instead of one per card.
     [...$$(".fcard .scene").map((el) => [el, (el.parentElement.clientWidth - 24) / 560]), ...$$(".desk-card").map((el) => [el, el.parentElement.clientWidth / 540])]

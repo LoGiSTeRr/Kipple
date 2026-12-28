@@ -110,7 +110,6 @@
 <!-- ===================== HERO ===================== -->
 <header class="hero" id="top">
   <div class="wrap">
-    <a class="vpill in-1" href="#ai"><b>AI</b>Ask what any big folder is</a>
     <h1><span class="ln"><span>The AI cleaner</span></span> <span class="ln"><span class="ac">and organizer for Mac.</span></span></h1>
     <p class="lede in-2">Kipple's AI knows what fills your Mac, even folders nobody recognises. It cleans safely and gives messy files clear names. Your files stay on your Mac.</p>
     <div class="ctas in-3">
@@ -119,6 +118,11 @@
     </div>
     <p class="micro in-4">Free to look around, no account. $27 once, no subscription. macOS 14 or later.</p>
 
+    <div class="acts in-4" role="group" aria-label="What the demo shows">
+      <button class="act" id="askChip" aria-pressed="false"><svg><use href="#i-sparkle"/></svg><b>Ask AI</b><span>what it is</span><i></i></button>
+      <button class="act" id="cleanChip" aria-pressed="false"><svg><use href="#i-check"/></svg><b>Clean up</b><span>what can go</span><i></i></button>
+      <button class="act" id="sortChip" aria-pressed="false"><svg><use href="#i-fold"/></svg><b>Sort</b><span>messy files</span><i></i></button>
+    </div>
     <figure class="mac in-5" id="scene" data-demo aria-label="Kipple cleaning a Mac, asking AI about unknown folders and sorting Downloads, playing on its own">
       <div class="bezel"><span class="notch"></span>
       <div class="screen" id="screen">
@@ -233,12 +237,10 @@
       <div class="foot"></div>
     </figure>
 
-    <div class="controls in-5">
+    <div class="under in-5">
+      <p>This is live. <span class="hov">Click</span><span class="tap">Tap</span> a grey stone to ask what it is.</p>
       <button class="chip on" id="playChip"><svg class="i"><use href="#i-sparkle"/></svg><span>Playing on its own</span></button>
-      <button class="chip" id="askChip"><kbd>A</kbd> Ask AI</button>
-      <button class="chip" id="cleanChip"><kbd>C</kbd> Clean up</button>
-      <button class="chip" id="sortChip"><kbd>S</kbd> Sort</button>
-      <button class="chip" id="undoChip"><kbd>⌘Z</kbd> Undo</button>
+      <button class="chip" id="undoChip"><svg class="i"><use href="#i-undo"/></svg>Undo</button>
     </div>
   </div>
 </header>
