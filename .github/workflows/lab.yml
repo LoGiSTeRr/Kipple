@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [opened26, opened27]
+        what: [uninst15, uninst26]
     runs-on: ${{ endsWith(matrix.what, '27') && 'xcode-27' || (endsWith(matrix.what, '15') && 'macos-15' || 'macos-26') }}
     timeout-minutes: 60
     steps:
@@ -27,7 +27,7 @@ jobs:
       - name: Publish the results
         if: always()
         run: |
-          df -k / | tail -1; rm -rf ~/lab; if [ "$(df -k "$HOME" | awk 'NR==2{print $4}')" -lt 2000000 ]; then
+          df -k / | tail -1; sudo rm -rf ~/lab || true; if [ "$(df -k "$HOME" | awk 'NR==2{print $4}')" -lt 2000000 ]; then
             tmutil deletelocalsnapshots / || true; tmutil thinlocalsnapshots / 50000000000 4 || true; sleep 20; df -k / | tail -1; fi
           P=/tmp/lab; [ "$(df -k "$HOME" | awk 'NR==2{print $4}')" -lt 500000 ] && [ -d /Volumes/Notes ] && P=/Volumes/Notes/lab
           mkdir -p $P; for f in lab.md lab.log got.json shots pear-* mole-* kipple-*; do [ -e "$f" ] && cp -R "$f" $P/; done
