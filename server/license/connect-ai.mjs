@@ -61,6 +61,7 @@ if (!(await run("npx", [WRANGLER, "deploy"])).ok) {
 }
 
 // A made-up license key: a server that's ready looks it up and doesn't know it.
+// The new version can take a minute or two to reach every place it runs.
 console.log("\n4/4  Asking the server…");
 for (let attempt = 1; ; attempt++) {
   const answer = await fetch(`${SERVER}/v1/ai/credits`, {
@@ -69,7 +70,7 @@ for (let attempt = 1; ; attempt++) {
     body: JSON.stringify({ key: "KIPPLE-CHECK-000000", machine: "0".repeat(64) }),
   }).then(async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) }), (error) => ({ reason: String(error) }));
   if (answer.reason === "unknown_key") break;
-  if (attempt === 6) stop(`the server answered ${JSON.stringify(answer)}. Look in Cloudflare › Workers › kipple-license › Logs.`);
+  if (attempt === 24) stop(`the server answered ${JSON.stringify(answer)}. Look in Cloudflare › Workers › kipple-license › Logs.`);
   await new Promise((resolve) => setTimeout(resolve, 5_000));
 }
 console.log("\nAI analysis is on. Try it in Kipple with your own license key.");

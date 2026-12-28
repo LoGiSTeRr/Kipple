@@ -87,7 +87,7 @@ If any box stays empty, don't announce: tell Claude what happened.
 
 The early version 0.9.1 has the button already. Tick these before tagging 1.0 (docs/ai-analysis.md › Owner setup).
 
-- [ ] **Connect AI.** On the Anthropic account (platform.claude.com) buy credit, set a monthly spend limit and create an
+- [x] **Connect AI.** (On since Dec 28, 2026.) On the Anthropic account (platform.claude.com) buy credit, set a monthly spend limit and create an
       API key. Then, on the PC, in `server/license`: `npm ci`, `npm run connect-ai`, and paste the key. It checks both
       levels with the real model (no folder that has to be kept may be called removable), puts the server online, stores
       the key as a Cloudflare secret and asks the server whether it's ready. If a check fails, nothing online changes.
