@@ -1,0 +1,68 @@
+<!--
+{
+  "title": "Can I Delete the Relocated Items Folder on My Mac?",
+  "h1": "Can I delete the <span class=\"ac\">Relocated Items</span> folder on my Mac?",
+  "description": "macOS puts files it couldn't place after an update into Relocated Items. What to look for before you delete it, and what to do when the Trash won't empty.",
+  "cluster": "safe",
+  "pillar": false,
+  "order": 16,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Yes, once you've looked inside. It holds what a macOS update couldn't put back: mostly old settings of a few kilobytes, which your Mac no longer uses. But if you once kept a folder of your own at the top level of your disk, that's in there too, and it may be the only copy. So check the size first. If it's tiny, you can also just leave it, because deleting it gains you nothing and the Trash sometimes refuses it.",
+  "facts": [
+    ["Where it is", "<code>/Users/Shared/Relocated Items</code>"],
+    ["On your desktop", "Only a shortcut to it"],
+    ["Usual size", "Under 1 MB"],
+    ["Largest one reported", "About 300 GB of someone's own files"]
+  ],
+  "card": "What a macOS update couldn't put back. How to see if something of yours is in there, and what to do when the Trash refuses to empty.",
+  "faq": [
+    { "q": "What's the difference between Relocated Items and Previously Relocated Items?", "a": "Only the age. When an update makes a new Relocated Items folder and there's already one, the old one gets the longer name. After a few updates you can have several, with numbers. The same rule goes for each: look inside, then decide." },
+    { "q": "I deleted the folder on my desktop. Is everything gone?", "a": "No. <a href=\"https://support.apple.com/guide/mac-help/mchl8ae423a3/mac\">That was only a shortcut</a>. The folder is still in <b>Users › Shared</b>, with all that was in it." },
+    { "q": "A folder is missing since the update. Could it be in there?", "a": "Yes, if it was at the top level of your disk, next to Applications and Users. macOS no longer lets anyone keep things there. Someone found <a href=\"https://appleinsider.com/articles/20/01/19/what-macos-catalinas-relocated-items-are-and-how-to-delete-them\">their whole developer folder</a> in Relocated Items. Drag yours to your home folder. If it was in Documents or on the desktop, look in iCloud Drive instead." }
+  ],
+  "related": ["other-users-and-shared-mac-storage", "cant-empty-trash-mac", "what-is-this-folder-on-my-mac", "macos-27-system-data-huge"],
+  "checked": "On December 29, 2026, we read Apple's page about this folder and the reports of AppleInsider, MacRumors and Six Colors. The night before, we looked into the folder on a test Mac with macOS 15.8.3 and dragged it to the Trash. Finder asked for an administrator's password, which we don't have on that Mac. So what comes after it, and the case of a Trash that won't empty, is from the reports.",
+  "cta": { "h": "It's rarely this folder", "p": "If your disk is full, something much bigger is behind it. Kipple shows what fills your Mac and says in plain words what each thing is and whether it can go. Looking is free." }
+}
+-->
+<h2 id="what">What is in it?</h2>
+<p>Things macOS found during an update and couldn't put back where they were. <a href="https://support.apple.com/guide/mac-help/mchl8ae423a3/mac">Apple's page about it</a> is short, and doesn't say if you can delete it. In practice it's one of three:</p>
+<div class="gtable"><table>
+<thead><tr><th>What you find</th><th>What it is</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th>Folders named <code>Configuration</code>, <code>private</code>, <code>etc</code></th><td>Old versions of settings files. You, an app or macOS once changed them, and the update brought its own</td><td><span class="v v-safe">Safe</span> Your Mac uses the new ones</td></tr>
+<tr><th>A folder you know, or your own files</th><td>Something that was at the top level of your disk. Since macOS 10.15, <a href="https://support.apple.com/en-us/101400">nothing may be stored there</a></td><td><span class="v v-care">It's yours</span> Move it to your home folder, or delete it because you decided to</td></tr>
+<tr><th>Folders of old programs or drivers</th><td>Parts of software that the new macOS doesn't run</td><td><span class="v v-care">Your call</span> Fine to delete if all your apps still work</td></tr>
+</tbody>
+</table></div>
+<p>Often there's also a PDF from Apple in it that explains the folder. On our test Mac there was none, and no shortcut on the desktop either.</p>
+
+<h2 id="look">How do you check it?</h2>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>/Users/Shared</code>.</li>
+<li>Click <b>Relocated Items</b> and press <kbd>Command</kbd> <kbd>I</kbd>. Do the same with every folder called <b>Previously Relocated Items</b>.</li>
+<li><b>A few kilobytes or megabytes?</b> There's nothing of yours in it that takes space. Delete it or leave it.</li>
+<li><b>Hundreds of megabytes or more?</b> Open it, choose <b>View › as List</b>, and click your way down the arrows until you see what's big.</li>
+</ol>
+<p class="gnote gwarn"><b>Big means it's probably yours.</b> One person's whole storage folder had ended up in there, and they were glad they looked: deleting it unseen would have cost them <a href="https://www.macrumors.com/guide/relocated-items/">about 300 GB</a>, only to be had back from a backup.</p>
+
+<h2 id="delete">How do you delete it?</h2>
+<ol>
+<li>Wait a week or two after the update, until you've used the apps you need. If one of them misses something, <a href="https://appleinsider.com/articles/20/01/19/what-macos-catalinas-relocated-items-are-and-how-to-delete-them">it may be in there</a>.</li>
+<li>Drag the folder from <b>Users › Shared</b> to the Trash. Your Mac asks for a password.</li>
+<li>Empty the Trash.</li>
+<li>If there's still a shortcut on your desktop, throw that away as well.</li>
+</ol>
+<p>On our test Mac with macOS 15.8.3, Finder did ask: it wants the name and password of an administrator before it moves the folder. If your account isn't one, somebody who has one must do it, or you leave the folder where it is.</p>
+<figure><img src="/assets/guides/relocated-items-password.webp" alt="The Relocated Items folder open in Finder with one folder inside, Configuration. In front of it, Finder says it wants to move Relocated Items to the Trash and asks for a name and password" width="1076" height="509" loading="lazy"><figcaption>macOS 15. The only thing in it was a folder with old settings.</figcaption></figure>
+
+<h2 id="wont">The Trash won't empty. What now?</h2>
+<p>Put it back, and be done with it. In the Trash, select the folder and choose <b>File › Put Back</b>. Some of the old files are <a href="https://sixcolors.com/post/2021/08/quick-tip-delete-that-pesky-un-deletable-folder/">still protected as if they were part of macOS</a>, and then neither Finder nor your password helps. Those are the tiny ones. In Users › Shared they do no harm, and the rest of your Trash empties normally again.</p>
+<p>Your own files in there aren't protected. If you want their space back, move them out first, one folder at a time.</p>
+<p>You must get rid of it? There is a way that leaves your Mac's protection on, but it's done in Terminal, without a Trash, and a typing mistake can delete the wrong thing. Dan Moren of Six Colors <a href="https://sixcolors.com/post/2021/08/quick-tip-delete-that-pesky-un-deletable-folder/">describes it</a>: start the Mac in Recovery, open the Data disk in Disk Utility, then remove the folder in Terminal. Make a backup first.</p>
+<p class="gnote gwarn"><b>Don't turn off System Integrity Protection for this.</b> Several guides tell you to, with a command called <code>csrutil disable</code>. It takes away the protection of your whole Mac to delete a few kilobytes, and it isn't needed.</p>
+<p>If something else is stuck in your Trash, here are <a href="/guides/cant-empty-trash-mac">the other reasons why it won't empty</a>.</p>
+
+<h2 id="space">Will this free up space?</h2>
+<p>Almost never. On our test Mac it was half a megabyte: seven settings files for logging in to other computers, all in <code>Configuration › private › etc</code>. The most anyone measured without own files in it was <a href="https://appleinsider.com/articles/20/01/19/what-macos-catalinas-relocated-items-are-and-how-to-delete-them">1.07 GB, on a Mac mini in January 2020</a>. If an update has filled your disk, look at <a href="/guides/macos-27-system-data-huge">what macOS 27 leaves behind</a> instead. And if it's the folder around it that is big, see <a href="/guides/other-users-and-shared-mac-storage">what apps put in Users › Shared</a>.</p>
