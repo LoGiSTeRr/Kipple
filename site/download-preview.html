@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview: the download page</title>
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script src="/count.js" defer></script>
+  <style>
+    .dhero { padding: 112px 0 0; text-align: center; }
+    .dhero img { display: block; margin: 0 auto 20px; border-radius: 24px; box-shadow: 0 1px 2px rgba(66, 48, 20, 0.06), 0 22px 40px -18px rgba(66, 48, 20, 0.35); }
+    .dhero h1 { font-size: clamp(40px, 5vw, 66px); line-height: 1.02; }
+    .dhero .lede { margin: 16px auto 26px; }
+    .dhero .btn { height: 58px; padding: 0 30px; font-size: 17px; }
+    .dhero .dfacts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; margin: 24px 0 0; font-size: 14.5px; color: var(--muted); } .dfacts span + span::before { content: "·"; margin: 0 9px; color: var(--faint); }
+    .dhero .dphone { display: none; margin: 16px 0 0; font-size: 15px; color: var(--muted); }
+    .dsteps { margin: 52px 0 0; } .dsteps .st2 .art { height: 190px; } .dsteps .st2 .art > svg { top: 0; left: 0; width: 100%; height: 190px; margin: 0; }
+    .dsteps .st2 .cap span span { color: inherit; } .dsteps .cap a { color: var(--accent); }
+    .drest { max-width: 720px; margin: 24px auto 0; }
+    .dgo { animation: dgo 4.6s cubic-bezier(.5, 0, .2, 1) infinite; } .dhint { animation: dhint 4.6s ease infinite; }
+    .dknob { animation: dknob 4.6s cubic-bezier(.4, 0, .2, 1) infinite; } .dtrack { animation: dtrack 4.6s ease infinite; }
+    @keyframes dgo { 0%, 18% { transform: none; opacity: 1; } 52% { transform: translate(134px, 0); opacity: 1; } 64%, 88% { transform: translate(134px, 0) scale(0.4); opacity: 0; } 89% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+    @keyframes dhint { 0%, 20% { opacity: 1; } 40%, 88% { opacity: 0.25; } 100% { opacity: 1; } }
+    @keyframes dknob { 0%, 30% { transform: none; } 42%, 92% { transform: translateX(16px); } 100% { transform: none; } }
+    @keyframes dtrack { 0%, 30% { fill: #d5ccbc; } 42%, 92% { fill: #0e7468; } 100% { fill: #d5ccbc; } }
+    .dgo { transform-box: fill-box; transform-origin: center; }
+    @media (prefers-reduced-motion: reduce) { .dgo, .dhint, .dknob, .dtrack { animation: none; } .dknob { transform: translateX(16px); } .dtrack { fill: #0e7468; } }
+    @media (pointer: coarse) and (max-width: 900px) { .dhero .dphone { display: block; } }
+    @media (max-width: 900px) { .dsteps { margin-top: 44px; gap: 18px; } }
+  </style>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main>
+  <div class="wrap gbody" style="max-width:none">
+  <header class="dhero">
+    <img src="/assets/icon.png" alt="Kipple's icon: a glass jar" width="100" height="100">
+    <h1>Download Kipple <span class="ac">for Mac.</span></h1>
+    <p class="lede">The AI cleaner and organizer for Mac. Free to open and look around, without an account.</p>
+    <a class="btn btn-ink" href="https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg">Download for Mac</a>
+    <p class="dphone">On a phone? <a href="mailto:?subject=Kipple%20for%20Mac&amp;body=https%3A%2F%2Fkippleclean.app%2Fdownload">Mail yourself the link</a> and open it on your Mac.</p>
+    <p class="dfacts"><span>Version 0.9.4</span><span>8 MB</span><span>macOS 14 Sonoma or later</span><span>Apple silicon and Intel</span></p>
+  </header>
+  <div class="steps2 dsteps">
+    <div class="st2"><div class="art"><svg viewBox="0 0 340 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="30" y="24" width="280" height="142" rx="14" fill="#fffefb" stroke="rgba(66,48,20,.12)"/><g fill="#ddd3c3"><circle cx="46" cy="39" r="4"/><circle cx="59" cy="39" r="4"/><circle cx="72" cy="39" r="4"/></g><g transform="translate(198 66)"><path d="M0 12a7 7 0 0 1 7-7h19l7 7h32a7 7 0 0 1 7 7v33a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z" fill="#7fa8d8"/><path d="M0 24a6 6 0 0 1 6-6h60a6 6 0 0 1 6 6v28a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z" fill="#9cc0ea"/><path d="M-9 9L0-9 9 9M-6 3H6" fill="none" stroke="#5f8cc2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(36 38)"/></g><g class="dhint" fill="none" stroke="#a69e90" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M150 98h32M175 91l7 7-7 7"/></g><image class="dgo" href="/assets/icon.png" x="70" y="66" width="60" height="60"/><g font-size="11.5" fill="#6b6458" text-anchor="middle" font-family="Inter, sans-serif"><text x="100" y="146">Kipple</text><text x="234" y="146">Applications</text></g></svg></div><div class="cap"><span class="num">1</span><div><b>Drag it over.</b><span>Open <span>Kipple.dmg</span> and drag Kipple onto Applications.</span></div></div></div>
+    <div class="st2"><div class="art"><svg viewBox="0 0 340 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="30" y="24" width="280" height="142" rx="14" fill="#fffefb" stroke="rgba(66,48,20,.12)"/><g fill="#ddd3c3"><circle cx="46" cy="39" r="4"/><circle cx="59" cy="39" r="4"/><circle cx="72" cy="39" r="4"/></g><g fill="#efe7da"><rect x="62" y="64" width="50" height="50" rx="13"/><rect x="228" y="64" width="50" height="50" rx="13"/></g><g fill="#e6dccb"><rect x="70" y="126" width="34" height="6" rx="3"/><rect x="236" y="126" width="34" height="6" rx="3"/></g><rect x="134" y="54" width="72" height="92" rx="13" fill="rgba(14,116,104,.12)"/><image href="/assets/icon.png" x="143" y="62" width="54" height="54"/><text x="170" y="135" font-size="11.5" font-weight="600" fill="#0e7468" text-anchor="middle" font-family="Inter, sans-serif">Kipple</text><path d="M188 104l0 21 5.4-4.6 3.8 8.4 4-1.8-3.8-8.2 7-.6z" fill="#221f1b" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div class="cap"><span class="num">2</span><div><b>Open it.</b><span>You find Kipple in the Applications folder.</span></div></div></div>
+    <div class="st2"><div class="art"><svg viewBox="0 0 340 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect x="30" y="24" width="280" height="142" rx="14" fill="#fffefb" stroke="rgba(66,48,20,.12)"/><text x="48" y="50" font-size="12.5" font-weight="600" fill="#221f1b" font-family="Inter, sans-serif">Full Disk Access</text><path d="M48 64h244M48 112h244" stroke="rgba(66,48,20,.1)"/><g><image href="/assets/icon.png" x="48" y="73" width="30" height="30"/><text x="90" y="92" font-size="12.5" fill="#221f1b" font-family="Inter, sans-serif">Kipple</text><rect class="dtrack" x="256" y="78" width="36" height="20" rx="10" fill="#d5ccbc"/><circle class="dknob" cx="266" cy="88" r="8" fill="#fff"/></g><g><rect x="50" y="123" width="26" height="26" rx="7" fill="#efe7da"/><rect x="90" y="132" width="62" height="7" rx="3.5" fill="#e6dccb"/><rect x="256" y="126" width="36" height="20" rx="10" fill="#e8dfd1"/><circle cx="266" cy="136" r="8" fill="#fff"/></g></svg></div><div class="cap"><span class="num">3</span><div><b>Let it look.</b><span>Turn on <a href="/help/full-disk-access">Full Disk Access</a>, or it sees only a small part of your Mac.</span></div></div></div>
+  </div>
+  </div>
+  <div class="gwrap" style="padding-top:0"><article class="gbody drest">
+<h2 id="what-do-i-need">What do I need?</h2>
+<div class="gtable"><table><thead><tr><th>What</th><th>Kipple 0.9.4</th></tr></thead><tbody>
+<tr><th data-th="What">macOS</th><td data-th="Kipple 0.9.4">14 Sonoma or later</td></tr>
+<tr><th data-th="What">Mac</th><td data-th="Kipple 0.9.4">Apple silicon and Intel</td></tr>
+<tr><th data-th="What">Size of the download</th><td data-th="Kipple 0.9.4">8 MB</td></tr>
+<tr><th data-th="What">Released</th><td data-th="Kipple 0.9.4">December 28, 2026</td></tr>
+<tr><th data-th="What">Price</th><td data-th="Kipple 0.9.4">Free to look around. <a href="/help/free-version">What's free and what isn't</a></td></tr>
+</tbody></table></div>
+
+<h2 id="how-do-i-know-its-the-real-one">How do I know it's the real one?</h2>
+<p>Get it only from kippleclean.app or from <a href="https://github.com/LoGiSTeRr/Kipple/releases">Kipple's page at GitHub</a>, where this button leads. Kipple isn't in the Mac App Store. The open source clipboard manager called Kipple is another app by someone else.</p>
+
+<h2 id="how-do-i-update">How do I update?</h2>
+<p>Choose <b>Kipple › Check for Updates</b>. Kipple also checks by itself once a day. Your license, settings and History stay.</p>
+
+<h2 id="whats-new">What's new?</h2>
+<h3>0.9.4, December 28, 2026</h3>
+<ul><li>Your first AI analysis is free, without a license key.</li><li>The first 10 files you sort are free. If you undo a sort, those files don't count.</li><li>Kipple shows what it found on your own Mac before you decide about Pro.</li></ul>
+<h3>0.9.3, December 28, 2026</h3>
+<ul><li>AI analysis: Kipple asks an AI about the big folders it doesn't recognise.</li><li>Kipple looks inside every folder before it offers it. Your own files, code that's only on this Mac, photo and music libraries, and keys stay, whatever the AI says.</li><li>A note when a folder syncs with your other devices, or changed in the last two days.</li></ul>
+<h3>0.9.2, December 25, 2026</h3>
+<ul><li>Attachments you opened in Mail are listed by their own file name.</li><li>pnpm's store isn't offered for cleaning anymore, because installed tools can live in it.</li></ul>
+<h3>0.9.1, December 24, 2026</h3>
+<ul><li>Every kind of file gets a clear name, not only papers: slides, spreadsheets, ebooks, music, videos, archives, and photos by what they show.</li></ul>
+<p>Older files are on <a href="https://github.com/LoGiSTeRr/Kipple/releases">the releases page</a>.</p>
+
+<h2 id="how-do-i-remove-it-again">How do I remove it again?</h2>
+<p>Choose <b>Kipple › Uninstall Kipple</b> in the menu bar. <a href="/help/uninstall">What stays and what goes</a> is explained in the help.</p>
+
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Still stuck?</b><p>In Kipple, choose Help › Talk to Daniel, or write to <a href="mailto:hello@kippleclean.app">hello@kippleclean.app</a>. You'll usually have an answer within a day.</p></div>
+    </aside>
+    </article></div>
+</main>
+
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

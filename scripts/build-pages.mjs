@@ -162,7 +162,7 @@ ${NAV}
 
   <article class="gbody">
     <div class="ganswer"><b>${p.button ? "Official download" : "In short"}</b><p>${p.answer}</p></div>
-${p.button ? `    <p><a class="btn btn-ink" href="${DMG}">Download for Mac</a></p>\n` : ""}${p.search ? `${folderBox(p.search, false)}\n` : ""}
+${p.button ? `    <p><a class="btn btn-ink" href="${DMG}">Download for Mac</a></p>\n    <p class="gphone">On a phone? <a href="mailto:?subject=Kipple%20for%20Mac&amp;body=https%3A%2F%2Fkippleclean.app%2Fdownload">Mail yourself the link</a> and open it on your Mac.</p>\n` : ""}${p.search ? `${folderBox(p.search, false)}\n` : ""}
 ${html}
 ${p.faq ? `    ${faqList(p.faq)}\n` : ""}${p.button ? STUCK : TRY}
   </article>

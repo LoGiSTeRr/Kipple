@@ -181,3 +181,7 @@
 
 /* A reading page without a contents column (About) */
 .gwrap > .gbody { max-width: 720px; }
+
+/* Under the download button: the app can't open on a phone. */
+.gphone { display: none; }
+@media (pointer: coarse) and (max-width: 900px) { .gphone { display: block; font-size: 15px; color: var(--muted); } }

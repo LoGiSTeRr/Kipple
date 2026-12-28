@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview: the card at the end of a guide</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <style>
+    .nx { max-width: 720px; } .nx h2 { margin: 64px 0 6px; font-size: 26px; } .nx .why { margin: 0 0 22px; color: var(--muted); }
+    .ncard { margin: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+    .ncard header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 22px 26px 16px; border-bottom: 1px solid var(--line); }
+    .ncard header b { display: block; margin-top: 6px; font-family: var(--serif); font-size: 23px; line-height: 1.2; letter-spacing: -0.012em; }
+    .ncard header > span { font-weight: 600; color: var(--muted); white-space: nowrap; font-size: 15px; }
+    .ncard ul { list-style: none; margin: 0; padding: 0 26px; }
+    .ncard .nr li { display: flex; align-items: flex-start; gap: 14px; margin: 0; padding: 14px 0 15px; border-bottom: 1px solid var(--line); }
+    .ncard li:last-child { border-bottom: 0; }
+    .ncard .nr li > div { flex: 1; min-width: 0; } .ncard p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+    .ncard .nn { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 16px; color: var(--ink); } .ncard .nn b { font-weight: 600; } .ncard .nn .v { font-size: 12px; }
+    .nt { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; color: #6e8c2a; background: rgba(110, 140, 42, 0.16); box-shadow: inset 0 0 0 1px rgba(110, 140, 42, 0.22); } .nt svg { width: 19px; height: 19px; }
+    .ng { font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ncard footer { display: flex; align-items: center; gap: 20px; padding: 18px 26px 20px; background: rgba(110, 140, 42, 0.08); border-top: 1px solid rgba(110, 140, 42, 0.14); }
+    .ncard footer p { flex: 1; } .ncard footer p b { display: block; font-size: 16px; font-weight: 600; color: var(--ink); } .ncard .btn { height: 46px; padding: 0 22px; font-size: 15px; white-space: nowrap; }
+    .ncard .nw li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) 96px; gap: 14px; align-items: center; margin: 0; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .na { font-family: var(--mono); font-size: 13px; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--faint); overflow-wrap: anywhere; } .ncard .nw b { font-weight: 600; }
+    .nf { justify-self: end; padding: 3px 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .nside { width: 236px; padding: 18px 18px 20px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-sm); font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .nside img { display: block; margin-bottom: 10px; border-radius: 10px; } .nside b { display: block; margin-bottom: 4px; font-family: var(--serif); font-size: 18px; line-height: 1.25; color: var(--ink); } .nside .btn { width: 100%; height: 40px; margin-top: 14px; padding: 0; justify-content: center; font-size: 14px; }
+    .nside small { display: block; margin-top: 10px; font-size: 12.5px; text-align: center; }
+    @media (max-width: 600px) {
+      .ncard header, .ncard ul, .ncard footer { padding-left: 18px; padding-right: 18px; } .ncard footer { flex-direction: column; align-items: stretch; gap: 14px; } .ncard footer .btn { justify-content: center; }
+      .ncard .nw li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .ncard .nw .na { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap nx">
+  <header class="ghead"><span class="eyebrow">Preview, only for you</span><h1>The card at the end <span class="ac">of a guide.</span></h1><p class="lede">Today's card, two new ones for the end, and one for the side. Pick a letter.</p></header>
+
+  <h2>A. Today</h2>
+  <p class="why">Words and a button. It leads to the home page.</p>
+  <aside class="gcta" style="margin:0"><img src="/assets/icon.png" alt="" width="52" height="52"><div><b>See whose backup it is</b><p>Open Kipple and each iPhone or iPad backup is listed with the device's name, the date and its size, instead of a code. Looking is free.</p></div><a class="btn btn-ink" href="/">See Kipple</a></aside>
+
+  <h2>B. What the AI would say</h2>
+  <p class="why">For guides about storage and folders. It shows the product: names, a verdict, a size.</p>
+  <aside class="ncard"><header><div><span class="app-k"><img src="/assets/icon.png" alt="">Kipple</span><b>What AI said</b></div><span>Example</span></header>
+    <ul class="nr">
+      <li><span class="nt"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.4 6.6 7 7.5-4.6.9-6.5 2.9-7 7.5-.5-4.6-2.4-6.6-7-7.5 4.6-.9 6.5-2.9 7-7.5zM19 15.5c.2 1.8 1 2.6 2.8 3-1.8.4-2.6 1.2-2.8 3-.2-1.8-1-2.6-2.8-3 1.8-.4 2.6-1.2 2.8-3z"/></svg></span><div><p class="nn"><b>Video exports</b><span class="v v-care">Not sure</span></p><p>Finished videos. Some may be the only copy, so look before you remove any.</p></div><span class="ng">18.7 GB</span></li>
+      <li><span class="nt"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.4 6.6 7 7.5-4.6.9-6.5 2.9-7 7.5-.5-4.6-2.4-6.6-7-7.5 4.6-.9 6.5-2.9 7-7.5zM19 15.5c.2 1.8 1 2.6 2.8 3-1.8.4-2.6 1.2-2.8 3-.2-1.8-1-2.6-2.8-3 1.8-.4 2.6-1.2 2.8-3z"/></svg></span><div><p class="nn"><b>Leftover video renders</b><span class="v v-safe">Comes back by itself</span></p><p>Working copies a video tool made before each render. It makes fresh ones next time.</p></div><span class="ng">26 GB</span></li>
+      <li><span class="nt"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.5 4.6 2.4 6.6 7 7.5-4.6.9-6.5 2.9-7 7.5-.5-4.6-2.4-6.6-7-7.5 4.6-.9 6.5-2.9 7-7.5zM19 15.5c.2 1.8 1 2.6 2.8 3-1.8.4-2.6 1.2-2.8 3-.2-1.8-1-2.6-2.8-3 1.8-.4 2.6-1.2 2.8-3z"/></svg></span><div><p class="nn"><b>Screen recordings</b><span class="v v-keep">Keep</span></p><p>Videos of your screen from the last two months. These are yours.</p></div><span class="ng">12.6 GB</span></li>
+    </ul>
+    <footer><p><b>What fills yours?</b>Looking is free, and so is your first AI analysis.</p><a class="btn btn-ink" href="/download">Download free</a></footer></aside>
+
+  <h2>C. Before and after</h2>
+  <p class="why">For guides about names, Downloads and sorting.</p>
+  <aside class="ncard"><header><div><span class="app-k"><img src="/assets/icon.png" alt="">Kipple</span><b>Names you can find again</b></div><span>Example</span></header>
+    <ul class="nw">
+      <li><span class="na">document (3).pdf</span><b>ZipRide receipt €27.75 2026-11-02</b><span class="nf">Receipts</span></li>
+      <li><span class="na">IMG_4240.jpg</span><b>Beach 2026-08-14</b><span class="nf">Pictures</span></li>
+      <li><span class="na">scan0042.pdf</span><b>Rental agreement 2026-03-01</b><span class="nf">Contracts</span></li>
+    </ul>
+    <footer><p><b>See the names for your files.</b>You see each one first. The first 10 files are free, with Undo.</p><a class="btn btn-ink" href="/download">Download free</a></footer></aside>
+
+  <h2>D. A small card at the side</h2>
+  <p class="why">On a computer it stays under "On this page" while you read. On a phone it isn't there. It works together with B and C.</p>
+  <aside class="nside"><img src="/assets/icon.png" alt="" width="40" height="40"><b>What fills your Mac?</b>Kipple explains every big folder in plain words.<a class="btn btn-ink" href="/download">Download free</a><small>Free to look. $27 once for Pro.</small></aside>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>
