@@ -1,11 +1,12 @@
-// Builds the facts, download, help and price pages: pages/*.html and pages/help/*.html (a JSON header and the body, like the guides)
+// Builds the facts, download, help and price pages and the folder list: pages/*.html and pages/help/*.html (a JSON header and the body, like the guides)
 // -> site/. The numbers come from pages/facts.json, so every page says the same. How to write one: pages/README.md.
 //
 //   node scripts/build-pages.mjs && node scripts/check-pages.mjs
 import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ORIGIN, head, NAV, FOOTER, PERSON, ORG, esc, plain, day, withAnchors, labelCells, softBreaks, between } from "./build-guides.mjs";
+import { ORIGIN, FOLDERS, head, NAV, FOOTER, PERSON, ORG, esc, plain, day, withAnchors, labelCells, softBreaks, between, folderBox, readGuides } from "./build-guides.mjs";
+import { folderList } from "./folder-list.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "pages");
@@ -18,7 +19,8 @@ const CONFIG = readFileSync(join(SITE, "config.js"), "utf8");
 const link = (name) => { const m = CONFIG.match(new RegExp(`\\b${name}: "(https:[^"]+)"`)); if (!m) throw new Error(`site/config.js: no ${name}`); return m[1]; };
 const BUY = link("buyURL"), BUY_FAMILY = link("familyBuyURL");
 export const VERSIONS = JSON.parse(readFileSync(join(SRC, "versions.json"), "utf8"));
-const TOKENS = { ...FACTS, releasedLong: day(FACTS.released),
+const LIST = folderList(FOLDERS, new Map(readGuides().map((g) => [g.slug, plain(g.h1)])));
+const TOKENS = { ...FACTS, ...LIST, releasedLong: day(FACTS.released),
   versions: VERSIONS.map((v) => `<h3>${v.v}, ${day(v.d)}</h3>\n<ul>${v.new.map((n) => `<li>${n}</li>`).join("")}</ul>`).join("\n") };
 const fill = (text, file) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => {
   if (TOKENS[k] === undefined) throw new Error(`${file}: no fact called ${k} in pages/facts.json`);
@@ -35,7 +37,7 @@ function read(file, slug) {
 }
 
 export const readHelp = () => readdirSync(join(SRC, "help")).filter((f) => f.endsWith(".html")).map((f) => read(`help/${f}`, f.replace(/\.html$/, ""))).sort((a, b) => a.order - b.order);
-export const readPages = () => ["facts", "download"].map((slug) => read(`${slug}.html`, slug));
+export const readPages = () => ["facts", "download", "mac-folders"].map((slug) => read(`${slug}.html`, slug));
 
 /// The price page, and the page about the AI test. With "preview": true a page gets "-preview" in its address, stays out of search engines, the
 /// sitemap and llms.txt, and nothing links to it. Taking that line out puts it live (and /pricing out of site/_redirects).
@@ -58,6 +60,14 @@ const STUCK = `
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Still stuck?</b><p>In Kipple, choose Help › Talk to Daniel, or write to <a href="mailto:${FACTS.email}">${FACTS.email}</a>. You'll usually have an answer within a day.</p></div>
     </aside>`;
+/// "kind": "list" is a page about Macs, not about the app: the folder list, which is a data set as well.
+const byList = (p) => `<p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Checked <time datetime="${p.checked}">${day(p.checked)}</time></p>`;
+const listSchema = (p, url) => [
+  { "@context": "https://schema.org", "@type": "Article", headline: plain(p.h1), description: p.description, url, mainEntityOfPage: url, dateModified: p.checked, datePublished: "2026-12-29", inLanguage: "en", author: PERSON, publisher: ORG, image: `${ORIGIN}/assets/og.png` },
+  { "@context": "https://schema.org", "@type": "Dataset", name: "Mac folders and whether they can be deleted", description: `${LIST.folderCount} entries with ${LIST.folderNames} paths and names of folders and files on a Mac: what each one is, whether it can be deleted, and what to do.`, url, dateModified: p.checked, inLanguage: "en", creator: PERSON, publisher: ORG,
+    keywords: ["macOS", "Library folder", "disk space", "caches", "what is this folder"], isAccessibleForFree: true,
+    distribution: [{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${ORIGIN}/folders.json` }] },
+];
 const TRY = `
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
@@ -137,14 +147,14 @@ ${FOOTER}`;
 function singlePage(p) {
   const url = `${ORIGIN}/${p.slug}`;
   const { html, toc } = withAnchors(labelCells(softBreaks(p.body)));
-  return `${head({ title: p.title, description: p.description, url, type: "website", robots: p.preview ? "noindex" : undefined, schema: [pageSchema(p, url), ...(p.faq ? [faqSchema(p.faq)] : []), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
+  return `${head({ title: p.title, description: p.description, url, type: "website", robots: p.preview ? "noindex" : undefined, script: p.search && "/folders.js", schema: [...(p.kind === "list" ? listSchema(p, url) : [pageSchema(p, url)]), ...(p.faq ? [faqSchema(p.faq)] : []), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
 <body class="gpage">
 ${NAV}
 
 <main class="gwrap">
   <header class="ghead">
     <h1>${p.h1}</h1>
-    ${by(p)}
+    ${p.kind === "list" ? byList(p) : by(p)}
   </header>
 
   <div class="gcols">
@@ -152,7 +162,7 @@ ${NAV}
 
   <article class="gbody">
     <div class="ganswer"><b>${p.button ? "Official download" : "In short"}</b><p>${p.answer}</p></div>
-${p.button ? `    <p><a class="btn btn-ink" href="${DMG}">Download for Mac</a></p>\n` : ""}
+${p.button ? `    <p><a class="btn btn-ink" href="${DMG}">Download for Mac</a></p>\n` : ""}${p.search ? `${folderBox(p.search, false)}\n` : ""}
 ${html}
 ${p.faq ? `    ${faqList(p.faq)}\n` : ""}${p.button ? STUCK : TRY}
   </article>

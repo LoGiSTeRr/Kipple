@@ -88,7 +88,7 @@
     out.textContent = "";
     if (q.length < 2) return;
     if (!list) {
-      load().then(() => { if (list) show(); else { const a = el("a", "", "The list didn't load. Here's the same thing as a page: folders from A to Z."); a.href = "/guides/what-is-this-folder-on-my-mac#az"; out.replaceChildren(a); } });
+      load().then(() => { if (list) show(); else { const a = el("a", "", "The list didn't load. Here's the same thing as a page: folders from A to Z."); a.href = "/mac-folders"; out.replaceChildren(a); } });
       return;
     }
     const hits = find(q), name = last(q), shown = typed.replace(/[/"']+$/, "").split("/").pop();

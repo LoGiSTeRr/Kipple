@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-25">
-  <meta property="article:modified_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -32,7 +32,7 @@
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Is CCleaner safe for Mac, and is it any good?","description":"The hacked CCleaner of 2017 was for Windows only. But old Mac versions had a security hole of their own. How to check yours, and what cleaning costs you.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/is-ccleaner-safe-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/is-ccleaner-safe-mac","articleSection":"Mac cleaners","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Is CCleaner safe for Mac, and is it any good?","description":"The hacked CCleaner of 2017 was for Windows only. But old Mac versions had a security hole of their own. How to check yours, and what cleaning costs you.","datePublished":"2026-12-25","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/is-ccleaner-safe-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/is-ccleaner-safe-mac","articleSection":"Mac cleaners","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Is CCleaner safe for Mac, and is it any good?","item":"https://kippleclean.app/guides/is-ccleaner-safe-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does CCleaner work on macOS 27?","acceptedAnswer":{"@type":"Answer","text":"The maker doesn't say so. Its product page lists macOS 10.12 to 13, four versions behind, and its download page just says 10.10 and above. The latest version, from June 2026, is older than macOS 27. It may still run. But a cleaner has to know where macOS keeps things, so ask the maker before you pay."}},{"@type":"Question","name":"Is CCleaner in the Mac App Store?","acceptedAnswer":{"@type":"Answer","text":"No. Apple's search for Mac apps in the US store didn't find it on December 25, 2026. So an app there with a similar name is something else. CCleaner for Mac comes from the maker's own website, ccleaner.com."}},{"@type":"Question","name":"Does CCleaner remove viruses from a Mac?","acceptedAnswer":{"@type":"Answer","text":"No. Macworld notes that it leaves virus protection out. Your Mac already checks apps for known malware. If you think something got through, there's a free scanner for that."}}]}</script>
   <script src="/count.js" defer></script>
@@ -53,7 +53,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#cleaners">Mac cleaners</a></p>
     <h1>Is CCleaner safe for Mac, <span class="ac">and is it any good?</span></h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -82,7 +82,7 @@
 
 <h2 id="old">Do I still have the version with the hole?</h2>
 <p>Look at the number. In Finder, open Applications, click CCleaner once and press <kbd>⌘</kbd> <kbd>I</kbd>. If the version is 1.18.30 or lower, <a href="#remove">remove it</a> or replace it with the current one.</p>
-<p>CCleaner installs a small helper with administrator rights, so it can delete things you couldn't. Up to 1.18.30, <a href="https://blog.quarkslab.com/ccleaner_lpe_macos.html">that helper took orders from any program on the Mac</a>. So malware that had already got in could do whatever it liked. We found no report that anyone used this.</p>
+<p>CCleaner installs a small helper with administrator rights, so it can delete things you couldn't. Up to 1.18.30, <a href="https://blog.quarkslab.com/ccleaner_lpe_macos.html">that helper took orders from any program on the Mac</a>. So malware that had already got in could do whatever it liked. We found no report that anyone used this. It's not the only one: <a href="/guides/is-buhocleaner-safe#old">BuhoCleaner's helper had a similar hole</a>.</p>
 <p>The person who found it had kept the old version because they liked its look, and calls that a mistake. They say the latest versions no longer have this hole, but also that they didn't examine the new design.</p>
 <p><b>Deleted CCleaner years ago?</b> The helper sits outside the app, so dragging the app to the Trash leaves it behind. Check with <a href="#check">the last step below</a>.</p>
 

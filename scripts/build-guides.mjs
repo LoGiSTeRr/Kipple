@@ -159,10 +159,10 @@ function card(g) {
 }
 
 /// The folder search: site/folders.js fills it, in the browser. On the guides page, and in guides with "search": [three or four names to try].
-const folderBox = (...names) => `  <section class="fbox" id="what-is-this-folder">
+export const folderBox = (names, list = true) => `  <section class="fbox" id="what-is-this-folder">
     <label for="fq">What is this folder?</label>
     <div class="ffield"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg><input id="fq" type="search" placeholder="A name or a path, like DerivedData" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="fhint"></div>
-    <p class="fhint" id="fhint"><span>Try</span> ${names.map((n) => `<button type="button">${n}</button>`).join(" ")} <span>What you type stays in your browser.</span></p>
+    <p class="fhint" id="fhint"><span>Try</span> ${names.map((n) => `<button type="button">${n}</button>`).join(" ")} <span>What you type stays in your browser.</span>${list ? ` <a href="/mac-folders">See the whole list</a>` : ""}</p>
     <div class="fres" id="fres" aria-live="polite"></div>
   </section>`;
 
@@ -222,7 +222,7 @@ ${NAV}
   <nav class="gtoc" aria-label="On this page"><b>On this page</b>${toc.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join("")}</nav>
 
   <article class="gbody">
-    <div class="ganswer"><b>Short answer</b>${/^\s*<p/.test(answer) ? answer : `<p>${answer}</p>`}</div>${facts}${g.search ? `\n\n${folderBox(...g.search)}` : ""}
+    <div class="ganswer"><b>Short answer</b>${/^\s*<p/.test(answer) ? answer : `<p>${answer}</p>`}</div>${facts}${g.search ? `\n\n${folderBox(g.search)}` : ""}
 
 ${html}
 ${faq.length ? `
@@ -277,7 +277,7 @@ ${NAV}
     <p class="lede">What each thing is, whether it's safe to delete, and how to do it by hand. No app needed, though Kipple does most of it for you.</p>
   </header>
 
-${folderBox("vm_bundles", "Group Containers", "AssetsV2", ".npm")}
+${folderBox(["vm_bundles", "Group Containers", "AssetsV2", ".npm"])}
 ${groups.map((c) => `
   <section class="ggroup" id="${c.id}">
     <h2>${c.name}</h2>
