@@ -39,7 +39,8 @@ def wrap(draw, ws, f, width=RIGHT - LEFT):
     return lines + [line]
 
 def card(src, out=None, line="A guide by Daniel Borodin, maker of Kipple"):
-    meta = json.loads(re.match(r"\s*<!--(.*?)-->", src.read_text(encoding="utf-8"), re.S).group(1))
+    raw = src.read_text(encoding="utf-8").replace("{{cleanerCount}}", str(len(json.loads((ROOT / "guides/cleaners.json").read_text(encoding="utf-8")))))
+    meta = json.loads(re.match(r"\s*<!--(.*?)-->", raw, re.S).group(1))
     img = Image.open(ROOT / "site/assets/og.png").convert("RGB"); draw = ImageDraw.Draw(img)
     draw.rectangle((0, 150, RIGHT + 8, H), fill=img.getpixel((5, 300)))  # the homepage's text goes, logo and jar stay
     ws = words(meta["h1"])

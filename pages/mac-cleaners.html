@@ -1,0 +1,48 @@
+<!--
+{
+  "checked": "2026-12-29",
+  "crumb": "Mac cleaners compared",
+  "kind": "cleaners",
+  "title": "{{cleanerCount}} Mac Cleaners Compared: Price, Trash and AI",
+  "h1": "Mac cleaners compared, <span class=\"ac\">all {{cleanerCount}} in one place</span>",
+  "description": "Prices, what's free, where deleted files go, AI and the newest version of {{cleanerCount}} Mac cleaners, from CleanMyMac and Mole to OnyX. Checked in December 2026.",
+  "answer": "Of the {{cleanerCount}} Mac cleaners in this list, {{cleanersFree}} are free without a limit. The others cost from {{cleanerCheapest}} once to $95.40 a year. {{cleanersTrash}} put what you remove in the Trash, where you can get it back. {{CleanersGone}} delete at least some of it for good, and {{cleanersUnsaid}} don't say where it goes, at least not for everything. One of them, Kipple, is ours.",
+  "faq": [
+    { "q": "What is the best Mac cleaner?", "a": "It depends on the job. For removing an app, AppCleaner. For seeing what's big, GrandPerspective, or DaisyDisk if you want it prettier. For caches, Purge, which is free and uses the Trash. If you want one app for all of it, the guide to the <a href=\"/guides/best-mac-cleaner-for-beginners\">best Mac cleaner for beginners</a> compares seven of them. Our own, Kipple, is for people who don't know what a folder is and are afraid to delete it." },
+    { "q": "Is it safe to use a Mac cleaner?", "a": "Mostly, if you do two things first. Read the list of what it wants to delete, and check whether it uses the Trash. A mistake that's in the Trash is a small one. If the maker doesn't say, plan as if deleted means gone, and make a backup." },
+    { "q": "Do I need a Mac cleaner at all?", "a": "Often not. macOS clears some caches by itself when space runs short, and System Settings › General › Storage shows your biggest files. Here's <a href=\"/guides/do-you-need-a-mac-cleaner\">when a cleaner is worth it</a>." },
+    { "q": "Is there a free alternative to CleanMyMac?", "a": "Not one that does everything, but one for each job. Our guide to <a href=\"/guides/cleanmymac-alternatives\">CleanMyMac alternatives</a> lists them side by side." }
+  ]
+}
+-->
+<p>Want to see all of it at once? Go straight to <a href="#list">the full list</a>.</p>
+<h2 id="free">Which Mac cleaners are free?</h2>
+<p>These {{cleanersFree}} do everything they can without payment: {{namesFree}}. WizTreeMac is only free at home, and CleanMyMac's command is still in its beta.</p>
+<p>{{CleanersOpen}} of them are open source, so anyone can read what they delete: {{namesOpen}}.</p>
+<p>Many others are called free because the download is. You can look around, and then cleaning costs money. That's fair, and Kipple does it too, but it isn't the same. The column <b>Without paying</b> in <a href="#list">the list</a> says where each one stops.</p>
+<h2 id="trash">Which Mac cleaners put deleted files in the Trash?</h2>
+<p>This decides how bad a mistake gets. From the Trash you can put a file back. Without it, only a backup helps.</p>
+<ul>
+<li><span class="v v-safe">To the Trash</span> {{namesTrash}}. Some of them make exceptions for things that can't go there, such as snapshots.</li>
+<li><span class="v v-care">Partly for good</span> {{namesPart}}. In Mole for Mac you can change that, in <b>Settings › General › Cleaning</b>.</li>
+<li><span class="v v-care">Gone for good</span> {{namesGone}}.</li>
+<li><span class="v v-keep">Not said</span> {{namesUnsaid}}. Their pages don't tell you, or not for everything. Plan as if it's gone.</li>
+</ul>
+<h2 id="price">What does a Mac cleaner cost over three years?</h2>
+<p>A yearly price looks small next to a one-time one. So here are both for three years, with the lower one in bold. These are the prices without sales, for one Mac or the smallest license there is.</p>
+{{priceTable}}
+<p>Untainted's $4.99 is only for schedules, its cleaning is free. CCleaner isn't in the table: it asks $44.95, and its page doesn't say for how long. MacKeeper's sum has one year at $71.40 and two at $95.40, because the first is a discount. What "once" covers when a big new version comes out differs a lot, and that's in the guide to <a href="/guides/mac-cleaner-without-subscription">Mac cleaners without a subscription</a>.</p>
+<h2 id="ai">Which Mac cleaners use AI?</h2>
+<p>{{CleanersAI}} of the {{cleanerCount}}. Before you use one, look at the last column: it says who gets to see what's on your disk.</p>
+{{aiTable}}
+<p>It also works the other way round. {{namesAgent}} can be run by an assistant such as Claude Code or Codex: they come with instructions for it. Be careful there, because an assistant can be wrong with great confidence. More about both ways is in the guide to the <a href="/guides/best-ai-mac-cleaner">best AI Mac cleaner</a>.</p>
+<h2 id="old">Which Mac cleaners run on an older Mac?</h2>
+<p>Most new ones want macOS 13 or later. These still start on something older. OnyX isn't in the table, because it has <a href="https://www.titanium-software.fr/en/onyx.html">its own version for every macOS</a>: take the one with your number.</p>
+{{oldTable}}
+<h2 id="list">The full list</h2>
+<p>Ordered by what they're for, then by name. The names lead to our guides, the prices to the makers.</p>
+{{cleanerTables}}
+<h2 id="how">Where do these facts come from?</h2>
+<p>From the makers. Between December 24 and 29, 2026, we read their price pages, help pages, release notes, GitHub pages and App Store pages. The links in the list lead there. If a page was silent, the list says <b>Not said</b>, and doesn't guess. Sensei's version and the macOS it needs come from <a href="https://formulae.brew.sh/cask/sensei">Homebrew</a>, and that DevCleaner and npkill skip the Trash is what their public code does.</p>
+<p>We ran six of them on test Macs: Mole's command, PureMac, BuhoCleaner, GrandPerspective, OmniDiskSweeper and the Terminal version of Pearcleaner. What happened is in our guides about them. The others we know from reading only.</p>
+<p>We make Kipple, so we're not neutral. That's why this list has no ranking and no stars. It's also there as a file: <a href="/cleaners.json">cleaners.json</a>. If you quote it, please link to this page. Is a price out of date, or a cleaner missing? Write to <a href="mailto:{{email}}">{{email}}</a>.</p>
