@@ -144,10 +144,13 @@ ${NAV}
 ${FOOTER}`;
 }
 
+// The picture for shared links: scripts/make-guide-cards.py pages.
+const sharePicture = (slug) => existsSync(join(SITE, `assets/pages/${slug}.jpg`)) ? `/assets/pages/${slug}.jpg` : undefined;
+
 function singlePage(p) {
   const url = `${ORIGIN}/${p.slug}`;
   const { html, toc } = withAnchors(labelCells(softBreaks(p.body)));
-  return `${head({ title: p.title, description: p.description, url, type: "website", robots: p.preview ? "noindex" : undefined, script: p.search && "/folders.js", schema: [...(p.kind === "list" ? listSchema(p, url) : [pageSchema(p, url)]), ...(p.faq ? [faqSchema(p.faq)] : []), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
+  return `${head({ title: p.title, description: p.description, url, type: "website", picture: sharePicture(p.slug), robots: p.preview ? "noindex" : undefined, script: p.search && "/folders.js", schema: [...(p.kind === "list" ? listSchema(p, url) : [pageSchema(p, url)]), ...(p.faq ? [faqSchema(p.faq)] : []), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
 <body class="gpage">
 ${NAV}
 
@@ -181,7 +184,7 @@ function pricePage(p) {
   const { html } = withAnchors(labelCells(softBreaks(p.body)));
   const app = { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Kipple", url: `${ORIGIN}/`, description: FACTS.sentence, applicationCategory: "UtilitiesApplication", operatingSystem: FACTS.macos, softwareVersion: FACTS.version, publisher: ORG,
     offers: [offer("Free", "$0", "/download"), offer("Kipple Pro (one Mac)", FACTS.price, "/pricing"), offer(`Kipple Pro Family (up to ${FACTS.familyMacs} Macs)`, FACTS.family, "/pricing")] };
-  return `${head({ title: p.title, description: p.description, url, type: "website", robots: p.preview ? "noindex" : undefined, schema: [app, faqSchema(p.faq), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
+  return `${head({ title: p.title, description: p.description, url, type: "website", picture: sharePicture(p.slug), robots: p.preview ? "noindex" : undefined, schema: [app, faqSchema(p.faq), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
 <body class="gpage">
 ${NAV}
 

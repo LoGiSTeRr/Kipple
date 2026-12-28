@@ -113,6 +113,7 @@
   {"id": "E32", "slug": "app-to-clear-system-data-mac", "cluster": "cleaners", "pillar": false, "batch": 18, "question": "Which app can clear System Data on a Mac?"},
   {"id": "E33", "slug": "best-mac-cleaner-for-beginners", "cluster": "cleaners", "pillar": false, "batch": 18, "question": "Which Mac cleaner is best if I'm not technical?"},
   {"id": "E34", "slug": "is-buhocleaner-safe", "cluster": "cleaners", "pillar": false, "batch": 18, "question": "Is BuhoCleaner safe, and is it any good?"},
+  {"id": "E35", "slug": "buhocleaner-vs-cleanmymac", "cluster": "cleaners", "pillar": false, "batch": 18, "question": "BuhoCleaner or CleanMyMac: which one is better?"},
   {"id": "F15", "slug": "hazel-vs-sparkle-mac", "cluster": "organize", "pillar": false, "batch": 18, "question": "Hazel or Sparkle: which one should sort my files?"},
   {"id": "F16", "slug": "best-ai-file-renamer-mac", "cluster": "organize", "pillar": false, "batch": 18, "question": "What's the best AI file renamer for Mac?"},
   {"id": "G3", "slug": "can-ai-tell-me-what-to-delete-on-mac", "cluster": "unknown", "pillar": false, "batch": 18, "question": "Can ChatGPT or Claude tell me what to delete on my Mac?"},

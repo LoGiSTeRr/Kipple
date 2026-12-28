@@ -495,7 +495,7 @@
       const tag = !known ? "" : K.by ? `<span class="tg ai">Explained by AI · yours to decide</span>` : K.tag === "s" ? `<span class="tg s">Safe to clean</span>` : K.tag === "l" ? `<span class="tg l">Yours to decide</span>` : K.grp === "o" ? `<span class="tg o">macOS</span>` : `<span class="tg y">Yours</span>`;
       const hint = msg || (!known ? `${CLICK} it to ask.` : K.tag === "s" ? `Drag it to the Trash, or ${CLICK.toLowerCase()} it.` : K.tag === "l" ? "Drag it to the Trash if you're sure." : "");
       tip.innerHTML = `${known && K.icon ? `<span class="tl" style="--ac:${K.ac};--bg:${K.c}"><svg><use href="#${K.icon}"/></svg></span>` : `<span class="tl q">?</span>`}
-        <span class="tx"><b>${mystery ? "A folder nobody recognises" : K.name}</b><small>${known ? gb(total) + (same.length > 1 ? ` · ${same.length} pebbles` : "") : mystery ? gb(p.g) : "152 GB, unexplained"}</small>${tag}<em>${known ? K.t : mystery ? "Press AI analysis and Kipple asks what it is." : "macOS lumps this together. Kipple looks inside."}</em>${hint ? `<i>${hint}</i>` : ""}</span>`;
+        <span class="tx"><b>${mystery ? "A folder nobody recognizes" : K.name}</b><small>${known ? gb(total) + (same.length > 1 ? ` · ${same.length} pebbles` : "") : mystery ? gb(p.g) : "152 GB, unexplained"}</small>${tag}<em>${known ? K.t : mystery ? "Press AI analysis and Kipple asks what it is." : "macOS lumps this together. Kipple looks inside."}</em>${hint ? `<i>${hint}</i>` : ""}</span>`;
       const x = Math.max(150, Math.min(cboard.offsetWidth - 150, jp.x + p.x));
       tip.style.left = x + "px"; tip.style.top = jp.y + p.y - p.r - 10 + "px";
       tip.classList.add("on");

@@ -204,7 +204,7 @@ function article(g, all) {
 
   const facts = (g.facts ?? []).length
     ? `\n    <dl class="gfacts">${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${softBreaks(v)}</dd></div>`).join("")}</dl>` : "";
-  const cta = g.cta ?? { h: "See what's filling your Mac", p: "Kipple explains what takes up space in plain English and says what's safe to remove. For folders nobody recognises, ask its AI. Looking around is free." };
+  const cta = g.cta ?? { h: "See what's filling your Mac", p: "Kipple explains what takes up space in plain English and says what's safe to remove. For folders nobody recognizes, ask its AI. Looking around is free." };
 
   return `${head({ title: g.title, description: g.description, url, type: "article", schema, picture, script: g.search && "/folders.js",
     extra: `\n  <meta property="article:published_time" content="${g.published}">\n  <meta property="article:modified_time" content="${g.updated}">` })}

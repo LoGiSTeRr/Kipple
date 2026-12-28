@@ -1,7 +1,8 @@
 # Draws the 1200x630 picture people see when someone shares a guide: site/assets/guides/og/<slug>.jpg
 #   python -X utf8 scripts/make-guide-cards.py            all guides without a card
 #   python -X utf8 scripts/make-guide-cards.py <slug>...  these again (after a new headline)
-# Then run build-guides.mjs, which uses a guide's own card if there is one. Needs Pillow, fontTools and brotli.
+#   python -X utf8 scripts/make-guide-cards.py pages      the pages in pages/ (not the help), into site/assets/pages/
+# Then run build-guides.mjs (build-pages.mjs for pages), which uses a guide's own card if there is one. Needs Pillow, fontTools and brotli.
 # Logo, jar and colors come from site/assets/og.png, so redraw the cards if that changes (delete the folder first).
 import json, os, pathlib, re, sys, tempfile, html
 
@@ -37,7 +38,7 @@ def wrap(draw, ws, f, width=RIGHT - LEFT):
         else: line.append(w)
     return lines + [line]
 
-def card(src):
+def card(src, out=None, line="A guide by Daniel Borodin, maker of Kipple"):
     meta = json.loads(re.match(r"\s*<!--(.*?)-->", src.read_text(encoding="utf-8"), re.S).group(1))
     img = Image.open(ROOT / "site/assets/og.png").convert("RGB"); draw = ImageDraw.Draw(img)
     draw.rectangle((0, 150, RIGHT + 8, H), fill=img.getpixel((5, 300)))  # the homepage's text goes, logo and jar stay
@@ -54,10 +55,15 @@ def card(src):
         x = LEFT
         for w, color in l: draw.text((x, y), w, font=f, fill=color); x += draw.textlength(w + " ", font=f)
         y += step
-    draw.text((LEFT + 2, 540), "A guide by Daniel Borodin, maker of Kipple", font=inter(22, 450), fill=MUTED)
-    out = OUT / f"{src.stem}.jpg"; img.save(out, quality=88, subsampling=0, optimize=True)
+    draw.text((LEFT + 2, 540), line, font=inter(22, 450), fill=MUTED)
+    out = out or OUT / f"{src.stem}.jpg"; img.save(out, quality=88, subsampling=0, optimize=True)
     print(f"{src.stem}: {len(lines)} lines at {size}, {out.stat().st_size // 1024} KB")
 
 ask = sys.argv[1:]
+if ask == ["pages"]:
+    (ROOT / "site/assets/pages").mkdir(exist_ok=True)
+    for src in sorted((ROOT / "pages").glob("*.html")):
+        card(src, ROOT / f"site/assets/pages/{src.stem}.jpg", "kippleclean.app")
+    sys.exit()
 for src in sorted((ROOT / "guides").glob("*.html")):
     if src.stem in ask or (not ask and not (OUT / f"{src.stem}.jpg").exists()): card(src)
