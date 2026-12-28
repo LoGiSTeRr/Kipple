@@ -394,9 +394,10 @@ final class JarModel {
             if held?.index == i { held = nil }
             if returning?.index == i { returning = nil }
             if hoverID == stones[i].id { hoverID = nil }
-            if instant { world.remove(i); continue }
+            // Without motion too, one after the other, just not shown: with everything gone at once the rest never got
+            // moving, and stones stayed hanging where the pile had been.
             let delay = Double(n) * gap
-            spawnDust(from: i, share: thin, start: now.addingTimeInterval(delay))
+            if !instant { spawnDust(from: i, share: thin, start: now.addingTimeInterval(delay)) }
             world.schedule(.remove(i), afterSteps: Int(delay * JarWorld.stepsPerSecond * 1.45) + 1)
         }
         if instant {

@@ -453,7 +453,7 @@ struct AICreditsView: View {
                         ownKeyRow
                         Divider().padding(.leading, 70)
                         row(symbol: "internaldrive", tint: Paper.guide, title: "Keep going without AI",
-                            detail: "Scans, the list of folders Kipple doesn't recognize, and cleaning stay free.") {
+                            detail: "Scans, cleaning and the list of folders Kipple doesn't recognize never use credits.") {
                             Button("Keep Going", action: close)
                                 .buttonStyle(LineButtonStyle(compact: true))
                                 .keyboardShortcut(.cancelAction)

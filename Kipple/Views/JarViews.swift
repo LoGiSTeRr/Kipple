@@ -523,7 +523,8 @@ struct JarPainter {
             // free-space number beside the jar (33.9 GB next to 33.8 GB) and read as a mistake.
             if jar.cleanedBytes > 0 && !jar.isEmpty {
                 let caption = "CLEANED"
-                let y = max(150, jar.pileTop - 40)
+                // Always above the level line (it runs at pileTop - 3), up into the neck when the pile is still high.
+                let y = max(88, jar.pileTop - 40)
                 inside.draw(Text(jar.cleanedBytes.byteString).font(.serif(30)).foregroundStyle(Paper.accent), at: CGPoint(x: 190, y: y), anchor: .bottom)
                 inside.draw(Text(caption).font(.system(size: 11, weight: .semibold)).kerning(1.2).foregroundStyle(Paper.accent.opacity(0.85)),
                             at: CGPoint(x: 190, y: y + 6), anchor: .top)
