@@ -1,0 +1,7 @@
+ls: stdout: Undefined error: 0
+ls: stdout: Broken pipe
+
+
+ls: stdout: Undefined error: 0
+
+ls: /Users/runner/Desktop/New*: No such file or directory
