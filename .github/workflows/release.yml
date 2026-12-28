@@ -90,6 +90,7 @@ jobs:
         env:
           MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
           MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          DEVELOPER_ID_APPLICATION: ${{ secrets.DEVELOPER_ID_APPLICATION }}
         run: |
           KEYCHAIN_PASSWORD=$(openssl rand -base64 24)
           echo "::add-mask::$KEYCHAIN_PASSWORD"
@@ -102,7 +103,15 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/cert.p12"
-          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+          # Apple's own certificates between ours and its root: a fresh Mac may not have the newer one (G2).
+          for ca in DeveloperIDG2CA DeveloperIDCA; do
+            curl -fsS --retry 3 "https://www.apple.com/certificateauthority/$ca.cer" -o "$RUNNER_TEMP/$ca.cer" \
+              && security import "$RUNNER_TEMP/$ca.cer" -k "$KEYCHAIN_PATH" || echo "::warning::$ca not imported"
+          done
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH" | tee "$RUNNER_TEMP/identities.txt"
+          # Stop here, not after a 20-minute build.
+          grep -qF "\"$DEVELOPER_ID_APPLICATION\"" "$RUNNER_TEMP/identities.txt" \
+            || { echo "::error::The certificate doesn't give a valid identity named exactly like the secret DEVELOPER_ID_APPLICATION"; exit 1; }
 
       # Either an App Store Connect API key (preferred: no Apple ID password, revocable on its own) or an Apple ID
       # with an app-specific password.
@@ -167,7 +176,7 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" "build/Kipple-$VERSION.dmg" build/Kipple.dmg build/appcast.xml --clobber
           else
             gh release create "$GITHUB_REF_NAME" "build/Kipple-$VERSION.dmg" build/Kipple.dmg build/appcast.xml \
-              --title "Kipple $VERSION" --notes-file "$NOTES"
+              --latest --title "Kipple $VERSION" --notes-file "$NOTES"
           fi
 
       # The app reads its feed from the site (Info.plist › SUFeedURL, https://kippleclean.app/appcast.xml), so the
@@ -179,12 +188,20 @@ jobs:
           cp build/appcast.xml site/appcast.xml
           git config user.name "Kipple release"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/appcast.xml
-          git commit -q -m "Appcast for Kipple ${GITHUB_REF_NAME#v}"
+          # Search engines read the version from the home page.
+          sed -i '' -E "s/\"softwareVersion\": \"[0-9.]+\"/\"softwareVersion\": \"${GITHUB_REF_NAME#v}\"/" scripts/site-seo.py
+          python3 -X utf8 scripts/site-seo.py
+          git add site/appcast.xml scripts/site-seo.py site/index.html
+          git diff --cached --quiet || git commit -q -m "Appcast for Kipple ${GITHUB_REF_NAME#v}"
           git push -q origin main
 
-      # The site stays on "Coming soon" here: going live is its own step (Actions › Go live), run after the
-      # launch-day checks in docs/launch-checklist.md pass.
+      # The testers' build unlocks Pro with a published key: once a signed version is out, it goes.
+      - name: Retire the public test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete test-build --yes --cleanup-tag || true
+
+      # "Check release" then downloads it like a customer, on clean Macs (check-release.yml).
 
       - name: Clean up keychain
         if: always()

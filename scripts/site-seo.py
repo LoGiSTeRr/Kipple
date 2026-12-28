@@ -24,7 +24,7 @@ faq = [
 ]
 
 # Before launch the offers are pre-orders, so search engines and AI summaries don't call Kipple available yet.
-# The Go live workflow flips site/config.js and runs this script again.
+# The Release workflow writes the new version here and runs this script again.
 LAUNCHED = "launched: true" in open("site/config.js", encoding="utf-8").read()
 AVAILABILITY = "https://schema.org/InStock" if LAUNCHED else "https://schema.org/PreOrder"
 

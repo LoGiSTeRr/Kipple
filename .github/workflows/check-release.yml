@@ -1,0 +1,122 @@
+name: Check release
+
+# What a customer gets, checked on clean Macs after every release: the site's download is signed and checked by Apple,
+# opens without "Open Anyway", and an older Kipple updates itself to it. Runs by itself after Release, by hand
+# (Actions › Check release), or on a push to the branch `check-release`. Results: branch `release-check-<os>`.
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [check-release]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      DOWNLOAD: https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and Apple's checks
+        run: |
+          set -uo pipefail
+          mkdir -p out w && fail=0
+          say() { echo "$1" | tee -a out/RESULT.txt; }
+          ok() { say "ok    $1"; }
+          bad() { say "FAIL  $1"; fail=1; }
+          sw_vers | tee out/mac.txt
+          curl -fsSL "$DOWNLOAD" -o w/Kipple.dmg && ok "the site's download answers" || bad "the site's download"
+          grep -q "$DOWNLOAD" site/config.js && ok "the site's button points at it" || bad "site/config.js points elsewhere"
+          Q="0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)"
+          xattr -w com.apple.quarantine "$Q" w/Kipple.dmg
+          xcrun stapler validate w/Kipple.dmg > out/stapler.txt 2>&1 && ok "the disk image carries Apple's ticket" || bad "no ticket on the disk image"
+          spctl -a -t open --context context:primary-signature -vv w/Kipple.dmg > out/spctl.txt 2>&1 && ok "macOS lets the disk image open" || bad "macOS blocks the disk image"
+          hdiutil attach w/Kipple.dmg -mountpoint /tmp/kipple-dmg -nobrowse > /dev/null
+          rm -rf /Applications/Kipple.app && cp -R /tmp/kipple-dmg/Kipple.app /Applications/
+          hdiutil detach /tmp/kipple-dmg > /dev/null
+          APP=/Applications/Kipple.app
+          spctl -a -t exec -vv "$APP" >> out/spctl.txt 2>&1
+          grep -q "source=Notarized Developer ID" out/spctl.txt && ok "macOS: Notarized Developer ID" || bad "the app isn't notarized"
+          xcrun stapler validate "$APP" >> out/stapler.txt 2>&1 && ok "the app carries Apple's ticket (opens offline too)" || bad "no ticket on the app"
+          codesign --verify --deep --strict "$APP" 2>> out/codesign.txt && ok "every part of the app is signed" || bad "a part of the app isn't signed right"
+          codesign -dvv "$APP" >> out/codesign.txt 2>&1
+          grep -q "runtime" out/codesign.txt && ok "hardened runtime is on" || bad "hardened runtime is off"
+          V=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
+          say "      version $V"
+
+          # Opened like a download: macOS may ask "downloaded from the internet, open?", never "can't check".
+          xattr -w com.apple.quarantine "$Q" "$APP"
+          defaults delete app.kipple.Kipple > /dev/null 2>&1 || true
+          open "$APP" || true; sleep 8
+          perl -e 'alarm 20; exec @ARGV' screencapture -x out/first-open.png || true
+          pkill -x Kipple || true; pkill -x CoreServicesUIAgent || true; sleep 1
+          xattr -dr com.apple.quarantine "$APP"
+          open "$APP"; sleep 15
+          if pid=$(pgrep -x Kipple); then
+            ok "Kipple runs 15 s after opening, CPU $(ps -o %cpu= -p "$pid" | tr -d ' ')%"
+          else bad "Kipple isn't running 15 s after opening"; fi
+          perl -e 'alarm 20; exec @ARGV' screencapture -x out/open.png || true
+          pkill -x Kipple || true
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i kipple >> out/crashes.txt && bad "a crash report" || true
+          echo "FAILED=$fail" >> "$GITHUB_ENV"; echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - name: The update feed, and an older Kipple updating itself
+        run: |
+          set -uo pipefail
+          fail=${FAILED:-1}
+          say() { echo "$1" | tee -a out/RESULT.txt; }
+          ok() { say "ok    $1"; }
+          bad() { say "FAIL  $1"; fail=1; }
+          # The site takes a minute to publish the feed.
+          for i in $(seq 1 20); do
+            curl -fsS "https://kippleclean.app/appcast.xml?check=$i" -o out/appcast.xml
+            grep -q "shortVersionString>$VERSION<\|shortVersionString=\"$VERSION\"" out/appcast.xml && break; sleep 15
+          done
+          grep -q "$VERSION" out/appcast.xml && ok "the update feed names $VERSION" || bad "the update feed doesn't name $VERSION"
+          URL=$(grep -oE 'enclosure[^>]*' out/appcast.xml | grep -oE 'url="[^"]+"' | head -1 | cut -d'"' -f2)
+          SIG=$(grep -oE 'edSignature="[^"]+"' out/appcast.xml | head -1 | cut -d'"' -f2)
+          PUB=$(/usr/libexec/PlistBuddy -c "Print :SUPublicEDKey" Kipple/Info.plist)
+          if [ -n "$URL" ] && curl -fsSL "$URL" -o w/update.dmg && node scripts/sparkle-keys.mjs --verify "$PUB" w/update.dmg "$SIG" | grep -q verifies; then
+            ok "the update's signature fits the key inside Kipple"
+          else bad "the update can't be downloaded or its signature is wrong"; fi
+
+          # Sparkle's own command line tool does to the older app what its update window does.
+          OLD=early-0.9.3
+          curl -fsSL "https://github.com/LoGiSTeRr/Kipple/releases/download/$OLD/Kipple.dmg" -o w/old.dmg
+          curl -fsSL https://github.com/sparkle-project/Sparkle/releases/download/2.6.4/Sparkle-2.6.4.tar.xz -o w/sparkle.tar.xz
+          mkdir -p w/sparkle w/old && tar -xf w/sparkle.tar.xz -C w/sparkle
+          hdiutil attach w/old.dmg -mountpoint /tmp/kipple-old -nobrowse > /dev/null
+          cp -R /tmp/kipple-old/Kipple.app w/old/ && hdiutil detach /tmp/kipple-old > /dev/null
+          xattr -dr com.apple.quarantine w/old/Kipple.app 2>/dev/null
+          read_version() { /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" w/old/Kipple.app/Contents/Info.plist; }
+          FROM=$(read_version)
+          perl -e 'alarm 240; exec @ARGV' w/sparkle/sparkle.app/Contents/MacOS/sparkle --check-immediately --allow-major-upgrades \
+            --verbose w/old/Kipple.app > out/update.log 2>&1
+          sleep 5; TO=$(read_version)
+          if [ "$FROM" != "$VERSION" ] && [ "$TO" = "$VERSION" ] && codesign --verify --deep --strict w/old/Kipple.app; then
+            ok "Kipple $FROM updated itself to $TO"
+          else bad "Kipple $FROM is $TO after the update (out/update.log)"; tail -20 out/update.log; fi
+          echo "FAILED=$fail" >> "$GITHUB_ENV"
+
+      - name: Hand over
+        if: always()
+        run: |
+          if [ "${FAILED:-1}" = "0" ]; then R=success; else R=failure; fi
+          echo "Kipple ${VERSION:-?} on ${{ matrix.os }}: $R" | tee -a out/RESULT.txt
+          cd out && git init -q -b r && git add -A
+          git -c user.name="kipple-ci" -c user.email="ci@users.noreply.github.com" commit -qm "Release check, ${{ matrix.os }}: $R"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "r:release-check-${{ matrix.os }}"
+          [ "$R" = success ]

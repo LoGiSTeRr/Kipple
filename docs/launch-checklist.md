@@ -1,6 +1,6 @@
 # Launch checklist (Kipple 1.0)
 
-Everything that has to be true before kippleclean.app goes from "Coming soon" to selling. Tick in order.
+Everything that has to be true before we tell people about Kipple 1.0. Tick in order.
 
 ## Signing: Daniel's own Apple Developer account (decided: it signs every version, for good)
 
@@ -17,8 +17,8 @@ made on the PC with openssl (the private key never leaves it); GitHub's Macs sig
 | Certificate expires | _TBD (5 years after it's made)_ |
 
 1. Enroll: developer.apple.com/programs/enroll, as an Individual, legal name, own card (1 to 2 days).
-2. With Claude: certificate request (openssl on the PC) › upload on developer.apple.com › Certificates ›
-   Developer ID Application › download › Claude packages it as a .p12 macOS accepts.
+2. Certificate request (made: `C:\Users\UM3402YA\kipple-secrets\developer-id.csr`, by scripts/apple-signing.ps1) › upload on developer.apple.com › Certificates ›
+   Developer ID Application › download. `finish-signing.cmd` packages it as a .p12 macOS accepts.
 3. App Store Connect API key (Team key, Developer access): download the .p8 (once only), note Key ID and Issuer ID.
 4. GitHub secrets (release-setup.md section 3). The release refuses to run, naming every missing one, until they're in.
 
@@ -69,33 +69,17 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The Release workflow builds, signs, notarizes and staples the app and the DMG, publishes them on GitHub and
-writes the update feed (site/appcast.xml). The site stays on "Coming soon": nobody can buy yet.
+The Release workflow builds, signs, notarizes and staples the app and the DMG, publishes them on GitHub, writes the
+update feed (site/appcast.xml), puts the version on the home page and deletes the public test build. The site's
+Download button serves the new version by itself.
 
-- [ ] On a Mac that never had Kipple: download from kippleclean.app, open it. No "unidentified developer"
-      warning, no "Open Anyway".
-- [ ] Full Disk Access step, scan, jar, clean, Put Back, Tidy, Undo: a quick pass.
-- [ ] Buy on the site: checkout, key email, Activate in the app.
+Then **Check release** (check-release.yml) runs by itself on clean Macs with macOS 15 and 26: the site's download is
+notarized and opens without "Open Anyway", the update feed and its signature are right, and version 0.9.3 updates
+itself to the new one. Read it with `git fetch && git show origin/release-check-macos-26:RESULT.txt` (and `-15`).
 
-## Go live (after every box above is ticked)
-
-The site is already in its launched state (switched on 2026-12-21): Buy opens the Whop checkout, and Download
-points at `releases/latest/download/Kipple.dmg`, which works once v1.0.0 is released. After the release, run
-GitHub › Actions › **Go live** › Run workflow › type `live`. It checks that the release has its DMG and update
-feed, then deletes the public test build. CI stops making test builds by itself once a release with Kipple.dmg
-exists.
-
-## Prove updates work (before telling anyone)
-
-Updates have never run for real until now. Ship a tiny 1.0.1 right away and watch a 1.0.0 Mac pick it up:
-
-1. Change something small (a word in a screen), write `docs/release-notes/1.0.1.md`.
-2. `git tag v1.0.1 && git push origin v1.0.1`.
-3. On the Mac with 1.0.0: Kipple › Check for Updates…
-   - [ ] The window shows "Kipple 1.0.1 is available" with the notes.
-   - [ ] Install Update: Kipple quits, reopens as 1.0.1 by itself.
-   - [ ] Still Pro, Full Disk Access still on, History still there.
-4. In Settings, switch on "Install updates by themselves" for the next one.
+- [ ] Both results end in "success", and first-open.png there shows no "can't check" message.
+- [ ] By hand, once: buy on the site: checkout, key email, Activate in the app.
+- [ ] By hand, on any real Mac: Full Disk Access step, scan, clean, Put Back, Tidy, Undo.
 
 If any box stays empty, don't announce: tell Claude what happened.
 

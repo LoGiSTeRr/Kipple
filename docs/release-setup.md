@@ -1,6 +1,10 @@
 # Release setup: signing, notarization, updates, domain
 
 Four one-time jobs. After them, a release is one command: `git tag v1.0.0 && git push origin v1.0.0`.
+**The short way:** `scripts/apple-signing.ps1` does the openssl work. `request` makes the private key and
+`developer-id.csr`; with Apple's `.cer` and `.p8` in Downloads, `finish` packs them and puts each of the 8 GitHub secrets
+on the clipboard, one after the other. Sections 1 to 3 say what it does and what to click at Apple.
+
 Secrets go into **GitHub › LoGiSTeRr/Kipple › Settings › Secrets and variables › Actions › New repository
 secret**. Never paste them into chat, email or the repo.
 

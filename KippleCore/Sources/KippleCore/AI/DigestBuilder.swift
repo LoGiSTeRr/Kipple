@@ -189,11 +189,17 @@ public enum DigestBuilder {
         }
         // "é" can be one character or an "e" with an accent after it; both look the same, so both have to match.
         out = out.precomposedStringWithCanonicalMapping
-        let usable = Set(names.flatMap {
-            [$0.precomposedStringWithCanonicalMapping, $0.folding(options: .diacriticInsensitive, locale: nil)]
-        }).filter { $0.count >= 3 }.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+        var spellings: Set<String> = []
+        for name in names {
+            spellings.insert(name.precomposedStringWithCanonicalMapping)
+            spellings.insert(name.folding(options: .diacriticInsensitive, locale: nil))
+        }
         // One pass over everything, longest name first, so what was put in is never matched again.
-        let anyName = usable.isEmpty ? #"[^\s\S]"# : usable.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+        let usable: [String] = spellings.filter { $0.count >= 3 }.sorted { (a: String, b: String) -> Bool in
+            a.count == b.count ? a < b : a.count > b.count
+        }
+        let escaped: [String] = usable.map { NSRegularExpression.escapedPattern(for: $0) }
+        let anyName: String = escaped.isEmpty ? #"[^\s\S]"# : escaped.joined(separator: "|")
         guard let regex = try? NSRegularExpression(pattern: "(\(emailPattern))|(\(anyName))|(\(phonePattern))",
                                                    options: [.caseInsensitive]) else { return out }
         let text = out as NSString
