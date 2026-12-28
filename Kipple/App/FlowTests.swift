@@ -190,7 +190,49 @@ enum FlowTests {
         check(await wait(30) { changes.allSatisfy { fm.fileExists(atPath: $0.source.path) } }, "Undo put every file back under its old name")
         check(changes.filter(\.isMoved).allSatisfy { !fm.fileExists(atPath: $0.destination.path) }, "nothing was left behind in the sorted folders")
         check(await wait(90) { tidy.phase(folder) == .ready }, "after Undo, Kipple read the folder again")
+        await freeSortFlow(model, folder: folder, changes: changes)
         tidy.folders.removeAll { $0 == folder }
+    }
+
+    /// Without Pro: the first files are sorted for free, Undo gives them back, and the rest leads to Pro and carries on.
+    private static func freeSortFlow(_ model: AppModel, folder: TidyFolder, changes: [TidyItem]) async {
+        lines += ["", "## Tidy without Pro: the first files are free, then the rest"]
+        let fm = FileManager.default
+        let tidy = model.tidy
+        let disk = DiskInfo.current() ?? DiskInfo(totalBytes: 500_000_000_000, availableBytes: 100_000_000_000)
+        func license(_ state: LicenseState) {
+            model.loadPreview(report: nil, disk: disk, license: state, phase: .idle, fullDiskAccess: true, welcome: false)
+        }
+        func sortedCount() -> Int { changes.filter { fm.fileExists(atPath: $0.destination.path) && !fm.fileExists(atPath: $0.source.path) }.count }
+        license(.free)
+        tidy.previewFreeSorted(TidyModel.freeSorts - 2)
+        check(tidy.nextToSort(folder).count == 2, "with 2 free files left, Sort takes 2 of \(changes.count)")
+        tidy.apply(folder)
+        check(model.sheet == nil, "…without asking for Pro")
+        check(await wait(60) { tidy.phase(folder).isDone }, "the free sort finished")
+        check(sortedCount() == 2, "exactly 2 files moved (\(sortedCount()))")
+        check(tidy.freeSortsLeft == 0, "no free files are left (\(tidy.freeSortsLeft))")
+        check(tidy.waiting(folder).count == changes.count - 2, "the others wait (\(tidy.waiting(folder).count))")
+
+        guard let batch = tidy.lastBatch else { check(false, "the free sort can be undone"); return }
+        tidy.undo(batch)
+        check(await wait(90) { tidy.phase(folder) == .ready }, "Undo works without Pro, and the folder is read again")
+        check(sortedCount() == 0 && tidy.freeSortsLeft == 2, "…and gives the free files back (\(tidy.freeSortsLeft))")
+
+        tidy.apply(folder)
+        check(await wait(60) { tidy.phase(folder).isDone }, "sorted again")
+        tidy.apply(folder)   // "Sort the other N"
+        if case .license = model.sheet {
+            check(sortedCount() == 2, "the rest opens Kipple Pro, and nothing moves (\(model.proReason ?? "no reason"))")
+        } else {
+            check(false, "the rest opens Kipple Pro")
+        }
+        license(.pro(licensee: "Flow test"))
+        model.sheet = nil
+        model.licenseSheetClosed()
+        check(await wait(60) { tidy.phase(folder).isDone && tidy.waiting(folder).isEmpty }, "with Pro on, the rest is sorted by itself")
+        check(sortedCount() == changes.count, "every file is in its place (\(sortedCount()) of \(changes.count))")
+        tidy.previewFreeSorted(0)
     }
 
     // MARK: AI analysis: find, describe, answer (a fake server), clean to the Trash, Put Back
@@ -230,7 +272,7 @@ enum FlowTests {
         func inRecordings(_ path: String) -> Bool { path == recordingsPath || path.hasPrefix(recordingsPath + "/") }
 
         // 0. Free: after a scan, "Kipple doesn't recognise these" lists the folders, with sizes, and offers no way
-        // to remove them (Kipple doesn't know what they are). Ask AI about these leads to Pro.
+        // to remove them (Kipple doesn't know what they are). Ask AI about these is free once, then leads to Pro.
         let disk = DiskInfo.current() ?? DiskInfo(totalBytes: 500_000_000_000, availableBytes: 100_000_000_000)
         let base = ScanReport(results: [], context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 20_000_000_000)],
                               disk: disk, fullDiskAccess: true, duration: 1)
@@ -439,15 +481,103 @@ enum FlowTests {
               "the grey stone's message points at the list")
         snapshot(MainView(), model, size: CGSize(width: 980, height: 1500), to: out.appendingPathComponent("flow-unknown-free.png"))
 
-        // Free presses Ask AI about these: the Pro sheet, saying why.
-        model.runAIAnalysis()
-        if case .license = model.sheet {
-            check(model.proReason == AppModel.aiProReason, "Ask AI about these opens Kipple Pro for Free, saying why")
+        await freeAnalysisFlow(model, base: base, root: root, out: out)
+    }
+
+    /// Free presses Ask AI about these: what's sent, a yes, the real answers, and once they're closed, the buy window
+    /// with the number AI found. The second time: Pro.
+    private static func freeAnalysisFlow(_ model: AppModel, base: ScanReport, root: URL, out: URL) async {
+        lines.append("    One free analysis without Pro:")
+        let disk = model.disk ?? DiskInfo(totalBytes: 500_000_000_000, availableBytes: 100_000_000_000)
+        let listed = model.unknownRows.count
+        let fake = FakeAIAnalyzer()
+        model.aiAnalyzer = fake
+        model.aiStore = AIAnalysisStore(url: root.appendingPathComponent("ai-analysis-free.json"))
+        check(model.aiFreeAvailable, "the free analysis is there")
+        model.runAIAnalysis(level: .deep)
+        let before = await fake.calls
+        if case .aiConsent(let analyze) = model.sheet {
+            check(analyze && before == 0, "the button first shows what gets sent, and sends nothing")
         } else {
-            check(false, "Ask AI about these opens Kipple Pro for Free")
+            check(false, "the button first shows what gets sent")
+        }
+        snapshot(AIConsentView(analyzeAfter: true), model, size: CGSize(width: 620, height: 700),
+                 to: out.appendingPathComponent("flow-ai-free-consent.png"))
+        model.acceptAIConsent(analyze: true)
+        func failed() -> Bool {
+            if case .failed = model.aiPhase { return true }
+            return false
+        }
+        func buying() -> Bool {
+            if case .license = model.sheet { return true }
+            return false
+        }
+        func confirming() -> Bool {
+            if case .confirm = model.sheet { return true }
+            return false
+        }
+        let answered = await wait(90) { model.aiPhase == .done || failed() }
+        check(answered && model.aiPhase == .done, "the free analysis finished (\(model.aiPhase))")
+        let sent = await fake.received.count
+        let free = await fake.freeCalls
+        let paid = await fake.calls
+        check(sent == listed && free == 1 && paid == 0, "it asked about the \(listed) folders, once, without a license key")
+        check(model.aiFreeUsed && !model.aiFreeAvailable && !model.aiEnabled, "it's used now, and AI analysis isn't switched on for good")
+        check(model.aiLastRun?.line == "Your free analysis", "the answers say it was the free one (\(model.aiLastRun?.line ?? "no line"))")
+        if case .detail(let id) = model.sheet {
+            check(id == AIFindings.reviewCulpritID, "the real answers open")
+        } else {
+            check(false, "the real answers open")
+        }
+        let found = model.result(id: AIFindings.reviewCulpritID)?.totalBytes ?? 0
+        model.sheet = nil   // Close
+        check(await wait(5) { buying() }, "closing them opens the buy window")
+        check(found > 0 && model.proPitch == .ai(found), "…with what AI found on this Mac (\(found.byteString))")
+        snapshot(LicenseView(), model, size: CGSize(width: 640, height: 720), to: out.appendingPathComponent("flow-ai-free-buy.png"))
+        model.sheet = nil   // Not now
+        model.licenseSheetClosed()
+        try? await Task.sleep(for: .seconds(1))
+        model.sheet = .detail(AIFindings.reviewCulpritID)
+        model.sheet = nil
+        try? await Task.sleep(for: .seconds(1))
+        check(model.sheet == nil && model.proPitch == nil, "it opens by itself only once")
+
+        // Moving what AI found to the Trash: Pro, said with what was picked, and it carries on.
+        if let review = model.result(id: AIFindings.reviewCulpritID), let first = review.items.first {
+            model.requestFix(review, items: [first])
+            check(model.proReason?.hasPrefix("Moving \(first.bytes.byteString)") == true && model.proPitch == .ai(found),
+                  "Move to Trash leads to Pro (\(model.proReason ?? "no reason"))")
+            model.loadPreview(report: model.report, disk: disk, license: .pro(licensee: "Flow test"), phase: .finished,
+                              fullDiskAccess: true, welcome: false)
+            model.sheet = nil
+            model.licenseSheetClosed()
+            check(await wait(5) { confirming() }, "with Pro on, the confirmation opens by itself")
+            model.sheet = nil
+        }
+
+        // The second time: Pro, saying why. Nothing is sent.
+        model.loadPreview(report: model.report, disk: disk, license: .free, phase: .finished, fullDiskAccess: true, welcome: false)
+        model.runAIAnalysis()
+        let after = await fake.freeCalls
+        if case .license = model.sheet {
+            check(model.proReason == AppModel.aiProReason && after == 1, "the second analysis opens Kipple Pro, saying why")
+        } else {
+            check(false, "the second analysis opens Kipple Pro")
         }
         model.sheet = nil
         model.licenseSheetClosed()
+
+        // A Mac the server remembers (Kipple was installed again): the server's word counts, and leads to Pro too.
+        model.previewAI(enabled: false, credits: nil)
+        model.loadPreview(report: base, disk: disk, license: .free, phase: .finished, fullDiskAccess: true, welcome: false)
+        check(model.aiFreeAvailable, "installed again, Kipple thinks the free one is there")
+        model.runAIAnalysis()
+        check(await wait(90) { buying() || failed() }, "…the server says no, and Kipple Pro opens")
+        check(buying() && model.aiFreeUsed && model.aiPhase == .idle, "…and it's remembered")
+        model.sheet = nil
+        model.licenseSheetClosed()
+        model.previewAI(enabled: false, credits: nil)
+        model.aiStore = AIAnalysisStore()
     }
 
     /// Pro presses "Ask AI about these": the folders on screen go to the (fake) server, and the answers come back
@@ -661,11 +791,12 @@ enum FlowTests {
 /// The license server's AI analysis, faked: it answers each description it gets (render bundles: rebuildable;
 /// recordings: keep; anything else: unsure), keeps a credit ledger like the server's (no_credits below a level's
 /// reserve, charged its estimate), redeems the packs it was given, and remembers what it was sent. With `ownKey`,
-/// it stands in for Anthropic with the user's own key: no credits at all.
-actor FakeAIAnalyzer: AIAnalyzing, AICreditsRedeeming {
+/// it stands in for Anthropic with the user's own key: no credits at all. Without a license: one free analysis.
+actor FakeAIAnalyzer: AIAnalyzing, AIFreeAnalyzing, AICreditsRedeeming {
     private(set) var received: [FolderDigest] = []
     private(set) var levels: [AILevel] = []
     private(set) var calls = 0
+    private(set) var freeCalls = 0
     private(set) var charged = 0
     private let included = 300
     private var spent: Int
@@ -694,7 +825,23 @@ actor FakeAIAnalyzer: AIAnalyzing, AICreditsRedeeming {
         let info = AILevelInfo.defaults.first { $0.id == level }
         if !ownKey, credits.remaining < (info?.reserve ?? 3) { throw AIAnalysisError.noCredits(credits) }
         received = digests
-        let verdicts = digests.map { d -> AIVerdict in
+        let verdicts = Self.verdicts(digests)
+        if ownKey { return AIAnalysisOutcome(verdicts: verdicts, credits: nil, charged: 0, model: info?.model ?? "") }
+        let cost = info?.estimate ?? 1
+        spent += cost
+        charged += cost
+        return AIAnalysisOutcome(verdicts: verdicts, credits: credits, charged: cost, model: info?.model ?? "")
+    }
+
+    func analyzeFree(machine: String, digests: [FolderDigest]) async throws -> AIAnalysisOutcome {
+        guard freeCalls == 0 else { throw AIAnalysisError.freeUsed }
+        freeCalls += 1
+        received = digests
+        return AIAnalysisOutcome(verdicts: Self.verdicts(digests), credits: nil, charged: 0, model: "claude-haiku-5-5")
+    }
+
+    private static func verdicts(_ digests: [FolderDigest]) -> [AIVerdict] {
+        digests.map { d -> AIVerdict in
             if d.path.contains("Recordings") {
                 return AISamples.verdict(d.id, "Screen recordings", whatItIs: "Videos you recorded.",
                                          verdict: .keep, confidence: .high, advice: "Keep these.")
@@ -708,11 +855,6 @@ actor FakeAIAnalyzer: AIAnalyzing, AICreditsRedeeming {
             return AISamples.verdict(d.id, "Something else", whatItIs: "Not clear from the names.",
                                      verdict: .unsure, confidence: .low)
         }
-        if ownKey { return AIAnalysisOutcome(verdicts: verdicts, credits: nil, charged: 0, model: info?.model ?? "") }
-        let cost = info?.estimate ?? 1
-        spent += cost
-        charged += cost
-        return AIAnalysisOutcome(verdicts: verdicts, credits: credits, charged: cost, model: info?.model ?? "")
     }
 
     func redeem(key: String, machine: String, code: String) async throws -> (added: Int, credits: AICredits) {

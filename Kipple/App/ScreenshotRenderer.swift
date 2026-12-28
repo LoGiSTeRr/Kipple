@@ -240,6 +240,26 @@ enum ScreenshotRenderer {
                   setup: { $0.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
                                           phase: .finished, fullDiskAccess: false, welcome: false) },
                   view: { AnyView(LicenseView()) }),
+            // What the free analysis found, once its answers are closed; the same after a click on Move to Trash; and
+            // when only Kipple's own list has something to clean.
+            Shot(name: "12d-license-ai-found", size: CGSize(width: 640, height: 640),
+                  setup: { m in
+                      sample.loadedUnknown(m, license: .free, ai: true)
+                      m.previewPitch(.ai(42_600_000_000))
+                  },
+                  view: { AnyView(LicenseView()) }),
+            Shot(name: "12e-license-ai-trash", size: CGSize(width: 640, height: 640),
+                  setup: { m in
+                      sample.loadedUnknown(m, license: .free, ai: true)
+                      m.previewPitch(.ai(42_600_000_000), reason: "Moving 12.4 GB to the Trash is part of Kipple Pro.")
+                  },
+                  view: { AnyView(LicenseView()) }),
+            Shot(name: "12f-license-clean-up", size: CGSize(width: 640, height: 640),
+                  setup: { m in
+                      sample.loadedUnknown(m, license: .free, ai: false)
+                      m.previewPitch(.cleanUp(18_400_000_000))
+                  },
+                  view: { AnyView(LicenseView()) }),
             Shot(name: "12b-license-pro", size: CGSize(width: 640, height: 390),   // the sheet is as tall as its content
                   setup: sample.loaded,
                   view: { AnyView(LicenseView()) }),
@@ -302,6 +322,31 @@ enum ScreenshotRenderer {
                       sample.loaded(m)
                       m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: sample.tidyPlan(), phase: .ready)
                       m.tidy.previewSorted(sample.downloads)
+                      m.sidebarSelection = .tidy(sample.downloads.path)
+                  },
+                  view: { AnyView(AppShell()) }),
+            // Without Pro: the first files are free, then the rest waits behind the lock.
+            Shot(name: "18e-tidy-free-ready", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loadedAs(.free, m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: sample.tidyPlan(), phase: .ready)
+                      m.tidy.previewFreeSorted(TidyModel.freeSorts - 6)
+                      m.sidebarSelection = .tidy(sample.downloads.path)
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "18f-tidy-free-sorted", size: CGSize(width: 1200, height: 1100),
+                  setup: { m in
+                      sample.loadedAs(.free, m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: sample.tidyPlan(), phase: .ready)
+                      m.tidy.previewSorted(sample.downloads, only: 6)
+                      m.sidebarSelection = .tidy(sample.downloads.path)
+                  },
+                  view: { AnyView(AppShell()) }),
+            Shot(name: "18g-tidy-free-sorted-narrow", size: CGSize(width: 900, height: 860),
+                  setup: { m in
+                      sample.loadedAs(.free, m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: sample.tidyPlan(), phase: .ready)
+                      m.tidy.previewSorted(sample.downloads, only: 6)
                       m.sidebarSelection = .tidy(sample.downloads.path)
                   },
                   view: { AnyView(AppShell()) }),
@@ -387,6 +432,30 @@ enum ScreenshotRenderer {
                   setup: { $0.loadPreview(report: sample.report(fda: true), disk: sample.disk, license: .free,
                                           phase: .finished, fullDiskAccess: true, welcome: false) },
                   view: { AnyView(MainView()) }),
+            Shot(name: "24b2-ai-storage-free-used", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      m.loadPreview(report: sample.report(fda: true), disk: sample.disk, license: .free,
+                                    phase: .finished, fullDiskAccess: true, welcome: false)
+                      m.previewAI(enabled: false, credits: nil, freeUsed: true)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24b3-ai-storage-free-compact", size: CGSize(width: 700, height: 700),
+                  setup: { $0.loadPreview(report: sample.report(fda: true), disk: sample.disk, license: .free,
+                                          phase: .finished, fullDiskAccess: true, welcome: false) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24c2-ai-consent-free", size: CGSize(width: 620, height: 720),
+                  setup: { $0.loadPreview(report: sample.report(fda: true), disk: sample.disk, license: .free,
+                                          phase: .finished, fullDiskAccess: true, welcome: false) },
+                  view: { AnyView(AIConsentView(analyzeAfter: true)) }),
+            Shot(name: "24g2-ai-detail-free", size: CGSize(width: 660, height: 680),
+                  setup: { m in
+                      m.loadPreview(report: sample.report(fda: true), disk: sample.disk, license: .free,
+                                    phase: .finished, fullDiskAccess: true, welcome: false)
+                      let ai = sample.aiFindings()
+                      m.previewAI(enabled: false, credits: nil, lastRun: AIRunCost(charged: 0, remaining: nil, ownKey: false, free: true),
+                                  phase: .done, freeUsed: true, results: ai.results, info: ai.info, analyzedAt: Date())
+                  },
+                  view: { AnyView(DetailHost(id: AIFindings.reviewCulpritID)) }),
             Shot(name: "24c-ai-consent", size: CGSize(width: 620, height: 720),
                   setup: sample.loaded,
                   view: { AnyView(AIConsentView(analyzeAfter: true)) }),
@@ -440,7 +509,7 @@ enum ScreenshotRenderer {
                   setup: { m in
                       sample.loaded(m)
                       m.previewAI(enabled: true, credits: sample.aiCredits(spent: 300),
-                                  note: AppModel.aiNothingToAnalyze)
+                                  note: AppModel.aiNothingToAnalyze + " " + AppModel.aiNotCharged)
                   },
                   view: { AnyView(MainView()) }),
             Shot(name: "24j-ai-settings", size: CGSize(width: 540, height: 980),
@@ -711,8 +780,10 @@ struct SampleData {
     let lowDisk = DiskInfo(totalBytes: 494_380_000_000, availableBytes: 6_400_000_000)
     let gb: Int64 = 1_000_000_000
 
-    func loaded(_ model: AppModel) {
-        model.loadPreview(report: report(fda: true), disk: disk, license: .pro(licensee: "License 7F2A"),
+    func loaded(_ model: AppModel) { loadedAs(.pro(licensee: "License 7F2A"), model) }
+
+    func loadedAs(_ license: LicenseState, _ model: AppModel) {
+        model.loadPreview(report: report(fda: true), disk: disk, license: license,
                           phase: .finished, fullDiskAccess: true, welcome: false)
     }
 
@@ -949,7 +1020,9 @@ struct SampleData {
         model.previewUnknown(unknownFolders())
         if ai {
             let answers = aiFindings()
-            model.previewAI(enabled: true, credits: aiCredits(spent: 14), lastRun: aiLastRun, phase: .done,
+            model.previewAI(enabled: license.isPro, credits: license.isPro ? aiCredits(spent: 14) : nil,
+                            lastRun: license.isPro ? aiLastRun : AIRunCost(charged: 0, remaining: nil, ownKey: false, free: true),
+                            phase: .done, freeUsed: !license.isPro,
                             results: answers.results, info: answers.info, analyzedAt: Date())
         } else if license.isPro {
             model.previewAI(enabled: true, credits: aiCredits(spent: 13))

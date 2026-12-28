@@ -285,6 +285,8 @@ enum DefaultsKey {
     static let aiCreditsCheckedAt = "aiAnalysisCreditsCheckedAt"
     static let aiLevel = "aiAnalysisLevel"
     static let aiUseOwnKey = "aiAnalysisUseOwnKey"
+    /// Without Pro: this Mac has had its one free analysis (the server counts it too, and has the last word).
+    static let aiFreeUsed = "aiAnalysisFreeUsed"
 }
 
 /// Run from the disk image or from Downloads, Kipple can't update itself (Sparkle needs a stable place), and macOS

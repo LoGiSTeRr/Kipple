@@ -31,11 +31,11 @@ struct TidyView: View {
                             .opacity(viewport == nil ? 0 : 1)
                             .frame(maxWidth: .infinity)
                             .zIndex(1)
-                        if phase == .ready || phase == .applying {
+                        if phase == .ready || phase == .applying || !tidy.waiting(folder).isEmpty {
                             TidyChanges(folder: folder).id("changes")
                         }
                         // Downloads just got sorted: the moment to offer keeping it that way.
-                        if phase.isDone, folder == TidyFolder.home("Downloads"), !tidy.autoTidyEnabled {
+                        if phase.isDone, tidy.waiting(folder).isEmpty, folder == TidyFolder.home("Downloads"), !tidy.autoTidyEnabled {
                             HStack(spacing: 14) {
                                 Image(systemName: "bolt.fill").foregroundStyle(Paper.accent).font(.title3)
                                 VStack(alignment: .leading, spacing: 2) {

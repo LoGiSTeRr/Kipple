@@ -235,7 +235,7 @@ struct UnknownFolderRowView: View {
 }
 
 /// The card's last row: AI analysis, offered for exactly these folders. The same button as on the Storage header
-/// (`AIAnalysisControl`, with its lock for Free, and its level and balance underneath), on the tint AI analysis's
+/// (`AIAnalysisControl`, with its lock once Free has had its one, and its level and balance underneath), on the tint AI analysis's
 /// group headers use in the detail sheet.
 struct AskAIStrip: View {
     /// Every folder here already has an AI answer: offer to ask again instead.
@@ -282,6 +282,7 @@ struct AskAIStrip: View {
     private var caption: String {
         if allAnswered { return lastTime + "Ask again after big changes, like a finished project." }
         if someAnswered && model.isPro { return lastTime + "Ask again and AI looks at all of these. Nothing goes unless you choose it." }
+        if model.aiFreeAvailable { return "AI analysis says what each one is and whether it's safe to remove. You choose what goes." }
         if !model.isPro { return "AI analysis says what each one is and whether it's safe to remove. You choose what goes. Part of Kipple Pro." }
         return "AI analysis says what each one is and whether it's safe to remove. Nothing goes unless you choose it."
     }

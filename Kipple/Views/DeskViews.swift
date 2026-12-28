@@ -302,7 +302,7 @@ struct DeskBoard: View {
                 switch phase {
                 case .idle:
                     DeskPrompt(folder: folder)
-                case .done where leftOnDesk.isEmpty:
+                case .done where leftOnDesk.isEmpty && tidy.waiting(folder).isEmpty:
                     VStack(spacing: 4) {
                         Text("Nothing left lying around.").font(.serif(24)).foregroundStyle(Paper.ink)
                         Text("Every file has a clear name and a home.").font(.callout).foregroundStyle(Paper.muted)
@@ -327,7 +327,9 @@ struct DeskBoard: View {
                     .zIndex(Double(spots[i].z) + (hovered == file.id ? 100 : 0))
             }
 
-            if let plan = tidy.plan(folder), plan.items.count > desk.files.count {
+            // Only while the list is there (once everything is sorted, it's gone).
+            if let plan = tidy.plan(folder), plan.items.count > desk.files.count,
+               phase == .ready || phase == .applying || !tidy.waiting(folder).isEmpty {
                 Text("+ \(plan.items.count - desk.files.count) more in the list below")
                     .font(.caption.weight(.medium)).foregroundStyle(Paper.muted)
                     .padding(.horizontal, 8).padding(.vertical, 3)
@@ -988,7 +990,14 @@ struct TidyHeader: View {
         case .reading: return Text("Reading your ") + name
         case .ready: return Text("Your ") + name + Text(", ready to sort")
         case .applying: return Text("Putting away your ") + name
-        case .done: return Text("Your ") + name + Text(", put away")
+        case .done:
+            // Free's first files: the folder itself isn't put away yet.
+            if !tidy.waiting(folder).isEmpty {
+                let n = tidy.lastBatch(for: folder)?.changes.count
+                    ?? (tidy.plan(folder)?.items ?? []).filter { tidy.flown.contains($0.id) }.count
+                return Text("\(n) file\(n == 1 ? "" : "s")").foregroundStyle(Paper.accent) + Text(", put away")
+            }
+            return Text("Your ") + name + Text(", put away")
         }
     }
 
@@ -1022,9 +1031,10 @@ struct TidyHeader: View {
             let line = tidy.sortLine(for: folder)
             return line.isEmpty ? "Putting files away…" : line
         case .done(let message):
-            let moved = tidy.lastBatch(for: folder)?.changes.count ?? tidy.plan(folder)?.changes.count ?? 0
-            let stayed = max(0, (tidy.plan(folder)?.items.count ?? 0) - moved)
-            let extra = stayed > 0 ? " · \(stayed) stayed where \(stayed == 1 ? "it was" : "they were")" : ""
+            let stayed = (tidy.plan(folder)?.items ?? []).filter { !tidy.flown.contains($0.id) }.count
+            let waiting = tidy.waiting(folder).count
+            let extra = waiting > 0 ? " · \(waiting) more \(waiting == 1 ? "is" : "are") ready to go"
+                : stayed > 0 ? " · \(stayed) stayed where \(stayed == 1 ? "it was" : "they were")" : ""
             let sentence = message.hasSuffix(".") ? String(message.dropLast()) : message
             return sentence + extra + " · undo anytime in History"
         }
@@ -1054,6 +1064,9 @@ struct TidyHeader: View {
                 ProgressView().controlSize(.small)
             case .ready:
                 let n = tidy.plan(folder)?.changes.count ?? 0
+                // Without Pro, the first files are free: the button says how many go now.
+                let free = !app.isPro && tidy.freeSortsLeft > 0
+                let now = tidy.nextToSort(folder).count
                 Button("Read Again") {
                     if tidy.editedFolders.contains(folder.path) { confirmingReread = true } else { tidy.read(folder) }
                 }
@@ -1064,20 +1077,33 @@ struct TidyHeader: View {
                     Text("The names you changed and the files you ticked or unticked here start over.")
                 }
                 Button { tidy.apply(folder) } label: {
-                    Label("Sort \(n) file\(n == 1 ? "" : "s")", systemImage: app.isPro ? "tray.and.arrow.down" : "lock.fill")
+                    Label("Sort \(now) file\(now == 1 ? "" : "s")\(free ? " free" : "")",
+                          systemImage: app.isPro || free ? "tray.and.arrow.down" : "lock.fill")
                 }
                 .buttonStyle(InkButtonStyle())
                 // ⌘Return, not Return: Return belongs to the rename field, and must never sort the whole folder.
                 .keyboardShortcut(.return, modifiers: .command)
                 .disabled(n == 0)
-                .help("Renames and files them (⌘Return). Every change can be undone from History.")
+                .help(free ? "Your first \(TidyModel.freeSorts) files are free. Renames and files them (⌘Return). Every change can be undone from History."
+                      : "Renames and files them (⌘Return). Every change can be undone from History.")
             case .done:
                 if let batch = tidy.lastBatch(for: folder) {
                     Button { tidy.undo(batch) } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
                         .buttonStyle(LineButtonStyle())
                 }
-                Button { tidy.read(folder) } label: { Label("Read \(folder.name) Again", systemImage: "arrow.clockwise") }
+                let waiting = tidy.waiting(folder).count
+                if waiting > 0 {
+                    Button { tidy.apply(folder) } label: {
+                        Label("Sort the other \(waiting == 1 ? "one" : "\(waiting)")",
+                              systemImage: app.isPro || tidy.freeSortsLeft > 0 ? "tray.and.arrow.down" : "lock.fill")
+                    }
                     .buttonStyle(InkButtonStyle())
+                    .help(app.isPro ? "Renames and files them. Every change can be undone from History."
+                          : "Your free files are sorted. The rest is part of Kipple Pro.")
+                } else {
+                    Button { tidy.read(folder) } label: { Label("Read \(folder.name) Again", systemImage: "arrow.clockwise") }
+                        .buttonStyle(InkButtonStyle())
+                }
             }
         }
     }

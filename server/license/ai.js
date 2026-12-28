@@ -4,6 +4,8 @@
 // POST /v1/ai/credits { key, machine }                                 -> { ok, credits, levels }
 // POST /v1/ai/analyze { key, machine, appVersion, level, request, digests } -> { ok, verdicts, credits, charged, model }
 // POST /v1/ai/cancel  { key, machine, request }                        -> { ok, returned, credits }
+// POST /v1/ai/free    { machine, appVersion, request, digests }        -> { ok, verdicts, model }  (no key: one for every Mac)
+//                     its cancel is /v1/ai/cancel without a key         -> { ok, returned }
 // POST /v1/ai/redeem  { key, machine, code }                           -> { ok, added, credits }
 // POST /v1/ai/quota   gone (the monthly count before credits): 410
 //
@@ -16,6 +18,11 @@
 // above the reserve), or nothing when there's no answer, or when the app hung up before it came. A hold nobody
 // comes back for lets go by itself. When an answer got lost on its way, the app says so with `cancel` and the
 // `request` id it had made up for it.
+//
+// Without Pro, a Mac gets AI_FREE_ANALYSES (1) Quick analysis to see what it's like. It's remembered by the Mac's
+// scrambled ID alone, in a ledger of its own ("free:<machine>"). Anyone can make up such an ID, so all free analyses
+// together have their own daily budget (AI_FREE_DAILY_BUDGET), inside the one for everyone: whatever happens there,
+// customers keep theirs.
 //
 // Folders Claude leaves out (or that didn't fit into its answer) are asked about once more. When it declines the
 // whole list, both halves are asked on their own, so one odd name can't cost the user every answer. What's still
@@ -33,7 +40,7 @@ import Anthropic from "@anthropic-ai/sdk";
 // The one prompt, shared with the app's own-key mode. Edit KippleCore/Sources/KippleCore/Resources/AIPrompt.json
 // and run scripts/build-ai-prompt.sh; never edit this copy.
 import PROMPT from "./ai-prompt.json" with { type: "json" };
-import { TODAY, codeLedger, ledger, licenseLedger } from "./ledger.js";
+import { FREE_TODAY, TODAY, codeLedger, freeLedger, ledger, licenseLedger } from "./ledger.js";
 import { alertFounder } from "./keymail.js";
 
 export { PROMPT };
@@ -60,6 +67,11 @@ export const DEFAULT_INCLUDED_CREDITS = 300;
 export const DEFAULT_PACK_CREDITS = 300;
 export const DEFAULT_DAILY_LIMIT = 30;
 export const DEFAULT_DAILY_BUDGET = 25; // dollars, all licenses together
+export const DEFAULT_FREE_ANALYSES = 1; // per Mac without Pro
+export const DEFAULT_FREE_DAILY_BUDGET = 5; // dollars, all free analyses together, part of the daily budget
+const FREE_LEVEL = "quick";
+const FREE_TRIES = 5; // a day, for a Mac whose analyses keep failing
+const FREE_PER_ADDRESS = 10; // an hour
 export const MAX_RESERVE = 1000; // a reserve above $10 for one analysis is a typo, not a setting
 
 // ---- Levels ----
@@ -296,20 +308,22 @@ async function readBody(request, route) {
   try { body = JSON.parse(text); } catch { return null; }
   const key = typeof body?.key === "string" ? body.key.trim() : "";
   const machine = typeof body?.machine === "string" ? body.machine.trim().toLowerCase() : "";
-  if (!KEY_PATTERN.test(key) || !/^[a-f0-9]{64}$/.test(machine)) return null;
+  const free = route === "free" || (route === "cancel" && absent(body?.key));
+  if (!(free || KEY_PATTERN.test(key)) || !/^[a-f0-9]{64}$/.test(machine)) return null;
   if (route === "redeem") {
     const code = typeof body.code === "string" ? body.code.trim() : "";
     return KEY_PATTERN.test(code) ? { key, machine, code } : null;
   }
-  if (route === "cancel") return isText(body.request, 64) && REQUEST_PATTERN.test(body.request) ? { key, machine, request: body.request } : null;
-  if (route !== "analyze") return { key, machine };
+  if (route === "cancel") return isText(body.request, 64) && REQUEST_PATTERN.test(body.request) ? { key, machine, free, request: body.request } : null;
+  if (route !== "analyze" && !free) return { key, machine };
   if (!absent(body.request) && !(isText(body.request, 64) && REQUEST_PATTERN.test(body.request))) return null;
   if (!absent(body.appVersion) && !isText(body.appVersion, LIMITS.appVersion)) return null;
-  if (!DEFAULT_LEVELS.some((l) => l.id === body.level)) return null;
+  const level = free ? FREE_LEVEL : body.level;
+  if (!DEFAULT_LEVELS.some((l) => l.id === level)) return null;
   if (!Array.isArray(body.digests) || body.digests.length < 1 || body.digests.length > LIMITS.digests) return null;
   const digests = body.digests.map(cleanDigest);
   if (digests.some((d) => !d) || new Set(digests.map((d) => d.id)).size !== digests.length) return null;
-  return { key, machine, level: body.level, digests, request: body.request ?? crypto.randomUUID() };
+  return { key, machine, free, level, digests, request: body.request ?? crypto.randomUUID() };
 }
 
 // ---- Credits ----
@@ -324,6 +338,8 @@ export const includedPerSeat = (env) => setting(env, "AI_INCLUDED_CREDITS", DEFA
 export const packCredits = (env) => setting(env, "AI_PACK_CREDITS", DEFAULT_PACK_CREDITS, 1);
 export const dailyLimit = (env) => setting(env, "AI_DAILY_LIMIT", DEFAULT_DAILY_LIMIT, 0);
 export const dailyBudgetCents = (env) => setting(env, "AI_DAILY_BUDGET", DEFAULT_DAILY_BUDGET, 0) * 100;
+export const freeAnalyses = (env) => setting(env, "AI_FREE_ANALYSES", DEFAULT_FREE_ANALYSES, 0);
+export const freeBudgetCents = (env) => setting(env, "AI_FREE_DAILY_BUDGET", DEFAULT_FREE_DAILY_BUDGET, 0) * 100;
 
 const dateOf = (now) => now.toISOString().slice(0, 10);
 
@@ -347,7 +363,21 @@ export async function handleAI(pathname, request, env, license, ctx) {
   return response;
 }
 
-const ROUTES = { "/v1/ai/credits": "credits", "/v1/ai/analyze": "analyze", "/v1/ai/redeem": "redeem", "/v1/ai/cancel": "cancel" };
+const ROUTES = {
+  "/v1/ai/credits": "credits", "/v1/ai/analyze": "analyze", "/v1/ai/redeem": "redeem", "/v1/ai/cancel": "cancel", "/v1/ai/free": "free",
+};
+
+// Best effort, per Worker instance: one address can't use up everyone's free analyses in a minute.
+const freeAsks = new Map();
+function tooManyFree(request, now = Date.now()) {
+  const address = request.headers.get("CF-Connecting-IP");
+  if (!address) return false;
+  const asks = (freeAsks.get(address) ?? []).filter((at) => now - at < 3_600_000);
+  asks.push(now);
+  if (freeAsks.size > 10_000) freeAsks.clear();
+  freeAsks.set(address, asks);
+  return asks.length > FREE_PER_ADDRESS;
+}
 
 async function answer(pathname, request, env, license, note, ctx) {
   if (pathname === "/v1/ai/quota") return reply({ ok: false, reason: "gone" }, 410); // the app before credits
@@ -356,6 +386,13 @@ async function answer(pathname, request, env, license, note, ctx) {
   if (!route) return reply({ ok: false, reason: "not_found" }, 404);
   const body = await readBody(request, route);
   if (!body) return reply({ ok: false, reason: "bad_request" }, 400);
+  if (body.free) {
+    if (!env.ANTHROPIC_API_KEY || !env.AI_LEDGER || !freeAnalyses(env)) return reply({ ok: false, reason: "not_configured" }, 503);
+    const account = { free: true, ledger: freeLedger(body.machine), included: freeAnalyses(env) };
+    if (route === "cancel") return cancel(body, account, env, note);
+    if (tooManyFree(request)) return reply({ ok: false, reason: "slow_down" }, 429);
+    return analyze(body, account, levelsOf(env), env, note, ctx, request.signal);
+  }
   if (!env.ANTHROPIC_API_KEY || !env.WHOP_API_KEY || !env.WHOP_PRODUCT_ID || !env.AI_LEDGER
     || (route === "redeem" && !env.WHOP_CREDITS_PRODUCT_ID)) {
     return reply({ ok: false, reason: "not_configured" }, 503);
@@ -373,6 +410,7 @@ async function answer(pathname, request, env, license, note, ctx) {
 
   const included = includedPerSeat(env) * license.seatsFor(membership, env);
   const levels = levelsOf(env);
+  const account = { free: false, ledger: licenseLedger(membership.id), included };
   if (route === "credits") {
     try {
       const { state } = await ledger(env, licenseLedger(membership.id), "read");
@@ -381,29 +419,35 @@ async function answer(pathname, request, env, license, note, ctx) {
       return reply({ ok: false, reason: "upstream" }, 502);
     }
   }
-  if (route === "cancel") {
-    try {
-      const { returned, state } = await ledger(env, licenseLedger(membership.id), "cancel", { id: body.request });
-      note.returned = returned;
-      return reply({ ok: true, returned, credits: creditsOf(state, included) }, 200);
-    } catch {
-      return reply({ ok: false, reason: "upstream" }, 502);
-    }
-  }
+  if (route === "cancel") return cancel(body, account, env, note);
   if (route === "redeem") return redeem(body.code, membership, included, env, license, note, ctx);
-  return analyze(body, membership, included, levels, env, note, ctx, request.signal);
+  return analyze(body, account, levels, env, note, ctx, request.signal);
 }
 
-async function analyze(body, membership, included, levels, env, note, ctx, connection) {
+/// The app never got the answer to `request`: its price goes back. A free analysis comes back once.
+async function cancel(body, account, env, note) {
+  try {
+    const { returned, state } = await ledger(env, account.ledger, "cancel", { id: body.request, ...(account.free ? { most: 1 } : {}) });
+    note.returned = returned;
+    return reply({ ok: true, returned, ...(account.free ? {} : { credits: creditsOf(state, account.included) }) }, 200);
+  } catch {
+    return reply({ ok: false, reason: "upstream" }, 502);
+  }
+}
+
+/// `account` says who pays: a license with its credits, or a Mac with its free analysis, where one analysis is one.
+async function analyze(body, account, levels, env, note, ctx, connection) {
+  const { free, included, ledger: mine } = account;
   const level = levels.find((l) => l.id === body.level);
+  const reserve = free ? 1 : level.reserve;
   note.level = level.id;
+  if (free) note.free = true;
   note.digests = body.digests.length;
   if (["1", "true", "yes", "on"].includes(String(env.AI_PAUSED ?? "").trim().toLowerCase())) {
     note.paused = true;
     return reply({ ok: false, reason: "slow_down" }, 429);
   }
   const now = new Date();
-  const mine = licenseLedger(membership.id);
   const hold = body.request;
   let held;
   try {
@@ -413,16 +457,25 @@ async function analyze(body, membership, included, levels, env, note, ctx, conne
       later(ctx, alertOnce(env, "budget"));
       return reply({ ok: false, reason: "slow_down" }, 429);
     }
-    held = await ledger(env, mine, "hold", { id: hold, credits: level.reserve, included, limit: dailyLimit(env), date: dateOf(now) });
+    if (free) {
+      const { state: tries } = await ledger(env, FREE_TODAY, "read");
+      if (tries.day?.date === dateOf(now) && (tries.cents ?? 0) >= freeBudgetCents(env)) {
+        note.budget = "free used up";
+        later(ctx, alertOnce(env, "freeBudget"));
+        return reply({ ok: false, reason: "slow_down" }, 429);
+      }
+    }
+    held = await ledger(env, mine, "hold", { id: hold, credits: reserve, included, limit: free ? FREE_TRIES : dailyLimit(env), date: dateOf(now) });
   } catch {
     return reply({ ok: false, reason: "upstream" }, 502); // before Claude was asked
   }
+  if (held.refused === "no_credits" && free) return reply({ ok: false, reason: "free_used" }, 402);
   if (held.refused === "no_credits") {
     return reply({ ok: false, reason: "no_credits", credits: creditsOf(held.state, included), levels: levels.map(publicLevel) }, 402);
   }
   if (held.refused === "cancelled") return reply({ ok: false, reason: "cancelled" }, 409);
   if (held.refused) return reply({ ok: false, reason: "slow_down" }, 429);
-  note.reserved = level.reserve;
+  note.reserved = reserve;
 
   const result = await consult(body.digests, level, env, now, note, connection);
   // The app is gone (cancelled, asleep, offline): nobody gets an answer, so nobody pays for one.
@@ -432,6 +485,7 @@ async function analyze(body, membership, included, levels, env, note, ctx, conne
   const cents = result.answers.reduce((sum, message) => sum + (costCents(message, level.model) ?? level.reserve), 0)
     + (result.stopped ? level.estimate : 0);
   if (cents > 0) later(ctx, ledger(env, TODAY, "cost", { date: dateOf(now), cents }));
+  if (cents > 0 && free) later(ctx, ledger(env, FREE_TODAY, "cost", { date: dateOf(now), cents }));
   if (result.trouble) later(ctx, alertOnce(env, result.trouble));
   else if (!gone && !result.verdicts.length && result.reason !== "refused") later(ctx, countFailure(env));
 
@@ -444,11 +498,11 @@ async function analyze(body, membership, included, levels, env, note, ctx, conne
 
   let charged, state;
   try {
-    ({ charged, state } = await ledger(env, mine, "settle", { id: hold, credits: chargeFor(result.answers, level), what: level.id }));
+    ({ charged, state } = await ledger(env, mine, "settle", { id: hold, credits: free ? 1 : chargeFor(result.answers, level), what: free ? "free" : level.id }));
   } catch {
     // The user has the answers and pays nothing: the hold lets go by itself.
     note.settle = "failed";
-    [charged, state] = [0, { ...held.state, held: held.state.held - level.reserve }];
+    [charged, state] = [0, { ...held.state, held: held.state.held - reserve }];
   }
   const answered = new Set(result.verdicts.map((v) => v.id));
   const missing = body.digests.map((d) => d.id).filter((id) => !answered.has(id));
@@ -456,7 +510,7 @@ async function analyze(body, membership, included, levels, env, note, ctx, conne
   note.verdicts = result.verdicts.length;
   if (missing.length) note.missing = missing.length;
   return reply({
-    ok: true, verdicts: result.verdicts, credits: creditsOf(state, included), charged, model: result.model,
+    ok: true, verdicts: result.verdicts, ...(free ? {} : { credits: creditsOf(state, included), charged }), model: result.model,
     ...(missing.length ? { missing } : {}),
   }, 200);
 }
@@ -538,6 +592,7 @@ const ALERTS = {
   limit: ["Kipple's AI is at Anthropic's limit", "Anthropic is slowing Kipple down: too many analyses at the same time for this account. If it keeps happening, ask for a higher limit on platform.claude.com (Limits)."],
   request: ["Kipple's AI is down: Anthropic refuses the request", "Anthropic answers that the request is wrong. Most likely a model name or setting changed. Look in Cloudflare > Workers > kipple-license > Logs."],
   failing: ["Kipple's AI keeps failing", "At least 5 analyses failed in the last half hour. Look at status.claude.com first. If Claude is fine, look in Cloudflare > Workers > kipple-license > Logs."],
+  freeBudget: ["Kipple's free AI analyses reached today's budget", "So many people tried the AI for free today that AI_FREE_DAILY_BUDGET is used up. Free ones rest until midnight UTC; customers with Pro aren't affected. If these are real people, raise it in server/license/wrangler.toml."],
   budget: ["Kipple's AI reached today's budget", "All analyses together cost more than AI_DAILY_BUDGET today, so the AI rests until midnight UTC. Raise it in server/license/wrangler.toml if these are real customers."],
 };
 

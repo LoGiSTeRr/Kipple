@@ -116,6 +116,20 @@ final class TidyModel {
     /// Copies that couldn't be moved to the Trash last time (and why).
     var duplicateFailures: [String] = []
 
+    // Without Pro: the first files are sorted for free
+    /// How many files Free gets sorted, on this Mac, all folders together.
+    nonisolated static let freeSorts = 10
+    /// How many it has had. Undo gives them back.
+    private(set) var freeSorted: Int {
+        didSet {
+            guard !isPreview else { return }
+            UserDefaults.standard.set(freeSorted, forKey: "tidyFreeSorted")
+        }
+    }
+    var freeSortsLeft: Int { max(0, Self.freeSorts - freeSorted) }
+    /// Folders where the free files are sorted and others are still waiting.
+    private(set) var partlySorted: Set<String> = []
+
     // History
     var batches: [ChangeBatch] = []
 
@@ -133,6 +147,7 @@ final class TidyModel {
         settings = Self.load(TidySettings.self, key: "tidySettings")
         folders = Self.load([TidyFolder].self, key: "tidyFolders") ?? [.home("Downloads"), .home("Desktop")]
         autoTidyEnabled = UserDefaults.standard.bool(forKey: "autoTidy")
+        freeSorted = max(0, UserDefaults.standard.integer(forKey: "tidyFreeSorted"))
         duplicateRoots = Set(UserDefaults.standard.stringArray(forKey: "duplicateRoots")
             ?? ["Downloads", "Desktop", "Documents"].map { TidyFolder.home($0).path })
         Task { await loadHistory() }
@@ -183,8 +198,31 @@ final class TidyModel {
 
     /// Files waiting to be tidied (for the sidebar badge).
     func pendingCount(_ folder: TidyFolder) -> Int {
-        guard phase(folder) == .ready else { return 0 }
+        guard phase(folder) == .ready else { return waiting(folder).count }
         return plans[folder.path]?.changes.count ?? 0
+    }
+
+    /// After Free's first files: the changes that are still to be made here. Empty otherwise.
+    func waiting(_ folder: TidyFolder) -> [TidyItem] {
+        guard phase(folder).isDone, partlySorted.contains(folder.path) else { return [] }
+        return unsorted(folder)
+    }
+
+    private func unsorted(_ folder: TidyFolder) -> [TidyItem] {
+        (plans[folder.path]?.changes ?? []).filter { !flown.contains($0.id) }
+    }
+
+    /// What Sort puts away now: everything with Pro. Without it, as many as are still free: the ones on the desk
+    /// first (you see them fly), and of those the ones that get a new name.
+    func nextToSort(_ folder: TidyFolder) -> [TidyItem] {
+        let all = unsorted(folder)
+        guard !isPro, freeSortsLeft > 0, all.count > freeSortsLeft else { return all }
+        let desk = Dictionary(deskItems(folder).enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
+        func place(_ item: TidyItem) -> Int { (desk[item.id] == nil ? 2 : 0) + (item.isRenamed ? 0 : 1) }
+        let ranked = all.enumerated().sorted { a, b in
+            (place(a.element), desk[a.element.id] ?? a.offset) < (place(b.element), desk[b.element.id] ?? b.offset)
+        }
+        return ranked.prefix(freeSortsLeft).map(\.element)
     }
 
     // Settings bindings
@@ -212,7 +250,7 @@ final class TidyModel {
     /// The settings changed: plans made with the old ones would show renames or folders that no longer apply.
     /// Folders read again when they're next opened.
     private func plansAreStale() {
-        for f in folders where phases[f.path] == .ready {
+        for f in folders where phases[f.path] == .ready || !waiting(f).isEmpty {
             plans[f.path] = nil
             phases[f.path] = .idle
         }
@@ -253,6 +291,7 @@ final class TidyModel {
         guard let settings, phase(folder) != .reading else { return }
         phases[folder.path] = .reading
         editedFolders.remove(folder.path)
+        partlySorted.remove(folder.path)
         folderFilter = nil
         let prefix = folder.path.hasSuffix("/") ? folder.path : folder.path + "/"
         flown = flown.filter { !$0.hasPrefix(prefix) }
@@ -430,21 +469,27 @@ final class TidyModel {
     // MARK: Applying
 
     func apply(_ folder: TidyFolder) {
-        guard isPro else {
-            app?.needPro("Sorting \(folder.name) is part of Kipple Pro.") { [weak self] in self?.apply(folder) }
+        let free = !isPro
+        guard isPro || freeSortsLeft > 0 else {
+            let n = unsorted(folder).count
+            app?.needPro("Your \(Self.freeSorts) free files are sorted. The other \(n == 1 ? "one is" : "\(n) are") part of Kipple Pro.") { [weak self] in self?.apply(folder) }
             return
         }
-        guard let plan = plans[folder.path], let settings else { return }
+        guard plans[folder.path] != nil, let settings else { return }
+        let before = phase(folder)
         phases[folder.path] = .applying
         let root = settings.destination.root(for: folder.url, home: FileManager.default.homeDirectoryForCurrentUser)
         if let problem = Self.missingDrive(for: root) {
-            phases[folder.path] = .ready
+            phases[folder.path] = before
             lastFolderPath = folder.path
             lastFailures = [problem]
             return
         }
         let applier = TidyApplier(history: history, allowedSources: [folder.url], allowedDestinations: [root, folder.url])
-        let items = plan.changes
+        let items = nextToSort(folder)
+        // Free: more files are waiting than were still free.
+        let partly = items.count < unsorted(folder).count
+        if free { freeSorted += items.count }   // the ones that stay put come back below
         lastAppliedFolder = folder
         lastFolderPath = folder.path
         lastFailures = []
@@ -454,6 +499,8 @@ final class TidyModel {
             Log.tidy.info("sort: \(report.batch.changes.count, privacy: .public) moved, \(report.failed.count, privacy: .public) stayed")
             lastFailures = report.failed.map { "\($0.item.oldName): \($0.reason)" } + [report.historyError].compactMap { $0 }
             let moved = report.batch.changes.count
+            if free { freeSorted = max(0, freeSorted - (items.count - moved)) }
+            if partly { partlySorted.insert(folder.path) } else { partlySorted.remove(folder.path) }
             // The files are already moved. Now show it: off the top of the piles, each file gets its new name
             // as it lifts, flies to its folder, and lands (the folder counts it when it arrives).
             let done = Set(report.batch.changes.map(\.from))
@@ -488,7 +535,7 @@ final class TidyModel {
             sortLine = ""
             withAnimation(.spring(duration: 0.5)) {
                 // Nothing moved (every file failed): stay ready, with the reasons, so it can be tried again.
-                phases[folder.path] = moved == 0 ? .ready : .done("Tidied \(moved) file\(moved == 1 ? "" : "s").")
+                phases[folder.path] = moved == 0 ? before : .done("Tidied \(moved) file\(moved == 1 ? "" : "s").")
             }
             AccessibilityNotification.Announcement(moved == 0
                 ? "Nothing was moved."
@@ -514,6 +561,7 @@ final class TidyModel {
     func undo(_ batch: ChangeBatch) {
         Task {
             let report = await history.undo(batch: batch.id)
+            if !isPro { freeSorted = max(0, freeSorted - report.restored.count) }
             AutoTidyWatcher.leaveAlone(batch.changes.map(\.from))
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
             undoFailures[batch.id] = lastFailures.isEmpty ? nil : lastFailures
@@ -527,6 +575,7 @@ final class TidyModel {
             for f in folders where phases[f.path] != .reading && touched.contains(f.path) {
                 phases[f.path] = .idle
                 plans[f.path] = nil
+                partlySorted.remove(f.path)
                 let prefix = f.path.hasSuffix("/") ? f.path : f.path + "/"
                 flown = flown.filter { !$0.hasPrefix(prefix) }
                 landed[f.path] = nil
@@ -549,6 +598,7 @@ final class TidyModel {
     func undo(_ change: FileChange) {
         Task {
             let report = await history.undo(change: change.id)
+            if !isPro { freeSorted = max(0, freeSorted - report.restored.count) }
             AutoTidyWatcher.leaveAlone([change.from])
             let folder = URL(fileURLWithPath: (change.from as NSString).deletingLastPathComponent)
             lastFolderPath = folder.path
@@ -775,14 +825,26 @@ final class TidyModel {
         self.batches = batches
     }
 
-    /// The desk after sorting: every change landed in its folder.
-    func previewSorted(_ folder: TidyFolder) {
+    /// The desk after sorting: every change landed in its folder. `only`: as Free, with that many free files left.
+    func previewSorted(_ folder: TidyFolder, only free: Int? = nil) {
         guard let plan = plans[folder.path] else { return }
-        for item in plan.changes {
+        if let free { previewFreeSorted(Self.freeSorts - free) }
+        let items = free == nil ? plan.changes : nextToSort(folder)
+        for item in items {
             flown.insert(item.id)
             if item.isMoved { land(item.id, in: item.destinationFolder.lastPathComponent, from: folder) }
         }
-        phases[folder.path] = .done("Tidied \(plan.changes.count) files.")
+        if free != nil {
+            previewFreeSorted(Self.freeSorts)
+            partlySorted.insert(folder.path)
+        }
+        phases[folder.path] = .done("Tidied \(items.count) files.")
+    }
+
+    /// Screenshots and flow tests: how many free files this Mac has had. Nothing is saved.
+    func previewFreeSorted(_ count: Int) {
+        isPreview = true
+        freeSorted = count
     }
 
     /// Filmstrips: the sort at a point (0…1), with the same order and timing formula the desk cards use.

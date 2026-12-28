@@ -31,7 +31,7 @@ struct AIAnalysisControl: View {
                     .contentTransition(.opacity)
                 Button("Cancel") { model.cancelAIAnalysis() }
                     .buttonStyle(LineButtonStyle(compact: true))
-                    .help("Stop AI analysis. Nothing is charged until the AI answers.")
+                    .help(model.isPro ? "Stop AI analysis. Nothing is charged until the AI answers." : "Stop AI analysis")
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("AI analysis")
@@ -46,16 +46,19 @@ struct AIAnalysisControl: View {
             Button {
                 model.runAIAnalysis()
             } label: {
-                Label(title, systemImage: model.isPro ? "sparkles" : "lock.fill")
+                Label(title, systemImage: open ? "sparkles" : "lock.fill")
             }
             .buttonStyle(LineButtonStyle())
             .disabled(!model.canStartAIAnalysis)
             .help(help)
-            .accessibilityLabel(model.isPro ? title : "\(title), part of Kipple Pro")
+            .accessibilityLabel(open ? title : "\(title), part of Kipple Pro")
             .accessibilityValue(accessibilityValue)
             .accessibilityHint("Explains the big folders Kipple doesn't recognise, in plain English.")
         }
     }
+
+    /// No lock: Pro, or the free one is still there.
+    private var open: Bool { model.isPro || model.aiFreeAvailable }
 
     private var status: String {
         if case .asking = model.aiPhase {
@@ -68,7 +71,8 @@ struct AIAnalysisControl: View {
     }
 
     private var help: String {
-        if !model.isPro { return "AI analysis is part of Kipple Pro: it explains the big folders Kipple doesn't recognise." }
+        if model.aiFreeAvailable { return "Explains the big folders Kipple doesn't recognise. Your first one is free. Shows what's sent before anything is." }
+        if !model.isPro { return "Your free AI analysis is used. More are part of Kipple Pro." }
         if !model.aiEnabled { return "Explains the big folders Kipple doesn't recognise. Shows what's sent before anything is." }
         if model.aiOutOfCredits { return "Your AI credits are used up. Shows the ways to carry on." }
         return "Asks AI about the big folders Kipple doesn't recognise. Nothing is removed unless you choose it."
@@ -76,6 +80,7 @@ struct AIAnalysisControl: View {
 
     /// "Quick, 287 credits": the level and the balance the caption under the button shows.
     private var accessibilityValue: String {
+        if model.aiFreeAvailable { return "The first one is free" }
         guard model.isPro, model.aiEnabled else { return "" }
         let level = model.aiLevelInfo(model.aiLevel).label
         return model.aiCaption.map { "\(level), \($0)" } ?? level
@@ -83,13 +88,19 @@ struct AIAnalysisControl: View {
 }
 
 /// Under the button: the level and the balance ("Quick · 287 credits", or "Quick · Own API key"), in the caption
-/// style the button has always had under it. A click opens the choice between Quick and Deep.
+/// style the button has always had under it. A click opens the choice between Quick and Deep. Without Pro: that the
+/// first one is free, while it is.
 struct AICaption: View {
     @Environment(AppModel.self) private var model
     @State private var choosing = false
 
     var body: some View {
-        if !model.aiIsRunning, model.isPro, model.aiEnabled {
+        if !model.aiIsRunning, model.aiFreeAvailable {
+            Text("The first one is free")
+                .font(.caption)
+                .foregroundStyle(Paper.muted)
+                .accessibilityHidden(true)   // the button above says it
+        } else if !model.aiIsRunning, model.isPro, model.aiEnabled {
             let level = model.aiLevelInfo(model.aiLevel)
             Button {
                 choosing = true
@@ -244,15 +255,24 @@ struct AINoticeCard: View {
 struct AIPrivacyList: View {
     /// One column under the other (Settings), instead of side by side.
     var stacked = false
+    /// The free analysis, without Pro: no license key, no credits to look up.
+    var free = false
 
-    static let sent = [
+    static let folders = [
         "Up to 20 big folders: where they are, with your name taken out",
         "Their size, how many files, and the main file types",
         "When they last changed (the day only)",
         "Up to 8 file names from inside each",
         "Project files nearby, like package.json or .git",
+    ]
+
+    static let sent = folders + [
         "Your license key and this Mac's scrambled ID, to check it's Pro and use your credits",
         "While it's on, about once a day: the key and that ID only, to show your credits",
+    ]
+
+    static let sentFree = folders + [
+        "This Mac's scrambled ID, so the free analysis counts once",
     ]
 
     static let notSent = [
@@ -266,7 +286,7 @@ struct AIPrivacyList: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 18))
         layout {
-            column("What's sent", Self.sent, symbol: "checkmark.circle.fill", tint: Paper.accent)
+            column("What's sent", free ? Self.sentFree : Self.sent, symbol: "checkmark.circle.fill", tint: Paper.accent)
             column("Never sent", Self.notSent, symbol: "xmark.circle.fill", tint: Paper.muted)
         }
     }
@@ -290,10 +310,13 @@ struct AIPrivacyList: View {
 // MARK: - Consent
 
 /// The first press: what AI analysis does, what's sent and what isn't, and a yes before anything leaves the Mac.
+/// Without Pro, the same sheet for the one free analysis: nothing is turned on, and less is sent.
 struct AIConsentView: View {
     let analyzeAfter: Bool
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+
+    private var free: Bool { !model.isPro }
 
     var body: some View {
         SheetScroller {
@@ -301,7 +324,7 @@ struct AIConsentView: View {
                 HStack(alignment: .top, spacing: 16) {
                     SymbolTile(name: "sparkles", size: 52, tint: Paper.accent)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Turn on AI analysis?")
+                        Text(free ? "Your first AI analysis is free" : "Turn on AI analysis?")
                             .font(.serif(26))
                             .foregroundStyle(Paper.ink)
                             .accessibilityAddTraits(.isHeader)
@@ -312,17 +335,19 @@ struct AIConsentView: View {
                 }
 
                 FactRow(facts: [
-                    Fact("sparkles", "\((model.aiCredits?.included ?? 300).formatted()) AI credits included"),
+                    Fact("sparkles", free ? "One free analysis on this Mac" : "\((model.aiCredits?.included ?? 300).formatted()) AI credits included"),
                     Fact("hand.point.up.left.fill", "Nothing is removed unless you choose it", tint: Paper.amber),
                     Fact("arrow.uturn.backward", "Trash first, Put Back built in"),
                 ])
 
-                AIPrivacyList()
+                AIPrivacyList(free: free)
                     .padding(16)
                     .background(Paper.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Paper.line))
 
-                Text("Folder descriptions are sent only when you press AI analysis. While it's on, Kipple checks about once a day how many credits are left (license key and this Mac's scrambled ID only). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only your credit balance. Turn it off any time in Settings.")
+                Text(free
+                     ? "Nothing is sent until you press Analyze for Free. Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only that this Mac has had its free analysis."
+                     : "Folder descriptions are sent only when you press AI analysis. While it's on, Kipple checks about once a day how many credits are left (license key and this Mac's scrambled ID only). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only your credit balance. Turn it off any time in Settings.")
                     .font(.caption)
                     .foregroundStyle(Paper.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -335,7 +360,7 @@ struct AIConsentView: View {
                     Button {
                         model.acceptAIConsent(analyze: analyzeAfter)
                     } label: {
-                        Text(analyzeAfter ? "Turn On and Analyze" : "Turn On").padding(.horizontal, 4)
+                        Text(free ? "Analyze for Free" : analyzeAfter ? "Turn On and Analyze" : "Turn On").padding(.horizontal, 4)
                     }
                     .buttonStyle(InkButtonStyle())
                     .keyboardShortcut(.defaultAction)
@@ -350,6 +375,7 @@ struct AIConsentView: View {
 
     /// "Each analysis uses about 1 credit on Quick, or about 13 on Deep."
     private var levelsLine: String {
+        if free { return "An answer usually takes about half a minute." }
         let quick = model.aiLevelInfo(.quick), deep = model.aiLevelInfo(.deep)
         return "Each analysis uses \(CreditsText.about(quick)) on \(quick.label), or about \(deep.estimate.formatted()) on \(deep.label). An answer usually takes about half a minute."
     }
@@ -704,7 +730,11 @@ struct AISettingsSection: View {
             .disabled(!model.isPro)
             if !model.isPro {
                 HStack {
-                    Label("Part of Kipple Pro", systemImage: "lock.fill").foregroundStyle(Paper.muted)
+                    Label(model.aiFreeAvailable ? "The first one is free, on the Storage screen. More are part of Kipple Pro."
+                          : "Your free analysis is used. More are part of Kipple Pro.",
+                          systemImage: model.aiFreeAvailable ? "sparkles" : "lock.fill")
+                        .foregroundStyle(Paper.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button("Learn more…") { show(.license) }
                 }
@@ -726,8 +756,10 @@ struct AISettingsSection: View {
             }
             DisclosureGroup("What is sent?", isExpanded: $showingSent) {
                 VStack(alignment: .leading, spacing: 10) {
-                    AIPrivacyList(stacked: true)
-                    Text("Folder descriptions go out only when you press AI analysis. The daily check sends no folders at all. With your own Anthropic key, the descriptions go straight from this Mac to Anthropic, and Kipple's server doesn't see them.")
+                    AIPrivacyList(stacked: true, free: !model.isPro)
+                    Text(model.isPro
+                         ? "Folder descriptions go out only when you press AI analysis. The daily check sends no folders at all. With your own Anthropic key, the descriptions go straight from this Mac to Anthropic, and Kipple's server doesn't see them."
+                         : "Folder descriptions go out only when you press AI analysis. Kipple's server passes them to Claude, Anthropic's AI, and keeps only that this Mac has had its free analysis.")
                         .font(.caption).foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }

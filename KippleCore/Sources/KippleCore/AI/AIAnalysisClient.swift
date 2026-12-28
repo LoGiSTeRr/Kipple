@@ -9,12 +9,18 @@ public protocol AIAnalyzing: Sendable {
     func analyze(key: String, machine: String, level: AILevel, digests: [FolderDigest]) async throws -> AIAnalysisOutcome
 }
 
+/// The one analysis a Mac without Pro gets for free (always Quick). Whether it's still there is the server's to say:
+/// `.freeUsed` when it isn't.
+public protocol AIFreeAnalyzing: Sendable {
+    func analyzeFree(machine: String, digests: [FolderDigest]) async throws -> AIAnalysisOutcome
+}
+
 /// AI analysis through Kipple's license server (`POST /v1/ai/credits`, `/v1/ai/analyze`, `/v1/ai/redeem`,
-/// `/v1/ai/cancel`). Only metadata leaves the Mac (FolderDigest), and only when the user presses the button. Every
-/// failure is an `AIAnalysisError`; none of them costs credits: every analysis has its own number, and when its
-/// answer doesn't arrive (cancelled, offline, unreadable), the server is told so and gives its credits back. If that
-/// can't be said right away, it's said the next time.
-public actor AIAnalysisClient: AIAnalyzing {
+/// `/v1/ai/cancel`, and `/v1/ai/free` without Pro). Only metadata leaves the Mac (FolderDigest), and only when the
+/// user presses the button. Every failure is an `AIAnalysisError`; none of them costs credits: every analysis has its
+/// own number, and when its answer doesn't arrive (cancelled, offline, unreadable), the server is told so and gives
+/// its credits (or the free analysis) back. If that can't be said right away, it's said the next time.
+public actor AIAnalysisClient: AIAnalyzing, AIFreeAnalyzing {
     /// The server rejects bodies over 64 KB; Kipple stays under this.
     static let maxBodyBytes = 60_000
     /// The server takes at most this many digests.
@@ -34,6 +40,8 @@ public actor AIAnalysisClient: AIAnalyzing {
     struct LostAnswer: Codable, Equatable, Sendable {
         var request: String
         var date: Date
+        /// The free one: the server knows it by this Mac alone, without a license key.
+        var free: Bool?
     }
 
     /// The server remembers an analysis for a while, not forever.
@@ -65,19 +73,28 @@ public actor AIAnalysisClient: AIAnalyzing {
     }
 
     public func analyze(key: String, machine: String, level: AILevel, digests: [FolderDigest]) async throws -> AIAnalysisOutcome {
+        try await ask(key: key, machine: machine, level: level, digests: digests)
+    }
+
+    public func analyzeFree(machine: String, digests: [FolderDigest]) async throws -> AIAnalysisOutcome {
+        try await ask(key: nil, machine: machine, level: .quick, digests: digests)
+    }
+
+    /// `key`: nil for this Mac's free analysis.
+    private func ask(key: String?, machine: String, level: AILevel, digests: [FolderDigest]) async throws -> AIAnalysisOutcome {
         guard !digests.isEmpty else { throw AIAnalysisError.nothingToAnalyze }
         await giveBackLost(key: key, machine: machine)
         let asked = Array(digests.prefix(Self.maxDigests))
         let request = UUID().uuidString.lowercased()
-        let body = try Self.analyzeBody(key: key, machine: machine, appVersion: appVersion, level: level,
+        let body = try Self.analyzeBody(key: key, machine: machine, appVersion: appVersion, level: key == nil ? nil : level,
                                         digests: asked, request: request)
         try Task.checkCancellation()
         // Noted before asking: if Kipple is quit while it waits, the credits still come back next time.
-        remember(lost + [LostAnswer(request: request, date: Date())])
+        remember(lost + [LostAnswer(request: request, date: Date(), free: key == nil ? true : nil)])
         waiting.insert(request)
         let answer: (status: Int, data: Data)
         do {
-            answer = try await post("v1/ai/analyze", body: body)
+            answer = try await post(key == nil ? "v1/ai/free" : "v1/ai/analyze", body: body)
             waiting.remove(request)
         } catch {
             waiting.remove(request)
@@ -86,12 +103,13 @@ public actor AIAnalysisClient: AIAnalyzing {
         }
         let status = answer.status
         let reply = try? JSONDecoder().decode(Reply.self, from: answer.data)
-        if status == 200, let reply, reply.ok, let credits = reply.credits {
+        // A free answer comes without a balance: there are no credits.
+        if status == 200, let reply, reply.ok, key == nil ? reply.verdicts != nil : reply.credits != nil {
             forget(request)
             let verdicts = (reply.verdicts ?? []).compactMap(\.value)
             let answered = Set(verdicts.map(\.id))
             let model = reply.model ?? AILevelInfo.defaults.first(where: { $0.id == level })?.model ?? ""
-            return AIAnalysisOutcome(verdicts: verdicts, credits: credits, charged: max(0, reply.charged ?? 0),
+            return AIAnalysisOutcome(verdicts: verdicts, credits: reply.credits, charged: max(0, reply.charged ?? 0),
                                      model: model, missing: asked.map(\.id).filter { !answered.contains($0) })
         }
         // A "no" from Kipple's server: it kept nothing. Anything else (a page from a proxy, half an answer) may
@@ -107,7 +125,7 @@ public actor AIAnalysisClient: AIAnalyzing {
     // MARK: - Answers that never arrived
 
     /// Tells the server without keeping anyone waiting (the analysis may have been cancelled).
-    private func giveBackSoon(key: String, machine: String) {
+    private func giveBackSoon(key: String?, machine: String) {
         givingBack = Task { await self.giveBackLost(key: key, machine: machine) }
     }
 
@@ -117,13 +135,17 @@ public actor AIAnalysisClient: AIAnalyzing {
     /// Requests whose answer never arrived (tests).
     var unanswered: [String] { lost.map(\.request) }
 
-    private func giveBackLost(key: String, machine: String) async {
+    private func giveBackLost(key: String?, machine: String) async {
         for answer in lost where !waiting.contains(answer.request) {
+            // Without a key, only a free one can come back; the others wait until there's one.
+            let free = answer.free == true
+            guard free || key != nil else { continue }
             guard Date().timeIntervalSince(answer.date) < Self.lostLifetime else {
                 forget(answer.request)
                 continue
             }
-            guard let body = try? Self.encoder().encode(CancelRequest(key: key, machine: machine, request: answer.request)),
+            guard let body = try? Self.encoder().encode(CancelRequest(key: free ? nil : key, machine: machine,
+                                                                           request: answer.request)),
                   let (status, data) = try? await transport.post(endpoint.appending(path: "v1/ai/cancel"), body: body),
                   let reply = try? JSONDecoder().decode(Reply.self, from: data) else { return }   // next time
             // Done, or a server that will never know it (an older one, another license).
@@ -172,22 +194,23 @@ public actor AIAnalysisClient: AIAnalyzing {
     }
 
     struct AnalyzeRequest: Encodable {
-        var key: String
+        /// Neither a key nor a level goes along with the free analysis.
+        var key: String?
         var machine: String
         var appVersion: String
-        var level: AILevel
+        var level: AILevel?
         var digests: [FolderDigest]
         /// This analysis's own number, for `CancelRequest`.
         var request: String?
     }
 
     struct CancelRequest: Encodable {
-        var key: String
+        var key: String?
         var machine: String
         var request: String
     }
 
-    /// Every answer of the four endpoints, errors included.
+    /// Every answer of the five endpoints, errors included.
     struct Reply: Decodable {
         var ok: Bool
         var reason: String?
@@ -208,7 +231,7 @@ public actor AIAnalysisClient: AIAnalyzing {
     }
 
     /// The request body, trimmed to fit the server's size limit: samples first, then markers.
-    static func analyzeBody(key: String, machine: String, appVersion: String, level: AILevel,
+    static func analyzeBody(key: String?, machine: String, appVersion: String, level: AILevel?,
                             digests: [FolderDigest], request id: String? = nil) throws -> Data {
         var request = AnalyzeRequest(key: key, machine: machine, appVersion: appVersion, level: level, digests: digests,
                                      request: id)
@@ -240,6 +263,7 @@ public actor AIAnalysisClient: AIAnalyzing {
         case (402, "no_credits"?):
             // The server sends the balance along; without it, all that's known is that there isn't enough.
             return .noCredits(credits ?? AICredits(included: 0, purchased: 0, spent: 0, remaining: 0))
+        case (402, "free_used"?): return .freeUsed
         case (429, _): return .tooBusy
         case (503, "not_configured"?), (404, "not_found"?): return .notConfigured   // 404: a server from before AI analysis
         case (422, _): return .refused

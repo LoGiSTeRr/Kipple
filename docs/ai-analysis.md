@@ -15,7 +15,12 @@ one is, whether it comes back by itself, and whether it's safe to remove.
 
 - **One button on the Storage screen: "AI analysis"** (sparkles). It does everything: finds the big folders Kipple
   doesn't recognise, asks the AI about them, and shows the answers in the jar and the list like any other space hog.
-- **Pro only, paid with AI credits.** Every Pro license includes **300 credits, once** (1 credit = $0.01 of
+- **One free analysis for every Mac without Pro** (always Quick, `POST /v1/ai/free`, no license key). The same
+  button, without the lock and with "The first one is free" under it; a sheet of its own says what is sent. The real
+  answers open, and when they're closed the buy window opens once, with the amount AI found. After that the button
+  leads to Pro. The server counts it (a ledger per scrambled Mac ID, with a daily budget for all free analyses
+  together); the app remembers it in `aiAnalysisFreeUsed`, and the server has the last word.
+- **Then Pro, paid with AI credits.** Every Pro license includes **300 credits, once** (1 credit = $0.01 of
   Anthropic list price, so the owner's cost is capped at $3 per license; a family license gets 300 per seat).
   Two levels, picked next to the button: **Quick** (Claude Haiku 5.5, about 1 credit, the default) and **Deep**
   (Claude Opus 5.5, about 13 credits). The button shows the balance ("287 credits").
@@ -124,7 +129,7 @@ Storage screen button
 ### Wire contract (app ↔ license server)
 
 All endpoints live on the license server (`KippleLicenseServer`, https only), need a valid Pro key bound to this
-Mac, and share the per-address rate limit. Amounts are whole credits (1 credit = $0.01 of Anthropic list price).
+Mac (except `/v1/ai/free`, and `/v1/ai/cancel` for a free analysis), and share the per-address rate limit. Amounts are whole credits (1 credit = $0.01 of Anthropic list price).
 
 `POST /v1/ai/credits` `{ "key": "…", "machine": "<64 hex>" }`
 → `200 { "ok": true, "credits": Credits, "levels": [Level] }`
@@ -132,8 +137,13 @@ Mac, and share the per-address rate limit. Amounts are whole credits (1 credit =
 `POST /v1/ai/analyze` `{ "key", "machine", "appVersion": "1.1.0", "level": "quick" | "deep", "digests": [FolderDigest], "request": "<uuid>" }`
 → `200 { "ok": true, "verdicts": [Verdict], "missing": ["c4"], "credits": Credits, "charged": 1, "model": "claude-haiku-5-5" }`
 
+`POST /v1/ai/free` `{ "machine", "appVersion", "digests": [FolderDigest], "request": "<uuid>" }`: no key, always Quick
+→ `200 { "ok": true, "verdicts": [Verdict], "missing": ["c4"], "model": "claude-haiku-5-5" }`,
+`402 free_used` (this Mac has had it), `429 slow_down` (also: today's budget for free analyses is used up),
+`503 not_configured` (also: `AI_FREE_ANALYSES` is 0)
+
 `POST /v1/ai/cancel` `{ "key", "machine", "request": "<the id sent with analyze>" }`
-→ `200 { "ok": true, "returned": 0, "credits": Credits }`
+→ `200 { "ok": true, "returned": 0, "credits": Credits }`; without `key`, for a free analysis (comes back once)
 
 `POST /v1/ai/redeem` `{ "key", "machine", "code": "<credits pack license key>" }`
 → `200 { "ok": true, "added": 300, "credits": Credits }`
