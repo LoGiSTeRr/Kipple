@@ -63,7 +63,7 @@ enum ScreenshotRenderer {
     }
 
     /// The benchmark's second part, the "AI analysis off" baseline: how much of the used space Kipple can name, and
-    /// the big folders it can't (what "Kipple doesn't recognise these" lists, and what AI analysis would be asked
+    /// the big folders it can't (what "Kipple doesn't recognize these" lists, and what AI analysis would be asked
     /// about). Paths are redacted the way AI analysis redacts them.
     nonisolated static func unknownSpaceLines(report: ScanReport, catalog: CulpritCatalog, fullDiskAccess: Bool) async -> [String] {
         let used = report.disk?.usedBytes ?? 0
@@ -93,7 +93,7 @@ enum ScreenshotRenderer {
             "- Used: \(used.byteString)",
             "- Explained (found by the catalog, apps and your files, macOS itself): \(explained.byteString), \(percent)",
             "- Not explained (\(report.privateTitle.lowercased())): \(rest.byteString)",
-            "- Big folders Kipple doesn't recognise: \(unknown.count), \(listed.byteString)\(share)",
+            "- Big folders Kipple doesn't recognize: \(unknown.count), \(listed.byteString)\(share)",
             "- Finder time: \(String(format: "%.1f", seconds)) s" + (problem.map { " (failed: \($0))" } ?? ""),
         ]
         guard !unknown.isEmpty else { return lines }
@@ -373,7 +373,7 @@ enum ScreenshotRenderer {
                       m.sidebarSelection = .history
                   },
                   view: { AnyView(AppShell()) }),
-            // Hovering one of the grey stones without Full Disk Access: its part, and the whole.
+            // Hovering one of the gray stones without Full Disk Access: its part, and the whole.
             Shot(name: "04h-storage-hover-private", size: CGSize(width: 980, height: 700),
                   setup: { m in
                       m.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
@@ -385,7 +385,7 @@ enum ScreenshotRenderer {
             Shot(name: "06b-detail-leftovers", size: CGSize(width: 660, height: 680),
                   setup: sample.loaded,
                   view: { AnyView(DetailHost(id: "leftovers")) }),
-            // A click on a grey stone (a popover in the app): what it is, and what to do.
+            // A click on a gray stone (a popover in the app): what it is, and what to do.
             Shot(name: "22-jar-info-private", size: CGSize(width: 380, height: 300),
                   setup: { $0.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
                                           phase: .finished, fullDiskAccess: false, welcome: false) },
@@ -474,7 +474,7 @@ enum ScreenshotRenderer {
                       m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13), phase: .asking)
                   },
                   view: { AnyView(MainView()) }),
-            // After a scan the folder search runs, so AI answers always sit under "Kipple doesn't recognise these".
+            // After a scan the folder search runs, so AI answers always sit under "Kipple doesn't recognize these".
             Shot(name: "24f-ai-results", size: CGSize(width: 980, height: 3300),
                   setup: { sample.loadedUnknown($0, ai: true) },
                   view: { AnyView(MainView()) }),
@@ -592,9 +592,9 @@ enum ScreenshotRenderer {
                                   ownKeyStatus: .failed(AppModel.ownKeyMessage(.ownKeyInvalid)), useOwnKey: true)
                   },
                   view: { AnyView(SettingsHost { AISettingsSection(show: { _ in }, typedKey: "sk-ant-api03-wrong") }) }),
-            // "Kipple doesn't recognise these": the big folders nothing on Kipple's list explains (free), the explained
+            // "Kipple doesn't recognize these": the big folders nothing on Kipple's list explains (free), the explained
             // share under the legend, "Ask AI about these" (locked for Free), the answers merged into the rows, the
-            // compact window, the grey stone's popover pointing at the list, and the moment it's still looking.
+            // compact window, the gray stone's popover pointing at the list, and the moment it's still looking.
             Shot(name: "25-unknown-pro", size: CGSize(width: 980, height: 3100),
                   setup: { sample.loadedUnknown($0, ai: false) },
                   view: { AnyView(MainView()) }),
@@ -754,7 +754,7 @@ private struct SettingsHost<Content: View>: View {
     }
 }
 
-/// The "Kipple doesn't recognise these" section on its own, with the model's rows (like MainView passes them).
+/// The "Kipple doesn't recognize these" section on its own, with the model's rows (like MainView passes them).
 private struct UnknownSectionHost: View {
     @Environment(AppModel.self) private var model
     var body: some View {
@@ -959,10 +959,10 @@ struct SampleData {
                  CulpritResult(culprit: keep, status: .found, items: [exportsItem, recordingsItem, oldCopyItem])], info)
     }
 
-    // MARK: Folders Kipple doesn't recognise
+    // MARK: Folders Kipple doesn't recognize
 
-    /// A fuller 1 TB Mac for the "Kipple doesn't recognise these" scenes: Kipple's list, apps and files explain most
-    /// of it, and about 150 GB is the grey rest, where the folders below live.
+    /// A fuller 1 TB Mac for the "Kipple doesn't recognize these" scenes: Kipple's list, apps and files explain most
+    /// of it, and about 150 GB is the gray rest, where the folders below live.
     let roomyDisk = DiskInfo(totalBytes: 994_660_000_000, availableBytes: 112_400_000_000)
 
     func unknownReport() -> ScanReport {

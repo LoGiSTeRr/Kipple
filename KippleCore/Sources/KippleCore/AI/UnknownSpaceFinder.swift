@@ -1,7 +1,7 @@
 import Foundation
 import Darwin
 
-/// A big folder Kipple doesn't recognise (or a set of look-alike folders in one place), to ask the AI about.
+/// A big folder Kipple doesn't recognize (or a set of look-alike folders in one place), to ask the AI about.
 public struct SpaceCandidate: Codable, Sendable, Identifiable, Hashable {
     public enum Kind: String, Codable, Sendable {
         case folder, group

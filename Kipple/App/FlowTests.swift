@@ -292,7 +292,7 @@ enum FlowTests {
         let exportsPath = norm(exports)
         func inRecordings(_ path: String) -> Bool { path == recordingsPath || path.hasPrefix(recordingsPath + "/") }
 
-        // 0. Free: after a scan, "Kipple doesn't recognise these" lists the folders, with sizes, and offers no way
+        // 0. Free: after a scan, "Kipple doesn't recognize these" lists the folders, with sizes, and offers no way
         // to remove them (Kipple doesn't know what they are). Ask AI about these is free once, then leads to Pro.
         let disk = DiskInfo.current() ?? DiskInfo(totalBytes: 500_000_000_000, availableBytes: 100_000_000_000)
         let base = ScanReport(results: [], context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 20_000_000_000)],
@@ -462,9 +462,9 @@ enum FlowTests {
         await askAIFlow(model, base: base, disk: disk, home: home, root: root, out: out)
     }
 
-    // MARK: Kipple doesn't recognise these (free), and Ask AI about these
+    // MARK: Kipple doesn't recognize these (free), and Ask AI about these
 
-    /// Can a row of "Kipple doesn't recognise these" remove anything? No action may (listed without a default, so a
+    /// Can a row of "Kipple doesn't recognize these" remove anything? No action may (listed without a default, so a
     /// new action has to be decided here).
     private static func removes(_ action: UnknownFolderAction) -> Bool {
         switch action {
@@ -474,9 +474,9 @@ enum FlowTests {
 
     private static func unknownListFlow(_ model: AppModel, base: ScanReport, home: URL, root: URL, memberPaths: Set<String>,
                                         recordingsPath: String, exportsPath: String, out: URL) async {
-        lines.append("    Kipple doesn't recognise these (free):")
+        lines.append("    Kipple doesn't recognize these (free):")
         model.findUnknownFolders(for: base, home: home, minimumBytes: 2_000_000)
-        check(model.unknownPhase == .looking, "after the scan, Kipple looks for folders it doesn't recognise, in the background")
+        check(model.unknownPhase == .looking, "after the scan, Kipple looks for folders it doesn't recognize, in the background")
         await model.waitForUnknownFolders()
         check(model.unknownPhase == .done, "the search finished (\(model.unknownPhase))")
         let rows = model.unknownRows
@@ -499,7 +499,7 @@ enum FlowTests {
             item.url.map { url in rows.contains { $0.members.map(norm).contains(norm(url)) } } ?? false } },
               "Clean up never includes them")
         check(model.privateMessage.contains("listed below") || base.fullDiskAccess == false,
-              "the grey stone's message points at the list")
+              "the gray stone's message points at the list")
         snapshot(MainView(), model, size: CGSize(width: 980, height: 1500), to: out.appendingPathComponent("flow-unknown-free.png"))
 
         await freeAnalysisFlow(model, base: base, root: root, out: out)

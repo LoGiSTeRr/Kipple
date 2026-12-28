@@ -291,7 +291,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 /// The email itself: the key first, big and easy to copy; then download, paste, done.
 export function keyEmail({ key, family, downloadURL, credits = 0 }) {
   const ai = credits > 0
-    ? ["Then let the AI look: press ", "Ask AI about these", ` under the folders Kipple doesn't recognise. It says what they are and what can go. ${credits} AI credits are included${family ? ", shared by your Macs" : ""}, and one look usually takes 1.`]
+    ? ["Then let the AI look: press ", "Ask AI about these", ` under the folders Kipple doesn't recognize. It says what they are and what can go. ${credits} AI credits are included${family ? ", shared by your Macs" : ""}, and one look usually takes 1.`]
     : null;
   const hi = "Hi,";
   const seats = family ? "This key works on up to 3 Macs." : "This key works on one Mac at a time.";

@@ -16,7 +16,7 @@ struct MainView: View {
         }
     }
 
-    /// The same search, for the folders Kipple doesn't recognise: their place, their name pattern, what AI called them.
+    /// The same search, for the folders Kipple doesn't recognize: their place, their name pattern, what AI called them.
     private func matchingFolders(_ rows: [UnknownFolderRow]) -> [UnknownFolderRow] {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return rows }
@@ -56,13 +56,13 @@ struct MainView: View {
                             }
                             RiskSection(risk: .safe, results: matching(model.safeResults.filter { $0.culprit.id != PebbleBuilder.trashCulpritID }))
                             .id("section-safe")
-                            // AI's answers have their place in the list of folders Kipple doesn't recognise, so they
+                            // AI's answers have their place in the list of folders Kipple doesn't recognize, so they
                             // read as AI's, not the catalog's.
                             RiskSection(risk: .review, results: matching(model.reviewResults.filter { !AppModel.isAI($0.culprit) }))
                                 .id("section-review")
                             RiskSection(risk: .guideOnly, results: matching(model.guideResults.filter { !AppModel.isAI($0.culprit) }))
                                 .id("section-guide")
-                            // Under the catalog: the big folders Kipple doesn't recognise, each with what AI said.
+                            // Under the catalog: the big folders Kipple doesn't recognize, each with what AI said.
                             UnknownFoldersSection(rows: matchingFolders(model.unknownRows)).id("section-unknown")
                             UnexplainedCard().id("section-system")
                             ScanFooter(report: report)
@@ -281,9 +281,8 @@ struct EmergencyBanner: View {
         let plans = model.emergencyPlans
         let total = plans.reduce(Int64(0)) { $0 + $1.totalBytes }
         let left = model.disk?.availableBytes.byteString ?? "very little"
-        // What's already in the Trash is the fastest room there is: after a clean (or before), say so first.
         let inTrash = model.jar.trashBytes
-        let trashFirst = inTrash >= 1_000_000_000 && model.emptyTrashPlan != nil
+        let trashFirst = model.trashComesFirst
         HStack(spacing: 14) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.title)
@@ -372,11 +371,11 @@ struct FullDiskAccessBanner: View {
 struct AllTidyCard: View {
     @Environment(AppModel.self) private var model
 
-    /// Tidy as far as Kipple's list goes; big folders it doesn't recognise may still be there.
+    /// Tidy as far as Kipple's list goes; big folders it doesn't recognize may still be there.
     private var detail: String {
         let folders = model.unexplainedUnknownRows.count
         guard folders > 0 else { return "Your Mac looks tidy. Kipple will spot new space hogs next time you look." }
-        return "\(folders) big folder\(folders == 1 ? "" : "s") Kipple doesn't recognise \(folders == 1 ? "is" : "are") listed below."
+        return "\(folders) big folder\(folders == 1 ? "" : "s") Kipple doesn't recognize \(folders == 1 ? "is" : "are") listed below."
     }
 
     var body: some View {
@@ -413,12 +412,12 @@ struct UnexplainedCard: View {
                                 Button("Let Kipple Look…") { model.sheet = .fullDiskAccess }
                                     .buttonStyle(LineButtonStyle(compact: true))
                             }
-                            // Part of the grey rest is big folders Kipple can see but doesn't recognise: listed above.
+                            // Part of the gray rest is big folders Kipple can see but doesn't recognize: listed above.
                             if bigFolders {
                                 Button {
                                     model.jar.scrollRequest = "section-unknown"
                                 } label: {
-                                    Label("See the biggest folders Kipple doesn't recognise", systemImage: "arrow.up")
+                                    Label("See the biggest folders Kipple doesn't recognize", systemImage: "arrow.up")
                                 }
                                 .buttonStyle(.plain)
                                 .foregroundStyle(Paper.accent)
@@ -432,7 +431,7 @@ struct UnexplainedCard: View {
         }
     }
 
-    /// Some of the grey rest is big folders nothing explains yet: listed under "Kipple doesn't recognise these".
+    /// Some of the gray rest is big folders nothing explains yet: listed under "Kipple doesn't recognize these".
     private var bigFolders: Bool { !model.unexplainedUnknownRows.isEmpty }
 
     private func part(_ symbol: String, _ name: String, _ bytes: Int64, note: String) -> some View {

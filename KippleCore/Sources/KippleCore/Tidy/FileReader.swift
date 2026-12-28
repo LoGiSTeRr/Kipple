@@ -14,7 +14,7 @@ public struct FileFacts: Sendable, Equatable {
     public var modified: Date?
     /// Websites it was downloaded from (macOS remembers this for downloads).
     public var downloadedFrom: [String]
-    /// Text read from inside the file: PDF text, or text recognised in a scan or photo.
+    /// Text read from inside the file: PDF text, or text recognized in a scan or photo.
     public var text: String
     /// The same text row by row, as it stands on the page: "Total" and its amount share a line even when the file
     /// stores them far apart. Empty when the file has no pages (plain text, Word).

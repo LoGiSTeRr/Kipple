@@ -8,7 +8,7 @@
 // POST /v1/deactivate { key, machine }  -> { ok }
 // POST /v1/whop-webhook                  Whop, after a purchase: emails the buyer their key (keymail.js)
 // POST /v1/ai/credits, /v1/ai/analyze, /v1/ai/redeem
-//                                        AI analysis of folders Kipple doesn't recognise, paid with AI credits (ai.js,
+//                                        AI analysis of folders Kipple doesn't recognize, paid with AI credits (ai.js,
 //                                        ledger.js)
 // POST /v1/ai/free                       the one analysis every Mac may try without Pro (no key)
 //

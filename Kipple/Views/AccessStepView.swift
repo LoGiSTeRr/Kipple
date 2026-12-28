@@ -3,7 +3,7 @@ import AppKit
 import KippleCore
 
 /// Before the first scan (and at every launch while it's off): Full Disk Access. Without it macOS hides most of the
-/// disk from every app, Kipple included, and the jar would be one big grey "private" stone. So Kipple asks properly,
+/// disk from every app, Kipple included, and the jar would be one big gray "private" stone. So Kipple asks properly,
 /// shows the one switch to flip, and carries on by itself the moment access is on.
 struct AccessStepView: View {
     @Environment(AppModel.self) private var model
@@ -173,7 +173,7 @@ struct SkipAccessView: View {
                 side(title: "Without it", hidden: true, tint: Paper.muted, facts: [
                     Fact("eye.slash.fill", "Desktop, Documents hidden", tint: Paper.muted),
                     Fact("eye.slash.fill", "Backups and Mail hidden", tint: Paper.muted),
-                    Fact("questionmark.circle.fill", "Most of the disk: grey", tint: Paper.muted),
+                    Fact("questionmark.circle.fill", "Most of the disk: gray", tint: Paper.muted),
                 ])
                 side(title: "With it", hidden: false, tint: Paper.accent, facts: [
                     Fact("checkmark.circle.fill", "Every big thing named"),

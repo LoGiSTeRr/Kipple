@@ -37,7 +37,7 @@ struct AIItemInfo: Equatable {
     var memberCount: Int
 }
 
-/// One row of "Kipple doesn't recognise these": a big folder (or a set of look-alike folders in one place) that
+/// One row of "Kipple doesn't recognize these": a big folder (or a set of look-alike folders in one place) that
 /// nothing on Kipple's list explains, and what AI analysis said about it, when it was asked.
 struct UnknownFolderRow: Identifiable, Equatable {
     var candidate: SpaceCandidate
@@ -228,7 +228,7 @@ final class AppModel {
 
     enum AIPhase: Equatable {
         case idle
-        /// Looking for big folders Kipple doesn't recognise (on this Mac, nothing sent yet).
+        /// Looking for big folders Kipple doesn't recognize (on this Mac, nothing sent yet).
         case finding(ScanProgress.Snapshot)
         /// The descriptions went to the license server; waiting for the answers.
         case asking
@@ -297,7 +297,7 @@ final class AppModel {
     private(set) var aiIsRestoring = false
     @ObservationIgnored private var aiRestoreTask: Task<Void, Never>?
 
-    // MARK: Folders Kipple doesn't recognise
+    // MARK: Folders Kipple doesn't recognize
 
     enum UnknownPhase: Equatable {
         case idle
@@ -442,6 +442,8 @@ final class AppModel {
 
     var isPro: Bool { licenseState.isPro }
     var isEmergency: Bool { disk?.isCriticallyLow ?? false }
+    /// What's already in the Trash is the fastest room there is: after a clean (or before), the red banner says so first.
+    var trashComesFirst: Bool { jar.trashBytes >= 1_000_000_000 && emptyTrashPlan != nil }
 
     // Derived from the report once per change (views read these many times per frame).
     private(set) var foundResults: [CulpritResult] = []
@@ -451,7 +453,7 @@ final class AppModel {
     private(set) var safeResults: [CulpritResult] = []
     private(set) var reviewResults: [CulpritResult] = []
     /// What AI analysis found ("Found by AI analysis", then "AI analysis: keep"). Also in the lists above, by risk. On
-    /// the Storage screen each folder shows once, on its row in "Kipple doesn't recognise these" (`unknownRows`).
+    /// the Storage screen each folder shows once, on its row in "Kipple doesn't recognize these" (`unknownRows`).
     private(set) var aiResults: [CulpritResult] = []
 
     private func derive() {
@@ -468,7 +470,7 @@ final class AppModel {
         deriveUnknown()
     }
 
-    /// The rows of "Kipple doesn't recognise these": the last search's folders, without what was cleaned since,
+    /// The rows of "Kipple doesn't recognize these": the last search's folders, without what was cleaned since,
     /// each with what AI analysis said about it (and where its answer sits in the list). A folder AI answered for that
     /// the last search didn't list (it shrank below the list's size, or the search is still running) gets a row too, so
     /// this one list always has every answer.
@@ -546,7 +548,7 @@ final class AppModel {
         AIServices.isOffered && (aiEnabled || aiFreeUsed) ? "Your files stay on your Mac." : "Nothing leaves your Mac."
     }
 
-    /// Rows nothing explains yet: no AI answer in the list for them. These are part of the grey "Everything else".
+    /// Rows nothing explains yet: no AI answer in the list for them. These are part of the gray "Everything else".
     var unexplainedUnknownRows: [UnknownFolderRow] { unknownRows.filter { $0.aiCulpritID == nil } }
 
     // MARK: How much Kipple can explain
@@ -575,15 +577,15 @@ final class AppModel {
         return "Kipple can name \(Int((fraction * 100).rounded(.down)))% of what's on your Mac"
     }
 
-    /// What a click on the grey "Everything else" (or "Private folders") pebble says. When Kipple found big
-    /// folders it doesn't recognise, it says they're listed below instead of calling everything small.
+    /// What a click on the gray "Everything else" (or "Private folders") pebble says. When Kipple found big
+    /// folders it doesn't recognize, it says they're listed below instead of calling everything small.
     var privateMessage: String {
         guard let report else { return "Folders macOS keeps private until you allow Full Disk Access." }
         guard !unexplainedUnknownRows.isEmpty else { return report.privateMessage }
         if report.fullDiskAccess {
-            return "App data across your Library, developer tools, shared system files, and big folders that aren't on Kipple's list. The biggest of these are listed below, under \"Kipple doesn't recognise these\"."
+            return "App data across your Library, developer tools, shared system files, and big folders that aren't on Kipple's list. The biggest of these are listed below, under \"Kipple doesn't recognize these\"."
         }
-        return report.privateMessage + " Some of it is big folders Kipple can see but doesn't recognise. The biggest are listed below."
+        return report.privateMessage + " Some of it is big folders Kipple can see but doesn't recognize. The biggest are listed below."
     }
 
     /// Everything Kipple could remove (safe + review), with known sizes.
@@ -625,7 +627,7 @@ final class AppModel {
     }
 
     /// Set by "Continue without it" on the access step. The first time it's for this launch only: next time Kipple
-    /// asks again, because without access most of the disk stays a grey "private" stone. The second time is a
+    /// asks again, because without access most of the disk stays a gray "private" stone. The second time is a
     /// clear answer: the full-window step stays away for 30 days (the in-app banner and Let Kipple Look… remain).
     var accessStepDismissed: Bool = {
         guard let until = UserDefaults.standard.object(forKey: "accessStepSkippedUntil") as? Date else { return false }
@@ -721,7 +723,7 @@ final class AppModel {
         scanTask?.cancel()
     }
 
-    // MARK: Folders Kipple doesn't recognise
+    // MARK: Folders Kipple doesn't recognize
 
     /// After every finished scan: the big folders nothing on Kipple's list explains, looked for quietly in the
     /// background (low priority, read-only, on this Mac). A new scan cancels it; it never holds up the jar or Clean
@@ -1158,7 +1160,7 @@ final class AppModel {
             jar.enqueueTrashEmptied(left: Self.stayedInTrash(emptied)?.bytes ?? 0)
             lastClean = nil
         }
-        // Folders cleaned through AI analysis leave "Kipple doesn't recognise these" too (Put Back returns them).
+        // Folders cleaned through AI analysis leave "Kipple doesn't recognize these" too (Put Back returns them).
         let cleanedFolders = reports.flatMap(\.succeeded).compactMap { item in item.url.map { (Self.normalizedPath($0), item.bytes) } }
         if !unknownFolders.isEmpty && !cleanedFolders.isEmpty {
             for (path, bytes) in cleanedFolders { unknownRemoved[path] = bytes }
@@ -1464,7 +1466,7 @@ final class AppModel {
 
     /// The Storage screen's AI analysis button. Free → its one free analysis, then Pro (and carries on after); not on
     /// yet → the consent sheet; out of credits → the credits sheet; then: a scan if there's none, the folders Kipple
-    /// doesn't recognise, the AI's answers, merged into the list. `level`: Quick or Deep, the chosen one when nil.
+    /// doesn't recognize, the AI's answers, merged into the list. `level`: Quick or Deep, the chosen one when nil.
     func runAIAnalysis(level: AILevel? = nil) {
         guard AIServices.isOffered, !aiIsRunning, phase != .scanning, !isFixing else { return }
         let level = level ?? aiLevel
@@ -1559,7 +1561,7 @@ final class AppModel {
             return
         }
 
-        // 2. The big folders Kipple doesn't recognise (on this Mac, read-only). Earlier AI answers are left out of
+        // 2. The big folders Kipple doesn't recognize (on this Mac, read-only). Earlier AI answers are left out of
         // what counts as explained, so this analysis looks at those folders again and replaces them. When the list
         // on screen was found for this very scan (and nothing was cleaned since), AI is asked about exactly those.
         let listed: [SpaceCandidate]
@@ -2055,7 +2057,7 @@ final class AppModel {
         aiCredits = credits
     }
 
-    /// "Kipple doesn't recognise these" for a screenshot: the folders a search found (or one still looking).
+    /// "Kipple doesn't recognize these" for a screenshot: the folders a search found (or one still looking).
     /// Call after loadPreview (and before previewAI, or after: the rows pick up AI answers either way).
     func previewUnknown(_ folders: [SpaceCandidate], phase: UnknownPhase = .done) {
         isPreview = true

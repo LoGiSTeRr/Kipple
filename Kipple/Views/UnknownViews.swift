@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 import KippleCore
 
-// "Kipple doesn't recognise these": the big folders nothing on Kipple's list explains, found after every scan, free.
+// "Kipple doesn't recognize these": the big folders nothing on Kipple's list explains, found after every scan, free.
 // Kipple doesn't know what they are, so it never offers to remove them here. "Ask AI about these" (AI analysis,
 // Pro) says what each one is; its answers then show on these rows, and a click opens AI analysis's detail sheet.
 
@@ -36,7 +36,7 @@ struct UnknownFoldersSection: View {
     let rows: [UnknownFolderRow]
     @Environment(AppModel.self) private var model
 
-    static let title = "Kipple doesn't recognise these"
+    static let title = "Kipple doesn't recognize these"
     static let subtitle = "Big folders that aren't on Kipple's list. Kipple doesn't know what they are, so it doesn't offer to remove them."
     static let symbol = "questionmark.folder.fill"
     /// The same section once AI has answered for every folder in it.

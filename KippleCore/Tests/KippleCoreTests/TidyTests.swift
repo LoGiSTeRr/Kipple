@@ -126,7 +126,7 @@ final class FileReaderTests: XCTestCase {
         XCTAssertEqual(FileReader.whereFroms(url).first, "https://www.amazon.de/gp/css/order")
     }
 
-    func testRecognisesScreenshotsByName() {
+    func testRecognizesScreenshotsByName() {
         XCTAssertTrue(FileReader.isScreenshot(URL(fileURLWithPath: "/x/Screenshot 2026-03-14 at 10.22.01.png")))
         XCTAssertFalse(FileReader.isScreenshot(URL(fileURLWithPath: "/x/holiday.png")))
     }
@@ -261,7 +261,7 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(Classifier.insight(for: facts("Guide.pdf", text: manual)).kind, .document)
     }
 
-    /// 56 of 150 sample invoices weren't recognised: one-word German kinds, letter-spaced headings, "Invoice #".
+    /// 56 of 150 sample invoices weren't recognized: one-word German kinds, letter-spaced headings, "Invoice #".
     func testInvoicesByTheirOwnWords() {
         XCTAssertEqual(Classifier.joiningSpacedLetters("W A R E N R E C H N U N G Seite 1"), "WARENRECHNUNG Seite 1")
         XCTAssertEqual(Classifier.joiningSpacedLetters("Plan A B C and 1 2 3 4 5 6"), "Plan A B C and 1 2 3 4 5 6")

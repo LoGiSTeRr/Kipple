@@ -228,7 +228,7 @@ enum IconTint {
             let a = Double(pixels[i + 3]) / 255
             guard a > 0.4 else { continue }
             let pr = Double(pixels[i]) / 255 / a, pg = Double(pixels[i + 1]) / 255 / a, pb = Double(pixels[i + 2]) / 255 / a
-            // Favour saturated pixels: they carry the app's colour, not its white or grey background.
+            // Favour saturated pixels: they carry the app's colour, not its white or gray background.
             let sat = max(pr, pg, pb) - min(pr, pg, pb)
             let w = a * (0.15 + sat)
             r += pr * w; g += pg * w; b += pb * w; weight += w

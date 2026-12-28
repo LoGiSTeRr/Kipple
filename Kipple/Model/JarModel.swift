@@ -740,7 +740,7 @@ final class JarModel {
 
     func previewHover() { hoverID = biggestSafe.map { stones[$0].id } }
 
-    /// Screenshots: hovering the biggest of the grey "private" stones (one of several with the same name).
+    /// Screenshots: hovering the biggest of the gray "private" stones (one of several with the same name).
     func previewHoverPrivate() {
         hoverID = stones.filter(\.pebble.isPrivate).max { $0.pebble.bytes < $1.pebble.bytes }?.id
     }
