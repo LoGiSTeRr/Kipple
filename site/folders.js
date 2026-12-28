@@ -44,7 +44,8 @@
     const name = last(q), best = new Map();
     if (name.length < 2 && q.length > 2) return [];
     for (const e of list) { const s = score(e, q, name); if (s && s > (best.get(e.f)?.s ?? 0)) best.set(e.f, { s, e }); }
-    let hits = [...best.values()].sort((a, b) => b.s - a.s || b.e.key.startsWith("~") - a.e.key.startsWith("~") || a.e.key.length - b.e.key.length);
+    const near = (h) => (h.e.key.startsWith("~/library/") ? 2 : h.e.key.startsWith("~") ? 1 : 0);
+    let hits = [...best.values()].sort((a, b) => b.s - a.s || near(b) - near(a) || a.e.key.length - b.e.key.length);
     if (hits[0]?.s >= 90) hits = hits.filter((h) => h.s >= 80);
     return hits;
   }

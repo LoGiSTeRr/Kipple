@@ -123,12 +123,20 @@
 .fres > * { margin: 0; padding: 18px 22px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-sm); font-size: 15px; line-height: 1.5; color: var(--ink-2); text-decoration: none; }
 .fres > .fsay { padding: 0 4px; background: none; box-shadow: none; font-size: 14px; color: var(--muted); }
 .fres a { display: block; transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
-.fres a:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.fres p a { display: inline; }
+.fres > a:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 .ftop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .ftop code { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .ftop small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .fres a p { margin: 8px 0 0; }
 .fres em { display: block; margin-top: 8px; font-style: normal; font-size: 14px; color: var(--accent); }
+/* Inside a guide, where links and paragraphs have styles of their own */
+.gbody .fbox { margin: 0 0 32px; }
+.gbody .fhint { margin: 12px 0 0; }
+.gbody .fres > a:not(.btn) { color: var(--ink-2); text-decoration: none; }
+.gbody .fres > a p { margin: 8px 0 0; }
+.gbody .fres > p { margin: 0; }
+.gbody .ftop code { padding: 0; background: none; font-size: 15px; }
 @media (max-width: 720px) { .ffield input { height: 54px; font-size: 16px; } }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }

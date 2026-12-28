@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 3,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "answer": "No, not the folder itself. It holds your apps' own data: iPhone backups, browser bookmarks, game worlds, projects, chats. Most of that doesn't come back. If it's huge, look at the biggest folders inside. Old iPhone backups, Adobe's media cache and Steam games you've finished can go, each in its own way. So can folders of apps you've deleted, once you've checked that nothing of yours is left inside.",
   "facts": [
     ["Where it is", "<code>~/Library/Application Support</code>"],
@@ -15,6 +15,7 @@
     ["Comes back?", "Folders do, empty. Your data mostly doesn't"],
     ["In your backup?", "Normally yes, unlike Caches"]
   ],
+  "search": ["MobileSync", "Slack", "Google", "Steam"],
   "card": "Not the folder, but some of what's in it. Which big folders can shrink, and which hold the only copy of your work.",
   "faq": [
     { "q": "Is Application Support in my Time Machine backup?", "a": "Normally yes. It isn't among <a href=\"https://eclecticlight.co/2025/05/02/what-isnt-backed-up/\">the things known to be skipped by default</a>, and Caches is. But an app's maker can <a href=\"https://support.apple.com/guide/mac-help/mh15138/mac\">have its files left out</a>. So before you delete something precious, open the folder in Time Machine and see that it's really there." },

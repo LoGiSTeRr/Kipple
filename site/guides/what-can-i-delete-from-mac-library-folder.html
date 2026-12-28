@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -32,9 +32,11 @@
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What can I safely delete from the Mac Library folder?","description":"A verdict for each folder in ~/Library: what can go, what is your call, what to leave, and the two that delete your files from the cloud as well.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/what-can-i-delete-from-mac-library-folder.jpg","mainEntityOfPage":"https://kippleclean.app/guides/what-can-i-delete-from-mac-library-folder","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What can I safely delete from the Mac Library folder?","description":"A verdict for each folder in ~/Library: what can go, what is your call, what to leave, and the two that delete your files from the cloud as well.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/what-can-i-delete-from-mac-library-folder.jpg","mainEntityOfPage":"https://kippleclean.app/guides/what-can-i-delete-from-mac-library-folder","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"What can I safely delete from the Mac Library folder?","item":"https://kippleclean.app/guides/what-can-i-delete-from-mac-library-folder"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I delete the whole Library folder and start fresh?","acceptedAnswer":{"@type":"Answer","text":"No. Your mail, chats, passwords and the data of every app would go with it, and your apps would open as if they were new. Only what's also in iCloud, on a server or in a backup would come back."}},{"@type":"Question","name":"Can I delete the folders of apps I no longer have?","acceptedAnswer":{"@type":"Answer","text":"Yes, once you've looked inside for work only that app could open. An app leaves files in five or more places in Library, so it helps to know where a deleted app's files stay behind."}},{"@type":"Question","name":"Is Library the reason System Data is so big?","acceptedAnswer":{"@type":"Answer","text":"Partly, on many Macs. macOS puts whatever it can't sort into another category under System Data, and caches are among it. So are things outside Library, such as Time Machine's local copies. Here's everything that counts as System Data."}}]}</script>
+  <script src="/folders.js" defer></script>
+  <noscript><style>.fbox { display: none; }</style></noscript>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -53,7 +55,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#safe">Is it safe to delete?</a></p>
     <h1>What can I safely delete from the <span class="ac">Mac Library folder?</span></h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -62,6 +64,13 @@
   <article class="gbody">
     <div class="ganswer"><b>Short answer</b><p>Never the whole folder: it holds your mail, messages, passwords and iCloud files. What can go, one piece at a time: app caches, old logs, Xcode's build files and downloaded iPhone updates. Application Support, Containers and Group Containers are usually the biggest, and only parts of them can go. Don't delete anything in Mobile Documents or CloudStorage to save space, because it disappears from iCloud, OneDrive, Google Drive or Dropbox too.</p></div>
     <dl class="gfacts"><div><dt>Where it is</dt><dd><code>~/Library</code>, hidden in your home folder</dd></div><div><dt>Delete all of it?</dt><dd>Never</dd></div><div><dt>Where the space is</dt><dd>Application Support, Containers, Group Containers, Caches, and Developer if you use Xcode</dd></div><div><dt>Most dangerous</dt><dd><code>Mobile Documents</code> and <code>CloudStorage</code>: what you delete there also leaves the cloud</dd></div></dl>
+
+  <section class="fbox" id="what-is-this-folder">
+    <label for="fq">What is this folder?</label>
+    <div class="ffield"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg><input id="fq" type="search" placeholder="A name or a path, like DerivedData" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="fhint"></div>
+    <p class="fhint" id="fhint"><span>Try</span> <button type="button">Caches</button> <button type="button">Containers</button> <button type="button">MobileSync</button> <button type="button">Developer</button> <span>What you type stays in your browser.</span></p>
+    <div class="fres" id="fres" aria-live="polite"></div>
+  </section>
 
 <p>If your Library takes 60 or 300 GB, don't go through it name by name. <a href="#open-library-sort">Sort it by size</a> and look at the top five folders. Most of the others are tiny: on two clean test Macs, everything in Library apart from programming tools came to roughly 1 to 2 GB.</p>
 

@@ -7,7 +7,7 @@
   "pillar": true,
   "order": 1,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "answer": "Never the whole folder: it holds your mail, messages, passwords and iCloud files. What can go, one piece at a time: app caches, old logs, Xcode's build files and downloaded iPhone updates. Application Support, Containers and Group Containers are usually the biggest, and only parts of them can go. Don't delete anything in Mobile Documents or CloudStorage to save space, because it disappears from iCloud, OneDrive, Google Drive or Dropbox too.",
   "facts": [
     ["Where it is", "<code>~/Library</code>, hidden in your home folder"],
@@ -15,6 +15,7 @@
     ["Where the space is", "Application Support, Containers, Group Containers, Caches, and Developer if you use Xcode"],
     ["Most dangerous", "<code>Mobile Documents</code> and <code>CloudStorage</code>: what you delete there also leaves the cloud"]
   ],
+  "search": ["Caches", "Containers", "MobileSync", "Developer"],
   "card": "The whole map of ~/Library: a verdict for each folder, what you'd lose, and how big each one is on a clean Mac.",
   "faq": [
     { "q": "Can I delete the whole Library folder and start fresh?", "a": "No. Your mail, chats, passwords and the data of every app would go with it, and your apps would open as if they were new. Only what's also in iCloud, on a server or in a backup would come back." },
