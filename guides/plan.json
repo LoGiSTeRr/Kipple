@@ -120,5 +120,6 @@
   {"id": "D21", "slug": "cursor-codex-claude-code-storage-mac", "cluster": "developer", "pillar": false, "batch": 19, "question": "Cursor, Codex or Claude Code fills my Mac. What can I delete?"},
   {"id": "A12", "slug": "spotlight-index-size-mac", "cluster": "storage", "pillar": false, "batch": 19, "question": "Is Spotlight's index filling up my Mac?"},
   {"id": "B9", "slug": "outlook-office-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 20, "question": "Why is Outlook or Microsoft Office taking up so much space on my Mac?"},
-  {"id": "D22", "slug": "virtual-machine-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 20, "question": "My virtual machine is huge. How do I shrink or delete it?"}
+  {"id": "D22", "slug": "virtual-machine-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 20, "question": "My virtual machine is huge. How do I shrink or delete it?"},
+  {"id": "B8", "slug": "can-i-delete-cloudkit-cache-mac", "cluster": "safe", "pillar": false, "batch": 21, "question": "Can I delete the CloudKit cache on my Mac?"}
 ]

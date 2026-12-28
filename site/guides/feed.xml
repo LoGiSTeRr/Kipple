@@ -50,6 +50,13 @@
     <description>Mostly, if you ask the right way. We asked Claude about 500 invented Mac folders, and 284 of them had to stay. When it got only names and sizes, it said &quot;delete&quot; for 5 to 8 of those. With three more sentences in the question it was 0 or 1, because it said &quot;not sure&quot; more often. So add those, and open every folder it isn't sure about. We didn't test ChatGPT.</description>
   </item>
   <item>
+    <title>Can I delete the CloudKit cache on my Mac?</title>
+    <link>https://kippleclean.app/guides/can-i-delete-cloudkit-cache-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-i-delete-cloudkit-cache-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>If it's a few gigabytes, leave it: your Mac uses it to sync with iCloud and fills it again within minutes. If it has 100 GB or more, a sync is stuck, and you can clear it. First check that Photos and iCloud Drive have nothing left to upload. Then quit Photos, move the one big folder inside CloudKit to the Trash and restart. Look again the next day, because until you fix what's stuck, it can fill your disk again.</description>
+  </item>
+  <item>
     <title>How do I change the name Mac screenshots get?</title>
     <link>https://kippleclean.app/guides/change-screenshot-name-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/change-screenshot-name-mac</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/best-free-mac-cleaner</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>No single one does every job well. For most people, two small apps are enough: AppCleaner removes apps with their files, and GrandPerspective shows what's big. Add Purge or PureMac if you want to clear caches or find duplicate files. All four are free without limits. So are OnyX, OmniDiskSweeper and Mole's Terminal command. CleanMyMac, DaisyDisk and BuhoCleaner only start free. We make a rival ourselves, and it isn't one of the picks.</description>
-  </item>
-  <item>
-    <title>Is CCleaner safe for Mac, and is it any good?</title>
-    <link>https://kippleclean.app/guides/is-ccleaner-safe-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/is-ccleaner-safe-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Yes, if you have a current version. The tampered CCleaner of 2017 was for Windows only. But the Mac app had a hole of its own: up to version 1.18.30, a program on your Mac could use it to take full control. The researcher who found it says the latest versions no longer have it. Is it any good? Macworld counts it among the best free cleaners. But it gets few updates: we found one since October 2023. We make a rival to it.</description>
   </item>
 </channel>
 </rss>

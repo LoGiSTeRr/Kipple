@@ -1,0 +1,92 @@
+<!--
+{
+  "title": "Can I Delete the CloudKit Cache on My Mac?",
+  "h1": "Can I delete the <span class=\"ac\">CloudKit</span> cache on my Mac?",
+  "description": "The CloudKit folder holds files on their way to or from iCloud. When to leave it, how to clear it when it has 100 GB or more, and why it fills up again.",
+  "cluster": "safe",
+  "pillar": false,
+  "order": 15,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "If it's a few gigabytes, leave it: your Mac uses it to sync with iCloud and fills it again within minutes. If it has 100 GB or more, a sync is stuck, and you can clear it. First check that Photos and iCloud Drive have nothing left to upload. Then quit Photos, move the one big folder inside CloudKit to the Trash and restart. Look again the next day, because until you fix what's stuck, it can fill your disk again.",
+  "facts": [
+    ["Where it is", "<code>~/Library/Caches/CloudKit</code>"],
+    ["What's in it", "Files on their way to or from iCloud"],
+    ["Usual size", "2 to 5 GB, say people who looked"],
+    ["Largest one reported", "1.2 TB"]
+  ],
+  "card": "It holds files on their way to or from iCloud. When to leave it, how to clear 100 GB or more, and what stops it from filling up again.",
+  "faq": [
+    { "q": "Will I lose photos or files if I delete it?", "a": "What's already in iCloud stays there. The risk is something that hasn't been uploaded yet, and Apple doesn't say whether this folder can hold such a file. That's why you check Photos and iCloud Drive first. In the nine reports we read, people deleted it again and again, and none of them wrote that something was missing." },
+    { "q": "What are the tmpm-0x files in the MMCS folder?", "a": "Half-finished transfers. MMCS is the part of macOS that <a href=\"https://eclecticlight.co/2023/07/17/how-does-icloud-work-plus-a-new-version-of-cirrus/\">cuts files into pieces for iCloud</a>, and the name is still from MobileMe, the service before iCloud. When a transfer keeps failing, its file can grow to hundreds of gigabytes. Finder may show a different size each time you look." },
+    { "q": "What is cloudd? It's busy all the time.", "a": "The program behind CloudKit, and part of macOS. Photos, Notes, Calendar and many other apps sync through it. After you've added a lot of photos or set up a new Mac, it can be busy for days. If it never rests and the folder keeps growing, <a href=\"#again\">something is stuck</a>." }
+  ],
+  "related": ["is-it-safe-to-delete-caches-on-mac", "photos-library-so-big-with-icloud-photos", "does-icloud-drive-take-up-space-on-mac", "why-is-system-data-so-big-on-mac"],
+  "checked": "On December 29, 2026, we read nine reports by people whose CloudKit folder had grown too big, from 2015 to 2025. Eight are from Apple's own community, which closed in November 2026, so we link to saved copies. Each is one person with one Mac, and most are about macOS 12. Apple has no page about this folder. What the parts of iCloud do is from The Eclectic Light Company. We have no iCloud account on our test Macs, so we haven't seen a stuck sync ourselves and can't promise that these steps end it.",
+  "cta": { "h": "See what else is in System Data", "p": "Kipple shows what fills your Mac and explains it in plain words. It lists app caches with their sizes, and leaves CloudKit out on purpose, because no cleaner can know if an upload is waiting there. Looking is free." }
+}
+-->
+<h2 id="what">What is the CloudKit folder?</h2>
+<p>A waiting room for iCloud. When Photos, iCloud Drive or another app sends something to Apple's servers or gets something from them, it passes through here. Normally it's cleared as things arrive, and you never notice it.</p>
+<p>So it isn't a cache like a browser's, which only saves time. "You can always delete caches" isn't true for this one. In <a href="/guides/is-it-safe-to-delete-caches-on-mac">our list of caches</a> we say to leave it, and that's still our advice unless it's far too big.</p>
+
+<h2 id="size">How big is too big?</h2>
+<p>A few gigabytes are normal. One person deleted theirs, and <a href="https://forums.macrumors.com/threads/how-disable-cloudkit-caches.2360018/">two minutes later it was back</a> with about 2 GB. If yours is bigger than everything you have in iCloud, that's not a sync, that's a fault. To look:</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>~/Library/Caches/CloudKit</code>.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and turn on <b>Calculate all sizes</b>.</li>
+<li>Look at the biggest folder. Its name tells you who's syncing.</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>Name of the folder</th><th>Who it belongs to</th><th>Where to look for the cause</th></tr></thead>
+<tbody>
+<tr><th><code>com.apple.cloudphotod</code></th><td>iCloud Photos</td><td>In Photos, under your last picture</td></tr>
+<tr><th><code>com.apple.bird</code></th><td>iCloud Drive, with Desktop and Documents if they're in iCloud</td><td>In Finder, the symbols next to your files</td></tr>
+<tr><th>Another name</th><td>Usually the app or service in the name</td><td>In that app</td></tr>
+</tbody>
+</table></div>
+<p>Don't be surprised if the numbers don't match. One person's folder said 94 GB, and <a href="https://web.archive.org/web/20240516053714/https://discussions.apple.com/thread/253804178">about 300 GB came back</a> when it was gone.</p>
+
+<h2 id="clear">How do you clear it safely?</h2>
+<p>The order matters. The first two steps protect the only thing you could lose: something that isn't in iCloud yet.</p>
+<ol>
+<li><b>Check Photos.</b> Open it, go to the very end of your library and <a href="https://support.apple.com/en-us/119921">read what's below the last picture</a>. It shouldn't say that something is uploading or couldn't sync. Here's <a href="/guides/photos-library-so-big-with-icloud-photos#uploaded">what each message means</a>.</li>
+<li><b>Check iCloud Drive.</b> In Finder, click <b>iCloud Drive</b> and look at the symbols next to your newest files. <a href="/guides/does-icloud-drive-take-up-space-on-mac">A dotted cloud means it's still waiting</a>. Copy such a file to another disk or a USB stick first.</li>
+<li><b>Quit Photos</b> and the other apps that sync.</li>
+<li><b>Move only the big folder to the Trash,</b> such as <code>com.apple.cloudphotod</code>. Leave the rest of CloudKit. Two other folders sound alike and must stay: <code>Mobile Documents</code> in your Library <a href="https://eclecticlight.co/2026/08/25/an-icloud-primer/">is your iCloud Drive</a>, and <code>CloudDocs</code> <a href="/guides/does-icloud-drive-take-up-space-on-mac#clouddocs">keeps track of what's uploaded</a>.</li>
+<li><b>Restart the Mac.</b> Open Photos and a few files from iCloud Drive, and see that all is there.</li>
+<li><b>Empty the Trash.</b> The space comes back only now.</li>
+</ol>
+<p class="gnote gwarn"><b>Not enough space left even for this?</b> When the disk is completely full, Finder may refuse to move or empty anything. Here's <a href="/guides/mac-disk-full-cant-delete-files">what still works then</a>.</p>
+<p>Apple's support has recommended it too. One person was told on the phone to <a href="https://web.archive.org/web/20240516053714/https://discussions.apple.com/thread/253804178">delete the whole folder</a>. It helped for a while, then the folder was full again.</p>
+
+<h2 id="again">Why does it fill up again?</h2>
+<p>Because deleting removes the result, not the cause. In almost every report, the folder was back within hours or days. This is what people had, and what ended it:</p>
+<div class="gtable"><table>
+<thead><tr><th>What happened</th><th class="num">Size</th><th>What helped</th></tr></thead>
+<tbody>
+<tr><th>Photos library on an external SSD that may have overheated, <a href="https://web.archive.org/web/20260523022812/https://discussions.apple.com/thread/255126461">2023</a></th><td class="num">200 GB</td><td>Deleting that library and letting iCloud fill a new one. The folder went back to 2 GB</td></tr>
+<tr><th>iCloud Drive on macOS 12, <a href="https://web.archive.org/web/20261116101913/https://discussions.apple.com/thread/253823769">April 2022</a></th><td class="num">300 to 400 GB</td><td>Normal with iCloud Drive off, full again with it on</td></tr>
+<tr><th>Restored from a Time Machine backup, <a href="https://web.archive.org/web/20240516053714/https://discussions.apple.com/thread/253804178">May 2022</a></th><td class="num">1.2 TB</td><td>For another person with the same trouble, a clean start without the backup. For a third, not even that</td></tr>
+<tr><th>macOS 12.4, <a href="https://web.archive.org/web/20250401215603/https://discussions.apple.com/thread/254031799">July 2022</a></th><td class="num">Whole disk</td><td>A new user account on the same Mac, with only the files moved over</td></tr>
+<tr><th>200 GB of iCloud storage, <a href="https://web.archive.org/web/20250727060610/https://discussions.apple.com/thread/254336836">November 2022</a></th><td class="num">740 GB</td><td>Nothing yet. They deleted it by hand every month</td></tr>
+<tr><th>Two Macs, macOS 15.3, <a href="https://web.archive.org/web/20261116104202/https://discussions.apple.com/thread/255976758">February 2025</a></th><td class="num">11 GB a day</td><td>The same file downloaded every day. Deleting the folder stopped it for two or three days</td></tr>
+</tbody>
+</table></div>
+<p>Most of these are from 2022 and macOS 12. We found no such wave for macOS 26 or 27, so if you have an old macOS, the update may be the cure.</p>
+
+<h2 id="stop">How do you stop it?</h2>
+<p>Go from the harmless to the hard, and give each step a day:</p>
+<ol>
+<li><b>Update macOS</b> in <b>System Settings › General › Software Update</b>.</li>
+<li><b>Leave the Mac alone overnight,</b> plugged in, with a good connection. After you've turned on iCloud Photos or set up a new Mac, a big folder may just be a big job that isn't done.</li>
+<li><b>Look at where your Photos library is.</b> If it's on an external disk, connect that disk directly, not through a hub, and keep it connected. <a href="/guides/move-photos-library-to-external-drive-mac">Here's what such a disk needs</a>.</li>
+<li><b>Find the file that's stuck.</b> In iCloud Drive, <a href="https://eclecticlight.co/2023/07/24/how-to-fix-problems-with-icloud-and-icloud-drive/">move it to a folder that isn't in iCloud</a>, wait until everything else is done, then move it back.</li>
+<li><b>Restart all your devices, one after the other.</b> Shut down every Mac, iPhone and iPad with your account. Start one, let it sync, then the next.</li>
+<li><b>Try a new user account.</b> Add one in <b>System Settings › Users &amp; Groups</b> and sign in to iCloud there. If the folder stays small, the fault is in your old account, not in your Mac.</li>
+</ol>
+<p class="gnote gwarn"><b>Don't start by signing out of iCloud.</b> Many answers suggest it first. The Eclectic Light Company, a site that has studied iCloud for years, calls it a last resort, because it <a href="https://eclecticlight.co/2023/07/24/how-to-fix-problems-with-icloud-and-icloud-drive/">can lose data if you're unlucky</a>. Have a backup before you do.</p>
+<p>Still growing? Then it's one for <a href="https://support.apple.com/contact">Apple Support</a>. Tell them the name of the big folder and how much it grows in a day. That's what they need to pass it on.</p>
+
+<h2 id="notthis">What if CloudKit isn't the big one?</h2>
+<p>Then leave it alone and look at its neighbors. <code>~/Library/Caches</code> also has the caches of your browsers and other apps, and <a href="/guides/is-it-safe-to-delete-caches-on-mac">most of those can go</a>. If your pictures themselves are the problem, start with <a href="/guides/photos-library-so-big-with-icloud-photos">why the Photos library is so big</a>. And if you don't know yet where the space went, <a href="/guides/why-is-system-data-so-big-on-mac">here are the other suspects in System Data</a>.</p>
