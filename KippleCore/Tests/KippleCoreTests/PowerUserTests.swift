@@ -247,6 +247,42 @@ final class PowerUserTests: XCTestCase {
         XCTAssertGreaterThan(leftover.bytes, 150_000)
     }
 
+    /// Cursor keeps its chats in the same folder as its caches: the caches may go, the chats are only explained. And when
+    /// the apps are long gone, their folders still aren't leftovers: a chat can't be downloaded again.
+    func testChatsOfCodingToolsStayWhenTheCachesBesideThemGo() async throws {
+        let home = try TempHome()
+        let cursor = "Library/Application Support/Cursor"
+        let chats = [
+            "\(cursor)/User/globalStorage/state.vscdb", "\(cursor)/User/workspaceStorage/ab12/state.vscdb",
+            ".grok/agent-host-daemon/chats.db", ".codex/sessions/2026/12/rollout.jsonl",
+            ".codex/archived_sessions/old.jsonl", ".claude/projects/-code-site/1.jsonl",
+        ]
+        for chat in chats { try home.makeFile(chat, bytes: kb) }
+        for cache in ["Cache", "Code Cache", "CachedData"] { try home.makeFile("\(cursor)/\(cache)/data", bytes: kb) }
+        try home.makeFile("\(cursor)/Local Storage/leveldb/1.log", bytes: 20_000)
+        for folder in [cursor, ".grok", ".codex", ".claude"] { try age(home, folder, days: 200) }
+
+        let catalog = try fixtureCatalog()
+        let report = try await DiskScanner(catalog: catalog, environment: env(home)).scan()
+        func items(_ id: String) -> [ScanItem] { report.results.first { $0.culprit.id == id }?.items ?? [] }
+
+        XCTAssertEqual(Set(items("app-support-caches").map { rel($0.url, home) }),
+                       ["\(cursor)/Cache", "\(cursor)/Code Cache", "\(cursor)/CachedData"])
+        XCTAssertEqual(items("ai-coding-chats").count, 6, "every place with chats is shown, with its size")
+        for result in report.results where result.culprit.risk != .guideOnly {
+            for path in result.items.map({ rel($0.url, home) }) {
+                XCTAssertFalse(chats.contains { $0 == path || $0.hasPrefix(path + "/") }, "\(result.culprit.id) lists \(path)")
+            }
+        }
+        // And if a list were ever wrong, the guard still refuses to move one. (Leftovers: see above.)
+        let pathGuard = PathGuard(culprits: catalog.culprits, home: home.url)
+        for chat in chats {
+            for culprit in catalog.culprits where culprit.id != "leftovers" {
+                XCTAssertFalse(pathGuard.check(home.path(chat), culprit: culprit).isAllowed, "\(culprit.id) must refuse \(chat)")
+            }
+        }
+    }
+
     // MARK: Project build files
 
     func testGradleCocoaPodsSwiftAndDartProjects() throws {

@@ -248,7 +248,7 @@ enum ScreenshotRenderer {
                       m.previewPitch(.ai(42_600_000_000))
                   },
                   view: { AnyView(LicenseView()) }),
-            Shot(name: "12e-license-ai-trash", size: CGSize(width: 640, height: 640),
+            Shot(name: "12e-license-ai-trash", size: CGSize(width: 640, height: 700),
                   setup: { m in
                       sample.loadedUnknown(m, license: .free, ai: true)
                       m.previewPitch(.ai(42_600_000_000), reason: "Moving 12.4 GB to the Trash is part of Kipple Pro.")

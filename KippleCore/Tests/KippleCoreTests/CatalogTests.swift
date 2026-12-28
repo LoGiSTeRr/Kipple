@@ -64,7 +64,11 @@ final class CatalogTests: XCTestCase {
         for path in chats.paths {
             XCTAssertTrue(path.hasPrefix("~/"), path)
             XCTAssertNotNil(chats.pathLabels[path], "no plain name for \(path)")
-            let others = catalog.culprits.filter { $0.id != chats.id && $0.risk != .guideOnly }.flatMap(\.paths)
+            // Two detectors only look around in Application Support and list what fits their own rules, never the folder
+            // itself: PowerUserTests scans a Mac with these chats to prove that they leave them alone.
+            let others = catalog.culprits.filter {
+                $0.id != chats.id && $0.risk != .guideOnly && ![.appSupportCaches, .leftovers].contains($0.detector)
+            }.flatMap(\.paths)
             XCTAssertFalse(others.contains { path == $0 || path.hasPrefix($0 + "/") }, "\(path) is inside something Kipple cleans")
         }
     }
