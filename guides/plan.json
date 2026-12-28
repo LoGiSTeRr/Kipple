@@ -118,5 +118,7 @@
   {"id": "F16", "slug": "best-ai-file-renamer-mac", "cluster": "organize", "pillar": false, "batch": 18, "question": "What's the best AI file renamer for Mac?"},
   {"id": "G3", "slug": "can-ai-tell-me-what-to-delete-on-mac", "cluster": "unknown", "pillar": false, "batch": 18, "question": "Can ChatGPT or Claude tell me what to delete on my Mac?"},
   {"id": "D21", "slug": "cursor-codex-claude-code-storage-mac", "cluster": "developer", "pillar": false, "batch": 19, "question": "Cursor, Codex or Claude Code fills my Mac. What can I delete?"},
-  {"id": "A12", "slug": "spotlight-index-size-mac", "cluster": "storage", "pillar": false, "batch": 19, "question": "Is Spotlight's index filling up my Mac?"}
+  {"id": "A12", "slug": "spotlight-index-size-mac", "cluster": "storage", "pillar": false, "batch": 19, "question": "Is Spotlight's index filling up my Mac?"},
+  {"id": "B9", "slug": "outlook-office-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 20, "question": "Why is Outlook or Microsoft Office taking up so much space on my Mac?"},
+  {"id": "D22", "slug": "virtual-machine-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 20, "question": "My virtual machine is huge. How do I shrink or delete it?"}
 ]

@@ -113,11 +113,25 @@
     <description>Because the update isn't over when your Mac starts again. For some days it can hold a copy of the old state, called a snapshot, while Spotlight reads all your files again. Both swell System Data. On most Macs whose owners kept track, the space came back by itself within two to seven days. What stays, macOS 27 and its Apple Intelligence models, is shown under macOS instead. So wait a week before you delete anything, unless your disk is almost full.</description>
   </item>
   <item>
+    <title>Why is Outlook taking up so much space on my Mac?</title>
+    <link>https://kippleclean.app/guides/outlook-office-taking-up-space-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/outlook-office-taking-up-space-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Because Outlook keeps your mail on the Mac too, in a folder called UBF8T346G9.Office. Since the switch to the new Outlook, it can be there twice. Mail that's on the server can go from the Mac and comes back. Folders under On My Computer and mail from old POP accounts may exist nowhere else, so check those first. Then let Outlook keep fewer days, or set it up fresh. Word and Excel are big too, but don't grow like this.</description>
+  </item>
+  <item>
     <title>Is Spotlight's index filling up my Mac?</title>
     <link>https://kippleclean.app/guides/spotlight-index-size-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/spotlight-index-size-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Usually not. On our test Mac, Spotlight's main index took 1.58 GB for a disk with 295 GB on it. When Spotlight does fill a Mac, it's mostly a second index that has run away: CoreSpotlight, in the Metadata folder of your Library. People have found 96 GB, 150 GB and even 580 GB there. You can measure that one in Finder. You rebuild the main index in System Settings, not by deleting its folder.</description>
+  </item>
+  <item>
+    <title>My virtual machine is huge. How do I shrink or delete it?</title>
+    <link>https://kippleclean.app/guides/virtual-machine-taking-up-space-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/virtual-machine-taking-up-space-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Clean up inside Windows, delete old snapshots, shut Windows down, then use the app's own button: Reclaim in Parallels, Clean Up Virtual Machine in VMware Fusion, Reclaim Space in UTM. Deleting files in Windows isn't enough, because the file on your Mac keeps its size. Don't need the machine anymore? Start it once more, copy out what's yours, and remove it in the app. If you only delete the app, the big file stays.</description>
   </item>
   <item>
     <title>What's the best AI Mac cleaner?</title>
@@ -272,20 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/is-ccleaner-safe-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Yes, if you have a current version. The tampered CCleaner of 2017 was for Windows only. But the Mac app had a hole of its own: up to version 1.18.30, a program on your Mac could use it to take full control. The researcher who found it says the latest versions no longer have it. Is it any good? Macworld counts it among the best free cleaners. But it gets few updates: we found one since October 2023. We make a rival to it.</description>
-  </item>
-  <item>
-    <title>Is MacKeeper safe, and how do I remove it?</title>
-    <link>https://kippleclean.app/guides/is-mackeeper-safe</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/is-mackeeper-safe</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>MacKeeper isn't a virus. It's a real app from a real company, and its virus scanner got full points in a lab test in 2025. The bad name comes from scary ads and a lawsuit under earlier owners. But if a web page says your Mac is infected, that's an ad, whatever app it offers. Close it, don't call and don't pay. To get rid of MacKeeper, cancel the plan first: deleting the app doesn't end it. We make a rival to its cleaner.</description>
-  </item>
-  <item>
-    <title>Which Mac cleaners can I buy once, without a subscription?</title>
-    <link>https://kippleclean.app/guides/mac-cleaner-without-subscription</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/mac-cleaner-without-subscription</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>DaisyDisk ($9.99) shows what's big. TrashMe 3 ($17.99), Mole for Mac ($19) and BuhoCleaner ($25.99) clean and remove apps. BuhoCleaner and Mole also promise the later versions. MacCleaner Pro ($85.95) and CleanMyMac ($119.95) sell a one-time license too, but it stops at the next major version: CleanMyMac X, still on sale in September 2024, isn't supported on macOS 27. MacKeeper only has plans that renew. We make a cleaner ourselves, so it isn't on the list.</description>
   </item>
 </channel>
 </rss>
