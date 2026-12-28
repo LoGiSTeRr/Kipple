@@ -1,0 +1,43 @@
+# Kipple's own visitor counter and its dashboard, kippleclean.app/admin (Cloudflare Worker). See README.md.
+# It sits beside the website: if it ever breaks, the pages themselves don't notice.
+name = "kipple-admin"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# A route wins over the website for these two addresses only.
+routes = [
+  { pattern = "kippleclean.app/admin*", zone_name = "kippleclean.app" },
+  { pattern = "kippleclean.app/api/hit", zone_name = "kippleclean.app" },
+]
+
+[observability]
+enabled = true
+
+# The dashboard's own files (npm run build makes them). Everything goes through worker.js first.
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = true
+
+# Once a day: yesterday's secret for the visitor numbers goes, and so do visits older than two years.
+[triggers]
+crons = ["17 0 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kipple-admin"
+database_id = "3f53ef12-d51c-468a-aa32-4cc5abcc73b6"
+migrations_dir = "migrations"
+
+# The license server's back door (server/license/inside.js), reachable only from here: it emails the sign-in link to
+# Daniel and lists the sales. So this Worker needs no keys of its own.
+[[services]]
+binding = "LICENSE"
+service = "kipple-license"
+entrypoint = "inside"
+
+# Per visitor's address: plenty for reading, too little for a script that wants to fill the database.
+[[ratelimits]]
+name = "HITS"
+namespace_id = "4101"
+simple = { limit = 120, period = 60 }

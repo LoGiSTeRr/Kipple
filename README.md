@@ -89,7 +89,8 @@ Culprit verification reports land on `ci-verify-macos-15` and `ci-verify-macos-2
 
 ## Website (`site/`)
 
-Plain HTML, CSS and JavaScript. No build step, no frameworks, no trackers.
+Plain HTML, CSS and JavaScript. No build step, no frameworks, no outside trackers. `site/count.js` counts visits for
+our own dashboard at kippleclean.app/admin (`server/admin`), without cookies.
 
 - **Preview:** double-click `site/index.html`, or run `python -m http.server 8765 --directory site` and open http://127.0.0.1:8765.
 - **Try-it demo:** the "Try it right here" section is a clickable copy of the app (Make room / Make order) with sample data.

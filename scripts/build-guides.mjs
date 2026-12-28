@@ -85,6 +85,7 @@ function head({ title, description, url, type, extra = "", schema, picture = "/a
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">${ICONS}
   ${schema.map(ld).join("\n  ")}${script ? `\n  <script src="${script}" defer></script>\n  <noscript><style>.fbox { display: none; }</style></noscript>` : ""}
+  <script src="/count.js" defer></script>
 </head>`;
 }
 
@@ -103,7 +104,7 @@ const FOOTER = `
 <footer>
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
-    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No trackers on this site · © 2026</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
     <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
