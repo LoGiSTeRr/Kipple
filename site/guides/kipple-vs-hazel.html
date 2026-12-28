@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-28">
-  <meta property="article:modified_time" content="2026-12-28">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -32,7 +32,7 @@
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kipple or Hazel: 20 rules, or none?","description":"We make Kipple, which sorts files into 20 folders without rules. What it takes to build the same in Hazel, and the jobs where only Hazel will do.","datePublished":"2026-12-28","dateModified":"2026-12-28","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/kipple-vs-hazel.jpg","mainEntityOfPage":"https://kippleclean.app/guides/kipple-vs-hazel","articleSection":"Organizing files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Kipple or Hazel: 20 rules, or none?","description":"We make Kipple, which sorts files into 20 folders without rules. What it takes to build the same in Hazel, and the jobs where only Hazel will do.","datePublished":"2026-12-28","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/kipple-vs-hazel.jpg","mainEntityOfPage":"https://kippleclean.app/guides/kipple-vs-hazel","articleSection":"Organizing files","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Kipple or Hazel: 20 rules, or none?","item":"https://kippleclean.app/guides/kipple-vs-hazel"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can Hazel and Kipple run at the same time?","acceptedAnswer":{"@type":"Answer","text":"Yes, but not both by themselves in Downloads. Let Hazel's rules watch the folder and leave Kipple's Auto-tidy off. Then use Kipple by hand, now and then, for what no rule has caught."}},{"@type":"Question","name":"Can Hazel name a file by what's in it?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you tell it where to look. A rule can pick a date or a word out of the text and put it in the name, also from scans. It can't work out by itself who sent a letter you've never had before."}},{"@type":"Question","name":"Does Kipple run in the background like Hazel?","acceptedAnswer":{"@type":"Answer","text":"Only for one folder. With Auto-tidy on, it sorts new files in Downloads about ten minutes after they arrive, as long as Kipple is open. Hazel watches as many folders as you like."}}]}</script>
   <script src="/count.js" defer></script>
@@ -53,17 +53,31 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#organize">Organizing files</a></p>
     <h1>Kipple or Hazel: <span class="ac">20 rules, or none?</span></h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-28">December 28, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
-  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#rules">How many Hazel rules make one Kipple?</a><a href="#wrong">What goes wrong with each?</a><a href="#only-hazel">What can only Hazel do?</a><a href="#only-kipple">What can only Kipple do?</a><a href="#together">Can I use both without a mess?</a><a href="#which">So which one?</a><a href="#questions">Common questions</a></nav>
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#better">Who is better at what?</a><a href="#rules">How many Hazel rules make one Kipple?</a><a href="#wrong">What goes wrong with each?</a><a href="#only-hazel">What can only Hazel do?</a><a href="#only-kipple">What can only Kipple do?</a><a href="#together">Can I use both without a mess?</a><a href="#which">So which one?</a><a href="#questions">Common questions</a></nav>
 
   <article class="gbody">
     <div class="ganswer"><b>Short answer</b><p>Hazel, if you know what should happen to a file and want it done the same way every time, in any folder, with your own names: $42 once. Kipple is the right one if you'd rather not write rules: it reads each file, suggests a clear name and one of twenty folders, and you say yes, for $27 once. It also shows what fills your disk, which Hazel doesn't. We make Kipple.</p></div>
     <dl class="gfacts"><div><dt>You set up</dt><dd>Hazel: a rule for each kind of file. Kipple: nothing</dd></div><div><dt>Your own folders and names</dt><dd>Only in Hazel</dd></div><div><dt>Price</dt><dd>Hazel $42 once, $65 for a household. Kipple $27 once, $39 for three Macs</dd></div><div><dt>Try it</dt><dd>Hazel 14 days with everything. In Kipple, looking is free</dd></div></dl>
 
 <p>Most comparisons say that Hazel uses rules and other apps don't. True, but it doesn't tell you how much work that is. So we counted. <b>Kipple, a Mac app that names and sorts files by what's in them,</b> has twenty fixed folders. What would you have to set up in Hazel to get the same twenty?</p>
+
+<h2 id="better">Who is better at what?</h2>
+<div class="gtable"><table>
+<thead><tr><th>What you want</th><th>Better</th><th>Why</th></tr></thead>
+<tbody>
+<tr><th data-th="What you want">The same result every time</th><td data-th="Better"><b>Hazel</b></td><td data-th="Why">A rule doesn't guess. Kipple reads, and reading can fail</td></tr>
+<tr><th data-th="What you want">Your own folders and names</th><td data-th="Better"><b>Hazel</b></td><td data-th="Why">Kipple's folders and names are fixed</td></tr>
+<tr><th data-th="What you want">Any folder, all by itself</th><td data-th="Better"><b>Hazel</b></td><td data-th="Why">Kipple works by itself only in Downloads</td></tr>
+<tr><th data-th="What you want">No setup</th><td data-th="Better"><b>Kipple</b></td><td data-th="Why">Hazel needs a rule for each kind of file</td></tr>
+<tr><th data-th="What you want">To file what comes only once</th><td data-th="Better"><b>Kipple</b></td><td data-th="Why">It reads the file. Hazel needs a rule that already fits</td></tr>
+<tr><th data-th="What you want">To know what fills the disk</th><td data-th="Better"><b>Kipple</b></td><td data-th="Why">Hazel has nothing for that</td></tr>
+<tr><th data-th="What you want">The lower price for one Mac</th><td data-th="Better"><b>Kipple</b></td><td data-th="Why">$27 once. Hazel is $42 once</td></tr>
+</tbody>
+</table></div>
 
 <h2 id="rules">How many Hazel rules make one Kipple?</h2>
 <p>At least twenty, one per folder. But they aren't all alike:</p>
@@ -80,7 +94,7 @@
 <p>That's only the folders. Kipple also makes names like <code>Stadtwerke invoice €84.00 <span class="opt">2026-11-14.pdf</span></code>. For that, Hazel can take <a href="https://www.noodlesoft.com/manual/hazel/attributes-actions/attribute-reference/using-custom-attributes/custom-date-attributes/">a date out of the text</a>. For the sender you fill in <a href="https://www.noodlesoft.com/manual/hazel/attributes-actions/attribute-reference/using-custom-attributes/custom-table-attributes/">a table with the names you expect</a>. It works well for the ten companies that write to you every month. For the letter that comes once, there's no row.</p>
 
 <h2 id="wrong">What goes wrong with each?</h2>
-<p>This is the price of not writing rules. Kipple reads, and reading can fail. On 150 sample invoices it had the sender right 135 times, the date 127 times and the total 107 times. In 18 cases it put down a wrong date. So it shows you a list, you look it over, and every move has an Undo.</p>
+<p>This is the price of not writing rules. Kipple reads, and reading can fail. On 150 sample invoices it had the sender right 135 times, the date 127 times and the total 107 times. In 18 cases it put down a wrong date. So it shows you a list, you look it over, and <a href="/help/undo">every move has an Undo</a>.</p>
 <p>A Hazel rule doesn't guess. If it fits, it does exactly what you wrote, every time, and if it doesn't fit, the file stays where it is. It's wrong only when the rule is. For papers that have to be right without anyone checking, that's worth the setup. For a heap of 300 old downloads, it isn't.</p>
 
 <h2 id="only-hazel">What can only Hazel do?</h2>
@@ -112,7 +126,7 @@
 <h2 id="which">So which one?</h2>
 <ul>
 <li><b>You like setting things up, or your files follow a pattern:</b> Hazel. Read <a href="/guides/hazel-review">what it costs with its upgrades, and what its users get stuck on</a>.</li>
-<li><b>You have years of unsorted downloads and no plan:</b> Kipple. There's nothing to plan.</li>
+<li><b>You have years of unsorted downloads and no plan:</b> Kipple. There's nothing to plan, and <a href="/help/free-version">the first 10 sorted files are free</a>.</li>
 <li><b>Several people at home:</b> Hazel's $65 pack is for <a href="https://www.noodlesoft.com/store/">up to five members of a household</a>. Kipple's $39 is for up to three Macs. Count what you have.</li>
 <li><b>You want neither rules nor our app:</b> here are <a href="/guides/hazel-alternative-mac">seven others</a>, two of them free.</li>
 <li><b>You only want Downloads to stop growing:</b> <a href="/guides/organize-downloads-folder-automatically-mac#shortcut">one shortcut does that</a>, and it comes with your Mac.</li>

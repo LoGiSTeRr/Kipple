@@ -38,7 +38,7 @@ const fileFor = (path) => {
 };
 const idsIn = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 const help = readHelp(), pages = readPages();
-const files = [...readdirSync(join(SITE, "help")).map((f) => `help/${f}`), ...pages.map((p) => `${p.slug}.html`), ...["pricing.html", "pricing-preview.html", "ai-folder-test.html"].filter((f) => existsSync(join(SITE, f)))];
+const files = [...readdirSync(join(SITE, "help")).map((f) => `help/${f}`), ...pages.map((p) => `${p.slug}.html`), ...["pricing", "ai-folder-test"].flatMap((s) => [`${s}.html`, `${s}-preview.html`]).filter((f) => existsSync(join(SITE, f)))];
 const seen = new Map();
 for (const f of files) {
   const html = readFileSync(join(SITE, f), "utf8");
@@ -62,7 +62,7 @@ for (const f of files) {
     const [path, hash] = href.split("#");
     if (!path) { if (hash && !ids.has(hash)) bad(f, `no section #${hash}`); continue; }
     if (/\.html$/.test(path)) bad(f, `link without .html: ${href}`);
-    const file = path.startsWith("/") && fileFor(path);
+    const file = path.startsWith("/") && fileFor(path.split("?")[0]);
     if (!file) { bad(f, `broken link: ${href}`); continue; }
     if (hash && file.endsWith(".html") && !idsIn(readFileSync(file, "utf8")).has(hash)) bad(f, `no such section: ${href}`);
   }
@@ -73,6 +73,13 @@ for (const h of help) {
   if (a < 15 || a > 60) bad(h.file, `the short answer is ${a} words`);
 }
 const sitemap = text("site/sitemap.xml"), llms = text("site/llms.txt");
+// A preview is for looking at: search engines stay out, and nothing points to it.
+for (const f of files.filter((f) => f.endsWith("-preview.html"))) {
+  if (!/<meta name="robots" content="noindex">/.test(readFileSync(join(SITE, f), "utf8"))) bad(f, "a preview needs noindex");
+  if (sitemap.includes(f.replace(".html", "")) || llms.includes(f.replace(".html", ""))) bad(f, "a preview is in the sitemap or in llms.txt");
+}
+// Once a page is live, a forward from the same address would hide it.
+for (const f of files.filter((f) => /^(pricing|ai-folder-test)\.html$/.test(f))) if (new RegExp(`^/${f.replace(".html", "")} `, "m").test(text("site/_redirects"))) bad("site/_redirects", `forwards /${f.replace(".html", "")}, which is a page now`);
 for (const u of [...help.map((h) => `help/${h.slug}`), ...pages.map((p) => p.slug), "help/"]) if (!sitemap.includes(`<loc>${ORIGIN}/${u}</loc>`)) bad(u, "not in sitemap.xml");
 for (const h of help) if (!llms.includes(`/help/${h.slug})`)) bad(h.slug, "not in llms.txt");
 for (const line of text("site/_redirects").split("\n")) {

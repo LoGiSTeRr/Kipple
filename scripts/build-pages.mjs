@@ -2,7 +2,7 @@
 // -> site/. The numbers come from pages/facts.json, so every page says the same. How to write one: pages/README.md.
 //
 //   node scripts/build-pages.mjs && node scripts/check-pages.mjs
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ORIGIN, head, NAV, FOOTER, PERSON, ORG, esc, plain, day, withAnchors, labelCells, softBreaks, between } from "./build-guides.mjs";
@@ -32,6 +32,14 @@ function read(file, slug) {
 
 export const readHelp = () => readdirSync(join(SRC, "help")).filter((f) => f.endsWith(".html")).map((f) => read(`help/${f}`, f.replace(/\.html$/, ""))).sort((a, b) => a.order - b.order);
 export const readPages = () => ["facts", "download"].map((slug) => read(`${slug}.html`, slug));
+
+/// The price page, and the page about the AI test. With "preview": true a page gets "-preview" in its address, stays out of search engines, the
+/// sitemap and llms.txt, and nothing links to it. Taking that line out puts it live (and /pricing out of site/_redirects).
+const SPECIAL = ["pricing", "ai-folder-test"];
+export const readSpecial = () => SPECIAL.filter((slug) => existsSync(join(SRC, `${slug}.html`))).map((slug) => {
+  const p = read(`${slug}.html`, slug);
+  return p.preview ? { ...p, slug: `${slug}-preview` } : p;
+});
 
 /// Written by hand, in the same folder: it belongs in the list too.
 const OWN_KEY = { slug: "own-key", h1: "How do I use my own Anthropic key?", short: "Use your own Anthropic key", card: "Get a key, add it to Kipple, and what an analysis costs with it." };
@@ -125,7 +133,7 @@ ${FOOTER}`;
 function singlePage(p) {
   const url = `${ORIGIN}/${p.slug}`;
   const { html, toc } = withAnchors(labelCells(softBreaks(p.body)));
-  return `${head({ title: p.title, description: p.description, url, type: "website", schema: [pageSchema(p, url), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
+  return `${head({ title: p.title, description: p.description, url, type: "website", robots: p.preview ? "noindex" : undefined, schema: [pageSchema(p, url), ...(p.faq ? [faqSchema(p.faq)] : []), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
 <body class="gpage">
 ${NAV}
 
@@ -142,15 +150,71 @@ ${NAV}
     <div class="ganswer"><b>${p.button ? "Official download" : "In short"}</b><p>${p.answer}</p></div>
 ${p.button ? `    <p><a class="btn btn-ink" href="${DMG}">Download for Mac</a></p>\n` : ""}
 ${html}
-${p.button ? STUCK : TRY}
+${p.faq ? `    ${faqList(p.faq)}\n` : ""}${p.button ? STUCK : TRY}
   </article>
   </div>
 </main>
 ${FOOTER}`;
 }
 
+const faqSchema = (faq) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: plain(q), acceptedAnswer: { "@type": "Answer", text: plain(a) } })) });
+const faqList = (faq) => `<h2 id="questions">Common questions</h2>
+    <div class="faq">${faq.map(({ q, a }) => `\n      <details><summary>${q}</summary><p>${a}</p></details>`).join("")}
+    </div>`;
+
+function pricePage(p) {
+  const url = `${ORIGIN}/${p.slug}`, offer = (name, price, path) => ({ "@type": "Offer", name, price: price.replace("$", ""), priceCurrency: "USD", url: `${ORIGIN}${path}`, availability: "https://schema.org/InStock" });
+  const { html } = withAnchors(labelCells(softBreaks(p.body)));
+  const app = { "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Kipple", url: `${ORIGIN}/`, description: FACTS.sentence, applicationCategory: "UtilitiesApplication", operatingSystem: FACTS.macos, softwareVersion: FACTS.version, publisher: ORG,
+    offers: [offer("Free", "$0", "/download"), offer("Kipple Pro (one Mac)", FACTS.price, "/pricing"), offer(`Kipple Pro Family (up to ${FACTS.familyMacs} Macs)`, FACTS.family, "/pricing")] };
+  return `${head({ title: p.title, description: p.description, url, type: "website", robots: p.preview ? "noindex" : undefined, schema: [app, faqSchema(p.faq), crumbs([["Kipple", `${ORIGIN}/`], [p.crumb, url]])] })}
+<body class="gpage">
+${NAV}
+
+<main class="gwrap pprice">
+  <header class="head">
+    <span class="eyebrow">Pricing</span>
+    <h1>${p.h1}</h1>
+    <p class="lede">${p.answer}</p>
+  </header>
+
+  <div class="plans three">
+    <div class="plan">
+      <div class="nm">Free</div>
+      <div class="price">$0 <small>forever</small></div>
+      <ul><li>See what's filling your Mac</li><li>One AI analysis</li><li>Sort your first ${FACTS.freeSorts} files</li><li>Preview every new name and folder</li><li>Find duplicates</li></ul>
+      <a class="btn btn-line" href="${DMG}">Download for Mac</a>
+    </div>
+    <div class="plan pro">
+      <div class="nm">Kipple Pro <span class="badge">Recommended</span></div>
+      <div class="price">${FACTS.price} <small>once, for one Mac</small></div>
+      <ul><li>Everything in Free</li><li>Rename and sort without a limit</li><li>${FACTS.credits} AI credits for unknown folders</li><li>One-click clean up</li><li>Auto-tidy Downloads</li><li>Remove duplicates</li><li>Emergency mode and menu bar</li></ul>
+      <a class="btn btn-ink" href="/buy">Buy Kipple Pro</a>
+    </div>
+    <div class="plan">
+      <div class="nm">Family</div>
+      <div class="price">${FACTS.family} <small>once, up to ${FACTS.familyMacs} Macs</small></div>
+      <ul><li>Everything in Kipple Pro</li><li>One key for up to ${FACTS.familyMacs} Macs</li><li>${FACTS.credits} AI credits for each Mac</li></ul>
+      <a class="btn btn-line" href="/buy?plan=family">Buy Family</a>
+    </div>
+  </div>
+  <p class="fine">${p.calm}<br>Secure checkout by Whop. Your key comes by email, usually within a minute.</p>
+
+  <article class="gbody">
+${html}
+    ${faqList(p.faq)}
+    <p class="gchecked">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple. Prices checked on <time datetime="${p.checked}">${day(p.checked)}</time>.</p>
+${TRY}
+  </article>
+</main>
+${FOOTER}`;
+}
+
 export function build() {
-  const help = readHelp(), pages = readPages();
+  const help = readHelp(), special = readSpecial(), pages = readPages();
+  for (const slug of SPECIAL) for (const f of [slug, `${slug}-preview`]) if (!special.some((p) => p.slug === f)) rmSync(join(SITE, `${f}.html`), { force: true });
+  for (const p of special) writeFileSync(join(SITE, `${p.slug}.html`), (p.slug.startsWith("pricing") ? pricePage : singlePage)(p));
+  const listed = [...pages, ...special.filter((p) => !p.preview)];
   for (const h of help) writeFileSync(join(SITE, "help", `${h.slug}.html`), helpPage(h, help));
   writeFileSync(join(SITE, "help", "index.html"), helpIndex(help));
   for (const p of pages) writeFileSync(join(SITE, `${p.slug}.html`), singlePage(p));
@@ -158,7 +222,7 @@ export function build() {
   const newest = help.map((h) => h.checked).sort().at(-1);
   const map = readFileSync(join(SITE, "sitemap.xml"), "utf8").replace(/\r\n/g, "\n");
   writeFileSync(join(SITE, "sitemap.xml"), between(map, "  <!-- pages -->", "  <!-- /pages -->", [
-    ...pages.map((p) => `  <url><loc>${ORIGIN}/${p.slug}</loc><lastmod>${p.checked}</lastmod><priority>0.8</priority></url>`),
+    ...listed.map((p) => `  <url><loc>${ORIGIN}/${p.slug}</loc><lastmod>${p.checked}</lastmod><priority>0.8</priority></url>`),
     `  <url><loc>${ORIGIN}/help/</loc><lastmod>${newest}</lastmod></url>`,
     ...help.map((h) => `  <url><loc>${ORIGIN}/help/${h.slug}</loc><lastmod>${h.checked}</lastmod></url>`),
     `  <url><loc>${ORIGIN}/help/own-key</loc><lastmod>2026-12-28</lastmod></url>`,
@@ -166,9 +230,9 @@ export function build() {
 
   const llms = readFileSync(join(SITE, "llms.txt"), "utf8").replace(/\r\n/g, "\n");
   writeFileSync(join(SITE, "llms.txt"), between(llms, "<!-- pages -->", "<!-- /pages -->", ["## Facts and help", "",
-    ...pages.map((p) => `- [${plain(p.h1).replace(/\.$/, "")}](${ORIGIN}/${p.slug}): ${plain(p.answer)}`),
+    ...listed.map((p) => `- [${plain(p.h1).replace(/\.$/, "")}](${ORIGIN}/${p.slug}): ${plain(p.answer)}`),
     ...help.map((h) => `- [${plain(h.h1)}](${ORIGIN}/help/${h.slug}): ${plain(h.answer)}`), ""].join("\n"), "<!-- guides -->"));
-  return help.length + 1 + pages.length;
+  return help.length + 1 + pages.length + special.length;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) console.log(`Built ${build()} pages.`);

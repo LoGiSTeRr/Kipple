@@ -53,6 +53,7 @@
 .gtable th, .gtable td { padding: 13px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); color: var(--ink-2); }
 /* Four columns: a little less air, so nothing is pushed out of the card. */
 @media (min-width: 601px) { .gtable tr:has(> :nth-child(4)) > * { padding-left: 14px; padding-right: 12px; } .gtable tr:has(> :nth-child(4)) > th:first-child { min-width: 158px; } }
+@media (min-width: 601px) { .gtable table:has(tr > :nth-child(5)) { font-size: 14.5px; } .gtable tr:has(> :nth-child(5)) > * { padding-left: 12px; padding-right: 8px; } .gtable tr:has(> :nth-child(5)) > th:first-child { min-width: 0; } .gtable thead tr:has(> :nth-child(5)) th { white-space: normal; } }
 .gtable thead th { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .gtable tbody th { font-weight: 600; color: var(--ink); }
 .gtable tbody th small { display: block; font-size: inherit; font-weight: 400; color: var(--ink-2); }
@@ -95,6 +96,17 @@
 .grelated h2, .ggroup h2 { font-size: clamp(26px, 3vw, 34px); }
 .ggroup { margin-top: 64px; scroll-margin-top: 96px; }
 .ggroup > p { max-width: 680px; margin: 10px 0 0; color: var(--muted); }
+
+/* The price page: the home page's cards (style.css), three in a row */
+.pprice .head { margin: 0 auto 48px; }
+.pprice .head h1 { margin: 18px 0 16px; font-size: clamp(36px, 5.2vw, 62px); line-height: 1.08; text-wrap: balance; }
+.pprice .head .lede { max-width: 640px; }
+.pprice .plans.three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: none; align-items: stretch; }
+.pprice .plan { min-height: 0; padding: 30px 28px; }
+.pprice .plan .price { font-size: 60px; }
+.pprice .plan .price small { white-space: nowrap; }
+.pprice .gbody { max-width: 860px; margin: 72px auto 0; }
+@media (max-width: 1000px) { .pprice .plans.three { grid-template-columns: minmax(0, 520px); justify-content: center; } .pprice .plan.pro { order: -1; } }
 
 /* "What is this folder?" on the index (folders.js) */
 .fbox { max-width: 820px; scroll-margin-top: 110px; }
