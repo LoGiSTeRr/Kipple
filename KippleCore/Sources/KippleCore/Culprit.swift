@@ -112,9 +112,10 @@ public enum CulpritCategory: String, Codable, Sendable, CaseIterable {
 /// A data-driven definition of one thing that fills up disks.
 /// Loaded from Culprits.json (bundled, or a newer downloaded copy).
 public struct Culprit: Codable, Sendable, Identifiable, Hashable {
-    /// Things Kipple only explains and that aren't Apple's: uv's own command and Claude's own menu clean these.
+    /// Things Kipple only explains and that aren't Apple's: uv's own command, Claude's own menu and the coding tools' own
+    /// commands clean these.
     /// The labels then say "its own tool" instead of "Apple's tools".
-    public static let ownToolIDs: Set<String> = ["uv-cache", "claude-vm"]
+    public static let ownToolIDs: Set<String> = ["uv-cache", "claude-vm", "ai-coding-chats"]
     public var hasOwnTool: Bool { Self.ownToolIDs.contains(id) }
 
     public var id: String

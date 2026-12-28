@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 2026122501,
+  "catalogVersion": 2026122901,
   "culprits": [
     {
       "id": "xcode-derived-data",
@@ -713,6 +713,41 @@
       ],
       "minimumBytes": 500000000,
       "verification": "anthropics/claude-code issue 22543 and claude.com/docs (data-storage, changelog 19.56994.1), December 2026. Menu names as quoted from Claude 19.28495 by two other apps' makers; not run on our own Mac."
+    },
+    {
+      "id": "ai-coding-chats",
+      "name": "Chats of AI coding tools",
+      "category": "appData",
+      "symbol": "bubble.left.and.text.bubble.right",
+      "summary": "Everything you and Cursor, Codex or Claude Code said, and the files they looked at.",
+      "explanation": "These tools write down every question, every answer and what they read in your project. When one agent starts others, all of them write too, so this can grow to many gigabytes. Deleted chats don't come back, so Kipple never touches them. Each tool has its own way to remove old ones. Cursor and Codex don't do it by themselves. Claude Code removes most of what's older than 30 days.",
+      "risk": "guideOnly",
+      "fix": "guide",
+      "detector": "paths",
+      "itemize": "whole",
+      "paths": [
+        "~/Library/Application Support/Cursor/User/globalStorage",
+        "~/Library/Application Support/Cursor/User/workspaceStorage",
+        "~/.grok/agent-host-daemon",
+        "~/.codex/sessions",
+        "~/.codex/archived_sessions",
+        "~/.claude/projects"
+      ],
+      "pathLabels": {
+        "~/Library/Application Support/Cursor/User/globalStorage": "Cursor: all chats",
+        "~/Library/Application Support/Cursor/User/workspaceStorage": "Cursor: by project",
+        "~/.grok/agent-host-daemon": "Grok Build: Agents Window",
+        "~/.codex/sessions": "Codex: sessions",
+        "~/.codex/archived_sessions": "Codex: archived sessions",
+        "~/.claude/projects": "Claude Code: sessions"
+      },
+      "guideSteps": [
+        "Cursor: press Command-Shift-P, choose Delete Old Chats… and an age. Then press the same keys again and run GC Agent KV Blobs. It needs about as much free space as the chats take now.",
+        "Codex: type /delete inside a session you're done with. Archiving only hides a session.",
+        "Claude Code: to keep sessions for a shorter time, set cleanupPeriodDays in its settings.json."
+      ],
+      "minimumBytes": 500000000,
+      "verification": "Sources and steps as in guides/cursor-codex-claude-code-storage-mac.html, December 2026: Grok Build's help page, the Codex CLI reference, code.claude.com/docs (claude-directory). Not measured on our own Mac."
     },
     {
       "id": "steam-games",

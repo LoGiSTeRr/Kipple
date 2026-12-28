@@ -10,7 +10,7 @@
 
 ## What does it do?
 
-- **Explains your storage.** Kipple knows 43 kinds of things that fill a Mac, such as app caches, old iPhone backups, Xcode's leftovers, AI models and Time Machine's local copies. For each one it says what it is, whether it comes back, and what happens if you remove it.
+- **Explains your storage.** Kipple knows 44 kinds of things that fill a Mac, such as app caches, old iPhone backups, Xcode's leftovers, AI models and Time Machine's local copies. For each one it says what it is, whether it comes back, and what happens if you remove it.
 - **Asks AI about the rest.** Some big folders aren't on any list. If you say yes, Kipple sends a short description of them to Anthropic's Claude and shows what each one probably is, and whether it should stay.
 - **Cleans up safely.** You see every item before it goes. What you remove goes to the Trash and can be put back. A few things, like Time Machine's local copies, can only be deleted for good, and those ask separately.
 - **Names and sorts files.** It reads documents and pictures on your Mac, turns `scan_0012.pdf` into a name that says what's in it, and proposes folders. You see the names first, and every sort can be undone.
