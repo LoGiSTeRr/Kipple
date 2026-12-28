@@ -370,12 +370,21 @@ struct FullDiskAccessBanner: View {
 }
 
 struct AllTidyCard: View {
+    @Environment(AppModel.self) private var model
+
+    /// Tidy as far as Kipple's list goes; big folders it doesn't recognise may still be there.
+    private var detail: String {
+        let folders = model.unexplainedUnknownRows.count
+        guard folders > 0 else { return "Your Mac looks tidy. Kipple will spot new space hogs next time you look." }
+        return "\(folders) big folder\(folders == 1 ? "" : "s") Kipple doesn't recognise \(folders == 1 ? "is" : "are") listed below."
+    }
+
     var body: some View {
         HStack(spacing: 16) {
             SymbolTile(name: "sparkles", size: 46, tint: Paper.accent)
             VStack(alignment: .leading, spacing: 3) {
                 Text("Nothing big to clean up").font(.headline)
-                Text("Your Mac looks tidy. Kipple will spot new space hogs next time you look.")
+                Text(detail)
                     .foregroundStyle(Paper.muted)
             }
         }

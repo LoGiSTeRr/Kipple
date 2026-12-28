@@ -18,6 +18,7 @@ export const HOLD_MS = 5 * 60_000; // longer than the longest analysis (ai.js â€
 export const HISTORY = 20;
 export const MAX_RETURNS = 3;
 const CANCELLED = 5;
+const FAILURES = 20;
 
 const count = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 
@@ -35,6 +36,7 @@ function tidy(raw, now) {
     ...(typeof s.owner === "string" ? { owner: s.owner } : {}),
     ...(typeof s.cents === "number" ? { cents: s.cents } : {}),
     ...(s.alerts && typeof s.alerts === "object" ? { alerts: s.alerts } : {}),
+    ...(Array.isArray(s.failures) ? { failures: s.failures.filter((at) => typeof at === "number").slice(-FAILURES) } : {}),
   };
 }
 
@@ -116,6 +118,12 @@ const OPERATIONS = {
     s.cents = (s.day?.date === date ? s.cents ?? 0 : 0) + Math.max(0, cents);
     s.day = { date, count: (s.day?.date === date ? s.day.count : 0) + 1 };
     return [{}, true];
+  },
+
+  /// An analysis that failed for no reason Daniel could fix. Says how many did in the last `withinMs`.
+  failed(s, { withinMs }, now) {
+    s.failures = [...(s.failures ?? []).filter((at) => now - at < withinMs), now].slice(-FAILURES);
+    return [{ failures: s.failures.length }, true];
   },
 
   /// Whether to send this alert now: at most one of a kind every `everyMs`.

@@ -218,6 +218,10 @@ struct AINoticeCard: View {
                 Button("Try Again") { model.runAIAnalysis() }
                     .buttonStyle(LineButtonStyle(compact: true))
             }
+            if retry {
+                Button("Tell Daniel") { model.support.start(with: "AI analysis stopped with: \(text)\n\n") }
+                    .buttonStyle(.plain).foregroundStyle(Paper.accent)
+            }
             Button {
                 model.aiPhase = .idle
                 model.aiNote = nil
@@ -347,7 +351,7 @@ struct AIConsentView: View {
     /// "Each analysis uses about 1 credit on Quick, or about 13 on Deep."
     private var levelsLine: String {
         let quick = model.aiLevelInfo(.quick), deep = model.aiLevelInfo(.deep)
-        return "Each analysis uses \(CreditsText.about(quick)) on \(quick.label), or about \(deep.estimate.formatted()) on \(deep.label)."
+        return "Each analysis uses \(CreditsText.about(quick)) on \(quick.label), or about \(deep.estimate.formatted()) on \(deep.label). An answer usually takes about half a minute."
     }
 
     private func close() {

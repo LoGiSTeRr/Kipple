@@ -580,6 +580,31 @@ test("alerts: Daniel hears about trouble only he can fix, once in six hours, wit
   assert.doesNotMatch(JSON.stringify(mails), /Phoenix|K-ABCDE|mem_1/);
 });
 
+test("alerts: five failures within half an hour are an outage, one now and then isn't", async (t) => {
+  freeze(t);
+  const mails = [];
+  const env = makeEnv({ RESEND_API_KEY: "re_1", FOUNDER_EMAIL: "daniel@example.test" });
+  const fail = async () => {
+    fakeUpstream({ claude: { status: 200, body: { ...message([]), content: [{ type: "text", text: "sorry" }] } } });
+    const inner = globalThis.fetch;
+    globalThis.fetch = async (input, init) => {
+      const url = String(input?.url ?? input);
+      if (url.startsWith("https://api.resend.com/")) { mails.push(JSON.parse(init.body)); return new Response("{}"); }
+      return inner(input, init);
+    };
+    const res = await analyze(env, { digests: [digest("c1", { path: "~/Phoenix" })] });
+    assert.equal((await res.json()).reason, "upstream");
+    await settled();
+  };
+  // One every ten minutes: at most four within any half hour.
+  for (let i = 0; i < 6; i++) { t.mock.timers.setTime(Date.parse(NOW) + i * 10 * 60_000); await fail(); }
+  assert.equal(mails.length, 0);
+  for (let i = 0; i < 4; i++) await fail();
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].subject, /keeps failing/);
+  assert.doesNotMatch(JSON.stringify(mails), /Phoenix|K-ABCDE|mem_1/);
+});
+
 test("support: Daniel can see and give credits; without the token the route doesn't exist", async (t) => {
   freeze(t);
   fakeUpstream();

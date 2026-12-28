@@ -282,7 +282,7 @@ struct AskAIStrip: View {
     private var caption: String {
         if allAnswered { return lastTime + "Ask again after big changes, like a finished project." }
         if someAnswered && model.isPro { return lastTime + "Ask again and AI looks at all of these. Nothing goes unless you choose it." }
-        if !model.isPro { return "AI analysis says what each one is and whether it's safe to remove. Part of Kipple Pro." }
+        if !model.isPro { return "AI analysis says what each one is and whether it's safe to remove. You choose what goes. Part of Kipple Pro." }
         return "AI analysis says what each one is and whether it's safe to remove. Nothing goes unless you choose it."
     }
 

@@ -935,6 +935,17 @@ final class AppModel {
         sheet = .license
     }
 
+    /// Pro was just turned on, with nothing waiting to be carried on, and there are folders AI can explain: how many.
+    var foldersToAskAfterActivation: Int {
+        guard AIServices.isOffered, afterPro == nil, canStartAIAnalysis else { return 0 }
+        return unknownRows.filter { $0.privateApp == nil && $0.aiCulpritID == nil }.count
+    }
+
+    /// Asks AI once the license sheet has closed.
+    func askAIAfterLicenseSheet() {
+        afterPro = { [weak self] in self?.runAIAnalysis() }
+    }
+
     /// The license sheet closed: with Pro on, do what was blocked; either way, forget it.
     func licenseSheetClosed() {
         let action = afterPro

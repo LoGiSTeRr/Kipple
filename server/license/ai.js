@@ -433,6 +433,7 @@ async function analyze(body, membership, included, levels, env, note, ctx, conne
     + (result.stopped ? level.estimate : 0);
   if (cents > 0) later(ctx, ledger(env, TODAY, "cost", { date: dateOf(now), cents }));
   if (result.trouble) later(ctx, alertOnce(env, result.trouble));
+  else if (!gone && !result.verdicts.length && result.reason !== "refused") later(ctx, countFailure(env));
 
   if (gone || !result.verdicts.length) {
     const refused = result.reason === "refused";
@@ -536,8 +537,17 @@ const ALERTS = {
   balance: ["Kipple's AI is down: the Anthropic balance is empty", "Anthropic says there's no credit left. Add some on platform.claude.com (Billing), and look at the monthly limit there."],
   limit: ["Kipple's AI is at Anthropic's limit", "Anthropic is slowing Kipple down: too many analyses at the same time for this account. If it keeps happening, ask for a higher limit on platform.claude.com (Limits)."],
   request: ["Kipple's AI is down: Anthropic refuses the request", "Anthropic answers that the request is wrong. Most likely a model name or setting changed. Look in Cloudflare > Workers > kipple-license > Logs."],
+  failing: ["Kipple's AI keeps failing", "At least 5 analyses failed in the last half hour. Look at status.claude.com first. If Claude is fine, look in Cloudflare > Workers > kipple-license > Logs."],
   budget: ["Kipple's AI reached today's budget", "All analyses together cost more than AI_DAILY_BUDGET today, so the AI rests until midnight UTC. Raise it in server/license/wrangler.toml if these are real customers."],
 };
+
+/// One failure is bad luck. Several within half an hour are an outage: Daniel should know before his customers write.
+const FAILURES_TO_TELL = 5;
+const FAILURES_WITHIN_MS = 30 * 60_000;
+async function countFailure(env) {
+  const { failures } = await ledger(env, TODAY, "failed", { withinMs: FAILURES_WITHIN_MS });
+  if (failures >= FAILURES_TO_TELL) await alertOnce(env, "failing");
+}
 
 async function alertOnce(env, kind) {
   const { send } = await ledger(env, TODAY, "alert", { kind, everyMs: ALERT_EVERY_MS });

@@ -834,7 +834,12 @@ struct LicenseView: View {
     @State private var key = ""
     @State private var error: String?
     @State private var busy = false
-    @State private var activated = false
+    @State private var activated: Bool
+
+    /// `activated` lets a screenshot show the sheet right after the key worked.
+    init(activated: Bool = false) {
+        _activated = State(initialValue: activated)
+    }
     /// The field holds the key this Mac already remembers.
     @State private var recheck = false
     @State private var lifted = Motion.isStatic
@@ -1030,6 +1035,26 @@ struct LicenseView: View {
                         Fact("plus.square.on.square", "Remove duplicates"), Fact("bolt.fill", "Auto-tidy (sidebar)"),
                         Fact("menubar.rectangle", "Menu bar watcher (Settings)"),
                     ])
+                    // The first thing Pro can do for them, one click away.
+                    let folders = model.foldersToAskAfterActivation
+                    if folders > 0 {
+                        HStack(spacing: 12) {
+                            Text("\(folders) big folder\(folders == 1 ? " is" : "s are") waiting for an explanation. \((model.aiCredits?.included ?? 300).formatted()) AI credits are included.")
+                                .foregroundStyle(Paper.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 8)
+                            Button {
+                                model.askAIAfterLicenseSheet()
+                                close()
+                            } label: {
+                                Label("Ask AI", systemImage: "sparkles").padding(.horizontal, 2)
+                            }
+                            .buttonStyle(InkButtonStyle(fill: Paper.accent, compact: true))
+                            .help("Shows what's sent before anything is")
+                        }
+                        .font(.callout)
+                        .padding(.top, 2)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)

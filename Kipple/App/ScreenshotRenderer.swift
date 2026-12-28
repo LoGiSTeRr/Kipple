@@ -243,6 +243,10 @@ enum ScreenshotRenderer {
             Shot(name: "12b-license-pro", size: CGSize(width: 640, height: 390),   // the sheet is as tall as its content
                   setup: sample.loaded,
                   view: { AnyView(LicenseView()) }),
+            // Right after the key worked: Pro is on, and AI is one click away.
+            Shot(name: "12c-license-activated", size: CGSize(width: 640, height: 640),
+                  setup: { sample.loadedUnknown($0, ai: false) },
+                  view: { AnyView(LicenseView(activated: true)) }),
             Shot(name: "13b-settings-free", size: CGSize(width: 520, height: 560),
                   setup: { $0.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
                                           phase: .finished, fullDiskAccess: false, welcome: false) },
