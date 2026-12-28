@@ -479,6 +479,14 @@ struct AICreditsView: View {
         .frame(width: 620)
         .background(Paper.background)
         .onExitCommand(perform: close)
+        .task {
+            // A pack may have been redeemed on another Mac of the family: ask the server before saying there's nothing.
+            guard let level else { return }
+            await model.refreshAICredits(force: true)
+            if done == nil, let left = model.aiCredits?.remaining, left >= model.aiLevelInfo(level).reserve {
+                done = "Your license has \(CreditsText.count(left))."
+            }
+        }
     }
 
     // MARK: Words
@@ -487,6 +495,7 @@ struct AICreditsView: View {
         switch reason {
         case .redeem: return "Add AI credits"
         case .outOfCredits(let level):
+            if done != nil { return "Ready when you are" }
             if (model.aiCredits?.remaining ?? 0) > 0 { return "Not enough credits for \(model.aiLevelInfo(level).label)" }
             return "You've used your AI credits"
         }
@@ -497,6 +506,7 @@ struct AICreditsView: View {
         case .redeem:
             return "Paste the code from your credits email. The credits go onto your Kipple Pro license."
         case .outOfCredits(let level):
+            if done != nil { return "Nothing was charged so far." }
             let info = model.aiLevelInfo(level)
             if let left = model.aiCredits?.remaining, left > 0 {
                 return "You have \(CreditsText.count(left)) left. A \(info.label) analysis can use up to \(info.reserve.formatted()). Nothing was charged."

@@ -117,7 +117,9 @@ public enum FullDiskAccess {
             }
             if errno == EPERM || errno == EACCES { return false }
         }
-        return false
+        // None of those files is there (Safari was never opened): every Mac has a Trash, and listing it needs the
+        // same access.
+        return (try? FileManager.default.contentsOfDirectory(atPath: home.appendingPathComponent(".Trash").path)) != nil
     }
 
     /// macOS 27.3 (December 2026) changed how access is given: the app is added with + under Full Disk Access, and macOS

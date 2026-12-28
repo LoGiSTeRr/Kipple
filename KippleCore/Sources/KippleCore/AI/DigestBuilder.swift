@@ -330,6 +330,8 @@ public enum DigestBuilder {
         /// The biggest file of each extension.
         var largestByExt: [String: (name: String, bytes: Int64)] = [:]
         var stopped = false
+        /// Entries seen in all folders together: a group of many small ones must notice Cancel and the time limit too.
+        private var visited = 0
         /// Something couldn't be opened.
         var hadErrors = false
         var holdsLibrary = false
@@ -355,7 +357,6 @@ public enum DigestBuilder {
             }
             defer { fts_close(fts) }
 
-            var visited = 0
             while let entry = fts_read(fts) {
                 visited += 1
                 if visited & 0x3FF == 0 && (Task.isCancelled || Date() >= deadline) {

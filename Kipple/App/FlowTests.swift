@@ -100,6 +100,15 @@ enum FlowTests {
         check(!ours().isEmpty, "the scan's items are pebbles in the jar")
         check(model.safeCleanBytes == 8_000_000, "Clean up offers the 8 MB of test caches (offers \(model.safeCleanBytes.byteString))")
 
+        // While a scan is running, nothing is cleaned (the scan would measure files that are on their way).
+        let plans = model.safeCleanPlans
+        model.loadPreview(report: report, disk: disk, license: .pro(licensee: "Flow test"), phase: .scanning,
+                          fullDiskAccess: true, welcome: false)
+        await model.perform(plans)
+        check(items.allSatisfy { fm.fileExists(atPath: $0.id) }, "during a scan, nothing is cleaned")
+        model.loadPreview(report: report, disk: disk, license: .pro(licensee: "Flow test"), phase: .finished,
+                          fullDiskAccess: true, welcome: false)
+
         // The real clean: the confirmed plan goes through the Fixer, its path guard, and the Trash.
         jar.filmStart()   // the jar plays changes on a pretend clock, so this is deterministic
         await model.perform(model.safeCleanPlans)
@@ -159,6 +168,12 @@ enum FlowTests {
         tidy.settings = TidySettings(destination: .custom(path: sorted.path), minimumAge: 0)
         model.sidebarSelection = .tidy(folder.path)
         tidy.read(folder)
+        tidy.stopReading(folder)
+        check(tidy.phase(folder) == .idle && tidy.stopped.contains(folder.path), "Stop stops the reading, and the folder waits")
+        try? await Task.sleep(for: .seconds(1))
+        check(tidy.phase(folder) == .idle, "…and it doesn't start again by itself")
+        tidy.read(folder)
+        check(!tidy.stopped.contains(folder.path), "Read the files starts it again")
         check(await wait(90) { tidy.phase(folder) == .ready }, "Kipple read the folder")
         guard let plan = tidy.plan(folder) else { return }
         check(plan.items.count == files.count, "all \(files.count) files are on the desk (\(plan.items.count))")
@@ -205,6 +220,10 @@ enum FlowTests {
         }
         func sortedCount() -> Int { changes.filter { fm.fileExists(atPath: $0.destination.path) && !fm.fileExists(atPath: $0.source.path) }.count }
         license(.free)
+        model.sheet = nil
+        tidy.autoTidyEnabled = true
+        tidy.autoTidySwitch = false
+        check(!tidy.autoTidyEnabled && model.sheet == nil, "without Pro, Auto-tidy can still be switched off, with no window about Pro")
         tidy.previewFreeSorted(TidyModel.freeSorts - 2)
         check(tidy.nextToSort(folder).count == 2, "with 2 free files left, Sort takes 2 of \(changes.count)")
         tidy.apply(folder)
@@ -738,6 +757,11 @@ enum FlowTests {
         } else {
             check(false, "a kipple://redeem link opens the credits sheet")
         }
+        // Over the "out of credits" window, the link must open a fresh one: the same id would keep the old one, without the code.
+        model.sheet = .aiCredits(.outOfCredits(.quick))
+        let outOfCredits = model.sheet?.id
+        model.handle(url: URL(string: "kipple://redeem?code=FLOW-LINK-3")!)
+        check(outOfCredits != nil && model.sheet?.id != outOfCredits, "…also over the out-of-credits window")
         model.sheet = nil
         model.loadPreview(report: base, disk: disk, license: .free, phase: .finished, fullDiskAccess: true, welcome: false)
         model.handle(url: URL(string: "kipple://redeem?code=FLOW-LINK-2")!)

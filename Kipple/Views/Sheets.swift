@@ -19,7 +19,12 @@ struct CulpritDetailView: View {
     private var chosenBytes: Int64 { chosenItems.reduce(0) { $0 + $1.bytes } }
     private var largestItem: Int64 { result.items.map(\.bytes).max() ?? 1 }
     /// What "Select all" ticks: a folder with a note to read first is left for a tick of its own.
-    private var tickable: Set<String> { Set(result.items.filter { $0.caution == nil }.map(\.id)) }
+    /// So is a folder AI is only fairly sure about.
+    private var tickable: Set<String> {
+        Set(result.items.filter { $0.caution == nil && (!isAI || model.aiInfo(for: $0)?.verdict?.confidence == .high) }.map(\.id))
+    }
+    /// A pebble dragged onto the bin was picked by hand: only a note to read first keeps it unticked.
+    private var draggable: Set<String> { Set(result.items.filter { $0.caution == nil }.map(\.id)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -42,7 +47,7 @@ struct CulpritDetailView: View {
         .onAppear {
             // Dragged from the jar: exactly what was in that pebble. Otherwise what Kipple suggests.
             if let chosen = model.takeDetailPreselection() {
-                selection = tickable.intersection(chosen)
+                selection = draggable.intersection(chosen)
                 dragged = !selection.isEmpty
             } else {
                 selection = Set(result.items.filter(\.isSuggested).map(\.id))
@@ -77,22 +82,30 @@ struct CulpritDetailView: View {
 
             notes
 
-            if !culprit.doItYourselfSteps.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(culprit.fix == .guide ? "How to free this space" : "Prefer to do it yourself?")
-                        .font(.headline)
-                    NumberedSteps(steps: culprit.doItYourselfSteps)
-                }
-                .card(padding: 16, radius: 12)
-            }
+            if !isAI { steps }
 
             if !result.items.isEmpty {
                 if isAI { aiItemsList } else { itemsList }
             }
 
-            if isAI { AIFootnote() }
+            // AI analysis: what it says about each folder comes first.
+            if isAI {
+                steps
+                AIFootnote()
+            }
         }
         .padding(24)
+    }
+
+    @ViewBuilder private var steps: some View {
+        if !culprit.doItYourselfSteps.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(culprit.fix != .guide ? "Prefer to do it yourself?" : isAI ? "If you want to look closer" : "How to free this space")
+                    .font(.headline)
+                NumberedSteps(steps: culprit.doItYourselfSteps)
+            }
+            .card(padding: 16, radius: 12)
+        }
     }
 
     private var header: some View {
@@ -269,7 +282,8 @@ struct CulpritDetailView: View {
                         selection = all ? [] : selection.union(tickable)
                     }
                     .buttonStyle(.plain).foregroundStyle(Paper.accent)
-                    .help(tickable.count == result.items.count ? "" : "Folders with a note to read first need a tick of their own")
+                    .help(tickable.count == result.items.count ? "" : isAI ? "Folders with a note, or that AI is only fairly sure about, need a tick of their own"
+                          : "Folders with a note to read first need a tick of their own")
                 }
             }
     }
@@ -584,9 +598,9 @@ struct FixConfirmationView: View {
                     }
                 }
                 Spacer()
-                if model.isFixing {
+                if model.isFixing || model.phase == .scanning {
                     ProgressView().controlSize(.small)
-                    Text("Working…").foregroundStyle(Paper.muted)
+                    Text(model.isFixing ? "Working…" : "Looking first…").foregroundStyle(Paper.muted)
                 }
                 Button("Cancel") { dismiss() }
                     .buttonStyle(LineButtonStyle())
@@ -600,7 +614,7 @@ struct FixConfirmationView: View {
                 .buttonStyle(InkButtonStyle(fill: isPermanent ? Paper.amber : Paper.ink))
                 // Return confirms what can be put back; something that's gone for good takes ⌘Return.
                 .keyboardShortcut(isPermanent ? KeyboardShortcut(.return, modifiers: .command) : .defaultAction)
-                .disabled(model.isFixing)
+                .disabled(!model.canClean)
             }
         }
         .padding(26)
@@ -867,6 +881,8 @@ struct LicenseView: View {
         .frame(width: 640)
         .background(Paper.background)
         .onExitCommand(perform: close)   // Esc
+        // A kipple://activate link while this window is already open.
+        .onChange(of: model.pendingKey) { if let pending = model.takePendingKey() { key = pending } }
         .task {
             // A key this Mac remembers but that isn't Pro right now (refused, offline too long): it's already in
             // the field, and the button says Check Again.

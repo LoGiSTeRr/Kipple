@@ -85,6 +85,7 @@ struct UnknownFoldersSection: View {
                     if canAsk { AskAIStrip(allAnswered: allAnswered, someAnswered: someAnswered) }
                 }
                 .card(padding: 0)
+                AINoticeCard()   // the same as at the top of the page, which is out of sight from here
             }
         } else if model.unknownRows.isEmpty && model.unknownPhase == .looking && model.phase != .scanning {
             // Right after a scan, for a little while: say what's happening instead of leaving a gap.

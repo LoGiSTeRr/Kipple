@@ -582,6 +582,38 @@ final class TidyFlowTests: XCTestCase {
         XCTAssertEqual(plan.items.map(\.oldName), ["a.zip"])
     }
 
+    /// A folder macOS keeps closed must never look like a tidy one.
+    func testAFolderThatCantBeOpenedIsNotCalledEmpty() async throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        let planner = TidyPlanner(settings: TidySettings(), home: home.url)
+        let empty = await planner.plan(folder: downloads)
+        XCTAssertTrue(empty.items.isEmpty)
+        XCTAssertFalse(empty.isUnreadable, "really empty")
+        try home.makeFile("Downloads/a.zip", bytes: 10)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: downloads.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: downloads.path) }
+        let closed = await planner.plan(folder: downloads)
+        XCTAssertTrue(closed.items.isEmpty)
+        XCTAssertTrue(closed.isUnreadable)
+    }
+
+    func testStoppedReadingDoesntGoThroughTheRest() async throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        for i in 0..<60 { try Fixture.age(home.makeFile("Downloads/f\(i).zip", bytes: 10)) }
+        let planner = TidyPlanner(settings: TidySettings(), home: home.url)
+        let all = await planner.plan(folder: downloads)
+        XCTAssertEqual(all.items.count, 60)
+        let reading = Task { () -> TidyPlan in
+            while !Task.isCancelled { await Task.yield() }
+            return await planner.plan(folder: downloads)
+        }
+        reading.cancel()
+        let stopped = await reading.value
+        XCTAssertLessThan(stopped.items.count, 60)
+    }
+
     func testNeverOverwritesAndRefusesOutsideFolders() async throws {
         let home = try TempHome()
         let downloads = try home.makeDir("Downloads")
@@ -647,6 +679,7 @@ final class TidyFlowTests: XCTestCase {
         let report = await history.undo(change: change.id)
         XCTAssertTrue(report.failed.isEmpty)
         XCTAssertEqual(report.renamed.map(\.newName), ["old 2.pdf"])
+        XCTAssertEqual(report.newPaths, [home.path("Downloads/old 2.pdf").path], "Auto-tidy leaves it alone there")
         XCTAssertEqual(try Data(contentsOf: home.path("Downloads/old.pdf")).count, 7, "the newcomer is untouched")
         XCTAssertEqual(try Data(contentsOf: home.path("Downloads/old 2.pdf")).count, 5)
         XCTAssertFalse(FileManager.default.fileExists(atPath: moved.path))

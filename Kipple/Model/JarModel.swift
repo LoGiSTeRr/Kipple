@@ -140,7 +140,7 @@ final class JarModel {
     private enum Change {
         case removal(removed: Set<String>, inTrash: Set<String>)
         case restore(Set<String>)
-        case trashEmptied
+        case trashEmptied(left: Int64)
     }
 
     private(set) var stones: [Stone] = []
@@ -334,7 +334,8 @@ final class JarModel {
         queue.append(.restore(ids))
     }
 
-    func enqueueTrashEmptied() { queue.append(.trashEmptied) }
+    /// `left`: what couldn't be removed (locked, or still in use) and still takes its space.
+    func enqueueTrashEmptied(left: Int64 = 0) { queue.append(.trashEmptied(left: left)) }
 
     var hasQueuedChanges: Bool { !queue.isEmpty }
 
@@ -354,7 +355,7 @@ final class JarModel {
             switch change {
             case .removal(let removed, let inTrash): playRemoval(removed: removed, inTrash: inTrash)
             case .restore(let ids): playRestore(ids)
-            case .trashEmptied: settleCount(); trashBytes = 0; trashKnown = true
+            case .trashEmptied(let left): settleCount(); trashBytes = max(0, left); trashKnown = true
             }
         }
     }

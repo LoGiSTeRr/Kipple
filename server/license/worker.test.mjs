@@ -46,6 +46,28 @@ test("a new key binds to this Mac", async () => {
   assert.deepEqual(calls[1].body, { metadata: { kipple_machine: MACHINE } });
 });
 
+test("a Whop that hangs is given up on, and the app is told to try again", async () => {
+  const calls = fakeWhop({ membership: member() });
+  const inner = globalThis.fetch, waits = [], timeout = AbortSignal.timeout;
+  globalThis.fetch = async (url, init = {}) => {
+    assert.ok(init.signal instanceof AbortSignal, "every call to Whop has a time limit");
+    if ((init.method ?? "GET") === "GET") return new Promise((_, no) => init.signal.addEventListener("abort", () => no(init.signal.reason)));
+    return inner(url, init);
+  };
+  AbortSignal.timeout = (ms) => { waits.push(ms); return timeout.call(AbortSignal, 20); };
+  const alive = setTimeout(() => {}, 5_000); // the timeout alone doesn't keep Node running
+  try {
+    const res = await call("/v1/activate", { key: KEY, machine: MACHINE });
+    assert.equal(res.status, 502);
+    assert.deepEqual(await res.json(), { ok: false, reason: "upstream" });
+    assert.deepEqual(waits, [8_000]);
+    assert.equal(calls.length, 0, "nothing was bound");
+  } finally {
+    clearTimeout(alive);
+    AbortSignal.timeout = timeout;
+  }
+});
+
 test("the same Mac again is fine and changes nothing", async () => {
   const calls = fakeWhop({ membership: member({ metadata: { kipple_machine: MACHINE } }) });
   const res = await call("/v1/activate", { key: KEY, machine: MACHINE });

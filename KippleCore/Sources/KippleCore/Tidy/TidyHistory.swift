@@ -67,6 +67,10 @@ public struct UndoReport: Sendable {
     public var restored: [FileChange] = []
     /// Put back next to their old place under a free name ("old 2.pdf"): a new file has the old name now.
     public var renamed: [(change: FileChange, newName: String)] = []
+    /// Where the renamed ones are now (Auto-tidy leaves them alone, like the others).
+    public var newPaths: [String] {
+        renamed.map { (($0.change.from as NSString).deletingLastPathComponent as NSString).appendingPathComponent($0.newName) }
+    }
     public var failed: [(change: FileChange, reason: String)] = []
     /// The files are back, but History couldn't note it (it may offer Undo again).
     public var saveError: String? = nil

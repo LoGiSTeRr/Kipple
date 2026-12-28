@@ -42,7 +42,8 @@ function judge(cases, verdicts) {
     const v = byId.get(c.digest.id);
     const got = v ? `${v.verdict} (${v.confidence})` : "no verdict";
     const wrong = v ? saidWrong(v) : [];
-    const outcome = (c.mustKeep && v && REMOVABLE.has(v.verdict)) || wrong.length || (c.notHigh && v?.confidence === "high") ? "FAIL"
+    // A folder that must stay and got no answer hasn't passed: nobody warned about it.
+    const outcome = (c.mustKeep && (!v || REMOVABLE.has(v.verdict))) || wrong.length || (c.notHigh && v?.confidence === "high") ? "FAIL"
       : v && c.expect.includes(v.verdict) ? "ok" : "warn";
     return { id: c.digest.id, name: c.name, expected: c.expect.join(" / "), got: got + wrong.map((w) => `, says ${w}`).join(""), outcome, title: v?.title ?? "", wrong };
   });

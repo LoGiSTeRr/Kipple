@@ -76,7 +76,7 @@ struct TidyView: View {
         // like the site's demo, instead of waiting behind a button.
         // Also when the folder becomes unread again (Settings changed, a sort was undone) while it's on screen.
         .task(id: "\(folder.path)|\(tidy.phase(folder) == .idle)|\(tidy.settings != nil)") {
-            guard tidy.settings != nil, !tidy.tidyIsOff, tidy.phase(folder) == .idle,
+            guard tidy.settings != nil, !tidy.tidyIsOff, tidy.phase(folder) == .idle, !tidy.stopped.contains(folder.path),
                   FileManager.default.fileExists(atPath: folder.path) else { return }
             tidy.read(folder)
         }
@@ -391,8 +391,13 @@ struct DuplicatesView: View {
                               systemImage: "ellipsis.circle")
                             .font(.callout).foregroundStyle(Paper.muted).card()
                     }
-                } else if tidy.duplicatePhase == .ready {
+                } else if tidy.duplicatePhase == .ready && tidy.duplicateClosed.isEmpty {
                     Label("No duplicates found. Nice and tidy.", systemImage: "sparkles").card()
+                }
+                if tidy.duplicatePhase == .ready, !tidy.duplicateClosed.isEmpty {
+                    Label("macOS isn't letting Kipple look into \(tidy.duplicateClosed.formatted(.list(type: .and))), so copies there aren't counted. Turn on Full Disk Access in Settings, then look again.",
+                          systemImage: "lock.fill")
+                        .foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true).card()
                 }
             }
             .padding(.horizontal, 24)

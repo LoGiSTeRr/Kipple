@@ -152,8 +152,12 @@ async function findMembership(key, env, product = env.WHOP_PRODUCT_ID) {
   return product && found === product ? membership : null;
 }
 
+/// Whop hanging must not keep the app waiting: after a few seconds the call fails, and the app says to try again.
+const WHOP_TIMEOUT_MS = 8_000;
+
 export function whop(env, path, init = {}) {
   return fetch((env.WHOP_API_BASE || DEFAULT_BASE) + path, {
+    signal: AbortSignal.timeout(WHOP_TIMEOUT_MS),
     ...init,
     headers: {
       Authorization: `Bearer ${env.WHOP_API_KEY}`,

@@ -264,7 +264,10 @@ final class GrowthWatcher {
         // A background look: it must never compete with what the user is doing.
         let sizes = await Task.detached(priority: .background) { await scanner.quickSizes() }.value
         let names = Dictionary(uniqueKeysWithValues: catalog.culprits.map { ($0.id, $0.name) })
-        let alerts = await store.record(GrowthSnapshot(date: Date(), sizes: sizes), names: names)
+        let alerts = await store.record(GrowthSnapshot(date: Date(), sizes: sizes), names: names).filter {
+            // Not what the user hid, and not the Trash: Kipple's own cleaning fills that.
+            $0.culpritID != PebbleBuilder.trashCulpritID && !model.hiddenCulprits.contains($0.culpritID)
+        }
         model.growthAlerts = alerts
         model.lastWatchCheck = Date()
         model.refreshDisk()

@@ -115,6 +115,8 @@ final class TidyModel {
     var duplicateSkipped: Set<String> = []
     /// Copies that couldn't be moved to the Trash last time (and why).
     var duplicateFailures: [String] = []
+    /// Folders the last search couldn't look into (macOS kept them closed).
+    var duplicateClosed: [String] = []
 
     // Without Pro: the first files are sorted for free
     /// How many files Free gets sorted, on this Mac, all folders together.
@@ -164,13 +166,14 @@ final class TidyModel {
     var autoTidySwitch: Bool {
         get { autoTidyEnabled }
         set {
+            guard newValue else { autoTidyEnabled = false; return }   // off always works, Pro or not
             guard isPro else {
                 app?.needPro("Auto-tidy is part of Kipple Pro.") { [weak self] in self?.autoTidySwitch = newValue }
                 return
             }
             guard let settings else { app?.sidebarSelection = .tidy(TidyFolder.home("Downloads").path); return }
             // The first time, say what's about to happen: it works on its own, so it should never surprise.
-            if newValue && !UserDefaults.standard.bool(forKey: "autoTidyExplained") {
+            if !UserDefaults.standard.bool(forKey: "autoTidyExplained") {
                 let alert = NSAlert()
                 alert.messageText = "Turn on Auto-tidy for Downloads?"
                 let place = settings.destination == .sameFolder ? "folders inside Downloads" : settings.destination.title
@@ -182,8 +185,8 @@ final class TidyModel {
                 guard alert.runModal() == .alertFirstButtonReturn else { return }
                 UserDefaults.standard.set(true, forKey: "autoTidyExplained")
             }
-            autoTidyEnabled = newValue
-            if newValue { autoTidyNote = nil }
+            autoTidyEnabled = true
+            autoTidyNote = nil
         }
     }
 
@@ -244,6 +247,14 @@ final class TidyModel {
         }
     }
 
+    /// Full Disk Access was just turned on: folders macOS had kept closed are read again.
+    func accessChanged() {
+        for f in folders where plans[f.path]?.isUnreadable == true {
+            plans[f.path] = nil
+            phases[f.path] = .idle
+        }
+    }
+
     /// Both off: Tidy has nothing to suggest.
     var tidyIsOff: Bool { settings.map { !$0.renameFiles && !$0.sortFiles } ?? false }
 
@@ -289,6 +300,7 @@ final class TidyModel {
 
     func read(_ folder: TidyFolder) {
         guard let settings, phase(folder) != .reading else { return }
+        stopped.remove(folder.path)
         phases[folder.path] = .reading
         editedFolders.remove(folder.path)
         partlySorted.remove(folder.path)
@@ -341,8 +353,12 @@ final class TidyModel {
         readTasks[folder.path]?.cancel()
         readTasks[folder.path] = nil
         deskPreview[folder.path] = nil
+        stopped.insert(folder.path)
         phases[folder.path] = .idle
     }
+
+    /// Folders whose reading the person stopped: they wait for "Read the files" instead of reading themselves again.
+    @ObservationIgnored private(set) var stopped: Set<String> = []
 
     @ObservationIgnored private var readTasks: [String: Task<Void, Never>] = [:]
 
@@ -562,7 +578,7 @@ final class TidyModel {
         Task {
             let report = await history.undo(batch: batch.id)
             if !isPro { freeSorted = max(0, freeSorted - report.restored.count) }
-            AutoTidyWatcher.leaveAlone(batch.changes.map(\.from))
+            AutoTidyWatcher.leaveAlone(batch.changes.map(\.from) + report.newPaths)
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
             undoFailures[batch.id] = lastFailures.isEmpty ? nil : lastFailures
             let renamed = report.renamed.map { "\(($0.change.from as NSString).lastPathComponent) came back as \($0.newName)" }
@@ -599,7 +615,7 @@ final class TidyModel {
         Task {
             let report = await history.undo(change: change.id)
             if !isPro { freeSorted = max(0, freeSorted - report.restored.count) }
-            AutoTidyWatcher.leaveAlone([change.from])
+            AutoTidyWatcher.leaveAlone([change.from] + report.newPaths)
             let folder = URL(fileURLWithPath: (change.from as NSString).deletingLastPathComponent)
             lastFolderPath = folder.path
             lastFailures = report.failed.map { "\($0.change.newName): \($0.reason)" } + [report.saveError].compactMap { $0 }
@@ -635,6 +651,8 @@ final class TidyModel {
             defer { poller.cancel() }
             let groups = await DuplicateFinder.find(in: roots, progress: tracker)
             guard !Task.isCancelled else { return }
+            duplicateClosed = roots.filter { FileManager.default.fileExists(atPath: $0.path) && !TidyPlanner.canList($0) }
+                .map(\.lastPathComponent).sorted()
             duplicateGroups = groups
             duplicateKeep = Dictionary(uniqueKeysWithValues: groups.map { ($0.id, $0.keep) })
             duplicateSkipped = Self.notWorthRemoving(groups)
@@ -956,6 +974,7 @@ final class AutoTidyWatcher {
         sweep = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(600))
+                guard !Task.isCancelled else { return }   // switched off: the sleep ends early
                 await self?.run(folder: folder)
             }
         }
@@ -978,7 +997,7 @@ final class AutoTidyWatcher {
     }
 
     private func run(folder: URL) async {
-        guard !running, let model, model.isPro, var settings = model.settings else { return }
+        guard !running, let model, model.autoTidyEnabled, model.isPro, var settings = model.settings else { return }
         // A sort or a Duplicates clean is moving files right now: never at the same time (the next look catches up).
         guard !model.isBusy else { return }
         // Reading and OCR are the heavy part: not on a Mac saving battery or running hot. The next look catches up.
@@ -1004,7 +1023,8 @@ final class AutoTidyWatcher {
                   !Self.stillDownloading(item.source), let arrived = Self.arrival(of: item.source) else { return false }
             return arrived > since && now.timeIntervalSince(arrived) >= 600
         }
-        guard !confident.isEmpty else { return }
+        // Reading takes a while: Auto-tidy may be off by now, or a sort by hand may have started.
+        guard !confident.isEmpty, model.autoTidyEnabled, !model.isBusy else { return }
         Self.isBusy = true
         let root = settings.destination.root(for: folder, home: FileManager.default.homeDirectoryForCurrentUser)
         // Drive not connected: try again at the next look, and say so once on the card.

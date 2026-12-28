@@ -139,7 +139,10 @@ enum ActiveSheet: Identifiable {
         case .license: "license"
         case .help: "help"
         case .aiConsent: "ai-consent"
-        case .aiCredits: "ai-credits"
+        // The code is part of it: a link in the credits email opens a fresh window with its code filled in, also over
+        // the "out of credits" one.
+        case .aiCredits(.redeem(let code)): "ai-credits-redeem-\(code ?? "")"
+        case .aiCredits(.outOfCredits): "ai-credits"
         }
     }
 }
@@ -704,6 +707,8 @@ final class AppModel {
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
                 self.jar.endScan()
+                // This scan had stopped the quiet search of the last one: finish that, for the list still on screen.
+                if let last = self.report, self.unknownPhase != .done, !self.aiIsRunning { self.findUnknownFolders(for: last) }
             } catch {
                 self.scanErrorDetail = error.localizedDescription   // the raw text goes to Daniel, not on screen
                 self.phase = .failed(Self.plainScanError(error))
@@ -761,7 +766,10 @@ final class AppModel {
     func refreshFullDiskAccess() {
         // The access step asks every second: an @Observable write redraws even when the value is the same.
         let now = FullDiskAccess.isGranted()
-        if now != fullDiskAccess { fullDiskAccess = now }
+        if now != fullDiskAccess {
+            fullDiskAccess = now
+            if now { tidy.accessChanged() }
+        }
     }
 
     private func appBecameActive() {
@@ -818,7 +826,7 @@ final class AppModel {
     var canClean: Bool { phase != .scanning && !isFixing }
 
     /// A key from a kipple://activate?key=… link, waiting for the license sheet.
-    @ObservationIgnored private var pendingKey: String?
+    private(set) var pendingKey: String?
 
     /// kipple://activate?key=… fills in the license key; kipple://redeem?code=… (from a credits pack's email) fills in
     /// the credits code. Nothing is redeemed until the user presses Redeem.
@@ -1058,7 +1066,7 @@ final class AppModel {
 
     /// Run confirmed plans.
     func perform(_ plans: [FixPlan]) async {
-        guard !isFixing else { return } // a double click must not run the same plan twice
+        guard canClean else { return } // a double click must not run the same plan twice, and never during a scan
         // Results from long ago may no longer be true (an app reinstalled since: its "leftovers" are live data
         // again). Look again first; the user cleans from fresh results.
         if let report, Date().timeIntervalSince(report.finishedAt) > 12 * 3600 {
@@ -1120,6 +1128,11 @@ final class AppModel {
     /// Items a clean moved to the Trash are counted in the Trash's result under this prefix.
     static let inTrashPrefix = "in-trash:"
 
+    /// After Empty Trash: what couldn't be removed, with its size. Nil when it all went.
+    private static func stayedInTrash(_ report: FixReport) -> ScanItem? {
+        report.failed.first { $0.item.id == Fixer.stayedInTrashID }?.item
+    }
+
     private func apply(_ allReports: [FixReport]) {
         // Docker's disk is still there after its cleanup, only smaller: it stays in the list and in the jar, and the
         // next scan measures it again.
@@ -1141,8 +1154,8 @@ final class AppModel {
             }
             cleanNote = nil
         }
-        if reports.contains(where: { $0.culprit.id == PebbleBuilder.trashCulpritID && !$0.succeeded.isEmpty }) {
-            jar.enqueueTrashEmptied()
+        if let emptied = reports.first(where: { $0.culprit.id == PebbleBuilder.trashCulpritID && !$0.succeeded.isEmpty }) {
+            jar.enqueueTrashEmptied(left: Self.stayedInTrash(emptied)?.bytes ?? 0)
             lastClean = nil
         }
         // Folders cleaned through AI analysis leave "Kipple doesn't recognise these" too (Put Back returns them).
@@ -1156,8 +1169,9 @@ final class AppModel {
             guard let i = report.results.firstIndex(where: { $0.id == fix.culprit.id }) else { continue }
             // The Trash was emptied: everything the scan listed in it is gone, and none of it can come back.
             if fix.culprit.id == PebbleBuilder.trashCulpritID {
-                report.results[i].items = []
-                report.results[i].status = .empty
+                let stayed = Self.stayedInTrash(fix)
+                report.results[i].items = stayed.map { [$0] } ?? []
+                report.results[i].status = stayed == nil ? .empty : .found
                 continue
             }
             for item in fix.succeeded { removedItems[item.id] = (fix.culprit.id, item) }
@@ -1482,9 +1496,11 @@ final class AppModel {
 
     private func startAIAnalysis(level: AILevel, free: Bool) {
         aiNote = nil
+        aiRun += 1
+        let run = aiRun
         aiPhase = .finding(.init())
         aiTask = Task { [weak self] in
-            await self?.performAIAnalysis(level: level, free: free)
+            await self?.performAIAnalysis(level: level, free: free, run: run)
         }
     }
 
@@ -1522,8 +1538,13 @@ final class AppModel {
         }
     }
 
+    /// The analysis that's running now. A cancelled one may still be finishing its last step when the next one starts:
+    /// it must not reset the new one's state.
+    @ObservationIgnored private var aiRun = 0
+    private func showAI(_ phase: AIPhase, _ run: Int) { if run == aiRun { aiPhase = phase } }
+
     /// `free`: this Mac's one analysis without Pro (no license key, no credits, always Quick).
-    private func performAIAnalysis(level: AILevel, free: Bool) async {
+    private func performAIAnalysis(level: AILevel, free: Bool, run: Int) async {
         let kept = free ? Self.aiFreeKept : Self.aiNotCharged
         // 1. Something to go on: a scan, when there's none yet.
         if report == nil {
@@ -1531,10 +1552,10 @@ final class AppModel {
             startScan()
             await scanTask?.value
             aiStartedScan = false
-            if Task.isCancelled { aiPhase = .idle; return }
+            if Task.isCancelled { showAI(.idle, run); return }
         }
         guard let base = report else {
-            aiPhase = .failed("Kipple couldn't finish looking at your Mac, so there was nothing to analyze. \(kept)")
+            showAI(.failed("Kipple couldn't finish looking at your Mac, so there was nothing to analyze. \(kept)"), run)
             return
         }
 
@@ -1550,11 +1571,11 @@ final class AppModel {
             unknownPhase = .looking
             let tracker = ScanProgress()
             let finder = UnknownSpaceFinder(catalog: catalog, report: withoutAI(base), fullDiskAccess: fullDiskAccess)
-            aiPhase = .finding(tracker.snapshot)
+            showAI(.finding(tracker.snapshot), run)
             let poller = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
                     let now = tracker.snapshot
-                    if let self, case .finding(let shown) = self.aiPhase, shown != now { self.aiPhase = .finding(now) }
+                    if let self, self.aiRun == run, case .finding(let shown) = self.aiPhase, shown != now { self.aiPhase = .finding(now) }
                     try? await Task.sleep(for: .milliseconds(150))
                 }
             }
@@ -1563,21 +1584,26 @@ final class AppModel {
                 poller.cancel()
             } catch {
                 poller.cancel()
-                unknownPhase = unknownFolders.isEmpty ? .idle : .done
-                if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
-                aiPhase = .failed("Kipple couldn't look through your folders this time. \(kept) Try again in a moment.")
+                if run == aiRun { unknownPhase = unknownFolders.isEmpty ? .idle : .done }
+                if Task.isCancelled || error is CancellationError {
+                    showAI(.idle, run)
+                    // Cancel stopped the quiet search too: start it again, or the list of these folders would be lost.
+                    if run == aiRun, unknownFolders.isEmpty { findUnknownFolders(for: base) }
+                    return
+                }
+                showAI(.failed("Kipple couldn't look through your folders this time. \(kept) Try again in a moment."), run)
                 return
             }
             // The list on screen is what AI is asked about.
             setUnknownFolders(listed, reportDate: base.finishedAt)
             unknownPhase = .done
         }
-        if Task.isCancelled { aiPhase = .idle; return }
+        if Task.isCancelled { showAI(.idle, run); return }
         // Wallets, password managers, mail and messengers: AI never hears about those, not even their names.
         let candidates = listed.filter { PrivatePlaces.name(for: $0.url) == nil }
         guard !candidates.isEmpty else {
             let note = (!listed.isEmpty ? Self.aiOnlyPrivate : fullDiskAccess ? Self.aiNothingToAnalyze : Self.aiNothingWithoutAccess) + " " + kept
-            aiPhase = .done
+            showAI(.done, run)
             aiNote = note
             AccessibilityNotification.Announcement(note).post()
             return
@@ -1586,7 +1612,7 @@ final class AppModel {
         // use credits instead.
         if !free && aiUseOwnKey && loadOwnKey() == nil {
             loadOwnKeyHint()
-            aiPhase = .failed(Self.aiOwnKeyMissing)
+            showAI(.failed(Self.aiOwnKeyMissing), run)
             return
         }
 
@@ -1600,7 +1626,7 @@ final class AppModel {
             for await (index, digest) in group { described[index] = digest }
             return candidates.indices.compactMap { described[$0] }
         }
-        if Task.isCancelled { aiPhase = .idle; return }
+        if Task.isCancelled { showAI(.idle, run); return }
         // With the user's own key, the descriptions go straight to Anthropic and no credits are used (Pro was
         // checked above, on this Mac, like every Pro feature). Otherwise through the license server, with credits.
         // The free one needs no license: the server knows this Mac by its scrambled ID.
@@ -1614,7 +1640,7 @@ final class AppModel {
             rememberedKey = await license.rememberedKey()
         }
         if !free && ownKey == nil && rememberedKey == nil {
-            aiPhase = .failed(AIAnalysisError.notPro.errorDescription ?? "AI analysis needs Kipple Pro on this Mac.")
+            showAI(.failed(AIAnalysisError.notPro.errorDescription ?? "AI analysis needs Kipple Pro on this Mac."), run)
             return
         }
         let analyzer: any AIAnalyzing
@@ -1622,7 +1648,7 @@ final class AppModel {
 
         // 4. The answers. Once they're in, they're kept even if Cancel came in meanwhile: the analysis was paid for.
         aiAskingLevel = level
-        aiPhase = .asking
+        showAI(.asking, run)
         AccessibilityNotification.Announcement("Asking AI about \(digests.count) folder\(digests.count == 1 ? "" : "s").").post()
         let answer: AIAnalysisOutcome
         do {
@@ -1636,38 +1662,38 @@ final class AppModel {
             }
         } catch let error as AIAnalysisError {
             if free {
-                aiTask = nil
+                if run == aiRun { aiTask = nil }
                 // Used before (Kipple was reinstalled, say): the server remembers this Mac.
                 if case .freeUsed = error { aiFreeUsed = true }
-                if Task.isCancelled { aiPhase = .idle; return }
+                if Task.isCancelled { showAI(.idle, run); return }
                 if case .freeUsed = error, sheet == nil {
-                    aiPhase = .idle
+                    showAI(.idle, run)
                     needPro(Self.aiProReason) { [weak self] in self?.runAIAnalysis(level: level) }
                 } else {
-                    aiPhase = .failed(error.freeDescription)
+                    showAI(.failed(error.freeDescription), run)
                 }
                 return
             }
             if case .noCredits(let credits) = error {
                 // Not enough left for this level: nothing was charged. The sheet offers the ways on.
                 setAICredits(credits)
-                aiTask = nil
-                if Task.isCancelled { aiPhase = .idle; return }
+                if run == aiRun { aiTask = nil }
+                if Task.isCancelled { showAI(.idle, run); return }
                 if sheet == nil {
-                    aiPhase = .idle
+                    showAI(.idle, run)
                     sheet = .aiCredits(.outOfCredits(level))
                 } else {
-                    aiPhase = .failed(error.errorDescription ?? "There aren't enough AI credits left for this. Nothing was charged.")
+                    showAI(.failed(error.errorDescription ?? "There aren't enough AI credits left for this. Nothing was charged."), run)
                 }
                 return
             }
             if case .ownKeyInvalid = error { aiOwnKeyStatus = .failed(Self.ownKeyMessage(error)) }
-            if Task.isCancelled { aiPhase = .idle; return }
-            aiPhase = .failed(error.errorDescription ?? "AI analysis didn't work this time. Nothing was charged.")
+            if Task.isCancelled { showAI(.idle, run); return }
+            showAI(.failed(error.errorDescription ?? "AI analysis didn't work this time. Nothing was charged."), run)
             return
         } catch {
-            if Task.isCancelled || error is CancellationError { aiPhase = .idle; return }
-            aiPhase = .failed("AI analysis didn't work this time. \(kept) Try again in a moment.")
+            if Task.isCancelled || error is CancellationError { showAI(.idle, run); return }
+            showAI(.failed("AI analysis didn't work this time. \(kept) Try again in a moment."), run)
             return
         }
         if let credits = answer.credits { setAICredits(credits) }
@@ -1689,10 +1715,11 @@ final class AppModel {
         let findings = await Task.detached(priority: .userInitiated) {
             AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
         }.value
-        aiStore.save(record)
+        let saved = aiStore.save(record)
         applyAIFindings(findings, record: record)
-        aiPhase = .done
-        aiTask = nil
+        guard run == aiRun else { return }   // the next analysis is already on its way: its answers replace these
+        showAI(.done, run)
+        if run == aiRun { aiTask = nil }
 
         let named = findings.results.reduce(0) { $0 + $1.items.count }
         if named == 0 {
@@ -1705,6 +1732,8 @@ final class AppModel {
         let removable = result(id: AIFindings.reviewCulpritID)
         AccessibilityNotification.Announcement("AI analysis done."
             + (removable.map { " \($0.totalBytes.byteString) may be yours to remove." } ?? "")).post()
+        // Paid for, and gone with the next scan if the disk is too full to keep them: say so.
+        if !saved { aiNote = "Kipple couldn't save these answers, maybe because the disk is full. They stay until you scan again or quit." }
         if sheet == nil {
             aiFreeJustAnswered = free
             if removable != nil {
@@ -1712,6 +1741,9 @@ final class AppModel {
             } else if result(id: AIFindings.keepCulpritID) != nil {
                 sheet = .detail(AIFindings.keepCulpritID)
             }
+        } else if aiNote == nil {
+            // Another window is open: the answers wait in the list.
+            aiNote = "AI analysis is done. Its answers are in the list below."
         }
     }
 
@@ -1848,8 +1880,8 @@ final class AppModel {
         if !force, let checked = defaults.object(forKey: DefaultsKey.aiCreditsCheckedAt) as? Date,
            Date().timeIntervalSince(checked) < 86_400 { return }
         guard let key = await license.rememberedKey() else { return }
-        defaults.set(Date(), forKey: DefaultsKey.aiCreditsCheckedAt)
         if let status = try? await aiAnalyzer.status(key: key, machine: MachineID.hashed) {
+            defaults.set(Date(), forKey: DefaultsKey.aiCreditsCheckedAt)
             if let credits = status.credits { setAICredits(credits) }
             setAILevels(status.levels)
         }

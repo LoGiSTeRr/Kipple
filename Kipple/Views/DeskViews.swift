@@ -309,7 +309,8 @@ struct DeskBoard: View {
                     }
                     .transition(.opacity.combined(with: .offset(y: 6)))
                 case .ready where desk.files.isEmpty, .reading where desk.files.isEmpty:
-                    Text(phase == .reading ? "Opening \(folder.name)…" : "Nothing to sort in \(folder.name).")
+                    Text(phase == .reading ? "Opening \(folder.name)…"
+                         : tidy.plan(folder)?.isUnreadable == true ? "Kipple can't open \(folder.name)." : "Nothing to sort in \(folder.name).")
                         .font(.serif(20)).foregroundStyle(Paper.muted)
                 default:
                     EmptyView()
@@ -988,7 +989,9 @@ struct TidyHeader: View {
         switch phase {
         case .idle: return Text("Your ") + name + Text(", ready to read")
         case .reading: return Text("Reading your ") + name
-        case .ready: return Text("Your ") + name + Text(", ready to sort")
+        case .ready:
+            if tidy.plan(folder)?.isUnreadable == true { return Text("Kipple can't open your ") + name }
+            return Text("Your ") + name + Text(", ready to sort")
         case .applying: return Text("Putting away your ") + name
         case .done:
             // Free's first files: the folder itself isn't put away yet.
@@ -1001,6 +1004,8 @@ struct TidyHeader: View {
         }
     }
 
+    private static let unreadable = "macOS isn't letting Kipple read this folder. Turn on Full Disk Access in Settings, or pick another folder."
+
     private func status(_ phase: TidyPhase) -> String {
         guard tidy.settings != nil else { return "First, choose where sorted files go. You can change it later in Settings." }
         if tidy.tidyIsOff { return "Renaming and sorting are both off in Settings › Tidy, so there's nothing to suggest." }
@@ -1010,7 +1015,7 @@ struct TidyHeader: View {
                 return "This folder isn't there any more: it was moved or renamed, or its drive isn't connected."
             }
             if !FileManager.default.isReadableFile(atPath: folder.path) {
-                return "macOS isn't letting Kipple read this folder. Turn on Full Disk Access in Settings, or pick another folder."
+                return Self.unreadable
             }
         }
         switch phase {
@@ -1022,6 +1027,7 @@ struct TidyHeader: View {
             return "Reading \(p.currentName.isEmpty ? "files" : p.currentName) · \(p.completedJobs) of \(p.totalJobs)"
         case .ready:
             guard let plan = tidy.plan(folder) else { return "" }
+            if plan.isUnreadable { return Self.unreadable }
             let n = plan.changes.count
             guard n > 0 else { return "Everything here already has a clear name and a home." }
             let examples = plan.changes.filter(\.isRenamed).prefix(2).map(\.oldName)
