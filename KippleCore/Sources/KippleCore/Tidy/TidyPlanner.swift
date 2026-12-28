@@ -354,7 +354,9 @@ public struct TidyPlanner: Sendable {
             func enqueue(_ i: Int) {
                 let url = files[i]
                 group.addTask {
-                    let facts = await FileReader.readMedia(FileReader.facts(for: url))
+                    // Stopped while it waited: the file isn't opened, nobody will look at the result.
+                    let read = await BlockingWork.run { stopped in FileReader.facts(for: url, readContents: !stopped) }
+                    let facts = Task.isCancelled ? read : await FileReader.readMedia(read)
                     let item = Self.makeItem(for: facts, folder: folder, settings: settings, home: home, now: now)
                     progress?.completeJob(name: url.lastPathComponent)
                     return (i, item)

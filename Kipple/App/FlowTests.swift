@@ -25,11 +25,13 @@ enum FlowTests {
 
     private static var lines: [String] = []
     private static var failures = 0
+    private static let started = Date()
 
     private static func check(_ ok: Bool, _ what: String) {
         lines.append(ok ? "- ok: \(what)" : "- FAIL: \(what)")
         if !ok { failures += 1 }
-        ScreenshotRenderer.log((ok ? "ok: " : "FAIL: ") + what)
+        // With the time: if the run is cut off, the log says where it was stuck, and how long.
+        ScreenshotRenderer.log("\(Int(Date().timeIntervalSince(started))) s  \(ok ? "ok" : "FAIL"): \(what)")
     }
 
     /// Wait (up to a limit) for something the app does asynchronously.

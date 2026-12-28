@@ -1,6 +1,7 @@
 import Foundation
 import Darwin
 import CoreServices
+import os
 
 // MARK: - Disk
 
@@ -147,6 +148,36 @@ public enum FullDiskAccess {
         for probe in probes {
             let fd = open(home.appendingPathComponent(probe).path, O_RDONLY)
             if fd >= 0 { close(fd) }
+        }
+    }
+}
+
+// MARK: - Work that blocks
+
+/// Threads of their own for work that blocks for seconds, such as reading a scan with Vision. Swift has only as many
+/// worker threads as the Mac has cores, and Vision needs one of them to answer. Two folders read at once (or Stop, then
+/// Read again) could take them all: then nothing in the app moved anymore, not even a timer. Everything that reads
+/// files shares these.
+enum BlockingWork {
+    private static let queue: OperationQueue = {
+        let queue = OperationQueue()
+        queue.name = "app.kipple.reading"
+        queue.maxConcurrentOperationCount = max(2, ProcessInfo.processInfo.activeProcessorCount - 1)
+        return queue
+    }()
+
+    /// `work` hears whether the task was cancelled while it waited for its turn, so it can leave out the slow part.
+    static func run<T: Sendable>(_ work: @escaping @Sendable (_ isCancelled: Bool) -> T) async -> T {
+        let cancelled = OSAllocatedUnfairLock(initialState: false)
+        let quality: QualityOfService = Task.currentPriority > .utility ? .userInitiated : .utility
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                let operation = BlockOperation { continuation.resume(returning: work(cancelled.withLock { $0 })) }
+                operation.qualityOfService = quality
+                queue.addOperation(operation)
+            }
+        } onCancel: {
+            cancelled.withLock { $0 = true }
         }
     }
 }

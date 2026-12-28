@@ -536,6 +536,16 @@ enum PersonalPlaces {
             ("~/.gemini", "Your Gemini history and settings are in it.", true),
             ("~/.cursor", "Your Cursor history and settings are in it.", false),
             ("~/.cursor/projects", "Your Cursor history is in it.", true),
+            ("~/.cursor/worktrees", "Copies of your projects are in it, perhaps with changes you never committed.", true),
+            // Cursor has been called Grok Build since November 30, 2026, and its new window keeps chats here.
+            ("~/.grok", "Your Grok Build history and settings are in it.", true),
+            ("~/.copilot", "Your Copilot history and settings are in it.", true),
+            ("~/.openclaw", "Your OpenClaw history and settings are in it.", true),
+            ("~/.codeium", "Your Windsurf history and settings are in it.", true),
+            ("~/.devin", "Your Devin settings are in it.", true),
+            ("~/.continue", "Your Continue history and settings are in it.", true),
+            ("~/.local/share/opencode", "Your OpenCode history is in it.", true),
+            ("~/Library/Application Support/Zed/threads", "Your Zed history is in it.", true),
             ("~/.config", "The settings of many tools are in it.", false),
             ("~/Library/Application Support/Claude", "Your Claude history and settings are in it.", false),
             ("~/Library/Application Support/MobileSync", "Your iPhone and iPad backups are in it.", true),
@@ -548,7 +558,7 @@ enum PersonalPlaces {
             ("~/.dropbox", "Files Dropbox hasn't uploaded yet can be in it.", true),
             ("~/.pcloud", "Files pCloud hasn't uploaded yet can be in it.", true),
         ]
-        for editor in ["Code", "Code - Insiders", "Cursor", "Windsurf", "VSCodium"] {
+        for editor in ["Code", "Code - Insiders", "Cursor", "Grok Build", "Windsurf", "Devin", "VSCodium"] {
             out.append(("~/Library/Application Support/\(editor)/User", "Your settings and history of an editor are in it.", true))
         }
         return out

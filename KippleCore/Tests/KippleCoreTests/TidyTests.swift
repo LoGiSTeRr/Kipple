@@ -83,6 +83,42 @@ final class FileReaderTests: XCTestCase {
         XCTAssertTrue(facts.text.uppercased().contains("RECEIPT"), "OCR read: \(facts.text)")
     }
 
+    /// Found by the flow test: Stop, then Read again. The first round still held the worker threads Vision needed for the
+    /// second, and nothing in the app moved anymore. So: many rounds at once, one of them stopped, and all of them end.
+    func testManyFoldersAtOnceDontBlockEachOther() async throws {
+        let home = try TempHome()
+        let folder = home.path("Downloads")
+        for i in 0..<4 { try Fixture.image(at: folder.appendingPathComponent("IMG_40\(i).png"), text: "RECEIPT \(i)\nTOTAL PAID 18.50 EUR") }
+        let planner = TidyPlanner(settings: TidySettings(destination: .sameFolder, minimumAge: 0))
+        let stopped = Task { await planner.plan(folder: folder) }
+        stopped.cancel()
+        let done = expectation(description: "every round ended")
+        done.expectedFulfillmentCount = 4
+        for _ in 0..<4 {
+            Task {
+                let plan = await planner.plan(folder: folder)
+                XCTAssertEqual(plan.items.count, 4)
+                done.fulfill()
+            }
+        }
+        await fulfillment(of: [done], timeout: 180)
+        _ = await stopped.value
+        withExtendedLifetime(home) {}   // its folder goes when it does
+    }
+
+    /// Stopped before its turn: the work hears it and leaves out the slow part.
+    func testBlockingWorkHearsThatItWasStopped() async {
+        let task = Task {
+            while !Task.isCancelled { await Task.yield() }
+            return await BlockingWork.run { $0 }
+        }
+        task.cancel()
+        let heard = await task.value
+        XCTAssertTrue(heard)
+        let normal = await BlockingWork.run { $0 }
+        XCTAssertFalse(normal)
+    }
+
     func testReadsDownloadSource() throws {
         let home = try TempHome()
         let url = try home.makeFile("Downloads/x.pdf", bytes: 10)
