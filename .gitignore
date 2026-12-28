@@ -27,3 +27,8 @@ xcuserdata/
 *.p8
 *.cer
 .env
+
+# Secrets for running the server here
+.dev.vars*
+support-token
+*.env

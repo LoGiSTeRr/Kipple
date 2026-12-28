@@ -248,7 +248,7 @@ export async function revokeRefunded(refund, env, whop) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /// Best effort: tell Daniel something needs his hands. Never throws.
-async function alertFounder(env, subject, text) {
+export async function alertFounder(env, subject, text) {
   try { await resend(env, { to: env.FOUNDER_EMAIL, subject, text }); } catch {}
 }
 

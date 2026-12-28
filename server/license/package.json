@@ -4,11 +4,12 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "deploy": "wrangler deploy",
+    "deploy": "npx wrangler@4.172.1 deploy",
     "check": "node check.mjs",
-    "deploy:sandbox": "wrangler deploy --env sandbox",
+    "deploy:sandbox": "npx wrangler@4.172.1 deploy --env sandbox",
     "eval": "node ai-eval.mjs",
-    "connect-ai": "node connect-ai.mjs"
+    "connect-ai": "node connect-ai.mjs",
+    "credits": "node credits.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0"

@@ -49,7 +49,8 @@ one is, whether it comes back by itself, and whether it's safe to remove.
 - Never sent: file contents, anything from protected areas (Photos, Mail, Messages, Keychains…), the hardware ID
   itself.
 - With credits, the license server passes the descriptions to Anthropic's API (Claude) and returns the answers. It
-  stores only the license's credit ledger (credits used and bought, and which credit codes were redeemed). It
+  stores only the license's credit ledger (credits used and bought, which credit codes were redeemed, how many
+  analyses today, and the last 20 changes: when, Quick or Deep, how many credits). It
   never logs the descriptions or the answers.
 - With the user's own API key, the descriptions go from the Mac straight to Anthropic under the user's own
   Anthropic account; Kipple's server isn't involved and the key never leaves the Mac except to Anthropic.
@@ -107,6 +108,9 @@ Mac, and share the per-address rate limit. Amounts are whole credits (1 credit =
 `POST /v1/ai/analyze` `{ "key", "machine", "appVersion": "1.1.0", "level": "quick" | "deep", "digests": [FolderDigest] }`
 → `200 { "ok": true, "verdicts": [Verdict], "credits": Credits, "charged": 1, "model": "claude-haiku-5-5" }`
 
+`POST /v1/ai/cancel` `{ "key", "machine", "request": "<the id sent with analyze>" }`
+→ `200 { "ok": true, "returned": 0, "credits": Credits }`
+
 `POST /v1/ai/redeem` `{ "key", "machine", "code": "<credits pack license key>" }`
 → `200 { "ok": true, "added": 300, "credits": Credits }`
 
@@ -158,10 +162,12 @@ charged), `502 upstream` (Whop or Anthropic failed; nothing charged), `503 not_c
 
 - Checks the key like `/v1/activate` (Whop membership of Kipple's product, valid status) **and** that `machine` is
   one of the Macs bound to it (`not_this_mac` otherwise). It never binds a new Mac.
-- Ledger: KV key `ai:ledger:<membership id>` = `{ "spent": n, "purchased": n }` in `env.AI_USAGE` if bound, else
-  `env.SENT`; no expiry. `included = AI_INCLUDED_CREDITS (default 300) × seats` (1 seat, or FAMILY_SEATS on a
-  family plan). An analysis **reserves** its level's `reserve` before Claude is asked (spent += reserve), then
-  settles to the real charge, or gives everything back on any failure or refusal. Real charge = ceil(cost in
+- Ledger: a Durable Object per license (`env.AI_LEDGER`, class `AILedger` in `ledger.js`), which handles one request
+  at a time; no expiry. `included = AI_INCLUDED_CREDITS (default 300) × seats` (1 seat, or FAMILY_SEATS on a
+  family plan). An analysis **holds** its level's `reserve` before Claude is asked, then settles to the
+  real charge, or lets go on any failure or refusal. A hold lets go by itself after 5 minutes. When the app never got
+  an answer (cancelled, offline, asleep), it calls `/v1/ai/cancel` with the `request` id it made up: the hold goes at
+  once, or a price already paid is given back (at most 3 times in the last 20 changes). Real charge = ceil(cost in
   cents) from `message.usage` (input, output, cache write, cache read tokens) × the answering model's list price
   (`message.model`, which can be the refusal-fallback model; an unknown model is priced as the most expensive known
   one), at least 1, never above `reserve`.
@@ -171,14 +177,16 @@ charged), `502 upstream` (Whop or Anthropic failed; nothing charged), `503 not_c
 - Credit packs: a separate Whop product (`WHOP_CREDITS_PRODUCT_ID`) with license keys on, $5 for
   `AI_PACK_CREDITS` (default 300). The buyer gets the pack's key by email (keymail.js, its own wording, with a
   `kipple://redeem?code=…` link) and redeems it in the app. Redeem checks the code is a valid membership of the
-  credits product, marks it used in KV (`ai:code:<pack membership id>` = the license's membership id) and adds the
+  credits product, claims it for this license (a Durable Object per pack) and adds the
   pack's credits to the license's ledger. A refunded pack (membership no longer valid) can't be redeemed; one
   already redeemed stays redeemed (support handles refunds by hand).
 - Details settled in code: when `usage.iterations` is present (a refusal fallback answered), every attempt is
   charged at its own model's price; an answer without usage is charged the full reserve. The ledger also lists
-  the redeemed pack codes, so a half-finished redeem completes on retry. A fully refunded pack is cancelled by the
+  the redeemed pack codes, so a half-finished redeem completes on retry. Folders Claude left out are asked about once
+  more, and a list it declines is asked again in two halves; the charge is for all of it together, never above the
+  reserve. What's still missing is named in `missing`. A fully refunded pack is cancelled by the
   refund webhook (like Pro), so it can't be redeemed afterwards. Every analysis that reaches Claude counts toward
-  the daily cap, refusals included (they can cost money); the cap is checked after the credit check.
+  the daily cap, refusals included (they can cost money); the cap is checked after the credit check. An analysis that failed on our side gives its try back.
 - Prompt and schema: one copy, `KippleCore/Sources/KippleCore/Resources/AIPrompt.json` (system prompt, verdict
   schema, version), shared by the server and the app's own-key mode. `scripts/build-ai-prompt.sh` copies it to
   `server/license/ai-prompt.json`; CI fails if the copy is out of date (like `site/culprits.js`).

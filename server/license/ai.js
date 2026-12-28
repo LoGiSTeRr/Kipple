@@ -2,27 +2,39 @@
 // is and whether it comes back by itself. The contract (shapes, limits, safety rules, credits) is docs/ai-analysis.md.
 //
 // POST /v1/ai/credits { key, machine }                                 -> { ok, credits, levels }
-// POST /v1/ai/analyze { key, machine, appVersion, level, digests }     -> { ok, verdicts, credits, charged, model }
+// POST /v1/ai/analyze { key, machine, appVersion, level, request, digests } -> { ok, verdicts, credits, charged, model }
+// POST /v1/ai/cancel  { key, machine, request }                        -> { ok, returned, credits }
 // POST /v1/ai/redeem  { key, machine, code }                           -> { ok, added, credits }
 // POST /v1/ai/quota   gone (the monthly count before credits): 410
 //
-// Only for a valid Pro key that is already bound to this Mac (this never binds one). Analyses are paid with AI
-// credits (1 credit = $0.01 of Anthropic list price). Each license has a ledger in KV, `ai:ledger:<membership id>`
-// = { spent, purchased, codes } with no expiry; it holds AI_INCLUDED_CREDITS per seat for free. An analysis
-// reserves its level's `reserve` before Claude is asked, then settles to what Claude really used (tokens × the
-// answering model's list price, rounded up, at least 1, never above the reserve), or gives it all back on any
-// failure or refusal. So a failed analysis costs nothing, and two presses at once can't both spend the same
-// credits (as far as KV allows: see the note at reserveCredits).
+// POST /v1/ai/support { key, add? }  with "Authorization: Bearer <AI_SUPPORT_TOKEN>"  -> { ok, state }  (credits.mjs)
 //
-// Needs ANTHROPIC_API_KEY (secret). Optional vars: AI_INCLUDED_CREDITS, AI_PACK_CREDITS, AI_DAILY_LIMIT, the level
-// settings (AI_QUICK_MODEL, AI_QUICK_EFFORT, AI_QUICK_ESTIMATE, AI_QUICK_RESERVE, and the same for DEEP),
-// WHOP_CREDITS_PRODUCT_ID (credit packs; redeem answers not_configured without it), and an AI_USAGE KV namespace
-// (the SENT namespace is used without it). Never logs the descriptions or the answers: Cloudflare keeps the logs.
+// Only for a valid Pro key that is already bound to this Mac (this never binds one). Analyses are paid with AI
+// credits (1 credit = $0.01 of Anthropic list price); every license gets AI_INCLUDED_CREDITS per seat for free. The
+// credits live in a Durable Object per license (ledger.js): an analysis holds its level's `reserve` before Claude is
+// asked, then pays what Claude really used (tokens x the answering model's list price, rounded up, at least 1, never
+// above the reserve), or nothing when there's no answer, or when the app hung up before it came. A hold nobody
+// comes back for lets go by itself. When an answer got lost on its way, the app says so with `cancel` and the
+// `request` id it had made up for it.
+//
+// Folders Claude leaves out (or that didn't fit into its answer) are asked about once more. When it declines the
+// whole list, both halves are asked on their own, so one odd name can't cost the user every answer. What's still
+// missing is named in `missing`.
+//
+// Needs ANTHROPIC_API_KEY (secret) and the AI_LEDGER Durable Object binding. Optional vars: AI_INCLUDED_CREDITS,
+// AI_PACK_CREDITS, AI_DAILY_LIMIT, AI_DAILY_BUDGET (dollars a day for everyone together; then 429 until tomorrow),
+// AI_PAUSED ("1" switches only the AI off: 429), the level settings (AI_QUICK_MODEL, AI_QUICK_EFFORT,
+// AI_QUICK_ESTIMATE, AI_QUICK_RESERVE, and the same for DEEP), WHOP_CREDITS_PRODUCT_ID (credit packs; redeem answers
+// not_configured without it) and AI_SUPPORT_TOKEN (secret; without it there is no support route). Trouble with
+// Anthropic (key, balance, limits, the daily budget) is mailed to FOUNDER_EMAIL, at most once in six hours each.
+// Never logs the descriptions or the answers: Cloudflare keeps the logs.
 
 import Anthropic from "@anthropic-ai/sdk";
 // The one prompt, shared with the app's own-key mode. Edit KippleCore/Sources/KippleCore/Resources/AIPrompt.json
 // and run scripts/build-ai-prompt.sh; never edit this copy.
 import PROMPT from "./ai-prompt.json" with { type: "json" };
+import { TODAY, codeLedger, ledger, licenseLedger } from "./ledger.js";
+import { alertFounder } from "./keymail.js";
 
 export { PROMPT };
 export const SYSTEM_PROMPT = PROMPT.system;
@@ -30,9 +42,11 @@ export const VERDICTS_SCHEMA = PROMPT.schema;
 export const FALLBACK_BETA = PROMPT.request.fallbackBeta; // gates `fallbacks: "default"`
 const MAX_TOKENS = PROMPT.request.maxTokens; // thinking and the answer together; 20 verdicts need about 5,000
 const MAX_BODY_BYTES = 64 * 1024;
-// The app waits 150 s. Give up a little before that, so the reservation is always given back while it's listening.
+// The app waits 150 s. Give up a little before that, so it always hears how it went.
 const DEADLINE_MS = 140_000;
-const DAY_TTL_S = 60 * 60 * 24 * 2; // a day's count outlives its day, then goes away by itself
+// Asking a second time only makes sense with enough of that left for a whole answer.
+const SECOND_ASK_MS = 40_000;
+const ALERT_EVERY_MS = 6 * 60 * 60 * 1000;
 
 export const LIMITS = {
   digests: 20, path: 300, groupPattern: 100, types: 8, ext: 16, samples: 8, sample: 80, markers: 12, marker: 80,
@@ -45,6 +59,7 @@ const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 export const DEFAULT_INCLUDED_CREDITS = 300;
 export const DEFAULT_PACK_CREDITS = 300;
 export const DEFAULT_DAILY_LIMIT = 30;
+export const DEFAULT_DAILY_BUDGET = 25; // dollars, all licenses together
 export const MAX_RESERVE = 1000; // a reserve above $10 for one analysis is a typo, not a setting
 
 // ---- Levels ----
@@ -119,17 +134,40 @@ export function makeClient(env) {
 /// Claude's answer, checked again: only ids that were asked about, once each, known verdicts and confidences,
 /// every text within its limit. Throws when there's nothing usable (that's a failure, not an analysis).
 export function readVerdicts(message, ids) {
-  const text = [...(message.content ?? [])].reverse().find((block) => block.type === "text")?.text;
-  const answer = JSON.parse(text ?? "");
+  const text = [...(message.content ?? [])].reverse().find((block) => block.type === "text")?.text ?? "";
   const asked = new Set(ids);
   const byId = new Map();
-  for (const raw of Array.isArray(answer?.verdicts) ? answer.verdicts : []) {
+  for (const raw of rawVerdicts(text)) {
     const verdict = cleanVerdict(raw);
     if (verdict && asked.has(verdict.id) && !byId.has(verdict.id)) byId.set(verdict.id, verdict);
   }
   const verdicts = ids.filter((id) => byId.has(id)).map((id) => byId.get(id));
   if (!verdicts.length) throw new Error("no usable verdicts");
   return verdicts;
+}
+
+/// The verdict objects in an answer. One that was cut off in the middle still counts for the verdicts it finished.
+function rawVerdicts(text) {
+  try {
+    const answer = JSON.parse(text);
+    return Array.isArray(answer?.verdicts) ? answer.verdicts : [];
+  } catch { /* cut off: read it object by object */ }
+  const out = [];
+  const list = /"verdicts"\s*:\s*\[/.exec(text);
+  if (!list) return out;
+  let depth = 0, start = -1, quoted = false;
+  for (let i = list.index + list[0].length; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === "\\") i++;
+      else if (ch === '"') quoted = false;
+    } else if (ch === '"') quoted = true;
+    else if (ch === "{") { if (depth++ === 0) start = i; }
+    else if (ch === "}" && depth > 0 && --depth === 0) {
+      try { out.push(JSON.parse(text.slice(start, i + 1))); } catch { /* not one */ }
+    } else if (ch === "]" && depth === 0) break;
+  }
+  return out;
 }
 
 function cleanVerdict(raw) {
@@ -157,6 +195,7 @@ function clamp(text, limit) {
 // are 1.25× input for the 5-minute cache (what Kipple asks for) and 2× for the 1-hour one; cache reads as listed.
 // The Opus 5 and Opus 4.8 rows are there because they are where Opus 5.5's refusal fallback can answer.
 export const PRICES = {
+  "claude-opus-5-6": { input: 4, output: 20, write5m: 5, write1h: 8, read: 0.2 },
   "claude-opus-5-5": { input: 4, output: 20, write5m: 5, write1h: 8, read: 0.2 },
   "claude-opus-5": { input: 5, output: 25, write5m: 6.25, write1h: 10, read: 0.5 },
   "claude-opus-4-8": { input: 5, output: 25, write5m: 6.25, write1h: 10, read: 0.5 },
@@ -202,11 +241,13 @@ export function costCents(message, requestedModel) {
   return total / UNITS_PER_CENT;
 }
 
-/// The credits an answer costs: its cost rounded up to whole cents, at least 1, never above the reservation. An
-/// answer without usage (never seen; it would be Anthropic's mistake) costs the reservation the user agreed to.
-export function chargeFor(message, level) {
-  const cents = costCents(message, level.model);
-  if (cents === null) return level.reserve;
+/// The credits an analysis costs (one answer, or all of them when Claude was asked again): its cost rounded up to
+/// whole cents, at least 1, never above the reservation. An answer without usage (never seen; it would be
+/// Anthropic's mistake) costs the reservation the user agreed to.
+export function chargeFor(answers, level) {
+  const costs = [answers].flat().map((message) => costCents(message, level.model));
+  if (costs.includes(null)) return level.reserve;
+  const cents = costs.reduce((sum, c) => sum + c, 0);
   return Math.min(level.reserve, Math.max(1, Math.ceil(cents)));
 }
 
@@ -218,6 +259,7 @@ const isCount = (v) => Number.isSafeInteger(v) && v >= 0;
 const isDay = (v) => absent(v) || (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v));
 const isList = (v, max, ok) => absent(v) || (Array.isArray(v) && v.length <= max && v.every(ok));
 const KEY_PATTERN = /^[A-Za-z0-9_-]{6,128}$/;
+const REQUEST_PATTERN = /^[A-Za-z0-9-]{16,64}$/; // a UUID the app makes up
 
 /// One FolderDigest, rebuilt from the fields the contract allows (nothing else ever reaches Claude), or null.
 export function cleanDigest(d) {
@@ -231,15 +273,17 @@ export function cleanDigest(d) {
   if (!isList(d.types, LIMITS.types, typeOK)) return null;
   if (!isDay(d.newest) || !isDay(d.oldest)) return null;
   if (!isList(d.samples, LIMITS.samples, (s) => isText(s, LIMITS.sample, 1))) return null;
-  if (!isList(d.markers, LIMITS.markers, (m) => isText(m, LIMITS.marker, 1) && /^(\.\.\/){0,3}[^/]+$/.test(m))) return null;
-  if (!absent(d.inCloud) && typeof d.inCloud !== "boolean") return null;
+  if (!isList(d.markers, LIMITS.markers, (m) => isText(m, 1024, 1) && /^(\.\.\/){0,3}[^/]+$/.test(m))) return null;
+  if (![d.inCloud, d.partial, d.holdsLibrary].every((v) => absent(v) || typeof v === "boolean")) return null;
   return {
     id: d.id, path: d.path, kind: d.kind,
     ...(d.kind === "group" ? { groupPattern: d.groupPattern, memberCount: d.memberCount } : {}),
     bytes: d.bytes, fileCount: d.fileCount, folderCount: d.folderCount,
     types: (d.types ?? []).map(({ ext, share, count }) => ({ ext, share, count })),
     newest: d.newest ?? null, oldest: d.oldest ?? null,
-    samples: d.samples ?? [], markers: d.markers ?? [], inCloud: d.inCloud ?? false,
+    // A project file with a very long name is left out, never a reason to refuse the whole request.
+    samples: d.samples ?? [], markers: (d.markers ?? []).filter((m) => m.length <= LIMITS.marker), inCloud: d.inCloud ?? false,
+    ...(d.partial ? { partial: true } : {}), ...(d.holdsLibrary ? { holdsLibrary: true } : {}),
   };
 }
 
@@ -257,13 +301,15 @@ async function readBody(request, route) {
     const code = typeof body.code === "string" ? body.code.trim() : "";
     return KEY_PATTERN.test(code) ? { key, machine, code } : null;
   }
+  if (route === "cancel") return isText(body.request, 64) && REQUEST_PATTERN.test(body.request) ? { key, machine, request: body.request } : null;
   if (route !== "analyze") return { key, machine };
+  if (!absent(body.request) && !(isText(body.request, 64) && REQUEST_PATTERN.test(body.request))) return null;
   if (!absent(body.appVersion) && !isText(body.appVersion, LIMITS.appVersion)) return null;
   if (!DEFAULT_LEVELS.some((l) => l.id === body.level)) return null;
   if (!Array.isArray(body.digests) || body.digests.length < 1 || body.digests.length > LIMITS.digests) return null;
   const digests = body.digests.map(cleanDigest);
   if (digests.some((d) => !d) || new Set(digests.map((d) => d.id)).size !== digests.length) return null;
-  return { key, machine, level: body.level, digests };
+  return { key, machine, level: body.level, digests, request: body.request ?? crypto.randomUUID() };
 }
 
 // ---- Credits ----
@@ -277,69 +323,40 @@ function setting(env, name, fallback, min) {
 export const includedPerSeat = (env) => setting(env, "AI_INCLUDED_CREDITS", DEFAULT_INCLUDED_CREDITS, 0);
 export const packCredits = (env) => setting(env, "AI_PACK_CREDITS", DEFAULT_PACK_CREDITS, 1);
 export const dailyLimit = (env) => setting(env, "AI_DAILY_LIMIT", DEFAULT_DAILY_LIMIT, 0);
+export const dailyBudgetCents = (env) => setting(env, "AI_DAILY_BUDGET", DEFAULT_DAILY_BUDGET, 0) * 100;
 
-export const ledgerKey = (membershipId) => `ai:ledger:${membershipId}`;
-export const codeKey = (packMembershipId) => `ai:code:${packMembershipId}`;
-export const dayKey = (membershipId, now) => `ai:day:${membershipId}:${now.toISOString().slice(0, 10)}`;
+const dateOf = (now) => now.toISOString().slice(0, 10);
 
-/// A license's ledger: credits spent (reservations included) and bought, and the credit packs redeemed for it.
-/// Missing or unreadable parts read as nothing, so support can write `{"spent":0,"purchased":500}` by hand.
-async function readLedger(kv, membershipId) {
-  let raw = null;
-  const text = await kv.get(ledgerKey(membershipId));
-  try { raw = text ? JSON.parse(text) : null; } catch { raw = null; }
-  return {
-    spent: tokens(raw?.spent), purchased: tokens(raw?.purchased),
-    codes: Array.isArray(raw?.codes) ? raw.codes.filter((c) => typeof c === "string") : [],
-  };
-}
-
-function writeLedger(kv, membershipId, ledger) {
-  return kv.put(ledgerKey(membershipId), JSON.stringify(ledger)); // no expiry: credits don't run out with time
-}
-
-function creditsOf(ledger, included) {
-  const { purchased, spent } = ledger;
-  return { included, purchased, spent, remaining: Math.max(0, included + purchased - spent) };
-}
-
-async function readCount(kv, key) {
-  const n = Number(await kv.get(key));
-  return Number.isSafeInteger(n) && n > 0 ? n : 0;
-}
-
-/// Read, change, write: KV has no transactions, and its writes can take a while to show up in other places. Two
-/// analyses started at the same moment (or from two Macs on a family key) could both pass the balance check;
-/// the daily limit and the per-address limit bound what that can cost. Each step reads the ledger fresh, so a
-/// settle never undoes a redeem that happened in between.
-async function adjustSpent(kv, membershipId, delta) {
-  const ledger = await readLedger(kv, membershipId);
-  ledger.spent = Math.max(0, ledger.spent + delta);
-  await writeLedger(kv, membershipId, ledger);
-  return ledger;
+/// What the app shows. Credits on hold for an analysis that's still running aren't free, but aren't spent either.
+function creditsOf(state, included) {
+  const { purchased, spent, held = 0 } = state;
+  return { included, purchased, spent, remaining: Math.max(0, included + purchased - spent - held) };
 }
 
 // ---- Handler ----
 
 /// `license` is the license server's own key check:
 /// { findMembership(key, env, product?), machinesOf(membership), seatsFor(membership, env), validStatuses }.
-export async function handleAI(pathname, request, env, license) {
+export async function handleAI(pathname, request, env, license, ctx) {
   const note = {}; // what the log line may say besides the status: counts and error classes, never content
-  const response = await answer(pathname, request, env, license, note);
+  // Kept alive when the app hangs up, so an analysis that's nearly done can still tidy up after itself.
+  const work = answer(pathname, request, env, license, note, ctx);
+  ctx?.waitUntil?.(work.catch(() => {}));
+  const response = await work;
   console.log(JSON.stringify({ message: "ai", route: pathname, status: response.status, ...note }));
   return response;
 }
 
-const ROUTES = { "/v1/ai/credits": "credits", "/v1/ai/analyze": "analyze", "/v1/ai/redeem": "redeem" };
+const ROUTES = { "/v1/ai/credits": "credits", "/v1/ai/analyze": "analyze", "/v1/ai/redeem": "redeem", "/v1/ai/cancel": "cancel" };
 
-async function answer(pathname, request, env, license, note) {
+async function answer(pathname, request, env, license, note, ctx) {
   if (pathname === "/v1/ai/quota") return reply({ ok: false, reason: "gone" }, 410); // the app before credits
+  if (pathname === "/v1/ai/support" && env.AI_SUPPORT_TOKEN) return support(request, env, license);
   const route = ROUTES[pathname];
   if (!route) return reply({ ok: false, reason: "not_found" }, 404);
   const body = await readBody(request, route);
   if (!body) return reply({ ok: false, reason: "bad_request" }, 400);
-  const kv = env.AI_USAGE ?? env.SENT;
-  if (!env.ANTHROPIC_API_KEY || !env.WHOP_API_KEY || !env.WHOP_PRODUCT_ID || !kv
+  if (!env.ANTHROPIC_API_KEY || !env.WHOP_API_KEY || !env.WHOP_PRODUCT_ID || !env.AI_LEDGER
     || (route === "redeem" && !env.WHOP_CREDITS_PRODUCT_ID)) {
     return reply({ ok: false, reason: "not_configured" }, 503);
   }
@@ -358,95 +375,185 @@ async function answer(pathname, request, env, license, note) {
   const levels = levelsOf(env);
   if (route === "credits") {
     try {
-      const ledger = await readLedger(kv, membership.id);
-      return reply({ ok: true, credits: creditsOf(ledger, included), levels: levels.map(publicLevel) }, 200);
+      const { state } = await ledger(env, licenseLedger(membership.id), "read");
+      return reply({ ok: true, credits: creditsOf(state, included), levels: levels.map(publicLevel) }, 200);
     } catch {
       return reply({ ok: false, reason: "upstream" }, 502);
     }
   }
-  if (route === "redeem") return redeem(body.code, membership, included, env, kv, license, note);
-  return analyze(body, membership, included, levels, env, kv, note);
+  if (route === "cancel") {
+    try {
+      const { returned, state } = await ledger(env, licenseLedger(membership.id), "cancel", { id: body.request });
+      note.returned = returned;
+      return reply({ ok: true, returned, credits: creditsOf(state, included) }, 200);
+    } catch {
+      return reply({ ok: false, reason: "upstream" }, 502);
+    }
+  }
+  if (route === "redeem") return redeem(body.code, membership, included, env, license, note);
+  return analyze(body, membership, included, levels, env, note, ctx, request.signal);
 }
 
-async function analyze(body, membership, included, levels, env, kv, note) {
+async function analyze(body, membership, included, levels, env, note, ctx, connection) {
   const level = levels.find((l) => l.id === body.level);
   note.level = level.id;
-  const now = new Date();
-  const today = dayKey(membership.id, now);
-  let reserved;
-  try {
-    const ledger = await readLedger(kv, membership.id);
-    const credits = creditsOf(ledger, included);
-    if (credits.remaining < level.reserve) {
-      return reply({ ok: false, reason: "no_credits", credits, levels: levels.map(publicLevel) }, 402);
-    }
-    const used = await readCount(kv, today);
-    if (used >= dailyLimit(env)) return reply({ ok: false, reason: "slow_down" }, 429);
-    // The day's count first: if the reservation then fails, the user loses one try today, never credits. Every
-    // analysis that reaches Claude counts, failed ones too (a refusal can cost the owner money).
-    await kv.put(today, String(used + 1), { expirationTtl: DAY_TTL_S });
-    reserved = await adjustSpent(kv, membership.id, level.reserve);
-  } catch {
-    return reply({ ok: false, reason: "upstream" }, 502); // KV trouble, before Claude was asked
-  }
-  note.reserved = level.reserve;
   note.digests = body.digests.length;
-
-  const result = await consult(body.digests, level, env, now, note);
-  if (!result.ok) {
-    try {
-      await adjustSpent(kv, membership.id, -level.reserve);
-    } catch {
-      note.refund = "failed"; // KV trouble: the user loses this reservation, which beats an error page
-    }
-    return reply({ ok: false, reason: result.reason }, result.reason === "refused" ? 422 : 502);
+  if (["1", "true", "yes", "on"].includes(String(env.AI_PAUSED ?? "").trim().toLowerCase())) {
+    note.paused = true;
+    return reply({ ok: false, reason: "slow_down" }, 429);
   }
-
-  let charged = chargeFor(result.message, level);
-  let ledger;
+  const now = new Date();
+  const mine = licenseLedger(membership.id);
+  const hold = body.request;
+  let held;
   try {
-    ledger = await adjustSpent(kv, membership.id, charged - level.reserve);
+    const { state: today } = await ledger(env, TODAY, "read");
+    if (today.day?.date === dateOf(now) && (today.cents ?? 0) >= dailyBudgetCents(env)) {
+      note.budget = "used up";
+      later(ctx, alertOnce(env, "budget"));
+      return reply({ ok: false, reason: "slow_down" }, 429);
+    }
+    held = await ledger(env, mine, "hold", { id: hold, credits: level.reserve, included, limit: dailyLimit(env), date: dateOf(now) });
   } catch {
-    // KV trouble after a good answer: the user has the verdicts, and the whole reservation stays spent.
-    note.settle = "failed";
-    [ledger, charged] = [reserved, level.reserve];
+    return reply({ ok: false, reason: "upstream" }, 502); // before Claude was asked
   }
+  if (held.refused === "no_credits") {
+    return reply({ ok: false, reason: "no_credits", credits: creditsOf(held.state, included), levels: levels.map(publicLevel) }, 402);
+  }
+  if (held.refused === "cancelled") return reply({ ok: false, reason: "cancelled" }, 409);
+  if (held.refused) return reply({ ok: false, reason: "slow_down" }, 429);
+  note.reserved = level.reserve;
+
+  const result = await consult(body.digests, level, env, now, note, connection);
+  // The app is gone (cancelled, asleep, offline): nobody gets an answer, so nobody pays for one.
+  const gone = Boolean(connection?.aborted);
+  if (gone) note.gone = true;
+  // An analysis that was stopped cost Anthropic money too, how much nobody says: about the usual.
+  const cents = result.answers.reduce((sum, message) => sum + (costCents(message, level.model) ?? level.reserve), 0)
+    + (result.stopped ? level.estimate : 0);
+  if (cents > 0) later(ctx, ledger(env, TODAY, "cost", { date: dateOf(now), cents }));
+  if (result.trouble) later(ctx, alertOnce(env, result.trouble));
+
+  if (gone || !result.verdicts.length) {
+    const refused = result.reason === "refused";
+    // If this can't be stored, the hold lets go by itself in a few minutes.
+    try { await ledger(env, mine, "release", { id: hold, countsAsTry: gone || refused }); } catch { note.release = "failed"; }
+    return reply({ ok: false, reason: refused ? "refused" : "upstream" }, refused ? 422 : 502);
+  }
+
+  let charged, state;
+  try {
+    ({ charged, state } = await ledger(env, mine, "settle", { id: hold, credits: chargeFor(result.answers, level), what: level.id }));
+  } catch {
+    // The user has the answers and pays nothing: the hold lets go by itself.
+    note.settle = "failed";
+    [charged, state] = [0, { ...held.state, held: held.state.held - level.reserve }];
+  }
+  const answered = new Set(result.verdicts.map((v) => v.id));
+  const missing = body.digests.map((d) => d.id).filter((id) => !answered.has(id));
   note.charged = charged;
   note.verdicts = result.verdicts.length;
-  return reply({ ok: true, verdicts: result.verdicts, credits: creditsOf(ledger, included), charged, model: result.model }, 200);
+  if (missing.length) note.missing = missing.length;
+  return reply({
+    ok: true, verdicts: result.verdicts, credits: creditsOf(state, included), charged, model: result.model,
+    ...(missing.length ? { missing } : {}),
+  }, 200);
 }
 
-/// Ask Claude. { ok, verdicts, model, message }, or { ok: false, reason: "refused" | "upstream" }.
-async function consult(digests, level, env, now, note) {
-  let message;
-  try {
-    message = await makeClient(env).beta.messages.create(buildRequest(digests, level, now), { signal: AbortSignal.timeout(DEADLINE_MS) });
-  } catch (error) {
-    // Status and error class only: an API error message could quote the request.
-    note.anthropicStatus = error instanceof Anthropic.APIError ? error.status ?? null : null;
-    note.error = error?.constructor?.name ?? "Error";
-    return { ok: false, reason: "upstream" };
+/// Ask Claude, and once more for what it left out. { verdicts, answers (every message, for the price), model }, and
+/// when there are no verdicts `reason` ("refused" or "upstream"); `trouble` names what Daniel should hear about.
+async function consult(digests, level, env, now, note, connection) {
+  const client = makeClient(env);
+  const deadline = Date.now() + DEADLINE_MS;
+  const found = new Map();
+  const answers = [];
+  let trouble = null;
+  let stopped = false;
+  note.asked = 0;
+
+  async function ask(list) {
+    note.asked += 1;
+    let message;
+    try {
+      message = await client.beta.messages.create(buildRequest(list, level, now),
+        { signal: AbortSignal.any([AbortSignal.timeout(Math.max(1000, deadline - Date.now())), connection].filter(Boolean)) });
+    } catch (error) {
+      if (connection?.aborted) { stopped = true; return "failed"; }
+      // Status and error class only: an API error message could quote the request.
+      note.anthropicStatus = error instanceof Anthropic.APIError ? error.status ?? null : null;
+      note.error = error?.constructor?.name ?? "Error";
+      trouble = troubleOf(error) ?? trouble;
+      return "failed";
+    }
+    answers.push(message);
+    note.stopReason = message.stop_reason ?? null;
+    note.model = message.model ?? null;
+    // A decline (after the fallback model declined too, where there is one) has no answer to read, or only part.
+    if (message.stop_reason === "refusal") {
+      note.category = message.stop_details?.category ?? null;
+      return "refused";
+    }
+    // Claude couldn't keep to the format: whatever text there is doesn't count. Asking again usually works.
+    if (message.stop_reason === "schema_enforcement_failed") return "unusable";
+    try {
+      for (const v of readVerdicts(message, list.map((d) => d.id))) found.set(v.id, v);
+      return "answered";
+    } catch {
+      return "unusable";
+    }
   }
-  note.stopReason = message.stop_reason ?? null;
-  note.model = message.model ?? null;
-  // A decline (after the fallback model declined too, where there is one) has no answer to read, or only part of one.
-  if (message.stop_reason === "refusal") {
-    note.category = message.stop_details?.category ?? null;
-    return { ok: false, reason: "refused" };
+
+  let outcome = await ask(digests);
+  const again = !connection?.aborted && deadline - Date.now() > SECOND_ASK_MS;
+  if (again && outcome === "refused" && digests.length > 1) {
+    const middle = Math.ceil(digests.length / 2);
+    const halves = await Promise.all([ask(digests.slice(0, middle)), ask(digests.slice(middle))]);
+    outcome = halves.find((h) => h !== "refused") ?? "refused";
+  } else if (again && (outcome === "answered" || outcome === "unusable")) {
+    const missing = digests.filter((d) => !found.has(d.id));
+    if (missing.length) await ask(missing);
   }
-  try {
-    return { ok: true, verdicts: readVerdicts(message, digests.map((d) => d.id)), model: message.model || level.model, message };
-  } catch {
-    return { ok: false, reason: "upstream" };
-  }
+  const verdicts = digests.filter((d) => found.has(d.id)).map((d) => found.get(d.id));
+  return {
+    verdicts, answers, trouble, stopped, model: answers.at(-1)?.model || level.model,
+    ...(verdicts.length ? {} : { reason: outcome === "refused" ? "refused" : "upstream" }),
+  };
 }
 
-/// A credit pack's code is the license key of a membership of WHOP_CREDITS_PRODUCT_ID. It's marked as redeemed
-/// for this license (`ai:code:<pack membership id>` = the license's membership id) before its credits are added,
-/// and the ledger remembers the packs it got, so a retry after a failure in between adds them once.
-/// Caveat: KV is eventually consistent, so two redeems of one code for two licenses within the same few seconds,
-/// from different Cloudflare locations, could both see it unused. Support can see both in KV and fix it by hand.
-async function redeem(code, membership, included, env, kv, license, note) {
+// ---- Telling Daniel ----
+
+/// What went wrong with Anthropic, when it's something only the owner can fix.
+function troubleOf(error) {
+  const status = error instanceof Anthropic.APIError ? error.status : null;
+  if (status === 401 || status === 403) return "key";
+  if (status === 402 || (status === 400 && /credit balance|billing/i.test(String(error.message)))) return "balance";
+  if (status === 429) return "limit";
+  return status === 400 || status === 404 ? "request" : null;
+}
+
+const ALERTS = {
+  key: ["Kipple's AI is down: Anthropic refuses the key", "Anthropic doesn't accept Kipple's API key any more. Make a new one on platform.claude.com, then run `npm run connect-ai` in server/license."],
+  balance: ["Kipple's AI is down: the Anthropic balance is empty", "Anthropic says there's no credit left. Add some on platform.claude.com (Billing), and look at the monthly limit there."],
+  limit: ["Kipple's AI is at Anthropic's limit", "Anthropic is slowing Kipple down: too many analyses at the same time for this account. If it keeps happening, ask for a higher limit on platform.claude.com (Limits)."],
+  request: ["Kipple's AI is down: Anthropic refuses the request", "Anthropic answers that the request is wrong. Most likely a model name or setting changed. Look in Cloudflare > Workers > kipple-license > Logs."],
+  budget: ["Kipple's AI reached today's budget", "All analyses together cost more than AI_DAILY_BUDGET today, so the AI rests until midnight UTC. Raise it in server/license/wrangler.toml if these are real customers."],
+};
+
+async function alertOnce(env, kind) {
+  const { send } = await ledger(env, TODAY, "alert", { kind, everyMs: ALERT_EVERY_MS });
+  if (send) await alertFounder(env, ALERTS[kind][0], `${ALERTS[kind][1]}\n\nCustomers see "busy, try again later" and pay nothing. You get this at most once in six hours.`);
+}
+
+/// Work the user doesn't have to wait for. It never fails the request.
+function later(ctx, promise) {
+  const quiet = promise.catch(() => {});
+  if (ctx?.waitUntil) ctx.waitUntil(quiet);
+  return quiet;
+}
+
+/// A credit pack's code is the license key of a membership of WHOP_CREDITS_PRODUCT_ID. The first license to redeem it
+/// owns it, and its ledger remembers the packs it got, so a retry after a failure in between adds them once.
+async function redeem(code, membership, included, env, license, note) {
   let pack;
   try {
     pack = await license.findMembership(code, env, env.WHOP_CREDITS_PRODUCT_ID);
@@ -455,26 +562,43 @@ async function redeem(code, membership, included, env, kv, license, note) {
   }
   if (!pack) return reply({ ok: false, reason: "unknown_code" }, 404);
   try {
-    const owner = await kv.get(codeKey(pack.id));
-    if (owner && owner !== membership.id) return reply({ ok: false, reason: "code_used" }, 409);
-    let ledger = await readLedger(kv, membership.id);
-    if (owner && ledger.codes.includes(pack.id)) {
-      note.added = 0;
-      return reply({ ok: true, added: 0, credits: creditsOf(ledger, included) }, 200);
-    }
-    // A refunded pack can't be redeemed. One already marked for this license was valid then: finish the job.
+    let { state: { owner } } = await ledger(env, codeLedger(pack.id), "read");
+    // A refunded pack can't be redeemed. One already claimed by this license was valid then: finish the job.
     if (!owner && !license.validStatuses.has(pack.status)) return reply({ ok: false, reason: "unknown_code" }, 404);
-    if (!owner) await kv.put(codeKey(pack.id), membership.id); // no expiry: a code stays redeemed
-    const added = packCredits(env);
-    ledger = await readLedger(kv, membership.id);
-    ledger.purchased += added;
-    ledger.codes = [...ledger.codes, pack.id];
-    await writeLedger(kv, membership.id, ledger);
+    if (!owner) ({ state: { owner } } = await ledger(env, codeLedger(pack.id), "claim", { owner: membership.id }));
+    if (owner !== membership.id) return reply({ ok: false, reason: "code_used" }, 409);
+    const { added, state } = await ledger(env, licenseLedger(membership.id), "add", { pack: pack.id, credits: packCredits(env) });
     note.added = added;
-    return reply({ ok: true, added, credits: creditsOf(ledger, included) }, 200);
+    return reply({ ok: true, added, credits: creditsOf(state, included) }, 200);
   } catch {
     return reply({ ok: false, reason: "upstream" }, 502);
   }
+}
+
+/// For Daniel (credits.mjs): a license's credits and their last changes, and credits given or taken back by hand.
+async function support(request, env, license) {
+  const given = (request.headers.get("Authorization") ?? "").replace(/^Bearer /, "");
+  if (!(await sameText(given, env.AI_SUPPORT_TOKEN))) return reply({ ok: false, reason: "not_found" }, 404);
+  const body = await request.json().catch(() => null);
+  const key = typeof body?.key === "string" ? body.key.trim() : "";
+  if (!KEY_PATTERN.test(key) || !(absent(body.add) || (Number.isSafeInteger(body.add) && Math.abs(body.add) <= 10_000))) {
+    return reply({ ok: false, reason: "bad_request" }, 400);
+  }
+  try {
+    const membership = await license.findMembership(key, env);
+    if (!membership) return reply({ ok: false, reason: "unknown_key" }, 404);
+    const { state } = await ledger(env, licenseLedger(membership.id), body.add ? "adjust" : "read", { credits: body.add });
+    return reply({ ok: true, credits: creditsOf(state, includedPerSeat(env) * license.seatsFor(membership, env)), state }, 200);
+  } catch {
+    return reply({ ok: false, reason: "upstream" }, 502);
+  }
+}
+
+/// Compared by hash, so the time it takes says nothing about how much of the token was right.
+async function sameText(a, b) {
+  const digest = async (text) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+  const [x, y] = await Promise.all([digest(a), digest(b)]);
+  return x.reduce((diff, byte, i) => diff | (byte ^ y[i]), 0) === 0;
 }
 
 function reply(body, status) {
