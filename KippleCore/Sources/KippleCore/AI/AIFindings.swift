@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// AI analysis answers, turned into results the jar and the list show like any other space hog.
 public struct AIFindingsResult: Sendable {
@@ -17,50 +18,94 @@ public struct AIFindingsResult: Sendable {
 
 /// The safety rules of docs/ai-analysis.md, in one place:
 ///
-/// - Only "rebuildable" or "not needed" with high or medium confidence become removable (ai-review). Everything
-///   else (keep, unsure, low confidence) is explained in ai-keep, which can't remove anything.
+/// - Only "rebuildable" (saying how) or "not needed" with high or medium confidence become removable (ai-review).
+///   Everything else (keep, unsure, low confidence) is explained in ai-keep, which can't remove anything.
+/// - Kipple's own look inside (`FolderCheck`) can overrule the AI, never the other way round: a folder with keys, a
+///   photo library, emails, a code project that exists only here or mostly the user's own files goes to ai-keep.
 /// - Nothing is ever pre-selected, and ai-review is a review culprit, never safe: it's never part of
 ///   "Clean up safe items" or emergency mode.
 /// - ai-review's allow-list is exactly the analyzed folders, nothing above or beside them, and every item is
 ///   checked with PathGuard before it's offered; anything it refuses moves to ai-keep.
 /// - Verdicts for ids that weren't asked about are ignored; candidates without a verdict are left out.
-/// - Members that no longer exist (or have become symlinks) are dropped.
+/// - Members that no longer exist, have become symlinks, or were made again since the analysis are dropped.
 public enum AIFindings {
     public static let reviewCulpritID = "ai-review"
     public static let keepCulpritID = "ai-keep"
+    /// The subtitle of a folder the AI would let go, and Kipple doesn't.
+    public static let keptSubtitle = "Kipple keeps this"
+
+    /// One folder with its answer.
+    private struct Job: Sendable {
+        var url: URL
+        var title: String
+        var verdict: AIVerdict
+        var identity: String?
+        /// Why it can't be removed whatever is in it; nil when it may be (then Kipple looks inside).
+        var refused: String?
+        var mayGo: Bool { verdict.isRemovable && refused == nil }
+    }
 
     public static func build(candidates: [SpaceCandidate], verdicts: [AIVerdict], analyzedAt: Date = Date(),
-                             home: URL = FileManager.default.homeDirectoryForCurrentUser) -> AIFindingsResult {
+                             home: URL = FileManager.default.homeDirectoryForCurrentUser, now: Date = Date()) -> AIFindingsResult {
         let asked = Set(candidates.map(\.id))
         var byID: [String: AIVerdict] = [:]
         for v in verdicts where asked.contains(v.id) && byID[v.id] == nil {
             byID[v.id] = clamped(v)
         }
 
-        var removable: [ScanItem] = []
-        var keep: [ScanItem] = []
+        var jobs: [Job] = []
         for candidate in candidates {
             guard let verdict = byID[candidate.id] else { continue }   // not analyzed is not "safe"
-            for member in candidate.members {
-                guard let found = item(for: member, in: candidate, verdict: verdict) else { continue }
-                if verdict.isRemovable && !hasPatternCharacters(member.path) {
-                    removable.append(found)
-                } else {
-                    keep.append(found)
-                }
+            let known = candidate.memberIdentities.count == candidate.members.count ? candidate.memberIdentities : []
+            for (index, member) in candidate.members.enumerated() {
+                // Gone, or replaced by a link: nothing to show. Another folder under the same name: not analyzed.
+                guard let values = try? member.resourceValues(forKeys: [.isSymbolicLinkKey]),
+                      values.isSymbolicLink != true else { continue }
+                let identity = FolderWalk.identity(member)
+                if !known.isEmpty, !known[index].isEmpty, known[index] != identity { continue }
+                let title = candidate.kind == .group ? "\(verdict.title): \(member.lastPathComponent)" : verdict.title
+                jobs.append(Job(url: member, title: title, verdict: verdict, identity: identity, refused: nil))
             }
         }
 
-        // PathGuard decides: what it refuses can't be offered for removal.
-        let guarded = PathGuard(culprits: [reviewCulprit(paths: removable.compactMap { $0.url?.path })], home: home)
-        var allowed: [ScanItem] = []
-        for item in removable {
-            if let url = item.url, guarded.check(url, culpritID: reviewCulpritID).isAllowed {
-                allowed.append(item)
-            } else {
-                keep.append(item)
+        // PathGuard decides first: what it refuses can't be offered for removal.
+        let wanted = jobs.filter(\.mayGo).map(\.url.path).filter { !hasPatternCharacters($0) }
+        let guarded = PathGuard(culprits: [reviewCulprit(paths: wanted)], home: home)
+        for index in jobs.indices where jobs[index].mayGo {
+            let url = jobs[index].url
+            if hasPatternCharacters(url.path) {
+                jobs[index].refused = "Its name has a character Kipple can't handle safely."
+            } else if case .denied(let reason) = guarded.check(url, culpritID: reviewCulpritID) {
+                jobs[index].refused = reason
+            } else if let app = PrivatePlaces.name(for: url, home: home) {
+                jobs[index].refused = "It belongs to \(app)."
             }
         }
+
+        // Then Kipple looks inside, a few folders at a time.
+        let all = jobs
+        let originals = OriginalFiles(home: home, leavingOut: all.filter(\.mayGo).map(\.url.path))
+        let looked = OSAllocatedUnfairLock<[Int: ScanItem]>(initialState: [:])
+        let going = OSAllocatedUnfairLock<Set<Int>>(initialState: [])
+        DispatchQueue.concurrentPerform(iterations: all.count) { index in
+            let job = all[index]
+            if job.mayGo {
+                let check = FolderCheck.look(at: job.url, home: home, originals: originals, now: now)
+                let found = item(for: job, bytes: check.bytes, newest: check.newest, keptBecause: check.keep,
+                                 caution: check.caution)
+                if check.keep == nil { going.withLock { _ = $0.insert(index) } }
+                looked.withLock { $0[index] = found }
+            } else {
+                let size = SizeMeasurer.measure(job.url)
+                let found = item(for: job, bytes: size.allocatedBytes, newest: size.newestModification,
+                                 keptBecause: job.refused, caution: nil)
+                looked.withLock { $0[index] = found }
+            }
+        }
+        let items = looked.withLock { $0 }
+        let removable = going.withLock { $0 }
+        let allowed = all.indices.filter { removable.contains($0) }.compactMap { items[$0] }
+        let keep = all.indices.filter { !removable.contains($0) }.compactMap { items[$0] }
 
         let review = reviewCulprit(paths: allowed.compactMap { $0.url?.path })
         var results: [CulpritResult] = []
@@ -75,23 +120,25 @@ public enum AIFindings {
 
     // MARK: - Items
 
-    static func item(for member: URL, in candidate: SpaceCandidate, verdict: AIVerdict) -> ScanItem? {
-        // Gone, or replaced by a link since the analysis: nothing to show.
-        guard let values = try? member.resourceValues(forKeys: [.isSymbolicLinkKey]),
-              values.isSymbolicLink != true else { return nil }
-        let title = candidate.kind == .group ? "\(verdict.title): \(member.lastPathComponent)" : verdict.title
+    private static func item(for job: Job, bytes: Int64, newest: TimeInterval, keptBecause: String?, caution: String?) -> ScanItem {
+        let verdict = job.verdict
+        // Kept by Kipple: what it is, and why it stays. The AI's "comes back" and advice would say the opposite.
+        let texts = keptBecause.map { [verdict.whatItIs, $0 + " Kipple leaves it alone."] }
+            ?? [verdict.whatItIs, verdict.comesBack, verdict.advice]
         return ScanItem(
-            id: member.path,
-            title: title,
-            subtitle: subtitle(for: verdict),
-            url: member,
-            bytes: SizeMeasurer.measure(member).allocatedBytes,
-            modified: DiskScanner.modificationDate(member),
+            id: job.url.path,
+            title: job.title,
+            subtitle: keptBecause == nil ? subtitle(for: verdict) : keptSubtitle,
+            url: job.url,
+            token: job.identity,
+            bytes: bytes,
+            modified: newest > 0 ? Date(timeIntervalSince1970: newest) : DiskScanner.modificationDate(job.url),
             isSuggested: false,
-            explanation: [verdict.whatItIs, verdict.comesBack, verdict.advice]
+            explanation: texts
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty }
-                .joined(separator: " ")
+                .joined(separator: " "),
+            caution: caution
         )
     }
 
@@ -140,6 +187,7 @@ public enum AIFindings {
             explanation: "Kipple's own list didn't recognise these folders, so it asked AI analysis what they are. "
                 + "The AI only saw names, sizes and dates, never what's inside your files. It says each of these "
                 + "can be rebuilt or isn't needed anymore, but it can be wrong: read what it says about each one. "
+                + "Kipple also looked inside each folder on this Mac, and keeps the ones with your own files in them. "
                 + "Nothing is selected for you. Tick only what you're sure about; it goes to the Trash, and Put "
                 + "Back in the Trash brings it back.",
             risk: .review,
@@ -155,10 +203,10 @@ public enum AIFindings {
         name: "AI analysis: keep",
         category: .aiAnalysis,
         symbol: "sparkles",
-        summary: "Big folders AI analysis says to keep, or isn't sure about.",
+        summary: "Big folders to keep, or that AI analysis isn't sure about.",
         explanation: "Kipple's own list didn't recognise these folders, so it asked AI analysis what they are. "
-            + "The AI says to keep them, or wasn't sure enough to call them safe to remove. Kipple explains them "
-            + "here and never removes them.",
+            + "The AI says to keep them, or wasn't sure enough to call them safe to remove, or Kipple found something "
+            + "in them that's worth keeping. Kipple explains them here and never removes them.",
         risk: .guideOnly,
         fix: .guide,
         detector: .paths,

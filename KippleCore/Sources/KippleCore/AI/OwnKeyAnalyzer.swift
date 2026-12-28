@@ -10,6 +10,8 @@ public actor OwnKeyAnalyzer: AIAnalyzing {
     /// The key check asks for almost nothing.
     static let checkMaxTokens = 16
     static let maxDigests = UnknownSpaceFinder.maxCandidates
+    /// Folders without an answer are asked about once more, when the first answer came within this time.
+    static let secondAskSeconds: TimeInterval = 100
 
     private let apiKey: String
     private let transport: any LicenseTransport
@@ -42,17 +44,66 @@ public actor OwnKeyAnalyzer: AIAnalyzing {
         guard !apiKey.isEmpty else { throw AIAnalysisError.ownKeyInvalid }
         guard let prompt = self.prompt, let settings = prompt.level(level) else { throw AIAnalysisError.server }
         let asked = Array(digests.prefix(Self.maxDigests))
-        let request = Self.request(prompt: prompt, level: settings, digests: asked, today: now())
+        let started = Date()
+
+        // Like the server's `consult`: what's missing is asked about once more, and when Claude declines the whole
+        // list, both halves are asked on their own, so one odd name doesn't cost every answer.
+        var replies = [try await ask(asked, prompt: prompt, level: settings)]
+        if Date().timeIntervalSince(started) < Self.secondAskSeconds {
+            if replies[0].refused {
+                if asked.count > 1 {
+                    let middle = (asked.count + 1) / 2
+                    let front = Array(asked[..<middle])
+                    let back = Array(asked[middle...])
+                    async let first = try? ask(front, prompt: prompt, level: settings)
+                    async let second = try? ask(back, prompt: prompt, level: settings)
+                    let halves = [await first, await second]
+                    replies += halves.compactMap { $0 }
+                }
+            } else {
+                let answered = Set(replies[0].verdicts.map(\.id))
+                let missing = asked.filter { !answered.contains($0.id) }
+                if !missing.isEmpty, let more = try? await ask(missing, prompt: prompt, level: settings) { replies.append(more) }
+            }
+        }
+        try Task.checkCancellation()
+
+        var byID: [String: AIVerdict] = [:]
+        for verdict in replies.flatMap(\.verdicts) where byID[verdict.id] == nil { byID[verdict.id] = verdict }
+        guard !byID.isEmpty else {
+            throw replies.allSatisfy(\.refused) ? AIAnalysisError.refused : AIAnalysisError.server
+        }
+        let model = replies.last(where: { !$0.verdicts.isEmpty })?.model ?? settings.model
+        return AIAnalysisOutcome(verdicts: asked.compactMap { byID[$0.id] }, credits: nil, charged: 0, model: model,
+                                 missing: asked.map(\.id).filter { byID[$0] == nil })
+    }
+
+    /// What came back from one request.
+    struct Asked: Sendable {
+        var verdicts: [AIVerdict] = []
+        var refused = false
+        var model: String
+    }
+
+    /// One request to Claude. An answer with nothing usable in it has no verdicts; only a failed request throws.
+    private func ask(_ digests: [FolderDigest], prompt: AIPrompt, level: AIPrompt.Level) async throws -> Asked {
+        let request = Self.request(prompt: prompt, level: level, digests: digests, today: now())
         let beta = request.fallbacks == nil ? nil : prompt.request.fallbackBeta
         let (status, data) = try await post(try Self.encoder().encode(request), beta: beta)
         guard status == 200 else { throw Self.error(status: status, data: data) }
-        guard let reply = try? JSONDecoder().decode(MessagesReply.self, from: data) else { throw AIAnalysisError.server }
-        // A decline (after the fallback model declined too, where there is one) has no answer to read.
-        if reply.stopReason == "refusal" { throw AIAnalysisError.refused }
+        var asked = Asked(model: level.model)
+        guard let reply = try? JSONDecoder().decode(MessagesReply.self, from: data) else { return asked }
+        if let model = reply.model, !model.isEmpty { asked.model = model }
+        // A decline (after the fallback model declined too, where there is one) has no answer to read, or only part.
+        if reply.stopReason == "refusal" {
+            asked.refused = true
+            return asked
+        }
+        // Claude couldn't keep to the format: whatever text there is doesn't count.
+        if reply.stopReason == "schema_enforcement_failed" { return asked }
         let text = reply.content?.last(where: { $0.type == "text" })?.text
-        let verdicts = try AIVerdictReader.read(text: text, ids: asked.map(\.id), limits: prompt.verdictLimits)
-        let model = reply.model.flatMap { $0.isEmpty ? nil : $0 } ?? settings.model
-        return AIAnalysisOutcome(verdicts: verdicts, credits: nil, charged: 0, model: model)
+        asked.verdicts = (try? AIVerdictReader.read(text: text, ids: digests.map(\.id), limits: prompt.verdictLimits)) ?? []
+        return asked
     }
 
     /// One tiny request (Claude Haiku, a few tokens, no schema): throws `.ownKeyInvalid`, `.ownKeyNoBalance`,

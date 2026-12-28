@@ -40,6 +40,9 @@ struct UnknownFoldersSection: View {
     static let subtitle = "Big folders that aren't on Kipple's list. Kipple doesn't know what they are, so it doesn't offer to remove them."
     static let symbol = "questionmark.folder.fill"
 
+    /// Something here AI may be asked about.
+    private var canAsk: Bool { AIServices.isOffered && rows.contains { $0.privateApp == nil } }
+
     var body: some View {
         if !rows.isEmpty {
             let total = rows.reduce(Int64(0)) { $0 + $1.bytes }
@@ -50,9 +53,9 @@ struct UnknownFoldersSection: View {
                 VStack(spacing: 0) {
                     ForEach(rows) { row in
                         UnknownFolderRowView(row: row, largest: largest)
-                        if AIServices.isOffered || row.id != rows.last?.id { Divider().padding(.leading, 70) }
+                        if canAsk || row.id != rows.last?.id { Divider().padding(.leading, 70) }
                     }
-                    if AIServices.isOffered { AskAIStrip(allAnswered: rows.allSatisfy { $0.aiCulpritID != nil }) }
+                    if canAsk { AskAIStrip(allAnswered: rows.allSatisfy { $0.aiCulpritID != nil || $0.privateApp != nil }) }
                 }
                 .card(padding: 0)
             }
@@ -101,6 +104,7 @@ struct UnknownFolderRowView: View {
     }
 
     private var title: String {
+        if let app = row.privateApp { return app }
         if let verdict { return verdict.title }
         return row.isGroup ? groupName : row.candidate.url.lastPathComponent
     }
@@ -109,6 +113,7 @@ struct UnknownFolderRowView: View {
     private var detail: String {
         var line = place
         if row.isGroup { line = verdict == nil ? "In \(place)" : "\(groupName) in \(place)" }
+        if row.privateApp != nil { line = "Private, never sent to AI · " + line }
         if let date = row.candidate.newestModification {
             line += " · changed \(date.formatted(date: .abbreviated, time: .omitted))"
         }
@@ -117,12 +122,12 @@ struct UnknownFolderRowView: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            SymbolTile(name: verdict != nil ? "sparkles" : row.isGroup ? "square.stack.3d.down.right.fill" : "folder.fill",
+            SymbolTile(name: row.privateApp != nil ? "lock.fill" : verdict != nil ? "sparkles" : row.isGroup ? "square.stack.3d.down.right.fill" : "folder.fill",
                        size: 42, tint: tint)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Text(verbatim: title).font(.headline).lineLimit(1).truncationMode(.middle)
-                    if let verdict { VerdictBadge(verdict: verdict) }
+                    if let verdict { VerdictBadge(verdict: verdict, kept: row.isKept) }
                 }
                 Text(verbatim: detail)
                     .foregroundStyle(Paper.muted)
@@ -195,7 +200,7 @@ struct UnknownFolderRowView: View {
 
     private var accessibilityText: String {
         var parts = [title, row.bytes.byteString]
-        if let verdict { parts.append("AI says: \(VerdictBadge.text(for: verdict))") }
+        if row.isKept { parts.append("Kipple keeps this") } else if let verdict { parts.append("AI says: \(VerdictBadge.text(for: verdict))") }
         parts.append(detail)
         return parts.joined(separator: ", ")
     }

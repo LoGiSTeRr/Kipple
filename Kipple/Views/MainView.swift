@@ -138,6 +138,7 @@ struct MainView: View {
                 } else {
                     Button { model.startScan() } label: { Label("Scan Again", systemImage: "arrow.clockwise") }
                         .help("Look again (⌘R)")
+                        .disabled(model.aiIsRunning)
                 }
             }
         }

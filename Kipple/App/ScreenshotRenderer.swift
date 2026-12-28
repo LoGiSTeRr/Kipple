@@ -421,6 +421,17 @@ enum ScreenshotRenderer {
                                   results: ai.results, info: ai.info, analyzedAt: Date())
                   },
                   view: { AnyView(DetailHost(id: AIFindings.keepCulpritID)) }),
+            Shot(name: "24h2-ai-confirm", size: CGSize(width: 580, height: 620),
+                  setup: { m in
+                      sample.loaded(m)
+                      let ai = sample.aiFindings()
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 14), lastRun: sample.aiLastRun, phase: .done,
+                                  results: ai.results, info: ai.info, analyzedAt: Date())
+                  },
+                  view: {
+                      let review = sample.aiFindings().results[0]
+                      return AnyView(FixConfirmationView(plans: [FixPlan(culprit: review.culprit, items: Array(review.items.prefix(4)))]))
+                  }),
             Shot(name: "24i-ai-no-credits", size: CGSize(width: 980, height: 700),
                   setup: { m in
                       sample.loaded(m)
@@ -821,20 +832,34 @@ struct SampleData {
             verdict: .unsure, confidence: .low,
             advice: "Look at them in Finder before removing anything.")
 
-        func aiItem(_ path: String, _ gbSize: Double, _ v: AIVerdict, group: Bool, daysAgo: Double) -> ScanItem {
+        let oldCopy = AISamples.verdict("c5", "Old copy of a web project",
+            whatItIs: "An older copy of a website's code.",
+            verdict: .notNeeded, confidence: .medium,
+            advice: "Remove it if you have the newer one.")
+
+        func aiItem(_ path: String, _ gbSize: Double, _ v: AIVerdict, group: Bool, daysAgo: Double,
+                    caution: String? = nil, kept: String? = nil) -> ScanItem {
             let name = (path as NSString).lastPathComponent
-            let subtitle = v.isRemovable ? "Rebuildable · Comes back by itself" : (v.verdict == .keep ? "AI says keep" : "AI isn't sure")
+            let subtitle = kept != nil ? AIFindings.keptSubtitle : v.isRemovable ? "Rebuildable · Comes back by itself" : (v.verdict == .keep ? "AI says keep" : "AI isn't sure")
+            let texts = kept.map { [v.whatItIs, $0 + " Kipple leaves it alone."] } ?? [v.whatItIs, v.comesBack, v.advice]
             return ScanItem(id: path, title: group ? "\(v.title): \(name)" : v.title, subtitle: subtitle,
                             url: URL(fileURLWithPath: path), bytes: Int64(gbSize * Double(gb)),
                             modified: Date().addingTimeInterval(-daysAgo * 86_400), isSuggested: false,
-                            explanation: [v.whatItIs, v.comesBack, v.advice].filter { !$0.isEmpty }.joined(separator: " "))
+                            explanation: texts.filter { !$0.isEmpty }.joined(separator: " "),
+                            caution: caution)
         }
-        let members = [("bundle-a1f3c2", 6.8, 2.0), ("bundle-9be41d", 6.5, 5.0), ("bundle-77d0aa", 6.4, 9.0),
+        let members = [("bundle-a1f3c2", 6.8, 1.0), ("bundle-9be41d", 6.5, 5.0), ("bundle-77d0aa", 6.4, 9.0),
                        ("bundle-c03e5b", 6.3, 14.0), ("bundle-41fa90", 6.2, 21.0), ("bundle-e8b217", 6.2, 28.0)]
-        let bundleItems = members.map { aiItem("\(out)/\($0.0)", $0.1, bundles, group: true, daysAgo: $0.2) }
+        let recent = "Something in it changed in the last two days, so it may still be in use."
+        let bundleItems = members.map { member in
+            aiItem("\(out)/\(member.0)", member.1, bundles, group: true, daysAgo: member.2, caution: member.2 < 2 ? recent : nil)
+        }
         let modulesItem = aiItem("\(home)/Code/old-site/node_modules", 4.2, modules, group: false, daysAgo: 410)
         let recordingsItem = aiItem("\(home)/Recordings", 12.6, recordings, group: false, daysAgo: 3)
         let exportsItem = aiItem("\(home)/Movies/Exports", 28.7, exports, group: false, daysAgo: 60)
+        // The AI would let this one go; Kipple looked inside and doesn't.
+        let oldCopyItem = aiItem("\(home)/Code/client-portal-old", 2.3, oldCopy, group: false, daysAgo: 220,
+                                 kept: "There's a code project in it that may exist only on this Mac (\u{201C}client-portal-old\u{201D}).")
 
         let review = Culprit(id: AIFindings.reviewCulpritID, name: "Found by AI analysis", category: .aiAnalysis,
                              symbol: "sparkles",
@@ -843,7 +868,7 @@ struct SampleData {
                              paths: (bundleItems + [modulesItem]).compactMap { $0.url?.path })
         let keep = Culprit(id: AIFindings.keepCulpritID, name: "AI analysis: keep", category: .aiAnalysis,
                            symbol: "sparkles",
-                           summary: "Big folders AI analysis says to keep, or isn't sure about.",
+                           summary: "Big folders to keep, or that AI analysis isn't sure about.",
                            risk: .guideOnly, fix: .guide,
                            guideSteps: ["Kipple leaves these folders alone.",
                                         "If you still want to free space here, click Show in Finder and look inside first."])
@@ -854,8 +879,9 @@ struct SampleData {
         info[modulesItem.id] = AIItemInfo(candidateID: "c2", verdict: modules, pattern: nil, memberCount: 1)
         info[recordingsItem.id] = AIItemInfo(candidateID: "c3", verdict: recordings, pattern: nil, memberCount: 1)
         info[exportsItem.id] = AIItemInfo(candidateID: "c4", verdict: exports, pattern: nil, memberCount: 1)
+        info[oldCopyItem.id] = AIItemInfo(candidateID: "c5", verdict: oldCopy, pattern: nil, memberCount: 1)
         return ([CulpritResult(culprit: review, status: .found, items: bundleItems + [modulesItem]),
-                 CulpritResult(culprit: keep, status: .found, items: [recordingsItem, exportsItem])], info)
+                 CulpritResult(culprit: keep, status: .found, items: [exportsItem, recordingsItem, oldCopyItem])], info)
     }
 
     // MARK: Folders Kipple doesn't recognise

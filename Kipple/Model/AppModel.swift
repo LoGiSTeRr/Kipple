@@ -48,9 +48,13 @@ struct UnknownFolderRow: Identifiable, Equatable {
     var ai: AIItemInfo?
     /// The AI analysis result in the list that holds these folders now (Found by AI analysis, or keep).
     var aiCulpritID: String?
+    /// The wallet, password manager, mail app or messenger these folders belong to: never described to AI.
+    var privateApp: String? = nil
 
     var id: String { candidate.id }
     var isGroup: Bool { candidate.kind == .group }
+    /// The AI would let it go, and Kipple's own look inside doesn't.
+    var isKept: Bool { aiCulpritID == AIFindings.keepCulpritID && ai?.verdict?.isRemovable == true }
 }
 
 /// Where the user's own Anthropic key stands, for Settings and the credits sheet.
@@ -449,11 +453,12 @@ final class AppModel {
                 }
                 members.append(member)
                 if info == nil { info = aiItemInfo[path] }
-                if culpritID == nil { culpritID = holder[path] }
+                // A group can be in both lists: the one with something to choose comes first.
+                if let id = holder[path], culpritID == nil || id == AIFindings.reviewCulpritID { culpritID = id }
             }
             guard !members.isEmpty else { continue }
             rows.append(UnknownFolderRow(candidate: candidate, members: members, bytes: max(0, candidate.bytes - gone),
-                                         ai: info, aiCulpritID: culpritID))
+                                         ai: info, aiCulpritID: culpritID, privateApp: PrivatePlaces.name(for: candidate.url)))
         }
         if rows != unknownRows { unknownRows = rows }
     }
@@ -575,6 +580,8 @@ final class AppModel {
     func startScan() {
         // Not while files are moving: the scan would measure them mid-move and bring cleaned items back.
         guard phase != .scanning, !isFixing, !tidy.isBusy, !AutoTidyWatcher.isBusy else { return }
+        // Not while AI analysis is on its way: its answers belong to this scan's list (it may start a scan itself).
+        guard !aiIsRunning || aiStartedScan else { return }
         scanTask?.cancel()
         // The folder search belongs to the last scan: this one starts a fresh search when it's done.
         unknownTask?.cancel()
@@ -1222,6 +1229,11 @@ final class AppModel {
     /// …and when a kipple://redeem link arrives without Pro.
     static let aiRedeemProReason = "AI credits are part of Kipple Pro. Your code waits until Pro is on."
     static let aiNothingToAnalyze = "Everything big on this Mac is already explained. Nothing was charged."
+    /// The same without Full Disk Access: most of the disk may be in folders Kipple can't open.
+    static let aiNothingWithoutAccess = "Everything big that Kipple can see is already explained. It can't look into Desktop, Documents and app data until you allow Full Disk Access. Nothing was charged."
+    /// Only wallets, password managers, mail and messengers are left.
+    static let aiOnlyPrivate = "The big folders left belong to apps Kipple keeps private, so nothing was sent to AI. Nothing was charged."
+    static let aiOwnKeyMissing = "Kipple couldn't find your Anthropic API key in the Keychain. Add it again in Settings › AI analysis, or switch to credits there. Nothing was sent."
     /// Where the owner explains how to get an Anthropic API key. Placeholder until that page is written.
     static let ownKeyHelpURL = URL(string: "https://kippleclean.app/help/own-key")!
 
@@ -1360,9 +1372,9 @@ final class AppModel {
         // 2. The big folders Kipple doesn't recognise (on this Mac, read-only). Earlier AI answers are left out of
         // what counts as explained, so this analysis looks at those folders again and replaces them. When the list
         // on screen was found for this very scan (and nothing was cleaned since), AI is asked about exactly those.
-        let candidates: [SpaceCandidate]
+        let listed: [SpaceCandidate]
         if unknownPhase == .done, unknownReportDate == base.finishedAt, unknownRemoved.isEmpty {
-            candidates = unknownFolders
+            listed = unknownFolders
         } else {
             unknownTask?.cancel()
             unknownTask = nil
@@ -1378,7 +1390,7 @@ final class AppModel {
                 }
             }
             do {
-                candidates = try await finder.find(progress: tracker)
+                listed = try await finder.find(progress: tracker)
                 poller.cancel()
             } catch {
                 poller.cancel()
@@ -1388,28 +1400,41 @@ final class AppModel {
                 return
             }
             // The list on screen is what AI is asked about.
-            setUnknownFolders(candidates, reportDate: base.finishedAt)
+            setUnknownFolders(listed, reportDate: base.finishedAt)
             unknownPhase = .done
         }
         if Task.isCancelled { aiPhase = .idle; return }
+        // Wallets, password managers, mail and messengers: AI never hears about those, not even their names.
+        let candidates = listed.filter { PrivatePlaces.name(for: $0.url) == nil }
         guard !candidates.isEmpty else {
+            let note = !listed.isEmpty ? Self.aiOnlyPrivate : fullDiskAccess ? Self.aiNothingToAnalyze : Self.aiNothingWithoutAccess
             aiPhase = .done
-            aiNote = Self.aiNothingToAnalyze
-            AccessibilityNotification.Announcement(Self.aiNothingToAnalyze).post()
+            aiNote = note
+            AccessibilityNotification.Announcement(note).post()
+            return
+        }
+        // Their own key is switched on but gone (removed from the Keychain, or it couldn't be read): never quietly
+        // use credits instead.
+        if aiUseOwnKey && loadOwnKey() == nil {
+            loadOwnKeyHint()
+            aiPhase = .failed(Self.aiOwnKeyMissing)
             return
         }
 
-        // 3. Short, redacted descriptions (names and sizes, never contents). One folder at a time, so Cancel
-        // is heard between them.
-        var digests: [FolderDigest] = []
-        for candidate in candidates {
-            if Task.isCancelled { aiPhase = .idle; return }
-            digests.append(await Task.detached(priority: .userInitiated) { DigestBuilder.digest(for: candidate) }.value)
+        // 3. Short, redacted descriptions (names, sizes, dates; never contents), several folders at a time. Cancel
+        // stops them all.
+        let digests = await withTaskGroup(of: (Int, FolderDigest).self) { group in
+            for (index, candidate) in candidates.enumerated() {
+                group.addTask(priority: .userInitiated) { (index, DigestBuilder.digest(for: candidate)) }
+            }
+            var described: [Int: FolderDigest] = [:]
+            for await (index, digest) in group { described[index] = digest }
+            return candidates.indices.compactMap { described[$0] }
         }
         if Task.isCancelled { aiPhase = .idle; return }
         // With the user's own key, the descriptions go straight to Anthropic and no credits are used (Pro was
         // checked above, on this Mac, like every Pro feature). Otherwise through the license server, with credits.
-        let ownKey = aiOwnKeyActive ? loadOwnKey() : nil
+        let ownKey = aiUseOwnKey ? loadOwnKey() : nil
         let rememberedKey: String?
         if let override = aiKeyOverride {
             rememberedKey = override
@@ -1472,6 +1497,9 @@ final class AppModel {
         if named == 0 {
             aiNote = "AI analysis looked at \(candidates.count) folder\(candidates.count == 1 ? "" : "s") but couldn't say what they are. Nothing changed."
             return
+        }
+        if !answer.missing.isEmpty {
+            aiNote = "AI had no answer for \(answer.missing.count) of the \(candidates.count) folders, so nothing changed for \(answer.missing.count == 1 ? "it" : "them"). Ask again later to try \(answer.missing.count == 1 ? "it" : "them") once more."
         }
         let removable = result(id: AIFindings.reviewCulpritID)
         AccessibilityNotification.Announcement("AI analysis done."

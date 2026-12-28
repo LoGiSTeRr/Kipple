@@ -118,6 +118,32 @@ final class DigestBuilderTests: XCTestCase {
         let d = DigestBuilder.digest(for: SpaceCandidate(id: "c1", kind: .folder, url: url, members: [url], bytes: 1),
                                      home: home.url, names: [], maxFiles: 4, seconds: 20)
         XCTAssertEqual(d.fileCount, 4, "the counts say what was looked at")
+        XCTAssertTrue(d.partial, "and that it isn't everything")
+    }
+
+    func testALibraryInsideIsSaidButNeverOpened() throws {
+        let home = try TempHome()
+        try home.makeFile("Media/a.bin", bytes: 1_000)
+        let url = home.path("Media")
+        let candidate = SpaceCandidate(id: "c1", kind: .folder, url: url, members: [url], bytes: 1)
+        let plain = DigestBuilder.digest(for: candidate, home: home.url, names: [])
+        XCTAssertFalse(plain.holdsLibrary)
+        XCTAssertFalse(plain.partial)
+        XCTAssertFalse(plain.inCloud)
+        try home.makeFile("Media/Family.photoslibrary/originals/secret-party.jpg", bytes: 1_000)
+        let d = DigestBuilder.digest(for: candidate, home: home.url, names: [])
+        XCTAssertTrue(d.holdsLibrary)
+        XCTAssertFalse(d.samples.contains { $0.contains("secret-party") })
+        XCTAssertEqual(d.fileCount, 1)
+    }
+
+    func testFoldersThatSyncAreInTheCloud() throws {
+        let home = try TempHome()
+        try home.makeFile("Dropbox/renders/a.bin", bytes: 1_000)
+        let url = home.path("Dropbox/renders")
+        let d = DigestBuilder.digest(for: SpaceCandidate(id: "c1", kind: .folder, url: url, members: [url], bytes: 1),
+                                     home: home.url, names: [])
+        XCTAssertTrue(d.inCloud)
     }
 
     func testTheWalkNeverFollowsSymlinks() throws {
@@ -223,6 +249,37 @@ actor AIPlainTransport: LicenseTransport {
     }
 }
 
+/// Answers in order; nil is "no connection". Analyses wait while `holding`.
+actor AIFlakyTransport: LicenseTransport {
+    private var script: [(Int, String)?]
+    private var holding: Bool
+    private(set) var asked: [(path: String, body: Data)] = []
+
+    init(_ script: [(Int, String)?], holding: Bool = false) {
+        self.script = script
+        self.holding = holding
+    }
+
+    func letGo() { holding = false }
+
+    func post(_ url: URL, body: Data) async throws -> (status: Int, data: Data) {
+        asked.append((url.path, body))
+        if url.path.hasSuffix("/analyze") {
+            while holding { try await Task.sleep(nanoseconds: 2_000_000) }
+        }
+        guard !script.isEmpty, let (status, text) = script.removeFirst() else { throw URLError(.notConnectedToInternet) }
+        return (status, Data(text.utf8))
+    }
+
+    func paths() -> [String] { asked.map { $0.path } }
+
+    /// The "request" of every analysis and cancellation, in order.
+    func requestIDs() throws -> [String] {
+        struct Sent: Decodable { var request: String? }
+        return try asked.compactMap { try JSONDecoder().decode(Sent.self, from: $0.body).request }
+    }
+}
+
 /// 2026-12-23T23:59:59Z: the last second of the day in UTC.
 let aiTestToday = Date(timeIntervalSince1970: 1_798_070_399)
 
@@ -311,6 +368,7 @@ final class AIAnalysisClientTests: XCTestCase {
                                                     verdict: .notNeeded, confidence: .high,
                                                     comesBack: "Built again next render.", advice: "Safe to remove.")],
                        "a verdict this build can't read is skipped")
+        XCTAssertEqual(outcome.missing, ["c2"], "asked about, and nothing usable came back")
         XCTAssertEqual(outcome.credits, credits)
         XCTAssertEqual(outcome.charged, 11)
         XCTAssertEqual(outcome.model, "claude-opus-5-5")
@@ -318,7 +376,9 @@ final class AIAnalysisClientTests: XCTestCase {
         let requests = await fake.requests
         XCTAssertEqual(requests.first?.url.absoluteString, "https://license.test/v1/ai/analyze")
         let body = try json(try XCTUnwrap(requests.first?.body))
-        XCTAssertEqual(Set(body.keys), ["key", "machine", "appVersion", "level", "digests"])
+        XCTAssertEqual(Set(body.keys), ["key", "machine", "appVersion", "level", "digests", "request"])
+        let number = try XCTUnwrap(body["request"] as? String)
+        XCTAssertNotNil(number.range(of: "^[a-z0-9-]{16,64}$", options: .regularExpression), "what the server takes: \(number)")
         XCTAssertEqual(body["appVersion"] as? String, "1.1.0")
         XCTAssertEqual(body["level"] as? String, "deep")
         let digests = try XCTUnwrap(body["digests"] as? [[String: Any]])
@@ -371,6 +431,8 @@ final class AIAnalysisClientTests: XCTestCase {
             ((402, #"{"ok":false,"reason":"no_credits"}"#), .noCredits(AICredits(included: 0, purchased: 0, spent: 0, remaining: 0))),
             ((429, #"{"ok":false,"reason":"slow_down"}"#), .tooBusy),
             ((503, #"{"ok":false,"reason":"not_configured"}"#), .notConfigured),
+            ((503, #"{"ok":false,"reason":"upstream"}"#), .server),   // trouble that passes, not "no AI here"
+            ((503, "<html>try later</html>"), .server),
             ((404, #"{"ok":false,"reason":"not_found"}"#), .notConfigured),   // a server from before AI analysis
             ((422, #"{"ok":false,"reason":"refused"}"#), .refused),
             ((403, #"{"ok":false,"reason":"not_this_mac"}"#), .notThisMac),
@@ -402,6 +464,103 @@ final class AIAnalysisClientTests: XCTestCase {
         await assertAIError(.network) {
             _ = try await client.analyze(key: key, machine: machine, level: .quick, digests: [digest()])
         }
+    }
+
+    // MARK: Answers that never arrived
+
+    func testHalfAnAnswerIsGivenBackRightAway() async throws {
+        let fake = AIFlakyTransport([(200, #"{"ok":true,"verd"#), (200, #"{"ok":true}"#)])
+        let client = AIAnalysisClient(endpoint: server, transport: fake)
+        await assertAIError(.server) {
+            _ = try await client.analyze(key: key, machine: machine, level: .deep, digests: [digest()])
+        }
+        await client.waitForGivingBack()
+        let paths = await fake.paths()
+        XCTAssertEqual(paths, ["/v1/ai/analyze", "/v1/ai/cancel"])
+        let ids = try await fake.requestIDs()
+        XCTAssertEqual(ids.count, 2)
+        XCTAssertEqual(Set(ids).count, 1, "the very analysis that was asked for")
+        let left = await client.unanswered
+        XCTAssertEqual(left, [])
+        let asked = await fake.asked
+        let body = try json(try XCTUnwrap(asked.last?.body))
+        XCTAssertEqual(Set(body.keys), ["key", "machine", "request"])
+    }
+
+    func testOfflineIsSaidTheNextTimeEvenAfterARestart() async throws {
+        let place = "kipple.tests.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removeObject(forKey: place) }
+        let offline = AIFlakyTransport([])
+        let client = AIAnalysisClient(endpoint: server, transport: offline, lostKey: place)
+        await assertAIError(.network) {
+            _ = try await client.analyze(key: key, machine: machine, level: .quick, digests: [digest()])
+        }
+        await client.waitForGivingBack()
+        let lost = await client.unanswered
+        XCTAssertEqual(lost.count, 1)
+
+        let online = AIFlakyTransport([(200, #"{"ok":true}"#), (200, #"{"ok":true,"credits":\#(creditsJSON)}"#)])
+        let restarted = AIAnalysisClient(endpoint: server, transport: online, lostKey: place)
+        let kept = await restarted.unanswered
+        XCTAssertEqual(kept, lost)
+        let status = try await restarted.status(key: key, machine: machine)
+        XCTAssertEqual(status.credits, credits)
+        let paths = await online.paths()
+        XCTAssertEqual(paths, ["/v1/ai/cancel", "/v1/ai/credits"], "first the credits back, then the balance")
+        let ids = try await online.requestIDs()
+        XCTAssertEqual(ids, lost)
+        XCTAssertNil(UserDefaults.standard.data(forKey: place), "nothing left to say")
+    }
+
+    func testCancellingGivesTheCreditsBack() async throws {
+        let fake = AIFlakyTransport([(200, #"{"ok":true}"#)], holding: true)
+        let client = AIAnalysisClient(endpoint: server, transport: fake)
+        let key = self.key, machine = self.machine, one = self.digest()
+        let analysis = Task { try await client.analyze(key: key, machine: machine, level: .deep, digests: [one]) }
+        while await fake.asked.isEmpty { try await Task.sleep(nanoseconds: 1_000_000) }
+        analysis.cancel()
+        do {
+            _ = try await analysis.value
+            XCTFail("it was cancelled")
+        } catch {
+            XCTAssertTrue(error is CancellationError, "\(error)")
+        }
+        await client.waitForGivingBack()
+        let paths = await fake.paths()
+        XCTAssertEqual(paths, ["/v1/ai/analyze", "/v1/ai/cancel"])
+        let left = await client.unanswered
+        XCTAssertEqual(left, [])
+    }
+
+    func testAnAnalysisOnItsWayIsNotLost() async throws {
+        let answer = #"{"ok":true,"credits":\#(creditsJSON),"charged":1,"model":"m","verdicts":[]}"#
+        let fake = AIFlakyTransport([(200, #"{"ok":true,"credits":\#(creditsJSON)}"#), (200, answer)], holding: true)
+        let client = AIAnalysisClient(endpoint: server, transport: fake)
+        let key = self.key, machine = self.machine, one = self.digest()
+        let analysis = Task { try await client.analyze(key: key, machine: machine, level: .quick, digests: [one]) }
+        while await fake.asked.isEmpty { try await Task.sleep(nanoseconds: 1_000_000) }
+        _ = try await client.status(key: key, machine: machine)   // Settings opened meanwhile
+        await fake.letGo()
+        let outcome = try await analysis.value
+        XCTAssertEqual(outcome.charged, 1)
+        XCTAssertEqual(outcome.missing, ["c1"])
+        let paths = await fake.paths()
+        XCTAssertEqual(paths, ["/v1/ai/analyze", "/v1/ai/credits"], "never cancelled")
+        let left = await client.unanswered
+        XCTAssertEqual(left, [])
+    }
+
+    func testAClearNoHasNothingToGiveBack() async throws {
+        let fake = AIFlakyTransport([(422, #"{"ok":false,"reason":"refused"}"#)])
+        let client = AIAnalysisClient(endpoint: server, transport: fake)
+        await assertAIError(.refused) {
+            _ = try await client.analyze(key: key, machine: machine, level: .deep, digests: [digest()])
+        }
+        await client.waitForGivingBack()
+        let paths = await fake.paths()
+        XCTAssertEqual(paths, ["/v1/ai/analyze"])
+        let left = await client.unanswered
+        XCTAssertEqual(left, [])
     }
 
     // MARK: Redeem
@@ -643,6 +802,33 @@ final class AIPromptTests: XCTestCase {
         XCTAssertTrue(line.hasPrefix(#"{"id":"c1","path":"~/Projects/ai-animations/out","kind":"folder","bytes":93633044480,"#))
         XCTAssertTrue(line.hasSuffix(#""inCloud":false}"#))
     }
+
+    func testTheTwoExtraFlagsAreTheServersBytes() {
+        // Expected lines from node: the server's cleanDigest and userMessage.
+        let start = #","path":"~/Media","kind":"folder","bytes":5,"fileCount":2,"folderCount":1,"types":[],"newest":"2026-11-20","oldest":null,"samples":["a.js"],"markers":[],"inCloud":"#
+        let cases: [(id: String, inCloud: Bool, partial: Bool, library: Bool, end: String)] = [
+            ("c1", true, true, true, #"true,"partial":true,"holdsLibrary":true}"#),
+            ("c2", false, false, true, #"false,"holdsLibrary":true}"#),
+            ("c3", true, true, false, #"true,"partial":true}"#),
+        ]
+        for c in cases {
+            let digest = FolderDigest(id: c.id, path: "~/Media", kind: .folder, bytes: 5, fileCount: 2, folderCount: 1,
+                                      types: [], newest: "2026-11-20", oldest: nil, samples: ["a.js"], markers: [],
+                                      inCloud: c.inCloud, partial: c.partial, holdsLibrary: c.library)
+            XCTAssertEqual(AIJSON.line(digest), "{\"id\":\"\(c.id)\"" + start + c.end)
+        }
+    }
+
+    func testACutOffAnswerCountsForWhatItFinished() {
+        let cut = #"{"verdicts": [{"id":"c1","title":"odd } \" ] { name"}, {"id":"c2","title":"Bui"#
+        let verdicts = AIVerdictReader.rawVerdicts(cut)
+        XCTAssertEqual(verdicts.count, 1)
+        XCTAssertEqual(verdicts.first?["id"], JSONValue.string("c1"))
+        XCTAssertEqual(verdicts.first?["title"], JSONValue.string("odd } \" ] { name"))
+        XCTAssertEqual(AIVerdictReader.rawVerdicts("no JSON at all").count, 0)
+        XCTAssertEqual(AIVerdictReader.rawVerdicts(#"{"verdicts":[{"id":"c1"}],"more":[{"id":"c9"}"#).count, 1,
+                       "nothing after the list")
+    }
 }
 
 // MARK: - Own Anthropic key
@@ -831,6 +1017,58 @@ final class OwnKeyAnalyzerTests: XCTestCase {
                 _ = try await analyzer(AIFakeTransport([(200, text)])).analyze(key: "", machine: "", level: .quick, digests: [digest("c1")])
             }
         }
+    }
+
+    func testMissingFoldersAreAskedAboutOnceMore() async throws {
+        let fake = AIFakeTransport([(200, reply([answer([verdict("c1")])])), (200, reply([answer([verdict("c3")])]))])
+        let digests = (1...3).map { digest("c\($0)") }
+        let outcome = try await analyzer(fake).analyze(key: "", machine: "", level: .quick, digests: digests)
+        XCTAssertEqual(outcome.verdicts.map(\.id), ["c1", "c3"])
+        XCTAssertEqual(outcome.missing, ["c2"])
+        let requests = await fake.requests
+        XCTAssertEqual(requests.count, 2, "once, not until it works")
+        let second = try jsonValue(try XCTUnwrap(requests.last?.body))
+        let message = AIPrompt.userMessage(digests: Array(digests[1...]), today: aiTestToday)
+        XCTAssertEqual(second["messages"], JSONValue.array([.object(["role": .string("user"), "content": .string(message)])]))
+    }
+
+    func testACutOffAnswerIsFinishedByAskingForTheRest() async throws {
+        let whole = answer([verdict("c1")])
+        let cut = String(whole.dropLast(2)) + #",{"id":"c2","title":"Bui"#   // …}] } gone, the next one half written
+        let fake = AIFakeTransport([(200, reply([cut], stop: "max_tokens")), (200, reply([answer([verdict("c2")])]))])
+        let outcome = try await analyzer(fake).analyze(key: "", machine: "", level: .quick, digests: [digest("c1"), digest("c2")])
+        XCTAssertEqual(outcome.verdicts.map(\.id), ["c1", "c2"])
+        XCTAssertEqual(outcome.missing, [])
+    }
+
+    func testAListThatIsDeclinedIsAskedInHalves() async throws {
+        let refusal = reply([], stop: "refusal")
+        let all = reply([answer((1...3).map { verdict("c\($0)") })])
+        let digests = (1...3).map { digest("c\($0)") }
+        let both = AIFakeTransport([(200, refusal), (200, all), (200, all)])
+        let outcome = try await analyzer(both).analyze(key: "", machine: "", level: .quick, digests: digests)
+        XCTAssertEqual(outcome.verdicts.map(\.id), ["c1", "c2", "c3"])
+        let asked = await both.requests.count
+        XCTAssertEqual(asked, 3)
+
+        // One half declined again: the other half still counts.
+        let one = AIFakeTransport([(200, refusal), (200, all), (200, refusal)])
+        let half = try await analyzer(one).analyze(key: "", machine: "", level: .quick, digests: digests)
+        XCTAssertFalse(half.verdicts.isEmpty)
+        XCTAssertFalse(half.missing.isEmpty)
+        XCTAssertEqual(Set(half.verdicts.map(\.id)).union(half.missing), ["c1", "c2", "c3"])
+
+        let none = AIFakeTransport([(200, refusal), (200, refusal), (200, refusal)])
+        await assertAIError(.refused) {
+            _ = try await analyzer(none).analyze(key: "", machine: "", level: .quick, digests: digests)
+        }
+    }
+
+    func testAnAnswerThatBrokeTheFormatDoesntCount() async throws {
+        let broken = reply([answer([verdict("c1", title: "Wrong")])], stop: "schema_enforcement_failed")
+        let fake = AIFakeTransport([(200, broken), (200, reply([answer([verdict("c1", title: "Right")])]))])
+        let outcome = try await analyzer(fake).analyze(key: "", machine: "", level: .deep, digests: [digest("c1")])
+        XCTAssertEqual(outcome.verdicts.map(\.title), ["Right"])
     }
 
     func testAnthropicErrorsBecomePlainEnglish() async {

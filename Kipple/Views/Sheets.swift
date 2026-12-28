@@ -16,6 +16,8 @@ struct CulpritDetailView: View {
     private var chosenItems: [ScanItem] { selectable ? result.items.filter { selection.contains($0.id) } : result.items }
     private var chosenBytes: Int64 { chosenItems.reduce(0) { $0 + $1.bytes } }
     private var largestItem: Int64 { result.items.map(\.bytes).max() ?? 1 }
+    /// What "Select all" ticks: a folder with a note to read first is left for a tick of its own.
+    private var tickable: Set<String> { Set(result.items.filter { $0.caution == nil }.map(\.id)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -67,7 +69,7 @@ struct CulpritDetailView: View {
         .onAppear {
             // Dragged from the jar: exactly what was in that pebble. Otherwise what Kipple suggests.
             if let chosen = model.takeDetailPreselection() {
-                selection = Set(result.items.map(\.id)).intersection(chosen)
+                selection = tickable.intersection(chosen)
             } else {
                 selection = Set(result.items.filter(\.isSuggested).map(\.id))
             }
@@ -197,13 +199,15 @@ struct CulpritDetailView: View {
                     selectable: selectable, isSelected: selection.contains(item.id),
                     toggle: { toggle(item.id) },
                     explanation: group.explanation, verdict: group.info?.verdict,
-                    showsSubtitle: group.info?.verdict == nil)
+                    showsSubtitle: group.info?.verdict == nil, isKept: group.isKept,
+                    place: item.url.map(FolderPath.display), showsFinderLink: true)
                 .card(padding: 0, radius: 12)
         } else {
-            let ids = group.items.map(\.id)
+            let ids = group.tickable
+            let shared = group.sharedCaution
             let ticked = ids.filter { selection.contains($0) }.count
             VStack(spacing: 0) {
-                AIGroupHeader(group: group, selectable: selectable,
+                AIGroupHeader(group: group, selectable: selectable && !ids.isEmpty,
                               ticked: ticked == 0 ? .nothing : ticked == ids.count ? .all : .part) {
                     if ticked == ids.count { selection.subtract(ids) } else { selection.formUnion(ids) }
                 }
@@ -215,7 +219,8 @@ struct CulpritDetailView: View {
                                 sizeKnown: result.sizeIsKnown, fraction: Double(item.bytes) / Double(max(largest, 1)),
                                 selectable: selectable, isSelected: selection.contains(item.id),
                                 toggle: { toggle(item.id) },
-                                title: item.url?.lastPathComponent, showsSubtitle: false)
+                                title: item.url?.lastPathComponent, showsSubtitle: false,
+                                showsCaution: item.caution != shared)
                     }
                 }
             }
@@ -238,18 +243,21 @@ struct CulpritDetailView: View {
                     Button("Select suggested") { selection = Set(result.items.filter(\.isSuggested).map(\.id)) }
                         .buttonStyle(.plain).foregroundStyle(Paper.accent)
                 }
-                if selectable {
-                    Button(selection.count == result.items.count ? "Select none" : "Select all") {
-                        selection = selection.count == result.items.count ? [] : Set(result.items.map(\.id))
+                if selectable, !tickable.isEmpty {
+                    let all = selection.isSuperset(of: tickable)
+                    Button(all ? "Select none" : "Select all") {
+                        selection = all ? [] : selection.union(tickable)
                     }
                     .buttonStyle(.plain).foregroundStyle(Paper.accent)
+                    .help(tickable.count == result.items.count ? "" : "Folders with a note to read first need a tick of their own")
                 }
             }
     }
 
     @ViewBuilder private var footer: some View {
         HStack(spacing: 10) {
-            if let url = result.items.first?.url, result.status == .found, culprit.detector != .timeMachineSnapshots {
+            // AI analysis: every folder has its own Show in Finder.
+            if !isAI, let url = result.items.first?.url, result.status == .found, culprit.detector != .timeMachineSnapshots {
                 Button {
                     NSWorkspace.shared.activateFileViewerSelecting([url])
                 } label: {
@@ -334,6 +342,11 @@ struct ItemRow: View {
     /// is), and no subtitle (the badge or the group says it).
     var title: String? = nil
     var showsSubtitle = true
+    /// AI analysis: Kipple keeps it whatever the AI says, where it is, and a way to look at it.
+    var isKept = false
+    var place: String? = nil
+    var showsCaution = true
+    var showsFinderLink = false
     @Environment(AppModel.self) private var model
 
     var body: some View {
@@ -349,14 +362,15 @@ struct ItemRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 8) {
                     Text(title ?? model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
-                    if let verdict { VerdictBadge(verdict: verdict) }
+                    if let verdict { VerdictBadge(verdict: verdict, kept: isKept) }
                 }
                 // What tells two backups or two installers apart: what the scan says, and when it last changed.
-                let details = [showsSubtitle ? item.subtitle : nil,
+                let details = [place, showsSubtitle ? item.subtitle : nil,
                                item.modified.map { "changed \($0.formatted(date: .abbreviated, time: .omitted))" }]
                     .compactMap { $0 }.filter { !$0.isEmpty }
                 if !details.isEmpty {
-                    Text(details.joined(separator: " · ")).font(.caption).foregroundStyle(Paper.muted).lineLimit(1)
+                    Text(verbatim: details.joined(separator: " · ")).font(.caption).foregroundStyle(Paper.muted)
+                        .lineLimit(1).truncationMode(.middle)
                 }
                 if let explanation, !explanation.isEmpty {
                     Text(verbatim: explanation)
@@ -366,12 +380,14 @@ struct ItemRow: View {
                         .padding(.top, 3)
                 }
                 // The item's explanation already ends with the advice (AIFindings puts it there); said once.
-                if let advice = verdict?.advice, !advice.isEmpty, !(explanation ?? "").contains(advice) {
+                if let advice = verdict?.advice, !isKept, !advice.isEmpty, !(explanation ?? "").contains(advice) {
                     Text(verbatim: advice)
                         .font(.callout)
                         .foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if showsCaution, let caution = item.caution { CautionLine(text: caution) }
+                if showsFinderLink, let url = item.url { FinderLink(urls: [url]) }
             }
             Spacer(minLength: 12)
             if sizeKnown {
@@ -495,7 +511,9 @@ struct FixConfirmationView: View {
                 }
                 FactRow(facts: (isPermanent || isEmptyTrash ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
                         + (plans.contains { Self.personal[$0.culprit.id] != nil } ? []
-                           : [Fact("lock.shield.fill", "Never Photos, Messages, mailboxes or passwords")]))
+                           : plans.contains { AppModel.isAI($0.culprit) }
+                               ? [Fact("lock.shield.fill", "Kipple looks inside each one again before it goes")]
+                               : [Fact("lock.shield.fill", "Never Photos, Messages, mailboxes or passwords")]))
             }
 
             ScrollView {
@@ -516,7 +534,11 @@ struct FixConfirmationView: View {
                                 Divider()
                                 HStack(spacing: 10) {
                                     ItemIcon(item: item, fallbackSymbol: plan.culprit.symbol, tint: plan.culprit.category.color)
-                                    Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
+                                    if AppModel.isAI(plan.culprit), let url = item.url {
+                                        ConfirmedFolder(item: item, url: url)
+                                    } else {
+                                        Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
+                                    }
                                     Spacer()
                                     if plan.culprit.detector != .timeMachineSnapshots && !plan.cleansInside {
                                         Text(item.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted)
@@ -590,6 +612,28 @@ struct FixConfirmationView: View {
         if isEmptyTrash { return "Empty Trash" }
         if cleansInside { return "Clean Up" }
         return isPermanent ? "Remove" : "Move to Trash"
+    }
+}
+
+/// A folder AI analysis found, in the confirmation: its own name first (that's what goes), then where it is and what
+/// the AI called it, and what Kipple saw in it.
+struct ConfirmedFolder: View {
+    let item: ScanItem
+    let url: URL
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: url.lastPathComponent).lineLimit(1).truncationMode(.middle)
+            Text(verbatim: line).font(.caption).foregroundStyle(Paper.muted).lineLimit(1).truncationMode(.middle)
+            if let caution = item.caution { CautionLine(text: caution) }
+        }
+    }
+
+    private var line: String {
+        let place = "in " + FolderPath.display(url.deletingLastPathComponent())
+        guard let title = model.aiInfo(for: item)?.verdict?.title, !title.isEmpty else { return place }
+        return place + " · " + title
     }
 }
 

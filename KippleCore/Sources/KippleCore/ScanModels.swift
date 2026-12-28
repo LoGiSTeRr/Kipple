@@ -7,7 +7,8 @@ public struct ScanItem: Sendable, Identifiable, Hashable, Codable {
     public var subtitle: String?
     /// The file or folder. `nil` for things with no files (snapshots, runtimes).
     public var url: URL?
-    /// Identifier for actions (runtime identifier, snapshot date).
+    /// Identifier for actions (runtime identifier, snapshot date). AI analysis: which folder was looked at
+    /// (`FolderWalk.identity`), so another one with the same name is never removed in its place.
     public var token: String?
     /// Lets the UI show an app's name and icon.
     public var bundleID: String?
@@ -20,11 +21,14 @@ public struct ScanItem: Sendable, Identifiable, Hashable, Codable {
     /// Longer text about this one item (AI analysis: what it is and whether it comes back). Nil for catalog items;
     /// optional in Codable, so data saved before it existed still decodes.
     public var explanation: String?
+    /// AI analysis: what Kipple itself saw in this folder that the user should read before ticking it. Such an item is
+    /// never ticked by "Select all". Nil when there's nothing to say; optional in Codable like `explanation`.
+    public var caution: String?
 
     public init(
         id: String, title: String, subtitle: String? = nil, url: URL? = nil, token: String? = nil,
         bundleID: String? = nil, bytes: Int64 = 0, placeholderBytes: Int64 = 0, modified: Date? = nil,
-        isSuggested: Bool = true, explanation: String? = nil
+        isSuggested: Bool = true, explanation: String? = nil, caution: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -37,6 +41,7 @@ public struct ScanItem: Sendable, Identifiable, Hashable, Codable {
         self.modified = modified
         self.isSuggested = isSuggested
         self.explanation = explanation
+        self.caution = caution
     }
 }
 

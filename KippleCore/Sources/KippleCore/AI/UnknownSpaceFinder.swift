@@ -21,9 +21,12 @@ public struct SpaceCandidate: Codable, Sendable, Identifiable, Hashable {
     /// The size of each member, in the order of `members` (so a group can shrink exactly as members are cleaned).
     /// Empty when unknown: records saved before this existed still decode.
     public var memberBytes: [Int64]
+    /// Which folder each member was (`FolderWalk.identity`), in the order of `members`: an answer never carries over
+    /// to a folder that was made again, or swapped, under the same name. Empty when unknown.
+    public var memberIdentities: [String]
 
     public init(id: String, kind: Kind, url: URL, members: [URL], pattern: String? = nil, bytes: Int64,
-                newestModification: Date? = nil, memberBytes: [Int64] = []) {
+                newestModification: Date? = nil, memberBytes: [Int64] = [], memberIdentities: [String] = []) {
         self.id = id
         self.kind = kind
         self.url = url
@@ -32,10 +35,11 @@ public struct SpaceCandidate: Codable, Sendable, Identifiable, Hashable {
         self.bytes = bytes
         self.newestModification = newestModification
         self.memberBytes = memberBytes
+        self.memberIdentities = memberIdentities
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, kind, url, members, pattern, bytes, newestModification, memberBytes
+        case id, kind, url, members, pattern, bytes, newestModification, memberBytes, memberIdentities
     }
 
     public init(from decoder: any Decoder) throws {
@@ -48,6 +52,7 @@ public struct SpaceCandidate: Codable, Sendable, Identifiable, Hashable {
         bytes = try c.decode(Int64.self, forKey: .bytes)
         newestModification = try c.decodeIfPresent(Date.self, forKey: .newestModification)
         memberBytes = try c.decodeIfPresent([Int64].self, forKey: .memberBytes) ?? []
+        memberIdentities = try c.decodeIfPresent([String].self, forKey: .memberIdentities) ?? []
     }
 
     /// The size of one member, when known.
@@ -55,6 +60,9 @@ public struct SpaceCandidate: Codable, Sendable, Identifiable, Hashable {
         guard memberBytes.count == members.count, let index = members.firstIndex(of: url) else { return nil }
         return memberBytes[index]
     }
+
+    /// Identities for `members`: "" for one that vanished meanwhile.
+    static func identities(of members: [URL]) -> [String] { members.map { FolderWalk.identity($0) ?? "" } }
 }
 
 /// Finds the big folders the catalog and the current report don't explain. Local, read-only, never follows
@@ -68,8 +76,9 @@ public struct SpaceCandidate: Codable, Sendable, Identifiable, Hashable {
 ///    protected areas, ~/.Trash and Kipple's own folder.
 /// 3. Drill down from each root of at least `minimumBytes`: a folder whose biggest child holds 70% or more of it
 ///    (and is itself at least `minimumBytes`) is replaced by that child. Otherwise children whose names share a
-///    pattern (`groupPatterns`: at least 3 together of at least `minimumBytes`) become one group candidate, other
-///    big children are looked at the same way in turn, and what remains of the folder is not a candidate. A
+///    pattern (`groupPatterns`: at least 3 together of at least `minimumBytes`) and that look alike inside
+///    (`lookAlikes`) become one group candidate, other big children are looked at the same way in turn, and what
+///    remains of the folder is not a candidate. A
 ///    folder with neither is a candidate itself. At most 8 levels below a root; app bundles and other packages
 ///    are never opened (they are candidates whole).
 /// 4. Folders PathGuard always refuses (protected areas, Documents and the like themselves, anything containing
@@ -172,24 +181,33 @@ public struct UnknownSpaceFinder: Sendable {
            Double(top.bytes) >= Self.dominantShare * Double(folder.bytes) {
             return [top]
         }
-        let groups = Self.groupPatterns(
+        let patterns = Self.groupPatterns(
             sorted.filter(\.eligible).map { (name: $0.url.lastPathComponent, bytes: $0.bytes) },
             minimumBytes: minimumBytes
         )
         var grouped = Set<String>()
-        for group in groups {
-            let members = sorted.filter { group.names.contains($0.url.lastPathComponent) }
-            grouped.formUnion(members.map(\.url.path))
-            let newest = members.map(\.newest).max() ?? 0
-            found.append(SpaceCandidate(
-                id: "", kind: .group, url: folder.url, members: members.map(\.url), pattern: group.pattern,
-                bytes: members.reduce(0) { $0 + $1.bytes },
-                newestModification: newest > 0 ? Date(timeIntervalSince1970: newest) : nil,
-                memberBytes: members.map(\.bytes)
-            ))
+        for pattern in patterns {
+            let names = Set(pattern.names)
+            // One answer and one tick for a whole group: only for folders that hold the same kind of thing. The
+            // others of that name are looked at one by one.
+            let named = sorted.filter {
+                names.contains($0.url.lastPathComponent) && PrivatePlaces.name(for: $0.url, home: home) == nil
+            }
+            for members in Self.lookAlikes(named) {
+                let bytes = members.reduce(Int64(0)) { $0 + $1.bytes }
+                guard members.count >= Self.minimumGroupMembers, bytes >= minimumBytes else { continue }
+                grouped.formUnion(members.map(\.url.path))
+                let newest = members.map(\.newest).max() ?? 0
+                let urls = members.map(\.url)
+                found.append(SpaceCandidate(
+                    id: "", kind: .group, url: folder.url, members: urls, pattern: pattern.pattern, bytes: bytes,
+                    newestModification: newest > 0 ? Date(timeIntervalSince1970: newest) : nil,
+                    memberBytes: members.map(\.bytes), memberIdentities: SpaceCandidate.identities(of: urls)
+                ))
+            }
         }
         let big = sorted.filter { !grouped.contains($0.url.path) && $0.bytes >= minimumBytes }
-        if groups.isEmpty && big.isEmpty { emit(folder, into: &found) }
+        if grouped.isEmpty && big.isEmpty { emit(folder, into: &found) }
         return big
     }
 
@@ -198,8 +216,86 @@ public struct UnknownSpaceFinder: Sendable {
         found.append(SpaceCandidate(
             id: "", kind: .folder, url: node.url, members: [node.url], bytes: node.bytes,
             newestModification: node.newest > 0 ? Date(timeIntervalSince1970: node.newest) : nil,
-            memberBytes: [node.bytes]
+            memberBytes: [node.bytes], memberIdentities: SpaceCandidate.identities(of: [node.url])
         ))
+    }
+
+    // MARK: - Alike inside
+
+    /// Splits same-named things into sets that look alike inside, compared by the names at their top level with the
+    /// biggest one of each set. Files (a pattern already means the same type) and folders are never in one set.
+    static func lookAlikes(_ nodes: [Node]) -> [[Node]] {
+        let files = nodes.filter { !$0.isDirectory }
+        var sets: [(look: Look, members: [Node])] = []
+        for folder in nodes.filter(\.isDirectory) {
+            let look = Look(folder.url)
+            if let index = sets.firstIndex(where: { $0.look.isLike(look) }) {
+                sets[index].members.append(folder)
+            } else {
+                sets.append((look, [folder]))
+            }
+        }
+        return (files.isEmpty ? [] : [files]) + sets.map { $0.members }
+    }
+
+    /// What a folder looks like from its own list of names: numbers and hashes in them don't count.
+    struct Look: Equatable {
+        var names: Set<String>
+        /// The file types, when it holds only files.
+        var types: Set<String>?
+        static let maxNames = 200
+
+        init(names: Set<String>, types: Set<String>?) {
+            self.names = names
+            self.types = types
+        }
+
+        init(_ folder: URL) {
+            let children = PathPattern.children(of: folder).urls.prefix(Self.maxNames)
+            var types: Set<String>? = []
+            for child in children {
+                if child.hasDirectoryPath { types = nil; break }
+                types?.insert(child.pathExtension.lowercased())
+            }
+            self.init(names: Set(children.map { Self.folded($0.lastPathComponent) }), types: types)
+        }
+
+        /// At least half of all names in common, or both nothing but files of the same types.
+        func isLike(_ other: Look) -> Bool {
+            if names.isEmpty || other.names.isEmpty { return names.isEmpty && other.names.isEmpty }
+            let common = names.intersection(other.names).count
+            if Double(common) >= 0.5 * Double(names.union(other.names).count) { return true }
+            guard let types, let otherTypes = other.types else { return false }
+            return types == otherTypes
+        }
+
+        /// "129.bundle.js" → "#.bundle.js", "main.3fa9c1d2.css" → "main.#.css".
+        static func folded(_ name: String) -> String {
+            var out = ""
+            var word = ""
+            func flush() {
+                guard !word.isEmpty else { return }
+                let hasDigit = word.contains { $0.isASCII && $0.isNumber }
+                if hasDigit && word.count >= 6 && word.allSatisfy(\.isHexDigit) {
+                    out += "#"
+                } else if hasDigit {
+                    var inDigits = false
+                    for ch in word {
+                        let digit = ch.isASCII && ch.isNumber
+                        if digit { if !inDigits { out += "#" } } else { out.append(ch) }
+                        inDigits = digit
+                    }
+                } else {
+                    out += word
+                }
+                word = ""
+            }
+            for ch in name.lowercased() {
+                if ch.isLetter || ch.isNumber { word.append(ch) } else { flush(); out.append(ch) }
+            }
+            flush()
+            return out
+        }
     }
 
     /// Biggest first, ties by path, so the same disk always gives the same list.

@@ -33,9 +33,15 @@ public struct AIVerdict: Codable, Sendable, Equatable, Identifiable {
         self.advice = advice
     }
 
-    /// Only these may ever become removable (safety rule 3 in docs/ai-analysis.md).
+    /// Only these may ever become removable (safety rule 3 in docs/ai-analysis.md). "It comes back" without saying
+    /// how isn't an answer.
     public var isRemovable: Bool {
-        (verdict == .rebuildable || verdict == .notNeeded) && (confidence == .high || confidence == .medium)
+        guard confidence == .high || confidence == .medium else { return false }
+        switch verdict {
+        case .notNeeded: return true
+        case .rebuildable: return !comesBack.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .keep, .unsure: return false
+        }
     }
 }
 
@@ -105,12 +111,15 @@ public struct AIAnalysisOutcome: Sendable, Equatable {
     public var charged: Int
     /// The model that answered (with a refusal fallback, not always the level's model).
     public var model: String
+    /// The ids the AI gave no answer for, even when asked again.
+    public var missing: [String]
 
-    public init(verdicts: [AIVerdict], credits: AICredits?, charged: Int, model: String) {
+    public init(verdicts: [AIVerdict], credits: AICredits?, charged: Int, model: String, missing: [String] = []) {
         self.verdicts = verdicts
         self.credits = credits
         self.charged = charged
         self.model = model
+        self.missing = missing
     }
 }
 

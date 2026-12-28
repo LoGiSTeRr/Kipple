@@ -188,8 +188,16 @@ public final class Fixer: Sendable {
                 }
             }
         } else {
+            // AI analysis: Kipple looks inside once more right before a folder goes. Folders change, and the list may
+            // have been on screen for a while.
+            let originals = plan.culprit.category == .aiAnalysis
+                ? OriginalFiles(home: home, leavingOut: approved.compactMap { $0.url?.path }) : nil
             for item in approved {
                 guard let url = item.url else { continue }
+                if let originals, let reason = Self.aiRefusal(item, url, home: home, originals: originals) {
+                    report.failed.append(FixFailure(item: item, reason: reason))
+                    continue
+                }
                 do {
                     let result = try trasher.trash(url)
                     report.succeeded.append(item)
@@ -215,6 +223,22 @@ public final class Fixer: Sendable {
         }
         await flush(&entries, into: &report)
         return report
+    }
+
+    /// Why a folder AI analysis called removable stays after all: it isn't the folder that was looked at, there's
+    /// something in it Kipple never removes, or something the user hasn't read yet.
+    static func aiRefusal(_ item: ScanItem, _ url: URL, home: URL, originals: OriginalFiles) -> String? {
+        guard let identity = FolderWalk.identity(url) else { return "It's already gone." }
+        if let token = item.token, token != identity {
+            return "This isn't the folder AI analysis looked at any more, so it stays. Ask AI again first."
+        }
+        let check = FolderCheck.look(at: url, home: home, originals: originals)
+        if let keep = check.keep { return keep + " Kipple leaves it alone." }
+        let shown = item.caution ?? ""
+        if let new = check.cautions.first(where: { FolderCheck.isNew($0, shown: shown) }) {
+            return new + " That's new since you picked it, so it stays. Scan again to see it."
+        }
+        return nil
     }
 
     private func flush(_ entries: inout [RemovalLogEntry], into report: inout FixReport) async {

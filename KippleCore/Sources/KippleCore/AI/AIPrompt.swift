@@ -180,6 +180,8 @@ enum AIJSON {
         add("samples", "[" + d.samples.map(string).joined(separator: ",") + "]")
         add("markers", "[" + d.markers.map(string).joined(separator: ",") + "]")
         add("inCloud", d.inCloud ? "true" : "false")
+        if d.partial { add("partial", "true") }
+        if d.holdsLibrary { add("holdsLibrary", "true") }
         return "{" + parts.joined(separator: ",") + "}"
     }
 
@@ -268,22 +270,54 @@ enum AIJSON {
 /// asked. Nothing usable is a failure (`.server`), not an empty analysis.
 enum AIVerdictReader {
     static func read(text: String?, ids: [String], limits: AIPrompt.VerdictLimits) throws -> [AIVerdict] {
-        guard let text, let answer = try? JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) else {
-            throw AIAnalysisError.server
-        }
+        guard let text else { throw AIAnalysisError.server }
         let asked = Set(ids)
         var byID: [String: AIVerdict] = [:]
-        if case .array(let list)? = answer["verdicts"] {
-            for raw in list {
-                guard let verdict = clean(raw, limits: limits), asked.contains(verdict.id), byID[verdict.id] == nil else {
-                    continue
-                }
-                byID[verdict.id] = verdict
+        for raw in rawVerdicts(text) {
+            guard let verdict = clean(raw, limits: limits), asked.contains(verdict.id), byID[verdict.id] == nil else {
+                continue
             }
+            byID[verdict.id] = verdict
         }
         let verdicts = ids.compactMap { byID[$0] }
         guard !verdicts.isEmpty else { throw AIAnalysisError.server }
         return verdicts
+    }
+
+    /// The verdict objects in an answer. One that was cut off in the middle still counts for the verdicts it
+    /// finished (the server's `rawVerdicts`).
+    static func rawVerdicts(_ text: String) -> [JSONValue] {
+        if let answer = try? JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) {
+            guard case .array(let list)? = answer["verdicts"] else { return [] }
+            return list
+        }
+        guard let head = text.range(of: #""verdicts"\s*:\s*\["#, options: .regularExpression) else { return [] }
+        let bytes = Array(text[head.upperBound...].utf8)
+        var out: [JSONValue] = []
+        var depth = 0
+        var start = 0
+        var quoted = false
+        var i = 0
+        while i < bytes.count {
+            let byte = bytes[i]
+            if quoted {
+                if byte == 0x5C { i += 1 } else if byte == 0x22 { quoted = false }   // \ skips what follows
+            } else if byte == 0x22 {
+                quoted = true
+            } else if byte == 0x7B {   // {
+                if depth == 0 { start = i }
+                depth += 1
+            } else if byte == 0x7D && depth > 0 {   // }
+                depth -= 1
+                if depth == 0, let value = try? JSONDecoder().decode(JSONValue.self, from: Data(bytes[start...i])) {
+                    out.append(value)
+                }
+            } else if byte == 0x5D && depth == 0 {   // ]
+                break
+            }
+            i += 1
+        }
+        return out
     }
 
     static func clean(_ raw: JSONValue, limits: AIPrompt.VerdictLimits) -> AIVerdict? {

@@ -322,6 +322,23 @@ enum FlowTests {
         // 6. The bundles to the Trash, through the real Fixer and its path guard.
         let chosen = shown.items.filter { item in item.url.map { memberPaths.contains(norm($0)) } ?? false }
         check(chosen.count == 4, "the four bundles are picked by hand (\(chosen.count))")
+        check(chosen.allSatisfy { ($0.caution ?? "").contains("changed in the last two days") },
+              "each says it changed in the last two days")
+        snapshot(FixConfirmationView(plans: [FixPlan(culprit: shown.culprit, items: chosen)]), model,
+                 size: CGSize(width: 580, height: 620), to: out.appendingPathComponent("flow-ai-confirm.png"))
+        // Something of the user's turned up in one of them after the list was made: it stays, and says why.
+        let secret = members[3].appendingPathComponent("id_ed25519")
+        try? Data("not a real key".utf8).write(to: secret)
+        let changed = chosen.filter { $0.url.map(norm) == norm(members[3]) }
+        await model.perform([FixPlan(culprit: shown.culprit, items: changed)])
+        var stayed = false
+        if case .result(let summary) = model.sheet {
+            stayed = summary.succeededCount == 0 && (summary.failures.first?.reason.contains("id_ed25519") ?? false)
+        }
+        check(changed.count == 1 && stayed && fm.fileExists(atPath: members[3].path),
+              "a bundle with a key in it stays, whatever the AI said")
+        model.sheet = nil
+        try? fm.removeItem(at: secret)
         jar.filmStart()
         await model.perform([FixPlan(culprit: shown.culprit, items: chosen)])
         var why = ""

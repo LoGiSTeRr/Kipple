@@ -40,10 +40,15 @@ public struct FolderDigest: Codable, Sendable, Equatable {
     /// Well-known project files in it or up to 3 levels above: "package.json", "../.git". ≤ 12.
     public var markers: [String]
     public var inCloud: Bool
+    /// Not everything in it could be looked at: the counts are too low.
+    public var partial: Bool
+    /// There's a photo, music or video library somewhere inside (never opened).
+    public var holdsLibrary: Bool
 
     public init(id: String, path: String, kind: SpaceCandidate.Kind, groupPattern: String? = nil,
                 memberCount: Int? = nil, bytes: Int64, fileCount: Int, folderCount: Int, types: [TypeShare],
-                newest: String?, oldest: String?, samples: [String], markers: [String], inCloud: Bool) {
+                newest: String?, oldest: String?, samples: [String], markers: [String], inCloud: Bool,
+                partial: Bool = false, holdsLibrary: Bool = false) {
         self.id = id
         self.path = path
         self.kind = kind
@@ -58,11 +63,13 @@ public struct FolderDigest: Codable, Sendable, Equatable {
         self.samples = samples
         self.markers = markers
         self.inCloud = inCloud
+        self.partial = partial
+        self.holdsLibrary = holdsLibrary
     }
 
     enum CodingKeys: String, CodingKey {
         case id, path, kind, groupPattern, memberCount, bytes, fileCount, folderCount, types, newest, oldest
-        case samples, markers, inCloud
+        case samples, markers, inCloud, partial, holdsLibrary
     }
 
     public init(from decoder: any Decoder) throws {
@@ -81,9 +88,12 @@ public struct FolderDigest: Codable, Sendable, Equatable {
         samples = try c.decodeIfPresent([String].self, forKey: .samples) ?? []
         markers = try c.decodeIfPresent([String].self, forKey: .markers) ?? []
         inCloud = try c.decodeIfPresent(Bool.self, forKey: .inCloud) ?? false
+        partial = try c.decodeIfPresent(Bool.self, forKey: .partial) ?? false
+        holdsLibrary = try c.decodeIfPresent(Bool.self, forKey: .holdsLibrary) ?? false
     }
 
-    /// The group-only fields are left out for folders; the dates are sent as null when unknown.
+    /// The group-only fields are left out for folders, `partial` and `holdsLibrary` when false; the dates are sent
+    /// as null when unknown.
     public func encode(to encoder: any Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id, forKey: .id)
@@ -100,6 +110,8 @@ public struct FolderDigest: Codable, Sendable, Equatable {
         try c.encode(samples, forKey: .samples)
         try c.encode(markers, forKey: .markers)
         try c.encode(inCloud, forKey: .inCloud)
+        if partial { try c.encode(true, forKey: .partial) }
+        if holdsLibrary { try c.encode(true, forKey: .holdsLibrary) }
     }
 }
 
@@ -112,6 +124,7 @@ public enum DigestBuilder {
     public static let maxTypes = 8
     public static let maxSamples = 8
     public static let maxMarkers = 12
+    static let maxMarkerLength = 80
     /// How many folders above the candidate are checked for project files.
     public static let markerLevelsUp = 3
 
@@ -195,7 +208,9 @@ public enum DigestBuilder {
 
         // Markers: in the candidate (for a group: in its members), then 1…3 folders up, never above home.
         let markerBase = candidate.kind == .group ? candidate.members : [candidate.url]
-        let markers = Array(Self.markers(for: markerBase, home: home).prefix(maxMarkers))
+        // One with a very long name says nothing (and the server takes at most 80 characters).
+        let markers = Array(Self.markers(for: markerBase, home: home).filter { $0.utf16.count <= maxMarkerLength }
+            .prefix(maxMarkers))
 
         let samples = walk.samples(maxSamples).map { AIWire.clamp(redact($0, home: home, names: names), 80) }
         let path = AIWire.clampKeepingEnd(redact(candidate.url.path, home: home, names: names), 300)
@@ -215,7 +230,9 @@ public enum DigestBuilder {
             oldest: walk.oldest < .greatestFiniteMagnitude ? day(walk.oldest) : nil,
             samples: samples,
             markers: markers,
-            inCloud: isInCloud(candidate.url, home: home)
+            inCloud: SyncedFolder.service(of: candidate.members.first ?? candidate.url, home: home) != nil,
+            partial: walk.stopped || walk.hadErrors,
+            holdsLibrary: walk.holdsLibrary
         )
     }
 
@@ -229,14 +246,6 @@ public enum DigestBuilder {
             return String(repeating: "0", count: max(0, width - s.count)) + s
         }
         return "\(pad(c.year ?? 1970, 4))-\(pad(c.month ?? 1, 2))-\(pad(c.day ?? 1, 2))"
-    }
-
-    static func isInCloud(_ url: URL, home: URL) -> Bool {
-        let path = url.standardizedFileURL.path
-        return ["Library/Mobile Documents", "Library/CloudStorage"].contains { place in
-            let root = home.appendingPathComponent(place).standardizedFileURL.path
-            return path == root || path.hasPrefix(root + "/")
-        }
     }
 
     /// Marker names with "../" per level up. Level 0 is the folder itself (for a group: any of its first members).
@@ -289,6 +298,9 @@ public enum DigestBuilder {
         /// The biggest file of each extension.
         var largestByExt: [String: (name: String, bytes: Int64)] = [:]
         var stopped = false
+        /// Something couldn't be opened.
+        var hadErrors = false
+        var holdsLibrary = false
         static let keepLargest = 64
 
         let maxFiles: Int
@@ -305,7 +317,10 @@ public enum DigestBuilder {
                 var argv: [UnsafeMutablePointer<CChar>?] = [copy, nil]
                 return fts_open(&argv, FTS_PHYSICAL | FTS_NOCHDIR | FTS_XDEV, nil)
             }
-            guard let fts = opened else { return }
+            guard let fts = opened else {
+                hadErrors = true
+                return
+            }
             defer { fts_close(fts) }
 
             var visited = 0
@@ -325,7 +340,9 @@ public enum DigestBuilder {
                         _ = fts_set(fts, entry, FTS_SKIP)
                         continue
                     }
-                    if e.fts_level > 0 && (MediaLibrary.isAppManaged(url) || url.pathExtension.lowercased() == "photoslibrary") {
+                    if FolderCheck.libraryExtensions.contains(url.pathExtension.lowercased()) { holdsLibrary = true }
+                    if e.fts_level > 0 && MediaLibrary.isAppManaged(url) {
+                        holdsLibrary = true
                         _ = fts_set(fts, entry, FTS_SKIP)
                         continue
                     }
@@ -340,8 +357,10 @@ public enum DigestBuilder {
                         stopped = true
                         return
                     }
+                case FTS_DNR, FTS_ERR, FTS_NS:
+                    hadErrors = true
                 default:
-                    break   // leaving a folder, symlinks (never followed), unreadable folders
+                    break   // leaving a folder, symlinks (never followed)
                 }
             }
         }

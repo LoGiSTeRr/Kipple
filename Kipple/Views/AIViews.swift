@@ -242,7 +242,7 @@ struct AIPrivacyList: View {
 
     static let notSent = [
         "What's inside your files",
-        "Anything from Photos, Mail, Messages or your passwords",
+        "Anything from Photos, mail and messaging apps, wallets or password managers",
         "Your name, your email, or your Mac's hardware ID",
     ]
 
@@ -918,6 +918,8 @@ struct AIResultsSection: View {
 /// What the AI said about a folder, in two or three words.
 struct VerdictBadge: View {
     let verdict: AIVerdict
+    /// Kipple found something in it that's worth keeping: its word counts, not the AI's.
+    var kept = false
 
     var body: some View {
         Text(text)
@@ -927,10 +929,10 @@ struct VerdictBadge: View {
             .foregroundStyle(color)
             .background(color.opacity(0.13), in: Capsule())
             .fixedSize()
-            .accessibilityLabel("AI says: \(text)")
+            .accessibilityLabel(kept ? "Kipple keeps this" : "AI says: \(text)")
     }
 
-    private var text: String { Self.text(for: verdict) }
+    private var text: String { kept ? "Keep" : Self.text(for: verdict) }
 
     /// "Comes back by itself · fairly sure": also what rows elsewhere read out to VoiceOver.
     static func text(for verdict: AIVerdict) -> String {
@@ -949,6 +951,7 @@ struct VerdictBadge: View {
     }
 
     private var color: Color {
+        if kept { return Paper.guide }
         if verdict.confidence == .low { return Paper.amber }
         switch verdict.verdict {
         case .rebuildable, .notNeeded: return Paper.accent
@@ -966,6 +969,25 @@ struct AIItemGroup: Identifiable {
 
     var bytes: Int64 { items.reduce(0) { $0 + $1.bytes } }
     var title: String { info?.verdict?.title ?? items.first?.title ?? "" }
+    /// Kipple keeps these whatever the AI says.
+    var isKept: Bool { items.first?.subtitle == AIFindings.keptSubtitle }
+    /// The AI's advice, unless Kipple keeps these (then it would say the opposite).
+    var advice: String? { isKept ? nil : info?.verdict?.advice }
+
+    /// The note every folder here has: shown once, at the top.
+    var sharedCaution: String? {
+        guard let first = items.first?.caution, items.allSatisfy({ $0.caution == first }) else { return nil }
+        return first
+    }
+
+    /// What the tick at the top takes: a folder with a note of its own is left for its own tick.
+    var tickable: [String] {
+        let shared = sharedCaution
+        return items.filter { $0.caution == nil || $0.caution == shared }.map(\.id)
+    }
+
+    /// The folder they're all in.
+    var place: String? { items.first?.url.map { FolderPath.display($0.deletingLastPathComponent()) } }
 
     /// The AI's "what it is" and "comes back", as the item carries it (or from the answer itself).
     var explanation: String? {
@@ -981,7 +1003,9 @@ struct AIItemGroup: Identifiable {
         var byKey: [String: AIItemGroup] = [:]
         for item in items {
             let found = info(item)
-            let key = found.map { "candidate:" + $0.candidateID } ?? "item:" + item.id
+            var key = found.map { "candidate:" + $0.candidateID } ?? "item:" + item.id
+            // Kept by Kipple: together only when it's for the same reason.
+            if item.subtitle == AIFindings.keptSubtitle { key += ":" + (item.explanation ?? "") }
             if byKey[key] == nil {
                 order.append(key)
                 byKey[key] = AIItemGroup(id: key, info: found, items: [])
@@ -1013,21 +1037,24 @@ struct AIGroupHeader: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
                     Text(group.title).font(.headline).foregroundStyle(Paper.ink)
-                    if let verdict = group.info?.verdict { VerdictBadge(verdict: verdict) }
+                    if let verdict = group.info?.verdict { VerdictBadge(verdict: verdict, kept: group.isKept) }
                 }
-                Text(countLine).font(.caption).foregroundStyle(Paper.muted)
+                Text(verbatim: countLine).font(.caption).foregroundStyle(Paper.muted)
+                    .lineLimit(1).truncationMode(.middle)
                 if let text = group.explanation {
                     Text(verbatim: text)
                         .font(.callout)
                         .foregroundStyle(Paper.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if let advice = group.info?.verdict?.advice, !advice.isEmpty, !(group.explanation ?? "").contains(advice) {
+                if let advice = group.advice, !advice.isEmpty, !(group.explanation ?? "").contains(advice) {
                     Text(verbatim: advice)
                         .font(.callout)
                         .foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if let caution = group.sharedCaution { CautionLine(text: caution) }
+                FinderLink(urls: group.items.compactMap(\.url))
             }
             Spacer(minLength: 12)
             Text(group.bytes.byteString)
@@ -1057,9 +1084,42 @@ struct AIGroupHeader: View {
 
     private var countLine: String {
         let n = group.items.count
-        let folders = "\(n) folder\(n == 1 ? "" : "s")"
-        if let pattern = group.info?.pattern, !pattern.isEmpty { return "\(folders) named \(pattern)" }
-        return folders
+        var line = "\(n) folder\(n == 1 ? "" : "s")"
+        if let pattern = group.info?.pattern, !pattern.isEmpty { line += " named \(pattern)" }
+        if let place = group.place { line += " in \(place)" }
+        return line
+    }
+}
+
+/// What Kipple saw in a folder that's worth reading before ticking it.
+struct CautionLine: View {
+    let text: String
+
+    var body: some View {
+        Label {
+            Text(verbatim: text).fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "exclamationmark.circle.fill")
+        }
+        .font(.caption)
+        .foregroundStyle(Paper.amber)
+        .padding(.top, 2)
+        .accessibilityLabel("Read this first: \(text)")
+    }
+}
+
+/// "Show in Finder" under what the AI said about a folder: looking is the best check.
+struct FinderLink: View {
+    let urls: [URL]
+
+    var body: some View {
+        if !urls.isEmpty {
+            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(Array(urls.prefix(200))) }
+                .buttonStyle(.plain)
+                .font(.callout)
+                .foregroundStyle(Paper.accent)
+                .padding(.top, 2)
+        }
     }
 }
 

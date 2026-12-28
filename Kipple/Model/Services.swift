@@ -49,7 +49,7 @@ enum AIServices {
         if let raw = Bundle.main.object(forInfoDictionaryKey: "KippleLicenseServer") as? String,
            let url = URL(string: raw), url.scheme == "https" {
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-            return AIAnalysisClient(endpoint: url, appVersion: version)
+            return AIAnalysisClient(endpoint: url, appVersion: version, lostKey: "kipple.ai.lostAnswers")
         }
         return UnavailableAIAnalyzer()
         #endif
