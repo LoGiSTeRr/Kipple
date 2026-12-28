@@ -898,8 +898,8 @@ struct LicenseView: View {
                     Text("This Mac · \(licensee)").font(.callout).foregroundStyle(Paper.muted)
                 }
             }
-            FactRow(facts: [
-                Fact("sparkles", "Clean up"), Fact("folder.fill", "Sort in Tidy"),
+            FactRow(facts: Self.aiFact + [
+                Fact(Self.cleanUpSymbol, "Clean up"), Fact("folder.fill", "Sort in Tidy"),
                 Fact("plus.square.on.square", "Remove duplicates"), Fact("bolt.fill", "Auto-tidy"),
                 Fact("arrow.down.circle", "Every update included"),
             ], centered: true)
@@ -929,6 +929,24 @@ struct LicenseView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// What Pro adds, AI first (where this version has it).
+    private static let proFeatures: [(String, String)] = {
+        var out: [(String, String)] = []
+        if AIServices.isOffered { out.append(("sparkles", "AI explains folders nobody recognises")) }
+        out += [
+            (cleanUpSymbol, "One-click clean up"),
+            ("text.viewfinder", "Rename and sort files by what's inside"),
+            ("bolt.fill", "Auto-tidy Downloads"),
+            ("plus.square.on.square", "Remove duplicate copies"),
+            ("exclamationmark.triangle", "Emergency mode and menu bar watcher"),
+            ("arrow.uturn.backward", "Trash first, Put Back built in"),
+        ]
+        return out
+    }()
+    /// Sparkles mean AI where there is AI.
+    private static let cleanUpSymbol = AIServices.isOffered ? "bubbles.and.sparkles" : "sparkles"
+    private static let aiFact: [Fact] = AIServices.isOffered ? [Fact("sparkles", "AI analysis")] : []
+
     private var salesContent: some View {
         VStack(spacing: 16) {
             if let reason = model.proReason {
@@ -941,7 +959,7 @@ struct LicenseView: View {
             VStack(spacing: 5) {
                 (Text("Room to ") + Text("breathe.").foregroundStyle(Paper.accent) + Text(" Files in their place."))
                     .font(.serif(26)).foregroundStyle(Paper.ink)
-                Text("Looking is free. Cleaning and tidying: $27 once, every update included.")
+                Text("Looking is free. \(AIServices.isOffered ? "AI, cleaning" : "Cleaning") and tidying: $27 once, every update included.")
                     .font(.callout)
                     .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
@@ -964,14 +982,7 @@ struct LicenseView: View {
                         .padding(.vertical, 6)
                         .background(Paper.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
-                PlanCard(name: "Pro", price: "$27", note: "once, yours forever", highlighted: true, features: [
-                    ("sparkles", "One-click clean up"),
-                    ("text.viewfinder", "Rename and sort files by what's inside"),
-                    ("bolt.fill", "Auto-tidy Downloads"),
-                    ("plus.square.on.square", "Remove duplicate copies"),
-                    ("exclamationmark.triangle", "Emergency mode and menu bar watcher"),
-                    ("arrow.uturn.backward", "Trash first, Put Back built in"),
-                ]) {
+                PlanCard(name: "Pro", price: "$27", note: "once, yours forever", highlighted: true, features: Self.proFeatures) {
                     if model.isPro {
                         Label("Yours. Thank you!", systemImage: "checkmark.seal.fill")
                             .font(.callout.weight(.semibold))
@@ -1009,8 +1020,8 @@ struct LicenseView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label("Kipple Pro is on. Thank you!", systemImage: "checkmark.seal.fill")
                         .font(.headline).foregroundStyle(Paper.accent)
-                    FactRow(facts: [
-                        Fact("sparkles", "One-click clean up"), Fact("folder.fill", "Sort in Tidy"),
+                    FactRow(facts: Self.aiFact + [
+                        Fact(Self.cleanUpSymbol, "One-click clean up"), Fact("folder.fill", "Sort in Tidy"),
                         Fact("plus.square.on.square", "Remove duplicates"), Fact("bolt.fill", "Auto-tidy (sidebar)"),
                         Fact("menubar.rectangle", "Menu bar watcher (Settings)"),
                     ])

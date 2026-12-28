@@ -66,6 +66,23 @@ one is, whether it comes back by itself, and whether it's safe to remove.
    beside them. Protected areas and "never trash" folders stay denied whatever the AI says; candidates in them are
    never even sent.
 5. Verdicts for IDs that weren't asked about are ignored. Missing verdicts mean "not analyzed", not "safe".
+6. **Kipple looks inside every folder itself** (`FolderCheck`, on this Mac, names, sizes and dates only) before it's
+   offered, and once more right before it goes to the Trash. The AI can't overrule it:
+   - *Kept, whatever the AI says:* photo, music and video libraries, keys and password databases, browser profiles,
+     mail archives, virtual machines, code projects that may exist only here (no server, commits that weren't
+     uploaded, stashed work), folders that are at least half the user's own photos, videos, music or documents, and
+     places where tools keep history and settings (`PersonalPlaces`: `~/.claude`, `~/.cursor`, `~/.config`…).
+   - *Shown with a note, and left out of "Select all":* synced folders (iCloud, Dropbox, Google Drive, OneDrive,
+     Syncthing…), a few files that look like the user's own, `.env` files, app sign-ins, code projects, changes in the
+     last two days, and anything Kipple couldn't read completely.
+   - A build tool's copies of files that are still in the project don't count as the user's own (`OriginalFiles`).
+7. An answer belongs to one folder, not to its name: every folder's file number is remembered, and one that was made
+   again or swapped is dropped, or refused at the last moment.
+8. "Rebuildable" without saying how it comes back is treated as "not sure".
+9. Wallets, password managers, mail apps and messengers (`PrivatePlaces`) are never described to the AI and never
+   offered. The Storage list shows them with a lock.
+10. A group is only made of folders that look alike inside (at least half of their names in common, or the same kinds of
+    files). Others with the same first word are looked at one by one.
 
 ## Architecture
 
@@ -76,7 +93,7 @@ Storage screen button
        2. UnknownSpaceFinder → [SpaceCandidate]          (KippleCore, local, read-only)
        3. DigestBuilder → [FolderDigest]                 (KippleCore, redacted metadata)
        4. AIAnalyzing.analyze → [AIVerdict] + credits   (license server, or Anthropic directly with own key)
-       5. AIFindings.build → CulpritResults + culprits   (KippleCore, safety rules)
+       5. AIFindings.build → CulpritResults + culprits   (KippleCore, safety rules, FolderCheck on each folder)
        6. merged into the report; culprits added to PathGuard; saved for the next launch
 ```
 
@@ -92,8 +109,8 @@ Storage screen button
 - Drill down: a folder of at least `minimumBytes` (1 GB) whose biggest child holds 70% or more of it (and is itself
   at least `minimumBytes`) is replaced by that child, up to 8 levels deep. Otherwise children whose names share a
   pattern (same name with the trailing digits, dates or version removed, at least 3 members together of at least
-  `minimumBytes`) become one **group** candidate (`bundle-*`); other big children are candidates on their own; and
-  what remains of the folder is not a candidate.
+  `minimumBytes`) and that look alike inside become one **group** candidate (`bundle-*`); other big children are
+  candidates on their own; and what remains of the folder is not a candidate.
 - Up to 20 candidates, biggest first, each at least `minimumBytes`. Cancellable; bounded concurrency like
   `DiskScanner`.
 
@@ -105,8 +122,8 @@ Mac, and share the per-address rate limit. Amounts are whole credits (1 credit =
 `POST /v1/ai/credits` `{ "key": "…", "machine": "<64 hex>" }`
 → `200 { "ok": true, "credits": Credits, "levels": [Level] }`
 
-`POST /v1/ai/analyze` `{ "key", "machine", "appVersion": "1.1.0", "level": "quick" | "deep", "digests": [FolderDigest] }`
-→ `200 { "ok": true, "verdicts": [Verdict], "credits": Credits, "charged": 1, "model": "claude-haiku-5-5" }`
+`POST /v1/ai/analyze` `{ "key", "machine", "appVersion": "1.1.0", "level": "quick" | "deep", "digests": [FolderDigest], "request": "<uuid>" }`
+→ `200 { "ok": true, "verdicts": [Verdict], "missing": ["c4"], "credits": Credits, "charged": 1, "model": "claude-haiku-5-5" }`
 
 `POST /v1/ai/cancel` `{ "key", "machine", "request": "<the id sent with analyze>" }`
 → `200 { "ok": true, "returned": 0, "credits": Credits }`
@@ -143,7 +160,9 @@ charged), `502 upstream` (Whop or Anthropic failed; nothing charged), `503 not_c
   "newest": "2026-11-20", "oldest": "2026-10-23",                  // YYYY-MM-DD or null
   "samples": [ "129.bundle.js", "129.bundle.js.map" ],             // ≤ 8 names, ≤ 80 chars each
   "markers": [ "../../package.json", "../../remotion.config.ts", "../../.git" ],  // ≤ 12; "../" per level up (max 3)
-  "inCloud": false
+  "inCloud": false,
+  "partial": true,                    // only when true: not everything in it could be looked at
+  "holdsLibrary": true                // only when true: there's a photo, music or video library inside (never opened)
 }
 
 // Verdict (≤ one per digest id)
@@ -203,7 +222,16 @@ charged), `502 upstream` (Whop or Anthropic failed; nothing charged), `503 not_c
   `https://api.anthropic.com/v1/messages` (raw HTTPS: there's no official Swift SDK) with the same prompt, schema,
   levels and validation as the server, read from the bundled `AIPrompt.json`. No credits are used and the license
   server isn't contacted for the analysis (Pro is still required, checked locally like every Pro feature).
+- Folders without an answer are asked about once more, and a list Claude declines is asked again in two halves, like the
+  server does. When the switch is on and the key is gone from the Keychain, Kipple says so and never uses credits instead.
 - Errors map to plain English: invalid key, no credit on the user's Anthropic account, rate limited, overloaded.
+
+### Answers that never arrive (app)
+
+Every analysis through the license server has its own `request` id, noted in UserDefaults (`kipple.ai.lostAnswers`)
+before it's sent. When no readable answer comes back (cancelled, offline, quit, a broken page), the app calls
+`/v1/ai/cancel`, right away or before the next balance check or analysis, for up to 7 days. A clear "no" from the server
+kept nothing, so it isn't reported.
 
 ### KippleCore API (KippleCore/Sources/KippleCore/AI/)
 

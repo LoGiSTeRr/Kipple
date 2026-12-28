@@ -225,7 +225,9 @@ struct WelcomeView: View {
                     .font(.serif(38))
                     .foregroundStyle(Paper.ink)
                     .multilineTextAlignment(.center)
-                Text("See what's filling your Mac. Let messy files name and sort themselves.")
+                Text(AIServices.isOffered
+                    ? "AI says what's filling your Mac. Messy files name and sort themselves."
+                    : "See what's filling your Mac. Let messy files name and sort themselves.")
                     .font(.title3)
                     .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)
@@ -234,10 +236,15 @@ struct WelcomeView: View {
             }
 
             HStack(spacing: 12) {
-                promise("internaldrive", Paper.accent, "Explains space")
+                if AIServices.isOffered {
+                    promise("sparkles", Paper.accent, "AI explains space")
+                } else {
+                    promise("internaldrive", Paper.accent, "Explains space")
+                }
                 promise("tray.and.arrow.down.fill", Color(nsColor: Paper.hex(0x8475BD)), "Sorts Downloads")
                 promise("arrow.uturn.backward", Color(nsColor: Paper.hex(0x6C956D)), "Undo built in")
-                promise("lock.fill", Paper.amber, "Stays on your Mac")
+                // AI analysis sends folder names and sizes (never files), so not "stays on your Mac" where it's offered.
+                promise("lock.fill", Paper.amber, AIServices.isOffered ? "No file uploads" : "Stays on your Mac")
             }
 
             Button {

@@ -75,6 +75,13 @@ told: kippleclean.app/privacy#ai-analysis.
 - *"Can I turn it off?"* "Yes: Settings › AI analysis. It was off until you turned it on, and even when it's on it
   sends folder descriptions only when you press the button. Nothing it found is removed unless you tick it, and then it goes to
   the Trash, so Put Back works."
+- *"Why does it say Kipple keeps this?"* "Kipple looked inside that folder itself and found something worth keeping, like
+  a photo library, keys, emails, a virtual machine, code that isn't uploaded anywhere, or mostly your own files. The
+  line under it says which. You can still remove it yourself in Finder."
+- *"Why doesn't Select all tick everything?"* "Folders with an orange note, for example one that syncs with your other
+  devices, need a tick of their own, so you read the note first."
+- *"It cost credits but I got no answer."* "Open AI analysis once more: Kipple tells the server about answers that never
+  arrived, and the credits come back." Still missing: `npm run credits` in server/license shows the last 20 changes.
 - *"AI analysis called something safe that isn't."* "Thank you, that's exactly what I need to hear. Nothing is
   removed unless you tick it; if you did, Put Back in Kipple (or Window › Removal Log) brings it back." Ask which
   folder and what it said, then add the case to `server/license/ai-eval-cases.json` so `ai-eval.mjs` catches it.
