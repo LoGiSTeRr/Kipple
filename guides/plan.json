@@ -125,5 +125,10 @@
   {"id": "E36", "slug": "is-puremac-safe", "cluster": "cleaners", "pillar": false, "batch": 21, "question": "Is PureMac safe to use on a Mac?"},
   {"id": "A16", "slug": "can-i-delete-relocated-items-mac", "cluster": "safe", "pillar": false, "batch": 21, "question": "Can I delete the Relocated Items folder on my Mac?"},
   {"id": "A15", "slug": "can-i-delete-macos-install-data", "cluster": "safe", "pillar": false, "batch": 21, "question": "Can I delete the macOS Install Data folder?"},
-  {"id": "C11", "slug": "android-studio-emulator-storage-mac", "cluster": "developer", "pillar": false, "batch": 21, "question": "Why is Android Studio taking up so much space on my Mac, and what can I delete?"}
+  {"id": "C11", "slug": "android-studio-emulator-storage-mac", "cluster": "developer", "pillar": false, "batch": 21, "question": "Why is Android Studio taking up so much space on my Mac, and what can I delete?"},
+  {"id": "D23", "slug": "capcut-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 22, "question": "Why is CapCut taking up so much space on my Mac?"},
+  {"id": "D24", "slug": "telegram-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 22, "question": "Why is Telegram taking up so much space on my Mac?"},
+  {"id": "D25", "slug": "music-tv-podcasts-downloads-mac", "cluster": "apps", "pillar": false, "batch": 22, "question": "Can I delete downloads from Music, TV and Podcasts on my Mac?"},
+  {"id": "F17", "slug": "can-chatgpt-organize-files-mac", "cluster": "organize", "pillar": false, "batch": 22, "question": "Can ChatGPT or Claude organize the files on my Mac?"},
+  {"id": "F18", "slug": "clean-up-messy-desktop-mac", "cluster": "organize", "pillar": false, "batch": 22, "question": "How do I clean up a messy desktop on my Mac?"}
 ]

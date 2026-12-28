@@ -64,6 +64,13 @@
     <description>If it's a few gigabytes, leave it: your Mac uses it to sync with iCloud and fills it again within minutes. If it has 100 GB or more, a sync is stuck, and you can clear it. First check that Photos and iCloud Drive have nothing left to upload. Then quit Photos, move the one big folder inside CloudKit to the Trash and restart. Look again the next day, because until you fix what's stuck, it can fill your disk again.</description>
   </item>
   <item>
+    <title>Can I delete the macOS Install Data folder?</title>
+    <link>https://kippleclean.app/guides/can-i-delete-macos-install-data</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-i-delete-macos-install-data</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, as long as no update is waiting to be installed. The folder holds what macOS unpacked for an update, and it normally disappears when that update is done. So finish the update first, or let Software Update run once. If the folder is still there, open it and move what's inside to the Trash. The empty folder may refuse to go, and that's fine: it takes no space. Don't switch off your Mac's protection for it.</description>
+  </item>
+  <item>
     <title>How do I change the name Mac screenshots get?</title>
     <link>https://kippleclean.app/guides/change-screenshot-name-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/change-screenshot-name-mac</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/sparkle-alternatives-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>For most people who want to leave Sparkle: Floxtop. Like Sparkle it reads your files and suggests a folder, but it works on your Mac, and it costs $19.99 once. Filewise is free and also fixes file names. Sortio comes closest to telling an AI what you want in your own words. If you'd rather have fixed rules than AI, take Hazel or the free Forel. Before you uninstall Sparkle, move your files out of its AI Library.</description>
-  </item>
-  <item>
-    <title>Is Sparkle worth $119 a year?</title>
-    <link>https://kippleclean.app/guides/sparkle-review-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/sparkle-review-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>For a few people, yes: if you have years of mixed files, want an AI to make up the folders, and don't mind that it reads them in the cloud. Then take the $179 lifetime plan, because two years of the yearly one cost $238. For Downloads alone it's too much. We haven't used Sparkle, the AI organizer from Every. This is from its checkout, help and terms, and from two users who wrote about it. We make Kipple, a rival.</description>
   </item>
 </channel>
 </rss>
