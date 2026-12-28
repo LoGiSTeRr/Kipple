@@ -130,5 +130,7 @@
   {"id": "D24", "slug": "telegram-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 22, "question": "Why is Telegram taking up so much space on my Mac?"},
   {"id": "D25", "slug": "music-tv-podcasts-downloads-mac", "cluster": "apps", "pillar": false, "batch": 22, "question": "Can I delete downloads from Music, TV and Podcasts on my Mac?"},
   {"id": "F17", "slug": "can-chatgpt-organize-files-mac", "cluster": "organize", "pillar": false, "batch": 22, "question": "Can ChatGPT or Claude organize the files on my Mac?"},
-  {"id": "F18", "slug": "clean-up-messy-desktop-mac", "cluster": "organize", "pillar": false, "batch": 22, "question": "How do I clean up a messy desktop on my Mac?"}
+  {"id": "F18", "slug": "clean-up-messy-desktop-mac", "cluster": "organize", "pillar": false, "batch": 22, "question": "How do I clean up a messy desktop on my Mac?"},
+  {"id": "F19", "slug": "can-siri-organize-files-mac", "cluster": "organize", "pillar": false, "batch": 22, "question": "Can Siri organize the files on my Mac?"},
+  {"id": "F20", "slug": "find-files-not-opened-mac", "cluster": "organize", "pillar": false, "batch": 22, "question": "How do I find files I haven't opened in a long time on my Mac?"}
 ]

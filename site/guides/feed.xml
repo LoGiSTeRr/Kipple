@@ -57,6 +57,13 @@
     <description>Mostly, if you ask the right way. We asked Claude about 500 invented Mac folders, and 284 of them had to stay. When it got only names and sizes, it said &quot;delete&quot; for 5 to 8 of those. With three more sentences in the question it was 0 or 1, because it said &quot;not sure&quot; more often. So add those, and open every folder it isn't sure about. We didn't test ChatGPT.</description>
   </item>
   <item>
+    <title>Can ChatGPT or Claude organize the files on your Mac?</title>
+    <link>https://kippleclean.app/guides/can-chatgpt-organize-files-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-chatgpt-organize-files-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, but not in the browser. In their Mac apps, ChatGPT, Claude and Gemini can sort and rename the files in a folder you give them. Siri can too, since macOS 27.3. In our test Claude kept all 54 files, but useful names came only when we asked for them. Ask for a plan first, tell it to delete nothing, and have it save a list of every move, so you can go back.</description>
+  </item>
+  <item>
     <title>Can I delete the CloudKit cache on my Mac?</title>
     <link>https://kippleclean.app/guides/can-i-delete-cloudkit-cache-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/can-i-delete-cloudkit-cache-mac</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/onyx-alternatives-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>If OnyX is only too much at once, take one of its parts: Maintenance for the cleaning and rebuilding, Deeper for the hidden settings. Both are free and come from the same maker. TinkerTool does hidden settings too, also for free, and can put every one of them back. If you came to OnyX because the disk is full, you need a different kind of app: Purge is free, and Kipple, which we make, explains what's big for $27 once.</description>
-  </item>
-  <item>
-    <title>What's a good alternative to Sparkle?</title>
-    <link>https://kippleclean.app/guides/sparkle-alternatives-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/sparkle-alternatives-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>For most people who want to leave Sparkle: Floxtop. Like Sparkle it reads your files and suggests a folder, but it works on your Mac, and it costs $19.99 once. Filewise is free and also fixes file names. Sortio comes closest to telling an AI what you want in your own words. If you'd rather have fixed rules than AI, take Hazel or the free Forel. Before you uninstall Sparkle, move your files out of its AI Library.</description>
   </item>
 </channel>
 </rss>
