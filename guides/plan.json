@@ -121,5 +121,9 @@
   {"id": "A12", "slug": "spotlight-index-size-mac", "cluster": "storage", "pillar": false, "batch": 19, "question": "Is Spotlight's index filling up my Mac?"},
   {"id": "B9", "slug": "outlook-office-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 20, "question": "Why is Outlook or Microsoft Office taking up so much space on my Mac?"},
   {"id": "D22", "slug": "virtual-machine-taking-up-space-mac", "cluster": "apps", "pillar": false, "batch": 20, "question": "My virtual machine is huge. How do I shrink or delete it?"},
-  {"id": "B8", "slug": "can-i-delete-cloudkit-cache-mac", "cluster": "safe", "pillar": false, "batch": 21, "question": "Can I delete the CloudKit cache on my Mac?"}
+  {"id": "B8", "slug": "can-i-delete-cloudkit-cache-mac", "cluster": "safe", "pillar": false, "batch": 21, "question": "Can I delete the CloudKit cache on my Mac?"},
+  {"id": "E36", "slug": "is-puremac-safe", "cluster": "cleaners", "pillar": false, "batch": 21, "question": "Is PureMac safe to use on a Mac?"},
+  {"id": "A16", "slug": "can-i-delete-relocated-items-mac", "cluster": "safe", "pillar": false, "batch": 21, "question": "Can I delete the Relocated Items folder on my Mac?"},
+  {"id": "A15", "slug": "can-i-delete-macos-install-data", "cluster": "safe", "pillar": false, "batch": 21, "question": "Can I delete the macOS Install Data folder?"},
+  {"id": "C11", "slug": "android-studio-emulator-storage-mac", "cluster": "developer", "pillar": false, "batch": 21, "question": "Why is Android Studio taking up so much space on my Mac, and what can I delete?"}
 ]

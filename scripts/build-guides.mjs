@@ -23,7 +23,9 @@ export const CLUSTERS = JSON.parse(readFileSync(join(SRC, "clusters.json"), "utf
 /// Every guide that is planned or written (docs/seo/TOPICAL_MAP.md explains the choice).
 export const PLAN = JSON.parse(readFileSync(join(SRC, "plan.json"), "utf8"));
 /// What the "What is this folder?" box knows: places, a verdict, what it is, what to do, and the guide that says more.
-export const FOLDERS = JSON.parse(readFileSync(join(SRC, "folders.json"), "utf8"));
+/// "else" is where an entry leads as long as the guide in "to" isn't live yet.
+export const FOLDERS = JSON.parse(readFileSync(join(SRC, "folders.json"), "utf8")).map(({ else: until, ...f }) =>
+  until && !existsSync(join(SRC, `${f.to.split("#")[0]}.html`)) ? { ...f, to: until } : f);
 
 export const esc = (s) => String(s).replace(/&(?!#?\w+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")

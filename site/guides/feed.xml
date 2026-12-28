@@ -106,6 +106,13 @@
     <description>Yes, if yours is up to date. We found no report of malware, and Apple has notarized BuhoCleaner, says its maker Dr.Buho. But version 1.15.2 had a hole that let another program on the Mac take full control. It was fixed in January 2026, so update or remove an old copy. For caches and old apps it looks like a fair choice, at $25.99 once. Read each list first, because its help doesn't say whether deleted files go to the Trash. We make a rival.</description>
   </item>
   <item>
+    <title>Is PureMac safe to use on a Mac?</title>
+    <link>https://kippleclean.app/guides/is-puremac-safe</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-puremac-safe</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, if you read its lists before you clean. PureMac is free, its code is public, and its maker says Apple has checked it for malware. Apps, their leftovers and duplicates go to the Trash. Everything else it cleans is deleted at once, and it ticks some things nobody can give you back, such as your Trash and Xcode's archives. That's what the code of version 3.6.0 says. We make a rival app, so check it for yourself.</description>
+  </item>
+  <item>
     <title>Why don't the numbers in my Mac's Storage settings add up?</title>
     <link>https://kippleclean.app/guides/mac-storage-numbers-dont-add-up</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/mac-storage-numbers-dont-add-up</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/batch-rename-photos-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Select the photos in Finder, Control-click one of them and choose Rename. You can number them, add a word, or swap one piece of text for another. If you don't like the result, Command-Z brings every old name back. Leave Name and Date alone, though: it writes the moment you rename them, not the day they were taken. For the real date you need ExifTool, which is free, or an app that reads it from the photo.</description>
-  </item>
-  <item>
-    <title>The best free Mac cleaner, and which ones are really free</title>
-    <link>https://kippleclean.app/guides/best-free-mac-cleaner</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/best-free-mac-cleaner</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>No single one does every job well. For most people, two small apps are enough: AppCleaner removes apps with their files, and GrandPerspective shows what's big. Add Purge or PureMac if you want to clear caches or find duplicate files. All four are free without limits. So are OnyX, OmniDiskSweeper and Mole's Terminal command. CleanMyMac, DaisyDisk and BuhoCleaner only start free. We make a rival ourselves, and it isn't one of the picks.</description>
   </item>
 </channel>
 </rss>
