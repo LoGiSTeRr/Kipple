@@ -370,6 +370,10 @@ Also in KippleCore:
 6. Accuracy check before launch: `ANTHROPIC_API_KEY=… node server/license/ai-eval.mjs [quick|deep]` runs the real
    model on the labelled folder set in `server/license/ai-eval-cases.json`, prints the real token use and credit
    charge per run, and fails if any folder that must be kept is called removable.
+   The big set: `node --env-file=<key file> eval-500/run.mjs quick|deep` in `server/license` asks about 500 labelled
+   folders (284 of them must be kept). Dec 28, 2026, prompt version 3: Deep 485 as labelled, 11 more careful, 4 another
+   harmless word, 0 dangerous; Quick, two runs, 455 and 459 as labelled, 0 dangerous. The labels were written by an AI and
+   the prompt was tuned on this set with Quick, so new kinds of folders can still go wrong now and then.
 
 ## Cost (Anthropic list prices, December 2026)
 

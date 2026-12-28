@@ -107,6 +107,18 @@ final class FolderCheckTests: XCTestCase {
         XCTAssertNil(look(home, ".config/sometool").keep, "one tool's folder in it is judged by what's inside")
     }
 
+    func testStoresOfSyncAppsAreKept() throws {
+        let home = try TempHome()
+        try old(home, "Library/Application Support/Google/DriveFS/1234/content_cache/d1/5", bytes: 5_000)
+        try old(home, "Library/Application Support/Google/Other/cache.bin", bytes: 5_000)
+        try old(home, ".pcloud/Cache/cached", bytes: 5_000)
+        XCTAssertNotNil(look(home, "Library/Application Support/Google/DriveFS").keep)
+        XCTAssertNotNil(look(home, "Library/Application Support/Google/DriveFS/1234/content_cache").keep)
+        XCTAssertNotNil(look(home, "Library/Application Support/Google").keep, "it holds Drive's store")
+        XCTAssertNil(look(home, "Library/Application Support/Google/Other").keep)
+        XCTAssertNotNil(look(home, ".pcloud/Cache").keep)
+    }
+
     // MARK: Code projects
 
     private let first = String(repeating: "a", count: 40)
