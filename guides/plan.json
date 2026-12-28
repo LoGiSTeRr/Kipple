@@ -100,5 +100,13 @@
   {"id": "F12", "slug": "best-app-to-organize-files-mac", "cluster": "organize", "pillar": false, "batch": 16, "question": "What's the best app to organize files on a Mac?"},
   {"id": "D20", "slug": "best-mac-cleaner-for-video-editors", "cluster": "apps", "pillar": false, "batch": 16, "question": "What's the best Mac cleaner for video editors?"},
   {"id": "E23", "slug": "daisydisk-alternatives-mac", "cluster": "cleaners", "pillar": false, "batch": 16, "question": "What's a good alternative to DaisyDisk?"},
-  {"id": "E24", "slug": "mackeeper-alternatives-mac", "cluster": "cleaners", "pillar": false, "batch": 16, "question": "What's a good alternative to MacKeeper?"}
+  {"id": "E24", "slug": "mackeeper-alternatives-mac", "cluster": "cleaners", "pillar": false, "batch": 16, "question": "What's a good alternative to MacKeeper?"},
+  {"id": "E25", "slug": "ccleaner-alternatives-mac", "cluster": "cleaners", "pillar": false, "batch": 17, "question": "What's a good alternative to CCleaner for Mac?"},
+  {"id": "E26", "slug": "mole-alternatives-mac", "cluster": "cleaners", "pillar": false, "batch": 17, "question": "What's a good alternative to Mole for Mac?"},
+  {"id": "E27", "slug": "onyx-alternatives-mac", "cluster": "cleaners", "pillar": false, "batch": 17, "question": "What's a good alternative to OnyX?"},
+  {"id": "E28", "slug": "cleanmymac-review", "cluster": "cleaners", "pillar": false, "batch": 17, "question": "Is CleanMyMac worth it?"},
+  {"id": "E29", "slug": "daisydisk-review", "cluster": "cleaners", "pillar": false, "batch": 17, "question": "Is DaisyDisk worth it?"},
+  {"id": "F13", "slug": "hazel-review", "cluster": "organize", "pillar": false, "batch": 17, "question": "Is Hazel worth it?"},
+  {"id": "F14", "slug": "sparkle-review-mac", "cluster": "organize", "pillar": false, "batch": 17, "question": "Is Sparkle for Mac worth it?"},
+  {"id": "E30", "slug": "mole-review-mac", "cluster": "cleaners", "pillar": false, "batch": 17, "question": "Is Mole worth it?"}
 ]
