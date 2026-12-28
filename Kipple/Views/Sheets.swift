@@ -26,38 +26,9 @@ struct CulpritDetailView: View {
                 .padding(.top, 22)
                 .padding(.bottom, 18)
             Divider()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    // One line, the facts as chips, and the long version only if you ask for it.
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(inline: culprit.summary.isEmpty ? culprit.explanation : culprit.summary)
-                            .font(.title3)
-                            .foregroundStyle(Paper.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !facts.isEmpty { FactRow(facts: facts) }
-                        if !culprit.summary.isEmpty && !culprit.explanation.isEmpty {
-                            WhyToggle(label: "More about it", text: culprit.explanation)
-                        }
-                    }
-
-                    notes
-
-                    if !culprit.doItYourselfSteps.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text(culprit.fix == .guide ? "How to free this space" : "Prefer to do it yourself?")
-                                .font(.headline)
-                            NumberedSteps(steps: culprit.doItYourselfSteps)
-                        }
-                        .card(padding: 16, radius: 12)
-                    }
-
-                    if !result.items.isEmpty {
-                        if isAI { aiItemsList } else { itemsList }
-                    }
-
-                    if isAI { AIFootnote() }
-                }
-                .padding(24)
+            ScrollViewReader { proxy in
+                ScrollView { content }
+                    .onAppear { showClickedFolder(proxy) }
             }
             Divider()
             footer
@@ -74,6 +45,51 @@ struct CulpritDetailView: View {
                 selection = Set(result.items.filter(\.isSuggested).map(\.id))
             }
         }
+    }
+
+    /// Opened from a folder's row: starts at that folder's card, not at the top of the list.
+    private func showClickedFolder(_ proxy: ScrollViewProxy) {
+        guard isAI, let folders = model.takeDetailFocus() else { return }
+        let groups = AIItemGroup.groups(result.items) { model.aiInfo(for: $0) }
+        let clicked = groups.first { group in
+            group.items.contains { item in item.url.map { folders.contains(AppModel.normalizedPath($0)) } ?? false }
+        }
+        guard let clicked, clicked.id != groups.first?.id else { return }
+        Task { @MainActor in proxy.scrollTo(clicked.id, anchor: .top) }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            // One line, the facts as chips, and the long version only if you ask for it.
+            VStack(alignment: .leading, spacing: 12) {
+                Text(inline: culprit.summary.isEmpty ? culprit.explanation : culprit.summary)
+                    .font(.title3)
+                    .foregroundStyle(Paper.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !facts.isEmpty { FactRow(facts: facts) }
+                if !culprit.summary.isEmpty && !culprit.explanation.isEmpty {
+                    WhyToggle(label: "More about it", text: culprit.explanation)
+                }
+            }
+
+            notes
+
+            if !culprit.doItYourselfSteps.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(culprit.fix == .guide ? "How to free this space" : "Prefer to do it yourself?")
+                        .font(.headline)
+                    NumberedSteps(steps: culprit.doItYourselfSteps)
+                }
+                .card(padding: 16, radius: 12)
+            }
+
+            if !result.items.isEmpty {
+                if isAI { aiItemsList } else { itemsList }
+            }
+
+            if isAI { AIFootnote() }
+        }
+        .padding(24)
     }
 
     private var header: some View {

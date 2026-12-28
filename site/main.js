@@ -175,9 +175,9 @@
     docker: mk("#6ea9dc", "#3d7cb5", "#2577c4", "i-cube", "Docker disk image", "Docker", "Space Docker reserves for containers. Clean it inside Docker.", { tag: "l" }),
     wa: mk("#7fd3a0", "#45a872", "#21a458", "i-chat", "WhatsApp photos & videos", "WhatsApp", "Every photo and video people sent you. Keep the ones you love.", { tag: "l" }),
     // what no list knows: only AI analysis can say (the app's own olive)
-    renders: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-film", "Leftover video renders", "Renders", "Working copies a video tool made before each render. It makes fresh ones next time.", { tag: "l", by: "ai", raw: "bundle-a1f3c2", v: "back" }),
+    renders: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-film", "Leftover video renders", "Renders", "Working copies a video tool made before each render. It makes fresh ones next time.", { tag: "l", by: "ai", raw: "render-a1f3c2", v: "back" }),
     game: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-play", "Saves of a removed game", "Old game", "The game is gone from this Mac, its folder stayed behind.", { tag: "l", by: "ai", raw: "com.nk.data", v: "look" }),
-    web: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-stack", "Old project packages", "Packages", "Code an old project downloaded. Nothing you wrote is in here.", { tag: "l", by: "ai", raw: "node_modules", v: "back" }),
+    web: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-stack", "Game engine cache", "Game cache", "Files a game engine prepared from your project. It makes them again when it needs them.", { tag: "l", by: "ai", raw: "DerivedDataCache", v: "back" }),
     site: mk("#a9c25a", "#7d9836", "#6e8c2a", "i-globe", "Copy of an old website", "Website", "A full copy of a site from 2021. It may be the only one.", { tag: "l", by: "ai", raw: "backup_final_2", v: "look" }),
     os: mk("#c9c3b8", "#a39d92", "#7d776c", "i-gear", "macOS itself", "macOS", "Your Mac needs these. Kipple never touches them.", { grp: "o" }),
     // your own stuff

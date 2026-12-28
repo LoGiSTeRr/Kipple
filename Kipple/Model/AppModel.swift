@@ -851,6 +851,20 @@ final class AppModel {
         return detailPreselection
     }
 
+    /// The folders the detail sheet of AI analysis opens at (the row that was clicked). Read once.
+    @ObservationIgnored private var detailFocus: Set<String>?
+
+    /// Opens what AI said, at these folders.
+    func openAIAnswer(_ culpritID: String, at folders: [URL]) {
+        detailFocus = Set(folders.map(Self.normalizedPath))
+        sheet = .detail(culpritID)
+    }
+
+    func takeDetailFocus() -> Set<String>? {
+        defer { detailFocus = nil }
+        return detailFocus
+    }
+
     /// Everything safe the scan found, as the jar's legend counts it (the Trash is the bin, not a pebble).
     var safeFoundBytes: Int64 {
         safeResults.filter { $0.sizeIsKnown && $0.culprit.id != PebbleBuilder.trashCulpritID }

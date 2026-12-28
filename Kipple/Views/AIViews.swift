@@ -908,7 +908,7 @@ struct AIResultsSection: View {
         // Right after an analysis: what it cost ("Used 1 credit · 286 left").
         let when = analyzed + (model.aiLastRun.map { " \($0.line)." } ?? "")
         // Right under "Kipple doesn't recognise these": the answers read as the next part of that story.
-        if !model.unknownRows.isEmpty { return "What AI said about the folders above.\(when) You pick what goes." }
+        if !model.unknownRows.isEmpty { return "The folders above, sorted into what can go and what to keep.\(when) You pick what goes." }
         return "Big folders Kipple doesn't recognise, explained by AI.\(when) You pick what goes."
     }
 }

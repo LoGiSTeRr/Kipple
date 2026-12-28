@@ -39,7 +39,14 @@ struct UnknownFoldersSection: View {
     static let title = "Kipple doesn't recognise these"
     static let subtitle = "Big folders that aren't on Kipple's list. Kipple doesn't know what they are, so it doesn't offer to remove them."
     static let symbol = "questionmark.folder.fill"
+    /// The same section once AI has answered for every folder in it.
+    static let answeredTitle = "What AI said"
+    static let answeredSubtitle = "Big folders that aren't on Kipple's list, explained by AI. Click one to read more. Nothing goes unless you choose it."
 
+    /// AI has answered for everything here it may be asked about.
+    private var allAnswered: Bool {
+        rows.contains { $0.aiCulpritID != nil } && rows.allSatisfy { $0.aiCulpritID != nil || $0.privateApp != nil }
+    }
     /// Something here AI may be asked about.
     private var canAsk: Bool { AIServices.isOffered && rows.contains { $0.privateApp == nil } }
 
@@ -48,14 +55,17 @@ struct UnknownFoldersSection: View {
             let total = rows.reduce(Int64(0)) { $0 + $1.bytes }
             let largest = rows.map(\.bytes).max() ?? 1
             VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(title: Self.title, subtitle: Self.subtitle, trailing: total > 0 ? total.byteString : nil,
-                              tint: Paper.guide, symbol: Self.symbol)
+                SectionHeader(title: allAnswered ? Self.answeredTitle : Self.title,
+                              subtitle: allAnswered ? Self.answeredSubtitle : Self.subtitle,
+                              trailing: total > 0 ? total.byteString : nil,
+                              tint: allAnswered ? CulpritCategory.aiAnalysis.color : Paper.guide,
+                              symbol: allAnswered ? "sparkles" : Self.symbol)
                 VStack(spacing: 0) {
                     ForEach(rows) { row in
                         UnknownFolderRowView(row: row, largest: largest)
                         if canAsk || row.id != rows.last?.id { Divider().padding(.leading, 70) }
                     }
-                    if canAsk { AskAIStrip(allAnswered: rows.allSatisfy { $0.aiCulpritID != nil || $0.privateApp != nil }) }
+                    if canAsk { AskAIStrip(allAnswered: allAnswered) }
                 }
                 .card(padding: 0)
             }
@@ -176,15 +186,16 @@ struct UnknownFolderRowView: View {
 
     /// A row AI has answered for opens that answer, like a click on any other list row opens its details.
     private func openWhatAISaid() {
-        if let id = row.aiCulpritID { model.sheet = .detail(id) }
+        if let id = row.aiCulpritID { model.openAIAnswer(id, at: row.members) }
     }
 
     @ViewBuilder private func button(for action: UnknownFolderAction) -> some View {
         switch action {
         case .whatAISaid(let id):
-            Button("What AI said") { model.sheet = .detail(id) }
+            // "Review…" where there's something to choose, like every other row; "See why" where Kipple keeps it.
+            Button(id == AIFindings.reviewCulpritID ? "Review…" : "See why") { model.openAIAnswer(id, at: row.members) }
                 .buttonStyle(LineButtonStyle(compact: true))
-                .help("What AI analysis said about these folders")
+                .help("What AI analysis said about \(row.isGroup ? "these folders" : "this folder")")
         case .showInFinder:
             Button("Show in Finder") { showInFinder() }
                 .buttonStyle(LineButtonStyle(compact: true))
