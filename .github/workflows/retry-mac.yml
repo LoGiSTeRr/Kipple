@@ -1,7 +1,7 @@
 name: Try again when no Mac was free
 
 # GitHub sometimes has no free Mac for 15 minutes. The run then fails without having started a single step. This starts
-# it again, up to six times, as long as it's still about the newest commit of its branch.
+# it again, up to six times, as long as the same workflow has no newer run on that branch (a website-only commit starts none).
 on:
   workflow_run:
     workflows: ["CI", "Early DMG"]
@@ -20,12 +20,12 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.event.workflow_run.id }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
           R: ${{ github.repository }}
         run: |
           set -euo pipefail
           started=$(gh api "repos/$R/actions/runs/$RUN/jobs" --jq '[.jobs[] | select(.conclusion != "skipped") | .steps | length] | add // 0')
-          newest=$(gh api "repos/$R/commits/$BRANCH" --jq .sha)
-          echo "steps that ran: $started, newest commit: $newest"
-          if [ "$started" = 0 ] && [ "$newest" = "$SHA" ]; then gh run rerun "$RUN" --repo "$R" && echo "started again"; else echo "a real result, or an old commit: nothing to do"; fi
+          newest=$(gh api "repos/$R/actions/workflows/$WORKFLOW/runs?branch=$BRANCH&per_page=1" --jq ".workflow_runs[0].id")
+          echo "steps that ran: $started, newest run: $newest, this one: $RUN"
+          if [ "$started" = 0 ] && [ "$newest" = "$RUN" ]; then gh run rerun "$RUN" --repo "$R" && echo "started again"; else echo "a real result, or an old run: nothing to do"; fi
