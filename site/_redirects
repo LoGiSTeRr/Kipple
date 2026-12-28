@@ -1,7 +1,11 @@
-# Addresses people and AI tools guess. /pricing gets a page of its own soon: until then it leads to the prices on the home page.
-/pricing /#pricing 302
-/price /#pricing 302
-/plans /#pricing 302
+# Addresses people and AI tools guess.
+/pricing-preview /pricing 302
+/ai-folder-test-preview /ai-folder-test 302
+/price /pricing 302
+/plans /pricing 302
+/buy-kipple /pricing 302
+/next / 301
+/next-b / 301
 /features /#features 302
 /how-it-works /#steps 302
 /faq /help/ 302

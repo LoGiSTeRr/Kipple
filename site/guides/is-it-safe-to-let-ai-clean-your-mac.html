@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-28">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -32,7 +32,7 @@
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Is it safe to let Claude or ChatGPT clean up your Mac?","description":"Asking what a folder is: fine. Letting it delete: only within limits. Which assistants ask first, which skip the Trash, and a request you can copy.","datePublished":"2026-12-24","dateModified":"2026-12-28","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/is-it-safe-to-let-ai-clean-your-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/is-it-safe-to-let-ai-clean-your-mac","articleSection":"Mac cleaners","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Is it safe to let Claude or ChatGPT clean up your Mac?","description":"Asking what a folder is: fine. Letting it delete: only within limits. Which assistants ask first, which skip the Trash, and a request you can copy.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/is-it-safe-to-let-ai-clean-your-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/is-it-safe-to-let-ai-clean-your-mac","articleSection":"Mac cleaners","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Is it safe to let Claude or ChatGPT clean up your Mac?","item":"https://kippleclean.app/guides/is-it-safe-to-let-ai-clean-your-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can ChatGPT see the files on my Mac?","acceptedAnswer":{"@type":"Answer","text":"Not from a browser. There it sees what you paste or upload. The desktop app can read and change the files in a folder once you've added that folder to a project."}},{"@type":"Question","name":"Can I get back what an assistant deleted?","acceptedAnswer":{"@type":"Answer","text":"Stop the assistant first. Then look in the Trash, though it's probably not there, and in Time Machine or another backup. If the file was in iCloud Drive, sign in at iCloud.com within 30 days and look in Recently Deleted and in Data Recovery."}},{"@type":"Question","name":"Is Claude safer than ChatGPT for cleaning a Mac?","acceptedAnswer":{"@type":"Answer","text":"We haven't tested them against each other, and their makers' pages don't settle it. By default the Claude app asks before it deletes files in your folder. On OpenAI's pages we found no such question for ChatGPT. Which folder you give it, and whether you have a backup, matters more."}},{"@type":"Question","name":"Can it clean up by clicking around in my apps?","acceptedAnswer":{"@type":"Answer","text":"Claude and ChatGPT can both do that. It's called computer use. Leave it off for cleaning. With Claude, it isn't limited to the folders you connected, and the question before deleting doesn't cover it."}}]}</script>
   <script src="/count.js" defer></script>
@@ -45,7 +45,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -53,7 +53,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#cleaners">Mac cleaners</a></p>
     <h1>Is it safe to let Claude or ChatGPT <span class="ac">clean up your Mac?</span></h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-28">December 28, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -82,7 +82,7 @@
 <tr><th data-th="Folder in your Library"><code>Containers</code></th><td data-th="What it looks like">Leftovers of apps</td><td data-th="What's in it">The apps' real data, such as your notes in Stickies. Some folders inside <a href="/guides/is-it-safe-to-delete-containers-folder-mac">lead to your own Desktop and Downloads</a></td></tr>
 </tbody>
 </table></div>
-<p>"That app isn't installed" is a weak reason too. DaVinci Resolve keeps your projects in a folder named <code>Blackmagic Design</code>, and Visual Studio Code keeps unsaved work in <a href="/guides/can-i-delete-application-support-folder">one that's just called <code>Code</code></a>.</p>
+<p>"That app isn't installed" is a weak reason too. DaVinci Resolve keeps your projects in a folder named <code>Blackmagic Design</code>, and Visual Studio Code keeps unsaved work in <a href="/guides/can-i-delete-application-support-folder">one that's just called <code>Code</code></a>. We gave our own app's AI 500 invented folders with names like these. <a href="/ai-folder-test">Here's which ones it got wrong</a>.</p>
 <h3>How to check an answer in two minutes</h3>
 <ol>
 <li><b>Look inside.</b> In Finder, choose <b>Go › Go to Folder…</b> and paste the path. If you see names you gave yourself, it's your work, whatever the folder is called.</li>
@@ -195,7 +195,7 @@ My list:</code></pre></li>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Want the names explained without pasting a list?</b><p>Kipple is a Mac app that shows what fills your disk and says in plain words what each thing it knows is. Looking is free, and you decide what goes.</p></div>
-      <a class="btn btn-ink" href="/">See Kipple</a>
+      <a class="btn btn-ink" href="/download">Download free</a>
     </aside>
 
     <aside class="gauthor">
@@ -220,7 +220,7 @@ My list:</code></pre></li>
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

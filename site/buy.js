@@ -5,10 +5,10 @@
   // kippleclean.app/buy?plan=family opens the Family checkout (up to 3 Macs).
   var config = window.KIPPLE_CONFIG || {};
   if (config.launched === false) {
-    location.replace("index.html#pricing");
+    location.replace("/#pricing");
     return;
   }
   var family = /[?&]plan=family\b/.test(location.search);
-  var url = (family ? config.familyBuyURL : config.buyURL) || "#pricing";
-  location.replace(url.charAt(0) === "#" ? "index.html" + url : url);
+  var url = (family ? config.familyBuyURL : config.buyURL) || "/pricing";
+  location.replace(url);
 })();

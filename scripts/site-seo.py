@@ -53,9 +53,9 @@ app = {
     ],
     "author": AUTHOR,
     "offers": [
-        {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": SITE + "#pricing"},
-        {"@type": "Offer", "name": "Kipple Pro (one Mac)", "price": "27", "priceCurrency": "USD", "url": SITE + "#pricing"},
-        {"@type": "Offer", "name": "Kipple Pro Family (up to 3 Macs)", "price": "39", "priceCurrency": "USD", "url": SITE + "#pricing"},
+        {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": SITE + "pricing"},
+        {"@type": "Offer", "name": "Kipple Pro (one Mac)", "price": "27", "priceCurrency": "USD", "url": SITE + "pricing"},
+        {"@type": "Offer", "name": "Kipple Pro Family (up to 3 Macs)", "price": "39", "priceCurrency": "USD", "url": SITE + "pricing"},
     ],
 }
 for offer in app["offers"]:

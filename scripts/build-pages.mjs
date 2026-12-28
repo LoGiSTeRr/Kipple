@@ -13,6 +13,10 @@ const SITE = join(ROOT, "site");
 const DMG = "https://github.com/LoGiSTeRr/Kipple/releases/latest/download/Kipple.dmg";
 
 export const FACTS = JSON.parse(readFileSync(join(SRC, "facts.json"), "utf8"));
+/// The checkout links have one home: site/config.js.
+const CONFIG = readFileSync(join(SITE, "config.js"), "utf8");
+const link = (name) => { const m = CONFIG.match(new RegExp(`\\b${name}: "(https:[^"]+)"`)); if (!m) throw new Error(`site/config.js: no ${name}`); return m[1]; };
+const BUY = link("buyURL"), BUY_FAMILY = link("familyBuyURL");
 export const VERSIONS = JSON.parse(readFileSync(join(SRC, "versions.json"), "utf8"));
 const TOKENS = { ...FACTS, releasedLong: day(FACTS.released),
   versions: VERSIONS.map((v) => `<h3>${v.v}, ${day(v.d)}</h3>\n<ul>${v.new.map((n) => `<li>${n}</li>`).join("")}</ul>`).join("\n") };
@@ -189,13 +193,13 @@ ${NAV}
       <div class="nm">Kipple Pro <span class="badge">Recommended</span></div>
       <div class="price">${FACTS.price} <small>once, for one Mac</small></div>
       <ul><li>Everything in Free</li><li>Rename and sort without a limit</li><li>${FACTS.credits} AI credits for unknown folders</li><li>One-click clean up</li><li>Auto-tidy Downloads</li><li>Remove duplicates</li><li>Emergency mode and menu bar</li></ul>
-      <a class="btn btn-ink" href="/buy">Buy Kipple Pro</a>
+      <a class="btn btn-ink" href="${BUY}">Buy Kipple Pro</a>
     </div>
     <div class="plan">
       <div class="nm">Family</div>
       <div class="price">${FACTS.family} <small>once, up to ${FACTS.familyMacs} Macs</small></div>
       <ul><li>Everything in Kipple Pro</li><li>One key for up to ${FACTS.familyMacs} Macs</li><li>${FACTS.credits} AI credits for each Mac</li></ul>
-      <a class="btn btn-line" href="/buy?plan=family">Buy Family</a>
+      <a class="btn btn-line" href="${BUY_FAMILY}">Buy Family</a>
     </div>
   </div>
   <p class="fine">${p.calm}<br>Secure checkout by Whop. Your key comes by email, usually within a minute.</p>

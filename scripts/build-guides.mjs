@@ -96,7 +96,7 @@ export const NAV = `
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>`;
 
@@ -105,7 +105,7 @@ export const FOOTER = `
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>
@@ -225,7 +225,7 @@ ${g.checked ? `\n    <p class="gchecked"><b>How this was checked.</b> ${g.checke
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>${cta.h}</b><p>${cta.p}</p></div>
-      <a class="btn btn-ink" href="/">See Kipple</a>
+      ${g.cluster === "cleaners" ? `<a class="btn btn-ink" href="/download">Download free</a>` : `<a class="btn btn-ink" href="/">See Kipple</a>`}
     </aside>
 
     <aside class="gauthor">
