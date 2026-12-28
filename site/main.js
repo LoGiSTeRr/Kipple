@@ -1222,23 +1222,27 @@
       cursor.style.transform = to;
       await sleep(ms, t); ring(); el.classList.add("press"); await sleep(110, t); el.classList.remove("press");
     }
-    let filling = false;
+    let filling = false, waiting = false; // waiting: the jar is empty and its stones haven't started to fall
+    function pour() {
+      waiting = false; filling = true;
+      pebs.forEach((p, i) => world.at(i * 7, () => { world.drop(i); if (act === "clean") { goal.free = jarFree(); push(); } }));
+      if (reduce) fastForward(); else runWorld(3.1);
+    }
     async function fill(t) {
-      filling = true;
       title(T_MAC, `${DISK} GB, and it fills up`);
       setBtn(`Free up ${gb(SAFE_GB)}`, false);
-      pebs.forEach((p, i) => world.at(i * 7, () => { world.drop(i); if (act === "clean") { goal.free = jarFree(); push(); } }));
-      if (reduce) fastForward(); else { runWorld(3.1); await sleep(700, t); title(T_THIS, "152 GB of it is called System Data"); await until(t, () => world.quiet); }
+      pour();
+      if (!reduce) { await sleep(700, t); title(T_THIS, "152 GB of it is called System Data"); await until(t, () => world.quiet); }
       full();
     }
     function full() { filling = false; goal.free = START_FREE; push(); closeJar(); level(); setBtn(`Free up ${gb(SAFE_GB)}`); }
-    // A button pressed while stones still fall: the jar fills up first, then the button does its job.
-    async function filled(t) { if (!filling) return; await until(t, () => world.quiet); full(); }
+    // A button pressed before the stones fall, or while they do: the jar fills up first, then the button does its job.
+    async function filled(t) { if (waiting) pour(); if (!filling) return; await until(t, () => world.quiet); full(); }
     async function begin(t, first) {
       if (!first) { ui.classList.add("blank"); cap.classList.add("blank"); await sleep(260, t); }
       cursor.style.opacity = "0"; tags.replaceChildren(); TAGS = [];
       $$(".fs, .wave, .pairs", ui).forEach((e) => e.remove());
-      ui.classList.add("snap"); setAct("clean"); emptyJar(); buildPile(); setAct("clean"); clip.dataset.phase = "fill";
+      ui.classList.add("snap"); setAct("clean"); emptyJar(); waiting = true; buildPile(); setAct("clean"); clip.dataset.phase = "fill";
       title(T_MAC, `${DISK} GB, and it fills up`); h4.getAnimations().forEach((a) => a.finish());
       jarView(1.2, -52, 0);
       void ui.offsetWidth; ui.classList.remove("snap", "blank"); cap.classList.remove("blank");
@@ -1313,7 +1317,7 @@
       if (!e.metaKey && !e.ctrlKey && (e.key === "a" || e.key === "A")) askNow();
       if (e.key === "z" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); undoNow(); }
     });
-    emptyJar(); buildPile(); setAct("clean");
+    emptyJar(); waiting = !reduce; buildPile(); setAct("clean");
     if (reduce) { pebs.forEach((p, i) => world.at(i * 8, () => world.drop(i))); fastForward(); jump(START_FREE, 0); closeJar(); level(); }
     $$(".kr[data-f]", jkey).forEach((r) => {
       r.addEventListener("mouseenter", () => scanned && focus(r.dataset.f));
