@@ -43,6 +43,7 @@
 ## Guides
 
 - [Which AI file organizers for Mac keep files on the Mac?](https://kippleclean.app/guides/ai-file-organizer-mac): Nine apps, and for each one what leaves your Mac, how to stop it and what it costs. Also why your own API key doesn't keep files private, and how to test an app with Wi-Fi off.
+- [Which app can clear System Data on a Mac?](https://kippleclean.app/guides/app-to-clear-system-data-mac): Snapshots, caches, simulators, chats: which app deals with which part of System Data, what each one leaves behind, and where deleted files go. Two of the seven are free.
 - [How do I get back the space Apple Intelligence takes on macOS 27?](https://kippleclean.app/guides/apple-intelligence-storage-macos-27): Where Apple's switch went, which workarounds have really freed space for someone, and why 30 GB in Storage settings isn't 30 GB you can get back.
 - [How do I rename a lot of photos at once on a Mac?](https://kippleclean.app/guides/batch-rename-photos-mac): Finder's date option stamps today's date on old photos. What works instead, and how not to tear apart a photo and its movie.
 - [What's the best AI Mac cleaner?](https://kippleclean.app/guides/best-ai-mac-cleaner): "AI" means something different in every one of these apps. What each one's AI does, where it runs, and what it sends about your files.
@@ -92,6 +93,7 @@
 - [How to free up space on a Mac without deleting your files](https://kippleclean.app/guides/free-up-space-on-mac-without-deleting): Three ways to keep everything and still get space: move it, let iCloud hold it, or shrink it. What each one saved in our tests.
 - [What is a good Hazel alternative if I don't want to write rules?](https://kippleclean.app/guides/hazel-alternative-mac): Which app to take depends on what bothers you about Hazel: the rules, the $42, or that it isn't open source. Seven compared, and the files where a rule still wins.
 - [Is Hazel worth $42?](https://kippleclean.app/guides/hazel-review): $42 looks steep for an app that moves files. Added up over ten years it's $72. What you get for it, and three kinds of people who shouldn't buy.
+- [Hazel or Sparkle: which one should sort my files?](https://kippleclean.app/guides/hazel-vs-sparkle-mac): A bill, a clinic letter, a scan, a video project: eight files and what Hazel's and Sparkle's own help says happens to each. Plus the price of four years.
 - [How much free space should a Mac have?](https://kippleclean.app/guides/how-much-free-space-should-a-mac-have): One number for every disk size, what the room is used for, and why the 10 and 20 percent rules don't fit a Mac of today.
 - [How do I delete old iOS simulators?](https://kippleclean.app/guides/how-to-delete-old-ios-simulators): Versions, devices and caches: what each layer takes, the command for it, and what to do when a deleted iOS version comes back.
 - [How do I organize files on a Mac?](https://kippleclean.app/guides/how-to-organize-files-on-mac): Start fresh in 15 minutes and leave the old pile where it is. Which folders to make, when to split one, and what a study of 296 people found.
