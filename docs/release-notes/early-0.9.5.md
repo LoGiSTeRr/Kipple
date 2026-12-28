@@ -13,6 +13,9 @@ Fixed:
 - If you cancel a scan, the big folders found before it stay in the list.
 - A credits link from the email opens with its code filled in, even when another window is open.
 - Auto-tidy checks once more that it's still turned on before it moves a file.
+- With Reduce Motion on, the stones in the jar settle after a clean instead of hanging in the air.
+- When your Mac is almost full and the Trash holds something, the Clean up button stays where it was.
+- The purchase window and the lists you confirm fit their window.
 
 **Because Apple hasn't checked this version yet, macOS stops it the first time you open it:**
 

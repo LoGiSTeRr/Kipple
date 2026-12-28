@@ -237,7 +237,7 @@ Kipple can't install an unsigned version by itself, so once the new one is out, 
 before it. Kipple then shows the notes with a "Learn More…" button that opens the site:
 
 ```sh
-node scripts/make-appcast.mjs --link 0.9.4 904 https://kippleclean.app/ site/appcast.xml docs/release-notes/early-0.9.4.md
+node scripts/make-appcast.mjs --link 0.9.5 905 https://kippleclean.app/ site/appcast.xml docs/release-notes/early-0.9.5.md
 ```
 
 The signed release writes the real feed over it.

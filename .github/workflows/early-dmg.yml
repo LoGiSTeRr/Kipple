@@ -18,8 +18,8 @@ permissions:
   contents: write
 
 env:
-  VERSION: "0.9.4"
-  BUILD_NUMBER: "904"
+  VERSION: "0.9.5"
+  BUILD_NUMBER: "905"
 
 jobs:
   build:

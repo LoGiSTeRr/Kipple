@@ -1,7 +1,7 @@
 {
   "sentence": "Kipple is a Mac app that shows what fills your disk, explains folders in plain words, and names and sorts messy files.",
-  "version": "0.9.4",
-  "released": "2026-12-28",
+  "version": "0.9.5",
+  "released": "2026-12-29",
   "size": "8 MB",
   "macos": "macOS 14 Sonoma or later",
   "chips": "Apple silicon and Intel",
