@@ -43,9 +43,13 @@ struct UnknownFoldersSection: View {
     static let answeredTitle = "What AI said"
     static let answeredSubtitle = "Big folders that aren't on Kipple's list, explained by AI. Click one to read more. Nothing goes unless you choose it."
 
-    /// AI has answered for everything here it may be asked about.
+    /// AI has answered for everything here it may be asked about. (Right after a scan the answers' names are here before
+    /// the answers are: Kipple is looking inside those folders again.)
     private var allAnswered: Bool {
-        rows.contains { $0.aiCulpritID != nil } && rows.allSatisfy { $0.aiCulpritID != nil || $0.privateApp != nil }
+        func answered(_ row: UnknownFolderRow) -> Bool {
+            row.aiCulpritID != nil || (model.aiIsRestoring && row.ai?.verdict != nil)
+        }
+        return rows.contains(where: answered) && rows.allSatisfy { answered($0) || $0.privateApp != nil }
     }
     /// Something here AI may be asked about.
     private var canAsk: Bool { AIServices.isOffered && rows.contains { $0.privateApp == nil } }

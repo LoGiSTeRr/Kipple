@@ -255,6 +255,9 @@ final class AppModel {
     }
     /// When the findings on screen were analysed.
     private(set) var aiAnalyzedAt: Date? = nil
+    /// After a scan: Kipple is looking inside the folders of the last analysis again, before its answers join the list.
+    private(set) var aiIsRestoring = false
+    @ObservationIgnored private var aiRestoreTask: Task<Void, Never>?
 
     // MARK: Folders Kipple doesn't recognise
 
@@ -587,6 +590,8 @@ final class AppModel {
         unknownTask?.cancel()
         unknownTask = nil
         if unknownPhase == .looking { unknownPhase = .idle }
+        aiRestoreTask?.cancel()
+        aiIsRestoring = false
         refreshFullDiskAccess()
         phase = .scanning
         progress = .init()
@@ -606,9 +611,7 @@ final class AppModel {
             }
             defer { poller.cancel() }
             do {
-                let scanned = self.withoutHidden(try await scanner.scan(progress: tracker))
-                // The last AI analysis isn't part of the catalog: its answers come back into every new report.
-                let report = await self.restoreSavedAIFindings(into: scanned)
+                let report = self.withoutHidden(try await scanner.scan(progress: tracker))
                 self.report = report
                 self.disk = report.disk ?? DiskInfo.current()
                 self.phase = .finished
@@ -618,8 +621,9 @@ final class AppModel {
                 AccessibilityNotification.Announcement("Done looking. \(free)" + (safe > 0 ? "; \(safe.byteString) is safe to clean." : ".")).post()
                 // Looked while the person did something else: one bounce in the Dock says the jar is ready.
                 if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
-                // Then, quietly: the big folders nothing on Kipple's list explains.
+                // Then, quietly: the big folders nothing on Kipple's list explains, and what AI said about them before.
                 self.findUnknownFolders(for: report)
+                self.bringBackAIFindings()
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
                 self.jar.endScan()
@@ -1543,24 +1547,41 @@ final class AppModel {
     /// Saved answers last this long. Folders change: an old "rebuildable" must not keep a folder removable.
     static let aiRecordLifetime: TimeInterval = 30 * 86_400
 
-    /// The saved analysis, back in a fresh scan's report (at launch and after every rescan). Folders that are gone
-    /// since are dropped by build. One older than 30 days is forgotten (its file deleted) and shows nothing.
-    func restoreSavedAIFindings(into report: ScanReport) async -> ScanReport {
-        guard let record = aiStore.load() else { return report }
+    /// The saved analysis joins a fresh scan's results (at launch and after every rescan), in the background: Kipple
+    /// first looks inside those folders again, and that never holds up the jar. Folders that are gone or were made
+    /// again since are dropped by build. One older than 30 days is forgotten (its file deleted) and shows nothing.
+    func bringBackAIFindings() {
+        aiRestoreTask?.cancel()
+        aiIsRestoring = false
+        guard let record = aiStore.load() else { return }
+        aiFindings = nil
         guard Date().timeIntervalSince(record.analyzedAt) <= Self.aiRecordLifetime else {
             aiStore.save(nil)
-            aiFindings = nil
             aiItemInfo = [:]
             aiAnalyzedAt = nil
-            return withoutAI(report)
+            return
         }
-        let findings = await Task.detached(priority: .userInitiated) {
-            AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
-        }.value
-        aiFindings = findings
+        // The names show right away; what can go shows once Kipple has looked.
         aiItemInfo = Self.itemInfo(from: record)
         aiAnalyzedAt = record.analyzedAt
-        return merging(findings.results, into: report)
+        aiIsRestoring = true
+        aiRestoreTask = Task { [weak self] in
+            let findings = await Task.detached(priority: .utility) {
+                AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
+            }.value
+            // Not while files are moving: the clean finishes its own changes to the list first.
+            while let self, self.isFixing, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(300)) }
+            guard let self, !Task.isCancelled else { return }
+            self.aiIsRestoring = false
+            // A newer analysis finished meanwhile: its answers count.
+            guard self.aiAnalyzedAt == record.analyzedAt else { return }
+            self.applyAIFindings(findings, record: record)
+        }
+    }
+
+    /// Waits for that (flow tests).
+    func waitForAIFindings() async {
+        await aiRestoreTask?.value
     }
 
     /// The report without AI analysis results.

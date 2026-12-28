@@ -371,14 +371,21 @@ enum FlowTests {
         model.aiStore = AIAnalysisStore(url: storeURL)
         let fresh = AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: answer.verdicts)
         model.aiStore.save(fresh)
-        let restored = await model.restoreSavedAIFindings(into: base)
-        check(restored.results.contains { $0.culprit.id == AIFindings.reviewCulpritID },
+        func afterNewScan() async -> [CulpritResult] {
+            model.loadPreview(report: base, disk: disk, license: .pro(licensee: "Flow test"), phase: .finished,
+                              fullDiskAccess: true, welcome: false)
+            model.bringBackAIFindings()
+            await model.waitForAIFindings()
+            return model.aiResults
+        }
+        let restored = await afterNewScan()
+        check(restored.contains { $0.culprit.id == AIFindings.reviewCulpritID } && !model.aiIsRestoring,
               "a saved analysis comes back into a new scan's results")
         let old = AIAnalysisRecord(analyzedAt: Date().addingTimeInterval(-31 * 86_400), candidates: candidates,
                                    verdicts: answer.verdicts)
         check(model.aiStore.save(old), "an analysis from 31 days ago is saved")
-        let expired = await model.restoreSavedAIFindings(into: base)
-        check(!expired.results.contains { AppModel.isAI($0.culprit) }, "one older than 30 days doesn't come back")
+        let expired = await afterNewScan()
+        check(expired.isEmpty, "one older than 30 days doesn't come back")
         check(!fm.fileExists(atPath: storeURL.path), "…and its saved file is gone")
         model.aiStore = AIAnalysisStore()
 
