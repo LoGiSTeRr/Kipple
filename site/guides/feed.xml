@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Kipple guides</title>
+  <link>https://kippleclean.app/guides/</link>
+  <atom:link href="https://kippleclean.app/guides/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>What fills a Mac, what can go, and how to keep files in order. By the maker of Kipple, the AI cleaner and organizer for Mac.</description>
+  <language>en-us</language>
+  <lastBuildDate>Tue, 29 Dec 2026 00:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Which app can clear System Data on a Mac?</title>
+    <link>https://kippleclean.app/guides/app-to-clear-system-data-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/app-to-clear-system-data-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>No app clears all of it, because System Data is a mix of many things. To see what's in yours, start with System Data Unpacked: it's free, lists each part with its size and removes what you pick. For Time Machine snapshots, use Disk Utility, which is already on your Mac. For caches and logs in one click, CleanMyMac. For an explanation in plain words before you delete, Kipple, which we make. Did it jump only today? Restart and wait a day first.</description>
+  </item>
+  <item>
+    <title>AppCleaner or Pearcleaner: which finds more?</title>
+    <link>https://kippleclean.app/guides/appcleaner-vs-pearcleaner</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/appcleaner-vs-pearcleaner</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Pearcleaner finds more, but take AppCleaner. In a test by Nektony, which sells a rival, Pearcleaner found clearly more for one of four apps, and for another it also listed files that belonged elsewhere. Its maker stopped working on it at the end of 2025, and users report lost settings and documents. AppCleaner was updated for macOS 27 in September 2026. Both are free. For a small app, dragging it to the Trash is enough.</description>
+  </item>
+  <item>
+    <title>What's the best AI file renamer for Mac?</title>
+    <link>https://kippleclean.app/guides/best-ai-file-renamer-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-ai-file-renamer-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>RenameClick if you only want names: it reads files on your Mac, shows each name first, and gives 100 names a month free or any number for $36 once. Filewise if it must cost nothing. NameQuick for invoices in your own pattern and Zush for photos, video and audio, though both use a server unless you change that. If names, folders and a full disk are one big mess, our own app Kipple does all three for $27 once.</description>
+  </item>
+  <item>
+    <title>Which Mac cleaner is best for beginners?</title>
+    <link>https://kippleclean.app/guides/best-mac-cleaner-for-beginners</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-beginners</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Start with System Settings › General › Storage. It's free, and for many people it's enough. If you want an app, take one that says what each thing is and puts files back with a button. Kipple does both for $27 once. We make it, and it's new. Of the well-known ones, MacCleaner Pro is the most forgiving: it uses the Trash too. Mole explains folders for $19 once, but set it to use the Trash first. MacKeeper has people in its chat.</description>
+  </item>
+  <item>
+    <title>BuhoCleaner or CleanMyMac: which one is better?</title>
+    <link>https://kippleclean.app/guides/buhocleaner-vs-cleanmymac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/buhocleaner-vs-cleanmymac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>BuhoCleaner, if you only want to clear caches, remove apps and find duplicates: $25.99 once, later versions included. CleanMyMac, if you also want a malware scan, app updates and an explanation for single files: $39.95 a year, or $119.95 once for the current big version. Take neither if videos or old backups fill the disk. Our own app Kipple, $27 once, is for a third case: you don't know what your big folders are.</description>
+  </item>
+  <item>
+    <title>Can ChatGPT or Claude tell me what to delete on my Mac?</title>
+    <link>https://kippleclean.app/guides/can-ai-tell-me-what-to-delete-on-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-ai-tell-me-what-to-delete-on-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Mostly, if you ask the right way. We asked Claude about 500 invented Mac folders, and 284 of them had to stay. When it got only names and sizes, it said &quot;delete&quot; for 5 to 8 of those. With three more sentences in the question it was 0 or 1, because it said &quot;not sure&quot; more often. So add those, and open every folder it isn't sure about. We didn't test ChatGPT.</description>
+  </item>
+  <item>
+    <title>How do I change the name Mac screenshots get?</title>
+    <link>https://kippleclean.app/guides/change-screenshot-name-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/change-screenshot-name-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>macOS has no setting for it, but one line in Terminal does it: defaults write com.apple.screencapture name &quot;Invoice&quot;. Your next screenshot is then called Invoice, with the date and time. You don't have to restart anything. defaults delete com.apple.screencapture name brings the old name back. The word is the same for every screenshot, though. For names that say what's in the picture you need an app.</description>
+  </item>
+  <item>
+    <title>CleanMyMac or MacKeeper: which one should I take?</title>
+    <link>https://kippleclean.app/guides/cleanmymac-vs-mackeeper</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-vs-mackeeper</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>CleanMyMac, if you want space back and your apps in order: $39.95 a year, or $119.95 once. MacKeeper, if you want a virus scanner that's always on, a VPN and an ad blocker on one bill: $71.40 the first year, then $95.40. Neither, if you only need space this one time. MacKeeper's bad name comes from its earlier owners, so let the price decide, not the rumors. We make Kipple, which competes with both.</description>
+  </item>
+  <item>
+    <title>How do I clear the Homebrew cache?</title>
+    <link>https://kippleclean.app/guides/clear-homebrew-cache-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/clear-homebrew-cache-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Run brew cleanup --prune=all. It deletes every download Homebrew kept in ~/Library/Caches/Homebrew, and old versions of what you installed. Your programs stay and keep working. Plain brew cleanup keeps the downloads of everything you have now, so it often frees nothing: on our test Mac the cache was 100 MB before and after. Add -n to see the list first.</description>
+  </item>
+  <item>
+    <title>Cursor, Codex or Claude Code fills my Mac. What can I delete?</title>
+    <link>https://kippleclean.app/guides/cursor-codex-claude-code-storage-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/cursor-codex-claude-code-storage-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Old chats, and only with the tools' own commands. Cursor, now called Grok Build, keeps them in one file that can pass 100 GB: run Delete Old Chats, then GC Agent KV Blobs. In Codex, use codex delete for sessions you're done with. Claude Code removes most of its own after 30 days, and claude purge clears a project at once. Don't delete the whole .codex or .claude folder: your settings are in there too.</description>
+  </item>
+  <item>
+    <title>Which free and open-source Mac cleaners are worth using?</title>
+    <link>https://kippleclean.app/guides/free-open-source-mac-cleaners</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/free-open-source-mac-cleaners</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Purge, for most people: it has a window, says why each thing can go, and moves it to the Trash. Fresher, if you write software. In Terminal, mac-cleanup-go, which uses the Trash too, or Mole's free command, which deletes caches for good. PureMac and Mac Sai are open source as well. Pearcleaner isn't, and it's on hold. Open code means that anyone can check what a cleaner deletes. It doesn't mean that somebody has.</description>
+  </item>
+  <item>
+    <title>Hazel or Sparkle: which one should sort my files?</title>
+    <link>https://kippleclean.app/guides/hazel-vs-sparkle-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/hazel-vs-sparkle-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Hazel, if the same kinds of files keep coming and each has its place: you write the rules once, pay $42 once, and it all happens on your Mac. Sparkle, the AI organizer from Every, if you have thousands of mixed files and no system: it suggests the folders and keeps filing, for $119 a year or $179 once, but reads your files in the cloud. Neither, if only Downloads is messy. We make Kipple, which also sorts files.</description>
+  </item>
+  <item>
+    <title>Is BuhoCleaner safe, and is it any good?</title>
+    <link>https://kippleclean.app/guides/is-buhocleaner-safe</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-buhocleaner-safe</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, if yours is up to date. We found no report of malware, and Apple has notarized BuhoCleaner, says its maker Dr.Buho. But version 1.15.2 had a hole that let another program on the Mac take full control. It was fixed in January 2026, so update or remove an old copy. For caches and old apps it looks like a fair choice, at $25.99 once. Read each list first, because its help doesn't say whether deleted files go to the Trash. We make a rival.</description>
+  </item>
+  <item>
+    <title>Why don't the numbers in my Mac's Storage settings add up?</title>
+    <link>https://kippleclean.app/guides/mac-storage-numbers-dont-add-up</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/mac-storage-numbers-dont-add-up</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>The rows do add up. On our test Mac, they came to the space in use, because System Data is simply whatever the other rows leave over. Two other things don't match. The rows aren't folders: Documents counts most of your home folder, not just your Documents folder. And Finder may count space as available that macOS has only promised to clear. For free space, trust Disk Utility. To find what's big, go by folders, not rows.</description>
+  </item>
+  <item>
+    <title>Why is System Data so big after updating to macOS 27?</title>
+    <link>https://kippleclean.app/guides/macos-27-system-data-huge</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/macos-27-system-data-huge</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Because the update isn't over when your Mac starts again. For some days it can hold a copy of the old state, called a snapshot, while Spotlight reads all your files again. Both swell System Data. On most Macs whose owners kept track, the space came back by itself within two to seven days. What stays, macOS 27 and its Apple Intelligence models, is shown under macOS instead. So wait a week before you delete anything, unless your disk is almost full.</description>
+  </item>
+  <item>
+    <title>Is Spotlight's index filling up my Mac?</title>
+    <link>https://kippleclean.app/guides/spotlight-index-size-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/spotlight-index-size-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Usually not. On our test Mac, Spotlight's main index took 1.58 GB for a disk with 295 GB on it. When Spotlight does fill a Mac, it's mostly a second index that has run away: CoreSpotlight, in the Metadata folder of your Library. People have found 96 GB, 150 GB and even 580 GB there. You can measure that one in Finder. You rebuild the main index in System Settings, not by deleting its folder.</description>
+  </item>
+  <item>
+    <title>What's the best AI Mac cleaner?</title>
+    <link>https://kippleclean.app/guides/best-ai-mac-cleaner</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-ai-mac-cleaner</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>It depends on what the AI should do. To find out what a strange file is without sending anything anywhere: CleanMyMac, whose Smart Insights runs on your Mac. To clean and sort by chatting: Sparkle, which reads your files in the cloud. To explain big folders no cleaner has a name for: Kipple, which we make. It sends folder names and sizes to Claude, never what's in your files. For caches alone, you don't need AI.</description>
+  </item>
+  <item>
+    <title>What's the best app to organize files on a Mac?</title>
+    <link>https://kippleclean.app/guides/best-app-to-organize-files-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-app-to-organize-files-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>It depends on the pile. For regular files that follow a pattern, Hazel. For an archive of papers you search for years, EagleFiler or DEVONthink. For design files, Eagle. For research papers, Zotero, which is free. Kipple, which we make, is the right one for a heap of downloads, scans and invoices with names that say nothing: it reads each file on your Mac, suggests a clear name and folder, and has an Undo, for $27 once. And for a few folders, Finder is enough.</description>
+  </item>
+  <item>
+    <title>What's the best duplicate file finder for Mac?</title>
+    <link>https://kippleclean.app/guides/best-duplicate-file-finder-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-duplicate-file-finder-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>For photos, the Photos app that's on your Mac. For files, Nektony's Duplicate File Finder: its free version also removes what it finds, to the Trash. If you'd rather lose nothing, Hyperspace turns duplicates into copies that share their space. Kipple, which we make, is the right one if you don't want to judge every pair yourself: it leaves out photo libraries, apps and code, and counts only copies that take real space. Finding is free, removing is part of the $27 app.</description>
+  </item>
+  <item>
+    <title>What's the best Mac cleaner for developers?</title>
+    <link>https://kippleclean.app/guides/best-mac-cleaner-for-developers</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-developers</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>If you work with several languages: ClearDisk. It's free and open source, knows 79 cache folders and uses the Trash. Only Xcode? DevCleaner. Only node_modules? npkill. Rather stay in the Terminal? Mole's free mo command. DevCleaner, npkill and mo delete for good, so read the list before you press Return. Kipple, which we make, is the right one if the rest of your Mac is full too: it explains Xcode's files and iPhone backups in one list, for $27 once.</description>
+  </item>
+  <item>
+    <title>What's the best Mac cleaner for video editors?</title>
+    <link>https://kippleclean.app/guides/best-mac-cleaner-for-video-editors</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-video-editors</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Start with your editing app: Premiere, Final Cut and Resolve each have a button that clears their own cache, free. If you have many projects on many disks, add a tool made for your editor: Vacuum or Arctic for Final Cut, Clip Sweeper for Premiere, Cache Kid for a mix. Kipple, which we make, is the right one for the rest of the Mac: it clears Adobe's media cache and explains other big things, from iPhone backups to old installers, for $27 once.</description>
+  </item>
+  <item>
+    <title>What's a good alternative to CCleaner on a Mac?</title>
+    <link>https://kippleclean.app/guides/ccleaner-alternatives-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/ccleaner-alternatives-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Purge, if you want one free app: it clears caches, finds duplicates and removes apps with their leftovers, and it uses the Trash. The rest of CCleaner is already on your Mac: Safari and Chrome clear their own history and cookies, and System Settings switches off startup items. Two alternatives you'll see everywhere, Avast Cleanup and AVG TuneUp, belong to the same company as CCleaner. We make Kipple, a paid cleaner that explains what it finds.</description>
+  </item>
+  <item>
+    <title>Is CleanMyMac worth the money?</title>
+    <link>https://kippleclean.app/guides/cleanmymac-review</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-review</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, if you'd use at least three of its tools every month: cleaning, uninstalling, updates, the malware scan. The yearly plan is the one to take, about $80 over two years for one Mac. No, if you only need space back once. The free trial or a single month does that. We haven't used CleanMyMac. This is from MacPaw's price, refund and help pages and from the 250 newest App Store reviews. We make Kipple, a rival.</description>
+  </item>
+  <item>
+    <title>What's a good alternative to DaisyDisk?</title>
+    <link>https://kippleclean.app/guides/daisydisk-alternatives-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/daisydisk-alternatives-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>For the map, GrandPerspective: free, and deleted files go to the Trash. For Time Machine snapshots, Disk Utility, which is on your Mac. For a full Google Drive or Dropbox, their own websites. So you can replace nearly all of DaisyDisk for nothing, just not in one window. Kipple, which we make, is the alternative if the map only left you guessing: it has no map, but it says what the big folders are and whether they come back, for $27 once.</description>
+  </item>
+  <item>
+    <title>Kipple or CleanMyMac: which should I buy?</title>
+    <link>https://kippleclean.app/guides/kipple-vs-cleanmymac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-cleanmymac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>CleanMyMac does more: it also looks for malware, updates and uninstalls apps, and has eighteen years behind it. It costs $39.95 a year or $119.95 once. Kipple does less for $27 once: it explains what fills your Mac, puts what you remove in the Trash, and gives messy files clear names and folders. Want one app for everything? CleanMyMac. Want to understand a full disk, or tidy Downloads? Kipple. We make Kipple, so check our reasons.</description>
+  </item>
+  <item>
+    <title>Kipple or DaisyDisk for a full Mac?</title>
+    <link>https://kippleclean.app/guides/kipple-vs-daisydisk</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-daisydisk</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>DaisyDisk if you want to see where every gigabyte is and you'll judge for yourself: a map of the whole disk, $9.99 once for five Macs. Kipple if you see a big folder and don't know what it is: it explains what it finds and whether it comes back, for $27 once. The bigger difference shows when you delete. DaisyDisk removes files for good after five seconds, Kipple moves them to the Trash. We make Kipple.</description>
+  </item>
+  <item>
+    <title>Kipple or Hazel: 20 rules, or none?</title>
+    <link>https://kippleclean.app/guides/kipple-vs-hazel</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-hazel</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Hazel, if you know what should happen to a file and want it done the same way every time, in any folder, with your own names: $42 once. Kipple is the right one if you'd rather not write rules: it reads each file, suggests a clear name and one of twenty folders, and you say yes, for $27 once. It also shows what fills your disk, which Hazel doesn't. We make Kipple.</description>
+  </item>
+  <item>
+    <title>Kipple or Mole: caches, or the whole mess?</title>
+    <link>https://kippleclean.app/guides/kipple-vs-mole</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-mole</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Take Mole if you want a cleaner and an uninstaller: its app costs $19 once for two Macs and has a map of the disk, and its Terminal version is free. Kipple is the one to take if your files are as messy as your caches: it explains what's big, finds duplicates, gives files clear names and folders, and puts what you remove in the Trash, for $27 once. We make Kipple.</description>
+  </item>
+  <item>
+    <title>Kipple or OnyX: what's wrong with your Mac?</title>
+    <link>https://kippleclean.app/guides/kipple-vs-onyx</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-onyx</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Take OnyX if something on your Mac acts up, such as wrong icons or a hidden setting you'd like to change. It's free. Take Kipple if the disk is full: it shows how big each thing is, says in plain English what you'd lose, and moves what you remove to the Trash, for $27 once. OnyX's cleaning is a list of switches without sizes, so you don't see what's worth it. We make Kipple.</description>
+  </item>
+  <item>
+    <title>Kipple or Sparkle: which should tidy my Mac?</title>
+    <link>https://kippleclean.app/guides/kipple-vs-sparkle</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-sparkle</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Take Sparkle, the AI organizer from Every, if you have years of mixed files and want an AI to invent a folder system and keep it going. It costs $119 a year or $179 once, and reads your files in the cloud. Take Kipple if the names are the problem, or if files must be read on your Mac. It renames papers by what's in them and sorts them into ready-made folders for $27 once. We make Kipple.</description>
+  </item>
+  <item>
+    <title>What's a good alternative to MacKeeper?</title>
+    <link>https://kippleclean.app/guides/mackeeper-alternatives-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/mackeeper-alternatives-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>It depends on what you paid MacKeeper for. For virus protection: Avast One's free version, or Norton AntiVirus Plus. For everything in one app again: Intego ONE Complete. For a VPN: Proton VPN, free. If it was to free up space, Kipple, which we make, is the right replacement: it shows what's big, explains it, finds duplicates and uses the Trash, for $27 once instead of $95.40 every year. It doesn't look for viruses.</description>
+  </item>
+  <item>
+    <title>What's a good alternative to Mole?</title>
+    <link>https://kippleclean.app/guides/mole-alternatives-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/mole-alternatives-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>For a window: Purge. It's free and open source, says why each thing is safe to remove, and moves it to the Trash. For Terminal: mac-cleanup-go, also free, which shows a list first and uses the Trash too. Fresher is the pick for developers who want every item explained. Burrow comes closest to Mole's whole set of tools. We make Kipple, which is here for a different job: files with bad names, and big folders you can't identify.</description>
+  </item>
+  <item>
+    <title>What's a good alternative to OnyX?</title>
+    <link>https://kippleclean.app/guides/onyx-alternatives-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/onyx-alternatives-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>If OnyX is only too much at once, take one of its parts: Maintenance for the cleaning and rebuilding, Deeper for the hidden settings. Both are free and come from the same maker. TinkerTool does hidden settings too, also for free, and can put every one of them back. If you came to OnyX because the disk is full, you need a different kind of app: Purge is free, and Kipple, which we make, explains what's big for $27 once.</description>
+  </item>
+  <item>
+    <title>What's a good alternative to Sparkle?</title>
+    <link>https://kippleclean.app/guides/sparkle-alternatives-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/sparkle-alternatives-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>For most people who want to leave Sparkle: Floxtop. Like Sparkle it reads your files and suggests a folder, but it works on your Mac, and it costs $19.99 once. Filewise is free and also fixes file names. Sortio comes closest to telling an AI what you want in your own words. If you'd rather have fixed rules than AI, take Hazel or the free Forel. Before you uninstall Sparkle, move your files out of its AI Library.</description>
+  </item>
+  <item>
+    <title>Is Sparkle worth $119 a year?</title>
+    <link>https://kippleclean.app/guides/sparkle-review-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/sparkle-review-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>For a few people, yes: if you have years of mixed files, want an AI to make up the folders, and don't mind that it reads them in the cloud. Then take the $179 lifetime plan, because two years of the yearly one cost $238. For Downloads alone it's too much. We haven't used Sparkle, the AI organizer from Every. This is from its checkout, help and terms, and from two users who wrote about it. We make Kipple, a rival.</description>
+  </item>
+  <item>
+    <title>How do I rename a lot of photos at once on a Mac?</title>
+    <link>https://kippleclean.app/guides/batch-rename-photos-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/batch-rename-photos-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Select the photos in Finder, Control-click one of them and choose Rename. You can number them, add a word, or swap one piece of text for another. If you don't like the result, Command-Z brings every old name back. Leave Name and Date alone, though: it writes the moment you rename them, not the day they were taken. For the real date you need ExifTool, which is free, or an app that reads it from the photo.</description>
+  </item>
+  <item>
+    <title>The best free Mac cleaner, and which ones are really free</title>
+    <link>https://kippleclean.app/guides/best-free-mac-cleaner</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-free-mac-cleaner</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>No single one does every job well. For most people, two small apps are enough: AppCleaner removes apps with their files, and GrandPerspective shows what's big. Add Purge or PureMac if you want to clear caches or find duplicate files. All four are free without limits. So are OnyX, OmniDiskSweeper and Mole's Terminal command. CleanMyMac, DaisyDisk and BuhoCleaner only start free. We make a rival ourselves, and it isn't one of the picks.</description>
+  </item>
+  <item>
+    <title>Is CCleaner safe for Mac, and is it any good?</title>
+    <link>https://kippleclean.app/guides/is-ccleaner-safe-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-ccleaner-safe-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, if you have a current version. The tampered CCleaner of 2017 was for Windows only. But the Mac app had a hole of its own: up to version 1.18.30, a program on your Mac could use it to take full control. The researcher who found it says the latest versions no longer have it. Is it any good? Macworld counts it among the best free cleaners. But it gets few updates: we found one since October 2023. We make a rival to it.</description>
+  </item>
+  <item>
+    <title>Is MacKeeper safe, and how do I remove it?</title>
+    <link>https://kippleclean.app/guides/is-mackeeper-safe</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-mackeeper-safe</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>MacKeeper isn't a virus. It's a real app from a real company, and its virus scanner got full points in a lab test in 2025. The bad name comes from scary ads and a lawsuit under earlier owners. But if a web page says your Mac is infected, that's an ad, whatever app it offers. Close it, don't call and don't pay. To get rid of MacKeeper, cancel the plan first: deleting the app doesn't end it. We make a rival to its cleaner.</description>
+  </item>
+  <item>
+    <title>Which Mac cleaners can I buy once, without a subscription?</title>
+    <link>https://kippleclean.app/guides/mac-cleaner-without-subscription</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/mac-cleaner-without-subscription</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>DaisyDisk ($9.99) shows what's big. TrashMe 3 ($17.99), Mole for Mac ($19) and BuhoCleaner ($25.99) clean and remove apps. BuhoCleaner and Mole also promise the later versions. MacCleaner Pro ($85.95) and CleanMyMac ($119.95) sell a one-time license too, but it stops at the next major version: CleanMyMac X, still on sale in September 2024, isn't supported on macOS 27. MacKeeper only has plans that renew. We make a cleaner ourselves, so it isn't on the list.</description>
+  </item>
+</channel>
+</rss>

@@ -96,6 +96,20 @@
 .grelated h2, .ggroup h2 { font-size: clamp(26px, 3vw, 34px); }
 .ggroup { margin-top: 64px; scroll-margin-top: 96px; }
 .ggroup > p { max-width: 680px; margin: 10px 0 0; color: var(--muted); }
+.ghead .lede { text-wrap: pretty; }
+.gtopics { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; }
+.gtopics a { padding: 9px 15px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow-sm); font-size: 14.5px; line-height: 1.3; color: var(--ink-2); text-decoration: none; transition: box-shadow 0.35s var(--ease); }
+.gtopics a:hover { box-shadow: var(--shadow); }
+.gtopics small { margin-left: 3px; font-size: 12.5px; color: var(--muted); }
+/* On a phone, more than a hundred cards become plain lists: the questions, one below the other. */
+@media (max-width: 600px) {
+  .ggroup .gcards { gap: 0; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-sm); }
+  .ggroup .gcard { padding: 14px 20px; border-radius: 0; background: none; box-shadow: none; }
+  .ggroup .gcard:hover { transform: none; box-shadow: none; }
+  .ggroup .gcard + .gcard { border-top: 1px solid var(--line); }
+  .ggroup .gcard b { font-size: 17px; }
+  .ggroup .gcard span { display: none; }
+}
 
 /* The price page: the home page's cards (style.css), three in a row */
 .pprice .head { margin: 0 auto 48px; }
@@ -129,6 +143,8 @@
 .ftop code { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .ftop small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .fres a p { margin: 8px 0 0; }
+.fres > a > b { display: block; font-family: var(--serif); font-weight: 600; font-size: 18px; line-height: 1.3; letter-spacing: -0.012em; color: var(--ink); }
+.fres > a > b + p { margin-top: 4px; color: var(--muted); }
 .fres em { display: block; margin-top: 8px; font-style: normal; font-size: 14px; color: var(--accent); }
 /* Inside a guide, where links and paragraphs have styles of their own */
 .gbody .fbox { margin: 0 0 32px; }

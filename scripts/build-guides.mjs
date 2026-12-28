@@ -55,6 +55,7 @@ const ICONS = `
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -159,10 +160,10 @@ function card(g) {
 }
 
 /// The folder search: site/folders.js fills it, in the browser. On the guides page, and in guides with "search": [three or four names to try].
-export const folderBox = (names, list = true) => `  <section class="fbox" id="what-is-this-folder">
-    <label for="fq">What is this folder?</label>
-    <div class="ffield"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg><input id="fq" type="search" placeholder="A name or a path, like DerivedData" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="fhint"></div>
-    <p class="fhint" id="fhint"><span>Try</span> ${names.map((n) => `<button type="button">${n}</button>`).join(" ")} <span>What you type stays in your browser.</span>${list ? ` <a href="/mac-folders">See the whole list</a>` : ""}</p>
+export const folderBox = (names, list = true, label = "What is this folder?", hint = "A name or a path, like DerivedData") => `  <section class="fbox" id="what-is-this-folder">
+    <label for="fq">${label}</label>
+    <div class="ffield"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg><input id="fq" type="search" placeholder="${hint}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="fhint"></div>
+    <p class="fhint" id="fhint"><span>Try</span> ${names.map((n) => `<button type="button">${n}</button>`).join(" ")} <span>What you type stays in your browser.</span>${list ? ` <a href="/mac-folders">See every folder</a>` : ""}</p>
     <div class="fres" id="fres" aria-live="polite"></div>
   </section>`;
 
@@ -277,7 +278,8 @@ ${NAV}
     <p class="lede">What each thing is, whether it's safe to delete, and how to do it by hand. No app needed, though Kipple does most of it for you.</p>
   </header>
 
-${folderBox(["vm_bundles", "Group Containers", "AssetsV2", ".npm"])}
+${folderBox(["System Data", "duplicates", "vm_bundles", "Group Containers"], true, "Search the guides, or look up a folder", "Like Docker or iPhone backup")}
+  <nav class="gtopics" aria-label="Topics">${groups.map((c) => `<a href="#${c.id}">${c.name} <small>${c.list.length}</small></a>`).join("")}</nav>
 ${groups.map((c) => `
   <section class="ggroup" id="${c.id}">
     <h2>${c.name}</h2>
@@ -314,6 +316,31 @@ export function between(text, open, close, content, before) {
   return text.slice(0, at) + block + "\n" + text.slice(at);
 }
 
+/// The 40 guides changed last, for feed readers and for search engines that look here for news (robots.txt names it too).
+function feed(all) {
+  const day = (d) => new Date(`${d}T00:00:00Z`).toUTCString();
+  const newest = [...all].sort((a, b) => b.updated.localeCompare(a.updated) || b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug)).slice(0, 40);
+  return `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Kipple guides</title>
+  <link>${ORIGIN}/guides/</link>
+  <atom:link href="${ORIGIN}/guides/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>What fills a Mac, what can go, and how to keep files in order. By the maker of Kipple, the AI cleaner and organizer for Mac.</description>
+  <language>en-us</language>
+  <lastBuildDate>${day(newest[0].updated)}</lastBuildDate>
+${newest.map((g) => `  <item>
+    <title>${esc(plain(g.h1))}</title>
+    <link>${ORIGIN}/guides/${g.slug}</link>
+    <guid isPermaLink="true">${ORIGIN}/guides/${g.slug}</guid>
+    <pubDate>${day(g.updated)}</pubDate>
+    <description>${esc(plain(g.answer))}</description>
+  </item>`).join("\n")}
+</channel>
+</rss>
+`;
+}
+
 export function build() {
   const all = readGuides();
   if (existsSync(OUT)) rmSync(OUT, { recursive: true });
@@ -323,6 +350,8 @@ export function build() {
 
   const titles = new Map(all.map((g) => [g.slug, plain(g.h1)]));
   writeFileSync(join(SITE, "folders.json"), `[\n${FOLDERS.map((f) => JSON.stringify({ ...f, guide: titles.get(f.to.split("#")[0]) })).join(",\n")}\n]\n`);
+
+  writeFileSync(join(OUT, "feed.xml"), feed(all));
 
   const newest = all.map((g) => g.updated).sort().at(-1);
   const sitemap = readFileSync(join(SITE, "sitemap.xml"), "utf8").replace(/\r\n/g, "\n");

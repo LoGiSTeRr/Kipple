@@ -153,9 +153,11 @@ for (const f of FOLDERS) {
   else if (hash && !idsIn(readFileSync(join(SITE, "guides", `${slug}.html`), "utf8")).has(hash)) error(name, `link to a section that isn't there: ${f.to}`);
 }
 
-const built = readdirSync(join(SITE, "guides")).filter((f) => f !== "index.html").length;
+const built = readdirSync(join(SITE, "guides")).filter((f) => f.endsWith(".html") && f !== "index.html").length;
 if (built !== guides.length) error("(all)", `site/guides has ${built} pages for ${guides.length} guides: run build-guides.mjs`);
 const sitemap = readFileSync(join(SITE, "sitemap.xml"), "utf8");
+const feed = readFileSync(join(SITE, "guides", "feed.xml"), "utf8");
+if ((feed.match(/<item>/g) || []).length < Math.min(40, guides.length) || /&(?!(amp|lt|gt|quot|apos|#\d+);)/.test(feed)) error("(feed)", "site/guides/feed.xml is incomplete or not valid");
 for (const s of slugs) if (!sitemap.includes(`<loc>${ORIGIN}/guides/${s}</loc>`)) error(s, "not in sitemap.xml");
 
 for (const p of problems) console.log(`${p.level.padEnd(7)} ${p.slug}: ${p.text}`);
