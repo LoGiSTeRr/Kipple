@@ -253,6 +253,9 @@ public final class Fixer: Sendable {
 
     // MARK: Actions
 
+    /// The failure that says how much is still in the Trash after emptying it.
+    public static let stayedInTrashID = "trash-left"
+
     /// "Total reclaimed space: 1.093GB", the last line of `docker system prune`. Docker counts in thousands
     /// (kB, MB, GB), like macOS. Nil when the line isn't there.
     static func dockerReclaimed(_ output: String) -> Int64? {
@@ -290,11 +293,17 @@ public final class Fixer: Sendable {
                         FixFailure(item: $0, reason: "Nothing could be removed: \(left) item\(left == 1 ? " is" : "s are") locked or still in use. Quit the app using \(left == 1 ? "it" : "them") and try again.")
                     }
                 } else {
-                    report.succeeded = plan.items
+                    // What stayed still takes its space: only the rest was freed.
+                    let stayed = left > 0 ? SizeMeasurer.measure(trash).allocatedBytes : 0
+                    report.succeeded = plan.items.map { item in
+                        var item = item
+                        item.bytes = max(0, item.bytes - stayed)
+                        return item
+                    }
                     if left > 0 {
                         // Most of it went; say plainly what stayed, without calling the whole job a failure.
                         report.failed = [FixFailure(
-                            item: ScanItem(id: "trash-left", title: "\(left) item\(left == 1 ? "" : "s") still in the Trash", bytes: 0),
+                            item: ScanItem(id: Self.stayedInTrashID, title: "\(left) item\(left == 1 ? "" : "s") still in the Trash", bytes: stayed),
                             reason: "Locked or still in use. Quit the app using \(left == 1 ? "it" : "them"), then empty the Trash again.")]
                     }
                 }

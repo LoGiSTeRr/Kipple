@@ -229,6 +229,25 @@ final class FixerActionTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: home.path(".Trash/big.mov").path))
     }
 
+    func testWhatStaysInTheTrashIsNotCountedAsFreed() async throws {
+        let home = try TempHome()
+        try home.makeFile(".Trash/big.mov", bytes: 3_000_000)
+        let locked = try home.makeFile(".Trash/locked.pdf", bytes: 1_000_000)
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: locked.path) }
+        let before = SizeMeasurer.measure(home.path(".Trash")).allocatedBytes
+        let culprit = Culprit(id: "trash", name: "Trash", summary: "s", fix: .action, action: .emptyTrash,
+                              paths: ["~/.Trash"], confirmation: "c")
+        let fixer = Fixer(pathGuard: PathGuard(culprits: [culprit], home: home.url), privileged: FakePrivileged(),
+                          runner: RecordingRunner(), log: RemovalLog(fileURL: home.path("log.json")), home: home.url)
+        let report = await fixer.execute(FixPlan(culprit: culprit, items: [ScanItem(id: "t", title: "Trash", bytes: before)]))
+        let stayed = try XCTUnwrap(report.failed.first?.item)
+        XCTAssertEqual(stayed.id, Fixer.stayedInTrashID)
+        XCTAssertGreaterThanOrEqual(stayed.bytes, 1_000_000, "the locked file still takes its space")
+        XCTAssertLessThan(stayed.bytes, 3_000_000)
+        XCTAssertEqual(report.bytes, before - stayed.bytes, "only what went was freed")
+    }
+
     func testATrashKippleCantOpenIsNeverReportedEmpty() async throws {
         let home = try TempHome()
         let kept = try home.makeFile(".Trash/kept.pdf", bytes: 10)

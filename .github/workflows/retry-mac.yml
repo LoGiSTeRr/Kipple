@@ -4,7 +4,7 @@ name: Try again when no Mac was free
 # it again, up to six times, as long as the same workflow has no newer run on that branch (a website-only commit starts none).
 on:
   workflow_run:
-    workflows: ["CI", "Early DMG"]
+    workflows: ["CI", "Early DMG", "SEO lab"]
     types: [completed]
 
 permissions:
@@ -22,9 +22,17 @@ jobs:
           RUN: ${{ github.event.workflow_run.id }}
           WORKFLOW: ${{ github.event.workflow_run.workflow_id }}
           BRANCH: ${{ github.event.workflow_run.head_branch }}
+          NAME: ${{ github.event.workflow_run.name }}
           R: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # The experiments for the guides run side by side: only those that never got a Mac start again.
+          if [ "$NAME" = "SEO lab" ]; then
+            idle=$(gh api "repos/$R/actions/runs/$RUN/jobs" --jq '[.jobs[] | select(.conclusion != "success" and (.steps | length) == 0)] | length')
+            echo "experiments that never got a Mac: $idle"
+            if [ "$idle" != 0 ]; then gh run rerun "$RUN" --failed --repo "$R" && echo "started again"; fi
+            exit 0
+          fi
           started=$(gh api "repos/$R/actions/runs/$RUN/jobs" --jq '[.jobs[] | select(.conclusion != "skipped") | .steps | length] | add // 0')
           newest=$(gh api "repos/$R/actions/workflows/$WORKFLOW/runs?branch=$BRANCH&per_page=1" --jq ".workflow_runs[0].id")
           echo "steps that ran: $started, newest run: $newest, this one: $RUN"

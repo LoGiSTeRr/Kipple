@@ -1,0 +1,90 @@
+<!--
+{
+  "title": "Can Siri Organize the Files on a Mac? What 27.3 Can Do",
+  "h1": "Can Siri <span class=\"ac\">organize the files on your Mac?</span>",
+  "description": "Since macOS 27.3, Siri can move, rename and delete files in Finder. What you need for it, what to ask, and why you should leave out the deleting.",
+  "cluster": "organize",
+  "pillar": false,
+  "order": 17,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Yes, since macOS 27.3 from December 14, 2026. With Siri AI (Beta) turned on, Siri can make folders and move, copy, rename and delete files in Finder, up to a thousand at a time. You need a Mac with an Apple chip. Ask it to move old files into a folder you check yourself, and not to delete them: Apple doesn't say whether they'd go to the Trash.",
+  "facts": [
+    ["Since", "macOS 27.3 (December 14, 2026), still a beta"],
+    ["Which Macs", "M1 or newer, and the MacBook Neo"],
+    ["Price", "Free, with a daily limit"],
+    ["Say this", "Move them to a folder. Don't delete"],
+    ["In the EU", "Yes on the Mac, not yet on the iPhone"]
+  ],
+  "card": "What Siri can do in Finder since macOS 27.3, how to turn it on, four requests that can't lose anything, and how many good files Apple's own example would delete.",
+  "faq": [
+    { "q": "Can I undo what Siri did to my files?", "a": "Apple's pages don't say how. So make it easy to go back: ask for one thing at a time, on one folder, and keep a copy of that folder the first time. After each request, look in Finder before you ask for the next one." },
+    { "q": "Does Siri send my files to Apple?", "a": "It can send what it needs for an answer to Apple's own servers, called Private Cloud Compute. Apple says <a href=\"https://support.apple.com/guide/mac-help/apple-intelligence-and-privacy-mchlfc0d4779/mac\">nothing is kept there and nobody at Apple can see it</a>. In <b>System Settings › Privacy &amp; Security › Apple Intelligence Report</b> you can check what left your Mac." },
+    { "q": "Why don't I see Siri AI on my Mac?", "a": "Most often one of three things: the Mac has an Intel chip, it isn't on macOS 27 yet, or Siri and the Mac are set to different languages. In mainland China it isn't offered. When many people sign up at once, Apple may also put you on a waiting list." },
+    { "q": "Can Siri tidy my Downloads folder every day?", "a": "Not by being asked once. But since 27.3 you can describe a shortcut and Siri builds it, and a shortcut can run daily. Here's <a href=\"/guides/organize-downloads-folder-automatically-mac#shortcut\">what a shortcut can do with Downloads</a>, and where it stops helping." }
+  ],
+  "related": ["can-chatgpt-organize-files-mac", "organize-downloads-folder-automatically-mac", "how-to-organize-files-on-mac", "apple-intelligence-storage-macos-27"],
+  "checked": "On December 29, 2026, we read Apple's announcement of the 27.3 updates, and four reports by people who used or described the new version. We also read Apple's guide to what Siri can do in apps. Which ways of looking at a file count as opening it, we tried on December 28 on a test Mac with macOS 27.0.1. We haven't tried Siri on files ourselves: our test Macs can't run Apple Intelligence. The count of files that would be deleted comes from a folder of 54 made-up files that we built for another test. We make Kipple, an app that sorts files too.",
+  "cta": { "h": "No Siri AI on your Mac?", "p": "Kipple runs on macOS 14 and newer, with Intel chips too. It suggests a clear name and a folder for each file, moves nothing until you click Sort, and can undo all of it." }
+}
+-->
+<h2 id="can">What can Siri do with files?</h2>
+<p>More or less what you'd do in Finder by hand. Before 27.3 it could find files and open them, and little more.</p>
+<div class="gtable"><table>
+<caption>From Apple's pages and two reports, read December 29, 2026.</caption>
+<thead><tr><th>You want to</th><th>Can Siri do it?</th><th>Good to know</th></tr></thead>
+<tbody>
+<tr><th>See what's there</th><td>Yes. It can tell you <a href="https://support.apple.com/guide/mac-help/siri-ai-take-action-in-apps-on-mac-g8vk8xe4xtmk/27/mac/27">how big your Downloads folder is</a></td><td>Nothing changes, so start here</td></tr>
+<tr><th>Sort by kind</th><td>Yes. For the desktop it's <a href="https://www.apple.com/newsroom/2026/12/things-to-try-with-siri-ai/">one of Apple's ten tips</a></td><td>Finder can do that without moving anything: right-click the desktop and choose <b>Use Stacks</b>. <a href="/guides/clean-up-messy-desktop-mac#stacks">What 300 files look like then</a></td></tr>
+<tr><th>Sort by what's in the files</th><td>Yes, says <a href="https://support.apple.com/guide/mac-help/siri-ai-take-action-in-apps-on-mac-g8vk8xe4xtmk/27/mac/27">Apple's guide</a></td><td>Say which folders you want, or it makes up its own</td></tr>
+<tr><th>Give files better names</th><td>One by one, yes. Geeky Gadgets says it can also <a href="https://www.geeky-gadgets.com/macos-27-3-new-features/">rename many by what's in them</a></td><td>Finder on macOS 27 <a href="/guides/rename-pdfs-by-content-mac#finder">suggests names too</a>, and you see each one first</td></tr>
+<tr><th>Clear out old files</th><td>Yes, it can delete</td><td>Let it move them instead. <a href="#delete">Here's why</a></td></tr>
+</tbody>
+</table></div>
+<p>It handles <a href="https://www.apple.com/newsroom/2026/12/things-to-try-with-siri-ai/">up to a thousand items</a> with one request. The first time, it may ask you for access to Finder. That's what <a href="https://techtiff.substack.com/p/siri-organize-files-mac">someone saw who tried it in the beta</a>, with screenshots nobody had opened for 60 days. Then the files moved.</p>
+
+<h2 id="on">How do I turn it on?</h2>
+<ol>
+<li>Update to macOS 27.3 or newer in <b>System Settings › General › Software Update</b>. Short of room? Here's <a href="/guides/not-enough-space-to-update-macos">what the update needs</a>.</li>
+<li>Set the Mac and Siri to the same language. Siri AI speaks English, French, Japanese, Korean, Norwegian, Portuguese, Spanish, Turkish, Vietnamese and Traditional Chinese.</li>
+<li>Open <b>System Settings › Siri</b>. If Siri is off, click <b>Turn On Siri</b>, then <b>Try Siri AI (Beta)</b>. If it's on, click <a href="https://iphonewired.com/jailbreak/1200602/"><b>Upgrade to Siri AI (Beta)</b></a>.</li>
+<li>Wait for the download. Apple Intelligence <a href="/guides/apple-intelligence-storage-macos-27">takes several gigabytes</a>, which is worth knowing if your disk is full.</li>
+</ol>
+<p>Then press <kbd>Command</kbd> <kbd>Space</kbd> and type your request, or say it. The Mac has to be online. There's a daily limit, and Apple doesn't publish the number. Geeky Gadgets puts it at <a href="https://www.geeky-gadgets.com/macos-golden-gate-27-3-siri-ai-privacy-live-activities/">20 requests a day</a> without a paid iCloud plan.</p>
+
+<h2 id="delete">Should I let Siri delete old files?</h2>
+<p>No. Apple's own examples do it: one asks Siri to delete whatever you haven't touched this year, another whatever you haven't opened in a month. But old isn't the same as useless.</p>
+<p>We counted. For <a href="/guides/can-chatgpt-organize-files-mac">another test</a> we had built a messy Downloads folder with 54 files. In 22 of them nothing had changed this year. A few could go, such as an old Zoom installer. The others:</p>
+<ul>
+<li>the signed rental agreement</li>
+<li>the results of a blood test</li>
+<li>two bank statements and an electrician's invoice</li>
+<li>the recovery codes for a mail account</li>
+<li>a complete website, all of its files</li>
+</ul>
+<p>These are the papers you open once, put away, and need badly three years later. A date can't tell them from junk.</p>
+<p>"Not opened" is even less than it sounds. We looked at files on a Mac with macOS 27.0.1 in every way we could think of, and checked which of them got a new opening date. Files we had only viewed with the space bar, or in Finder's gallery view, got none. For the Mac they were never opened. We don't know which date Siri goes by, but if it's that one, a contract you check every month with the space bar counts as untouched. Here's <a href="/guides/find-files-not-opened-mac">how to find the ones you really haven't opened</a>.</p>
+<p>And we can't tell you how you'd get them back. Apple doesn't say whether files Siri deletes go to the Trash. One site that went through the beta says <a href="https://www.techbetweenthelines.com/siri-ai-ios-27-3-app-actions/">they do</a>. Until Apple says so too, act as if they're gone.</p>
+
+<h2 id="ask">What should I ask instead?</h2>
+<p>Something you can take back. These four are ours. We couldn't try them, so check in Finder what happened after each one:</p>
+<pre><code class="wrap">Which files in my Downloads folder haven't I opened since the summer? Only show me, don't change anything.</code></pre>
+<pre><code class="wrap">Move the screenshots on my desktop into a new folder called Screenshots.</code></pre>
+<pre><code class="wrap">Move everything in Downloads that I haven't opened this year into a new folder called Check first. Don't delete anything.</code></pre>
+<pre><code class="wrap">Look at my Downloads folder and suggest five folders for what's in it. Don't move anything yet.</code></pre>
+<p>Then go through the folder called Check first yourself. <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">What in Downloads can really go</a> is quicker to see than you'd think.</p>
+<ul>
+<li><b>Name the folder.</b> "My files" can mean the whole Mac, and iCloud Drive with it. What Siri moves there also moves on your iPhone.</li>
+<li><b>Say what should happen with files it isn't sure about.</b> Leave them, for example.</li>
+<li><b>Expect a beta.</b> One user wrote that Siri <a href="https://iphonewired.com/jailbreak/1200602/">wouldn't move files from the desktop into a folder that already existed</a>. If that happens, let it make a new one.</li>
+</ul>
+
+<h2 id="without">What if my Mac doesn't have Siri AI?</h2>
+<p>You have four other ways, and three of them can be free:</p>
+<ul>
+<li><b>Only the desktop is messy:</b> right-click it and choose <b>Use Stacks</b>. That's been there since macOS 10.14.</li>
+<li><b>The same thing should happen every day:</b> <a href="/guides/organize-downloads-folder-automatically-mac">a shortcut that empties Downloads</a>.</li>
+<li><b>One big mess with a story behind it:</b> ChatGPT, Claude or Gemini in their Mac apps. They show a plan first if you ask for one. <a href="/guides/can-chatgpt-organize-files-mac">Here's how that went with 54 files</a>, and the request to copy.</li>
+<li><b>Papers that shouldn't leave the Mac:</b> <a href="/guides/ai-file-organizer-mac">an organizer that works on the Mac itself</a>.</li>
+</ul>
+<p class="gnote"><b>We make Kipple,</b> one of those organizers. It gives files clear names and a place, shows you everything before it moves, and its History takes back a single file or the whole sort. It runs on Intel Macs and on macOS 14 and newer. The first 10 files are free, then it's <a href="/pricing">$27 once</a>. If you're on macOS 27.3 with an Apple chip, try Siri first: it costs nothing.</p>

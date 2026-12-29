@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find Files You Haven't Opened in a Long Time on a Mac</title>
+  <meta name="description" content="Finder can search by the last opened date, but it skips every file you never opened. A search that finds those too, and what your Mac counts as opened.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/find-files-not-opened-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Find Files You Haven't Opened in a Long Time on a Mac">
+  <meta property="og:description" content="Finder can search by the last opened date, but it skips every file you never opened. A search that finds those too, and what your Mac counts as opened.">
+  <meta property="og:url" content="https://kippleclean.app/guides/find-files-not-opened-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/find-files-not-opened-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I find files I haven't opened in a long time on my Mac?","description":"Finder can search by the last opened date, but it skips every file you never opened. A search that finds those too, and what your Mac counts as opened.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/find-files-not-opened-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/find-files-not-opened-mac","articleSection":"Organizing files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I find files I haven't opened in a long time on my Mac?","item":"https://kippleclean.app/guides/find-files-not-opened-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I sort a folder by when I last opened things?","acceptedAnswer":{"@type":"Answer","text":"Yes. Open the folder, choose View › as List, then View › Show View Options, and tick Date Last Opened. Now click the head of the new column. It's off until you turn it on."}},{"@type":"Question","name":"How do I find apps I haven't opened?","acceptedAnswer":{"@type":"Answer","text":"Open System Settings › General › Storage and click the ⓘ next to Applications. The list there has a column called Last Accessed. Here's which apps can go, and what to check first."}},{"@type":"Question","name":"Why does a file show a date when I never opened it?","acceptedAnswer":{"@type":"Answer","text":"It may be a copy. When we copied a file, the copy took over the date of the original, although nobody had opened the copy. A file from somebody else's Mac can bring a date along in the same way."}},{"@type":"Question","name":"Can Siri find old files for me?","acceptedAnswer":{"@type":"Answer","text":"Since macOS 27.3 it can, on a Mac with an Apple chip. Apple doesn't say which date it goes by, so it may miss the same files. Let it move old files into a folder, not delete them."}}]}</script>
+  <script src="/copy.js" defer></script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#organize">Organizing files</a></p>
+    <h1>How do I find files I <span class="ac">haven't opened</span> in a long time on my Mac?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#search">Which search finds them?</a><a href="#missed">Why not search by &quot;Last opened date&quot;?</a><a href="#counts">What does my Mac count as opened?</a><a href="#terminal">Is there a faster way in Terminal?</a><a href="#delete">Can I delete what I haven't opened?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Don't search by the last opened date alone. It skips every file you've never opened, and those are the most forgotten ones. In Finder, press Command-F and search for files larger than 100 MB that were last changed more than a year ago. Then show the column Date Last Opened. An old date means nobody has opened the file since. No date means it was never opened in an app. Old isn't the same as useless, so look inside before you delete.</p></div>
+    <dl class="gfacts"><div><dt>Search by</dt><dd>Last modified date, plus File Size</dd></div><div><dt>Then look at</dt><dd>The column Date Last Opened</dd></div><div><dt>No date there</dt><dd>Never opened on this Mac</dd></div><div><dt>Doesn't count as opened</dt><dd>Looking at it with the space bar</dd></div></dl>
+
+<h2 id="search">Which search finds them?</h2>
+<p>This one takes two minutes, and it also finds what you never opened:</p>
+<ol>
+<li>In Finder, press <kbd>Command</kbd> <kbd>F</kbd> and click <b>This Mac</b>.</li>
+<li>In the line below, click <b>Kind</b> and choose <b>Last modified date</b>. Next to it, choose <b>before</b> and enter the date of a year ago.</li>
+<li>Click the <b>+</b> at the right for a second line. Choose <b>Other…</b> in its first menu, tick <b>File Size</b> and click <b>OK</b>. Set it to <b>is greater than</b>, 100 and <b>MB</b>.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Date Last Opened</b>.</li>
+<li>Click <b>Size</b>, so the biggest come first.</li>
+</ol>
+<p>Now read both columns. If the file has an old date under <b>Date Last Opened</b>, or none at all, you've found one. If the date is from last month, you still use it, even if you never change it. A movie or a manual is like that.</p>
+<p>Do you want to do this every few months? Click <b>Save</b> under the search field. That makes <a href="https://support.apple.com/guide/mac-help/create-or-change-a-smart-folder-on-mac-mchlp2804/mac">a Smart Folder</a>, which runs the same search whenever you open it.</p>
+
+<h2 id="missed">Why not search by "Last opened date"?</h2>
+<p>Because it only finds files that have such a date. A file you downloaded and never looked at has none, so for the search it doesn't exist. We asked a test Mac for everything last opened more than a year ago. In the folder were files from 2023 that nobody had ever opened. It found none of them.</p>
+<p>Turning the question around doesn't help either. "Not opened within the last year" also came back empty. Most guides tell you to use this search, and it's fine for a second look. But the video you exported in 2023 and forgot at once won't be in it.</p>
+
+<h2 id="counts">What does my Mac count as opened?</h2>
+<p>Less than you'd think. Looking at a file isn't enough. We tried it with 20 files, on macOS 26 and 27:</p>
+<div class="gtable"><table>
+<caption>Our test on December 28, 2026, with macOS 26.7.3 and 27.0.1. Both gave the same result</caption>
+<thead><tr><th>What we did with the file</th><th>New date?</th></tr></thead>
+<tbody>
+<tr><th data-th="What we did with the file">Opened it in Preview, in Safari or in the app it belongs to</th><td data-th="New date?"><b>Yes</b></td></tr>
+<tr><th data-th="What we did with the file">Looked at it with the space bar</th><td data-th="New date?">No</td></tr>
+<tr><th data-th="What we did with the file">Looked at it in Finder's gallery view</th><td data-th="New date?">No</td></tr>
+<tr><th data-th="What we did with the file">Opened its Info window</th><td data-th="New date?">No</td></tr>
+<tr><th data-th="What we did with the file">Moved, renamed, duplicated or zipped it</th><td data-th="New date?">No</td></tr>
+<tr><th data-th="What we did with the file">Used a picture in a web page</th><td data-th="New date?">No</td></tr>
+<tr><th data-th="What we did with the file">Let another program read or change it</th><td data-th="New date?">No</td></tr>
+<tr><th data-th="What we did with the file">Downloaded it</th><td data-th="New date?">No</td></tr>
+</tbody>
+</table></div>
+<p>So "never opened" can be a photo you look at every week with the space bar, or a sound that your video project uses. That's the reason to check each file, however old it looks.</p>
+
+<h2 id="terminal">Is there a faster way in Terminal?</h2>
+<p>Yes, for the files that never got a date. This line lists everything in your home folder that's over 100 MB, wasn't changed for a year and was never opened. It only looks and changes nothing:</p>
+<pre><code class="wrap">mdfind -onlyin ~ 'kMDItemFSSize > 100000000 && kMDItemContentModificationDate < $time.today(-365) && kMDItemLastUsedDate != "*"'</code></pre>
+<p>It uses the same index as Finder, so it misses the same places: caches and hidden folders, for example. If you're after size and not age, <a href="/guides/find-large-files-on-mac#terminal">another line sees every file</a>.</p>
+
+<h2 id="delete">Can I delete what I haven't opened?</h2>
+<p>Not by the date alone. Some files are there for the one day you need them. Go by what it is:</p>
+<div class="gtable"><table>
+<thead><tr><th>You found</th><th>Verdict</th><th>Why</th></tr></thead>
+<tbody>
+<tr><th data-th="You found">Installers: <code>.dmg</code>, <code>.pkg</code></th><td data-th="Verdict"><span class="v v-safe">Delete</span></td><td data-th="Why"><a href="/guides/can-i-delete-dmg-files-after-installing-mac">Not needed once the app is installed</a></td></tr>
+<tr><th data-th="You found">Exported videos you've sent or uploaded</th><td data-th="Verdict"><span class="v v-care">Your call</span></td><td data-th="Why">You can export again if you still have the project. If not, this is the original</td></tr>
+<tr><th data-th="You found">ZIP files next to a folder of the same name</th><td data-th="Verdict"><span class="v v-safe">Delete</span></td><td data-th="Why">Open the folder first and see that everything is in it</td></tr>
+<tr><th data-th="You found">Photos, recordings, tax papers, contracts</th><td data-th="Verdict"><span class="v v-keep">Keep</span></td><td data-th="Why">Nobody opens these, until they're needed. Move them to an external disk, and keep a second copy</td></tr>
+<tr><th data-th="You found">A library: Photos, Music, Final Cut, Lightroom</th><td data-th="Verdict"><span class="v v-keep">Keep</span></td><td data-th="Why">Never delete single files inside. Clean up in the app it belongs to</td></tr>
+<tr><th data-th="You found">Anything you can't place</th><td data-th="Verdict"><span class="v v-care">Your call</span></td><td data-th="Why"><a href="/guides/what-is-this-folder-on-my-mac">Find out whose it is</a> first</td></tr>
+</tbody>
+</table></div>
+<p>Not sure about a whole pile? Make a folder called <b>Check first</b>, with today's date in the name, and move everything there. If you haven't missed anything in three months, move the folder to the Trash. That costs no space in the meantime, because moving a file on the same disk doesn't copy it.</p>
+<p>If the search finds little and your disk is still full, the space isn't in your files. It's in backups, caches and the data of your apps, and <a href="/guides/mac-storage-full-but-cant-find-files">here's where to look for that</a>. Kipple, a Mac app we make, is for that part too: it lists the big folders Finder skips and says what each one is. It doesn't sort your files by age. For that, the search above is all you need.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Can I sort a folder by when I last opened things?</summary><p>Yes. Open the folder, choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Date Last Opened</b>. Now click the head of the new column. It's off until you turn it on.</p></details>
+      <details><summary>How do I find apps I haven't opened?</summary><p>Open <b>System Settings › General › Storage</b> and click the ⓘ next to Applications. The list there has a column called Last Accessed. Here's <a href="/guides/which-apps-can-i-delete-on-mac">which apps can go, and what to check first</a>.</p></details>
+      <details><summary>Why does a file show a date when I never opened it?</summary><p>It may be a copy. When we copied a file, the copy took over the date of the original, although nobody had opened the copy. A file from somebody else's Mac can bring a date along in the same way.</p></details>
+      <details><summary>Can Siri find old files for me?</summary><p>Since macOS 27.3 it can, on a Mac with an Apple chip. Apple doesn't say which date it goes by, so it may miss the same files. Let it <a href="/guides/can-siri-organize-files-mac">move old files into a folder, not delete them</a>.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 28, 2026, on test Macs with macOS 26.7.3 and 27.0.1, we made 20 old files, looked at each in another way and read the date that macOS noted. Both gave the same result. We couldn't test a double-click there, because a window of the test Mac was in the way. The searches by date were run in Terminal, and the names of the menus read in Finder. How to add File Size is from our test for large files on December 24. The condition for the size in the Terminal line was tested by itself, not together with the dates. We make Kipple, and it isn't needed for any of this. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Is it files at all?</b><p>Often the space is in caches, backups and app data, where Finder doesn't look. Kipple shows those and explains each one. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/find-large-files-on-mac"><b>How do I find large files on my Mac?</b><span>The tip you find everywhere didn't work on our Mac. We put big files in nine places and tried three ways to find them. Only one found them all.</span></a>
+      <a class="gcard" href="/guides/how-to-organize-files-on-mac"><b>How do I organize files on a Mac?</b><span>Start fresh in 15 minutes and leave the old pile where it is. Which folders to make, when to split one, and what a study of 296 people found.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-everything-in-downloads-folder-mac"><b>Can I delete everything in my Downloads folder?</b><span>Your Mac won't miss it, but you might. What to take out first, and how to see who sent you a file you don't recognize.</span></a>
+      <a class="gcard" href="/guides/which-apps-can-i-delete-on-mac"><b>Which apps can I delete on my Mac?</b><span>Five of Apple's apps can go and the rest can't. How big each one is, how to find the ones you never open, and why some refuse to be deleted.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

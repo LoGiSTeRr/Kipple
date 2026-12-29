@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 8,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "answer": "Not as a whole, and usually you don't need to. Purgeable space is filled with things macOS may throw away when it needs room, and 20 to 30 GB of it is normal. What you can delete is the part that makes it huge: old Time Machine snapshots, or downloaded copies of files that are safely in the cloud. Do that when something needs the space now and macOS isn't making room. Don't fill up the disk to force it.",
   "facts": [
     ["What it is", "Space in use, by things macOS may clear when it needs room"],
@@ -22,7 +22,7 @@
     { "q": "I cleared it and it's back. Did I do something wrong?", "a": "No. Your Mac makes a new snapshot about every hour and rebuilds its caches as you work. One developer cleared a system cache of 1.55 GB on macOS 27.2, and it <a href=\"https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md\">was that big again within a day</a>. So look at the number a day or two later before you decide whether it was worth it." }
   ],
   "related": ["delete-time-machine-local-snapshots", "mac-says-not-enough-disk-space-but-there-is", "photos-library-so-big-with-icloud-photos", "is-it-safe-to-delete-caches-on-mac"],
-  "checked": "On December 24, 2026, we read Apple's current guides for macOS 27, its notes for developers, and what the makers of DaisyDisk, iStat Menus, Dropbox and OneDrive say about purgeable space. The tests of what macOS clears and when are Eclectic Light's, on macOS 13, 15 and 26, and the sizes of the smaller parts come from the published notes of MacSpace's developer, measured on one Mac with macOS 27.2. Our own two test Macs, with macOS 15.8 and 26.7, had about 1 GB of purgeable space and couldn't make snapshots. So we haven't cleared a large amount ourselves. When we filled the disk of the one with macOS 26.7 to the last byte, macOS cleared about 0.7 GB by itself.",
+  "checked": "On December 24, 2026, we read Apple's current guides for macOS 27, its notes for developers, and what the makers of DaisyDisk, iStat Menus, Dropbox and OneDrive say about purgeable space. The tests of what macOS clears and when are Eclectic Light's, on macOS 13, 15 and 26, and the sizes of the smaller parts come from the published notes of MacSpace's developer, measured on one Mac with macOS 27.2. Our own two test Macs, with macOS 15.8 and 26.7, had about 1 GB of purgeable space and couldn't make snapshots. So we haven't cleared a large amount ourselves. When we filled the disk of the one with macOS 26.7 to the last byte, macOS cleared about 0.7 GB by itself. On December 29 we filled a third one, with macOS 27.0.1, in 24 steps from 30 to 0.3 GB free, and read what the service that clears caches wrote to the log.",
   "cta": { "h": "Find out what the big part is", "p": "Open Kipple and see Time Machine's snapshots by date, and how much of each cloud folder is really stored on this Mac, next to everything else on your disk. Looking is free." }
 }
 -->
@@ -56,10 +56,10 @@
 <tr><th>Full-size photos that are also in iCloud</th><td>Depends on your library. Several articles count them, but we found no test that shows they're in the number</td><td><a href="#photos">Only in a roundabout way</a></td></tr>
 <tr><th>Movies and shows you've watched in the Apple TV app</th><td>What you downloaded. macOS removes them when space is needed, if <a href="https://support.apple.com/guide/mac-help/optimize-storage-space-sysp4ee93ca4/mac"><b>Optimize Storage</b></a> is on</td><td>Yes, in <b>System Settings › General › Storage</b>, under <b>TV</b></td></tr>
 <tr><th>Caches, and other files that apps have marked as replaceable</th><td>6 GB</td><td><a href="#caches">Partly, app by app</a></td></tr>
-<tr><th>Previews, Spotlight, and fonts, dictionaries and other extras from Apple</th><td>0.35 GB together</td><td>Don't bother</td></tr>
+<tr><th>Previews, Spotlight, and fonts, dictionaries and other extras from Apple</th><td>0.35 GB together</td><td>Don't bother. If Spotlight's part is far bigger, <a href="/guides/spotlight-index-size-mac">its index may have run away</a></td></tr>
 </tbody>
 </table></div>
-<p>So the fonts and dictionaries that many articles mention don't explain 50 GB. If your number is high, look at the first two rows.</p>
+<p>So the fonts and dictionaries that many articles mention don't explain 50 GB. If your number is high, look at the first two rows. Not sure what a snapshot or a cache is? <a href="/mac-storage-terms">Here are the storage words in plain English</a>.</p>
 <h3 id="systemdata">Is it the same as System Data?</h3>
 <p>No, but they overlap. Storage settings takes off what macOS says it can clear, and whatever has no other place after that is System Data. A cache or a cloud file can be on either side, depending on whether macOS has noticed that it can go. On the Mac above, 21 GB of OneDrive files were marked as purgeable, and about 14 GB of them still counted as used. On another Mac there was <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">21 GB of purgeable space and 73 GB of System Data</a>. A big number in one says little about the other.</p>
 
@@ -94,6 +94,15 @@
 
 <h2 id="auto">Why doesn't macOS clear it by itself?</h2>
 <p>It does, but only at certain moments: when snapshots are a day old, when Finder copies something that doesn't fit, while <a href="https://eclecticlight.co/2026/09/02/caches-and-purging-in-macos-tahoe/">a macOS update is being installed</a>, and when the disk is almost full. At other times it leaves everything where it is, which is what you want, because these things make your Mac quicker or save your files.</p>
+<p>How full is almost full? <a href="/guides/your-disk-is-almost-full-mac#when">The message with those words</a> comes much later than you'd think. We filled a test Mac with macOS 27.0.1 step by step and read its log. Its disk has 203 GB, so yours may start at other numbers:</p>
+<div class="gtable"><table>
+<thead><tr><th>Space left</th><th>What macOS did</th></tr></thead>
+<tbody>
+<tr><th>Just under 12.6 GB</th><td>Noted that the disk is getting low, and asked its services to clear what they can spare</td></tr>
+<tr><th>About 10 GB</th><td>Noted that it's low, and started to clear space by itself</td></tr>
+<tr><th>Between 4.2 and 3.1 GB</th><td>Noted that it's very low, and asked for snapshots to be removed as well</td></tr>
+</tbody>
+</table></div>
 <p>It fails when macOS hasn't noticed yet what it could clear. In <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">a test on macOS 26.6.2</a>, a copy was refused 24 minutes after 95 GB had been deleted, because the space held by snapshots still counted as zero. About seven minutes later the same copy worked. Some apps also never ask macOS to clear anything. If that's your problem, go to <a href="/guides/mac-says-not-enough-disk-space-but-there-is#fix">what to do when something needs the space right now</a>.</p>
 
 <h2 id="tricks">Do the well-known tricks work?</h2>

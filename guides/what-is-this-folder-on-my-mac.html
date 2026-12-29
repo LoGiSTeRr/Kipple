@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 6,
   "published": "2026-12-24",
-  "updated": "2026-12-25",
+  "updated": "2026-12-29",
   "answer": "Look at where it is before you look at its name. Anything in System, private, usr or bin is part of macOS: leave it. A folder in Library belongs to an app, and the name often says which. Delete it only if you know whose it is, nothing of yours is inside, and the app is gone or can make it again. Still don't know after two minutes? Leave it. If it's small, there's nothing to win.",
   "facts": [
     ["Look first", "Where the folder is"],
@@ -15,6 +15,7 @@
     ["Never test with the Trash", "Anything in iCloud Drive, OneDrive, Google Drive or Dropbox"],
     ["No answer?", "Leave it"]
   ],
+  "search": ["vm_bundles", "Group Containers", "AssetsV2", ".npm"],
   "card": "Whose is it, and can it go? Five quick checks for any folder, and an A to Z of more than 60 names with a verdict for each.",
   "faq": [
     { "q": "Is a folder with a strange name a virus?", "a": "The name can't tell you. Codes and backwards web addresses are normal on a Mac. Malware can pick a name that looks perfectly ordinary: a spy program found in 2026 <a href=\"https://www.jamf.com/blog/lawfulrat-macos-rat/\">called its folder <code>com.apple.updateservice</code></a>. A better sign is something in <b>System Settings › General › Login Items &amp; Extensions</b> that you never installed. If you find one, deleting its folder isn't enough: check the Mac with a malware scanner from a maker you know." },
@@ -26,7 +27,7 @@
   "cta": { "h": "See your big folders with their real names", "p": "Kipple looks for a few dozen things that fill a Mac, from app caches to old iPhone backups, and says in plain words what each one is and what you'd lose. Looking is free, and you decide what goes." }
 }
 -->
-<p>Got the name already? Type it into <a href="/guides/#what-is-this-folder">our folder search</a>, or look it up in one of four lists: <a href="#dot">names that start with a dot</a>, <a href="#library">folders in your Library</a>, <a href="#outside">folders outside your home folder</a>, or <a href="#deep">folders deep inside macOS</a>. If it isn't there, these five steps work for any folder. None of them changes anything on your Mac.</p>
+<p>Got the name already? Type it in above, or look it up in one of four lists: <a href="#dot">names that start with a dot</a>, <a href="#library">folders in your Library</a>, <a href="#outside">folders outside your home folder</a>, or <a href="#deep">folders deep inside macOS</a>. If it isn't there, these five steps work for any folder. None of them changes anything on your Mac.</p>
 
 <h2 id="find">How do I find out whose folder it is?</h2>
 
@@ -77,7 +78,7 @@
 
 <h3 id="nothing">5. Nothing fits?</h3>
 <p>Choose <b>File › Get Info</b> and look at the size. If it's a few hundred megabytes, stop. Leaving it costs you nothing. If it's many gigabytes, search the web for the exact name in quotation marks, with the word Mac. Trust the app's maker first, and skip any page that wants you to paste a command or download a cleaner.<span data-when-live="is-it-safe-to-let-ai-clean-your-mac"> A chatbot can explain a name too, if you know <a href="/guides/is-it-safe-to-let-ai-clean-your-mac">what to keep out of its hands</a>.</span></p>
-<p>Still nothing? Leave it. A folder you don't know, at a size you can live with, is no problem.</p>
+<p>Still nothing? Leave it. A folder you don't know, at a size you can live with, is no problem. If it's too big for that, ask Claude or ChatGPT, but <a href="/guides/can-ai-tell-me-what-to-delete-on-mac">ask in a way that lets it say "not sure"</a>.</p>
 
 <h2 id="decide">Leave it, look inside or delete it?</h2>
 <ul>
@@ -88,7 +89,7 @@
 <p>A name that sounds like rubbish isn't a yes. <code>.cache</code> can hold your chats with an AI model, and <code>Previously Relocated Items</code> has held someone's own files.</p>
 
 <h2 id="az">A to Z: which folders can go?</h2>
-<p><span class="v v-safe">Safe</span> means it comes back by itself, or nobody misses it. <span class="v v-care">Your call</span> means some of it can go, or all of it, once you've read the line. <span class="v v-keep">Leave it</span> means don't delete it in Finder, even if it's huge. To find a name on this page, press <kbd>Command</kbd> <kbd>F</kbd>.</p>
+<p><span class="v v-safe">Safe</span> means it comes back by itself, or nobody misses it. <span class="v v-care">Your call</span> means some of it can go, or all of it, once you've read the line. <span class="v v-keep">Leave it</span> means don't delete it in Finder, even if it's huge. To find a name on this page, press <kbd>Command</kbd> <kbd>F</kbd>. These are the ones people ask about most. All the others we know are in the <a href="/mac-folders">full list of Mac folders</a>.</p>
 
 <h3 id="dot">Names that start with a dot</h3>
 <p>Most of these are in your home folder, the one with your name.</p>
@@ -113,7 +114,7 @@
 <tbody>
 <tr><th><code>Biome</code>, <code>DuetExpertCenter</code>, <code>IntelligencePlatform</code>, <code>Trial</code></th><td>macOS. Mostly what it has worked out for Siri, search and suggestions</td><td><span class="v v-keep">Leave it</span> <a href="/guides/what-can-i-delete-from-mac-library-folder#how-big-are-these-folders-on-a-clean-mac">Under 150 MB each</a> on our test Macs</td></tr>
 <tr><th><code>CloudDocs</code><br>in Application Support</th><td>iCloud Drive. Its list of what's still waiting to upload</td><td><span class="v v-keep">Leave it</span> <a href="/guides/does-icloud-drive-take-up-space-on-mac#clouddocs">Why it grows</a>, and shrinks again</td></tr>
-<tr><th><code>CloudKit</code><br>in Caches</th><td>macOS. Working files of apps that use iCloud</td><td><span class="v v-keep">Leave it</span> One of <a href="/guides/is-it-safe-to-delete-caches-on-mac#which-caches-should-you-not-delete">the caches that aren't safe</a></td></tr>
+<tr><th><code>CloudKit</code><br>in Caches</th><td>macOS. Working files of apps that use iCloud</td><td><span class="v v-keep">Leave it</span> Unless <a href="/guides/can-i-delete-cloudkit-cache-mac">it has 100 GB or more</a></td></tr>
 <tr><th><code>CloudStorage</code></th><td>OneDrive, Google Drive, Dropbox. Your own files</td><td><span class="v v-keep">Leave it</span> Deleting here deletes online too. <a href="/guides/onedrive-google-drive-dropbox-mac-storage">Free the space and keep the files</a></td></tr>
 <tr><th><code>com.apple.mediaanalysisd</code><br>in Containers</th><td>macOS. It looks at your pictures, so you can search them. No photos in it</td><td><span class="v v-care">Your call</span> Only if it's huge, and <a href="/guides/what-is-mediaanalysisd-mac#clear">only the cache inside</a></td></tr>
 <tr><th><code>com.apple.wallpaper</code><br>in Application Support</th><td>macOS 26 and 27. Videos for moving wallpapers</td><td><span class="v v-safe">Safe</span> Only the videos, and only after <a href="/guides/mac-wallpaper-videos-taking-up-space">changing two settings</a>, or they return</td></tr>
@@ -129,7 +130,7 @@
 <tr><th><code>MobileSync</code><br>in Application Support</th><td>Finder. Backups of your iPhone or iPad</td><td><span class="v v-care">Your call</span> First see <a href="/guides/can-i-delete-old-iphone-backups-on-mac#which">which phone each one is from</a></td></tr>
 <tr><th><code>OptGuideOnDeviceModel</code><br>in Application Support › Google</th><td>Chrome. An AI model of about 4 GB</td><td><span class="v v-care">Your call</span> Turn off <b>On-device AI</b> in Chrome's settings, and <a href="https://support.google.com/chrome/answer/16961953">Chrome removes it</a></td></tr>
 <tr><th><code>ScreenRecordings</code></th><td>macOS. Recordings of your screen that were never saved</td><td><span class="v v-care">Your call</span> Play them first. They're <a href="https://hkdocs.com/en/blog/2026/01/14/recover-mac-disk-space-screenrecordings/">your own videos</a>, and they don't come back</td></tr>
-<tr><th><code>UBF8T346G9.Office</code><br>in Group Containers</th><td>Microsoft. Outlook's mail and your Word templates</td><td><span class="v v-keep">Leave it</span> Delete big mail in Outlook. <a href="/guides/can-i-delete-group-containers-mac">The other names in there</a></td></tr>
+<tr><th><code>UBF8T346G9.Office</code><br>in Group Containers</th><td>Microsoft. Outlook's mail and your Word templates</td><td><span class="v v-keep">Leave it</span> <a href="/guides/outlook-office-taking-up-space-mac">Make it smaller in Outlook</a>. <a href="/guides/can-i-delete-group-containers-mac">The other names in there</a></td></tr>
 <tr><th><code>vm_bundles</code><br>in Application Support › Claude</th><td>Claude's app. A small Linux system it works in</td><td><span class="v v-care">Your call</span> About 10 GB. <a href="/guides/can-i-delete-claudevm-bundle-mac#stop">Why it returns, and how to stop that</a></td></tr>
 </tbody>
 </table></div>
@@ -144,8 +145,9 @@
 <tr><th><code>GarageBand</code>, <code>Logic</code><br>in Library › Application Support<br><code>Apple Loops</code><br>in Library › Audio</th><td>Apple's music apps. Instruments and <a href="https://support.apple.com/en-us/101933">loops</a></td><td><span class="v v-care">Your call</span> Your songs may use them. <a href="/guides/delete-garageband-logic-sound-library">Remove them in Storage settings</a></td></tr>
 <tr><th><code>homebrew</code><br>in <code>/opt</code>, or in <code>/usr/local</code> on Intel Macs</th><td>Homebrew. <a href="https://docs.brew.sh/Installation">Programs for Terminal</a>, sometimes with databases</td><td><span class="v v-care">Your call</span> Remove <a href="/guides/what-can-developers-delete-on-mac#versions">single programs, with Homebrew itself</a></td></tr>
 <tr><th><code>Install macOS …</code><br>in Applications</th><td>Apple. The installer for a version of macOS, not your system</td><td><span class="v v-care">Your call</span> You can <a href="https://support.apple.com/en-us/102662">download it again</a> while Apple offers that version</td></tr>
+<tr><th><code>macOS Install Data</code><br>in <code>/System/Volumes/Data</code></th><td>macOS. An update that was unpacked and then waited or was broken off</td><td><span class="v v-care">Your call</span> When no update is waiting, <a href="/guides/can-i-delete-macos-install-data">you can empty it</a></td></tr>
 <tr><th><code>pkg</code><br>next to Applications</th><td>macOS 26.4 and later. <a href="https://eclecticlight.co/2026/09/19/macos-tahoe-26-4-changed-boot-volume-structure/">New and almost empty</a>. Apple hasn't said what it's for</td><td><span class="v v-keep">Leave it</span></td></tr>
-<tr><th><code>Relocated Items</code>, <code>Previously Relocated Items</code><br>in Users › Shared</th><td>macOS. <a href="https://support.apple.com/en-us/101400">Files an update couldn't put back</a>, mostly old settings</td><td><span class="v v-care">Your call</span> Look first: one person found <a href="https://www.macrumors.com/guide/relocated-items/">about 300 GB of their own files</a></td></tr>
+<tr><th><code>Relocated Items</code>, <code>Previously Relocated Items</code><br>in Users › Shared</th><td>macOS. <a href="https://support.apple.com/en-us/101400">Files an update couldn't put back</a>, mostly old settings</td><td><span class="v v-care">Your call</span> Look first: one person found <a href="/guides/can-i-delete-relocated-items-mac">about 300 GB of their own files</a></td></tr>
 <tr><th><code>Shared</code><br>in Users</th><td>Everyone on this Mac. Parallels and Epic Games put big things here</td><td><span class="v v-care">Your call</span> Keep the folder, <a href="/guides/other-users-and-shared-mac-storage#what">check what's in it</a></td></tr>
 <tr><th><code>Volumes</code><br>hidden, next to Applications</th><td>macOS. <a href="https://eclecticlight.co/2018/03/01/what-are-all-those-hidden-folders-then/">Every disk that's connected</a></td><td><span class="v v-keep">Leave it</span> What you delete here is deleted on that disk</td></tr>
 </tbody>
@@ -166,7 +168,7 @@
 <tr><th><code>.Spotlight-V100</code><br>hidden, at the top of a disk</th><td>macOS. The index for its search</td><td><span class="v v-keep">Leave it</span> If it's far too big, <a href="https://support.apple.com/en-us/102321">let Spotlight build it again</a></td></tr>
 </tbody>
 </table></div>
-<p>An app can name part of this for you. Kipple, a Mac app that shows what fills your disk, knows a few dozen things from a fixed list and explains each in plain words, for free. Everything else it shows as one lump with a size and no advice. The paid version can ask Claude, an AI, about the big folders in that lump, with your own Anthropic key. That's an answer to check, not proof.</p>
+<p>An app can name part of this for you. Kipple, a Mac app that shows what fills your disk, knows a few dozen things from a fixed list and explains each in plain words, for free. Big folders that aren't on its list it shows by name and size, and it can ask Claude, an AI, what they probably are. <a href="/help/free-version">The first AI analysis is free</a>, more are part of Kipple Pro. It sends <a href="/privacy">a short description of each folder</a>, never what's in your files. The answer is one to check, not proof.</p>
 <figure><img src="/assets/guides/kipple-app-caches.webp" alt="Kipple's page about app caches: 13.4 GB, marked safe to remove, with a plain explanation, steps to do it yourself, and Spotify, Google Chrome and Slack listed with their sizes" width="660" height="629" loading="lazy"><figcaption>Kipple with sample data. Folders get the app's name instead of a code.</figcaption></figure>
 
 <h2 id="normal">Which folders at the top are normal?</h2>
@@ -174,7 +176,7 @@
 <p>Your home folder starts with Desktop, Documents, Downloads, Movies, Music, Pictures and Public, and a hidden Library. Apple says it's best not to rename or move any of them. Everything else came later, from you or an app:</p>
 <ul>
 <li><b>Applications</b> with only a few apps in it, or none: a second one, <a href="https://macmost.com/why-do-macs-have-multiple-applications-folders.html">for apps only you can use</a>. Normal.</li>
-<li><b>Parallels:</b> your virtual machines. Each one is a whole computer. Start it and look before you delete it.</li>
+<li><b>Parallels:</b> your virtual machines. Each one is a whole computer. Start it and look before you <a href="/guides/virtual-machine-taking-up-space-mac">shrink or delete it</a>.</li>
 <li><b>Zotero:</b> <a href="https://www.zotero.org/support/zotero_data">your whole Zotero library</a>, with every PDF. Not a leftover.</li>
 </ul>
 

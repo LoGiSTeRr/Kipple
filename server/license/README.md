@@ -19,7 +19,7 @@ Kipple.app  --POST {key, machine}-->  this Worker  --Bearer WHOP_API_KEY-->  api
   (see `keymail.js`).
 - `POST /v1/ai/credits`, `/v1/ai/analyze`, `/v1/ai/cancel` and `/v1/ai/redeem` are AI analysis (`ai.js`, contract in
   [docs/ai-analysis.md](../../docs/ai-analysis.md)): the app sends short descriptions of up to 20 big folders
-  Kipple doesn't recognise, and Claude says what each one is and whether it comes back by itself. Only for a
+  Kipple doesn't recognize, and Claude says what each one is and whether it comes back by itself. Only for a
   valid key already bound to this Mac (`not_this_mac` otherwise; these never bind). Analyses are paid with AI
   credits (1 credit = $0.01 of Anthropic list price): every license includes `AI_INCLUDED_CREDITS` (300) per seat,
   once, and credit packs add more. An analysis holds its level's maximum before Claude is asked, then pays what it

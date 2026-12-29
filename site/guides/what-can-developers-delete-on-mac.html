@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,13 +28,15 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What can a developer safely delete when a Mac is full?","description":"Every big developer folder in one table, sorted by what it costs to get back: a download, a slow build, or never. Plus what to clear first in a hurry.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/what-can-developers-delete-on-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/what-can-developers-delete-on-mac","articleSection":"Developer files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What can a developer safely delete when a Mac is full?","description":"Every big developer folder in one table, sorted by what it costs to get back: a download, a slow build, or never. Plus what to clear first in a hurry.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/what-can-developers-delete-on-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/what-can-developers-delete-on-mac","articleSection":"Developer files","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"What can a developer safely delete when a Mac is full?","item":"https://kippleclean.app/guides/what-can-developers-delete-on-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I just clear the Developer row in Storage settings?","acceptedAnswer":{"@type":"Answer","text":"You can, but it's only a small part. Behind its ⓘ are some of Xcode's build and device files. Simulator versions count as System Data, and Docker and package caches aren't in that row either. Here's where Storage settings puts each part of Xcode."}},{"@type":"Question","name":"Can I move developer files to an external disk instead?","acceptedAnswer":{"@type":"Answer","text":"Some of them. Xcode archives and AI models are good candidates, because you rarely need them. Docker's disk can move too, but only from Docker's own settings. For Android emulators, Google suggests setting ANDROID_AVD_HOME when the usual place is short of space. Leave package caches where they are: every install would wait for that disk."}},{"@type":"Question","name":"Should I clear everything marked Safe while I'm at it?","acceptedAnswer":{"@type":"Answer","text":"No. Clear what's big and leave the rest. Your tools make the small things again within days, and until then every install and build is slower."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +47,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -53,26 +55,26 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#developer">Developer files</a></p>
     <h1>What can a developer <span class="ac">safely delete</span> when a Mac is full?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
   <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#first">What do you clear first when you need space now?</a><a href="#table">What can go, and what does it cost to get back?</a><a href="#keep">What has no second copy?</a><a href="#projects">How do you know an old project can go?</a><a href="#android">How do you clear Android's files?</a><a href="#versions">Which programs and old versions can go?</a><a href="#big">Which part is big on your Mac?</a><a href="#traps">Which commands do more, or less, than they promise?</a><a href="#again">How do you keep it from filling up again?</a><a href="#questions">Common questions</a></nav>
 
   <article class="gbody">
-    <div class="ganswer"><b>Short answer</b><p>Anything your tools can download or build again: iOS simulator versions you don't test on, package caches, Docker's build cache, and the build files and node_modules of old projects. In a hurry, start with an old iOS version. One gave back about 15 GB on our test Macs. Don't touch Docker volumes, local databases, Xcode archives, signing keys or projects with unpushed work. Often there's no other copy.</p></div>
+    <div class="ganswer"><b>Short answer</b><p>Anything your tools can download or build again: iOS simulator versions you don't test on, package caches, Docker's build cache, the build files of old projects, and their node_modules if there's a lockfile. In a hurry, start with an old iOS version. One gave back about 15 GB on our test Macs. Don't touch Docker volumes, local databases, Xcode archives, signing keys or projects with unpushed work. Often there's no other copy.</p></div>
     <dl class="gfacts"><div><dt>Biggest quick win</dt><dd>One old iOS simulator version: about 15 GB within 30 seconds on our test Macs</dd></div><div><dt>Easy to get back</dt><dd>Package caches, build files, <code>node_modules</code></dd></div><div><dt>Never comes back</dt><dd>Databases, archives, keys, unpushed commits, <code>.env</code> files</dd></div><div><dt>Before you start</dt><dd>Stop builds and tests, and push today's work</dd></div></dl>
 
 <h2 id="first">What do you clear first when you need space now?</h2>
-<p>Go down this list, skip what you don't have, and stop when there's <a href="/guides/how-much-free-space-should-a-mac-have">enough room</a>. None of it touches your code, and today's project still builds.</p>
+<p>Go down this list, skip what you don't have, and stop when there's <a href="/guides/how-much-free-space-should-a-mac-have">enough room</a>. None of it touches your code, and today's project still builds. Steps 1 to 4 delete at once, without the Trash.</p>
 <ol>
 <li><b>An iOS version you don't test on.</b> In <b>Xcode › Settings › Components</b>, click the ⓘ next to it, then <b>Delete</b>. First check <a href="/guides/how-to-delete-old-ios-simulators#keep">which version your Xcode builds with</a>, and keep that one.</li>
 <li><b>Docker's build cache.</b> With Docker running, <code>docker builder prune <span class="opt">-a</span></code> clears it and leaves your databases alone. The next image build is slower.</li>
 <li><b>AI models you tried once.</b> They're often several gigabytes each. Here's <a href="/guides/delete-ai-models-on-mac">how to remove them from Ollama, LM Studio and others</a>.</li>
-<li><b>Package caches.</b> <code>npm cache clean <span class="opt">--force</span></code>, <code>uv cache prune</code> and <code>brew cleanup <span class="opt">-s</span> <span class="opt">--prune</span>=all</code>. The next install downloads again.</li>
-<li><b><code>node_modules</code> and <code>.venv</code> in projects you haven't opened for months.</b> <a href="#projects">Ask Git first</a>, then move them to the Trash and empty it.</li>
+<li><b>Package caches.</b> <code>npm cache clean <span class="opt">--force</span></code>, <code>uv cache prune</code> and <code>brew cleanup <span class="opt">-s</span> <span class="opt">--prune</span>=all</code>. The next install downloads again. Homebrew's command also removes old versions, and helper programs nothing else needs. Add <code><span class="opt">-n</span></code> to see the list first.</li>
+<li><b><code>node_modules</code> and <code>.venv</code> in projects you haven't opened for months.</b> First check that the project has <a href="/guides/clear-npm-pip-gradle-caches-mac#projects">the file that lists its packages</a>. If not, keep the folder. Otherwise move it to the Trash and empty it.</li>
 </ol>
-<p>Steps 1 to 4 delete at once, without the Trash. Is there no room left even for that? Here's <a href="/guides/mac-disk-full-cant-delete-files">what to do when a full Mac won't delete anything</a>.</p>
+<p>Is there no room left even for that? Here's <a href="/guides/mac-disk-full-cant-delete-files">what to do when a full Mac won't delete anything</a>.</p>
 <p>Leave the build files of today's project. We deleted them for a small app: the next build took 78 seconds instead of 4, and the folder was as big as before.</p>
 <p class="gnote gwarn">Don't paste <code>docker system prune <span class="opt">-a</span> <span class="opt">--volumes</span></code> because a post says it frees the most. <a href="#traps">It can take a database with it</a>.</p>
 
@@ -110,7 +112,7 @@
 <tr><th data-th="What">Archives of published apps</th><td data-th="Where it hides">Xcode's <code>Archives</code>. Flutter's are in each project, in <code>build/<wbr>ios/<wbr>archive</code></td><td data-th="If you need the space">Move them to another disk. <a href="/guides/why-is-xcode-taking-up-so-much-space#archives">Which ones you must keep</a></td></tr>
 <tr><th data-th="What">Signing keys and logins</th><td data-th="Where it hides"><code>~/.ssh</code>, <code>~/.gnupg</code>, files ending in <code>.jks</code> or <code>.keystore</code></td><td data-th="If you need the space">They're tiny. Leave them. Without its signing key, an Android app outside Play App Signing <a href="https://developer.android.com/studio/publish/app-signing">can't be updated</a></td></tr>
 <tr><th data-th="What">Virtual machines</th><td data-th="Where it hides"><a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-26-users-guide/advanced-topics/working-with-virtual-machines/about-virtual-machines/set-where-virtual-machines-are-stored"><code>~/Parallels</code></a>, or the list in UTM</td><td data-th="If you need the space">Each is a whole computer. Start it and look before you delete it</td></tr>
-<tr><th data-th="What">Chats with AI in your editor</th><td data-th="Where it hides">VS Code: <a href="https://github.com/microsoft/vscode/issues/305818"><code>workspace<wbr>Storage</code></a>. Cursor, <a href="https://grok.com/news/cursor-is-now-grok-build">now Grok Build</a>: <code>state.vscdb</code>. Both in <code>~/<wbr>Library/<wbr>Application Support</code></td><td data-th="If you need the space">Cursor's file <a href="https://forum.cursor.com/t/large-library-application-support-usage/169582">grows without a limit</a>. Here's <a href="/guides/can-i-delete-application-support-folder">how to shrink it from Cursor itself</a></td></tr>
+<tr><th data-th="What">Chats with AI in your editor</th><td data-th="Where it hides">VS Code: <a href="https://github.com/microsoft/vscode/issues/305818"><code>workspace<wbr>Storage</code></a>. Cursor, <a href="https://grok.com/news/cursor-is-now-grok-build">now Grok Build</a>: <code>state.vscdb</code>. Both in <code>~/<wbr>Library/<wbr>Application Support</code></td><td data-th="If you need the space">Cursor's file <a href="https://forum.cursor.com/t/large-library-application-support-usage/169582">grows without a limit</a>. Here's <a href="/guides/cursor-codex-claude-code-storage-mac">how to shrink it from the app itself</a>, and what Codex and Claude Code keep</td></tr>
 </tbody>
 </table></div>
 
@@ -118,12 +120,13 @@
 <p>Ask Git. Run these in the project's folder. They only read:</p>
 <pre><code>git status --short --ignored
 git stash list
-git log --branches --not --remotes --oneline</code></pre>
+git log --all --not --remotes --oneline</code></pre>
 <ul>
 <li><b>The first</b> lists what isn't committed. Lines with <code>!!</code> are files Git ignores: <code>node_modules/</code> can go, but <code>.env</code> is in no commit, and neither is a Flutter archive in <code>build/</code>.</li>
 <li><b>The second</b> lists stashes. A normal push doesn't send them, so they're only here.</li>
-<li><b>The third</b> lists commits that aren't on a server. If the project was never pushed, that's all of them.</li>
+<li><b>The third</b> lists commits that aren't on a server, stashes included. If the project was never pushed, that's all of them.</li>
 </ul>
+<p>Do you see <b>not a git repository</b>? Then Git knows nothing about this folder, and your Mac may have the only copy.</p>
 <p>If the last two print nothing, and the first shows nothing you'd miss, open the project on GitHub or wherever it is, to be sure it's still there. Then the whole folder can go to the Trash. But often <code>node_modules</code>, <code>.venv</code> or <code>target</code> is nearly all of it, and you can keep the code. <a href="/guides/find-and-delete-node-modules-mac">Finding every node_modules at once</a> takes one command.</p>
 <p>Tempted to let Claude Code, Codex or Grok Build clear it all? They usually skip the Trash. See <a href="/guides/is-it-safe-to-let-ai-clean-your-mac#limits">what to set and what to refuse</a> first.</p>
 
@@ -133,13 +136,14 @@ git log --branches --not --remotes --oneline</code></pre>
 <li>Choose <a href="https://developer.android.com/studio/intro/update#sdk-manager"><b>Tools › SDK Manager</b></a> and tick <b>Show Package Details</b>. Clear the checkbox next to old platforms and system images. Old NDK versions are under <b>SDK Tools</b>. Then click <b>Apply</b>. Keep the system image of every emulator you still start.</li>
 <li>Choose <b>View › Tool Windows › Device Manager</b>. In an emulator's menu, <a href="https://developer.android.com/studio/run/managing-avds"><b>Wipe Data</b></a> empties it and <b>Delete</b> removes it. Both take the apps and data inside, for good. On one developer's Mac, wiping took an emulator from 45 GB to 10 GB.</li>
 </ol>
+<p>More on snapshots, NDK versions that come back, and signing keys: <a href="/guides/android-studio-emulator-storage-mac">what to delete when Android Studio fills your Mac</a>.</p>
 
 <h2 id="versions">Which programs and old versions can go?</h2>
 <p>List first, because none of these tools knows what your own scripts and projects use.</p>
 <div class="gtable"><table>
 <thead><tr><th>Tool</th><th>Look</th><th>Remove</th></tr></thead>
 <tbody>
-<tr><th data-th="Tool">Homebrew</th><td data-th="Look"><a href="https://docs.brew.sh/Manpage"><code>brew info <span class="opt">--sizes</span></code></a> for sizes, <code>brew leaves</code> for programs that no other one needs</td><td data-th="Remove"><code>brew uninstall</code> and the name. <code>brew autoremove <span class="opt">-n</span></code> lists what's left over from others, and without <code><span class="opt">-n</span></code> removes it</td></tr>
+<tr><th data-th="Tool">Homebrew</th><td data-th="Look"><a href="https://docs.brew.sh/Manpage"><code>brew info <span class="opt">--sizes</span></code></a> for sizes, <code>brew leaves</code> for programs that no other one needs</td><td data-th="Remove"><code>brew uninstall</code> and the name. <code>brew autoremove <span class="opt">-n</span></code> lists what's left over from others, and without <code><span class="opt">-n</span></code> removes it. For the downloads there's <a href="/guides/clear-homebrew-cache-mac">brew cleanup --prune=all</a>. For apps, know <a href="/guides/brew-uninstall-zap-mac">what <code><span class="opt">--zap</span></code> takes along</a> before you use it</td></tr>
 <tr><th data-th="Tool">Node, with nvm</th><td data-th="Look"><a href="https://github.com/nvm-sh/nvm#readme"><code>nvm prune <span class="opt">--dry-run</span></code></a>. Older nvm: <code>nvm ls</code></td><td data-th="Remove"><code>nvm uninstall</code> and the version. Tools you installed with <code>npm <span class="opt">-g</span></code> in that version go too</td></tr>
 <tr><th data-th="Tool">Python, with pyenv</th><td data-th="Look"><code>pyenv versions</code></td><td data-th="Remove"><a href="https://github.com/pyenv/pyenv#uninstall-python-versions"><code>pyenv uninstall</code></a> and the version. A <code>.venv</code> made with it stops working until you make it again</td></tr>
 <tr><th data-th="Tool">Ruby, with rbenv</th><td data-th="Look"><code>rbenv versions</code></td><td data-th="Remove"><a href="https://github.com/rbenv/rbenv#uninstalling-ruby-versions"><code>rbenv uninstall</code></a> and the version. Its gems go too</td></tr>
@@ -166,7 +170,7 @@ git log --branches --not --remotes --oneline</code></pre>
 <tr><th data-th="Command"><code>git clean <span class="opt">-fdx</span></code></th><td data-th="What happens">Deletes <a href="https://git-scm.com/docs/git-clean">everything Git doesn't track</a>, your <code>.env</code> included</td><td data-th="Better"><code>git clean <span class="opt">-ndx</span></code> only lists it</td></tr>
 <tr><th data-th="Command"><code>rm <span class="opt">-rf</span> ~/Library/Developer</code></th><td data-th="What happens">Takes your archives, test data and Xcode snippets along with the build files</td><td data-th="Better"><a href="/guides/why-is-xcode-taking-up-so-much-space#parts">One part of Xcode at a time</a></td></tr>
 <tr><th data-th="Command"><code>npx npkill</code></th><td data-th="What happens">Finds <code>node_modules</code> well, but one press of <a href="https://github.com/voidcosmos/npkill#readme"><kbd>Space</kbd> deletes a folder</a>, and its page doesn't mention the Trash</td><td data-th="Better">Move them to the Trash in Finder</td></tr>
-<tr><th data-th="Command"><code>brew cleanup</code></th><td data-th="What happens">Harmless, but it keeps the downloads of what you have. On a test Mac it left all 100 MB of them</td><td data-th="Better"><code>brew cleanup <span class="opt">-s</span> <span class="opt">--prune</span>=all</code></td></tr>
+<tr><th data-th="Command"><code>brew cleanup</code></th><td data-th="What happens">Removes old versions, and helper programs nothing else needs. But it keeps the downloads of what you have. On a test Mac it left all 100 MB of them</td><td data-th="Better"><code>brew cleanup <span class="opt">-s</span> <span class="opt">--prune</span>=all</code></td></tr>
 <tr><th data-th="Command"><code>mo clean</code>, from the free tool Mole</th><td data-th="What happens">Clears the caches of many tools at once, for good. It also <a href="/guides/is-mole-safe-on-mac">empties your Trash</a></td><td data-th="Better"><code>mo clean <span class="opt">--dry-run</span></code>, and read the list</td></tr>
 <tr><th data-th="Command"><code>pnpm store prune</code>, <code>uv cache clean</code></th><td data-th="What happens">Free less than the folder's size, because your projects share those files</td><td data-th="Better"><a href="/guides/clear-npm-pip-gradle-caches-mac#less">Clear old projects first</a></td></tr>
 </tbody>
@@ -177,7 +181,7 @@ git log --branches --not --remotes --oneline</code></pre>
 <h2 id="again">How do you keep it from filling up again?</h2>
 <ul>
 <li><b>After each Xcode update,</b> delete the iOS version you no longer test on. The new one comes along, and the old one usually stays.</li>
-<li><b>When you finish a project,</b> push it, then remove its <code>node_modules</code>, <code>.venv</code> or <code>target</code>. That space stays free, while a cache fills up again.</li>
+<li><b>When you finish a project,</b> push it together with its lockfile, then remove its <code>node_modules</code>, <code>.venv</code> or <code>target</code>. That space stays free, while a cache fills up again.</li>
 <li><b>Start one-off containers with <code>docker run <span class="opt">--rm</span></code>,</b> so they delete themselves.</li>
 <li><b>Now and then,</b> run <a href="#big">the size check</a> and clear only what has grown. Prefer an app or one command for it? Here are <a href="/guides/best-mac-cleaner-for-developers">seven cleaners for developers compared</a>.</li>
 </ul>
@@ -218,7 +222,7 @@ git log --branches --not --remotes --oneline</code></pre>
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

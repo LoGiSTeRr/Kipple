@@ -7,8 +7,8 @@
   "pillar": false,
   "order": 4,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
-  "answer": "Open Disk Utility, choose View › Show APFS Snapshots and click your Mac's volume called Data. Delete the snapshots whose names start with com.apple.TimeMachine and end in .local, except the newest. Your backups on the backup disk aren't touched. But it can't be undone, and you lose the versions of your files that were only kept on the Mac. If you'd rather not pick, set Time Machine to back up manually for a few minutes, and it removes them itself.",
+  "updated": "2026-12-29",
+  "answer": "Open Disk Utility, choose View › Show APFS Snapshots and click your Mac's volume called Data. Delete the snapshots whose names start with com.apple.TimeMachine and end in .local, except the newest. Your backups on the backup disk aren't touched. But it can't be undone, and you lose versions of your files that were only on the Mac. Or set Time Machine to Manually, wait a few minutes until they're gone, and switch it back. Until you do, your Mac isn't backed up.",
   "facts": [
     ["Where they are", "Disk Utility: <b>View › Show APFS Snapshots</b>, on the volume <b>Data</b>"],
     ["Your backup disk", "Not touched"],
@@ -97,7 +97,7 @@
 <h3>Disk Utility says "Resource busy"</h3>
 <p>Something is still using the snapshot. If a restart doesn't help, <a href="https://support.apple.com/en-us/102518">start your Mac from macOS Recovery</a>, open Disk Utility there and delete it from the same list. That <a href="https://eclecticlight.co/2026/02/02/which-snapshots-could-you-delete/#comment-112398">worked for a reader of Eclectic Light</a>. In Recovery too, keep away from <b>Erase</b>.</p>
 <h3>The list is empty, but the space is still missing</h3>
-<p>Make sure you clicked <b>Data</b>. If nothing is listed there, snapshots aren't your problem. An empty list in Terminal isn't enough, because <code>tmutil</code> is meant for Time Machine's own and can leave out other apps' snapshots. Go on with <a href="/guides/mac-storage-still-full-after-deleting-files">the other reasons deleted files keep their space</a>, or with <a href="/guides/why-is-system-data-so-big-on-mac">what else hides in System Data</a>. Some <a href="/guides/can-i-delete-purgeable-space-mac">purgeable space without any snapshots</a> is normal.</p>
+<p>Make sure you clicked <b>Data</b>. If nothing is listed there, snapshots aren't your problem, and <a href="/guides/app-to-clear-system-data-mac#cause">another part of System Data</a> may be. An empty list in Terminal isn't enough, because <code>tmutil</code> is meant for Time Machine's own and can leave out other apps' snapshots. Go on with <a href="/guides/mac-storage-still-full-after-deleting-files">the other reasons deleted files keep their space</a>, or with <a href="/guides/why-is-system-data-so-big-on-mac">what else hides in System Data</a>. Some <a href="/guides/can-i-delete-purgeable-space-mac">purgeable space without any snapshots</a> is normal.</p>
 <h3>The snapshots are gone, but Finder shows the same number</h3>
 <p>That's expected. Finder already counted their space as available, so there's little for it to add. Look at <b>Free</b> in Disk Utility, which counts only space that nothing is using.</p>
 

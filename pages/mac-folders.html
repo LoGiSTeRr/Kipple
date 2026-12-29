@@ -1,0 +1,48 @@
+<!--
+{
+  "checked": "2026-12-29",
+  "crumb": "Mac folders from A to Z",
+  "kind": "list",
+  "title": "Mac Folder List: What Each One Is and What You Can Delete",
+  "h1": "Mac folders from A to Z, <span class=\"ac\">and which ones you can delete</span>",
+  "description": "A list of {{folderCount}} folders and files on a Mac, from .cache to DerivedData and MobileSync: what each one is, whether it can go, and what you'd lose.",
+  "answer": "Most folders on a Mac should stay where they are. Of the {{folderCount}} entries in this list, {{folderSafe}} are safe to clear, because what's in them is made or downloaded again, or nobody needs it. For {{folderCare}} it's your call: only a part can go, or you lose something. The other {{folderKeep}} should stay. They hold your own data or belong to macOS.",
+  "search": ["vm_bundles", "Group Containers", "AssetsV2", ".npm"],
+  "faq": [
+    { "q": "Can I delete the whole Library folder?", "a": "No. It holds the settings and data of all your apps, including mail, chats and iPhone backups. Some folders in it can go. Here's <a href=\"/guides/what-can-i-delete-from-mac-library-folder\">what you can delete from the Library</a>." },
+    { "q": "Is everything called Cache safe to delete?", "a": "No. Most caches come back by themselves, but some hold more than copies. InDesign keeps rescue files for unsaved work in its cache, and rclone keeps files there that may not be uploaded yet. Look the folder up first, then read <a href=\"/guides/is-it-safe-to-delete-caches-on-mac\">which caches to leave alone</a>." },
+    { "q": "My folder isn't in the list. What now?", "a": "Read its name first: something like com.maker.app is a web address written backwards, and the middle part is the maker. The guide <a href=\"/guides/what-is-this-folder-on-my-mac\">what is this folder on my Mac?</a> shows how to find out more. As long as you don't know what it is, leave it where it is." },
+    { "q": "Which folders are the biggest?", "a": "On many Macs it's iPhone backups in MobileSync, the Photos library, games in Steam, AI models, and Xcode's files. In Finder, folders have no size until you turn on Calculate all sizes. Here's <a href=\"/guides/find-large-files-on-mac\">how to find what's big</a>." }
+  ]
+}
+-->
+<h2 id="safe">Which folders are safe to clear?</h2>
+<p>These {{folderSafe}}. Quit the app a folder belongs to first. Each name leads to its line in the full list, which says how: for some of these, a command does it better than Finder.</p>
+{{safeFolders}}
+<h2 id="never">Which folders should you never delete?</h2>
+<p>These are the ones that hurt most, because what's in them often exists nowhere else, or because deleting here deletes it on your other devices too.</p>
+<div class="gtable flist"><table><thead><tr><th>Folder</th><th>What you'd lose</th></tr></thead><tbody>
+<tr><th><code>Photos Library.photoslibrary</code></th><td>All your photos</td></tr>
+<tr><th><code>~/Library/Mobile Documents</code></th><td>Your files in iCloud Drive, on your iPhone too</td></tr>
+<tr><th><code>~/Library/CloudStorage</code></th><td>Your files in OneDrive, Google Drive or Dropbox, online too</td></tr>
+<tr><th><code>~/Library/Messages/chat.db</code></th><td>Every conversation in Messages on this Mac</td></tr>
+<tr><th><code>~/Library/Mail</code></th><td>Your emails. Mailboxes under On My Mac exist only here</td></tr>
+<tr><th><code>~/Library/Keychains</code></th><td>Passwords, keys and certificates that don't sync with iCloud</td></tr>
+<tr><th><code>~/Library/Application Support/AddressBook</code></th><td>Your contacts, if you don't keep them in iCloud</td></tr>
+<tr><th><code>~/Library/Application Support/Blackmagic Design</code></th><td>All your DaVinci Resolve projects</td></tr>
+<tr><th><code>~/Library/Application Support/Signal</code></th><td>The Signal messages on this Mac. Signal has no copy</td></tr>
+<tr><th><code>~/.ssh</code></th><td>Keys that open servers. There may be no second copy</td></tr>
+<tr><th><code>*.lrcat</code></th><td>Your Lightroom edits, ratings and albums</td></tr>
+<tr><th><code>*.jks</code></th><td>The key that signs an Android app</td></tr>
+</tbody></table></div>
+<h2 id="read">What do Safe, Your call and Leave it mean?</h2>
+<ul>
+<li><span class="v v-safe">Safe</span> It comes back by itself, or nobody misses it.</li>
+<li><span class="v v-care">Your call</span> Some of it can go, or all of it, once you've read the line. You may lose something, or wait for a long download.</li>
+<li><span class="v v-keep">Leave it</span> Don't delete it in Finder, even if it's huge. Often the app it belongs to can make it smaller.</li>
+</ul>
+<p>In a path, <code>~</code> means your home folder, the one with your name. So <code>~/Library</code> is your own Library, and <code>/Library</code> is another one that everyone on this Mac shares. To open a hidden folder, choose <b>Go › Go to Folder…</b> in Finder and paste the path.</p>
+{{folderTables}}
+<h2 id="how">Where do these answers come from?</h2>
+<p>From our <a href="/guides/">guides</a>. Each line links to the one it's from, and that guide names its sources and says what we tried on our two test Macs, with macOS 15.8 and 26.7. If something couldn't be confirmed, the answer is the careful one. Apps change their folders, so the date at the top matters.</p>
+<p>The list is also there as a file: <a href="/folders.json">folders.json</a>. If you quote a line, please link to this page. Something wrong or missing? Write to <a href="mailto:{{email}}">{{email}}</a>.</p>

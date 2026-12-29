@@ -8,7 +8,7 @@
 // POST /v1/deactivate { key, machine }  -> { ok }
 // POST /v1/whop-webhook                  Whop, after a purchase: emails the buyer their key (keymail.js)
 // POST /v1/ai/credits, /v1/ai/analyze, /v1/ai/redeem
-//                                        AI analysis of folders Kipple doesn't recognise, paid with AI credits (ai.js,
+//                                        AI analysis of folders Kipple doesn't recognize, paid with AI credits (ai.js,
 //                                        ledger.js)
 // POST /v1/ai/free                       the one analysis every Mac may try without Pro (no key)
 //
@@ -152,8 +152,12 @@ async function findMembership(key, env, product = env.WHOP_PRODUCT_ID) {
   return product && found === product ? membership : null;
 }
 
+/// Whop hanging must not keep the app waiting: after a few seconds the call fails, and the app says to try again.
+const WHOP_TIMEOUT_MS = 8_000;
+
 export function whop(env, path, init = {}) {
   return fetch((env.WHOP_API_BASE || DEFAULT_BASE) + path, {
+    signal: AbortSignal.timeout(WHOP_TIMEOUT_MS),
     ...init,
     headers: {
       Authorization: `Bearer ${env.WHOP_API_KEY}`,

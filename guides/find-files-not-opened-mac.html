@@ -1,0 +1,83 @@
+<!--
+{
+  "title": "Find Files You Haven't Opened in a Long Time on a Mac",
+  "h1": "How do I find files I <span class=\"ac\">haven't opened</span> in a long time on my Mac?",
+  "description": "Finder can search by the last opened date, but it skips every file you never opened. A search that finds those too, and what your Mac counts as opened.",
+  "cluster": "organize",
+  "pillar": false,
+  "order": 19,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Don't search by the last opened date alone. It skips every file you've never opened, and those are the most forgotten ones. In Finder, press Command-F and search for files larger than 100 MB that were last changed more than a year ago. Then show the column Date Last Opened. An old date means nobody has opened the file since. No date means it was never opened in an app. Old isn't the same as useless, so look inside before you delete.",
+  "facts": [
+    ["Search by", "Last modified date, plus File Size"],
+    ["Then look at", "The column Date Last Opened"],
+    ["No date there", "Never opened on this Mac"],
+    ["Doesn't count as opened", "Looking at it with the space bar"]
+  ],
+  "card": "The usual search misses files you never opened. We tested what a Mac counts as opened, and found a search that shows the forgotten ones too.",
+  "faq": [
+    { "q": "Can I sort a folder by when I last opened things?", "a": "Yes. Open the folder, choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Date Last Opened</b>. Now click the head of the new column. It's off until you turn it on." },
+    { "q": "How do I find apps I haven't opened?", "a": "Open <b>System Settings › General › Storage</b> and click the ⓘ next to Applications. The list there has a column called Last Accessed. Here's <a href=\"/guides/which-apps-can-i-delete-on-mac\">which apps can go, and what to check first</a>." },
+    { "q": "Why does a file show a date when I never opened it?", "a": "It may be a copy. When we copied a file, the copy took over the date of the original, although nobody had opened the copy. A file from somebody else's Mac can bring a date along in the same way." },
+    { "q": "Can Siri find old files for me?", "a": "Since macOS 27.3 it can, on a Mac with an Apple chip. Apple doesn't say which date it goes by, so it may miss the same files. Let it <a href=\"/guides/can-siri-organize-files-mac\">move old files into a folder, not delete them</a>." }
+  ],
+  "related": ["find-large-files-on-mac", "how-to-organize-files-on-mac", "can-i-delete-everything-in-downloads-folder-mac", "which-apps-can-i-delete-on-mac"],
+  "checked": "On December 28, 2026, on test Macs with macOS 26.7.3 and 27.0.1, we made 20 old files, looked at each in another way and read the date that macOS noted. Both gave the same result. We couldn't test a double-click there, because a window of the test Mac was in the way. The searches by date were run in Terminal, and the names of the menus read in Finder. How to add File Size is from our test for large files on December 24. The condition for the size in the Terminal line was tested by itself, not together with the dates. We make Kipple, and it isn't needed for any of this.",
+  "cta": { "h": "Is it files at all?", "p": "Often the space is in caches, backups and app data, where Finder doesn't look. Kipple shows those and explains each one. Looking is free." }
+}
+-->
+<h2 id="search">Which search finds them?</h2>
+<p>This one takes two minutes, and it also finds what you never opened:</p>
+<ol>
+<li>In Finder, press <kbd>Command</kbd> <kbd>F</kbd> and click <b>This Mac</b>.</li>
+<li>In the line below, click <b>Kind</b> and choose <b>Last modified date</b>. Next to it, choose <b>before</b> and enter the date of a year ago.</li>
+<li>Click the <b>+</b> at the right for a second line. Choose <b>Other…</b> in its first menu, tick <b>File Size</b> and click <b>OK</b>. Set it to <b>is greater than</b>, 100 and <b>MB</b>.</li>
+<li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and tick <b>Date Last Opened</b>.</li>
+<li>Click <b>Size</b>, so the biggest come first.</li>
+</ol>
+<p>Now read both columns. If the file has an old date under <b>Date Last Opened</b>, or none at all, you've found one. If the date is from last month, you still use it, even if you never change it. A movie or a manual is like that.</p>
+<p>Do you want to do this every few months? Click <b>Save</b> under the search field. That makes <a href="https://support.apple.com/guide/mac-help/create-or-change-a-smart-folder-on-mac-mchlp2804/mac">a Smart Folder</a>, which runs the same search whenever you open it.</p>
+
+<h2 id="missed">Why not search by "Last opened date"?</h2>
+<p>Because it only finds files that have such a date. A file you downloaded and never looked at has none, so for the search it doesn't exist. We asked a test Mac for everything last opened more than a year ago. In the folder were files from 2023 that nobody had ever opened. It found none of them.</p>
+<p>Turning the question around doesn't help either. "Not opened within the last year" also came back empty. Most guides tell you to use this search, and it's fine for a second look. But the video you exported in 2023 and forgot at once won't be in it.</p>
+
+<h2 id="counts">What does my Mac count as opened?</h2>
+<p>Less than you'd think. Looking at a file isn't enough. We tried it with 20 files, on macOS 26 and 27:</p>
+<div class="gtable"><table>
+<caption>Our test on December 28, 2026, with macOS 26.7.3 and 27.0.1. Both gave the same result</caption>
+<thead><tr><th>What we did with the file</th><th>New date?</th></tr></thead>
+<tbody>
+<tr><th>Opened it in Preview, in Safari or in the app it belongs to</th><td><b>Yes</b></td></tr>
+<tr><th>Looked at it with the space bar</th><td>No</td></tr>
+<tr><th>Looked at it in Finder's gallery view</th><td>No</td></tr>
+<tr><th>Opened its Info window</th><td>No</td></tr>
+<tr><th>Moved, renamed, duplicated or zipped it</th><td>No</td></tr>
+<tr><th>Used a picture in a web page</th><td>No</td></tr>
+<tr><th>Let another program read or change it</th><td>No</td></tr>
+<tr><th>Downloaded it</th><td>No</td></tr>
+</tbody>
+</table></div>
+<p>So "never opened" can be a photo you look at every week with the space bar, or a sound that your video project uses. That's the reason to check each file, however old it looks.</p>
+
+<h2 id="terminal">Is there a faster way in Terminal?</h2>
+<p>Yes, for the files that never got a date. This line lists everything in your home folder that's over 100 MB, wasn't changed for a year and was never opened. It only looks and changes nothing:</p>
+<pre><code class="wrap">mdfind -onlyin ~ 'kMDItemFSSize > 100000000 && kMDItemContentModificationDate < $time.today(-365) && kMDItemLastUsedDate != "*"'</code></pre>
+<p>It uses the same index as Finder, so it misses the same places: caches and hidden folders, for example. If you're after size and not age, <a href="/guides/find-large-files-on-mac#terminal">another line sees every file</a>.</p>
+
+<h2 id="delete">Can I delete what I haven't opened?</h2>
+<p>Not by the date alone. Some files are there for the one day you need them. Go by what it is:</p>
+<div class="gtable"><table>
+<thead><tr><th>You found</th><th>Verdict</th><th>Why</th></tr></thead>
+<tbody>
+<tr><th>Installers: <code>.dmg</code>, <code>.pkg</code></th><td><span class="v v-safe">Delete</span></td><td><a href="/guides/can-i-delete-dmg-files-after-installing-mac">Not needed once the app is installed</a></td></tr>
+<tr><th>Exported videos you've sent or uploaded</th><td><span class="v v-care">Your call</span></td><td>You can export again if you still have the project. If not, this is the original</td></tr>
+<tr><th>ZIP files next to a folder of the same name</th><td><span class="v v-safe">Delete</span></td><td>Open the folder first and see that everything is in it</td></tr>
+<tr><th>Photos, recordings, tax papers, contracts</th><td><span class="v v-keep">Keep</span></td><td>Nobody opens these, until they're needed. Move them to an external disk, and keep a second copy</td></tr>
+<tr><th>A library: Photos, Music, Final Cut, Lightroom</th><td><span class="v v-keep">Keep</span></td><td>Never delete single files inside. Clean up in the app it belongs to</td></tr>
+<tr><th>Anything you can't place</th><td><span class="v v-care">Your call</span></td><td><a href="/guides/what-is-this-folder-on-my-mac">Find out whose it is</a> first</td></tr>
+</tbody>
+</table></div>
+<p>Not sure about a whole pile? Make a folder called <b>Check first</b>, with today's date in the name, and move everything there. If you haven't missed anything in three months, move the folder to the Trash. That costs no space in the meantime, because moving a file on the same disk doesn't copy it.</p>
+<p>If the search finds little and your disk is still full, the space isn't in your files. It's in backups, caches and the data of your apps, and <a href="/guides/mac-storage-full-but-cant-find-files">here's where to look for that</a>. Kipple, a Mac app we make, is for that part too: it lists the big folders Finder skips and says what each one is. It doesn't sort your files by age. For that, the search above is all you need.</p>

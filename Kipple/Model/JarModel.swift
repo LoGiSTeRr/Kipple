@@ -140,7 +140,7 @@ final class JarModel {
     private enum Change {
         case removal(removed: Set<String>, inTrash: Set<String>)
         case restore(Set<String>)
-        case trashEmptied
+        case trashEmptied(left: Int64)
     }
 
     private(set) var stones: [Stone] = []
@@ -334,7 +334,8 @@ final class JarModel {
         queue.append(.restore(ids))
     }
 
-    func enqueueTrashEmptied() { queue.append(.trashEmptied) }
+    /// `left`: what couldn't be removed (locked, or still in use) and still takes its space.
+    func enqueueTrashEmptied(left: Int64 = 0) { queue.append(.trashEmptied(left: left)) }
 
     var hasQueuedChanges: Bool { !queue.isEmpty }
 
@@ -354,7 +355,7 @@ final class JarModel {
             switch change {
             case .removal(let removed, let inTrash): playRemoval(removed: removed, inTrash: inTrash)
             case .restore(let ids): playRestore(ids)
-            case .trashEmptied: settleCount(); trashBytes = 0; trashKnown = true
+            case .trashEmptied(let left): settleCount(); trashBytes = max(0, left); trashKnown = true
             }
         }
     }
@@ -393,9 +394,10 @@ final class JarModel {
             if held?.index == i { held = nil }
             if returning?.index == i { returning = nil }
             if hoverID == stones[i].id { hoverID = nil }
-            if instant { world.remove(i); continue }
+            // Without motion too, one after the other, just not shown: with everything gone at once the rest never got
+            // moving, and stones stayed hanging where the pile had been.
             let delay = Double(n) * gap
-            spawnDust(from: i, share: thin, start: now.addingTimeInterval(delay))
+            if !instant { spawnDust(from: i, share: thin, start: now.addingTimeInterval(delay)) }
             world.schedule(.remove(i), afterSteps: Int(delay * JarWorld.stepsPerSecond * 1.45) + 1)
         }
         if instant {
@@ -739,7 +741,7 @@ final class JarModel {
 
     func previewHover() { hoverID = biggestSafe.map { stones[$0].id } }
 
-    /// Screenshots: hovering the biggest of the grey "private" stones (one of several with the same name).
+    /// Screenshots: hovering the biggest of the gray "private" stones (one of several with the same name).
     func previewHoverPrivate() {
         hoverID = stones.filter(\.pebble.isPrivate).max { $0.pebble.bytes < $1.pebble.bytes }?.id
     }

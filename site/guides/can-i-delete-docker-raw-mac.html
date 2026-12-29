@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,13 +28,15 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I delete Docker.raw on a Mac?","description":"Finder shows its limit, not its real size. What you lose with Docker.raw, what each prune command deletes, and why the space isn't back yet.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/can-i-delete-docker-raw-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/can-i-delete-docker-raw-mac","articleSection":"Developer files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I delete Docker.raw on a Mac?","description":"Finder shows its limit, not its real size. What you lose with Docker.raw, what each prune command deletes, and why the space isn't back yet.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/can-i-delete-docker-raw-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/can-i-delete-docker-raw-mac","articleSection":"Developer files","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Can I delete Docker.raw on a Mac?","item":"https://kippleclean.app/guides/can-i-delete-docker-raw-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"I've already deleted Docker.raw. Can I get my database back?","acceptedAnswer":{"@type":"Answer","text":"If the file is still in the Trash, yes. Quit Docker Desktop, move the new Docker.raw out of its folder and put the old one there. Docker's own instructions restore a copy the same way. If the Trash is empty, you need a copy from somewhere. Time Machine's backups usually have none, because Docker leaves its disk out of them unless you change that. A local snapshot from the last 24 hours could still have it, since those cover the whole disk. We haven't tried that."}},{"@type":"Question","name":"What is Docker.qcow2?","acceptedAnswer":{"@type":"Answer","text":"The same kind of disk in an older format. If Docker.qcow2 and Docker.raw are both there, Docker Desktop uses the one that changed last. Start Docker and check that your containers and volumes are all there before you move the other one to the Trash."}},{"@type":"Question","name":"How do I stop Docker.raw from growing again?","acceptedAnswer":{"@type":"Answer","text":"Set a limit, start one-off containers with docker run --rm so they delete themselves, and remove old images now and then. Build cache has a limit already: Docker Desktop starts clearing it at 20 GB, and you can lower that number in Settings › Docker Engine."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +47,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -53,7 +55,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#developer">Developer files</a></p>
     <h1>Can I delete <span class="ac">Docker.raw</span> on a Mac?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -113,6 +115,8 @@ docker exec my-db pg_dumpall -U postgres &gt; ~/docker-backup/my-db.sql</code></
 <p class="gnote gwarn">Open the file and look for your table names before you delete anything. If the command fails, it still leaves a file, but an empty one.</p>
 <p>For any other volume, stop its container and pack the whole volume into one file. <code>docker volume ls</code> shows the names. This starts a small Linux container, which reads the volume and writes the file to your Mac:</p>
 <pre><code>docker run --rm -v my-volume:/data -v ~/docker-backup:/backup alpine tar czf /backup/my-volume.tar.gz -C /data .</code></pre>
+<p class="gnote gwarn">Check this file too, because Docker doesn't complain about a wrong name. It <a href="https://docs.docker.com/engine/storage/volumes/">makes a new, empty volume</a> and packs that one. This lists what's in the file. If you don't see your data, look at the name again:</p>
+<pre><code>tar tzf ~/docker-backup/my-volume.tar.gz</code></pre>
 <p>These two bring the data back, into a running Postgres and into an empty volume:</p>
 <pre><code>docker exec -i my-db psql -U postgres &lt; ~/docker-backup/my-db.sql
 docker run --rm -v my-volume:/data -v ~/docker-backup:/backup alpine tar xzf /backup/my-volume.tar.gz -C /data</code></pre>
@@ -153,7 +157,7 @@ docker run --rm -v my-volume:/data -v ~/docker-backup:/backup alpine tar xzf /ba
 <pre><code>docker run --rm --privileged --pid=host docker/desktop-reclaim-space</code></pre>
 It was made <a href="https://hub.docker.com/r/docker/desktop-reclaim-space">for Intel in 2019</a>, so a warning about the platform is normal on a Mac with an Apple chip. <code><span class="opt">--privileged</span></code> gives it full access to Docker's Linux system. Never add it for an image you don't trust.</li>
 <li><b>Did Docker.raw shrink, but your free space didn't grow?</b> Then Time Machine's local snapshots still hold the old data, for up to 24 hours. They cover the whole disk, <a href="https://eclecticlight.co/2026/09/09/take-control-of-snapshots/">even what your backups leave out</a>. Wait, or <a href="/guides/delete-time-machine-local-snapshots">delete the snapshots yourself</a>.</li>
-<li><b>Is <code>du</code> still far above <code>docker system df</code>?</b> Log files are one reason: Docker <a href="https://docs.docker.com/engine/storage/drivers/#container-size-on-disk">leaves them out of a container's size</a>. Containers made since version 4.94, October 2026, <a href="https://docs.docker.com/desktop/release-notes/#4940">keep their logs small</a>. Remove an older one and create it again, and its log is gone.</li>
+<li><b>Is <code>du</code> still far above <code>docker system df</code>?</b> Log files are one reason: Docker <a href="https://docs.docker.com/engine/storage/drivers/#container-size-on-disk">leaves them out of a container's size</a>. Containers made since version 4.94, October 2026, <a href="https://docs.docker.com/desktop/release-notes/#4940">keep their logs small</a>. Removing an older one and creating it again gets rid of its log. But everything written inside the container goes with it. So first check with <code>docker inspect</code>, as above, that your data is in a folder or in a volume with a name.</li>
 <li><b>Nothing works?</b> Save your databases, then choose <b>Troubleshoot › Clean up data</b>, called Clean / Purge data in older versions. Docker <a href="https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/">keeps its settings</a> and starts over with an empty file.</li>
 </ol>
 <h3 id="hidden">Did your images and containers disappear after an update?</h3>
@@ -175,7 +179,7 @@ If it ends with "operation not permitted", Docker says you can ignore that.</li>
 <li>Move Docker from Applications to the Trash.</li>
 <li>In Finder, check two folders that may be left: <code>~/<wbr>Library/<wbr>Group Containers/<wbr>group.<wbr>com.<wbr>docker</code> with Docker's settings, and the hidden <code>~/.docker</code> with the settings of the <code>docker</code> command and any AI models. If you've switched to OrbStack or Colima, keep <code>.docker</code>: they use the same command.</li>
 </ol>
-<p><b>Is the app gone already?</b> This is the one case for deleting Docker.raw by hand. Open its folder in Finder as described at the top and move the file to the Trash. The space comes back when you empty it.</p>
+<p><b>Is the app gone already?</b> Then you can delete Docker.raw by hand. Your old databases are still in it, so if you may need one, install Docker again and save it first. If not, open the folder in Finder as described at the top and move the file to the Trash. The space comes back when you empty it.</p>
 
 <h2 id="others">Which other disk files are there?</h2>
 <p>Docker keeps some things outside Docker.raw, and every tool that runs Linux on a Mac has a disk of its own. The rule is the same for all: clean up in the tool, not in Finder.</p>
@@ -192,7 +196,7 @@ If it ends with "operation not permitted", Docker says you can ignore that.</li>
 </tbody>
 </table></div>
 <p>Did you try <code>docker sandbox</code> in early 2026? Then look in <code>~/.<wbr>docker/<wbr>sandboxes/<wbr>vm</code>. Each sandbox had a Docker.raw of its own there, <a href="https://github.com/docker/desktop-feedback/issues/106">17 GB in one report</a>. Docker <a href="https://docs.docker.com/desktop/release-notes/#4800">removed that command in version 4.80</a>, and we found nothing from Docker about the files it left.</p>
-<p>Still short of space? Docker is one part of it. Go on with <a href="/guides/what-can-developers-delete-on-mac">what else a developer can clear, and what each thing costs</a>. If you build for iPhone, <a href="/guides/how-to-delete-old-ios-simulators">old iOS simulators</a> are the next place to look. If you write JavaScript, it's <a href="/guides/find-and-delete-node-modules-mac">the node_modules of old projects</a>.</p>
+<p>Still short of space? Docker is one part of it. Go on with <a href="/guides/what-can-developers-delete-on-mac">what else a developer can clear, and what each thing costs</a>. If you build for iPhone, <a href="/guides/how-to-delete-old-ios-simulators">old iOS simulators</a> are the next place to look. If you write JavaScript, it's <a href="/guides/find-and-delete-node-modules-mac">the node_modules of old projects</a>. Would you rather have one tool for all of it? Here's <a href="/guides/best-mac-cleaner-for-developers">what each cleaner knows about developer files</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">
@@ -230,7 +234,7 @@ If it ends with "operation not permitted", Docker says you can ignore that.</li>
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

@@ -83,6 +83,42 @@ final class FileReaderTests: XCTestCase {
         XCTAssertTrue(facts.text.uppercased().contains("RECEIPT"), "OCR read: \(facts.text)")
     }
 
+    /// Found by the flow test: Stop, then Read again. The first round still held the worker threads Vision needed for the
+    /// second, and nothing in the app moved anymore. So: many rounds at once, one of them stopped, and all of them end.
+    func testManyFoldersAtOnceDontBlockEachOther() async throws {
+        let home = try TempHome()
+        let folder = home.path("Downloads")
+        for i in 0..<4 { try Fixture.image(at: folder.appendingPathComponent("IMG_40\(i).png"), text: "RECEIPT \(i)\nTOTAL PAID 18.50 EUR") }
+        let planner = TidyPlanner(settings: TidySettings(destination: .sameFolder, minimumAge: 0))
+        let stopped = Task { await planner.plan(folder: folder) }
+        stopped.cancel()
+        let done = expectation(description: "every round ended")
+        done.expectedFulfillmentCount = 4
+        for _ in 0..<4 {
+            Task {
+                let plan = await planner.plan(folder: folder)
+                XCTAssertEqual(plan.items.count, 4)
+                done.fulfill()
+            }
+        }
+        await fulfillment(of: [done], timeout: 180)
+        _ = await stopped.value
+        withExtendedLifetime(home) {}   // its folder goes when it does
+    }
+
+    /// Stopped before its turn: the work hears it and leaves out the slow part.
+    func testBlockingWorkHearsThatItWasStopped() async {
+        let task = Task {
+            while !Task.isCancelled { await Task.yield() }
+            return await BlockingWork.run { $0 }
+        }
+        task.cancel()
+        let heard = await task.value
+        XCTAssertTrue(heard)
+        let normal = await BlockingWork.run { $0 }
+        XCTAssertFalse(normal)
+    }
+
     func testReadsDownloadSource() throws {
         let home = try TempHome()
         let url = try home.makeFile("Downloads/x.pdf", bytes: 10)
@@ -90,7 +126,7 @@ final class FileReaderTests: XCTestCase {
         XCTAssertEqual(FileReader.whereFroms(url).first, "https://www.amazon.de/gp/css/order")
     }
 
-    func testRecognisesScreenshotsByName() {
+    func testRecognizesScreenshotsByName() {
         XCTAssertTrue(FileReader.isScreenshot(URL(fileURLWithPath: "/x/Screenshot 2026-03-14 at 10.22.01.png")))
         XCTAssertFalse(FileReader.isScreenshot(URL(fileURLWithPath: "/x/holiday.png")))
     }
@@ -225,7 +261,7 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(Classifier.insight(for: facts("Guide.pdf", text: manual)).kind, .document)
     }
 
-    /// 56 of 150 sample invoices weren't recognised: one-word German kinds, letter-spaced headings, "Invoice #".
+    /// 56 of 150 sample invoices weren't recognized: one-word German kinds, letter-spaced headings, "Invoice #".
     func testInvoicesByTheirOwnWords() {
         XCTAssertEqual(Classifier.joiningSpacedLetters("W A R E N R E C H N U N G Seite 1"), "WARENRECHNUNG Seite 1")
         XCTAssertEqual(Classifier.joiningSpacedLetters("Plan A B C and 1 2 3 4 5 6"), "Plan A B C and 1 2 3 4 5 6")
@@ -582,6 +618,38 @@ final class TidyFlowTests: XCTestCase {
         XCTAssertEqual(plan.items.map(\.oldName), ["a.zip"])
     }
 
+    /// A folder macOS keeps closed must never look like a tidy one.
+    func testAFolderThatCantBeOpenedIsNotCalledEmpty() async throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        let planner = TidyPlanner(settings: TidySettings(), home: home.url)
+        let empty = await planner.plan(folder: downloads)
+        XCTAssertTrue(empty.items.isEmpty)
+        XCTAssertFalse(empty.isUnreadable, "really empty")
+        try home.makeFile("Downloads/a.zip", bytes: 10)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: downloads.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: downloads.path) }
+        let closed = await planner.plan(folder: downloads)
+        XCTAssertTrue(closed.items.isEmpty)
+        XCTAssertTrue(closed.isUnreadable)
+    }
+
+    func testStoppedReadingDoesntGoThroughTheRest() async throws {
+        let home = try TempHome()
+        let downloads = try home.makeDir("Downloads")
+        for i in 0..<60 { try Fixture.age(home.makeFile("Downloads/f\(i).zip", bytes: 10)) }
+        let planner = TidyPlanner(settings: TidySettings(), home: home.url)
+        let all = await planner.plan(folder: downloads)
+        XCTAssertEqual(all.items.count, 60)
+        let reading = Task { () -> TidyPlan in
+            while !Task.isCancelled { await Task.yield() }
+            return await planner.plan(folder: downloads)
+        }
+        reading.cancel()
+        let stopped = await reading.value
+        XCTAssertLessThan(stopped.items.count, 60)
+    }
+
     func testNeverOverwritesAndRefusesOutsideFolders() async throws {
         let home = try TempHome()
         let downloads = try home.makeDir("Downloads")
@@ -647,6 +715,7 @@ final class TidyFlowTests: XCTestCase {
         let report = await history.undo(change: change.id)
         XCTAssertTrue(report.failed.isEmpty)
         XCTAssertEqual(report.renamed.map(\.newName), ["old 2.pdf"])
+        XCTAssertEqual(report.newPaths, [home.path("Downloads/old 2.pdf").path], "Auto-tidy leaves it alone there")
         XCTAssertEqual(try Data(contentsOf: home.path("Downloads/old.pdf")).count, 7, "the newcomer is untouched")
         XCTAssertEqual(try Data(contentsOf: home.path("Downloads/old 2.pdf")).count, 5)
         XCTAssertFalse(FileManager.default.fileExists(atPath: moved.path))

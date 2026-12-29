@@ -1,0 +1,97 @@
+<!--
+{
+  "title": "Hazel vs Sparkle for Mac: Your Rules or Its AI?",
+  "h1": "Hazel or Sparkle: <span class=\"ac\">which one should sort my files?</span>",
+  "description": "Hazel follows rules you write, Sparkle's AI makes up the folders. What each does with eight real files, what four years cost, and who should take neither.",
+  "cluster": "organize",
+  "pillar": false,
+  "order": 14,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Hazel, if the same kinds of files keep coming and each has its place: you write the rules once, pay $42 once, and it all happens on your Mac. Sparkle, the AI organizer from Every, if you have thousands of mixed files and no system: it suggests the folders and keeps filing, for $119 a year or $179 once, but reads your files in the cloud. Neither, if only Downloads is messy. We make Kipple, which also sorts files.",
+  "facts": [
+    ["Hazel", "$42 once, for one person on two Macs"],
+    ["Sparkle", "$119 a year for one Mac, $179 once for up to five"],
+    ["Who decides", "Hazel: your rule. Sparkle: its AI, and you correct it"],
+    ["Unknown file arrives", "Hazel leaves it. Sparkle files it after three days"]
+  ],
+  "card": "A bill, a clinic letter, a scan, a video project: eight files and what Hazel's and Sparkle's own help says happens to each. Plus the price of four years.",
+  "faq": [
+    { "q": "Can I use Hazel and Sparkle together?", "a": "Yes, but not on the same folder. Sparkle moves new files into a folder called Recents and later into its AI Library. Hazel looks <a href=\"https://www.noodlesoft.com/manual/hazel/work-with-folders-rules/create-edit-rules/understand-the-logic-of-rules/\">only at the top level of a folder</a> unless you set it up otherwise, so its rules may never see them. Give Hazel the folder where your bills land, and Sparkle the archive." },
+    { "q": "Does Hazel have an AI like Sparkle?", "a": "No. Hazel's maker tried a small AI feature in a test version and took it out again, because <a href=\"/guides/hazel-alternative-mac#wrong\">it was wrong too often</a>. ChatGPT or Claude can suggest conditions for a rule, but you build the rule in Hazel yourself." },
+    { "q": "Is this the Sparkle that updates my apps?", "a": "No. Many Mac apps use a free building block called Sparkle to update themselves. The file organizer is a different thing with the same name, made by Every, and lives at makeitsparkle.co." },
+    { "q": "What happens to my files if I stop using them?", "a": "With both, sorted files are normal files in normal folders, and they stay. Hazel goes on for free with one folder and two rules. In Sparkle, your files sit inside its Manual Library and AI Library, so <a href=\"/guides/sparkle-alternatives-mac#leave\">move them out before you uninstall it</a>." }
+  ],
+  "related": ["hazel-review", "sparkle-review-mac", "best-app-to-organize-files-mac", "organize-downloads-folder-automatically-mac"],
+  "checked": "We ran neither app. The table of eight files is worked out from their manuals, not a test. On December 29, 2026, we read Hazel's manual, price list, license page, release notes and forum list, and Sparkle's home page, checkout, terms, privacy policy, eight help articles and Every's article about the April 2026 version. The answers on Sparkle's home page didn't load for us that day, so for those and for the forum thread about tags on macOS 27 we use our reading of December 28. We make Kipple, version 0.9.5, which competes with both.",
+  "cta": { "h": "Mostly bad names?", "p": "Kipple reads a folder on your Mac and shows the name and place it would give each file. Looking is free, and nothing moves until you say so." }
+}
+-->
+<h2 id="difference">What's the difference between Hazel and Sparkle?</h2>
+<p>Hazel does what you wrote down. Sparkle decides, and you correct it. That's the whole difference, and everything else follows from it.</p>
+<ul>
+<li><b>Hazel</b> is an app by Noodlesoft that <a href="https://www.noodlesoft.com/">watches the folders you name</a>. You write rules such as "a PDF with my customer number in it gets renamed and goes to Power". Hazel follows them, day and night. A file that fits no rule stays where it is.</li>
+<li><b>Sparkle</b> is an AI file organizer by Every. It <a href="https://every.to/on-every/re-re-introducing-sparkle-marie-kondo-your-mac">looks at a sample of your recent files and proposes folders</a>. You change them by chatting. From then on it files whatever arrives, once a day.</li>
+</ul>
+<p>So with Hazel, the work comes before. With Sparkle, it comes after: now and then you check where things went.</p>
+
+<h2 id="files">What would each do with my files?</h2>
+<p>Hazel is better at files you know in advance, Sparkle at files nobody planned for. These eight show where the border is. It's worked out from both makers' help, and we haven't tried it.</p>
+<div class="gtable"><table>
+<thead><tr><th>What arrives</th><th>Hazel</th><th>Sparkle</th><th>Better</th></tr></thead>
+<tbody>
+<tr><th>The power bill, every month</th><td>One rule renames it and files it, the same way each time</td><td>Files it in a folder like Finance. The name stays</td><td><b>Hazel</b></td></tr>
+<tr><th>A clinic's letter that comes once</th><td>Stays where it is. You'd have needed a rule before it came</td><td>Reads it and picks a folder</td><td><b>Sparkle</b>, if a server may read it</td></tr>
+<tr><th><code>scan0042.pdf</code></th><td><a href="https://www.noodlesoft.com/manual/hazel/attributes-actions/attribute-reference/">Can read the text in a scan</a>, if you tell it which word to look for. Can rename it</td><td>Reads it and files it. It's still called scan0042</td><td><b>Hazel</b> for senders you know, otherwise neither</td></tr>
+<tr><th>An installer you used last week</th><td>A rule can put it in the Trash after seven days</td><td>Clears out old installers, when you ask or on a schedule</td><td><b>Tie</b></td></tr>
+<tr><th>A folder with a video project</th><td>Leaves it alone, unless a rule fits folders too</td><td><a href="https://help.makeitsparkle.co/en/articles/13225419-how-sparkle-works">Moves it into Manual Library</a>, along with your other folders. Then it leaves it alone</td><td><b>Hazel</b></td></tr>
+<tr><th>3,000 files from ten years</th><td>Sorts what follows a pattern. The rest stays</td><td>Made for this. Its help suggests <a href="https://help.makeitsparkle.co/en/articles/13225457-sparkle-freezes-when-organizing-large-folders-what-should-i-do">starting with 100 to 500 files</a>, because more can make it freeze</td><td><b>Sparkle</b></td></tr>
+<tr><th>"Everything for my daughter's school"</th><td>Only with the right words: the school's name, a teacher, a class</td><td>You can say it like that in the chat</td><td><b>Sparkle</b></td></tr>
+<tr><th>Photos that should go into the Photos app, or onto a server</th><td><a href="https://www.noodlesoft.com/manual/hazel/attributes-actions/action-reference/">Imports, uploads, tags, unpacks, runs scripts</a></td><td>Its help mentions nothing like it</td><td><b>Hazel</b></td></tr>
+</tbody>
+</table></div>
+<p>Count how many of your own files are like the first row and how many like the second. That number decides it better than any list of features.</p>
+
+<h2 id="compare">How do Hazel and Sparkle compare?</h2>
+<div class="gtable"><table>
+<caption>From the makers' own pages, read on December 29, 2026. US prices before tax.</caption>
+<thead><tr><th>Question</th><th>Hazel 6</th><th>Sparkle</th></tr></thead>
+<tbody>
+<tr><th>Price</th><td><a href="https://www.noodlesoft.com/kb/hazel-6-faq/">$42 once</a> for one person on two Macs, $65 for a household. The next big version costs $20 for owners, if you want it</td><td><a href="https://app.makeitsparkle.co/plans">$119 a year for one Mac, or $179 once for up to five</a>. Also part of Every's $30 a month plan</td></tr>
+<tr><th>Four years on one Mac</th><td><b>$42</b>, or $62 with one upgrade</td><td><b>$476</b> paid yearly, or $179 once</td></tr>
+<tr><th>To try it</th><td>14 days of everything, without signing up. Then <a href="https://www.noodlesoft.com/manual/hazel/installation-setup/understand-evaluation-and-demo-modes/">one folder with two rules, free</a></td><td>15 days, with a credit card. It charges you if you don't cancel</td></tr>
+<tr><th>Your work before it helps</th><td>A rule for each kind of file. Here's <a href="/guides/kipple-vs-hazel#rules">what twenty folders take</a></td><td>Five minutes, says <a href="https://makeitsparkle.co/">its home page</a>: choose folders, look at the plan, change it in the chat</td></tr>
+<tr><th>When it acts</th><td>All the time, soon after a file lands</td><td><a href="https://help.makeitsparkle.co/en/articles/13225427-customizing-your-sparkle-setup">Once a day</a>. A new file waits three days in Recents. You can change both</td></tr>
+<tr><th>Changes file names</th><td>Yes, by your pattern</td><td><a href="https://help.makeitsparkle.co/en/articles/13225451-does-sparkle-work-with-cloud-storage-like-dropbox-or-google-drive">No</a></td></tr>
+<tr><th>Undo</th><td><a href="https://www.noodlesoft.com/manual/hazel/work-with-folders-rules/manage-rules/revert-a-file/">File by file</a>, for moving, renaming, tags and zipping. Not for uploads or scripts</td><td>File by file or for a whole folder</td></tr>
+<tr><th>Where your files are read</th><td>On your Mac</td><td>In the cloud, by <a href="https://every.to/on-every/re-re-introducing-sparkle-marie-kondo-your-mac">Anthropic's Claude models</a></td></tr>
+<tr><th>Also does</th><td>Empties old things from the Trash, removes what a deleted app leaves</td><td>Clears caches, screenshots and installers, flags duplicates, uninstalls apps</td></tr>
+<tr><th>macOS it needs</th><td>macOS 13 or later</td><td>macOS 14 or later</td></tr>
+</tbody>
+</table></div>
+<p class="gnote"><b>Two things to ask Sparkle before you pay.</b> Does the yearly plan clean up by itself? The checkout lists automations only under the $179 one. And do Dropbox and OneDrive work? One help page says <a href="https://help.makeitsparkle.co/en/articles/13225451-does-sparkle-work-with-cloud-storage-like-dropbox-or-google-drive">synced folders of both do</a>. <a href="https://help.makeitsparkle.co/en/articles/13225419-how-sparkle-works">Another, with the same date</a>, names only iCloud Drive and Google Drive.</p>
+
+<h2 id="private">Which one is better for private papers?</h2>
+<p>Hazel. Its rules run on your Mac, and a file goes out only if you've built a rule or a script that sends it. Nobody has to read your bank statement for it to be filed.</p>
+<p>Sparkle's home page promises that nothing is stored and nothing is used for training. Its <a href="https://makeitsparkle.co/terms">terms of use</a> say something else. They let the company use the content you make available to train its AI, and you confirm that it holds nothing confidential. Which one counts, we can't say. Contracts, medical letters and clients' files shouldn't go in before you have the answer in writing. <a href="/guides/sparkle-review-mac#terms">All the places where the two disagree</a> are in our review of Sparkle.</p>
+
+<h2 id="wrong">What goes wrong with each?</h2>
+<p>Hazel fails in the open, Sparkle fails quietly. That matters more than how often.</p>
+<ul>
+<li><b>A Hazel rule that doesn't fit does nothing.</b> The file is still in Downloads, and you notice. Files go to the wrong place only when the rule itself is wrong. What costs time is the setup: only <a href="https://www.noodlesoft.com/manual/hazel/work-with-folders-rules/create-edit-rules/understand-the-logic-of-rules/">the first rule that fits runs</a>, so a loose rule near the top takes files from those below it.</li>
+<li><b>An AI that's wrong still files the thing.</b> It ends up in a folder that looks fine, and you find out when you need it. Sparkle keeps a log of every move. Look through it once a week at the start.</li>
+<li><b>New versions of macOS.</b> Hazel 6.1.2 is <a href="https://www.noodlesoft.com/release_notes/">from February 2026</a>, so it's older than macOS 27. In its forum someone reported in October that <a href="https://www.noodlesoft.com/forums/viewtopic.php?f=2&amp;t=17549">tags made by a rule came out wrong there</a>. In November the maker had a fix in the test version. Try your own rules during the 14 days.</li>
+<li><b>The maker stops.</b> Hazel would go on until some new macOS breaks it. Sparkle sorts through a server, so without that server it can't. Keep it in mind when you read <a href="/guides/sparkle-review-mac#lifetime">"lifetime" on its price page</a>.</li>
+</ul>
+
+<h2 id="which">Which one should I take?</h2>
+<p><b>Take Hazel if</b> bills, scans or exports come every month, you have your own folders and names, or the papers are private. It's also right if you like building things. Its weak point is that evening of setup, and that it can't do anything with a file you didn't expect. <a href="/guides/hazel-review">For whom the $42 pays off</a> is a page of its own.</p>
+<p><b>Take Sparkle if</b> you have years of files about dozens of topics, no system, and you'd rather say what you want than set it up. Then pay the $179, since the second year of the other plan already costs more. Its weak points are the cloud and the price, and that it rearranges the folder you give it. Start with a copy of a small folder.</p>
+<p><b>Take neither if</b></p>
+<ul>
+<li><b>only Downloads fills up.</b> <a href="/guides/organize-downloads-folder-automatically-mac#shortcut">A shortcut that comes with your Mac</a> clears it out for free.</li>
+<li><b>you want an AI, but not in the cloud.</b> Here are <a href="/guides/ai-file-organizer-mac#local">organizers that read files on the Mac</a>, two of them free.</li>
+<li><b>you don't know yet which folders you want.</b> No app can tell you where you'd look. <a href="/guides/how-to-organize-files-on-mac#folders">A handful of folders, made by hand</a>, is a good first try.</li>
+</ul>
+<p class="gnote"><b>We make Kipple,</b> a Mac app that names and sorts files by what's in them, so read this page with that in mind. It fits where both leave a gap: papers called <code>scan0042.pdf</code> from senders you didn't expect. It reads them on your Mac, suggests a clear name and a folder, and shows you the list before a sort. That's $27 once, and <a href="/help/free-version">the first 10 sorted files are free</a>. Its weak points: the folders are fixed, it works by itself only in Downloads, and it misreads some papers. On 150 sample invoices it <a href="/guides/kipple-vs-hazel#wrong">had 127 dates right</a>. For your own system take Hazel, for invented folders <a href="/guides/kipple-vs-sparkle">Sparkle is ahead of Kipple too</a>.</p>
+<p>Still torn? Hazel's trial wants neither an account nor a card, so start there. Write one rule for the file you moved by hand most often this month. If you can't think of one, your files don't follow a pattern, and rules aren't for you.</p>

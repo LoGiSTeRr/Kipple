@@ -74,7 +74,7 @@ update feed (site/appcast.xml), puts the version on the home page and deletes th
 Download button serves the new version by itself.
 
 Then **Check release** (check-release.yml) runs by itself on clean Macs with macOS 15 and 26: the site's download is
-notarized and opens without "Open Anyway", the update feed and its signature are right, and version 0.9.3 updates
+notarized and opens without "Open Anyway", the update feed and its signature are right, and version 0.9.5 updates
 itself to the new one. Read it with `git fetch && git show origin/release-check-macos-26:RESULT.txt` (and `-15`).
 
 - [ ] Both results end in "success", and first-open.png there shows no "can't check" message.

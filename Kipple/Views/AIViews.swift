@@ -10,7 +10,7 @@ import KippleCore
 /// "AI analysis" beside Clean up: the button, or while it runs, what it's doing and Cancel.
 struct AIAnalysisControl: View {
     /// The button's words: "AI analysis" on the Storage header, "Ask AI about these" under the folders Kipple
-    /// doesn't recognise. The same button either way.
+    /// doesn't recognize. The same button either way.
     let title: String
     @Environment(AppModel.self) private var model
     /// The answer takes longer than it usually does: say so, so it doesn't look stuck.
@@ -53,7 +53,7 @@ struct AIAnalysisControl: View {
             .help(help)
             .accessibilityLabel(open ? title : "\(title), part of Kipple Pro")
             .accessibilityValue(accessibilityValue)
-            .accessibilityHint("Explains the big folders Kipple doesn't recognise, in plain English.")
+            .accessibilityHint("Explains the big folders Kipple doesn't recognize, in plain English.")
         }
     }
 
@@ -67,15 +67,15 @@ struct AIAnalysisControl: View {
         }
         // No scan yet: AI analysis looks at the Mac first (the progress bar above is that look).
         if model.phase == .scanning { return "Looking at your Mac first…" }
-        return "Finding folders Kipple doesn't recognise…"
+        return "Finding unknown folders…"
     }
 
     private var help: String {
-        if model.aiFreeAvailable { return "Explains the big folders Kipple doesn't recognise. Your first one is free. Shows what's sent before anything is." }
+        if model.aiFreeAvailable { return "Explains the big folders Kipple doesn't recognize. Your first one is free. Shows what's sent before anything is." }
         if !model.isPro { return "Your free AI analysis is used. More are part of Kipple Pro." }
-        if !model.aiEnabled { return "Explains the big folders Kipple doesn't recognise. Shows what's sent before anything is." }
+        if !model.aiEnabled { return "Explains the big folders Kipple doesn't recognize. Shows what's sent before anything is." }
         if model.aiOutOfCredits { return "Your AI credits are used up. Shows the ways to carry on." }
-        return "Asks AI about the big folders Kipple doesn't recognise. Nothing is removed unless you choose it."
+        return "Asks AI about the big folders Kipple doesn't recognize. Nothing is removed unless you choose it."
     }
 
     /// "Quick, 287 credits": the level and the balance the caption under the button shows.
@@ -278,6 +278,7 @@ struct AIPrivacyList: View {
     static let notSent = [
         "What's inside your files",
         "Anything from Photos, mail and messaging apps, wallets or password managers",
+        "Any folder you leave out: the ••• menu beside it in the list",
         "Your name, your email, or your Mac's hardware ID",
     ]
 
@@ -328,7 +329,7 @@ struct AIConsentView: View {
                             .font(.serif(26))
                             .foregroundStyle(Paper.ink)
                             .accessibilityAddTraits(.isHeader)
-                        Text("Kipple asks AI about the big folders it doesn't recognise. You see what each one is, whether it comes back by itself, and whether it's safe to remove. \(levelsLine)")
+                        Text("Kipple asks AI about the big folders it doesn't recognize. You see what each one is, whether it comes back by itself, and whether it's safe to remove. \(levelsLine)")
                             .foregroundStyle(Paper.muted)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -453,7 +454,7 @@ struct AICreditsView: View {
                         ownKeyRow
                         Divider().padding(.leading, 70)
                         row(symbol: "internaldrive", tint: Paper.guide, title: "Keep going without AI",
-                            detail: "Scans, the list of folders Kipple doesn't recognise, and cleaning stay free.") {
+                            detail: "Scans, cleaning and the list of folders Kipple doesn't recognize never use credits.") {
                             Button("Keep Going", action: close)
                                 .buttonStyle(LineButtonStyle(compact: true))
                                 .keyboardShortcut(.cancelAction)
@@ -479,6 +480,14 @@ struct AICreditsView: View {
         .frame(width: 620)
         .background(Paper.background)
         .onExitCommand(perform: close)
+        .task {
+            // A pack may have been redeemed on another Mac of the family: ask the server before saying there's nothing.
+            guard let level else { return }
+            await model.refreshAICredits(force: true)
+            if done == nil, let left = model.aiCredits?.remaining, left >= model.aiLevelInfo(level).reserve {
+                done = "Your license has \(CreditsText.count(left))."
+            }
+        }
     }
 
     // MARK: Words
@@ -487,6 +496,7 @@ struct AICreditsView: View {
         switch reason {
         case .redeem: return "Add AI credits"
         case .outOfCredits(let level):
+            if done != nil { return "Ready when you are" }
             if (model.aiCredits?.remaining ?? 0) > 0 { return "Not enough credits for \(model.aiLevelInfo(level).label)" }
             return "You've used your AI credits"
         }
@@ -497,6 +507,7 @@ struct AICreditsView: View {
         case .redeem:
             return "Paste the code from your credits email. The credits go onto your Kipple Pro license."
         case .outOfCredits(let level):
+            if done != nil { return "Nothing was charged so far." }
             let info = model.aiLevelInfo(level)
             if let left = model.aiCredits?.remaining, left > 0 {
                 return "You have \(CreditsText.count(left)) left. A \(info.label) analysis can use up to \(info.reserve.formatted()). Nothing was charged."
@@ -723,7 +734,7 @@ struct AISettingsSection: View {
             })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Turn on AI analysis")
-                    Text("Explains the big folders Kipple doesn't recognise, in plain English. Only when you press AI analysis on the Storage screen.")
+                    Text("Explains the big folders Kipple doesn't recognize, in plain English. Only when you press AI analysis on the Storage screen.")
                         .font(.caption).foregroundStyle(Paper.muted)
                 }
             }
@@ -753,6 +764,11 @@ struct AISettingsSection: View {
                     }
                 }
                 ownKey
+            }
+            if !model.aiLeftOut.isEmpty {
+                LabeledContent("Left out by you") {
+                    Button("Include \(model.aiLeftOut.count) Again") { model.includeAllInAI() }
+                }
             }
             DisclosureGroup("What is sent?", isExpanded: $showingSent) {
                 VStack(alignment: .leading, spacing: 10) {

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Does Freeing Up Space Make a Mac Faster? We Timed It</title>
+  <meta name="description" content="Only when the disk is almost full. We timed a Mac with 100, 40, 10, 5, 3 and 2 GB free. Where it gets slow, and what to do if space isn't the reason.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Does Freeing Up Space Make a Mac Faster? We Timed It">
+  <meta property="og:description" content="Only when the disk is almost full. We timed a Mac with 100, 40, 10, 5, 3 and 2 GB free. Where it gets slow, and what to do if space isn't the reason.">
+  <meta property="og:url" content="https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/does-freeing-up-space-make-a-mac-faster.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Does freeing up space make a Mac faster?","description":"Only when the disk is almost full. We timed a Mac with 100, 40, 10, 5, 3 and 2 GB free. Where it gets slow, and what to do if space isn't the reason.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/does-freeing-up-space-make-a-mac-faster.jpg","mainEntityOfPage":"https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Does freeing up space make a Mac faster?","item":"https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will deleting photos make my Mac faster?","acceptedAnswer":{"@type":"Answer","text":"Not by itself. Photos on the disk don't slow anything down while nobody opens them. It helps only if the disk was almost full before. The same goes for videos, documents and games you don't play."}},{"@type":"Question","name":"Does emptying the Trash speed up a Mac?","acceptedAnswer":{"@type":"Answer","text":"Only if the disk is almost full and the Trash holds the gigabytes you're missing. Files in the Trash take space, but they don't keep the Mac busy."}},{"@type":"Question","name":"Does restarting a Mac make it faster?","acceptedAnswer":{"@type":"Answer","text":"It can, when a program got stuck, and it costs nothing to try. But every app starts more slowly the first time after it. With its memory emptied, our test Mac needed 23.2 seconds to open seven apps, and 10.4 when they had been open before."}}]}</script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
+    <h1>Does freeing up space make a <span class="ac">Mac faster?</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#test">What happened when we filled the disk?</a><a href="#caches">Does clearing caches make it faster?</a><a href="#instead">What do I do if my Mac is slow and has room?</a><a href="#howmuch">How much do I have to free?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Only if the disk is almost full. We timed the same jobs on a test Mac with 100 GB free and with less and less, down to 2 GB. Apps opened just as fast every time. Saving a big file and searching a folder took about twice as long, but only with 2 GB left. With 3 GB or more, we saw no difference. So if your Mac is slow and has room, look at its memory first.</p></div>
+    <dl class="gfacts"><div><dt>3 GB free or more</dt><dd>No difference in our test</dd></div><div><dt>2 GB free</dt><dd>Saving and searching took about twice as long</dd></div><div><dt>Opening apps</dt><dd>The same with 100 GB and with 2 GB</dd></div><div><dt>Slow with room to spare?</dt><dd><a href="#instead">Look at memory first</a></dd></div></dl>
+
+<h2 id="test">What happened when we filled the disk?</h2>
+<p>Nothing, for a long time. We took a test Mac with 100 GB free, took its space away step by step, and timed the same jobs again:</p>
+<div class="gtable"><table>
+<caption>13 rounds in mixed order on December 28, 2026, on a rented M1 with 7 GB of memory and macOS 26.7.3. Where we did more than one round, this is the middle value.</caption>
+<thead><tr><th>Free space</th><th class="num">Rounds</th><th class="num">Save a 1 GB file</th><th class="num">Search 12,829 small files</th><th class="num">Open five Apple apps</th></tr></thead>
+<tbody>
+<tr><th data-th="Free space">About 100 GB</th><td data-th="Rounds" class="num">4</td><td data-th="Save a 1 GB file" class="num">1.4 s</td><td data-th="Search 12,829 small files" class="num">5.5 s</td><td data-th="Open five Apple apps" class="num">18.3 s</td></tr>
+<tr><th data-th="Free space">40 GB</th><td data-th="Rounds" class="num">2</td><td data-th="Save a 1 GB file" class="num">1.4 s</td><td data-th="Search 12,829 small files" class="num">6.0 s</td><td data-th="Open five Apple apps" class="num">20.2 s</td></tr>
+<tr><th data-th="Free space">10 GB</th><td data-th="Rounds" class="num">2</td><td data-th="Save a 1 GB file" class="num">1.6 s</td><td data-th="Search 12,829 small files" class="num">4.7 s</td><td data-th="Open five Apple apps" class="num">21.4 s</td></tr>
+<tr><th data-th="Free space">5 GB</th><td data-th="Rounds" class="num">2</td><td data-th="Save a 1 GB file" class="num">1.7 s</td><td data-th="Search 12,829 small files" class="num">5.5 s</td><td data-th="Open five Apple apps" class="num">18.3 s</td></tr>
+<tr><th data-th="Free space">3 GB</th><td data-th="Rounds" class="num">1</td><td data-th="Save a 1 GB file" class="num">1.4 s</td><td data-th="Search 12,829 small files" class="num">6.6 s</td><td data-th="Open five Apple apps" class="num">17.9 s</td></tr>
+<tr><th data-th="Free space">2 GB</th><td data-th="Rounds" class="num">2</td><td data-th="Save a 1 GB file" class="num"><b>3.2 s</b></td><td data-th="Search 12,829 small files" class="num"><b>11.6 s</b></td><td data-th="Open five Apple apps" class="num">18.0 s</td></tr>
+</tbody>
+</table></div>
+<p>The ups and downs from 100 to 3 GB are chance. Four rounds with 100 GB free differed from each other about as much. The last row isn't: both rounds with 2 GB left were slower at saving and searching than all the other eleven. The apps didn't care even then.</p>
+<p>We also copied a folder, unpacked an archive, deleted thousands of files and built a small program. None of that showed a clear pattern.</p>
+<p>Two things this test can't tell you. The Mac was a virtual one in a data center, and its space was only blocked, not filled with files. A real disk that has been full for months can write big files more slowly, because <a href="https://eclecticlight.co/2025/03/17/why-ssds-slow-down-and-how-to-avoid-it/">it uses empty space as a fast buffer</a>. And we didn't run out of memory and space at the same time. That's the worst case, because macOS puts what doesn't fit in memory on the disk.</p>
+
+<h2 id="caches">Does clearing caches make it faster?</h2>
+<p>No. We deleted the caches in the Library folder, emptied the memory and opened seven Apple apps. That took 22.6 seconds. With the caches in place it was 23.2. That difference is chance, too.</p>
+<p>Something else mattered far more. The same seven apps needed only 10.4 seconds when they had been open shortly before, because macOS still had them in memory. So a button that "frees memory" makes the next start of your apps slower, not faster.</p>
+<p>What we couldn't test is the web. After you clear a browser's cache, pages have to load their pictures again. Here's <a href="/guides/is-it-safe-to-delete-caches-on-mac">what else caches are for</a>.</p>
+
+<h2 id="instead">What do I do if my Mac is slow and has room?</h2>
+<p>Look at what it's doing right now. Open <b>Activity Monitor</b> with Spotlight and go through these in order:</p>
+<ol>
+<li>Click <b>Memory</b>. Is the graph called Memory Pressure at the bottom yellow or red? Then your apps need more memory than the Mac has. Click the heading <b>Memory</b> to sort by it, and quit the biggest thing you don't need. It's often a browser with many tabs.</li>
+<li>Click <b>CPU</b> and sort by <b>% CPU</b>. If one app stays near the top all the time while you aren't using it, quit it and open it again.</li>
+<li>Did you just update macOS, or copy a lot of files? Then the Mac is making its search list again, or <a href="/guides/what-is-mediaanalysisd-mac">looking through your photos</a>. Leave it plugged in overnight.</li>
+<li>Open <b>System Settings › General › Login Items &amp; Extensions</b>. Remove what doesn't need to start with the Mac.</li>
+<li>Are there thousands of files on your desktop? <a href="/guides/clean-up-messy-desktop-mac#slow">That takes hundreds of megabytes of memory</a>. One folder fixes it.</li>
+<li>Restart, if you haven't for weeks. It ends whatever got stuck.</li>
+</ol>
+<p>Apple has <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">a short list of its own</a>. Too little free space is on it as well, but without a number. And here's <a href="/guides/mac-maintenance-checklist">what's worth doing while the Mac still runs well</a>.</p>
+
+<h2 id="howmuch">How much do I have to free?</h2>
+<p>For speed, a few gigabytes were enough in our test. Keep more than that anyway. An update of macOS needs far more, and so can an app that saves a big project. Here's <a href="/guides/how-much-free-space-should-a-mac-have">how much to keep free, and for what</a>.</p>
+<p>We make Kipple, an app that shows what fills a Mac. If your disk is almost full, it helps you find the big things. If it isn't, neither Kipple nor any other cleaner will make your Mac faster. That's what these numbers say, and we'd rather tell you before you pay for one.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Will deleting photos make my Mac faster?</summary><p>Not by itself. Photos on the disk don't slow anything down while nobody opens them. It helps only if the disk was almost full before. The same goes for videos, documents and games you don't play.</p></details>
+      <details><summary>Does emptying the Trash speed up a Mac?</summary><p>Only if the disk is almost full and the Trash holds the gigabytes you're missing. Files in the Trash take space, but they don't keep the Mac busy.</p></details>
+      <details><summary>Does restarting a Mac make it faster?</summary><p>It can, when a program got stuck, and it costs nothing to try. But every app starts more slowly the first time after it. With its memory emptied, our test Mac needed 23.2 seconds to open seven apps, and 10.4 when they had been open before.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 28, 2026, we ran both tests on rented test Macs with an M1, 7 GB of memory and macOS 26.7.3. Those are virtual Macs in a data center. The memory was emptied before each timed job, except where we say so. The space was blocked with one big empty file. For the caches, the numbers are the middle of four rounds. We didn't test websites, games or a Mac that runs out of memory. What Apple recommends for a slow Mac was read on December 29. We make Kipple, version 0.9.5, which finds big files and doesn't promise speed. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Down to the last few gigabytes?</b><p>Kipple shows what fills your Mac, biggest first, with what each thing is and what happens if you delete it. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/how-much-free-space-should-a-mac-have"><b>How much free space should a Mac have?</b><span>One number for every disk size, what the room is used for, and why the 10 and 20 percent rules don't fit a Mac of today.</span></a>
+      <a class="gcard" href="/guides/do-you-need-a-mac-cleaner"><b>Do you need a Mac cleaner?</b><span>Most Macs don't. When one helps, what a well-known one once deleted by mistake, and five checks to run before you let any of them near your files.</span></a>
+      <a class="gcard" href="/guides/clean-up-messy-desktop-mac"><b>How do I clean up a messy desktop on my Mac?</b><span>An empty desktop in a minute without losing a file, what Stacks do and don't do, and what 300 and 3,000 files cost a Mac, measured.</span></a>
+      <a class="gcard" href="/guides/is-it-safe-to-delete-caches-on-mac"><b>Is it safe to delete caches on a Mac?</b><span>Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

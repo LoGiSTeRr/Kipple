@@ -1,0 +1,105 @@
+<!--
+{
+  "title": "Can I Delete Intel Apps on My Mac? What macOS 28 Stops",
+  "h1": "Can I delete <span class=\"ac\">Intel apps</span> on my Mac?",
+  "description": "Yes, if you don't use them. If you do, they work until macOS 28. Where your Mac lists them, what to save first, and what about games and printers.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 25,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Yes, the ones you don't use. On macOS 27 you'll find them in System Settings › General › About, behind the Details button next to Intel-based Apps. The ones you still need can stay: they work on macOS 27, and stop with macOS 28, except for certain old games. Before you delete an app that made files for you, open those files once more and save them in a format another app can read.",
+  "facts": [
+    ["They work until", "macOS 27. Not on macOS 28"],
+    ["The list", "System Settings › General › About › Intel-based Apps"],
+    ["Marked Universal", "Not affected. Keep it"],
+    ["Save first", "Files only that app can open"]
+  ],
+  "card": "Your Mac keeps a list of the apps that macOS 28 will stop. Which ones to delete, update or keep, and what to save while they still open.",
+  "faq": [
+    { "q": "When does macOS 28 come out?", "a": "Apple hasn't named a day. New versions of macOS usually come in the fall, and macOS 27 came in September 2026. Nobody has to install macOS 28 at once, either. Your Intel apps work for as long as you stay on macOS 27." },
+    { "q": "Do I have to replace apps marked Universal?", "a": "No. Universal means that the app has code for both kinds of Mac, so it runs without Apple's translator. <a href=\"#universal\">The Intel half does cost space</a>, but that's all. The only thing to check is an old plug-in inside it. That can still be made for Intel only." },
+    { "q": "My Mac has an Intel processor. Is this about me?", "a": "No. Intel apps are at home on your Mac, and nothing about them changes. For you it's the other way round: <a href=\"https://developer.apple.com/documentation/macos-release-notes/macos-26_4-release-notes\">macOS 26 is the last version for Intel Macs</a>, and in time new apps will leave the Intel part out." },
+    { "q": "Can I delete Rosetta as well?", "a": "Leave it. Apple's page explains how to install Rosetta, but not how to remove it. It works in the background, and macOS 28 still uses a part of it for old games." }
+  ],
+  "related": ["which-apps-can-i-delete-on-mac", "find-leftovers-of-deleted-mac-apps", "virtual-machine-taking-up-space-mac", "steam-games-taking-up-space-mac"],
+  "checked": "On December 29, 2026, we read Apple's page about Intel-based apps, from September 21, 2026, and Apple's release notes for macOS 26.4, 27 and 27.3. The names of the buttons are from there. The way out with a virtual machine is from The Eclectic Light Company. We haven't tried macOS 28, because nobody outside Apple can. How much Intel code is in 20 apps, we measured on a test Mac with macOS 27.0.1. The apps came with that Mac or from Homebrew. What we say about Kipple comes from its code.",
+  "cta": { "h": "Which apps do you never open?", "p": "Kipple lists the apps you haven't opened for six months, with their size. And it explains the big folders around them. Looking is free." }
+}
+-->
+<h2 id="find">Which of my apps are made for Intel?</h2>
+<p>Your Mac can tell you, if it has an Apple chip and macOS 27:</p>
+<ol>
+<li>Open <b>System Settings › General › About</b>.</li>
+<li>In the macOS section, click <b>Details</b> next to <b>Intel-based Apps</b>. If you see no such line, your macOS is older.</li>
+<li>Point at a name and click the <b>More Info</b> button. It offers <b>Show App in Finder</b> and <b>Move to Trash</b>.</li>
+</ol>
+<p>Apple says the list has <a href="https://support.apple.com/en-us/102527">apps you used recently, or that are in the usual places</a>. So an app in a folder of your own can be missing. Old plug-ins can be missing too, although macOS 27.3 now <a href="https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes">lists the ones for audio and for printing</a>.</p>
+<p><b>To check a single app,</b> click it once in Finder and press <kbd>⌘</kbd> <kbd>I</kbd>. This works before macOS 27 as well. Look at the line <b>Kind</b>:</p>
+<ul>
+<li><b>Application (Intel):</b> this is one of them.</li>
+<li><b>Application (Universal)</b> or <b>Application (Apple silicon):</b> it's fine, and macOS 28 changes nothing for it.</li>
+</ul>
+
+<h2 id="decide">Which ones can I delete?</h2>
+<p>Go through the list and find the line that fits:</p>
+<div class="gtable"><table>
+<thead><tr><th>The app</th><th>Verdict</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th>You haven't opened it for a year</th><td><span class="v v-safe">Delete</span></td><td>Check first if it <a href="#save">made files that only it can open</a></td></tr>
+<tr><th>You use it, and there's a newer version</th><td><span class="v v-care">Replace</span></td><td>Look in the App Store or on the maker's website for "Universal" or "Apple silicon". Install that over the old one, and your settings usually stay</td></tr>
+<tr><th>You use it, and there's no newer version</th><td><span class="v v-keep">Keep</span></td><td>It works on macOS 27. Look for another app before you install macOS 28, and move your work while both still open</td></tr>
+<tr><th>An old game</th><td><span class="v v-keep">Keep</span></td><td>Apple keeps a part of Rosetta for <a href="https://support.apple.com/en-us/102527">certain older games that nobody updates anymore</a>. We found no list of which</td></tr>
+<tr><th>The driver of a printer or scanner</th><td><span class="v v-care">Your call</span></td><td>Since macOS 27.3 your Mac tells you when you print with such a driver. Apple's advice is <a href="https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes">to use AirPrint</a>, which most printers have built in. Add the printer that way, print a page, then remove the driver</td></tr>
+<tr><th>A plug-in for music or video</th><td><span class="v v-care">Your call</span></td><td>Ask its maker for a new version. Your old projects may need exactly this one to sound the same</td></tr>
+<tr><th>A Universal app with "Open using Rosetta" ticked</th><td><span class="v v-keep">Keep</span></td><td>Don't delete the app. Update the old plug-in it needed, then take the tick away in the Info window</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="save">What do I lose when I delete one?</h2>
+<p>The app, but not the documents you made with it. The trouble is that you may have nothing left to open them with. That's easy to solve today and hard after macOS 28, because then the old app won't start anymore, not even for five minutes.</p>
+<ol>
+<li><b>Look for its files.</b> Search in Finder for the ending the app uses, or open the app and look under <b>File › Open Recent</b>.</li>
+<li><b>Export what matters.</b> Text as PDF or Word, tables as CSV, pictures as TIFF or PNG, music as WAV. A library app, such as one for recipes or your books, often has <b>Export</b> in the File menu.</li>
+<li><b>Open the copies in another app.</b> Only then is the old one free to go.</li>
+<li><b>Write down the license key,</b> if you paid for it. Some makers give you the new version for less.</li>
+</ol>
+
+<h2 id="remove">How do I delete them properly?</h2>
+<p>If the app came with an uninstaller, <a href="https://support.apple.com/en-us/102610">use that</a>. This goes above all for drivers and for anything that asked for your password when you installed it. For the others, <b>Move to Trash</b> in the list is enough.</p>
+<p>Then look at what's left. An app's data stays in your Library folder when the app goes, and it can be larger than the app. We deleted 13 apps on a test Mac and found files in 112 places: <a href="/guides/find-leftovers-of-deleted-mac-apps">here's how to find them, and how to tell that they're really leftovers</a>.</p>
+<p>Don't expect a lot of space from old apps alone. A few forgotten ones rarely fill a disk. If yours is full, <a href="/guides/mac-storage-full-but-cant-find-files">look at the biggest row in Storage settings</a> first.</p>
+
+<h2 id="universal">How much Intel code is in my other apps?</h2>
+<p>More than you'd think. A Universal app brings its program twice, once for each kind of Mac. A Mac with an Apple chip normally uses only one of the two. We looked into 20 popular apps on a test Mac, and 12 still had both. Their Intel parts came to 2.2 GB:</p>
+<div class="gtable"><table>
+<caption>Measured on December 29, 2026, on an M1 with macOS 27.0.1</caption>
+<thead><tr><th>App</th><th class="num">The whole app</th><th class="num">For Intel only</th></tr></thead>
+<tbody>
+<tr><th>WhatsApp</th><td class="num">986 MB</td><td class="num"><b>459 MB</b></td></tr>
+<tr><th>Microsoft Edge</th><td class="num">1,005 MB</td><td class="num">407 MB</td></tr>
+<tr><th>Google Chrome</th><td class="num">792 MB</td><td class="num">352 MB</td></tr>
+<tr><th>Telegram</th><td class="num">527 MB</td><td class="num">269 MB</td></tr>
+<tr><th>Firefox</th><td class="num">556 MB</td><td class="num">233 MB</td></tr>
+<tr><th>Obsidian</th><td class="num">559 MB</td><td class="num">231 MB</td></tr>
+<tr><th>IINA</th><td class="num">202 MB</td><td class="num">73 MB</td></tr>
+<tr><th>HandBrake</th><td class="num">135 MB</td><td class="num">71 MB</td></tr>
+<tr><th>Cyberduck</th><td class="num">279 MB</td><td class="num">30 MB</td></tr>
+<tr><th>Discord, Keka, Rectangle</th><td class="num">12 to 38 MB</td><td class="num">4 to 15 MB each</td></tr>
+</tbody>
+</table></div>
+<p>The other eight had none, or less than 1 MB: Audacity, Raycast, Signal, Slack, Spotify, Visual Studio Code, VLC and Zoom.</p>
+<p>Don't take the Intel part out yourself. We haven't tested whether these apps still work without it, and the next update brings a complete app again. If the maker has a separate download for Apple silicon, take that one next time. That's what we had of Slack, Spotify and Visual Studio Code.</p>
+
+<h2 id="stopped">Why did an Intel app stop working on macOS 27 already?</h2>
+<p>Probably because Rosetta is missing. That's Apple's translator for Intel apps, and <a href="https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes">it didn't come back by itself after the update to macOS 27.0</a>. So the app isn't broken, and you don't have to delete it. Open it again. If your Mac asks to install Rosetta, click <b>Install</b>.</p>
+<p>If an app works, but its old plug-ins are gone, there's another reason. macOS 27 also reset the setting <b>Open using Rosetta</b>. Tick it again in the app's Info window, until there's a new version of the plug-in.</p>
+
+<h2 id="need">What if I can't do without one of them?</h2>
+<p>You have two ways, and both cost something:</p>
+<ul>
+<li><b>Stay on macOS 27.</b> Nothing changes for your app. But the day comes when that version gets no more security fixes.</li>
+<li><b>Keep an older macOS in a virtual machine,</b> which is a Mac inside a window. The Eclectic Light Company suggests <a href="https://eclecticlight.co/2026/03/14/how-to-survive-the-loss-of-rosetta/">trying this out now</a>, with the macOS you have today. Plan for tens of gigabytes: here's <a href="/guides/virtual-machine-taking-up-space-mac">what virtual machines take, and how to keep them small</a>.</li>
+</ul>
+<p class="gnote"><b>We make Kipple,</b> a Mac app that shows what fills your disk. It can't tell you which apps are made for Intel, because your Mac already does. It lists the apps you haven't opened for six months, and moves the ones you choose to the Trash, without the data they leave behind. <a href="/help/free-version">Looking is free</a>.</p>
+<p>Do the first step today, even if you delete nothing. Open the list and look for one name you'd miss. If there is one, you have until macOS 28 to find something else.</p>

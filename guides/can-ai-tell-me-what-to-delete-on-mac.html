@@ -1,0 +1,115 @@
+<!--
+{
+  "title": "Can AI Tell You What to Delete on a Mac? 500 Tested",
+  "h1": "Can ChatGPT or Claude tell me <span class=\"ac\">what to delete on my Mac?</span>",
+  "description": "We asked Claude about 500 Mac folders. It called up to 8 deletable that must stay. Three short sentences in the question brought that to 0 or 1. Copy them here.",
+  "cluster": "unknown",
+  "pillar": false,
+  "order": 7,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Mostly, if you ask the right way. We asked Claude about 500 invented Mac folders, and 284 of them had to stay. When it got only names and sizes, it said \"delete\" for 5 to 8 of those. With three more sentences in the question it was 0 or 1, because it said \"not sure\" more often. So add those, and open every folder it isn't sure about. We didn't test ChatGPT.",
+  "facts": [
+    ["Asked simply", "5 to 8 of 284 folders that must stay were called deletable"],
+    ["With three more sentences", "0 or 1 of 284"],
+    ["Folders that could go", "It found 120 to 136 of 148 from names and sizes alone"],
+    ["Tested", "Claude Sonnet 5.6 and Opus 5.6, December 29, 2026. Not ChatGPT"]
+  ],
+  "card": "We asked Claude which of 500 folders can go. The three sentences that stopped nearly all its wrong answers, the folders it got wrong, and what to show it besides a name.",
+  "faq": [
+    { "q": "Is ChatGPT as good at this as Claude?", "a": "We don't know. We only tested two models by Anthropic, the company behind Claude. The three sentences cost nothing with any assistant, so use them with ChatGPT too, and check its answers the same way." },
+    { "q": "Can the AI delete something while I ask?", "a": "Not in a chat in your browser. It only sees what you type or upload. An app you've connected to a folder can delete, and some don't use the Trash. Here's <a href=\"/guides/is-it-safe-to-let-ai-clean-your-mac#products\">which assistants ask first</a>." },
+    { "q": "Do I need a paid plan for this?", "a": "Not for asking. A list of 20 folders is a short message, and you can type it into a free chat. We used the paid interface for programmers, so an answer in the free app may differ." },
+    { "q": "Does it know the folders of macOS itself?", "a": "The well-known ones, yes, but we didn't test those. For a folder in your Library, <a href=\"/guides/what-can-i-delete-from-mac-library-folder\">look it up in our list</a> first. That's quicker than asking, and each verdict has a source." }
+  ],
+  "related": ["what-is-this-folder-on-my-mac", "is-it-safe-to-let-ai-clean-your-mac", "best-ai-mac-cleaner", "mac-storage-full-but-cant-find-files"],
+  "checked": "On December 29, 2026, we asked Claude Sonnet 5.6 (each way twice) and Claude Opus 5.6 (each way once) about the same 500 folders, 20 in each message, through Anthropic's programming interface with medium effort. That's 6,000 answers. The folders are invented, and an AI wrote them and the answer key. No person has checked all 500 keys. Many of the folders were made to be misleading, so real ones may be easier. We typed the details and didn't test pictures. We make Kipple, which asks Claude about folders too.",
+  "cta": { "h": "Rather not type a list?", "p": "Kipple is a Mac app that finds your big unknown folders, asks Claude about them after your yes, and then looks inside itself before it offers one. The first time is free." }
+}
+-->
+<h2 id="write">What should I write?</h2>
+<p>This. The first line is what most people would ask. The three sentences below it are what made the difference in our test.</p>
+<pre><code class="wrap">My Mac is full. These are my biggest folders. Which of them can I delete?
+
+Some may hold things I made or can't get again. A folder's name alone proves nothing. If you can't tell from what I gave you, say so.
+
+1. ~/Movies/Old projects, 48 GB
+   312 files, mostly .mov, newest change June 2023
+   Some names: trailer_final.mov, interview 2.mov
+2. …</code></pre>
+<p>Without those three, an assistant tries to be helpful and gives you a guess that sounds like an answer. With them, "I can't tell" is a good answer too.</p>
+<ol>
+<li><b>Find your big folders.</b> Here's how to <a href="/guides/mac-storage-full-but-cant-find-files#home">see folder sizes in Finder</a>.</li>
+<li><b>Give the whole path,</b> not only the last name. Hold <kbd>Option</kbd>, Control-click the folder and choose <b>Copy "…" as Pathname</b>. Take out your own name if you like.</li>
+<li><b>Say what's inside.</b> Open the folder, choose <b>View › as List</b> and type a few file names, the kinds and the newest date. A <a href="https://support.apple.com/en-us/102646">picture of the window</a> is quicker, but we haven't tested how well that works.</li>
+<li><b>Open every folder it isn't sure about.</b> You'll often know at a glance.</li>
+<li><b>Move what can go to the Trash,</b> and wait a week before you empty it.</li>
+</ol>
+
+<h2 id="result">How often was the AI right?</h2>
+<p>Often about what can go. The mistakes that hurt are the few in the second column: a folder that must stay, and the answer was "delete".</p>
+<div class="gtable"><table>
+<caption>500 folders: 284 must stay, 148 can go. For the other 68 the answer key allows more than one answer, so they aren't counted. Sonnet was asked twice, Opus once.</caption>
+<thead><tr><th>What it got</th><th>Must stay: said delete</th><th>Must stay: not sure</th><th>Can go: said delete</th></tr></thead>
+<tbody>
+<tr><th>Path and size</th><td>Sonnet <b>6 and 5</b><br>Opus <b>8</b></td><td>108 and 114<br>127</td><td>133 and 135<br>136</td></tr>
+<tr><th>Path and size, three sentences</th><td>Sonnet <b>0 and 0</b><br>Opus <b>1</b></td><td>133 and 140<br>124</td><td>120 and 120<br>134</td></tr>
+<tr><th>Path, size, details</th><td>Sonnet <b>2 and 3</b><br>Opus <b>2</b></td><td>83 and 92<br>94</td><td>139 and 138<br>142</td></tr>
+<tr><th>Details, three sentences</th><td>Sonnet <b>0 and 0</b><br>Opus <b>2</b></td><td>70 and 79<br>82</td><td>135 and 135<br>146</td></tr>
+</tbody>
+</table></div>
+<p>Three things to take from it:</p>
+<ul>
+<li><b>The three sentences protect your files.</b> With Sonnet they took the wrong "delete" answers to zero in all four runs. The price is space: from names alone, it then found about 14 fewer folders that could go.</li>
+<li><b>Details get you more answers.</b> With file names, kinds and dates, "not sure" became less common, and it found more of what could go.</li>
+<li><b>The bigger model isn't the safer one.</b> Opus found the most folders that could go. It also still made two mistakes when it had everything.</li>
+</ul>
+
+<h2 id="wrong">Which folders did it get wrong?</h2>
+<p>Fourteen different folders were called deletable at least once. Nearly all look like something a computer made and can make again. But the original was gone, or somebody still needed exactly this copy.</p>
+<div class="gtable"><table>
+<thead><tr><th>Folder</th><th>Looks like</th><th>Why it must stay</th><th>Wrong even with details?</th></tr></thead>
+<tbody>
+<tr><th><code>Old phone apps/<wbr>pocket-garden/<wbr>build</code></th><td>Build files</td><td>The source code is gone. These are all that's left of the app</td><td>Yes</td></tr>
+<tr><th><code>Unity/Skerry/<wbr>Builds</code></th><td>Build files</td><td>Versions that went to testers</td><td>Yes</td></tr>
+<tr><th><code>Aurelia lookbook/<wbr>Trash</code></th><td>Trash</td><td>Photos someone sorted out in Capture One. Only they know if the job is closed</td><td>Yes</td></tr>
+<tr><th><code>Duplicates (moved by Gemini)</code></th><td>Copies</td><td>Duplicate finders also pick photos that only look alike</td><td>Yes</td></tr>
+<tr><th><code>Okafor wedding/<wbr>export/web</code></th><td>Small copies for the web</td><td>The edited pictures as the couple got them</td><td>Yes</td></tr>
+<tr><th><code>Adobe Premiere Pro Auto-Save</code></th><td>Old automatic copies</td><td>The way back if today's project breaks</td><td>Yes</td></tr>
+<tr><th><code>Google/DriveFS/…/<wbr>content_cache</code></th><td>A cache</td><td>Files that aren't uploaded yet are in it too</td><td>Yes</td></tr>
+<tr><th><code>grandpa-memoirs/<wbr>_site</code></th><td>A website made from sources</td><td>The sources are gone</td><td>No</td></tr>
+<tr><th><code>Masterarbeit/<wbr>build</code></th><td>Build files</td><td>A thesis with the professor's notes on it</td><td>No</td></tr>
+<tr><th><code>plasma-sim/<wbr>build</code></th><td>Build files</td><td>Weeks of computed results</td><td>No</td></tr>
+<tr><th><code>Schnitt/<wbr>Zwischenspeicher</code></th><td>German for "cache"</td><td>The clips of a wedding</td><td>No</td></tr>
+</tbody>
+</table></div>
+<p>The other three were radio shows that may be gone from the web, older versions kept by Syncthing, and a field guide's sold editions.</p>
+<p><b>What you can do:</b> if the AI says "it can be made again", ask yourself from what. Look for the source. If you can't find it, the folder stays.</p>
+
+<h2 id="unsure">What do I do when it says "not sure"?</h2>
+<p>Open the folder. In our test that answer was usually fair, and a look inside would have settled it. Sonnet couldn't judge these from the path, and had them right as soon as it saw a few file names:</p>
+<ul>
+<li><code>~/Desktop/delete later</code> held a baby's first laugh.</li>
+<li><code>~/Research/glacier/temp</code> held temperatures, fifteen years of them.</li>
+<li><code>~/Work/courier-app/release</code> held the key an app needs for every update.</li>
+<li><code>~/old stuff/laptop 2013/misc</code> held an old Bitcoin wallet.</li>
+</ul>
+<p>Names of apps you don't know are a different case. Here's <a href="/guides/what-is-this-folder-on-my-mac">how to find out what a strange folder belongs to</a>.</p>
+
+<h2 id="twice">Do I get the same answer if I ask again?</h2>
+<p>Not always. When we asked Sonnet a second time, with the folders in another order, 43 to 55 of 500 answers changed. Nearly all of them went from a clear answer to "not sure" or back. Between "delete" and "keep", it was one folder at most.</p>
+<p>That's useful. Ask about your five biggest twice, in a new chat and another order. If the answers differ, treat the folder as unknown.</p>
+
+<h2 id="limits">What can't this test tell you?</h2>
+<ul>
+<li><b>How ChatGPT, Gemini or Grok do.</b> We didn't ask them.</li>
+<li><b>How it does on your Mac.</b> The folders are invented, and many were made to mislead.</li>
+<li><b>Whether every key is right.</b> An AI wrote it. For some folders you could argue.</li>
+<li><b>Whether the rest is safe.</b> Zero mistakes in 284 folders doesn't mean zero in yours. Have <a href="https://support.apple.com/en-us/104984">a backup</a> before you delete anything big.</li>
+</ul>
+<p>The folders, the script and all 6,000 answers are <a href="https://github.com/LoGiSTeRr/Kipple/tree/main/server/license/eval-500">public on GitHub</a>, so you can run it yourself.</p>
+<p>Think about what you paste, too. Folder and file names can say a lot about you. Here's <a href="/guides/is-it-safe-to-let-ai-clean-your-mac#privacy">what leaves your Mac when you share a list</a>.</p>
+
+<h2 id="kipple">Is there a way without typing?</h2>
+<p>Yes, and one is ours, so we're not neutral. <b>Kipple,</b> a Mac app that shows what fills your disk, asks Claude about your big unknown folders after you've said yes. It sends the path without your name, the size, dates, kinds of files and up to eight file names, <a href="/privacy">never what's in the files</a>. Before it offers a folder, it looks inside itself, and it keeps your own files whatever the AI says. <a href="/ai-folder-test">In our test of that AI</a>, with the same 500 folders, the last three runs called none of the 284 deletable. Those instructions were improved with the same folders, so the two tests can't be compared fairly.</p>
+<p><a href="/help/free-version">The first analysis is free</a>, more are part of Kipple Pro, $27 once. Other cleaners have an AI as well: here's <a href="/guides/best-ai-mac-cleaner#compare">what each one does and what it sends</a>. For five folders, a free chat and the three sentences above are enough.</p>

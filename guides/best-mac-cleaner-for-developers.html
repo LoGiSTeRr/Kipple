@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 8,
   "published": "2026-12-28",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "answer": "If you work with several languages: ClearDisk. It's free and open source, knows 79 cache folders and uses the Trash. Only Xcode? DevCleaner. Only node_modules? npkill. Rather stay in the Terminal? Mole's free mo command. DevCleaner, npkill and mo delete for good, so read the list before you press Return. Kipple, which we make, is the right one if the rest of your Mac is full too: it explains Xcode's files and iPhone backups in one list, for $27 once.",
   "facts": [
     ["Many languages, with a window", "ClearDisk, free"],
@@ -33,7 +33,7 @@
 <li><b>iOS and nothing else:</b> <a href="https://apps.apple.com/us/app/devcleaner-for-xcode/id1388020431">DevCleaner</a>, from the App Store. You see iOS versions, archives and builds one by one. By default it ticks old device files but keeps the newest of each system.</li>
 <li><b>Forty old JavaScript projects:</b> <a href="https://github.com/voidcosmos/npkill">npkill</a>. Nothing to install, <code>npx npkill</code> is enough. It lists every <code>node_modules</code> with its size and when you last worked there.</li>
 <li><b>One command for everything:</b> <a href="https://github.com/tw93/Mole">Mole</a>. <code>mo clean</code> takes caches, <code>mo purge</code> takes build folders. Both have <code>--dry-run</code>, and both delete at once. If you'd rather have the Trash in between, there are <a href="/guides/mole-alternatives-mac#terminal">other commands that use it</a>.</li>
-<li><b>Claude Code, Codex and Cursor ate the disk:</b> <a href="https://apps.apple.com/us/app/untainted-dev-ai-cleaner/id6760978925">Untainted</a>. It keeps caches, sessions and models apart, so you don't lose a chat to win 200 MB.</li>
+<li><b>Claude Code, Codex and Cursor ate the disk:</b> <a href="https://apps.apple.com/us/app/untainted-dev-ai-cleaner/id6760978925">Untainted</a>. It keeps caches, sessions and models apart, so you don't lose a chat to win 200 MB. Or do it by hand: <a href="/guides/cursor-codex-claude-code-storage-mac">the three tools have commands of their own</a>.</li>
 </ul>
 
 <h2 id="compare">What does each tool clear, and what does it leave?</h2>
@@ -47,7 +47,7 @@
 <tr><th>Mole's mo 1.78.0 <small>macOS 12</small></th><td>Package caches, DerivedData, simulator caches, app caches. Build folders with <code>mo purge</code></td><td>In our test: archives, DeviceSupport, AI models, JetBrains, Playwright's browsers. It names unused iOS versions, but leaves them</td><td><b>Gone for good</b>, the Trash gets emptied too</td><td>Free, open source</td></tr>
 <tr><th>CleanMyMac CLI 1.0.0 beta <small>macOS 11</small></th><td>18 dev tools from Homebrew to Docker, Xcode's files, AI tools. Build folders with <code>purge</code></td><td>Its docs don't mention simulators</td><td>Its docs don't say. Plan for "gone"</td><td>No price named during the beta</td></tr>
 <tr><th>Untainted 1.3.4 <small>macOS 15</small></th><td>AI tools and models, package caches, build folders, Xcode</td><td>Shows simulators and Docker's disk, but doesn't offer them</td><td>To the Trash</td><td>Free. $4.99 once for schedules</td></tr>
-<tr><th>Kipple 0.9.3, ours <small>macOS 14</small></th><td>Xcode with old iOS versions, package caches, build folders, JetBrains, Android images, AI models. Runs Docker's cleanup</td><td>Go modules, uv and pnpm stores: explained only. No Terminal version</td><td>To the Trash. iOS versions and Docker leftovers can only go for good</td><td>Looking is free, cleaning $27 once</td></tr>
+<tr><th>Kipple 0.9.5, ours <small>macOS 14</small></th><td>Xcode with old iOS versions, package caches, build folders, JetBrains, Android images, AI models. Runs Docker's cleanup</td><td>Go modules, uv and pnpm stores: explained only. No Terminal version</td><td>To the Trash. iOS versions and Docker leftovers can only go for good</td><td>Looking is free, cleaning $27 once</td></tr>
 </tbody>
 </table></div>
 
@@ -67,5 +67,5 @@
 <p>The dry run matched the real run in our test, with one exception: Homebrew's cleanup wasn't announced. More about the test is in <a href="/guides/is-mole-safe-on-mac#test">what Mole deleted and what it left</a>.</p>
 
 <h2 id="kipple">When would a developer pay for Kipple?</h2>
-<p>For developer junk alone: don't. The free tools above clear it just as well, and ClearDisk knows more languages. <b>Kipple, a Mac app that explains what fills your disk,</b> earns its $27 when the rest of the Mac is full too. It puts Xcode next to your iPhone backups, video caches, chat apps and leftovers, and tells you for each what it costs to get back.</p>
-<p>Two things in it may matter to you. It removes old iOS versions through Xcode's own command, where Mole names the unused ones and gives you the line to paste. And it can ask an AI about big folders with names like <code>bundle-3f9c</code> that no list knows. AI analysis is part of Kipple Pro. It sends the folder's path, size, file types and a few names to Anthropic's Claude, <a href="/privacy">never what's in your files</a>. If your folder names are already a trade secret, leave it off. It's off to begin with.</p>
+<p>For developer junk alone: don't. The free tools above clear it just as well, and ClearDisk knows more languages. <b>Kipple, a Mac app that explains what fills your disk,</b> earns its <a href="/help/price-and-license">$27</a> when the rest of the Mac is full too. It puts Xcode next to your iPhone backups, video caches, chat apps and leftovers, and tells you for each what it costs to get back.</p>
+<p>Two things in it may matter to you. It removes old iOS versions through Xcode's own command, where Mole names the unused ones and gives you the line to paste. And it can ask an AI about big folders with names like <code>bundle-3f9c</code> that no list knows. The first AI analysis is <a href="/help/free-version">free</a>, more are part of Kipple Pro. It sends the folder's path, size, file types and a few names to Anthropic's Claude, <a href="/privacy">never what's in your files</a>. If your folder names are already a trade secret, leave it off. It's off to begin with.</p>

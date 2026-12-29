@@ -9,7 +9,7 @@ name: Early DMG
 #   2. A commit with [publish] in its message publishes exactly that DMG as the release `early-<version>`: the site's
 #      Download button (releases/latest/download/Kipple.dmg) then serves it. The signed v1.0.0 takes its place by itself.
 #   3. Then tell the people who have the version before it: `node scripts/make-appcast.mjs --link` writes
-#      site/appcast.xml (README › Early versions), and Kipple shows them there's a new one.
+#      site/appcast.xml (docs/development.md › Early versions), and Kipple shows them there's a new one.
 on:
   push:
     branches: [early-dmg]
@@ -18,8 +18,8 @@ permissions:
   contents: write
 
 env:
-  VERSION: "0.9.4"
-  BUILD_NUMBER: "904"
+  VERSION: "0.9.5"
+  BUILD_NUMBER: "905"
 
 jobs:
   build:

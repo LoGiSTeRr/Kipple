@@ -1,0 +1,109 @@
+<!--
+{
+  "title": "Outlook Taking Up Too Much Space on Your Mac?",
+  "h1": "Why is <span class=\"ac\">Outlook</span> taking up so much space on my Mac?",
+  "description": "Outlook keeps your mail on the Mac, sometimes twice since the new Outlook. What is only a copy, what exists nowhere else, and how to make it smaller safely.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 20,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Because Outlook keeps your mail on the Mac too, in a folder called UBF8T346G9.Office. Since the switch to the new Outlook, it can be there twice. Mail that's on the server can go from the Mac and comes back. Folders under On My Computer and mail from old POP accounts may exist nowhere else, so check those first. Then let Outlook keep fewer days, or set it up fresh. Word and Excel are big too, but don't grow like this.",
+  "facts": [
+    ["Outlook's mail", "<code>~/Library/Group Containers/<wbr>UBF8T346G9.Office/Outlook</code>"],
+    ["Comes back from the server?", "Mail from Microsoft 365, Exchange, Outlook.com, Gmail and iCloud"],
+    ["Only on this Mac", "On My Computer folders, .olm and .pst files, often POP mail"],
+    ["The five Office apps", "5.5 GB in the App Store, more once they're installed"]
+  ],
+  "card": "Outlook can keep your mail on the Mac twice. What's only a copy, what exists nowhere else, and how to shrink it without losing any.",
+  "faq": [
+    { "q": "Can I move Outlook's folder to an external disk?", "a": "Microsoft says <a href=\"https://learn.microsoft.com/en-us/troubleshoot/outlook/installation/outlook-for-mac-is-a-locally-cached-email-client\">a profile on an external or network disk isn't supported</a>. Outlook writes to it all the time, and a cable that slips out can damage it. An .olm archive is different: that's a single file, and you can keep it on any disk." },
+    { "q": "My old emails disappeared after an update. Are they gone?", "a": "Probably not. Since October 2025 the new Outlook keeps only the last 60 days on the Mac unless you change it, and people have <a href=\"https://learn.microsoft.com/en-us/answers/questions/5610287/how-do-i-get-new-outlook-for-mac-16-102-3-to-synch\">missed their older mail</a> because of it. Sign in to your mail in a browser and look there. In Outlook's settings you can choose up to 180 days, and folders to keep in full." },
+    { "q": "I deleted Outlook. Can its folder go?", "a": "Yes, if you also stopped using Word, Excel and PowerPoint, nothing under On My Computer was yours to keep, and you've copied out the templates you made in Word. Without Outlook you can't look inside anymore, so check before you delete the app. If you still use Word, move only the folder <code>Outlook</code> inside <code>UBF8T346G9.Office</code> to the Trash, and leave the rest." }
+  ],
+  "related": ["mac-mail-taking-up-space", "can-i-delete-group-containers-mac", "clear-slack-teams-discord-spotify-cache-mac", "onedrive-google-drive-dropbox-mac-storage"],
+  "checked": "On December 29, 2026, we read Microsoft's support pages for Outlook and Office on the Mac and searched its release notes back to January 2024. The limit of 60 to 180 days is from those notes. Microsoft doesn't say where in Outlook's settings it is, so we don't either. What the switch to the new Outlook does to your disk comes from answers on Microsoft's forum and Apple's, and the sizes are what single owners reported. Starting fresh follows an accepted answer of 2022 on Microsoft's forum. App sizes are from Apple's store on the same day. Our test Macs have no Outlook account and no Office, so we haven't tried any of these steps ourselves.",
+  "cta": { "h": "See what else is big", "p": "Kipple doesn't look into Outlook's mail and never touches it. It shows you, with sizes, what else fills your disk and explains each thing in plain words, so you know whether Outlook is the real problem. Looking is free." }
+}
+-->
+<h2 id="where">Where does Outlook keep its mail, and how big is it?</h2>
+<p>In your hidden Library folder, inside a folder that all Office apps share. Storage settings doesn't name it. Look yourself:</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>~/Library/Group Containers/UBF8T346G9.Office</code>.</li>
+<li>Click the folder <code>Outlook</code> and press <kbd>Command</kbd> <kbd>I</kbd>. Give the size a minute.</li>
+</ol>
+<p>Inside is <code>Outlook 15 Profiles</code>. That's still <a href="https://learn.microsoft.com/en-us/troubleshoot/outlook/installation/outlook-for-mac-is-a-locally-cached-email-client">the name of the place for your mail</a>, even in the newest version. Owners have reported <a href="https://learn.microsoft.com/en-us/answers/questions/4595244/can-i-limit-the-period-of-offline-saved-mails-on-o">16 GB</a>, <a href="https://learn.microsoft.com/en-us/answers/questions/4551331/ubf8t346g9-office">54 GB</a> and even <a href="https://techcommunity.microsoft.com/discussions/outlookgeneral/ubf8t346g9-office---this-file-size-is-180gb-and-how-to-reduce/4376071">180 GB</a>. If yours is 2 GB, Outlook isn't your problem. Look at <a href="/guides/mac-storage-full-but-cant-find-files">the other places Finder doesn't show</a> instead.</p>
+
+<h2 id="only">What's a copy, and what exists only on this Mac?</h2>
+<p>It depends on the kind of account. In Outlook, choose <b>Tools › Accounts</b> and click yours: the kind is written there. Do this before you delete anything.</p>
+<div class="gtable"><table>
+<thead><tr><th>What</th><th>Also on a server?</th><th>What that means</th></tr></thead>
+<tbody>
+<tr><th>Everything in a Microsoft 365, Exchange or Outlook.com account</th><td><a href="https://support.microsoft.com/en-us/outlook/about-on-my-computer-folders-in-outlook-for-mac">Yes, except contact groups</a> you made in Outlook</td><td><span class="v v-safe">Safe</span> to remove from the Mac. It downloads again</td></tr>
+<tr><th>Mail in an IMAP account, such as Gmail or iCloud</th><td>Yes</td><td><span class="v v-safe">Safe</span> to remove from the Mac. Contacts and events you made in Outlook for that account <a href="https://support.microsoft.com/en-us/outlook/about-on-my-computer-folders-in-outlook-for-mac">aren't on the server</a></td></tr>
+<tr><th>Mail in a POP account</th><td>Often not. Look at your mail in a browser</td><td><span class="v v-care">Your call</span> Outlook puts it <a href="https://support.microsoft.com/en-us/outlook/about-on-my-computer-folders-in-outlook-for-mac">under On My Computer</a>, and this Mac may have the only copy</td></tr>
+<tr><th>Folders under <b>On My Computer</b></th><td><a href="https://support.microsoft.com/en-us/outlook/about-on-my-computer-folders-in-outlook-for-mac">No</a></td><td><span class="v v-keep">Leave it</span> Until you've moved what matters</td></tr>
+<tr><th><code>.olm</code> and <code>.pst</code> files</th><td>No</td><td><span class="v v-care">Your call</span> An archive someone made. It may be the last copy of a deleted mailbox. Once you've <a href="https://learn.microsoft.com/en-us/officeupdates/release-notes-office-for-mac">imported it</a> and checked, it's there twice</td></tr>
+</tbody>
+</table></div>
+<p class="gnote gwarn">You may have On My Computer folders without knowing it. Outlook can hide them. Open <b>Outlook › Settings › General</b> and turn off <b>Hide On My Computer folders</b>. Then look in the sidebar.</p>
+<p>To save one of those folders for good, create a folder in your normal account and move the mail there. If you can see it in the browser afterward, it's on the server.</p>
+
+<h2 id="twice">Is my mail there twice since the new Outlook?</h2>
+<p>That's possible, and worth checking first. The new Outlook doesn't take over the old one's files. It <a href="https://web.archive.org/web/20261116100406/https://discussions.apple.com/thread/255045104">downloads your mail again</a> and leaves the old copy where it is, so that you can switch back. On My Computer folders are <a href="https://learn.microsoft.com/en-us/answers/a/12688219">copied, not moved</a>. Someone from Microsoft's forum team tried it and put it this way: 1 TB of local mail needs another 1 TB.</p>
+<p>The new Outlook may then ask whether to <a href="https://learn.microsoft.com/en-us/answers/a/9261055">delete the data migrated from Legacy Outlook</a>. That's the old copy, and it's the easiest space you'll get back. But check three things before you agree:</p>
+<ul>
+<li><b>Your On My Computer folders are in the new Outlook,</b> with the mail in them. If not, bring them over with <a href="https://techcommunity.microsoft.com/blog/microsoft365insiderblog/local-folders-now-available-in-the-new-outlook-for-mac/4217244"><b>File › Import › On My Computer Data</b></a>. Your disk needs room for both copies while it runs.</li>
+<li><b>You don't need old tasks and notes</b> that were only on the Mac. They <a href="https://techcommunity.microsoft.com/blog/microsoft365insiderblog/local-folders-now-available-in-the-new-outlook-for-mac/4217244">don't come along</a>.</li>
+<li><b>You have a backup.</b> One person agreed and says <a href="https://learn.microsoft.com/en-us/answers/questions/5789350/i-use-outlook-for-mac-and-i-switched-to-new-outloo">their archive files were gone too</a>. It's a single report, but only a backup would have helped.</li>
+</ul>
+<p>Going back isn't much of a plan anymore: since October 2026, the old Outlook <a href="https://support.microsoft.com/en-us/outlook/end-of-support-for-legacy-outlook-for-mac">no longer works with Microsoft 365 mailboxes</a>.</p>
+
+<h2 id="shrink">How do I make Outlook smaller?</h2>
+<p>Let it keep less mail on the Mac. That costs you nothing on the server, unlike deleting.</p>
+<h3>1. Keep fewer days</h3>
+<p>Many pages still say that this can't be done on a Mac. It can, since version 16.102 of October 2025: the new Outlook <a href="https://learn.microsoft.com/en-us/officeupdates/release-notes-office-for-mac">keeps the last 60 days</a> unless you choose otherwise, 180 at most, plus whole folders you pick. Older mail stays on the server. First update Outlook with <b>Help › Check for Updates</b>, or in the App Store if you got it there. Then look in <b>Outlook › Settings</b> for the choice about syncing.</p>
+<h3>2. Empty the deleted mail</h3>
+<p>Deleted mail <a href="https://support.microsoft.com/en-us/outlook/empty-the-deleted-items-folder-in-outlook-for-mac">takes up space until you empty the folder</a>. Control-click <b>Deleted Items</b> or <b>Trash</b> and choose <b>Empty Folder</b>. Do the same with Junk. This is final, on the server too.</p>
+<p>Deleting big old emails helps your mailbox more than your Mac. They go from your phone as well, and the folder on the Mac <a href="https://web.archive.org/web/20261116100406/https://discussions.apple.com/thread/255045104">doesn't always get smaller</a>.</p>
+<h3>3. Start fresh</h3>
+<p>If everything is on the server, this gives back the most: the old copy, the leftovers of deleted mail, all of it. Don't do it if anything under On My Computer matters to you, if you have a POP account, or if you made contacts or events in Outlook for a Gmail or iCloud account.</p>
+<ol>
+<li>Sign in to your mail in a browser. Look for a few old emails you'd miss. If they aren't there, stop.</li>
+<li>Copy your signatures into a document, because <a href="https://exclaimer.com/email-signature-handbook/outlook-signature-location/">they can be in the same folder as your mail</a>. Then quit Outlook.</li>
+<li>In Finder, go to <code>~/Library/Group Containers/UBF8T346G9.Office/Outlook</code> and copy <code>Outlook 15 Profiles</code> to another disk. That copy is your way back.</li>
+<li>In Outlook, choose <b>Tools › Accounts</b>, select the account and choose <a href="https://support.microsoft.com/en-us/outlook/sign-out-of-an-email-account-in-outlook-for-mac"><b>Manage › Remove Account</b></a>. Quit Outlook.</li>
+<li>In Finder, drag the original <a href="https://learn.microsoft.com/en-us/answers/a/8978236"><code>Outlook 15 Profiles</code></a> to the Trash. Only that one.</li>
+<li>Open Outlook and add your account again. Give it time to download.</li>
+<li>Use it for a week. Only then empty the Trash and delete the copy.</li>
+</ol>
+<p>Something missing? Quit Outlook, move the new <code>Outlook 15 Profiles</code> out of the way and put your copy in its place. Take the copy and not the one from the Trash: removing the account may have emptied that one. An adviser in Microsoft's forum <a href="https://learn.microsoft.com/en-us/answers/questions/4551331/ubf8t346g9-office">describes this way back</a> for the old Outlook. We haven't tried it with the new one.</p>
+
+<h2 id="folder">Can I delete UBF8T346G9.Office?</h2>
+<p>Not while you use an Office app. Outlook's mail is in it, and so are <a href="https://support.microsoft.com/en-us/word/create-a-template">templates you made in Word</a>, which no server has. When you're done with Office for good, it's on Microsoft's own list of <a href="https://support.microsoft.com/en-us/office/lifecycle/officeinstall/uninstall-office-for-mac">what to remove</a>. The other folders next to it are explained in <a href="/guides/can-i-delete-group-containers-mac">whose folder is whose in Group Containers</a>.</p>
+
+<h2 id="apps">Why are Word, Excel and PowerPoint so big?</h2>
+<p>Because each one brings everything it needs, even when the next app has the same. That's how <a href="https://forums.macrumors.com/threads/why-are-we-not-complaining-about-app-sizes-anymore.2484862/">one owner found the same 500 MB of fonts in each app</a> in July 2026. Their six Microsoft apps, with Teams, took 10.5 GB. This is what Apple's store showed on December 29:</p>
+<div class="gtable"><table>
+<thead><tr><th>App</th><th class="num">Size in the App Store</th></tr></thead>
+<tbody>
+<tr><th><a href="https://apps.apple.com/us/app/microsoft-word/id462054704?mt=12">Word</a></th><td class="num">1.44 GB</td></tr>
+<tr><th>Outlook</th><td class="num">1.26 GB</td></tr>
+<tr><th>Excel</th><td class="num">1.21 GB</td></tr>
+<tr><th>PowerPoint</th><td class="num">1.15 GB</td></tr>
+<tr><th>OneNote</th><td class="num">0.46 GB</td></tr>
+</tbody>
+<caption>Version 16.118.1. Installed, they can take more.</caption>
+</table></div>
+<p>Never use PowerPoint or OneNote? <a href="/guides/which-apps-can-i-delete-on-mac">Drag that app to the Trash</a>. The others keep working. But don't take fonts or languages out of an app. People who tried it years ago had <a href="https://forums.macrumors.com/threads/office-2016-font-issues.2025593/">apps that no longer started</a>, and the next update brings it all back.</p>
+
+<h2 id="caches">What about Office's caches and its other folders?</h2>
+<p>Small, next to the mail. And one folder that sounds like a cache isn't.</p>
+<ul>
+<li><b>Outlook's cache:</b> quit Outlook, go to <code>~/Library/Containers/com.microsoft.Outlook/Data/Library/Caches</code> and move what's inside to the Trash. Your mail isn't in there.</li>
+<li><b>AutoRecovery:</b> leave it. It's where Word and PowerPoint keep <a href="https://support.microsoft.com/en-us/office/collab-files/recover-files-in-office-for-mac">documents you hadn't saved</a> when they crashed.</li>
+<li><b>Teams</b> has its own folders. Here's <a href="/guides/clear-slack-teams-discord-spotify-cache-mac#teams">how to clear them without losing your backgrounds</a>.</li>
+<li><b>OneDrive</b> counts every file that's really on the Mac. Here's <a href="/guides/onedrive-google-drive-dropbox-mac-storage">how to make them online only</a>.</li>
+</ul>
+<p>Some answers online give you a Terminal command that starts with <code>rm -rf</code> for all this. It deletes at once, without the Trash, and one wrong word takes your mail. You don't need it.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, has no entry for Outlook and won't clean it for you. It's useful for the question before that: whether the space went to Outlook at all, or to something like <a href="/guides/why-is-system-data-so-big-on-mac">the rest of System Data</a>.</p>

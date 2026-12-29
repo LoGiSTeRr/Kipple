@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-25">
-  <meta property="article:modified_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,13 +28,15 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I rename a lot of photos at once on a Mac?","description":"Finder renames hundreds of photos in one go, but its date is today's, not the day you took them. What each way does, and how to keep pairs together.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/batch-rename-photos-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/batch-rename-photos-mac","articleSection":"Organizing files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I rename a lot of photos at once on a Mac?","description":"Finder renames hundreds of photos in one go, but its date is today's, not the day you took them. What each way does, and how to keep pairs together.","datePublished":"2026-12-25","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/batch-rename-photos-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/batch-rename-photos-mac","articleSection":"Organizing files","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I rename a lot of photos at once on a Mac?","item":"https://kippleclean.app/guides/batch-rename-photos-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does renaming change the photo or its date?","acceptedAnswer":{"@type":"Answer","text":"No. The name isn't part of the picture. The day it was taken is stored inside the file and stays the same, and so does the quality."}},{"@type":"Question","name":"What happens if a name is already taken?","acceptedAnswer":{"@type":"Answer","text":"Finder doesn't overwrite anything. It puts a number behind the new name. When we tried it, the photo became IMG_0002 2.HEIC, but its video became IMG_0002.MOV. So check pairs afterwards."}},{"@type":"Question","name":"Which characters can't I use?","acceptedAnswer":{"@type":"Answer","text":"No colon, and no period at the start. Some apps don't like a slash either. For a date, use dashes: 2026-07-14."}},{"@type":"Question","name":"Can I rename photos while they're in Lightroom or Capture One?","acceptedAnswer":{"@type":"Answer","text":"Do it in that program, not in Finder. It remembers each photo by its name and place. After a change from outside, it reports the photo as missing."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +47,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -53,7 +55,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#organize">Organizing files</a></p>
     <h1>How do I <span class="ac">rename a lot of photos</span> at once on a Mac?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -90,10 +92,10 @@
 
 <h2 id="date">Why does Finder write the wrong date?</h2>
 <p>Because <b>Name and Date</b> means the date of today. We gave it four photos taken between July 2023 and March 2025. All four got the minute in which we clicked <b>Rename</b>:</p>
-<pre><code>File 2026-12-24 at 8.36.58 PM.JPG
-File 2026-12-24 at 8.36.58 PM 2.JPG
-File 2026-12-24 at 8.36.58 PM 3.JPG
-File 2026-12-24 at 8.36.58 PM 4.JPG</code></pre>
+<pre class="out"><code>File <span class="opt">2026-12-24</span> at 8.36.58 PM.<wbr>JPG
+File <span class="opt">2026-12-24</span> at 8.36.58 PM 2.<wbr>JPG
+File <span class="opt">2026-12-24</span> at 8.36.58 PM 3.<wbr>JPG
+File <span class="opt">2026-12-24</span> at 8.36.58 PM 4.JPG</code></pre>
 <p>The day a photo was taken is stored inside it, and Finder doesn't look there. The free <a href="https://exiftool.org/">ExifTool</a> does. It has no window, so you need Terminal:</p>
 <ol>
 <li>Install the <a href="https://exiftool.org/install.html">macOS package</a> from its maker's site.</li>
@@ -104,6 +106,8 @@ File 2026-12-24 at 8.36.58 PM 4.JPG</code></pre>
 <li>If the list looks right, do the same again with <code>FileName</code> in place of <code>TestName</code>. Now it renames them.</li>
 </ol>
 <p>Two photos from the same second don't get in each other's way. In our test, the second one got <code>-1</code> at the end and the third one <code>-2</code>. A file without a date inside keeps its old name.</p>
+
+<p>For screenshots there's a better way: <a href="/guides/change-screenshot-name-mac">change the word macOS gives new ones</a>, and it writes the right date itself.</p>
 
 <h2 id="pairs">What about files that belong together?</h2>
 <p>Often one photo is two files. A Live Photo exported in its original format is <a href="https://support.apple.com/guide/photos/export-photos-videos-slideshows-memories-pht6e157c5f/mac">a picture and a short video</a>. Many cameras save a JPEG and a raw file, and Lightroom may add an <code>.xmp</code> file with your edits. What holds them together is the name: <code>IMG_0001.<wbr>HEIC</code> and <code>IMG_0001.<wbr>MOV</code>.</p>
@@ -121,10 +125,10 @@ File 2026-12-24 at 8.36.58 PM 4.JPG</code></pre>
 <p>The photos in your library keep the names they have. If the exported ones should go into folders by year or event, here's <a href="/guides/how-to-organize-files-on-mac#folders">which folders to make</a>.</p>
 
 <h2 id="content">Can the name say what's in the picture?</h2>
-<p>Yes, with an app that looks at the photo. Some do it on your Mac and some on a server, so <a href="/guides/ai-file-organizer-mac">check which one you have</a>. Two examples:</p>
+<p>Yes, with <a href="/guides/best-ai-file-renamer-mac">an app that looks at the photo</a>. Some do it on your Mac and some on a server, so <a href="/guides/ai-file-organizer-mac">check which one you have</a>. Two examples:</p>
 <p><b>Finder on macOS 27</b> can suggest such a name, one photo at a time. You need a Mac with Apple Intelligence, and <b>Suggest File Names</b> switched on in Finder's settings. Six Colors tried it and got <a href="https://sixcolors.com/post/2026/10/get-a-handle-on-finder-file-and-folder-names/">names that were right, but vague</a>.</p>
 <p><b>Kipple</b>, a Mac app that names and sorts messy files, does it for a whole folder. We make it. It writes what the picture shows and when it was taken, like <code>Beach <span class="opt">2026-11-04</span> at 18.22.05.HEIC</code>. If it isn't sure what's in there, it says <code>Photo</code> and the date. It only touches names that say nothing, such as IMG_4021, so "Anna's birthday" stays. The pictures never leave your Mac.</p>
-<p>It has a weak spot too: it names every file by itself. So a Live Photo's picture and video, or a photo and its raw file, end up with different names. For those, <b>Add Text</b> in Finder is the better choice. Seeing the names Kipple suggests is free. Renaming with it is part of Pro, $27 once, and you can undo it.</p>
+<p>It has a weak spot too: it names every file by itself. So a Live Photo's picture and video, or a photo and its raw file, end up with different names. For those, <b>Add Text</b> in Finder is the better choice. Seeing the names Kipple suggests is free, and so are the first 10 files. More is part of Pro, $27 once, and you can undo it.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">
@@ -134,7 +138,7 @@ File 2026-12-24 at 8.36.58 PM 4.JPG</code></pre>
       <details><summary>Can I rename photos while they're in Lightroom or Capture One?</summary><p>Do it in that program, not in Finder. It remembers each photo by its name and place. After a change from outside, it reports the photo as missing.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On December 24 and 25, 2026, we tried these things on test Macs with macOS 27.0.1: numbers, text and dates in Finder, a folder with photos that have a video, a raw file or an <code>.xmp</code> file, Command-Z, and renaming by date with ExifTool 13.68. We didn't run its rehearsal: that step comes from its maker's page. The steps for Photos and the rules for names come from Apple's guides, read on December 25. We didn't test A Better Finder Rename or Suggest File Names. What we say about them comes from the linked pages. Kipple is our own app.</p>
+    <p class="gchecked"><b>How this was checked.</b> On December 24 and 25, 2026, we tried these things on test Macs with macOS 27.0.1: numbers, text and dates in Finder, a folder with photos that have a video, a raw file or an <code>.xmp</code> file, Command-Z, and renaming by date with ExifTool 13.68. We didn't run its rehearsal: that step comes from its maker's page. The steps for Photos and the rules for names come from Apple's guides, read on December 25. We didn't test A Better Finder Rename or Suggest File Names. What we say about them comes from the linked pages. Kipple is our own app. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Names that say what's in the picture</b><p>Kipple turns IMG_4021.HEIC into a name like "Beach 2026-11-04 at 18.22.05", for a whole folder at once. You see every new name before anything changes. Looking is free.</p></div>
@@ -163,7 +167,7 @@ File 2026-12-24 at 8.36.58 PM 4.JPG</code></pre>
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

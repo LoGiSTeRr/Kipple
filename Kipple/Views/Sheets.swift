@@ -19,7 +19,12 @@ struct CulpritDetailView: View {
     private var chosenBytes: Int64 { chosenItems.reduce(0) { $0 + $1.bytes } }
     private var largestItem: Int64 { result.items.map(\.bytes).max() ?? 1 }
     /// What "Select all" ticks: a folder with a note to read first is left for a tick of its own.
-    private var tickable: Set<String> { Set(result.items.filter { $0.caution == nil }.map(\.id)) }
+    /// So is a folder AI is only fairly sure about.
+    private var tickable: Set<String> {
+        Set(result.items.filter { $0.caution == nil && (!isAI || model.aiInfo(for: $0)?.verdict?.confidence == .high) }.map(\.id))
+    }
+    /// A pebble dragged onto the bin was picked by hand: only a note to read first keeps it unticked.
+    private var draggable: Set<String> { Set(result.items.filter { $0.caution == nil }.map(\.id)) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -42,7 +47,7 @@ struct CulpritDetailView: View {
         .onAppear {
             // Dragged from the jar: exactly what was in that pebble. Otherwise what Kipple suggests.
             if let chosen = model.takeDetailPreselection() {
-                selection = tickable.intersection(chosen)
+                selection = draggable.intersection(chosen)
                 dragged = !selection.isEmpty
             } else {
                 selection = Set(result.items.filter(\.isSuggested).map(\.id))
@@ -77,22 +82,30 @@ struct CulpritDetailView: View {
 
             notes
 
-            if !culprit.doItYourselfSteps.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(culprit.fix == .guide ? "How to free this space" : "Prefer to do it yourself?")
-                        .font(.headline)
-                    NumberedSteps(steps: culprit.doItYourselfSteps)
-                }
-                .card(padding: 16, radius: 12)
-            }
+            if !isAI { steps }
 
             if !result.items.isEmpty {
                 if isAI { aiItemsList } else { itemsList }
             }
 
-            if isAI { AIFootnote() }
+            // AI analysis: what it says about each folder comes first.
+            if isAI {
+                steps
+                AIFootnote()
+            }
         }
         .padding(24)
+    }
+
+    @ViewBuilder private var steps: some View {
+        if !culprit.doItYourselfSteps.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(culprit.fix != .guide ? "Prefer to do it yourself?" : isAI ? "If you want to look closer" : "How to free this space")
+                    .font(.headline)
+                NumberedSteps(steps: culprit.doItYourselfSteps)
+            }
+            .card(padding: 16, radius: 12)
+        }
     }
 
     private var header: some View {
@@ -269,7 +282,8 @@ struct CulpritDetailView: View {
                         selection = all ? [] : selection.union(tickable)
                     }
                     .buttonStyle(.plain).foregroundStyle(Paper.accent)
-                    .help(tickable.count == result.items.count ? "" : "Folders with a note to read first need a tick of their own")
+                    .help(tickable.count == result.items.count ? "" : isAI ? "Folders with a note, or that AI is only fairly sure about, need a tick of their own"
+                          : "Folders with a note to read first need a tick of their own")
                 }
             }
     }
@@ -467,6 +481,20 @@ struct FixConfirmationView: View {
     /// Before emptying: the newest things in the Trash, by name, so nobody deletes for good what they didn't mean to.
     @State private var trashNames: [String] = []
     @State private var trashCount = 0
+    /// The window is as tall as its list needs, up to 620 (or what the main window has room for): then the list
+    /// scrolls. Measured, because a scroll view takes whatever height it gets: one item once left half the window empty.
+    @State private var aboveHeight: CGFloat = 0
+    @State private var listHeight: CGFloat = 0
+    private static let footerHeight: CGFloat = 44
+    private static let padding: CGFloat = 26
+    private static let spacing: CGFloat = 18
+    private var windowLimit: CGFloat { min(620, SheetScroller<EmptyView>.limit) }
+    private var listRoom: CGFloat {
+        guard aboveHeight > 0, listHeight > 0 else { return 160 }
+        return min(listHeight, max(90, windowLimit - chromeHeight))
+    }
+    /// Everything around the list.
+    private var chromeHeight: CGFloat { aboveHeight + Self.footerHeight + 2 * Self.padding + 2 * Self.spacing }
 
     /// The Trash's top-level items, newest first (names only; nothing is opened).
     nonisolated static func trashContents() -> (names: [String], count: Int) {
@@ -485,7 +513,7 @@ struct FixConfirmationView: View {
         "ios-backups": "A backup holds that iPhone or iPad's photos and messages. Keep the newest one unless the device backs up to iCloud.",
         "whatsapp-media": "These are photos and videos from your WhatsApp chats. The chats stay. Not everything can be downloaded again, so check your phone for what you want to keep.",
         "mail-downloads": "These are copies of attachments you opened from Mail. The originals stay in Mail, but a form you filled in and saved may exist only here. Look first.",
-        "tm-snapshots": "These are Time Machine's copies kept on this Mac. Your backups on the backup disk stay.",
+        "tm-snapshots": "They hold your files as they were over the last day. Want something back that you deleted? Get it in Time Machine first.",
     ]
     /// Apps whose files are on the list and that are running right now.
     private var runningApps: [String] {
@@ -495,122 +523,142 @@ struct FixConfirmationView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 16) {
-                SymbolTile(name: isPermanent ? "exclamationmark.triangle.fill" : "trash.fill", size: 52,
-                           tint: isPermanent ? Paper.amber : Paper.accent)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.serif(24)).foregroundStyle(Paper.ink).accessibilityAddTraits(.isHeader)
-                    Text(subtitle).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
-                }
+        VStack(alignment: .leading, spacing: Self.spacing) {
+            VStack(alignment: .leading, spacing: Self.spacing) {
+                heading
+                notes
             }
-
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(plans) { plan in
-                    if let text = plan.culprit.confirmation {
-                        InfoRow(symbol: "info.circle.fill", tint: Paper.amber, text: text)
-                    }
-                }
-                ForEach(plans.filter { $0.culprit.needsAdmin }) { plan in
-                    InfoRow(symbol: "key.fill", tint: Paper.amber,
-                            text: plan.culprit.adminReason ?? "macOS will ask for your password.")
-                }
-                if !isPermanent, !runningApps.isEmpty {
-                    InfoRow(symbol: "app.badge.checkmark", tint: Paper.amber,
-                            text: "\(ListFormatter.localizedString(byJoining: runningApps)) \(runningApps.count == 1 ? "is" : "are") open. Quit \(runningApps.count == 1 ? "it" : "them") first, so they don't make these files again while Kipple works.")
-                }
-                // Personal things on the list are said for what they are; the "never your photos" promise only
-                // shows when it's true of everything on the list.
-                ForEach(plans.filter { Self.personal[$0.culprit.id] != nil }) { plan in
-                    InfoRow(symbol: "person.crop.square.fill", tint: Paper.amber, text: Self.personal[plan.culprit.id] ?? "")
-                }
-                if isEmptyTrash && !trashNames.isEmpty {
-                    InfoRow(symbol: "trash", tint: Paper.muted,
-                            text: "Newest in the Trash: " + trashNames.joined(separator: ", ")
-                                + (trashCount > trashNames.count ? ", and \(trashCount - trashNames.count) more." : "."))
-                }
-                FactRow(facts: (isPermanent || isEmptyTrash ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
-                        + (plans.contains { Self.personal[$0.culprit.id] != nil } ? []
-                           : plans.contains { AppModel.isAI($0.culprit) }
-                               ? [Fact("lock.shield.fill", "Kipple looks inside each one again before it goes")]
-                               : [Fact("lock.shield.fill", "Never Photos, Messages, mailboxes or passwords")]))
-            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { aboveHeight = $0 }
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(plans) { plan in
-                        VStack(alignment: .leading, spacing: 0) {
-                            HStack {
-                                Text(plan.culprit.name).font(.subheadline.weight(.semibold))
-                                Spacer()
-                                if plan.culprit.detector != .timeMachineSnapshots && plan.totalBytes > 0 {
-                                    Text(plan.cleansInside ? "part of \(plan.totalBytes.byteString)" : plan.totalBytes.byteString)
-                                        .font(.subheadline.monospacedDigit()).foregroundStyle(Paper.muted)
-                                }
-                            }
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(Paper.ink.opacity(0.04))
-                            ForEach(plan.items) { item in
-                                Divider()
-                                HStack(spacing: 10) {
-                                    ItemIcon(item: item, fallbackSymbol: plan.culprit.symbol, tint: plan.culprit.category.color)
-                                    if AppModel.isAI(plan.culprit), let url = item.url {
-                                        ConfirmedFolder(item: item, url: url)
-                                    } else {
-                                        Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
-                                    }
-                                    Spacer()
-                                    if plan.culprit.detector != .timeMachineSnapshots && !plan.cleansInside {
-                                        Text(item.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted)
-                                    }
-                                }
-                                .padding(.horizontal, 14).padding(.vertical, 7)
-                                .help(item.url?.path ?? item.title)
-                            }
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Paper.ink.opacity(0.1)))
-                    }
-                }
+                list.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
             }
             .scrollIndicators(.visible)
-            .frame(minHeight: 160)
+            .frame(height: listRoom)
 
-            HStack(spacing: 10) {
-                if total > 0 {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("Total").font(.caption).foregroundStyle(Paper.muted)
-                        Text(total.byteString).font(.title3.weight(.semibold).monospacedDigit())
-                    }
-                }
-                Spacer()
-                if model.isFixing {
-                    ProgressView().controlSize(.small)
-                    Text("Working…").foregroundStyle(Paper.muted)
-                }
-                Button("Cancel") { dismiss() }
-                    .buttonStyle(LineButtonStyle())
-                    .keyboardShortcut(.cancelAction)
-                    .disabled(model.isFixing)
-                Button(role: isPermanent ? .destructive : nil) {
-                    Task { await model.perform(plans) }
-                } label: {
-                    Text(actionTitle).padding(.horizontal, 6)
-                }
-                .buttonStyle(InkButtonStyle(fill: isPermanent ? Paper.amber : Paper.ink))
-                // Return confirms what can be put back; something that's gone for good takes ⌘Return.
-                .keyboardShortcut(isPermanent ? KeyboardShortcut(.return, modifiers: .command) : .defaultAction)
-                .disabled(model.isFixing)
-            }
+            footer.frame(height: Self.footerHeight)
         }
-        .padding(26)
-        .frame(width: 580, height: min(620, SheetScroller<EmptyView>.limit))
+        .padding(Self.padding)
+        // Bottom: should the notes alone ever outgrow a tiny window, the buttons still take clicks.
+        .frame(width: 580, height: aboveHeight > 0 ? min(chromeHeight + listRoom, windowLimit) : nil, alignment: .bottom)
         .background(Paper.background)
         .task {
             guard isEmptyTrash else { return }
             let contents = await Task.detached(priority: .userInitiated) { Self.trashContents() }.value
             trashNames = contents.names
             trashCount = contents.count
+        }
+    }
+
+    private var heading: some View {
+        HStack(alignment: .top, spacing: 16) {
+            SymbolTile(name: isPermanent ? "exclamationmark.triangle.fill" : "trash.fill", size: 52,
+                       tint: isPermanent ? Paper.amber : Paper.accent)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.serif(24)).foregroundStyle(Paper.ink).accessibilityAddTraits(.isHeader)
+                Text(subtitle).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var notes: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(plans) { plan in
+                if let text = plan.culprit.confirmation {
+                    InfoRow(symbol: "info.circle.fill", tint: Paper.amber, text: text)
+                }
+            }
+            ForEach(plans.filter { $0.culprit.needsAdmin }) { plan in
+                InfoRow(symbol: "key.fill", tint: Paper.amber,
+                        text: plan.culprit.adminReason ?? "macOS will ask for your password.")
+            }
+            if !isPermanent, !runningApps.isEmpty {
+                InfoRow(symbol: "app.badge.checkmark", tint: Paper.amber,
+                        text: "\(ListFormatter.localizedString(byJoining: runningApps)) \(runningApps.count == 1 ? "is" : "are") open. Quit \(runningApps.count == 1 ? "it" : "them") first, so they don't make these files again while Kipple works.")
+            }
+            // Personal things on the list are said for what they are; the "never your photos" promise only
+            // shows when it's true of everything on the list.
+            ForEach(plans.filter { Self.personal[$0.culprit.id] != nil }) { plan in
+                InfoRow(symbol: "person.crop.square.fill", tint: Paper.amber, text: Self.personal[plan.culprit.id] ?? "")
+            }
+            if isEmptyTrash && !trashNames.isEmpty {
+                InfoRow(symbol: "trash", tint: Paper.muted,
+                        text: "Newest in the Trash: " + trashNames.joined(separator: ", ")
+                            + (trashCount > trashNames.count ? ", and \(trashCount - trashNames.count) more." : "."))
+            }
+            FactRow(facts: (isPermanent || isEmptyTrash ? [] : [Fact("arrow.uturn.backward", "Put Back until you empty the Trash")])
+                    + (plans.contains { Self.personal[$0.culprit.id] != nil } ? []
+                       : plans.contains { AppModel.isAI($0.culprit) }
+                           ? [Fact("lock.shield.fill", "Kipple looks inside each one again before it goes")]
+                           : [Fact("lock.shield.fill", "Never Photos, Messages, mailboxes or passwords")]))
+        }
+    }
+
+    /// Every item that goes, with its size.
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(plans) { plan in
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text(plan.culprit.name).font(.subheadline.weight(.semibold))
+                        Spacer()
+                        if plan.culprit.detector != .timeMachineSnapshots && plan.totalBytes > 0 {
+                            Text(plan.cleansInside ? "part of \(plan.totalBytes.byteString)" : plan.totalBytes.byteString)
+                                .font(.subheadline.monospacedDigit()).foregroundStyle(Paper.muted)
+                        }
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(Paper.ink.opacity(0.04))
+                    ForEach(plan.items) { item in
+                        Divider()
+                        HStack(spacing: 10) {
+                            ItemIcon(item: item, fallbackSymbol: plan.culprit.symbol, tint: plan.culprit.category.color)
+                            if AppModel.isAI(plan.culprit), let url = item.url {
+                                ConfirmedFolder(item: item, url: url)
+                            } else {
+                                Text(model.identity.displayName(for: item)).lineLimit(1).truncationMode(.middle)
+                            }
+                            Spacer()
+                            if plan.culprit.detector != .timeMachineSnapshots && !plan.cleansInside {
+                                Text(item.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted)
+                            }
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 7)
+                        .help(item.url?.path ?? item.title)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Paper.ink.opacity(0.1)))
+            }
+        }
+    }
+
+    private var footer: some View {
+        HStack(spacing: 10) {
+            if total > 0 {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Total").font(.caption).foregroundStyle(Paper.muted)
+                    Text(total.byteString).font(.title3.weight(.semibold).monospacedDigit())
+                }
+            }
+            Spacer()
+            if model.isFixing || model.phase == .scanning {
+                ProgressView().controlSize(.small)
+                Text(model.isFixing ? "Working…" : "Looking first…").foregroundStyle(Paper.muted)
+            }
+            Button("Cancel") { dismiss() }
+                .buttonStyle(LineButtonStyle())
+                .keyboardShortcut(.cancelAction)
+                .disabled(model.isFixing)
+            Button(role: isPermanent ? .destructive : nil) {
+                Task { await model.perform(plans) }
+            } label: {
+                Text(actionTitle).padding(.horizontal, 6)
+            }
+            .buttonStyle(InkButtonStyle(fill: isPermanent ? Paper.amber : Paper.ink))
+            // Return confirms what can be put back; something that's gone for good takes ⌘Return.
+            .keyboardShortcut(isPermanent ? KeyboardShortcut(.return, modifiers: .command) : .defaultAction)
+            .disabled(!model.canClean)
         }
     }
 
@@ -867,6 +915,8 @@ struct LicenseView: View {
         .frame(width: 640)
         .background(Paper.background)
         .onExitCommand(perform: close)   // Esc
+        // A kipple://activate link while this window is already open.
+        .onChange(of: model.pendingKey) { if let pending = model.takePendingKey() { key = pending } }
         .task {
             // A key this Mac remembers but that isn't Pro right now (refused, offline too long): it's already in
             // the field, and the button says Check Again.
@@ -957,13 +1007,13 @@ struct LicenseView: View {
     /// What Pro adds, AI first (where this version has it).
     private static let proFeatures: [(String, String)] = {
         var out: [(String, String)] = []
-        if AIServices.isOffered { out.append(("sparkles", "AI explains folders nobody recognises")) }
+        if AIServices.isOffered { out.append(("sparkles", "AI explains folders nobody recognizes")) }
         out += [
             (cleanUpSymbol, "One-click clean up"),
             ("text.viewfinder", "Rename and sort files by what's inside"),
             ("bolt.fill", "Auto-tidy Downloads"),
             ("plus.square.on.square", "Remove duplicate copies"),
-            ("exclamationmark.triangle", "Emergency mode and menu bar watcher"),
+            ("exclamationmark.triangle", "Emergency mode, menu bar watcher"),
             ("arrow.uturn.backward", "Trash first, Put Back built in"),
         ]
         return out
@@ -1135,9 +1185,9 @@ struct LicenseView: View {
     private var subheading: String {
         switch activated ? nil : model.proPitch {
         case .ai?:
-            "With Pro, you pick what goes and Kipple moves it to the Trash, with Put Back. $27 once, every update included."
+            "You pick, and it goes to the Trash, with Put Back. $27 once, every update included."
         case .cleanUp?:
-            "All of it safe to clean, and it goes to the Trash first, with Put Back. $27 once, every update included."
+            "Safe to clean, Trash first, with Put Back. $27 once, every update included."
         case nil:
             "Looking is free. \(AIServices.isOffered ? "AI, cleaning" : "Cleaning") and tidying: $27 once, every update included."
         }
@@ -1190,7 +1240,9 @@ struct PlanCard<Footer: View>: View {
                     Label {
                         Text(feature.1).fixedSize(horizontal: false, vertical: true)
                     } icon: {
+                        // One width for every symbol, so the lines start at the same place.
                         Image(systemName: feature.0).foregroundStyle(highlighted ? Paper.accent : Paper.muted)
+                            .frame(width: 18)
                     }
                     .font(.callout)
                 }

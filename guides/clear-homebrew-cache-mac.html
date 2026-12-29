@@ -1,0 +1,77 @@
+<!--
+{
+  "title": "How to Clear the Homebrew Cache on a Mac",
+  "h1": "How do I clear the <span class=\"ac\">Homebrew cache?</span>",
+  "description": "brew cleanup --prune=all empties it. Why plain brew cleanup often frees nothing, what else it removes, and where Homebrew's space really goes.",
+  "cluster": "developer",
+  "pillar": false,
+  "order": 9,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Run <code>brew cleanup --prune=all</code>. It deletes every download Homebrew kept in <code>~/Library/Caches/Homebrew</code>, and old versions of what you installed. Your programs stay and keep working. Plain <code>brew cleanup</code> keeps the downloads of everything you have now, so it often frees nothing: on our test Mac the cache was 100 MB before and after. Add <code>-n</code> to see the list first.",
+  "facts": [
+    ["Where it is", "<code>~/Library/Caches/Homebrew</code>"],
+    ["Safe?", "Yes. It only holds downloads"],
+    ["Comes back?", "Slowly, with each install and upgrade"],
+    ["Look first", "<code>brew cleanup --prune=all -n</code>"]
+  ],
+  "card": "The command that really empties it, why plain brew cleanup often does nothing, and where Homebrew's space really is.",
+  "faq": [
+    { "q": "Can I delete the folder in Finder instead?", "a": "Yes. Close Terminal windows where <code>brew</code> is working, choose <b>Go › Go to Folder…</b> in Finder, paste <code>~/Library/Caches</code> and move <code>Homebrew</code> to the Trash. It holds downloads, and brew makes the folder again. The command is better because it also removes old versions, which are somewhere else." },
+    { "q": "Does Homebrew clean up by itself?", "a": "Partly. After an install or an upgrade it removes the old version of that program, and every 30 days it cleans up everything. Downloads of what you still have stay until they're 120 days old. <code>HOMEBREW_CLEANUP_MAX_AGE_DAYS</code> changes that number." },
+    { "q": "What's the difference between -s and --prune=all?", "a": "<code>-s</code> also removes the newest downloads, but keeps those of programs you have installed. <code>--prune=all</code> removes them all, whatever their age. If you want the cache empty, you need <code>--prune=all</code>." },
+    { "q": "Is it safe to delete /opt/homebrew?", "a": "No. That's Homebrew itself with everything you installed through it. To remove a program, use <code>brew uninstall</code> and its name. To remove Homebrew completely, use <a href=\"https://docs.brew.sh/FAQ\">its own uninstall script</a>." }
+  ],
+  "related": ["clear-npm-pip-gradle-caches-mac", "what-can-developers-delete-on-mac", "find-and-delete-node-modules-mac", "can-i-delete-docker-raw-mac"],
+  "checked": "We measured the cache before and after both commands with Homebrew 7.0.21 on December 23, 2026, on test Macs with macOS 15.8 and 26.7. There we ran --prune=all together with -s. That --prune=all is enough for the downloads, and that a cleanup also removes helpers nothing needs any more, is from Homebrew's manual and its source code, read on December 29.",
+  "cta": { "h": "Homebrew is rarely the only one.", "p": "Kipple shows the downloads of Homebrew, npm, pip, Cargo and Gradle by size, next to Xcode, Docker, AI models and the rest of your disk. Looking is free." }
+}
+-->
+<h2 id="clear">How do I empty it?</h2>
+<ol>
+<li>Open Terminal and look at what would go. This removes nothing, and the last line says how much you'd get:
+<pre><code>brew cleanup --prune=all -n</code></pre></li>
+<li>Read the list. Besides downloads it names old versions, in a folder called <code>Cellar</code>. If a project of yours needs one of those old versions, <a href="#keep">keep it</a>.</li>
+<li>Run the same line without <code>-n</code>:
+<pre><code>brew cleanup --prune=all</code></pre></li>
+</ol>
+<p>The files are deleted at once and don't go to the Trash. That's fine here, since Homebrew can download all of them again.</p>
+
+<h2 id="nothing">Why did brew cleanup free nothing?</h2>
+<p>Because it keeps the downloads of everything you have installed. That surprises people, and some guides say otherwise. <a href="https://docs.brew.sh/Manpage">Homebrew's manual</a> has the rule: plain <code>brew cleanup</code> removes outdated downloads, and any that are more than 120 days old.</p>
+<p>We tried it on two test Macs, right after installing ffmpeg:</p>
+<div class="gtable"><table>
+<caption>Size of the cache, Homebrew 7.0.21</caption>
+<thead><tr><th>After</th><th class="num">macOS 15.8</th><th class="num">macOS 26.7</th></tr></thead>
+<tbody>
+<tr><th>Installing ffmpeg</th><td class="num">100 MB</td><td class="num">99 MB</td></tr>
+<tr><th><code>brew cleanup</code></th><td class="num">100 MB</td><td class="num">99 MB</td></tr>
+<tr><th><code>brew cleanup -s --prune=all</code></th><td class="num">45 MB</td><td class="num">45 MB</td></tr>
+</tbody>
+</table></div>
+<p>An empty answer isn't an error either. It means there was nothing to remove by those rules.</p>
+
+<h2 id="size">How big is mine, and is it worth it?</h2>
+<p>This shows both parts, the downloads and the installed programs:</p>
+<pre><code>du -sh "$(brew --cache)" "$(brew --cellar)"</code></pre>
+<p>Often the second number is the big one. On our test Mac the cache had 100 MB, and the installed programs had 5.78 GB. The biggest was <code>llvm@18</code> with 1.7 GB, followed by three versions of gcc. No cleanup removes those, because they count as wanted.</p>
+<p>So if you need gigabytes, look for big programs you no longer use:</p>
+<pre><code>du -sh "$(brew --cellar)"/* | sort -rh | head -15</code></pre>
+<p>Before you remove one, ask what needs it: <code>brew uses --installed llvm@18</code>. If nothing comes back and you don't use it yourself, <code>brew uninstall llvm@18</code> gives you the space.</p>
+<p>Apps you installed with <code>brew install --cask</code> aren't in that folder. They sit in Applications, like any other app. <a href="/guides/which-apps-can-i-delete-on-mac">How to tell which apps can go</a> is the same question with or without Homebrew.<span data-when-live="brew-uninstall-zap-mac"> Careful with one option when you remove them: <a href="/guides/brew-uninstall-zap-mac"><code>--zap</code> can take a folder in Documents along</a>, such as Zoom's recordings.</span></p>
+
+<h2 id="keep">What else does the command remove?</h2>
+<p>Three things people don't expect:</p>
+<ul>
+<li><b>Old versions.</b> If you upgraded and the new version gives you trouble, the old one is your way back. Wait with the cleanup until you're sure.</li>
+<li><b>Helpers nothing needs any more.</b> Homebrew installs other programs along with the one you asked for. When none of your programs needs them any more, <code>brew cleanup</code> uninstalls them too. If you've started using one yourself, tell Homebrew to keep it first: <code>brew tab --installed-on-request</code> and its name. With <code>-n</code> you see them before it happens.</li>
+<li><b>Your offline copies.</b> Reinstalling something then needs the internet. On a slow connection, or before a trip, leave the cache alone.</li>
+</ul>
+<p>To protect single programs from every cleanup, add their names to your shell settings, for example <code>export HOMEBREW_NO_CLEANUP_FORMULAE=node@22,postgresql@17</code>.</p>
+
+<h2 id="move">Can I keep the cache on another disk?</h2>
+<p>Yes. Homebrew's <a href="https://docs.brew.sh/FAQ">questions and answers</a> name an external drive as an example. Add <code>export HOMEBREW_CACHE=/Volumes/Work/Homebrew</code> with your own disk's name to <code>~/.zshrc</code>, and open a new Terminal window. The disk has to be connected when you install something. For most people it isn't worth the trouble: a cache of a few hundred megabytes is best emptied now and then.</p>
+
+<h2 id="next">Where else do developers find space?</h2>
+<p>npm, pip, Cargo and Gradle keep downloads in the same way, and usually more of them. There's <a href="/guides/clear-npm-pip-gradle-caches-mac">one table with every tool's own command</a>. After that come <a href="/guides/why-is-xcode-taking-up-so-much-space">Xcode's build files and simulators</a>, and <a href="/guides/can-i-delete-docker-raw-mac">Docker's one huge file</a>. If you don't know yet where to start, <a href="/guides/what-can-developers-delete-on-mac">this list puts them in order</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk, lists Homebrew's downloads with those of the other tools. It moves the folder to the Trash and doesn't run brew's commands, so old versions stay where they are.</p>

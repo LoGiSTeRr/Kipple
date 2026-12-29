@@ -1,0 +1,83 @@
+<!--
+{
+  "title": "Best App to Clear System Data on a Mac, by Cause",
+  "h1": "Which app can clear <span class=\"ac\">System Data</span> on a Mac?",
+  "description": "No app clears all of it, because it isn't one thing. Which of seven apps handles snapshots, caches, simulators or chats, what each leaves, and what's free.",
+  "cluster": "cleaners",
+  "pillar": false,
+  "order": 30,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "No app clears all of it, because System Data is a mix of many things. To see what's in yours, start with System Data Unpacked: it's free, lists each part with its size and removes what you pick. For Time Machine snapshots, use Disk Utility, which is already on your Mac. For caches and logs in one click, CleanMyMac. For an explanation in plain words before you delete, Kipple, which we make. Did it jump only today? Restart and wait a day first.",
+  "facts": [
+    ["To see what's in it", "System Data Unpacked, free, macOS 14 or later"],
+    ["Snapshots", "Disk Utility, free and already there"],
+    ["One click for caches and logs", "CleanMyMac, $39.95 a year"],
+    ["What no app does", "Bring System Data to zero"]
+  ],
+  "card": "Snapshots, caches, simulators, chats: which app deals with which part of System Data, what each one leaves behind, and where deleted files go. Two of the seven are free.",
+  "faq": [
+    { "q": "Is it safe to let an app clear System Data?", "a": "If it shows you a list first and you read it, mostly yes. Caches and logs come back or aren't missed. Be careful with document versions, device backups and anything called app data: those don't come back. An app that only shows one number and a button isn't telling you enough." },
+    { "q": "Why is System Data still big after I cleaned it?", "a": "macOS doesn't measure it. It adds up everything else and calls the rest System Data, so it lags behind. Snapshots can also hold what you just deleted. Check the free space in Disk Utility instead: here's <a href=\"/guides/mac-storage-still-full-after-deleting-files\">what can still hold deleted files</a>." },
+    { "q": "Can an app from the App Store clear System Data?", "a": "Only part of it. Apple keeps App Store apps in a closed area. The maker of Sediment says plainly that <a href=\"https://apps.apple.com/app/id6785442064\">snapshots and protected system caches can't be cleared there</a>. DaisyDisk's App Store version <a href=\"https://daisydiskapp.com/guide/snapshots\">can't delete snapshots by itself</a> either. Take the version from the maker's website." },
+    { "q": "Do I need an app at all?", "a": "Often not. If one thing causes most of it, you can remove that thing by hand for free. <a href=\"/guides/why-is-system-data-so-big-on-mac#find\">Five places to look</a> take about ten minutes. An app pays off when you don't know the names, or when it fills up again and again." }
+  ],
+  "related": ["why-is-system-data-so-big-on-mac", "delete-time-machine-local-snapshots", "best-free-mac-cleaner", "best-disk-space-analyzer-mac"],
+  "checked": "On December 29, 2026, we read what the makers of these apps say in their own manuals, help pages, price pages and release notes, and one article about MacSpace. We ran only Kipple and, on December 24, Mole's Terminal version on a test Mac. We didn't run the others, so we can't say how much each one finds. \"Not mentioned\" means we didn't find it on the maker's pages, not that it's impossible. We make Kipple, which is one of the seven.",
+  "cta": { "h": "Rather have it in plain words?", "p": "Kipple is a Mac app that names what it finds, says whether it comes back and what you'd lose, and moves it to the Trash. Looking is free." }
+}
+-->
+<h2 id="cause">Which app for which part?</h2>
+<p>Find out first which part is the big one. Then you often don't need an app, or only a free one.</p>
+<div class="gtable"><table>
+<thead><tr><th>What's behind it</th><th>For free, by hand</th><th>Apps that do it</th></tr></thead>
+<tbody>
+<tr><th>Time Machine snapshots</th><td><a href="/guides/delete-time-machine-local-snapshots">Delete them in Disk Utility</a></td><td>System Data Unpacked, DaisyDisk, Mole, MacSpace, Kipple. CleanMyMac thins them</td></tr>
+<tr><th>Caches and logs</th><td><a href="/guides/is-it-safe-to-delete-caches-on-mac">Clear the big ones in Finder</a></td><td>All seven, DaisyDisk by hand</td></tr>
+<tr><th>Old simulators, Xcode's files</th><td><a href="/guides/how-to-delete-old-ios-simulators">Remove them in Xcode</a></td><td>System Data Unpacked, CleanMyMac, Kipple</td></tr>
+<tr><th>Docker's disk</th><td><a href="/guides/can-i-delete-docker-raw-mac">Docker's own cleanup</a></td><td>System Data Unpacked piece by piece, Kipple all at once</td></tr>
+<tr><th>WhatsApp's photos and videos</th><td><a href="/guides/whatsapp-taking-up-space-on-mac">In WhatsApp itself</a></td><td>Kipple by name. System Data Unpacked shows big app folders</td></tr>
+<tr><th>Moving wallpapers</th><td><a href="/guides/mac-wallpaper-videos-taking-up-space">Two folders in Finder</a></td><td>Kipple. Mole clears old ones</td></tr>
+<tr><th>Saved versions of documents</th><td>Duplicate the file, delete the original</td><td>CleanMyMac, MacSpace. They don't come back</td></tr>
+<tr><th>Copies of cloud files</th><td><a href="/guides/onedrive-google-drive-dropbox-mac-storage">Set them to online only</a></td><td>MacSpace</td></tr>
+<tr><th>Memory parked on the disk</th><td><a href="/guides/can-i-delete-swap-files-sleepimage-mac">Restart</a></td><td>None needed</td></tr>
+</tbody>
+</table></div>
+<p>Don't know which one it is? A free scan by one of the first apps below tells you, or the <a href="/guides/why-is-system-data-so-big-on-mac#suspects">list of usual suspects with real sizes</a>.</p>
+
+<h2 id="apps">What does each app clear, and what does it leave?</h2>
+<div class="gtable"><table>
+<caption>From the makers' own pages, December 29, 2026. US prices before tax. We make Kipple.</caption>
+<thead><tr><th>App</th><th>Good at</th><th>Leaves or can't</th><th>Deleted files</th><th>Price</th></tr></thead>
+<tbody>
+<tr><th><a href="https://github.com/Jarvis322/macos-sysdata">System Data Unpacked</a></th><td>Shows about 180 items in 19 groups with sizes, and says which are safe. The code is public</td><td>Built for developers. The names can be technical</td><td>Safe ones are gone, the rest goes to the Trash</td><td>Free</td></tr>
+<tr><th><a href="https://github.com/1architect/macspace-releases">MacSpace</a></th><td>Splits System Data the way Settings counts it</td><td>Needs macOS 27 and an Apple chip. Has many other switches you may not want</td><td><a href="https://korben.info/en/macspace-clean-up-mac-system-data.html">Not in the Trash</a></td><td>Free</td></tr>
+<tr><th><a href="https://daisydiskapp.com/guide/hidden-space">DaisyDisk</a></th><td>A map of everything, with "hidden space" and snapshots</td><td>Doesn't say what's safe</td><td><a href="https://daisydiskapp.com/guide/4/en/DeletingFiles/">Gone after five seconds</a></td><td>$9.99 once</td></tr>
+<tr><th><a href="https://mole.fit/docs">Mole</a></th><td>Caches, leftovers, snapshots, old installers in one list</td><td>Lists backups, AI models and virtual machines, but outside the total</td><td>Caches are gone unless you change a setting</td><td>$19 once for 2 Macs. Two cleanings free</td></tr>
+<tr><th><a href="https://macpaw.com/support/cleanmymac/knowledgebase/system-junk">CleanMyMac</a></th><td>Caches, logs, language files, document versions, Xcode's leftovers</td><td>Its help on junk doesn't mention Docker's disk. It thins snapshots, it doesn't list them</td><td>Junk is gone</td><td>$39.95 a year or $119.95 once</td></tr>
+<tr><th><a href="https://apps.apple.com/app/id6785442064">Sediment</a></th><td>Caches, logs, old device backups, explained one by one</td><td>Snapshots and protected caches</td><td>Trash where possible</td><td>Free scan, $9.99 once to remove</td></tr>
+<tr><th>Kipple</th><td>Says what each thing is, whether it comes back and what you'd lose</td><td>Document versions, Spotlight's index and macOS's log archive. It shows no total for System Data</td><td>Trash. Snapshots, simulators and Docker's leftovers are gone, and it says so first</td><td>Free scan, $27 once to remove</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="which">Which one should I take?</h2>
+<ul>
+<li><b>You want to know what's in there, for nothing:</b> System Data Unpacked. No other app we read about goes into System Data in such detail. It shows each command before it runs, and version 1.17 is from December 27, 2026, so it's looked after. On macOS 27 there's a second free one, MacSpace, which counts the way Settings does.</li>
+<li><b>You like to see it as a picture:</b> DaisyDisk. Buy it on the maker's website, because the App Store version can't delete snapshots by itself. Know what a folder is before you delete it.</li>
+<li><b>You want one button, every month:</b> CleanMyMac or Mole. They mostly clear caches, and <a href="/guides/is-it-safe-to-delete-caches-on-mac">caches grow back</a>. Mole costs less, CleanMyMac explains more and also looks for malware.</li>
+<li><b>You're afraid of deleting the wrong thing:</b> Kipple, a Mac app that explains what fills your disk. That's what we built it for. Its weak points: it knows 44 kinds of things and not every folder, it's new, and it can't show you System Data as one number.</li>
+<li><b>You need space once:</b> none of them. Disk Utility and a restart are free. Do those two first. If less than about 1 GB is free, <a href="/guides/mac-disk-full-cant-delete-files#running">copy the files you can't lose before you restart</a>, because a full Mac may not start again.</li>
+</ul>
+
+<h2 id="shrink">Will the gray bar really shrink?</h2>
+<p>Not always, even when the space is free again. Mole's own manual says that its numbers <a href="https://mole.fit/docs">will not match the figure in Storage settings</a>, and that's true for all of these apps. System Data is <a href="/guides/why-is-system-data-so-big-on-mac#jumps">what's left after macOS has counted everything else</a>. If an app clears 20 GB from an app's folder, a different bar may get shorter.</p>
+<p>So write down the free space before you clean, in <b>Disk Utility</b>. Clean, wait ten minutes, and compare. If nothing changed, a snapshot probably still holds the files.</p>
+<p class="gnote gwarn"><b>Before you remove snapshots:</b> they can be your only way back to a file you deleted yesterday. Connect your backup disk and let Time Machine finish first.</p>
+
+<h2 id="careful">What should I be careful with?</h2>
+<ul>
+<li><b>An app that promises to delete all System Data.</b> Nothing can. Part of it is what macOS is using right now.</li>
+<li><b>A line to paste into Terminal</b> from a video or an advert. Criminals have bought adverts for searches like this one. Here's <a href="/guides/do-you-need-a-mac-cleaner#fake">how to recognize fake cleaners</a>.</li>
+<li><b>Lists of the best apps, ours included.</b> Most are written by someone who sells one. MacPaw's article on this question <a href="https://cleanmymac.com/blog/clear-system-data-storage-mac">puts its own app first</a>, too. Look for what a page says its own app can't do.</li>
+</ul>
+<p>Not sure you need any cleaner? <a href="/guides/do-you-need-a-mac-cleaner">Here's when macOS manages without one</a>. And if caches are all you want to clear, <a href="/guides/best-free-mac-cleaner">the free cleaners do that just as well</a>.</p>

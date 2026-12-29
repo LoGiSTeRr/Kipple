@@ -167,9 +167,9 @@ public struct ScanReport: Sendable {
     public var unexplainedMessage: String {
         let system = macOSBytes.byteString
         if fullDiskAccess {
-            return "\(system) is macOS itself. The other \(privateBytes.byteString) is app data, developer tools and shared system files spread across your Library. The biggest folders in it that Kipple doesn't recognise are listed below; the rest is small pieces that aren't for removing by hand."
+            return "\(system) is macOS itself. The other \(privateBytes.byteString) is app data, developer tools and shared system files spread across your Library. The biggest folders in it that Kipple doesn't recognize are listed below; the rest is small pieces that aren't for removing by hand."
         }
-        return "\(system) is macOS itself. Kipple can't see inside most of the other \(privateBytes.byteString) yet: Desktop, Documents, Mail, Messages, backups and more are folders macOS keeps private until you allow Full Disk Access. Big folders Kipple can see but doesn't recognise are listed below."
+        return "\(system) is macOS itself. Kipple can't see inside most of the other \(privateBytes.byteString) yet: Desktop, Documents, Mail, Messages, backups and more are folders macOS keeps private until you allow Full Disk Access. Big folders Kipple can see but doesn't recognize are listed below."
     }
 
     /// What a click on the "macOS itself" pebble says.
@@ -180,8 +180,8 @@ public struct ScanReport: Sendable {
     /// What a click on the private pebble says.
     public var privateMessage: String {
         if fullDiskAccess {
-            return "App data across your Library, developer tools, and shared system files. The biggest folders Kipple doesn't recognise are listed below; the rest is small pieces that aren't for removing by hand."
+            return "App data across your Library, developer tools, and shared system files. The biggest folders Kipple doesn't recognize are listed below; the rest is small pieces that aren't for removing by hand."
         }
-        return "Desktop, Documents, Mail, Messages, backups and more. macOS hides them until you allow Full Disk Access. Big folders Kipple can see but doesn't recognise are listed below."
+        return "Desktop, Documents, Mail, Messages, backups and more. macOS hides them until you allow Full Disk Access. Big folders Kipple can see but doesn't recognize are listed below."
     }
 }

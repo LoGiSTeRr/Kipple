@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Is PureMac Safe? What It Ticks and Deletes</title>
+  <meta name="description" content="We read the code of this free Mac cleaner. What goes to the Trash, what's gone at once, and three things it ticks that you can't get back.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/is-puremac-safe">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Is PureMac Safe? What It Ticks and Deletes">
+  <meta property="og:description" content="We read the code of this free Mac cleaner. What goes to the Trash, what's gone at once, and three things it ticks that you can't get back.">
+  <meta property="og:url" content="https://kippleclean.app/guides/is-puremac-safe">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/is-puremac-safe.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Is PureMac safe to use on a Mac?","description":"We read the code of this free Mac cleaner. What goes to the Trash, what's gone at once, and three things it ticks that you can't get back.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/is-puremac-safe.jpg","mainEntityOfPage":"https://kippleclean.app/guides/is-puremac-safe","articleSection":"Mac cleaners","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Is PureMac safe to use on a Mac?","item":"https://kippleclean.app/guides/is-puremac-safe"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is PureMac a virus?","acceptedAnswer":{"@type":"Answer","text":"We found no report that says so, and nothing in the parts of its code we read that looks like one. The maker says each version is signed and notarized, which means Apple scanned it for malicious software and found none. That's no promise that it picks the right files. And it holds only for the real one, so check where yours comes from."}},{"@type":"Question","name":"Can I undo a cleaning?","acceptedAnswer":{"@type":"Answer","text":"Only in part. After a cleaning, PureMac shows a receipt. What went to the Trash has a Put Back button there. Caches, logs, developer files and the old contents of your Trash aren't in the Trash, so only a backup brings those back."}},{"@type":"Question","name":"Should I turn on automatic cleaning?","acceptedAnswer":{"@type":"Answer","text":"We'd leave it off, and it's off when you install PureMac. Once it's on, it deletes what's ticked by default while the app is open, for good and without asking. Your Trash is left out of that, but Xcode's archives aren't."}},{"@type":"Question","name":"Is PureMac better than CleanMyMac?","acceptedAnswer":{"@type":"Answer","text":"It's free, and its code is there to read. CleanMyMac costs $39.95 a year, looks for malware too and has support you can write to. Both tick things you may want to keep, so see what CleanMyMac ticks as well."}}]}</script>
+  <script src="/copy.js" defer></script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#cleaners">Mac cleaners</a></p>
+    <h1>Is PureMac safe <span class="ac">to use on a Mac?</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#trash">Does PureMac move files to the Trash?</a><a href="#ticked">What does PureMac tick for me?</a><a href="#first">How do I use it without regret?</a><a href="#wrong">Has PureMac ever broken something?</a><a href="#data">What does it send, and what can it see?</a><a href="#real">How do I know I have the real PureMac?</a><a href="#who">Who is it for?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Yes, if you read its lists before you clean. PureMac is free, its code is public, and its maker says Apple has checked it for malware. Apps, their leftovers and duplicates go to the Trash. Everything else it cleans is deleted at once, and it ticks some things nobody can give you back, such as your Trash and Xcode's archives. That's what the code of version 3.6.0 says. We make a rival app, so check it for yourself.</p></div>
+    <dl class="gfacts"><div><dt>Price</dt><dd>Free, all of it. Open source, MIT license</dd></div><div><dt>Goes to the Trash</dt><dd>Apps, leftovers of apps, duplicates, iPhone backups</dd></div><div><dt>Gone at once</dt><dd>Caches, logs, developer files, the Trash</dd></div><div><dt>Version we read</dt><dd>3.6.0, from December 22, 2026</dd></div></dl>
+
+<h2 id="trash">Does PureMac move files to the Trash?</h2>
+<p>Some of them. You may have read that everything it removes goes to the Trash. That isn't what <a href="https://github.com/momenbasel/PureMac#our-promise">its own page</a> or its code says:</p>
+<div class="gtable"><table>
+<caption>From the README and the code of version 3.6.0.</caption>
+<thead><tr><th>What you do</th><th>Where the files go</th></tr></thead>
+<tbody>
+<tr><th data-th="What you do">Remove an app, or what an old app left behind</th><td data-th="Where the files go">Trash</td></tr>
+<tr><th data-th="What you do">Remove duplicates</th><td data-th="Where the files go">Trash. One copy always stays</td></tr>
+<tr><th data-th="What you do">Remove an iPhone backup</th><td data-th="Where the files go">Trash</td></tr>
+<tr><th data-th="What you do">Scan this Mac, then clean what it found</th><td data-th="Where the files go"><b><a href="https://github.com/momenbasel/PureMac/blob/v3.6.0/PureMac/Services/CleaningEngine.swift#L341-L343">Deleted at once.</a></b> That includes what's in your Trash</td></tr>
+<tr><th data-th="What you do">Anything that asks for your password</th><td data-th="Where the files go"><b>Deleted at once</b></td></tr>
+</tbody>
+</table></div>
+<p>It doesn't hide this. Before anything goes, a window called <b>Review removal</b> lists every path, and puts "Permanent" above the ones that don't come back.</p>
+<p>The two halves can meet, though. The app you removed with PureMac yesterday waits in your Trash. Today's cleaning has the Trash ticked, so that app and its files go for good.</p>
+
+<h2 id="ticked">What does PureMac tick for me?</h2>
+<p>Most caches, and three things we'd take out. On our test Mac it found more than 90 GB and <a href="/guides/cleanmymac-alternatives#test">ticked 1.74 GB of that by itself</a>. It left all the iPhone simulators alone, and that's right.</p>
+<div class="gtable"><table>
+<caption>What's ticked comes from the code. What it costs you comes from Apple, JetBrains, Google and our other guides.</caption>
+<thead><tr><th>What</th><th>Ticked?</th><th>What it costs you</th></tr></thead>
+<tbody>
+<tr><th data-th="What">Trash Bins</th><td data-th="Ticked?"><a href="https://github.com/momenbasel/PureMac/blob/v3.6.0/PureMac/Services/ScanEngine.swift#L314-L323"><b>Yes</b></a></td><td data-th="What it costs you"><span class="v v-keep">Take it out</span> Everything you kept there until you're sure</td></tr>
+<tr><th data-th="What">Archives, in Xcode Junk</th><td data-th="Ticked?"><a href="https://github.com/momenbasel/PureMac/blob/v3.6.0/PureMac/Services/ScanEngine.swift#L454-L492"><b>Yes</b></a></td><td data-th="What it costs you"><span class="v v-keep">Take it out</span> For app developers: without them, <a href="/guides/why-is-xcode-taking-up-so-much-space#archives">crash reports of old versions stay numbers</a>, and nobody can send you new ones</td></tr>
+<tr><th data-th="What">JetBrains and Google, in User Cache</th><td data-th="Ticked?"><a href="https://github.com/momenbasel/PureMac/blob/v3.6.0/PureMac/Services/ScanEngine.swift#L162-L189"><b>Yes</b></a></td><td data-th="What it costs you"><span class="v v-keep">Take them out</span> if you use IntelliJ, PyCharm or Android Studio. They keep <a href="/guides/is-it-safe-to-delete-caches-on-mac">Local History</a> there, a record of your last days of work with files you deleted</td></tr>
+<tr><th data-th="What">Other caches of your apps</th><td data-th="Ticked?"><b>Yes</b></td><td data-th="What it costs you"><span class="v v-care">Your call</span> Slower the first time, then most grow back</td></tr>
+<tr><th data-th="What">System Junk: logs and temporary files</th><td data-th="Ticked?"><b>Yes</b></td><td data-th="What it costs you"><span class="v v-care">Your call</span> Rarely missed. On our test Mac it included an installer we'd downloaded a minute before</td></tr>
+<tr><th data-th="What">Homebrew, npm, pip, Gradle and others</th><td data-th="Ticked?"><b>Yes</b></td><td data-th="What it costs you"><span class="v v-care">Your call</span> They <a href="/guides/clear-npm-pip-gradle-caches-mac">download again</a>, which takes a while. Poetry's folder can hold the working setup of your Python projects</td></tr>
+<tr><th data-th="What">The rest of Xcode Junk</th><td data-th="Ticked?"><b>Yes</b></td><td data-th="What it costs you"><span class="v v-safe">Safe</span> The next build takes longer</td></tr>
+<tr><th data-th="What">Big files, Mail attachments, sign-ins of apps, simulators, node_modules, chats in LM Studio</th><td data-th="Ticked?">No</td><td data-th="What it costs you"><span class="v v-care">Your call</span> Good that it leaves these to you</td></tr>
+</tbody>
+</table></div>
+<p>The app remover is careful. It <a href="https://github.com/momenbasel/PureMac/blob/v3.6.0/PureMac/ViewModels/AppState.swift#L289-L294">ticks only the app, its caches and its logs</a>. Settings and documents it finds stay unticked until you decide.</p>
+
+<h2 id="first">How do I use it without regret?</h2>
+<ol>
+<li><b>Update it.</b> PureMac <a href="https://github.com/momenbasel/PureMac#readme">looks for a new version only when you ask</a>, with <b>Updates › Check for Updates</b> in the menu bar, and doesn't install it. If it came from Homebrew, this does:
+<pre><code>brew upgrade --cask puremac</code></pre></li>
+<li><b>Make a backup.</b> For most of what it cleans, that's the only way back.</li>
+<li><b>Click Scan this Mac.</b> This only looks. It works without Full Disk Access too, and then leaves some places out.</li>
+<li><b>Take out the three ticks:</b> Trash Bins, Archives, and JetBrains and Google if you use their editors.</li>
+<li><b>Make it remember.</b> Open the group in the sidebar, such as Xcode Junk, right-click the row and choose <b>Always exclude from cleanup</b>. In the big list under Overview that menu is missing, and <a href="https://github.com/momenbasel/PureMac/discussions/240">a user took that for a fault</a>.</li>
+<li><b>Click Review selected</b> and read what's under "Permanent". Only then confirm.</li>
+</ol>
+
+<h2 id="wrong">Has PureMac ever broken something?</h2>
+<p>Yes, three times in its first four months that we know of. The maker confirmed each one in public, and all three are fixed.</p>
+<ul>
+<li><b>Reported April 16, 2026:</b> somebody removed the Claude app, and PureMac <a href="https://github.com/momenbasel/PureMac/issues/51">took the folder of the Terminal tool Claude Code along</a>, with its settings and the history of several projects. Fixed in 2.1.0.</li>
+<li><b>Reported July 27:</b> after a cleaning, <a href="https://github.com/momenbasel/PureMac/issues/142">iCloud Drive became very slow</a>. PureMac had deleted files that iCloud was using. Fixed in 2.9.5.</li>
+<li><b>Reported July 30:</b> <a href="https://github.com/momenbasel/PureMac/issues/144">several apps no longer opened</a> after PureMac had taken languages and Intel code out of them. According to <a href="https://github.com/momenbasel/PureMac/blob/v3.6.0/PureMac/Models/Models.swift#L118-L133">a note in the code</a>, one run cost users 21 apps. Version 2.9.5 dropped both functions, on August 10.</li>
+</ul>
+<p>We found no report like these about a later version. But the list of issues can fool you: <a href="https://github.com/momenbasel/PureMac/issues">only the project's own people can add to it now</a>. Users write under <a href="https://github.com/momenbasel/PureMac/discussions">Discussions</a>.</p>
+<p class="gnote gwarn"><b>One thing is still open.</b> If your Desktop and Documents are in iCloud, <b>Large &amp; Old Files</b> can list files that aren't on your Mac at all. According to <a href="https://github.com/momenbasel/PureMac/pull/236">a developer who sent in a repair on December 24</a>, cleaning one deletes it from iCloud and from all your devices. On December 29 the repair wasn't in the app yet. Nothing in that group is ticked for you. Before you tick a file yourself, look at it in Finder: a cloud icon means it's only in iCloud.</p>
+
+<h2 id="data">What does it send, and what can it see?</h2>
+<p>Almost nothing goes out. In the code we found one connection of its own: the update check on GitHub, when you click it. If you let it update your other apps, <a href="https://github.com/momenbasel/PureMac/blob/v3.6.0/docs/privacy.html">Homebrew goes online for that</a>. There's no account, no ads and no usage data.</p>
+<p>It can see a lot, like every cleaner. With Full Disk Access, an app can <a href="https://support.apple.com/en-us/149699">read, change and delete everything</a> on your account. Take that back when you're done, in <b>System Settings › Privacy &amp; Security › Full Disk Access</b>.</p>
+<p>For some files of the system, macOS asks for your password. PureMac uses macOS's own window for that and doesn't install a helper that keeps those rights. Such helpers are where <a href="/guides/is-buhocleaner-safe#old">BuhoCleaner</a> and <a href="/guides/is-cleanmymac-safe#background">CleanMyMac</a> had security holes.</p>
+
+<h2 id="real">How do I know I have the real PureMac?</h2>
+<p>It's the one from <a href="https://github.com/momenbasel/PureMac">github.com/momenbasel/PureMac</a>. Homebrew <a href="https://formulae.brew.sh/cask/puremac">loads the same file</a>, and refuses it if it was changed:</p>
+<pre><code>brew install --cask puremac</code></pre>
+<p>The name alone isn't enough. On December 29, 2026, GitHub had nine other projects called PureMac. We didn't look into them, so we don't say they're bad, only that they're not this app.</p>
+<p>To check your copy, open Terminal, type <code>spctl <span class="opt">-a</span> <span class="opt">-vv</span></code> and a space, drag PureMac from Applications into the window and press <kbd>Return</kbd>. This only reads. The answer should say "accepted" and contain <code>H3WXHVTP97</code>, the maker's ID in <a href="https://github.com/momenbasel/PureMac/blob/v3.6.0/.github/workflows/release.yml">the script that builds the app</a>.</p>
+
+<h2 id="who">Who is it for?</h2>
+<ul>
+<li><b>A good fit:</b> you write software or know your way around the Library folder, you want one free window for caches, apps and duplicates, and you have a backup.</li>
+<li><b>Think twice:</b> you wouldn't know what "Archives" or "Trash Bins" in a list means for you. PureMac shows where a file is and which group it's in, not what you'd lose. <a href="/guides/free-open-source-mac-cleaners">Purge is free too</a>, gives a reason for each thing and uses the Trash for nearly everything.</li>
+<li><b>Look elsewhere:</b> your space goes to photos, videos or messages. No cache cleaner helps with that. <a href="/guides/find-large-files-on-mac">Find the big files first</a>.</li>
+</ul>
+<p class="gnote"><b>We make Kipple,</b> a Mac app that shows what fills your disk and says for each thing whether it comes back. It moves things to the Trash, except simulators, what Docker no longer uses and Time Machine snapshots, which it deletes for good after asking. Cleaning with it costs $27 once, where PureMac costs nothing. And it has no uninstaller that takes an app's files along, which PureMac does. Looking is free in both.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Is PureMac a virus?</summary><p>We found no report that says so, and nothing in the parts of its code we read that looks like one. The maker says each version is <a href="https://github.com/momenbasel/PureMac/releases/tag/v3.6.0">signed and notarized</a>, which means <a href="https://support.apple.com/en-us/102445">Apple scanned it for malicious software and found none</a>. That's no promise that it picks the right files. And it holds only for the real one, so <a href="#real">check where yours comes from</a>.</p></details>
+      <details><summary>Can I undo a cleaning?</summary><p>Only in part. After a cleaning, PureMac shows a receipt. What went to the Trash has a <b>Put Back</b> button there. Caches, logs, developer files and the old contents of your Trash aren't in the Trash, so only a backup brings those back.</p></details>
+      <details><summary>Should I turn on automatic cleaning?</summary><p>We'd leave it off, and it's off when you install PureMac. Once it's on, it deletes what's ticked by default while the app is open, for good and without asking. Your Trash is <a href="https://github.com/momenbasel/PureMac/blob/v3.6.0/PureMac/ViewModels/AppState.swift#L1089-L1099">left out of that</a>, but Xcode's archives aren't.</p></details>
+      <details><summary>Is PureMac better than CleanMyMac?</summary><p>It's free, and its code is there to read. CleanMyMac costs $39.95 a year, looks for malware too and has support you can write to. Both tick things you may want to keep, so <a href="/guides/is-cleanmymac-safe#ticked">see what CleanMyMac ticks</a> as well.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we read PureMac's source code at version 3.6.0 (commit 72ad810). Not all of it: the parts that scan, tick, delete, remove apps, run on a schedule and look for updates. We also read its README, privacy policy and release notes, the script that builds its releases, and the reports and discussions on GitHub. We haven't run version 3.6.0. What it found on a real Mac comes from one scan with version 3.4.0 on December 24, on a rented test Mac with macOS 26.7.3 and Full Disk Access, and we cleaned nothing. We didn't check the signature, and we can't tell whether the finished app matches the code. We didn't write to the maker. We make Kipple, which competes with PureMac.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Want a reason for each file?</b><p>Kipple shows what fills your Mac and says what each thing is, whether it comes back and what you'd lose. Looking is free, and you can delete most of it yourself.</p></div>
+      <a class="btn btn-ink" href="/download">Download free</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/free-open-source-mac-cleaners"><b>Which free and open-source Mac cleaners are worth using?</b><span>Nine free Mac cleaners and their licenses: which are really open source, how many people write them, and why open code doesn't prove the download is safe.</span></a>
+      <a class="gcard" href="/guides/is-mole-safe-on-mac"><b>Is Mole safe to use on a Mac?</b><span>We let it loose on a test Mac with 22 planted files. What it deleted, what it left alone, and the one setting to change before your first run.</span></a>
+      <a class="gcard" href="/guides/best-free-mac-cleaner"><b>The best free Mac cleaner, and which ones are really free</b><span>"Free" means four different things here. Fourteen cleaners sorted by what you get without paying, a pick for each job, and what none of them does well.</span></a>
+      <a class="gcard" href="/guides/is-it-safe-to-delete-caches-on-mac"><b>Is it safe to delete caches on a Mac?</b><span>Most of it can go. The folders that hold unsaved work, saved games or edit history, and how to tell them apart.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

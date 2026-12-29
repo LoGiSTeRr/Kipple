@@ -28,13 +28,15 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What is the AssetsV2 folder on a Mac?","description":"AssetsV2 holds what macOS downloads later: Xcode's simulators, AI models, voices, fonts. You can't delete the folder, but its big parts can go.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/what-is-assetsv2-on-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/what-is-assetsv2-on-mac","articleSection":"System Data and storage","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"What is the AssetsV2 folder on a Mac?","item":"https://kippleclean.app/guides/what-is-assetsv2-on-mac"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"AssetsV2 is in my Trash and won't go away. What now?","acceptedAnswer":{"@type":"Answer","text":"That's most likely an old copy, not the folder your Mac uses. A macOS update puts files it can't place into Relocated Items, in Users › Shared, and at least one person found AssetsV2 in there. Select it in the Trash and choose File › Put Back. If the rest of that folder won't go either, MacRumors advises leaving it where it is."}},{"@type":"Question","name":"What are the disks called Revival or Creedence?","acceptedAnswer":{"@type":"Answer","text":"Parts of AssetsV2. macOS opens some of its downloads like small locked disks, with names that start with Revival or Creedence. They're normally hidden, but an app that lists disks can show them. Leave them alone: Creedence holds the certificates your Mac trusts."}},{"@type":"Question","name":"Which row in Storage settings is AssetsV2?","acceptedAnswer":{"@type":"Answer","text":"It's split up. Apple Intelligence is counted under macOS, behind the ⓘ on that row. The simulator versions are in System Data, and by one developer's account so is the rest."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"AssetsV2 is in my Trash and won't go away. What now?","acceptedAnswer":{"@type":"Answer","text":"That's most likely an old copy, not the folder your Mac uses. A macOS update puts files it can't place into Relocated Items, in Users › Shared, and at least one person found AssetsV2 in there. Select it in the Trash and choose File › Put Back. If the rest of that folder won't go either, here's what to do about it."}},{"@type":"Question","name":"What are the disks called Revival or Creedence?","acceptedAnswer":{"@type":"Answer","text":"Parts of AssetsV2. macOS opens some of its downloads like small locked disks, with names that start with Revival or Creedence. They're normally hidden, but an app that lists disks can show them. Leave them alone: Creedence holds the certificates your Mac trusts."}},{"@type":"Question","name":"Which row in Storage settings is AssetsV2?","acceptedAnswer":{"@type":"Answer","text":"It's split up. Apple Intelligence is counted under macOS, behind the ⓘ on that row. The simulator versions are in System Data, and by one developer's account so is the rest."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +47,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -139,7 +141,7 @@
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">
-      <details><summary>AssetsV2 is in my Trash and won't go away. What now?</summary><p>That's most likely an old copy, not the folder your Mac uses. A macOS update puts files it can't place into <b>Relocated Items</b>, in <b>Users › Shared</b>, and <a href="https://diskling.com/blog/what-is-assetsv2-folder-mac/">at least one person found AssetsV2 in there</a>. Select it in the Trash and choose <a href="https://support.apple.com/guide/mac-help/mchlp1093/mac"><b>File › Put Back</b></a>. If the rest of that folder won't go either, MacRumors advises <a href="https://www.macrumors.com/guide/relocated-items/">leaving it where it is</a>.</p></details>
+      <details><summary>AssetsV2 is in my Trash and won't go away. What now?</summary><p>That's most likely an old copy, not the folder your Mac uses. A macOS update puts files it can't place into <b>Relocated Items</b>, in <b>Users › Shared</b>, and <a href="https://diskling.com/blog/what-is-assetsv2-folder-mac/">at least one person found AssetsV2 in there</a>. Select it in the Trash and choose <a href="https://support.apple.com/guide/mac-help/mchlp1093/mac"><b>File › Put Back</b></a>. If the rest of that folder won't go either, here's <a href="/guides/can-i-delete-relocated-items-mac#wont">what to do about it</a>.</p></details>
       <details><summary>What are the disks called Revival or Creedence?</summary><p>Parts of AssetsV2. macOS opens some of its downloads like small locked disks, with names that <a href="https://eclecticlight.co/2025/07/09/cryptexes-ai-and-creedence-clearwater-revival/">start with Revival or Creedence</a>. They're normally hidden, but an app that lists disks can show them. Leave them alone: Creedence holds the certificates your Mac trusts.</p></details>
       <details><summary>Which row in Storage settings is AssetsV2?</summary><p>It's split up. Apple Intelligence is counted under <b>macOS</b>, behind the ⓘ on that row. The simulator versions are in System Data, and <a href="https://diskling.com/blog/what-is-assetsv2-folder-mac/">by one developer's account</a> so is the rest.</p></details>
     </div>
@@ -173,7 +175,7 @@
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

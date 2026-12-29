@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-25">
-  <meta property="article:modified_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,13 +28,15 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is Documents taking up so much space on my Mac?","description":"The Documents row in Storage counts far more than your Documents folder, and its own window leaves the biggest part out. What we measured, and how to find it.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/why-is-documents-taking-up-so-much-space-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/why-is-documents-taking-up-so-much-space-mac","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is Documents taking up so much space on my Mac?","description":"The Documents row in Storage counts far more than your Documents folder, and its own window leaves the biggest part out. What we measured, and how to find it.","datePublished":"2026-12-25","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/why-is-documents-taking-up-so-much-space-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/why-is-documents-taking-up-so-much-space-mac","articleSection":"System Data and storage","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Why is Documents taking up so much space on my Mac?","item":"https://kippleclean.app/guides/why-is-documents-taking-up-so-much-space-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Documents the same as System Data?","acceptedAnswer":{"@type":"Answer","text":"No. Documents is what lies in your home folder, and you can open and delete most of it. System Data is what's left over, such as caches and snapshots. Here's what's usually behind that one."}},{"@type":"Question","name":"Do files in iCloud Drive count as Documents?","acceptedAnswer":{"@type":"Answer","text":"They have a row of their own, called iCloud Drive. If you keep your Desktop and Documents folders in iCloud, Apple says they may be counted there too. Either way, only what's really on your Mac takes space."}},{"@type":"Question","name":"Can I delete everything in Documents?","acceptedAnswer":{"@type":"Answer","text":"No. Nothing in this row is junk just because it's in this row. It's where your own files are, and some of the hidden folders hold settings and keys. Take it one folder at a time, biggest first."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +47,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -53,7 +55,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
     <h1>Why is <span class="ac">Documents</span> taking up so much space on my Mac?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -78,7 +80,7 @@
 <tr><th data-th="Where the file is">Users, Shared</th><td data-th="Counted as Documents?"><span class="v v-keep">No</span> That's the row <a href="/guides/other-users-and-shared-mac-storage">Other Users &amp; Shared</a></td></tr>
 </tbody>
 </table></div>
-<p>So if you once installed something for programming or AI, or moved a video project to your Mac for a week, it's all in this row. It's also why tidying up the Documents folder often changes so little.</p>
+<p>So if you once installed something for programming or AI, or moved a video project to your Mac for a week, it's all in this row. It's also why tidying up the Documents folder often changes so little. Other rows have odd rules too: here's <a href="/guides/mac-storage-numbers-dont-add-up#rows">what each row in Storage settings counts</a>.</p>
 
 <h2 id="window">Why can't I find it in the window?</h2>
 <p>Because the window that opens behind the ⓘ shows less than the row counts. Here's one of our test Macs. The row says 19.87 GB. Everything in the list adds up to about 5.</p>
@@ -111,9 +113,9 @@
 <thead><tr><th>What you find</th><th>Can it go?</th></tr></thead>
 <tbody>
 <tr><th data-th="What you find">Downloads</th><td data-th="Can it go?"><span class="v v-care">Look first</span> Installers can go. <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">Tickets, forms and the only copy of a photo</a> are in there too</td></tr>
-<tr><th data-th="What you find">Videos and screen recordings</th><td data-th="Can it go?"><span class="v v-care">Move them</span> to <a href="/guides/free-up-space-on-mac-without-deleting#move">an external disk</a></td></tr>
+<tr><th data-th="What you find">Videos and screen recordings</th><td data-th="Can it go?"><span class="v v-care">Move them</span> to <a href="/guides/move-files-to-external-drive-mac">an external disk</a></td></tr>
 <tr><th data-th="What you find">iMovie and Final Cut libraries</th><td data-th="Can it go?"><span class="v v-care">Part of it</span> <a href="/guides/imovie-final-cut-library-too-big">What the app made can go, your videos can't</a></td></tr>
-<tr><th data-th="What you find">Parallels, Virtual Machines</th><td data-th="Can it go?"><span class="v v-care">Your call</span> A whole computer in one file. Start it and save your files first, then remove it in the app</td></tr>
+<tr><th data-th="What you find">Parallels, Virtual Machines</th><td data-th="Can it go?"><span class="v v-care">Your call</span> A whole computer in one file. Start it and save your files first, then <a href="/guides/virtual-machine-taking-up-space-mac">shrink it or remove it in the app</a></td></tr>
 <tr><th data-th="What you find"><code>.ollama</code>, <code>.lmstudio</code></th><td data-th="Can it go?"><span class="v v-safe">Yes</span> AI models, often many gigabytes. <a href="/guides/delete-ai-models-on-mac">Remove them the right way</a></td></tr>
 <tr><th data-th="What you find"><code>.cache</code></th><td data-th="Can it go?"><span class="v v-care">Mostly</span> <a href="/guides/can-i-delete-dot-cache-folder-mac">Look inside, then delete single folders</a></td></tr>
 <tr><th data-th="What you find"><code>.npm</code>, <code>.gradle</code>, <code>.m2</code>, <code>.cargo</code></th><td data-th="Can it go?"><span class="v v-care">The caches in them</span> not the whole folder, because logins and settings can be in there. <a href="/guides/clear-npm-pip-gradle-caches-mac">The command for each</a></td></tr>
@@ -137,7 +139,7 @@
       <details><summary>Can I delete everything in Documents?</summary><p>No. Nothing in this row is junk just because it's in this row. It's where your own files are, and some of the hidden folders hold settings and keys. Take it one folder at a time, biggest first.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we put files of a known size into 14 places on a test Mac with macOS 27.0.1, and read the rows in Storage settings before and after. The picture and what we say about the window come from two more Macs with the same system, one of them on December 25. They had many programming tools on them, so your row is probably made of other things. What Apple says about the row is in its guide for macOS 27, read the same day. We haven't measured macOS 15 and 26.</p>
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we put files of a known size into 14 places on a test Mac with macOS 27.0.1, and read the rows in Storage settings before and after. The picture and what we say about the window come from two more Macs with the same system, one of them on December 25. They had many programming tools on them, so your row is probably made of other things. What Apple says about the row is in its guide for macOS 27, read the same day. We haven't measured macOS 15 and 26. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>See the hidden part by name</b><p>Kipple goes through your home folder, hidden folders included, and says in plain words what the known ones are and whether they come back. Looking is free.</p></div>
@@ -166,7 +168,7 @@
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

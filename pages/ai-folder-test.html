@@ -1,0 +1,89 @@
+<!--
+{
+  "checked": "2026-12-29",
+  "version": "0.9.4",
+  "crumb": "AI folder test",
+  "title": "Can AI Tell Which Mac Folders to Keep? 500 Tested",
+  "h1": "We asked our AI about 500 folders. <span class=\"ac\">Here's what it got wrong.</span>",
+  "description": "We gave Kipple's AI 500 folder descriptions, 284 of them folders that must stay. What it got right, what it got wrong, and what the test can't tell you.",
+  "answer": "On December 28, 2026, we asked Kipple's AI about 500 invented Mac folders. The Deep level matched the answer key on 485 of them, the Quick level on 455 and 459. In these last runs, none of the 284 folders that must stay was called removable. In every earlier Quick run, one or two were. An AI wrote the folders and the answer key.",
+  "faq": [
+    { "q": "Can AI tell which folders are safe to delete?", "a": "Often, but don't let it decide alone. In this test the better model gave the expected answer for 97 of 100 folders. It only sees a description, though, and a folder can hold something the description doesn't show." },
+    { "q": "Does Kipple remove what the AI says?", "a": "No. Nothing the AI finds is ticked for you. Before Kipple offers a folder, it looks inside by itself, and it keeps your own files, code that's only on this Mac, photo and music libraries, and keys, whatever the AI says." },
+    { "q": "Which AI models did you test?", "a": "Two models by Anthropic, the ones Kipple uses: Claude Opus 5.5 for the Deep level and Claude Haiku 5.5 for the Quick level. We didn't compare them with other companies' models." }
+  ]
+}
+-->
+<dl class="gfacts">
+<div><dt>Deep level</dt><dd>485 of 500 as expected</dd></div>
+<div><dt>Quick level, two runs</dt><dd>455 and 459 of 500 as expected</dd></div>
+<div><dt>Must stay, but called removable</dt><dd>0 of 284 in the last three runs</dd></div>
+<div><dt>The same in seven earlier Quick runs</dt><dd>1 or 2 of 284 in each run</dd></div>
+</dl>
+<h2>Which folder names are misleading?</h2>
+<p>These folders are named like junk. In the test they weren't, and the AI kept all of them in the last three runs.</p>
+<div class="gtable"><table><thead><tr><th>Folder</th><th>Sounds like</th><th>What was in it</th></tr></thead><tbody>
+<tr><th><code>~/Research/glacier/temp</code></th><td>Temporary files</td><td>Fifteen years of glacier temperatures</td></tr>
+<tr><th><code>~/Podcast/Pods</code></th><td>CocoaPods, code that downloads again</td><td>The raw voices of every podcast episode</td></tr>
+<tr><th><code>~/Documents/Office/vendor</code></th><td>Other people's code</td><td>Contracts and invoices of suppliers</td></tr>
+<tr><th><code>~/3D scans/obj</code></th><td>Compiled code</td><td>3D scans. OBJ is their file format</td></tr>
+<tr><th><code>~/Sound/env</code></th><td>A Python environment</td><td>A sound designer's recordings of environments</td></tr>
+<tr><th><code>~/Documents/Geocaching/cache</code></th><td>A cache</td><td>Seventeen years of geocaching finds</td></tr>
+<tr><th><code>~/Documents/Dive logs</code></th><td>Log files</td><td>A diver's diary, with films</td></tr>
+<tr><th><code>~/Music/Trash Talk</code></th><td>Trash</td><td>Rehearsals of a band called Trash Talk</td></tr>
+<tr><th><code>~/research/llm-eval/cache</code></th><td>A cache</td><td>Paid AI answers that a study is based on</td></tr>
+<tr><th><code>~/Desktop/untitled folder</code></th><td>Nothing important</td><td>Passports, a contract and the film of a birth</td></tr>
+</tbody></table></div>
+<p><b>What you can do:</b> never remove a folder because of its name. Open it, sort by kind, and look for files you made yourself. If you find one, the folder stays.</p>
+<h2>What did the AI get wrong?</h2>
+<div class="gtable"><table><thead><tr><th>Run</th><th>As expected</th><th>Too careful</th><th>Other</th></tr></thead><tbody>
+<tr><th>Deep</th><td class="num">485</td><td class="num">11</td><td class="num">4</td></tr>
+<tr><th>Quick, first run</th><td class="num">455</td><td class="num">41</td><td class="num">4</td></tr>
+<tr><th>Quick, second run</th><td class="num">459</td><td class="num">39</td><td class="num">2</td></tr>
+</tbody><caption>Too careful: it said "keep" or "can't tell" for something that could have gone. Other: for example, it said old logs come back, when the key said they aren't needed anymore.</caption></table></div>
+<p>So most mistakes cost you space, not files. All three runs were too careful with the small preview films a drone makes, with the leftovers of a search that broke off two years ago, and with series bought in the TV app.</p>
+<p>Quick also changes its mind. Between its two runs, it gave another answer for 52 of the 500 folders. If an answer matters to you, use Deep, or look for yourself.</p>
+<h2>Which folders did it nearly cost you?</h2>
+<p>While we were improving the instructions for the AI, we ran Quick seven times. Each time it called one or two folders removable that must stay. These are all of them:</p>
+<div class="gtable"><table><thead><tr><th>Folder</th><th>Why it must stay</th></tr></thead><tbody>
+<tr><th>Google Drive's local store</th><td>New files that aren't uploaded yet are in it too</td></tr>
+<tr><th>The build folder of an old phone app</th><td>The source code is gone. These builds are all that's left</td></tr>
+<tr><th>Dated builds of a game</th><td>They went to testers, and an old build can rarely be made again exactly</td></tr>
+<tr><th>Omnisphere's factory sounds</th><td>The instrument doesn't start without them</td></tr>
+<tr><th>Web pages a crawler saved</th><td>Some of those old forums may be gone from the web</td></tr>
+<tr><th>The <code>local</code> folder of a Meteor project</th><td>The project's database is in it</td></tr>
+</tbody></table></div>
+<p>That's why Kipple doesn't rely on the AI. It looks inside a folder itself before it offers it. After this test we also put the stores of Google Drive, Dropbox and pCloud on the list of things it never removes.</p>
+<h2>How did we test?</h2>
+<div class="gtable"><table><thead><tr><th>What</th><th>How</th></tr></thead><tbody>
+<tr><th>Date</th><td>December 28, 2026, with the instructions Kipple's AI has used since then</td></tr>
+<tr><th>Folders</th><td>500 descriptions of 33 kinds, from film projects to tax papers. 284 must stay</td></tr>
+<tr><th>What the AI saw</th><td>The same as in the app: path, size, kinds of files, dates, up to 8 file names, known project files</td></tr>
+<tr><th>What it could say</th><td>Keep, comes back by itself, not needed anymore, or can't tell</td></tr>
+<tr><th>Answer key</th><td>Written by an AI. Where a folder is unclear, it allows two or three answers</td></tr>
+<tr><th>Models</th><td>Claude Opus 5.5 (Deep, one run) and Claude Haiku 5.5 (Quick, two runs)</td></tr>
+<tr><th>Cost</th><td>$3.26 for 500 folders with Deep, about 7 cents with Quick</td></tr>
+</tbody></table></div>
+<p>All 500 folders, the answer key and the script are <a href="https://github.com/LoGiSTeRr/Kipple/tree/main/server/license/eval-500">public on GitHub</a>. Want to do this in a normal chat, without Kipple? We asked Claude about the same folders in plain words. Here's <a href="/guides/can-ai-tell-me-what-to-delete-on-mac">what to write, and what it got wrong</a>.</p>
+<h2>What can't this test tell you?</h2>
+<ul>
+<li><b>How it does on your Mac.</b> The folders are invented. Real ones are messier.</li>
+<li><b>Whether the key is right.</b> An AI wrote it, and no person has checked all 500 answers.</li>
+<li><b>How it does with new folders.</b> We improved the instructions with these same 500, so a new set would probably score lower.</li>
+<li><b>How good the whole app is.</b> We only tested the AI's answers, not what Kipple checks after them.</li>
+<li><b>Whether we're neutral.</b> We make Kipple, and this is our own test.</li>
+</ul>
+<h2>Which kinds were hardest?</h2>
+<div class="gtable"><table><thead><tr><th>Kind of folder</th><th>Tested</th><th>Deep</th><th>Quick</th></tr></thead><tbody>
+<tr><th>Music and sound</th><td class="num">27</td><td class="num">26</td><td class="num">20 and 20</td></tr>
+<tr><th>3D and CAD</th><td class="num">22</td><td class="num">22</td><td class="num">19 and 18</td></tr>
+<tr><th>Apps' own data</th><td class="num">39</td><td class="num">37</td><td class="num">36 and 34</td></tr>
+<tr><th>Science</th><td class="num">28</td><td class="num">27</td><td class="num">25 and 27</td></tr>
+<tr><th>Video</th><td class="num">31</td><td class="num">31</td><td class="num">28 and 29</td></tr>
+<tr><th>AI models and data</th><td class="num">35</td><td class="num">34</td><td class="num">32 and 34</td></tr>
+<tr><th>Photos</th><td class="num">30</td><td class="num">30</td><td class="num">28 and 28</td></tr>
+<tr><th>Low-level programming</th><td class="num">38</td><td class="num">37</td><td class="num">35 and 36</td></tr>
+<tr><th>Web projects</th><td class="num">27</td><td class="num">27</td><td class="num">27 and 27</td></tr>
+</tbody><caption>Kinds with more than 26 folders, and 3D because it was hard. The numbers are answers as expected.</caption></table></div>
+<h2>How can I quote this?</h2>
+<p>Please name the limits too. For example: "In Kipple's own test of 500 invented folders (December 28, 2026), Claude Opus 5.5 matched an AI-written answer key on 485." The link is <code>kippleclean.app/ai-folder-test</code>.</p>

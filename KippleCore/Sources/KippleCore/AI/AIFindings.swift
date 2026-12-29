@@ -184,7 +184,7 @@ public enum AIFindings {
             category: .aiAnalysis,
             symbol: "sparkles",
             summary: "Big folders Kipple didn't know, that AI analysis says can be rebuilt or aren't needed.",
-            explanation: "Kipple's own list didn't recognise these folders, so it asked AI analysis what they are. "
+            explanation: "Kipple's own list didn't recognize these folders, so it asked AI analysis what they are. "
                 + "The AI only saw names, sizes and dates, never what's inside your files. It says each of these "
                 + "can be rebuilt or isn't needed anymore, but it can be wrong: read what it says about each one. "
                 + "Kipple also looked inside each folder on this Mac, and keeps the ones with your own files in them. "
@@ -204,7 +204,7 @@ public enum AIFindings {
         category: .aiAnalysis,
         symbol: "sparkles",
         summary: "Big folders to keep, or that AI analysis isn't sure about.",
-        explanation: "Kipple's own list didn't recognise these folders, so it asked AI analysis what they are. "
+        explanation: "Kipple's own list didn't recognize these folders, so it asked AI analysis what they are. "
             + "The AI says to keep them, or wasn't sure enough to call them safe to remove, or Kipple found something "
             + "in them that's worth keeping. Kipple explains them here and never removes them.",
         risk: .guideOnly,

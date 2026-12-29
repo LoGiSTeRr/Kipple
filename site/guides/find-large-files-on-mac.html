@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-25">
-  <meta property="article:modified_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,13 +28,15 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I find large files on my Mac?","description":"Typing size:>1GB in Finder found nothing on our Mac with macOS 27. What works instead, tested with hidden files, and the one line that finds them all.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/find-large-files-on-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/find-large-files-on-mac","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I find large files on my Mac?","description":"Typing size:>1GB in Finder found nothing on our Mac with macOS 27. What works instead, tested with hidden files, and the one line that finds them all.","datePublished":"2026-12-25","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/find-large-files-on-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/find-large-files-on-mac","articleSection":"System Data and storage","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I find large files on my Mac?","item":"https://kippleclean.app/guides/find-large-files-on-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I sort files by size in Finder?","acceptedAnswer":{"@type":"Answer","text":"Choose View › as List and click Size at the top. If there's no such column, turn it on under View › Show View Options. Tick Calculate all sizes there too, or folders only show two dashes."}},{"@type":"Question","name":"How do I find the largest folders?","acceptedAnswer":{"@type":"Answer","text":"Finder's search can't do that. Use the list view with Calculate all sizes, or this line in Terminal. An app that draws a map of your disk is easier to look at: two good ones are free."}},{"@type":"Question","name":"I found no large files, but my disk is full. Now what?","acceptedAnswer":{"@type":"Answer","text":"Then it's many small files, something outside your home folder, or something that isn't a file, such as a snapshot. Here's where to look next."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +47,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -53,7 +55,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
     <h1>How do I find <span class="ac">large files</span> on my Mac?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -126,16 +128,17 @@
 <tr><th data-th="It ends in"><code>.dmg</code>, <code>.pkg</code></th><td data-th="What it is">An installer, usually</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> once the app is installed. A few <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">aren't installers</a></td></tr>
 <tr><th data-th="It ends in"><code>.zip</code></th><td data-th="What it is">Packed files</td><td data-th="Can it go?"><span class="v v-care">Look first</span> Is the unpacked folder beside it?</td></tr>
 <tr><th data-th="It ends in"><code>.mov</code>, <code>.mp4</code></th><td data-th="What it is">A video, often a screen recording</td><td data-th="Can it go?"><span class="v v-care">Look first</span> Does a project still use it?</td></tr>
-<tr><th data-th="It ends in"><code>.<wbr>photoslibrary</code></th><td data-th="What it is">All your photos</td><td data-th="Can it go?"><span class="v v-keep">Keep</span> You can <a href="/guides/move-photos-library-to-external-drive-mac">move it to another disk</a></td></tr>
+<tr><th data-th="It ends in"><code>.<wbr>photoslibrary</code></th><td data-th="What it is">All your photos</td><td data-th="Can it go?"><span class="v v-keep">Keep</span> You can <a href="/guides/move-photos-library-to-external-drive-mac">move it to another disk</a>. For <a href="/guides/move-files-to-external-drive-mac">all other files, it's simpler</a></td></tr>
 <tr><th data-th="It ends in"><code>.fcpbundle</code>, <code>.<wbr>imovielibrary</code></th><td data-th="What it is">Final Cut or iMovie projects</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Its <a href="/guides/imovie-final-cut-library-too-big">render files can go</a>, your clips can't</td></tr>
 <tr><th data-th="It ends in"><code>Previews.<wbr>lrdata</code></th><td data-th="What it is">Lightroom's previews</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> <a href="/guides/can-i-delete-lightroom-previews-mac">What's beside it isn't</a></td></tr>
 <tr><th data-th="It ends in"><code>.gguf</code>, <code>.<wbr>safetensors</code></th><td data-th="What it is">An AI model</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> A download, unless you made it. Here's <a href="/guides/delete-ai-models-on-mac">how each app deletes them</a></td></tr>
 <tr><th data-th="It ends in"><code>Docker.raw</code></th><td data-th="What it is">Everything Docker keeps</td><td data-th="Can it go?"><span class="v v-keep">Don't delete it</span> <a href="/guides/can-i-delete-docker-raw-mac">Clear it from inside Docker</a></td></tr>
-<tr><th data-th="It ends in"><code>.pvm</code>, <code>.utm</code></th><td data-th="What it is">A whole computer, such as Windows in Parallels</td><td data-th="Can it go?"><span class="v v-care">Look first</span> Start it and check for your files</td></tr>
+<tr><th data-th="It ends in"><code>.pvm</code>, <code>.utm</code></th><td data-th="What it is">A whole computer, such as Windows in Parallels</td><td data-th="Can it go?"><span class="v v-care">Look first</span> Start it and check for your files. Then <a href="/guides/virtual-machine-taking-up-space-mac">shrink it, move it or delete it</a></td></tr>
 <tr><th data-th="It ends in"><code>rootfs.img</code></th><td data-th="What it is">Often Claude's virtual computer</td><td data-th="Can it go?"><span class="v v-care">Your call</span> <a href="/guides/can-i-delete-claudevm-bundle-mac">What's in it</a></td></tr>
-<tr><th data-th="It ends in"><code>swapfile</code>, <code>sleepimage</code></th><td data-th="What it is">Your Mac's memory on disk</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> <a href="/guides/can-i-delete-swap-files-sleepimage-mac">Restarting is enough</a></td></tr>
+<tr><th data-th="It ends in"><code>swapfile</code>, <code>sleepimage</code></th><td data-th="What it is">Your Mac's memory on disk</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> <a href="/guides/can-i-delete-swap-files-sleepimage-mac">Restarting is enough</a>. Disk almost full? <a href="/guides/mac-disk-full-cant-delete-files#running">Copy your files first</a></td></tr>
 </tbody>
 </table></div>
+<p>Big, but do you still use it? Here's <a href="/guides/find-files-not-opened-mac">how to see which files you haven't opened in a year</a>.</p>
 <p>Something else? Look at the folder it's in, because that usually names the app. Here's <a href="/guides/what-is-this-folder-on-my-mac">whose folder it is</a>. And if you know what you have but not where to start, go by <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what you'd lose with each</a>.</p>
 
     <h2 id="questions">Common questions</h2>
@@ -145,7 +148,7 @@
       <details><summary>I found no large files, but my disk is full. Now what?</summary><p>Then it's many small files, something outside your home folder, or something that isn't a file, such as a snapshot. Here's <a href="/guides/mac-storage-full-but-cant-find-files">where to look next</a>.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we put files of 1 to 1.7 GB in nine places on a test Mac with macOS 27.0.1 set to English, then searched for them in Finder, in Storage settings and with the lines on this page. The times are from that Mac, which holds about 170 GB on a fast disk. We set up the File Size rule, but our script couldn't type the number, so its result is untested. We didn't try other languages or macOS 26.</p>
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we put files of 1 to 1.7 GB in nine places on a test Mac with macOS 27.0.1 set to English, then searched for them in Finder, in Storage settings and with the lines on this page. The times are from that Mac, which holds about 170 GB on a fast disk. We set up the File Size rule, but our script couldn't type the number, so its result is untested. We didn't try other languages or macOS 26. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Big file, and no idea what it is?</b><p>Kipple goes through your Library and hidden folders too, and gives what it recognizes a name: backups, AI models, app caches, photo libraries. Looking is free.</p></div>
@@ -174,7 +177,7 @@
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

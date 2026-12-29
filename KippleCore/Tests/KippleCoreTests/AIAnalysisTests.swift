@@ -121,6 +121,24 @@ final class DigestBuilderTests: XCTestCase {
         XCTAssertTrue(d.partial, "and that it isn't everything")
     }
 
+    /// Many small folders together (a group): the time limit counts across all of them, not in each one alone.
+    func testTheTimeLimitCountsAcrossTheFoldersOfAGroup() throws {
+        let home = try TempHome()
+        var members: [URL] = []
+        for g in 0..<4 {
+            let dir = try home.makeDir("Group \(g)")
+            for i in 0..<400 { try Data().write(to: dir.appendingPathComponent("f\(i)")) }
+            members.append(dir)
+        }
+        let candidate = SpaceCandidate(id: "c1", kind: .group, url: members[0], members: members, bytes: 1)
+        let whole = DigestBuilder.digest(for: candidate, home: home.url, names: [], maxFiles: 300_000, seconds: 60)
+        XCTAssertEqual(whole.fileCount, 1_600)
+        XCTAssertFalse(whole.partial)
+        let hurried = DigestBuilder.digest(for: candidate, home: home.url, names: [], maxFiles: 300_000, seconds: 0)
+        XCTAssertLessThan(hurried.fileCount, 1_600, "no time left: it stops on the way")
+        XCTAssertTrue(hurried.partial)
+    }
+
     func testALibraryInsideIsSaidButNeverOpened() throws {
         let home = try TempHome()
         try home.makeFile("Media/a.bin", bytes: 1_000)

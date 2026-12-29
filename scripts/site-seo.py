@@ -35,12 +35,12 @@ app = {
     "url": SITE,
     "image": SITE + "assets/og.png",
     "screenshot": SITE + "assets/og.png",
-    "softwareVersion": "0.9.3",
+    "softwareVersion": "0.9.5",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "macOS 14 or later (Apple Silicon and Intel)",
     "description": (
         "Kipple is an AI Mac cleaner and file organizer. It explains what fills your Mac, even System Data and big "
-        "folders nobody recognises, cleans safely (removals go to the Trash first, with Put Back) and gives messy "
+        "folders nobody recognizes, cleans safely (removals go to the Trash first, with Put Back) and gives messy "
         "files clear names and folders. Your files stay on your Mac."
     ),
     "featureList": [
@@ -53,9 +53,9 @@ app = {
     ],
     "author": AUTHOR,
     "offers": [
-        {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": SITE + "#pricing"},
-        {"@type": "Offer", "name": "Kipple Pro (one Mac)", "price": "27", "priceCurrency": "USD", "url": SITE + "#pricing"},
-        {"@type": "Offer", "name": "Kipple Pro Family (up to 3 Macs)", "price": "39", "priceCurrency": "USD", "url": SITE + "#pricing"},
+        {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "url": SITE + "pricing"},
+        {"@type": "Offer", "name": "Kipple Pro (one Mac)", "price": "27", "priceCurrency": "USD", "url": SITE + "pricing"},
+        {"@type": "Offer", "name": "Kipple Pro Family (up to 3 Macs)", "price": "39", "priceCurrency": "USD", "url": SITE + "pricing"},
     ],
 }
 for offer in app["offers"]:

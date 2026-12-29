@@ -4,3 +4,4 @@ Disallow: /buy
 Disallow: /buy.html
 Disallow: /thank-you
 Sitemap: https://kippleclean.app/sitemap.xml
+Sitemap: https://kippleclean.app/guides/feed.xml

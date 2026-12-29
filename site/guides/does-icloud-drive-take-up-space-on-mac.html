@@ -28,6 +28,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -45,7 +46,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -124,6 +125,7 @@
 <li><b>A snapshot still has them.</b> If you use Time Machine, your Mac also keeps <a href="https://support.apple.com/en-us/102154">hourly snapshots of the disk for 24 hours</a>. What you removed today can take space until tomorrow. <a href="/guides/mac-storage-still-full-after-deleting-files">Other things can hold on to deleted files</a> too.</li>
 <li><b>An app downloads them again.</b> <a href="https://developer.apple.com/documentation/technotes/tn3150-getting-ready-for-data-less-files">Any app that reads a file</a> brings it back. Some backup apps can <a href="https://eclecticlight.co/2024/07/05/how-time-machine-backs-up-icloud-drive-in-sonoma/">do that on purpose</a>, and WhatsApp may fetch <a href="https://eclecticlight.co/2024/09/30/how-icloud-has-changed-in-sequoia-pinning-and-more/">its whole iCloud backup</a>. Just looking at a file's preview <a href="https://eclecticlight.co/2026/05/12/what-gets-synced-in-icloud-drive/">no longer does</a>.</li>
 <li><b>You're moving an archive to iCloud.</b> What you drag in from an external disk <a href="https://eclecticlight.co/2026/10/13/pin-files-in-icloud-drive/#comment-117397">first takes its full size on your Mac</a>. Only when it's uploaded can you remove the download. So move 500 GB in portions, not at once.</li>
+<li><b>iCloud's own cache has filled up.</b> It's a folder called CloudKit, normally a few gigabytes. <a href="/guides/can-i-delete-cloudkit-cache-mac">People have found 300 GB and more in it</a>.</li>
 <li><b>The upload is stuck.</b> Hold the pointer over iCloud Drive in Finder's sidebar and click the small icon to see how far it is. If your iCloud storage is full, nothing more goes up. If not, shut the Mac down and start it again. Don't keep switching iCloud settings off and on: that <a href="https://eclecticlight.co/2026/04/06/understanding-and-testing-icloud/">can make things worse and take days to settle</a>.</li>
 </ul>
 <h3 id="clouddocs">Can I delete the CloudDocs folder in Application Support?</h3>
@@ -162,7 +164,7 @@
 <tr><th data-th="What you do">Buy a bigger plan</th><td data-th="On your Mac">No change</td><td data-th="In your iCloud plan">More room</td></tr>
 </tbody>
 </table></div>
-<p>To see what fills your plan, open <b>System Settings</b>, click your name, then <b>iCloud</b> and <a href="https://support.apple.com/guide/mac-help/manage-icloud-storage-mh36833/mac"><b>Manage</b></a>. To see what fills your Mac, open <b>General › Storage</b>. If iCloud Drive is only a small part there, look at <a href="/guides/mac-storage-full-but-cant-find-files">what the other rows are and where their files hide</a>. And if you also use <a href="/guides/onedrive-google-drive-dropbox-mac-storage">OneDrive, Google Drive or Dropbox</a>, each has its own command for removing downloads.</p>
+<p>To see what fills your plan, open <b>System Settings</b>, click your name, then <b>iCloud</b> and <a href="https://support.apple.com/guide/mac-help/manage-icloud-storage-mh36833/mac"><b>Manage</b></a>. To see what fills your Mac, open <b>General › Storage</b>. If iCloud Drive is only a small part there, look at <a href="/guides/mac-storage-full-but-cant-find-files">what the other rows are and where their files hide</a>. And if you also use <a href="/guides/onedrive-google-drive-dropbox-mac-storage">OneDrive, Google Drive or Dropbox</a>, each has its own command for removing downloads. So do <a href="/guides/music-tv-podcasts-downloads-mac#click">Music, TV and Podcasts</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">
@@ -200,7 +202,7 @@
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

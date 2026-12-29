@@ -1,0 +1,25 @@
+<!--
+{
+  "checked": "2026-12-29",
+  "crumb": "Mac storage in numbers",
+  "kind": "tests",
+  "title": "Mac Storage Tests: {{testCount}} Things We Measured",
+  "h1": "Mac storage in numbers: <span class=\"ac\">{{testCount}} things we measured</span>",
+  "description": "What frees space on a Mac, what makes it slow, and why the numbers never match: {{testCount}} tests on macOS 15, 26 and 27, each with its result.",
+  "answer": "In December 2026 we tried {{testCount}} things on rented test Macs, because most advice about Mac storage comes without a number. A Mac with 3 GB free was as quick as one with 100. Deleting a copy made in Finder freed nothing. Clearing caches didn't make apps open faster. And 13 deleted apps left 4 GB behind.",
+  "faq": [
+    { "q": "Will I get the same numbers on my Mac?", "a": "The same pattern, but other numbers. Our Macs were nearly empty, had Xcode on them and stood in a data center. Yours has your files, other apps, and perhaps a faster chip. Take the sizes as examples, not as what's normal." },
+    { "q": "Can I use these numbers in an article or a video?", "a": "Yes. Please link to this page or to the guide a line leads to, and keep the version of macOS with the number. The whole list is also there <a href=\"/tests.json\">as a file</a>." },
+    { "q": "Why did you test this?", "a": "We make Kipple, an app that shows what fills a Mac and says what can go. For that we have to know what really happens. Some results don't help us sell it: if a Mac has room, no cleaner makes it faster, ours included." }
+  ]
+}
+-->
+{{testTables}}
+<h2 id="how">How did we test?</h2>
+<ul>
+<li><b>The Macs.</b> GitHub's build machines for developers: virtual Macs with Apple silicon in a data center, with macOS 15.8.3, 26.7.3 and 27.0.1. Each test got a fresh one that was thrown away afterwards.</li>
+<li><b>How often.</b> The speed tests ran two to four times for each step, except where the guide says otherwise. Most of the others ran once, on one or two versions of macOS.</li>
+<li><b>The sizes.</b> 1 GB is 1,000,000,000 bytes, as in Finder.</li>
+<li><b>What we couldn't test.</b> A Mac that somebody has used for years, a real Photos library in iCloud, iPhone backups, Mail and Time Machine. Where our guides say something about those, they name another source.</li>
+</ul>
+<p>Every line leads to the guide with the details, the exact steps and what to do with the result. If you repeat one and get something else, write to <a href="mailto:{{email}}">{{email}}</a>. We'd like to know.</p>

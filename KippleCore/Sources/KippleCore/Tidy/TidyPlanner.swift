@@ -85,11 +85,14 @@ public struct TidyPlan: Sendable {
     public var folder: URL
     public var items: [TidyItem]
     public var skipped: [(name: String, reason: String)]
+    /// macOS didn't let Kipple list the folder: an empty plan then says nothing about what's in it.
+    public var isUnreadable: Bool
 
-    public init(folder: URL, items: [TidyItem], skipped: [(name: String, reason: String)] = []) {
+    public init(folder: URL, items: [TidyItem], skipped: [(name: String, reason: String)] = [], isUnreadable: Bool = false) {
         self.folder = folder
         self.items = items
         self.skipped = skipped
+        self.isUnreadable = isUnreadable
     }
 
     /// Destination folders with how many files go into each, biggest first.
@@ -338,6 +341,7 @@ public struct TidyPlanner: Sendable {
     public func plan(folder: URL, progress: ScanProgress? = nil, now: Date = Date(),
                      include: (@Sendable (URL) -> Bool)? = nil) async -> TidyPlan {
         let (allFiles, skipped) = candidates(in: folder, now: now)
+        let unreadable = allFiles.isEmpty && skipped.isEmpty && !Self.canList(folder)
         let files = include.map { keep in allFiles.filter { keep($0) } } ?? allFiles
         progress?.addJobs(files.count)
         let settings = self.settings
@@ -350,7 +354,9 @@ public struct TidyPlanner: Sendable {
             func enqueue(_ i: Int) {
                 let url = files[i]
                 group.addTask {
-                    let facts = await FileReader.readMedia(FileReader.facts(for: url))
+                    // Stopped while it waited: the file isn't opened, nobody will look at the result.
+                    let read = await BlockingWork.run { stopped in FileReader.facts(for: url, readContents: !stopped) }
+                    let facts = Task.isCancelled ? read : await FileReader.readMedia(read)
                     let item = Self.makeItem(for: facts, folder: folder, settings: settings, home: home, now: now)
                     progress?.completeJob(name: url.lastPathComponent)
                     return (i, item)
@@ -358,12 +364,18 @@ public struct TidyPlanner: Sendable {
             }
             while next < min(width, files.count) { enqueue(next); next += 1 }
             while let done = await group.next() {
+                if Task.isCancelled { group.cancelAll(); break }   // stopped: the rest isn't read
                 out[done.0] = done.1
                 if next < files.count { enqueue(next); next += 1 }
             }
             return out.compactMap { $0 }
         }
-        return TidyPlan(folder: folder, items: Self.resolveCollisions(items), skipped: skipped)
+        return TidyPlan(folder: folder, items: Self.resolveCollisions(items), skipped: skipped, isUnreadable: unreadable)
+    }
+
+    /// Can Kipple see what's in this folder? (No for a folder macOS keeps from it, or one that isn't there.)
+    public static func canList(_ folder: URL) -> Bool {
+        (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) != nil
     }
 
     static func makeItem(for url: URL, folder: URL, settings: TidySettings, home: URL, now: Date) -> TidyItem {

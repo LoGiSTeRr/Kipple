@@ -44,8 +44,11 @@ struct JarHeader: View {
     /// Narrow windows: the buttons stack instead of sitting side by side, so the title keeps its room.
     private var stacked: Bool { (available ?? 0) < 760 }
 
-    /// The one big button. In an emergency the red banner above has the one button to press; two would compete.
-    private var showsCleanUp: Bool { model.safeCleanBytes > 0 && !(model.isEmergency && !model.emergencyPlans.isEmpty) }
+    /// The one big button. In an emergency the red banner above has the one button to press; two would compete. When
+    /// that button empties the Trash, cleaning has no other button, so this one stays.
+    private var showsCleanUp: Bool {
+        model.safeCleanBytes > 0 && !(model.isEmergency && !model.emergencyPlans.isEmpty && !model.trashComesFirst)
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
@@ -520,7 +523,8 @@ struct JarPainter {
             // free-space number beside the jar (33.9 GB next to 33.8 GB) and read as a mistake.
             if jar.cleanedBytes > 0 && !jar.isEmpty {
                 let caption = "CLEANED"
-                let y = max(150, jar.pileTop - 40)
+                // Always above the level line (it runs at pileTop - 3), up into the neck when the pile is still high.
+                let y = max(88, jar.pileTop - 40)
                 inside.draw(Text(jar.cleanedBytes.byteString).font(.serif(30)).foregroundStyle(Paper.accent), at: CGPoint(x: 190, y: y), anchor: .bottom)
                 inside.draw(Text(caption).font(.system(size: 11, weight: .semibold)).kerning(1.2).foregroundStyle(Paper.accent.opacity(0.85)),
                             at: CGPoint(x: 190, y: y + 6), anchor: .top)
@@ -908,8 +912,8 @@ struct JarSummary: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
                 .help(model.unexplainedUnknownRows.isEmpty
-                      ? "What Kipple found, your apps and files, and macOS itself. The rest is in the grey stones."
-                      : "What Kipple found, your apps and files, and macOS itself. The biggest folders it doesn't recognise are listed below the jar.")
+                      ? "What Kipple found, your apps and files, and macOS itself. The rest is in the gray stones."
+                      : "What Kipple found, your apps and files, and macOS itself. The biggest folders it doesn't recognize are listed below the jar.")
                 .accessibilityLabel(line)
         }
     }
@@ -969,7 +973,7 @@ struct LegendRow: View {
         case .safe: jar.scrollRequest = "section-safe"
         case .review: jar.scrollRequest = "section-review"
         case .guide: jar.scrollRequest = "section-guide"
-        // AI's answers sit on the rows of the folders Kipple doesn't recognise.
+        // AI's answers sit on the rows of the folders Kipple doesn't recognize.
         case .ai: jar.scrollRequest = "section-unknown"
         case .apps: jar.showInfo(kind: .apps)
         case .files: jar.showInfo(kind: .files)
@@ -1207,7 +1211,7 @@ struct PebbleTip: View {
                 : stone.pebble.hasOwnTool ? "Click to see how to clean it with its own tool."
                 : "Click to see how to clean it with Apple's tools."
         case nil:
-            // The grey "Everything else" stones: the biggest folders in them are listed below the jar.
+            // The gray "Everything else" stones: the biggest folders in them are listed below the jar.
             if stone.pebble.isPrivate && !model.unexplainedUnknownRows.isEmpty { return "Click to see what's in it." }
             return "Click to learn more."
         }
@@ -1293,7 +1297,7 @@ struct JarInfoView: View {
             break
         case .hidden:
             if model.fullDiskAccess {
-                // "Kipple doesn't recognise these", in the list below the jar.
+                // "Kipple doesn't recognize these", in the list below the jar.
                 model.jar.scrollRequest = "section-unknown"
             } else {
                 // The same as the card under the list: first the explanation (and Look Again), then System Settings.

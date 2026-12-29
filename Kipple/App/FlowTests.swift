@@ -25,11 +25,13 @@ enum FlowTests {
 
     private static var lines: [String] = []
     private static var failures = 0
+    private static let started = Date()
 
     private static func check(_ ok: Bool, _ what: String) {
         lines.append(ok ? "- ok: \(what)" : "- FAIL: \(what)")
         if !ok { failures += 1 }
-        ScreenshotRenderer.log((ok ? "ok: " : "FAIL: ") + what)
+        // With the time: if the run is cut off, the log says where it was stuck, and how long.
+        ScreenshotRenderer.log("\(Int(Date().timeIntervalSince(started))) s  \(ok ? "ok" : "FAIL"): \(what)")
     }
 
     /// Wait (up to a limit) for something the app does asynchronously.
@@ -100,6 +102,15 @@ enum FlowTests {
         check(!ours().isEmpty, "the scan's items are pebbles in the jar")
         check(model.safeCleanBytes == 8_000_000, "Clean up offers the 8 MB of test caches (offers \(model.safeCleanBytes.byteString))")
 
+        // While a scan is running, nothing is cleaned (the scan would measure files that are on their way).
+        let plans = model.safeCleanPlans
+        model.loadPreview(report: report, disk: disk, license: .pro(licensee: "Flow test"), phase: .scanning,
+                          fullDiskAccess: true, welcome: false)
+        await model.perform(plans)
+        check(items.allSatisfy { fm.fileExists(atPath: $0.id) }, "during a scan, nothing is cleaned")
+        model.loadPreview(report: report, disk: disk, license: .pro(licensee: "Flow test"), phase: .finished,
+                          fullDiskAccess: true, welcome: false)
+
         // The real clean: the confirmed plan goes through the Fixer, its path guard, and the Trash.
         jar.filmStart()   // the jar plays changes on a pretend clock, so this is deterministic
         await model.perform(model.safeCleanPlans)
@@ -159,6 +170,12 @@ enum FlowTests {
         tidy.settings = TidySettings(destination: .custom(path: sorted.path), minimumAge: 0)
         model.sidebarSelection = .tidy(folder.path)
         tidy.read(folder)
+        tidy.stopReading(folder)
+        check(tidy.phase(folder) == .idle && tidy.stopped.contains(folder.path), "Stop stops the reading, and the folder waits")
+        try? await Task.sleep(for: .seconds(1))
+        check(tidy.phase(folder) == .idle, "…and it doesn't start again by itself")
+        tidy.read(folder)
+        check(!tidy.stopped.contains(folder.path), "Read the files starts it again")
         check(await wait(90) { tidy.phase(folder) == .ready }, "Kipple read the folder")
         guard let plan = tidy.plan(folder) else { return }
         check(plan.items.count == files.count, "all \(files.count) files are on the desk (\(plan.items.count))")
@@ -205,6 +222,10 @@ enum FlowTests {
         }
         func sortedCount() -> Int { changes.filter { fm.fileExists(atPath: $0.destination.path) && !fm.fileExists(atPath: $0.source.path) }.count }
         license(.free)
+        model.sheet = nil
+        tidy.autoTidyEnabled = true
+        tidy.autoTidySwitch = false
+        check(!tidy.autoTidyEnabled && model.sheet == nil, "without Pro, Auto-tidy can still be switched off, with no window about Pro")
         tidy.previewFreeSorted(TidyModel.freeSorts - 2)
         check(tidy.nextToSort(folder).count == 2, "with 2 free files left, Sort takes 2 of \(changes.count)")
         tidy.apply(folder)
@@ -271,7 +292,7 @@ enum FlowTests {
         let exportsPath = norm(exports)
         func inRecordings(_ path: String) -> Bool { path == recordingsPath || path.hasPrefix(recordingsPath + "/") }
 
-        // 0. Free: after a scan, "Kipple doesn't recognise these" lists the folders, with sizes, and offers no way
+        // 0. Free: after a scan, "Kipple doesn't recognize these" lists the folders, with sizes, and offers no way
         // to remove them (Kipple doesn't know what they are). Ask AI about these is free once, then leads to Pro.
         let disk = DiskInfo.current() ?? DiskInfo(totalBytes: 500_000_000_000, availableBytes: 100_000_000_000)
         let base = ScanReport(results: [], context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 20_000_000_000)],
@@ -441,9 +462,9 @@ enum FlowTests {
         await askAIFlow(model, base: base, disk: disk, home: home, root: root, out: out)
     }
 
-    // MARK: Kipple doesn't recognise these (free), and Ask AI about these
+    // MARK: Kipple doesn't recognize these (free), and Ask AI about these
 
-    /// Can a row of "Kipple doesn't recognise these" remove anything? No action may (listed without a default, so a
+    /// Can a row of "Kipple doesn't recognize these" remove anything? No action may (listed without a default, so a
     /// new action has to be decided here).
     private static func removes(_ action: UnknownFolderAction) -> Bool {
         switch action {
@@ -453,9 +474,9 @@ enum FlowTests {
 
     private static func unknownListFlow(_ model: AppModel, base: ScanReport, home: URL, root: URL, memberPaths: Set<String>,
                                         recordingsPath: String, exportsPath: String, out: URL) async {
-        lines.append("    Kipple doesn't recognise these (free):")
+        lines.append("    Kipple doesn't recognize these (free):")
         model.findUnknownFolders(for: base, home: home, minimumBytes: 2_000_000)
-        check(model.unknownPhase == .looking, "after the scan, Kipple looks for folders it doesn't recognise, in the background")
+        check(model.unknownPhase == .looking, "after the scan, Kipple looks for folders it doesn't recognize, in the background")
         await model.waitForUnknownFolders()
         check(model.unknownPhase == .done, "the search finished (\(model.unknownPhase))")
         let rows = model.unknownRows
@@ -478,7 +499,7 @@ enum FlowTests {
             item.url.map { url in rows.contains { $0.members.map(norm).contains(norm(url)) } } ?? false } },
               "Clean up never includes them")
         check(model.privateMessage.contains("listed below") || base.fullDiskAccess == false,
-              "the grey stone's message points at the list")
+              "the gray stone's message points at the list")
         snapshot(MainView(), model, size: CGSize(width: 980, height: 1500), to: out.appendingPathComponent("flow-unknown-free.png"))
 
         await freeAnalysisFlow(model, base: base, root: root, out: out)
@@ -623,11 +644,49 @@ enum FlowTests {
         model.sheet = nil
         snapshot(MainView(), model, size: CGSize(width: 980, height: 2000), to: out.appendingPathComponent("flow-unknown-ai.png"))
 
+        await leaveOutFlow(model, listed: listed)
         await creditsFlow(model, base: base, disk: disk, out: out)
 
         model.aiKeyOverride = nil
         model.aiStore = AIAnalysisStore()
         model.aiEnabled = false
+    }
+
+    /// A folder left out with its row's menu: the next analysis doesn't hear about it, not even its name.
+    private static func leaveOutFlow(_ model: AppModel, listed: Int) async {
+        guard let row = model.unknownRows.first(where: { !$0.isGroup && $0.canAskAI }) else {
+            check(false, "there's a folder to leave out")
+            return
+        }
+        let name = row.candidate.url.lastPathComponent
+        model.leaveOutOfAI(row)
+        let after = model.unknownRows.first { $0.id == row.id }
+        check(after?.isLeftOut == true && after?.canAskAI == false && model.unknownRows.count == listed,
+              "a folder left out stays in the list, marked (\(name))")
+        let fake = FakeAIAnalyzer()
+        model.aiAnalyzer = fake
+        model.runAIAnalysis(level: .quick)
+        _ = await wait(90) { aiSettled(model) }
+        let sent = await fake.received
+        let json = (try? JSONEncoder().encode(sent)).map { String(decoding: $0, as: UTF8.self) } ?? name
+        check(model.aiPhase == .done && sent.count == listed - 1, "the next analysis asks about one less (\(sent.count) of \(listed))")
+        check(!json.contains(name), "…and never mentions its name")
+        model.sheet = nil
+
+        // All of them left out: nothing to ask, nothing sent, nothing charged.
+        for row in model.unknownRows { model.leaveOutOfAI(row) }
+        let silent = FakeAIAnalyzer()
+        model.aiAnalyzer = silent
+        model.runAIAnalysis(level: .quick)
+        _ = await wait(90) { aiSettled(model) }
+        let calls = await silent.calls
+        check(calls == 0 && model.aiNote?.hasPrefix(AppModel.aiOnlyPrivateOrLeftOut) == true,
+              "with all of them left out, nothing is sent (\(model.aiNote ?? "no note"))")
+        model.aiNote = nil
+        model.sheet = nil
+
+        model.includeAllInAI()
+        check(model.aiLeftOut.isEmpty && model.unknownRows.allSatisfy { !$0.isLeftOut }, "Include Again in Settings brings them back")
     }
 
     /// AI analysis has stopped: done, failed, or back to idle.
@@ -738,6 +797,11 @@ enum FlowTests {
         } else {
             check(false, "a kipple://redeem link opens the credits sheet")
         }
+        // Over the "out of credits" window, the link must open a fresh one: the same id would keep the old one, without the code.
+        model.sheet = .aiCredits(.outOfCredits(.quick))
+        let outOfCredits = model.sheet?.id
+        model.handle(url: URL(string: "kipple://redeem?code=FLOW-LINK-3")!)
+        check(outOfCredits != nil && model.sheet?.id != outOfCredits, "…also over the out-of-credits window")
         model.sheet = nil
         model.loadPreview(report: base, disk: disk, license: .free, phase: .finished, fullDiskAccess: true, welcome: false)
         model.handle(url: URL(string: "kipple://redeem?code=FLOW-LINK-2")!)

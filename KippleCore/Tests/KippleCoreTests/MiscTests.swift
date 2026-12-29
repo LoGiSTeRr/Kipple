@@ -131,4 +131,14 @@ final class FullDiskAccessTests: XCTestCase {
         try home.makeFile("Library/Safari/Bookmarks.plist", bytes: 10)
         XCTAssertTrue(FullDiskAccess.isGranted(home: home.url))
     }
+
+    /// A Mac where Safari was never opened has none of those files: whether the Trash can be listed decides.
+    func testTheTrashDecidesWhenSafariWasNeverOpened() throws {
+        let home = try TempHome()
+        let trash = try home.makeDir(".Trash").path
+        XCTAssertTrue(FullDiskAccess.isGranted(home: home.url))
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: trash)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: trash) }
+        XCTAssertFalse(FullDiskAccess.isGranted(home: home.url), "a Trash it can't list means no access")
+    }
 }

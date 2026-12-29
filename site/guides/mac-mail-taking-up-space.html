@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,13 +28,14 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is Mail taking up so much space on my Mac?","description":"Your emails and their attachments are stored on the Mac. Where Mail keeps them, what also goes from the server, and the filled-in form you could lose.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/mac-mail-taking-up-space.jpg","mainEntityOfPage":"https://kippleclean.app/guides/mac-mail-taking-up-space","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is Mail taking up so much space on my Mac?","description":"Your emails and their attachments are stored on the Mac. Where Mail keeps them, what also goes from the server, and the filled-in form you could lose.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/mac-mail-taking-up-space.jpg","mainEntityOfPage":"https://kippleclean.app/guides/mac-mail-taking-up-space","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Why is Mail taking up so much space on my Mac?","item":"https://kippleclean.app/guides/mac-mail-taking-up-space"}]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does rebuilding a mailbox free up space?","acceptedAnswer":{"@type":"Answer","text":"No. With an IMAP or Exchange account, Mailbox › Rebuild throws away what's on your Mac and downloads it again from the server. It's for mailboxes with missing or garbled emails."}},{"@type":"Question","name":"Does deleting big emails free up iCloud storage too?","acceptedAnswer":{"@type":"Answer","text":"Yes, if they're in your iCloud Mail account. Apple says emails with attachments take more of it than plain text. Erase the deleted ones as well. Gmail and other accounts have their own limits."}},{"@type":"Question","name":"I use Outlook. Is it the same folder?","acceptedAnswer":{"@type":"Answer","text":"No. Outlook keeps its mail in a folder called UBF8T346G9.Office, together with things from Word and Excel. Here's what's in that one and how to shrink it."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does rebuilding a mailbox free up space?","acceptedAnswer":{"@type":"Answer","text":"No. With an IMAP or Exchange account, Mailbox › Rebuild throws away what's on your Mac and downloads it again from the server. It's for mailboxes with missing or garbled emails."}},{"@type":"Question","name":"Does deleting big emails free up iCloud storage too?","acceptedAnswer":{"@type":"Answer","text":"Yes, if they're in your iCloud Mail account. Apple says emails with attachments take more of it than plain text. Erase the deleted ones as well. Gmail and other accounts have their own limits."}},{"@type":"Question","name":"I use Outlook. Is it the same folder?","acceptedAnswer":{"@type":"Answer","text":"No. Outlook keeps its mail in a folder called UBF8T346G9.Office, together with things from Word and Excel. Here's why Outlook gets so big and how to shrink it."}}]}</script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +46,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -53,7 +54,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#apps">Apps, backups and cloud</a></p>
     <h1>Why is <span class="ac">Mail</span> taking up so much space on my Mac?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -124,7 +125,7 @@
 
 <h2 id="keep">Can I free up the Mac and keep every email?</h2>
 <p>Yes, if they're all on the server. In Apple's guides we found no setting that keeps only your newest emails on the Mac, but there are two other ways.</p>
-<p>First, sign in to your email in a browser and search for a few old emails you'd miss. If they're there, the server has them. If they aren't, this Mac may have the only copy, so stop here.</p>
+<p>First, see what kind of account it is, in <b>Mail › Settings › Accounts</b>. If it says POP, stop here: this Mac may have the only copy, above all of what you sent. If it's iCloud, IMAP or Exchange, sign in to your email in a browser. Look for old emails in your inbox, in Sent and in each mailbox you made. If any are missing there, stop too.</p>
 <ul>
 <li><b>Take the account out of Mail</b> and read it in the browser or on your phone. Choose <b>Mail › Settings › Accounts</b>, select the account and click the Remove button. Its emails are then <a href="https://support.apple.com/guide/mail/add-and-manage-email-accounts-mail35803/mac">removed from your Mac</a>. If other apps use the account too, as with iCloud, macOS sends you to <b>System Settings › Internet Accounts</b>. Turn off only <b>Mail</b> there, not the whole account.</li>
 <li><b>With Gmail, let Mail see fewer emails.</b> In Gmail in a browser, open <b>Settings › See all settings › Forwarding and POP/IMAP</b> and choose <a href="https://support.google.com/mail/answer/7126229"><b>Limit IMAP folders to contain no more than this many messages</b></a>. Then remove the account from Mail and add it again. The older emails stay in Gmail, but Mail can't show or search them. The limit counts for every app that gets your Gmail this way.</li>
@@ -147,7 +148,7 @@
     <div class="faq">
       <details><summary>Does rebuilding a mailbox free up space?</summary><p>No. With an IMAP or Exchange account, <b>Mailbox › Rebuild</b> throws away what's on your Mac and <a href="https://support.apple.com/guide/mail/rebuild-mailboxes-mlhlp1227/16.0/mac/15.0">downloads it again from the server</a>. It's for mailboxes with missing or garbled emails.</p></details>
       <details><summary>Does deleting big emails free up iCloud storage too?</summary><p>Yes, if they're in your iCloud Mail account. Apple says <a href="https://support.apple.com/en-us/108922">emails with attachments take more of it</a> than plain text. Erase the deleted ones as well. Gmail and other accounts have their own limits.</p></details>
-      <details><summary>I use Outlook. Is it the same folder?</summary><p>No. Outlook keeps its mail in a folder called <code>UBF8T346G9.<wbr>Office</code>, together with things from Word and Excel. Here's <a href="/guides/can-i-delete-group-containers-mac">what's in that one and how to shrink it</a>.</p></details>
+      <details><summary>I use Outlook. Is it the same folder?</summary><p>No. Outlook keeps its mail in a folder called <code>UBF8T346G9.<wbr>Office</code>, together with things from Word and Excel. Here's <a href="/guides/outlook-office-taking-up-space-mac">why Outlook gets so big and how to shrink it</a>.</p></details>
     </div>
 
     <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we read Apple's guides to Mail and to Storage settings for macOS 27, and compared the attachment settings with the versions for macOS 26 and 15. The newest Apple guide we found for Connection Doctor is for macOS 13. The Gmail steps are from Google's help pages. Which folder the Mail row counts was measured by one developer on macOS 27.2. How apps save an attachment you opened comes from a Macworld article of 2014 and an administrator's note of 2022. It fits what Apple's guide says today, but we found no newer test. The log and temporary file stories are single reports, linked in the text. Our test Macs have no mail account, so we haven't tried any of this ourselves.</p>
@@ -179,7 +180,7 @@
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

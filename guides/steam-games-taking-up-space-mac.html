@@ -7,8 +7,8 @@
   "pillar": false,
   "order": 16,
   "published": "2026-12-25",
-  "updated": "2026-12-25",
-  "answer": "Uninstall finished games in Steam itself, not in Finder. You still own them and can download them again. Your progress is another matter: Steam Cloud keeps it only for some games, so check that first. If a game is gone but the space isn't, look for Workshop mods and for saves outside Steam. Games you still play can move to an external SSD.",
+  "updated": "2026-12-29",
+  "answer": "Uninstall finished games in Steam itself, not in Finder. You still own them and can download them again. Your progress is another matter: Steam Cloud keeps it only for some games, so check that first. If a game is gone but the space isn't, look for Workshop mods and leftover files. Saves outside Steam are your progress, so copy them before you delete any. Games you still play can move to an external SSD.",
   "facts": [
     ["Where they are", "<code>~/Library/<wbr>Application Support/<wbr>Steam/<wbr>steamapps/<wbr>common</code>"],
     ["The big ones", "Baldur's Gate 3 asks for 150 GB, Cyberpunk 2077 for 80"],
@@ -50,7 +50,7 @@
 </table></div>
 <p>For any other game, find out in this order:</p>
 <ol>
-<li><b>See what Steam really has.</b> Sign in at <a href="https://store.steampowered.com/account/remotestorage">Steam's cloud page</a>. It lists <a href="https://www.makeuseof.com/how-to-use-steam-cloud/">your games with the number of files and their size</a>, and you can download them. This is better than the Steam Cloud label in the store, which only says that a game can use it.</li>
+<li><b>See what Steam really has.</b> Sign in at <a href="https://store.steampowered.com/account/remotestorage">Steam's cloud page</a>. It lists <a href="https://www.makeuseof.com/how-to-use-steam-cloud/">your games with the number of files and their size</a>, and you can download them. This is better than the Steam Cloud label in the store, which only says that a game can use it. What's there can still be older than your last evening of playing, for example if the Mac was offline. If you aren't sure, copy the saves from your Mac as well.</li>
 <li><b>Not in the list?</b> Then your Mac may have the only copy. Search for the game on PCGamingWiki, look under "Save game data location" for macOS, and copy that folder to Documents or another disk.</li>
 </ol>
 <p class="gnote gwarn">Do this before you uninstall. Many games keep saves outside Steam's folder, where they usually survive. But Valve says there can be <a href="https://help.steampowered.com/en/faqs/view/30EB-87BF-531F-512D">save files among the games too</a>, and that it most likely <a href="https://help.steampowered.com/en/faqs/view/68D2-35AB-09A9-7678">can't recover lost ones</a>.</p>
@@ -93,7 +93,7 @@
 <h2 id="old">Which games take space but can't run?</h2>
 <ul>
 <li><b>32-bit games.</b> No macOS <a href="https://support.apple.com/en-us/103076">since 10.15 Catalina</a>, from 2019, can open them. Finder may show a crossed-out icon. Uninstall them. They <a href="https://help.steampowered.com/en/faqs/view/5E0D-522A-4E62-B6EF">stay in your Steam library</a> and may still run on a Windows PC.</li>
-<li><b>Games for Intel Macs.</b> They run on macOS 27 with Apple's Rosetta. From macOS 28 on, <a href="https://support.apple.com/en-us/102527">only certain older games will</a>. So there's no hurry, but finish them before you go to macOS 28.</li>
+<li><b>Games for Intel Macs.</b> They run on macOS 27 with Apple's Rosetta. From macOS 28 on, <a href="https://support.apple.com/en-us/102527">only certain older games will</a>. Your Mac has <a href="/guides/delete-intel-apps-mac">a list of the apps this is about</a>. So there's no hurry, but finish them before you go to macOS 28.</li>
 <li><b>Windows games in CrossOver or Whisky.</b> These have a second Steam, with its own games, inside a "bottle". Uninstalling in your Mac's Steam doesn't touch them. Open the Steam in the bottle instead. Or <a href="https://support.codeweavers.com/en_US/deleting-a-windows-application">delete the whole bottle</a> in CrossOver, with everything in it, saves included.</li>
 </ul>
 <p>Whisky <a href="https://github.com/Whisky-App/Whisky">hasn't been developed since May 2025</a>. If you've already thrown away the app, its bottles may still be in <a href="https://docs.getwhisky.app/paths.html"><code>~/Library/Containers/com.isaacmarovitz.Whisky</code></a>.</p>

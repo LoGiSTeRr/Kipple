@@ -52,6 +52,27 @@ final class CatalogTests: XCTestCase {
         }
     }
 
+    /// What people said to Cursor, Codex and Claude Code can't be downloaded again: Kipple shows the size and each tool's own
+    /// way to shrink it, and no cleanup may ever hold one of these folders.
+    func testChatsOfCodingToolsAreOnlyExplained() throws {
+        let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
+        let chats = try XCTUnwrap(catalog.culprit(id: "ai-coding-chats"))
+        XCTAssertEqual(chats.risk, .guideOnly)
+        XCTAssertEqual(chats.fix, .guide)
+        XCTAssertTrue(chats.hasOwnTool)
+        XCTAssertFalse(chats.guideSteps.isEmpty)
+        for path in chats.paths {
+            XCTAssertTrue(path.hasPrefix("~/"), path)
+            XCTAssertNotNil(chats.pathLabels[path], "no plain name for \(path)")
+            // Two detectors only look around in Application Support and list what fits their own rules, never the folder
+            // itself: PowerUserTests scans a Mac with these chats to prove that they leave them alone.
+            let others = catalog.culprits.filter {
+                $0.id != chats.id && $0.risk != .guideOnly && ![.appSupportCaches, .leftovers].contains($0.detector)
+            }.flatMap(\.paths)
+            XCTAssertFalse(others.contains { path == $0 || path.hasPrefix($0 + "/") }, "\(path) is inside something Kipple cleans")
+        }
+    }
+
     func testNewDetectorsAreConfiguredCarefully() throws {
         let catalog = try CatalogLoader.decode(CatalogLoader.bundledData())
         let projects = try XCTUnwrap(catalog.culprit(id: "project-build-files"))

@@ -1,0 +1,103 @@
+<!--
+{
+  "title": "System Data Huge After macOS 27? What Goes, What Stays",
+  "h1": "Why is <span class=\"ac\">System Data</span> so big after updating to macOS 27?",
+  "description": "It swells for a few days, then mostly shrinks by itself. Real numbers from six Macs after macOS 27, what stays for good, and when to stop waiting.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 21,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Because the update isn't over when your Mac starts again. For some days it can hold a copy of the old state, called a snapshot, while Spotlight reads all your files again. Both swell System Data. On three of six Macs whose owners kept track, most of it came back by itself within two to five days. What stays, macOS 27 and its Apple Intelligence models, is shown under macOS instead. So wait a week before you delete anything, unless your disk is almost full.",
+  "facts": [
+    ["How long to wait", "About a week. Where it dropped by itself, that took 2 to 5 days"],
+    ["Goes by itself", "Snapshots, and Spotlight's extra space while it works"],
+    ["Stays", "macOS 27 itself, about 4 GB bigger on our test Mac, plus Apple Intelligence, up to 14 GB says Apple"],
+    ["Don't wait if", "You have less than 10 GB free"]
+  ],
+  "card": "What happens to your disk in the days after macOS 27, with real numbers from six Macs: what goes by itself, what stays, and when to stop waiting.",
+  "faq": [
+    { "q": "I lost 20 or 30 GB, but System Data hardly grew. Where is it?", "a": "Probably in the <b>macOS</b> row. Click the ⓘ beside it in Storage settings to see how much Apple Intelligence takes. macOS 27 downloads it on every Mac that supports it, even if you had it off before. Here's <a href=\"/guides/apple-intelligence-storage-macos-27\">what frees some of that space again</a>." },
+    { "q": "Do small updates, like the one to 27.3.1, do this too?", "a": "Yes, usually less. Apple says your Mac <a href=\"https://support.apple.com/en-us/102154\">saves a snapshot before any macOS update</a>, and Spotlight <a href=\"https://support.apple.com/en-us/102321\">indexes after each one</a>. The one to 27.2 <a href=\"https://eclecticlight.co/2026/10/26/apple-has-just-released-updates-to-golden-gate-27-2-26-7-2-and-15-8-2/\">could leave a snapshot of about 30 GB</a>, meant to go within a day." },
+    { "q": "My Mac is slow and warm since the update. Is that the same thing?", "a": "Often, yes. Spotlight goes through your files again, and <a href=\"/guides/what-is-mediaanalysisd-mac\">a program called mediaanalysisd looks at your photos</a>. Both do it when you're not using the Mac. Leave it plugged in and awake for a night or two." }
+  ],
+  "related": ["why-is-system-data-so-big-on-mac", "apple-intelligence-storage-macos-27", "delete-time-machine-local-snapshots", "not-enough-space-to-update-macos"],
+  "checked": "The numbers over time come from six owners who wrote down theirs, in a MacRumors discussion and on The Eclectic Light Company, read on December 29, 2026. Six Macs show what can happen, not what's typical. How big macOS 27 itself is, how long Storage settings needs, and the installer's size are from our own test Macs with macOS 26.7.3 and 27.0.1, in December 2026. We couldn't watch the days after an update there: they're set up fresh, and have no Time Machine snapshots and no Apple Intelligence.",
+  "cta": { "h": "Still big after a week? See what it is", "p": "Kipple shows what fills your Mac by folder, not by row: Time Machine snapshots, old macOS installers, backups, caches, each with what you'd lose. It can't make macOS finish sooner, and it can't remove Apple Intelligence. Looking is free." }
+}
+-->
+<h2 id="macs">How long does it take to go down?</h2>
+<p>Two to five days, on three of the six Macs we found numbers for. A fourth took about a week and a small clean-up. It often gets worse before it gets better: three of these six were at their highest a day or more after the update.</p>
+<div class="gtable"><table>
+<caption>Six Macs after moving to macOS 27.0, as their owners reported it</caption>
+<thead><tr><th>Mac</th><th>First days</th><th>Later</th></tr></thead>
+<tbody>
+<tr><th>Mac mini M2</th><td>System Data 36 GB before, 39 right after, <b>59 a day later</b></td><td><a href="https://forums.macrumors.com/threads/system-data-is-over-now-205gb.2489464/">32 GB after 42 hours</a>, 27 with macOS 27.2</td></tr>
+<tr><th>Mac mini M4, 256 GB</th><td>System Data 84 GB after two days, <b>90 after four</b></td><td><a href="https://forums.macrumors.com/threads/system-data-is-over-now-205gb.2489464/">43 GB the next morning</a></td></tr>
+<tr><th>MacBook Air M5</th><td>System Data 180 GB, 141 later that day</td><td><a href="https://forums.macrumors.com/threads/system-data-is-over-now-205gb.2489464/">94 GB</a> once the owner deleted the snapshots</td></tr>
+<tr><th>iMac M3, 2 TB</th><td>System Data 180 GB, then <b>over 205</b></td><td><a href="https://forums.macrumors.com/threads/system-data-is-over-now-205gb.2489464/">166 GB after five days</a>, 108 with macOS 27.2</td></tr>
+<tr><th>Mac mini M4 Pro</th><td>Used space <b>150 GB above normal</b> after a day</td><td><a href="https://eclecticlight.co/2026/09/18/how-did-golden-gate-affect-free-disk-space/">30 GB above normal</a> three days after the update</td></tr>
+<tr><th>Mac with M4, 1 TB</th><td>Free space down from 700 GB to 598</td><td><a href="https://eclecticlight.co/2026/09/18/how-did-golden-gate-affect-free-disk-space/">694 GB about a week later</a>, after a small clean-up</td></tr>
+</tbody>
+</table></div>
+<p>Look at the second one. After four days, its owner had already called Apple and was thinking about erasing the Mac. A night later, half of it was gone.</p>
+<p>The iMac shows the other case. It lost about 40 GB in the first five days, and still had far more than the others. Its owner's next reading came five weeks later, with macOS 27.2: 108 GB. If yours stops that high, more waiting may not help, and it's time to look for what else is in there.</p>
+
+<h2 id="temporary">What goes away by itself?</h2>
+<ul>
+<li><b>Snapshots.</b> A snapshot keeps your disk as it was at one moment, including everything the update has replaced since. Your Mac <a href="https://support.apple.com/en-us/102154">saves one before it installs a macOS update</a>. If you use Time Machine, there's another about every hour, kept for a day.</li>
+<li><b>Spotlight's work.</b> After an update it reads your files again, which <a href="https://support.apple.com/en-us/102321">can take hours or even days</a>, says Apple. On one Mac with 27.0.1, the files of its index <a href="https://mintstorage.app/build-journey/system-data-after-macos-27-spotlight-index/">went from 5 to 62 GB in two days</a>, by their listed length. That's an extreme case: that Mac held huge folders of data. Here's <a href="/guides/spotlight-index-size-mac">how to tell a busy index from a broken one</a>.</li>
+<li><b>Old and new AI models side by side.</b> Apple says they <a href="https://support.apple.com/en-us/121115">can take more than usual</a> during an update and shortly after it. You see their size behind the ⓘ beside <b>macOS</b>.</li>
+</ul>
+<p>The page itself needs time too. On our test Mac with 27.0.1, Storage settings took more than four minutes to settle the first time. What it hasn't sorted yet, it calls System Data.</p>
+
+<h2 id="stays">What stays for good?</h2>
+<p>Less than the bar makes you fear, and most of it isn't System Data:</p>
+<div class="gtable"><table>
+<thead><tr><th>What stays</th><th>How much</th><th>Row in Storage settings</th></tr></thead>
+<tbody>
+<tr><th>macOS 27 itself</th><td>About 4 GB more than macOS 26 on our test Macs: 25.9 GB with 27.0.1, 21.7 with 26.7.3</td><td>macOS</td></tr>
+<tr><th>Apple Intelligence</th><td><a href="https://support.apple.com/en-us/121115">Up to 8 or 14 GB</a>, depending on the Mac, says Apple. <a href="/guides/apple-intelligence-storage-macos-27#size">Storage settings may show more</a></td><td>macOS, behind the ⓘ</td></tr>
+<tr><th>The installer, if you downloaded it yourself</th><td>18 GB on our test Mac. It's called Install macOS 27 Golden Gate, in Applications. You don't need it once the update is in</td><td>Applications</td></tr>
+<tr><th>Leftover files of the update</th><td><a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">1.3 GB on one Mac</a>, in a folder called <a href="/guides/can-i-delete-macos-install-data">macOS Install Data</a></td><td>System Data</td></tr>
+</tbody>
+</table></div>
+<p>So if System Data is still tens of gigabytes higher after a week or two, don't put it down to macOS 27. Something else has grown.</p>
+
+<h2 id="first">What should you check first?</h2>
+<p>Whether you have really lost space. System Data can jump while your free space stays the same, because it's only what's left over when the other rows are added up.</p>
+<ol>
+<li><b>Write down the real number.</b> Open Disk Utility, choose <b>View › Show All Devices</b>, click the line that starts with <b>Container</b> and note <b>Free</b>. Do it again tomorrow. If it goes up, your Mac is cleaning up, and you're done.</li>
+<li><b>Restart once,</b> then leave the Mac plugged in, online and awake overnight. If less than about 1 GB is free, <a href="/guides/mac-disk-full-cant-delete-files#running">copy the files you can't lose before you restart</a>, because a full Mac may not start again. Indexing goes faster when nobody uses the Mac.</li>
+<li><b>Look for snapshots.</b> In Disk Utility, select the <b>Data</b> volume and choose <b>View › Show APFS Snapshots</b>. The dates tell you which ones are from before the update.</li>
+<li><b>Open the ⓘ beside macOS</b> in <b>System Settings › General › Storage</b>. If Apple Intelligence is what took your space, waiting won't bring all of it back.</li>
+<li><b>Get the newest macOS 27</b> in <b>System Settings › General › Software Update</b>. On two of the six Macs above, System Data was lower with 27.2. In December 2026 the newest version is 27.3.1. Have <a href="/guides/not-enough-space-to-update-macos">enough free space for it</a> first.</li>
+</ol>
+
+<h2 id="worry">When should you stop waiting?</h2>
+<p>In three cases:</p>
+<ul>
+<li><b>Your disk is almost full,</b> with <a href="/guides/how-much-free-space-should-a-mac-have">less than about 10 GB free</a>. One big download can fill the rest, and then apps can't save. Make room now, with the steps below.</li>
+<li><b>It's still growing after a week.</b> Something is writing all the time. Find out what: <a href="/guides/why-is-system-data-so-big-on-mac#find">how to find the folder behind it</a>.</li>
+<li><b>It stopped, but far too high.</b> Then it's your System Data from now on, and the usual reasons apply, from old backups to app files. <a href="/guides/why-is-system-data-so-big-on-mac">Our main page on System Data</a> goes through them.</li>
+</ul>
+
+<h2 id="now">What if you need the space today?</h2>
+<p>Delete the snapshots. That's what helped at once on the MacBook Air in the table.</p>
+<p class="gnote gwarn"><b>Check your files first.</b> A snapshot from before the update is also a way back to a file as it was then. If something has been missing since the update, get it back before you do this. Deleted snapshots can't be restored. Backups on your external disk stay.</p>
+<ol>
+<li>Open <b>System Settings › General › Time Machine</b> and click <b>Options</b>.</li>
+<li>Set the backup frequency to <b>Manually</b> and click <b>Done</b>.</li>
+<li><a href="https://support.apple.com/en-us/102154">Wait a few minutes</a>, then look at <b>Free</b> in Disk Utility.</li>
+<li><b>Switch automatic backups on again.</b> It's easy to forget.</li>
+</ol>
+<p>If that isn't enough, or you don't use Time Machine, there are <a href="/guides/delete-time-machine-local-snapshots">other ways to delete local snapshots</a>. After that, clear <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">things that are yours and safe to remove</a>, starting with the Trash and that 18 GB installer.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, lists snapshots, old installers and caches with what you'd lose. Looking is free, and cleaning from the app costs $27 once. Snapshots can't go to the Trash, so it asks about those separately. In the first week after an update, though, patience usually does more than any app.</p>
+
+<h2 id="dont">What shouldn't you do?</h2>
+<ul>
+<li><b>Don't erase your Mac or install macOS again in the first week.</b> A new installation starts the indexing from zero, and downloads Apple's AI models again.</li>
+<li><b>Don't force Spotlight to start over</b> while it's still working. A rebuild is <a href="https://eclecticlight.co/2024/11/19/when-and-how-to-rebuild-spotlight-indexes/">rarely quicker than letting it finish</a>.</li>
+<li><b>Don't delete anything in the System folder,</b> whatever a video tells you. macOS protects it for a reason, and one wrong name in Terminal can cost you your files.</li>
+<li><b>Don't empty every cache folder.</b> Your apps have just made those files for the new macOS, and would only make them again.</li>
+</ul>

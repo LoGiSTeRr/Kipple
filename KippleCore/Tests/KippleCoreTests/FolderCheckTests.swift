@@ -107,6 +107,20 @@ final class FolderCheckTests: XCTestCase {
         XCTAssertNil(look(home, ".config/sometool").keep, "one tool's folder in it is judged by what's inside")
     }
 
+    func testChatsOfAIToolsAreKept() throws {
+        let home = try TempHome()
+        try old(home, ".grok/agent-host-daemon/sessions/a.db", bytes: 5_000)
+        try old(home, ".cursor/worktrees/shop/a1b2/index.ts", bytes: 5_000)
+        try old(home, ".copilot/session-state/a/events.jsonl", bytes: 5_000)
+        try old(home, ".local/share/opencode/opencode.db", bytes: 5_000)
+        try old(home, ".local/share/sometool/cache.bin", bytes: 5_000)
+        for path in [".grok", ".grok/agent-host-daemon", ".grok/agent-host-daemon/sessions", ".cursor/worktrees",
+                     ".cursor/worktrees/shop", ".copilot/session-state", ".local/share/opencode", ".local/share"] {
+            XCTAssertNotNil(look(home, path).keep, path)
+        }
+        XCTAssertNil(look(home, ".local/share/sometool").keep, "one tool's folder next to it is judged by what's inside")
+    }
+
     func testStoresOfSyncAppsAreKept() throws {
         let home = try TempHome()
         try old(home, "Library/Application Support/Google/DriveFS/1234/content_cache/d1/5", bytes: 5_000)

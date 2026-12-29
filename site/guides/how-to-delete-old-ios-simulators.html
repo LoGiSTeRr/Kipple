@@ -28,6 +28,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -35,6 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I delete old iOS simulators?","description":"Old iOS versions, simulated iPhones and caches are three separate things. The commands for each, what you lose, and why a deleted version can come back.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/how-to-delete-old-ios-simulators.jpg","mainEntityOfPage":"https://kippleclean.app/guides/how-to-delete-old-ios-simulators","articleSection":"Developer files","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I delete old iOS simulators?","item":"https://kippleclean.app/guides/how-to-delete-old-ios-simulators"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I just delete the CoreSimulator folder?","acceptedAnswer":{"@type":"Answer","text":"No. The one in your home folder holds every simulator with its data, and simctl keeps its own list of them. The one in /Library/Developer holds the caches, sometimes whole versions too, and shows disks that are stored elsewhere. Use the commands: they take care of the list and the files together."}},{"@type":"Question","name":"I'm done with Xcode. What do I delete first?","acceptedAnswer":{"@type":"Answer","text":"The simulators, then Xcode. simctl is part of Xcode, and the versions stay on the disk when you delete the app. xcrun simctl delete all removes every simulator with its data, and xcrun simctl runtime delete all every version. After that, Xcode can go to the Trash. Here's what else Xcode leaves on the disk."}},{"@type":"Question","name":"How do I get an old iOS version back?","acceptedAnswer":{"@type":"Answer","text":"In Xcode, open Settings › Components and click Add Platforms under Other Installed Platforms. Or in Terminal, with the version you need: xcodebuild -downloadPlatform iOS -buildVersion 18.0. New simulators for it start out empty."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +47,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -166,7 +168,7 @@
 <li><b>After every Xcode update,</b> delete the version you no longer test on, then run <code>xcrun simctl delete unavailable</code>. The new Xcode brings its own iOS, and the old one usually stays.</li>
 </ul>
 <p>Kipple, a Mac app that shows what fills your disk, does the same from a list. "Simulator system versions" shows each version with its size and how many simulators use it. Those that none uses are ticked already, so compare the ticks with what you test on. "Broken simulators" are the unavailable ones, and they go all together. "Simulator caches" means a cache folder in your home folder, not the big one in the table above. Looking is free. Removing things is part of Pro. For versions and broken simulators Kipple runs <code>simctl runtime delete</code> and <code>simctl delete unavailable</code>, and says first that it can't be undone. It takes Xcode's word that a version is gone, so before Xcode 27.2, check the folder yourself. It doesn't list the simulators of previews and tests, or single ones you could do without.</p>
-<p>Still short of space? Simulators are one part of it. Go on with <a href="/guides/what-can-developers-delete-on-mac">what else a developer can clear, and what it costs</a>. If you connect real iPhones, look at <a href="/guides/can-i-delete-ios-devicesupport">the folder Xcode keeps for each iOS version on them</a>.</p>
+<p>Still short of space? Simulators are one part of it. Go on with <a href="/guides/what-can-developers-delete-on-mac">what else a developer can clear, and what it costs</a>. If you connect real iPhones, look at <a href="/guides/can-i-delete-ios-devicesupport">the folder Xcode keeps for each iOS version on them</a>. And if you'd rather compare tools first, see <a href="/guides/best-mac-cleaner-for-developers">which cleaners know simulators at all</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">
@@ -175,7 +177,7 @@
       <details><summary>How do I get an old iOS version back?</summary><p>In Xcode, open <b>Settings › Components</b> and click <b>Add Platforms</b> <a href="https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components">under Other Installed Platforms</a>. Or in Terminal, with the version you need: <code>xcodebuild <span class="opt">-downloadPlatform</span> iOS <span class="opt">-buildVersion</span> 18.0</code>. New simulators for it start out empty.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On test Macs with macOS 15.8 (Xcode 16.4) and macOS 26.7 (Xcode 26.6) we listed the versions, created a simulator, started, erased and deleted it, deleted one iOS version and measured the free space before and after. On a test Mac with macOS 27.0.1 and Xcode 27.1 we only ran the commands that list things, and the one for versions unused for 90 days with --dry-run. The menus of Xcode 27, Device Hub and the fix for returning versions come from Apple's documentation and release notes up to Xcode 27.3, read on December 24, 2026. We haven't run a dry run with an ID, scan-and-mount, match list, or the commands that delete the simulators of previews and tests. They come from simctl's help text and from developers who published what they got with Xcode 26 and 27. Apple's developer forum was read only as quoted in search results.</p>
+    <p class="gchecked"><b>How this was checked.</b> On test Macs with macOS 15.8 (Xcode 16.4) and macOS 26.7 (Xcode 26.6) we listed the versions, created a simulator, started, erased and deleted it, deleted one iOS version and measured the free space before and after. On a test Mac with macOS 27.0.1 and Xcode 27.1 we only ran the commands that list things, and the one for versions unused for 90 days with --dry-run. The menus of Xcode 27, Device Hub and the fix for returning versions come from Apple's documentation and release notes up to Xcode 27.3, read on December 24, 2026. We haven't run a dry run with an ID, scan-and-mount, match list, or the commands that delete the simulators of previews and tests. They come from simctl's help text and from developers who published what they got with Xcode 26 and 27. Apple's developer forum was read only as quoted in search results. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>See which iOS versions no simulator uses</b><p>Kipple lists every simulator version on your Mac with its size and how many simulators use it, next to DerivedData, Docker and other developer files. Looking is free.</p></div>
@@ -204,7 +206,7 @@
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 14,
   "published": "2026-12-28",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "answer": "It depends on what the AI should do. To find out what a strange file is without sending anything anywhere: CleanMyMac, whose Smart Insights runs on your Mac. To clean and sort by chatting: Sparkle, which reads your files in the cloud. To explain big folders no cleaner has a name for: Kipple, which we make. It sends folder names and sizes to Claude, never what's in your files. For caches alone, you don't need AI.",
   "facts": [
     ["AI that stays on your Mac", "CleanMyMac's Smart Insights, DiskNebula with a local model"],
@@ -33,7 +33,7 @@
 <ul>
 <li><b>"What is this file, and can it go?"</b> CleanMyMac. Next to an item you don't know there's an icon, and <a href="https://macpaw.com/news/introducing-smart-insights">Smart Insights</a> tells you what it is and whether you can remove it. Apple's own AI on your Mac writes the answer, so nothing is sent. You need an Apple chip, macOS 26 or later, and Apple Intelligence switched on.</li>
 <li><b>"My files are a mess, just talk me through it."</b> <a href="https://makeitsparkle.co/">Sparkle</a>. You chat with it. It clears old screenshots, installers and duplicates, then suggests folders for the rest. It's the only one here that goes from cleaning to a whole folder system. It also costs the most, and it reads your files on a server.</li>
-<li><b>"There are 90 GB in folders I've never heard of."</b> Kipple. When a folder isn't on its list, it asks Claude what it is, whether it comes back and what you'd lose. It sends a short description, not the files.</li>
+<li><b>"There are 90 GB in folders I've never heard of."</b> Kipple. When a folder isn't on its list, it asks Claude what it is, whether it comes back and what you'd lose. It sends <a href="/help/what-kipple-reads-and-sends">a short description, not the files</a>.</li>
 <li><b>"I want a map of the disk, and to ask it questions."</b> <a href="https://apps.apple.com/us/app/disknebula/id6760475559">DiskNebula</a>. It can use an AI model you download, so it works without a server. You need an Apple chip and macOS 26.</li>
 <li><b>"I just want the junk gone."</b> You don't need AI for that. Caches sit in known places with known names, and a plain list finds them. There are <a href="/guides/best-free-mac-cleaner#picks">free cleaners that do it</a>.</li>
 </ul>
@@ -52,7 +52,7 @@
 <tr><th>Cleaner Cat</th><td>Explains files, rates the risk, answers questions</td><td>Not stated</td><td><a href="https://apps.apple.com/us/app/cleaner-cat-llmpowered-cleanup/id6757230471">The store label</a> says no data is collected. It doesn't name the AI</td><td>$39.99 a year or $59.99 once</td></tr>
 </tbody>
 </table></div>
-<p>If you want to compare them yourself, look for two things on the maker's page: the name of the AI, and a sentence that says what is sent. An app that can answer both has thought about it. If there's only the word "smart", ask before you pay. That word was on Mac cleaners long before there was any AI in them.</p>
+<p>If you want to compare them yourself, look for two things on the maker's page: the name of the AI, and a sentence that says what is sent. An app that can answer both has thought about it. If there's only the word "smart", ask before you pay. That word was on Mac cleaners long before there was any AI in them. The ones without AI are in <a href="/mac-cleaners">Mac cleaners compared</a>.</p>
 
 <h2 id="none">Which well-known cleaners have no AI?</h2>
 <p>On December 28, 2026, the home pages of MacKeeper, BuhoCleaner, CCleaner for Mac, Sensei, MacCleaner Pro and DaisyDisk didn't mention AI at all. That isn't a flaw. A cleaner that knows its files by name doesn't have to guess.</p>
@@ -68,7 +68,7 @@
 </ul>
 
 <h2 id="wrong">Can I trust what the AI says?</h2>
-<p>Treat it like a well-read friend who can't see your screen. It knows thousands of apps, but it judges mostly by names. A folder called <code>cache</code> can still hold the only copy of something. And an AI rarely sounds unsure.</p>
+<p>Treat it like a well-read friend who can't see your screen. It knows thousands of apps, but it judges mostly by names. A folder called <code>cache</code> can still hold the only copy of something. And it says "I can't tell" more often if you allow it to. We asked Claude about 500 folders and saw <a href="/guides/can-ai-tell-me-what-to-delete-on-mac">what three more sentences in the question change</a>.</p>
 <p>So the app around the AI matters more than the AI. Before you let one near your files, check three things:</p>
 <ol>
 <li><b>Does the AI only explain, or can it delete too?</b> Explaining is harmless. If it can act, it should show you the list first and wait.</li>
@@ -85,4 +85,5 @@
 <li>Kipple looks inside each folder itself before it offers it. If it finds a photo library, keys or code that exists only on your Mac, the folder stays, whatever the AI said.</li>
 <li>It explains folders. It doesn't chat, and it won't explain a single file as CleanMyMac does.</li>
 </ul>
-<p>AI analysis is part of Kipple Pro. That's $27 once, and looking around is free. So you can see what it finds on your own Mac before you decide. And if your Mac isn't full, <a href="/guides/do-you-need-a-mac-cleaner">you may not need any cleaner</a>.</p>
+<p><b>What it isn't good at:</b> it has no malware scan, no real uninstaller and no map of the disk. And its AI only sees a description, so it can be wrong. We asked it about 500 made-up folders: <a href="/ai-folder-test">the Deep level matched our answer key on 485, the faster Quick level on 455 and 459</a>. In those runs it called none of the 284 folders that must stay removable, but in earlier Quick runs one or two slipped through, so read what it says before you agree. If you want an AI to talk to, CleanMyMac's Assistant or Sparkle is closer to that.</p>
+<p>Your first AI analysis is <a href="/help/free-version">free</a>, and so is looking around. More are part of <a href="/help/price-and-license">Kipple Pro, $27 once</a>. So you can see what it finds on your own Mac before you decide. If AI isn't what you're after, here's <a href="/guides/best-mac-cleaner">the best Mac cleaner for each problem</a>. And if your Mac isn't full, <a href="/guides/do-you-need-a-mac-cleaner">you may not need any cleaner</a>.</p>

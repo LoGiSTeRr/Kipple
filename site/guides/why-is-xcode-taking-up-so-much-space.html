@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,13 +28,15 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is Xcode taking up so much space?","description":"The app is 3 to 5 GB. The rest is simulators, build files and copies kept elsewhere. What each part is, what comes back, and what you can't replace.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/why-is-xcode-taking-up-so-much-space.jpg","mainEntityOfPage":"https://kippleclean.app/guides/why-is-xcode-taking-up-so-much-space","articleSection":"Developer files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is Xcode taking up so much space?","description":"The app is 3 to 5 GB. The rest is simulators, build files and copies kept elsewhere. What each part is, what comes back, and what you can't replace.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/why-is-xcode-taking-up-so-much-space.jpg","mainEntityOfPage":"https://kippleclean.app/guides/why-is-xcode-taking-up-so-much-space","articleSection":"Developer files","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Why is Xcode taking up so much space?","item":"https://kippleclean.app/guides/why-is-xcode-taking-up-so-much-space"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is Xcode big again after an update?","acceptedAnswer":{"@type":"Answer","text":"Because a new Xcode wants a new iOS version for the simulator, and the old one usually stays. When you update your iPhone, Xcode copies that phone's system files again too. So after each update, open Settings › Components and delete the version you no longer test on."}},{"@type":"Question","name":"Can I keep Xcode's files on an external disk?","acceptedAnswer":{"@type":"Answer","text":"Build files and archives, yes. In Xcode › Settings › Locations, set Derived Data or Archives to Custom and choose a folder. The disk then has to be connected when you build. For archives of old versions it's a good place. For build files it's simpler to clear old projects."}},{"@type":"Question","name":"Do I need the Command Line Tools if I have Xcode?","acceptedAnswer":{"@type":"Answer","text":"Usually not. Xcode comes with the same tools, and Homebrew accepts either when it builds something from source. But Terminal may be set to use them: xcode-select -p shows which it is. Apple's way to remove them is a command that skips the Trash, so for 1 to 2 GB we'd leave them."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +47,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -53,7 +55,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#developer">Developer files</a></p>
     <h1>Why is <span class="ac">Xcode</span> taking up so much space?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -156,7 +158,7 @@
 <h2 id="uninstall">What stays when you delete Xcode?</h2>
 <p>Nearly everything except the app. Simulator versions, build files, device files and archives are all outside it. The order matters, because the tool that deletes simulators is part of Xcode.</p>
 <ol>
-<li>Copy the archives of apps you've published to another disk. Step 4 takes away the originals.</li>
+<li>Copy the archives of apps you've published to another disk, because step 4 takes away the originals. Need test data from a simulator? <a href="/guides/how-to-delete-old-ios-simulators#devices">Copy that out too</a>, because step 2 deletes it for good.</li>
 <li>In <b>Settings › Components</b>, delete every simulator version. Then <a href="/guides/how-to-delete-old-ios-simulators#devices">delete the simulators themselves</a>, and <a href="/guides/how-to-delete-old-ios-simulators#sets">the hidden ones for previews and tests</a>.</li>
 <li>Quit Xcode and drag it to the Trash, with any second copy.</li>
 <li>In Finder, go to <code>~/<wbr>Library/<wbr>Developer</code> and drag the folder <b>Xcode</b> to the Trash. Take only that one: <a href="https://macpaw.com/how-to/uninstall-xcode-on-macos">other tools use the folder around it</a>. Your code snippets, key bindings and themes for Xcode go too.</li>
@@ -186,7 +188,7 @@
       <details><summary>Do I need the Command Line Tools if I have Xcode?</summary><p>Usually not. Xcode <a href="https://developer.apple.com/documentation/xcode/installing-the-command-line-tools">comes with the same tools</a>, and Homebrew <a href="https://docs.brew.sh/Installation">accepts either</a> when it builds something from source. But Terminal may be set to use them: <code>xcode-select <span class="opt">-p</span></code> shows which it is. Apple's way to remove them is a command that skips the Trash, so for 1 to 2 GB we'd leave them.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On test Macs with macOS 15.8 (Xcode 16.4) and macOS 26.7 (Xcode 26.6) we built a small app, deleted DerivedData, built it again, and measured time and size. We also measured each Xcode app on them. Of Xcode 27 we only measured the app, on a test Mac with macOS 27.0.1. Its menus come from Apple's documentation and from people who use it, read on December 24, 2026, with Apple's release notes up to Xcode 27.3. What App Store Connect still offers comes from Apple's help for it, what flutter clean deletes from Flutter's source code. Our test Macs had no archives, previews or connected iPhones, so those parts, and what info.plist shows, rest on the sources linked. Apple's developer forum was read only as quoted in search results.</p>
+    <p class="gchecked"><b>How this was checked.</b> On test Macs with macOS 15.8 (Xcode 16.4) and macOS 26.7 (Xcode 26.6) we built a small app, deleted DerivedData, built it again, and measured time and size. We also measured each Xcode app on them. Of Xcode 27 we only measured the app, on a test Mac with macOS 27.0.1. Its menus come from Apple's documentation and from people who use it, read on December 24, 2026, with Apple's release notes up to Xcode 27.3. What App Store Connect still offers comes from Apple's help for it, what flutter clean deletes from Flutter's source code. Our test Macs had no archives, previews or connected iPhones, so those parts, and what info.plist shows, rest on the sources linked. Apple's developer forum was read only as quoted in search results. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>See which part of Xcode is the big one</b><p>Kipple shows build files by project, simulator versions, device support files and archives, each with its size and what it costs to remove. Looking is free.</p></div>
@@ -215,7 +217,7 @@
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

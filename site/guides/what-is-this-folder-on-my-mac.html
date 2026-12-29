@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,13 +28,17 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What is this folder on my Mac, and can I delete it?","description":"Find out in two minutes whose folder it is, then look it up: an A to Z of more than 60 names, with what's inside and whether it can go.","datePublished":"2026-12-24","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/what-is-this-folder-on-my-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/what-is-this-folder-on-my-mac","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"What is this folder on my Mac, and can I delete it?","description":"Find out in two minutes whose folder it is, then look it up: an A to Z of more than 60 names, with what's inside and whether it can go.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/what-is-this-folder-on-my-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/what-is-this-folder-on-my-mac","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"What is this folder on my Mac, and can I delete it?","item":"https://kippleclean.app/guides/what-is-this-folder-on-my-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is a folder with a strange name a virus?","acceptedAnswer":{"@type":"Answer","text":"The name can't tell you. Codes and backwards web addresses are normal on a Mac. Malware can pick a name that looks perfectly ordinary: a spy program found in 2026 called its folder com.apple.updateservice. A better sign is something in System Settings › General › Login Items & Extensions that you never installed. If you find one, deleting its folder isn't enough: check the Mac with a malware scanner from a maker you know."}},{"@type":"Question","name":"Why does the folder come back after I delete it?","acceptedAnswer":{"@type":"Answer","text":"Because something on your Mac still uses it. An app, a small helper or macOS makes the folder again, usually empty at first. So it isn't a leftover. If it keeps getting big, change the setting that fills it, or remove the app and its helpers first."}},{"@type":"Question","name":"Why can't I find the folder in Finder?","acceptedAnswer":{"@type":"Answer","text":"Finder hides some folders. Press Command Shift . to show them, and the same keys again to hide them. Or choose Go › Go to Folder… and paste the whole path from your disk app. In Containers, Finder may also show the app's name where a disk app shows a code."}}]}</script>
+  <script src="/folders.js" defer></script>
+  <noscript><style>.fbox { display: none; }</style></noscript>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -45,7 +49,7 @@
   <a class="link" href="/#steps">How it works</a>
   <a class="link" href="/#features">Features</a>
   <a class="link" href="/guides/">Guides</a>
-  <a class="link" href="/#pricing">Pricing</a>
+  <a class="link" href="/pricing">Pricing</a>
   <a class="btn btn-ink" href="/">See Kipple</a>
 </nav>
 
@@ -53,7 +57,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#safe">Is it safe to delete?</a></p>
     <h1>What is <span class="ac">this folder</span> on my Mac, and can I delete it?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -63,7 +67,14 @@
     <div class="ganswer"><b>Short answer</b><p>Look at where it is before you look at its name. Anything in System, private, usr or bin is part of macOS: leave it. A folder in Library belongs to an app, and the name often says which. Delete it only if you know whose it is, nothing of yours is inside, and the app is gone or can make it again. Still don't know after two minutes? Leave it. If it's small, there's nothing to win.</p></div>
     <dl class="gfacts"><div><dt>Look first</dt><dd>Where the folder is</dd></div><div><dt>Then the name</dt><dd><code>com.<wbr>spotify.<wbr>client</code> is Spotify, <code>com.apple</code> is Apple</dd></div><div><dt>Never test with the Trash</dt><dd>Anything in iCloud Drive, OneDrive, Google Drive or Dropbox</dd></div><div><dt>No answer?</dt><dd>Leave it</dd></div></dl>
 
-<p>Got the name already? Type it into <a href="/guides/#what-is-this-folder">our folder search</a>, or look it up in one of four lists: <a href="#dot">names that start with a dot</a>, <a href="#library">folders in your Library</a>, <a href="#outside">folders outside your home folder</a>, or <a href="#deep">folders deep inside macOS</a>. If it isn't there, these five steps work for any folder. None of them changes anything on your Mac.</p>
+  <section class="fbox" id="what-is-this-folder">
+    <label for="fq">What is this folder?</label>
+    <div class="ffield"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg><input id="fq" type="search" placeholder="A name or a path, like DerivedData" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="fhint"></div>
+    <p class="fhint" id="fhint"><span>Try</span> <button type="button">vm_bundles</button> <button type="button">Group Containers</button> <button type="button">AssetsV2</button> <button type="button">.npm</button> <span>What you type stays in your browser.</span> <a href="/mac-folders">See every folder</a></p>
+    <div class="fres" id="fres" aria-live="polite"></div>
+  </section>
+
+<p>Got the name already? Type it in above, or look it up in one of four lists: <a href="#dot">names that start with a dot</a>, <a href="#library">folders in your Library</a>, <a href="#outside">folders outside your home folder</a>, or <a href="#deep">folders deep inside macOS</a>. If it isn't there, these five steps work for any folder. None of them changes anything on your Mac.</p>
 
 <h2 id="find">How do I find out whose folder it is?</h2>
 
@@ -114,7 +125,7 @@
 
 <h3 id="nothing">5. Nothing fits?</h3>
 <p>Choose <b>File › Get Info</b> and look at the size. If it's a few hundred megabytes, stop. Leaving it costs you nothing. If it's many gigabytes, search the web for the exact name in quotation marks, with the word Mac. Trust the app's maker first, and skip any page that wants you to paste a command or download a cleaner. A chatbot can explain a name too, if you know <a href="/guides/is-it-safe-to-let-ai-clean-your-mac">what to keep out of its hands</a>.</p>
-<p>Still nothing? Leave it. A folder you don't know, at a size you can live with, is no problem.</p>
+<p>Still nothing? Leave it. A folder you don't know, at a size you can live with, is no problem. If it's too big for that, ask Claude or ChatGPT, but <a href="/guides/can-ai-tell-me-what-to-delete-on-mac">ask in a way that lets it say "not sure"</a>.</p>
 
 <h2 id="decide">Leave it, look inside or delete it?</h2>
 <ul>
@@ -125,7 +136,7 @@
 <p>A name that sounds like rubbish isn't a yes. <code>.cache</code> can hold your chats with an AI model, and <code>Previously Relocated Items</code> has held someone's own files.</p>
 
 <h2 id="az">A to Z: which folders can go?</h2>
-<p><span class="v v-safe">Safe</span> means it comes back by itself, or nobody misses it. <span class="v v-care">Your call</span> means some of it can go, or all of it, once you've read the line. <span class="v v-keep">Leave it</span> means don't delete it in Finder, even if it's huge. To find a name on this page, press <kbd>Command</kbd> <kbd>F</kbd>.</p>
+<p><span class="v v-safe">Safe</span> means it comes back by itself, or nobody misses it. <span class="v v-care">Your call</span> means some of it can go, or all of it, once you've read the line. <span class="v v-keep">Leave it</span> means don't delete it in Finder, even if it's huge. To find a name on this page, press <kbd>Command</kbd> <kbd>F</kbd>. These are the ones people ask about most. All the others we know are in the <a href="/mac-folders">full list of Mac folders</a>.</p>
 
 <h3 id="dot">Names that start with a dot</h3>
 <p>Most of these are in your home folder, the one with your name.</p>
@@ -150,7 +161,7 @@
 <tbody>
 <tr><th data-th="Folder"><code>Biome</code>, <code>Duet<wbr>Expert<wbr>Center</code>, <code>Intelligence<wbr>Platform</code>, <code>Trial</code></th><td data-th="Whose it is, and what's inside">macOS. Mostly what it has worked out for Siri, search and suggestions</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> <a href="/guides/what-can-i-delete-from-mac-library-folder#how-big-are-these-folders-on-a-clean-mac">Under 150 MB each</a> on our test Macs</td></tr>
 <tr><th data-th="Folder"><code>CloudDocs</code><br>in Application Support</th><td data-th="Whose it is, and what's inside">iCloud Drive. Its list of what's still waiting to upload</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> <a href="/guides/does-icloud-drive-take-up-space-on-mac#clouddocs">Why it grows</a>, and shrinks again</td></tr>
-<tr><th data-th="Folder"><code>CloudKit</code><br>in Caches</th><td data-th="Whose it is, and what's inside">macOS. Working files of apps that use iCloud</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> One of <a href="/guides/is-it-safe-to-delete-caches-on-mac#which-caches-should-you-not-delete">the caches that aren't safe</a></td></tr>
+<tr><th data-th="Folder"><code>CloudKit</code><br>in Caches</th><td data-th="Whose it is, and what's inside">macOS. Working files of apps that use iCloud</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> Unless <a href="/guides/can-i-delete-cloudkit-cache-mac">it has 100 GB or more</a></td></tr>
 <tr><th data-th="Folder"><code>CloudStorage</code></th><td data-th="Whose it is, and what's inside">OneDrive, Google Drive, Dropbox. Your own files</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> Deleting here deletes online too. <a href="/guides/onedrive-google-drive-dropbox-mac-storage">Free the space and keep the files</a></td></tr>
 <tr><th data-th="Folder"><code>com.<wbr>apple.<wbr>mediaanalysisd</code><br>in Containers</th><td data-th="Whose it is, and what's inside">macOS. It looks at your pictures, so you can search them. No photos in it</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Only if it's huge, and <a href="/guides/what-is-mediaanalysisd-mac#clear">only the cache inside</a></td></tr>
 <tr><th data-th="Folder"><code>com.<wbr>apple.<wbr>wallpaper</code><br>in Application Support</th><td data-th="Whose it is, and what's inside">macOS 26 and 27. Videos for moving wallpapers</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> Only the videos, and only after <a href="/guides/mac-wallpaper-videos-taking-up-space">changing two settings</a>, or they return</td></tr>
@@ -166,7 +177,7 @@
 <tr><th data-th="Folder"><code>MobileSync</code><br>in Application Support</th><td data-th="Whose it is, and what's inside">Finder. Backups of your iPhone or iPad</td><td data-th="Can it go?"><span class="v v-care">Your call</span> First see <a href="/guides/can-i-delete-old-iphone-backups-on-mac#which">which phone each one is from</a></td></tr>
 <tr><th data-th="Folder"><code>Opt<wbr>Guide<wbr>On<wbr>Device<wbr>Model</code><br>in Application Support › Google</th><td data-th="Whose it is, and what's inside">Chrome. An AI model of about 4 GB</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Turn off <b>On-device AI</b> in Chrome's settings, and <a href="https://support.google.com/chrome/answer/16961953">Chrome removes it</a></td></tr>
 <tr><th data-th="Folder"><code>Screen<wbr>Recordings</code></th><td data-th="Whose it is, and what's inside">macOS. Recordings of your screen that were never saved</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Play them first. They're <a href="https://hkdocs.com/en/blog/2026/01/14/recover-mac-disk-space-screenrecordings/">your own videos</a>, and they don't come back</td></tr>
-<tr><th data-th="Folder"><code>UBF8T346G9.<wbr>Office</code><br>in Group Containers</th><td data-th="Whose it is, and what's inside">Microsoft. Outlook's mail and your Word templates</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> Delete big mail in Outlook. <a href="/guides/can-i-delete-group-containers-mac">The other names in there</a></td></tr>
+<tr><th data-th="Folder"><code>UBF8T346G9.<wbr>Office</code><br>in Group Containers</th><td data-th="Whose it is, and what's inside">Microsoft. Outlook's mail and your Word templates</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> <a href="/guides/outlook-office-taking-up-space-mac">Make it smaller in Outlook</a>. <a href="/guides/can-i-delete-group-containers-mac">The other names in there</a></td></tr>
 <tr><th data-th="Folder"><code>vm_bundles</code><br>in Application Support › Claude</th><td data-th="Whose it is, and what's inside">Claude's app. A small Linux system it works in</td><td data-th="Can it go?"><span class="v v-care">Your call</span> About 10 GB. <a href="/guides/can-i-delete-claudevm-bundle-mac#stop">Why it returns, and how to stop that</a></td></tr>
 </tbody>
 </table></div>
@@ -181,8 +192,9 @@
 <tr><th data-th="Folder"><code>GarageBand</code>, <code>Logic</code><br>in Library › Application Support<br><code>Apple Loops</code><br>in Library › Audio</th><td data-th="Whose it is, and what's inside">Apple's music apps. Instruments and <a href="https://support.apple.com/en-us/101933">loops</a></td><td data-th="Can it go?"><span class="v v-care">Your call</span> Your songs may use them. <a href="/guides/delete-garageband-logic-sound-library">Remove them in Storage settings</a></td></tr>
 <tr><th data-th="Folder"><code>homebrew</code><br>in <code>/opt</code>, or in <code>/usr/local</code> on Intel Macs</th><td data-th="Whose it is, and what's inside">Homebrew. <a href="https://docs.brew.sh/Installation">Programs for Terminal</a>, sometimes with databases</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Remove <a href="/guides/what-can-developers-delete-on-mac#versions">single programs, with Homebrew itself</a></td></tr>
 <tr><th data-th="Folder"><code>Install macOS …</code><br>in Applications</th><td data-th="Whose it is, and what's inside">Apple. The installer for a version of macOS, not your system</td><td data-th="Can it go?"><span class="v v-care">Your call</span> You can <a href="https://support.apple.com/en-us/102662">download it again</a> while Apple offers that version</td></tr>
+<tr><th data-th="Folder"><code>macOS Install Data</code><br>in <code>/<wbr>System/<wbr>Volumes/<wbr>Data</code></th><td data-th="Whose it is, and what's inside">macOS. An update that was unpacked and then waited or was broken off</td><td data-th="Can it go?"><span class="v v-care">Your call</span> When no update is waiting, <a href="/guides/can-i-delete-macos-install-data">you can empty it</a></td></tr>
 <tr><th data-th="Folder"><code>pkg</code><br>next to Applications</th><td data-th="Whose it is, and what's inside">macOS 26.4 and later. <a href="https://eclecticlight.co/2026/09/19/macos-tahoe-26-4-changed-boot-volume-structure/">New and almost empty</a>. Apple hasn't said what it's for</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span></td></tr>
-<tr><th data-th="Folder"><code>Relocated Items</code>, <code>Previously Relocated Items</code><br>in Users › Shared</th><td data-th="Whose it is, and what's inside">macOS. <a href="https://support.apple.com/en-us/101400">Files an update couldn't put back</a>, mostly old settings</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Look first: one person found <a href="https://www.macrumors.com/guide/relocated-items/">about 300 GB of their own files</a></td></tr>
+<tr><th data-th="Folder"><code>Relocated Items</code>, <code>Previously Relocated Items</code><br>in Users › Shared</th><td data-th="Whose it is, and what's inside">macOS. <a href="https://support.apple.com/en-us/101400">Files an update couldn't put back</a>, mostly old settings</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Look first: one person found <a href="/guides/can-i-delete-relocated-items-mac">about 300 GB of their own files</a></td></tr>
 <tr><th data-th="Folder"><code>Shared</code><br>in Users</th><td data-th="Whose it is, and what's inside">Everyone on this Mac. Parallels and Epic Games put big things here</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Keep the folder, <a href="/guides/other-users-and-shared-mac-storage#what">check what's in it</a></td></tr>
 <tr><th data-th="Folder"><code>Volumes</code><br>hidden, next to Applications</th><td data-th="Whose it is, and what's inside">macOS. <a href="https://eclecticlight.co/2018/03/01/what-are-all-those-hidden-folders-then/">Every disk that's connected</a></td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> What you delete here is deleted on that disk</td></tr>
 </tbody>
@@ -203,7 +215,7 @@
 <tr><th data-th="Folder"><code>.<wbr>Spotlight-V100</code><br>hidden, at the top of a disk</th><td data-th="Whose it is, and what's inside">macOS. The index for its search</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> If it's far too big, <a href="https://support.apple.com/en-us/102321">let Spotlight build it again</a></td></tr>
 </tbody>
 </table></div>
-<p>An app can name part of this for you. Kipple, a Mac app that shows what fills your disk, knows a few dozen things from a fixed list and explains each in plain words, for free. Everything else it shows as one lump with a size and no advice. The paid version can ask Claude, an AI, about the big folders in that lump, with your own Anthropic key. That's an answer to check, not proof.</p>
+<p>An app can name part of this for you. Kipple, a Mac app that shows what fills your disk, knows a few dozen things from a fixed list and explains each in plain words, for free. Big folders that aren't on its list it shows by name and size, and it can ask Claude, an AI, what they probably are. <a href="/help/free-version">The first AI analysis is free</a>, more are part of Kipple Pro. It sends <a href="/privacy">a short description of each folder</a>, never what's in your files. The answer is one to check, not proof.</p>
 <figure><img src="/assets/guides/kipple-app-caches.webp" alt="Kipple's page about app caches: 13.4 GB, marked safe to remove, with a plain explanation, steps to do it yourself, and Spotify, Google Chrome and Slack listed with their sizes" width="660" height="629" loading="lazy"><figcaption>Kipple with sample data. Folders get the app's name instead of a code.</figcaption></figure>
 
 <h2 id="normal">Which folders at the top are normal?</h2>
@@ -211,7 +223,7 @@
 <p>Your home folder starts with Desktop, Documents, Downloads, Movies, Music, Pictures and Public, and a hidden Library. Apple says it's best not to rename or move any of them. Everything else came later, from you or an app:</p>
 <ul>
 <li><b>Applications</b> with only a few apps in it, or none: a second one, <a href="https://macmost.com/why-do-macs-have-multiple-applications-folders.html">for apps only you can use</a>. Normal.</li>
-<li><b>Parallels:</b> your virtual machines. Each one is a whole computer. Start it and look before you delete it.</li>
+<li><b>Parallels:</b> your virtual machines. Each one is a whole computer. Start it and look before you <a href="/guides/virtual-machine-taking-up-space-mac">shrink or delete it</a>.</li>
 <li><b>Zotero:</b> <a href="https://www.zotero.org/support/zotero_data">your whole Zotero library</a>, with every PDF. Not a leftover.</li>
 </ul>
 
@@ -277,7 +289,7 @@
   <div class="wrap">
     <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
     <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
-    <nav><a href="/guides/">Guides</a><a href="/about">About</a><a href="/#faq">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
   </div>
 </footer>
 </body>

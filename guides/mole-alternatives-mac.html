@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 24,
   "published": "2026-12-28",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "answer": "For a window: Purge. It's free and open source, says why each thing is safe to remove, and moves it to the Trash. For Terminal: mac-cleanup-go, also free, which shows a list first and uses the Trash too. Fresher is the pick for developers who want every item explained. Burrow comes closest to Mole's whole set of tools. We make Kipple, which is here for a different job: files with bad names, and big folders you can't identify.",
   "facts": [
     ["Instead of the $19 app", "Purge, free"],
@@ -22,7 +22,7 @@
     { "q": "Is there a Mole alternative for Windows?", "a": "Mole has its own Windows version by now, for $19. Burrow has an early Windows version. Another free cleaner, <a href=\"https://mangodisk.app\">MangoDisk</a>, runs on Mac, Windows and Linux, but warns that what it removes may not come back." }
   ],
   "related": ["mole-review-mac", "is-mole-safe-on-mac", "best-free-mac-cleaner", "best-mac-cleaner-for-developers"],
-  "checked": "Versions, dates and where each app puts deleted files come from the makers' own pages and their release lists on GitHub, read on December 28, 2026. We've run Mole's free command. We haven't run Purge, Fresher, Burrow, mac-cleanup-go or MacPaw's command, so nothing here says how well they find things. We make Kipple, version 0.9.3."
+  "checked": "Versions, dates and where each app puts deleted files come from the makers' own pages and their release lists on GitHub, read on December 28, 2026. We've run Mole's free command. We haven't run Purge, Fresher, Burrow, mac-cleanup-go or MacPaw's command, so nothing here says how well they find things. We make Kipple, version 0.9.5."
 }
 -->
 <p>Mole cleans well, so that's no reason to look elsewhere. These three are: it deletes at once, its free version lives in Terminal, and its list says <i>what</i> goes but not <i>why that's fine</i>. We sorted the others by exactly that.</p>
@@ -37,7 +37,7 @@
 <tr><th><a href="https://github.com/2ykwang/mac-cleanup-go">mac-cleanup-go</a></th><td>Terminal</td><td><span class="v v-safe">Trash</span> Except Docker, shell history and the Trash itself</td><td>2.1.0, December 27</td></tr>
 <tr><th><a href="https://github.com/caezium/burrow">Burrow</a></th><td>Window, macOS 14</td><td><span class="v v-care">Partly</span> Build folders go to the Trash. For caches its page doesn't say</td><td>0.14.0, August 10</td></tr>
 <tr><th><a href="https://github.com/MacPaw/cleanmymac-cli">CleanMyMac's command</a></th><td>Terminal, macOS 11</td><td><span class="v v-care">Not stated</span> You confirm before it deletes</td><td>1.0.0, July 17</td></tr>
-<tr><th>Kipple, $27 once</th><td>Window, macOS 14</td><td><span class="v v-safe">Trash</span> Except simulators, snapshots and Docker's leftovers</td><td>0.9.3, December</td></tr>
+<tr><th>Kipple, $27 once</th><td>Window, macOS 14</td><td><span class="v v-safe">Trash</span> Except simulators, snapshots and Docker's leftovers</td><td>0.9.5, December</td></tr>
 </tbody>
 </table></div>
 
@@ -52,12 +52,12 @@
 <pre><code>brew install mac-cleanup-go
 mac-cleanup</code></pre>
 <p>The first line installs it, the second scans and shows a list. Nothing goes until you've looked at the preview and pressed <kbd>Y</kbd>. Things that could hold your own data start unticked. It doesn't uninstall apps and doesn't "optimize" anything.</p>
-<p>MacPaw, who make CleanMyMac, also have a free command now. It's still a beta, and unlike the others it isn't open source.</p>
+<p>MacPaw, who make CleanMyMac, also have a free command now. It's still a beta, and it isn't open source. Neither is all of Burrow: the part that deletes has another license. Here's <a href="/guides/free-open-source-mac-cleaners#licenses">which free cleaners are really open source</a>.</p>
 
 <h2 id="why">What if I want to know what a file is?</h2>
 <p>Mole's list is made of names. If those mean nothing to you, take one of the two that explain.</p>
 <p><b>Fresher</b> is written for people who build software. For each of its 53 kinds of files it says what it is, what made it, how risky it is to remove, and whether it comes back. It never goes online, never asks for your password, and does nothing in the background. Its first version came out at the end of November, so give it a careful first run.</p>
-<p><b>Kipple is the right alternative to Mole if caches were never the problem, and the space is in old phone backups, in folders you can't name, and in a Downloads folder full of scans.</b> Kipple, a Mac app that explains what fills your disk, does the same for everyday things, and it also finds duplicates and gives files clear names and folders. For folders on nobody's list it can ask an AI. AI analysis is part of Kipple Pro. For caches alone, don't pay us: Purge and Fresher do that for free.</p>
+<p><b>Kipple is the right alternative to Mole if caches were never the problem, and the space is in old phone backups, in folders you can't name, and in a Downloads folder full of scans.</b> Kipple, a Mac app that explains what fills your disk, does the same for everyday things, and it also finds duplicates and gives files clear names and folders. For folders on nobody's list it can ask an AI. <a href="/help/free-version">The first AI analysis is free</a>, more are part of <a href="/help/price-and-license">Kipple Pro, $27 once</a>. It has no uninstaller and no Terminal version. For caches alone, don't pay us: Purge and Fresher do that for free.</p>
 
 <h2 id="lose">What do I lose by leaving Mole?</h2>
 <ul>

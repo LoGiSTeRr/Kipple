@@ -27,7 +27,7 @@ enum SenderFinder {
             candidates[key, default: Candidate(name: name, line: line)].note(points, atTop: atTop)
         }
 
-        // 1. Companies, recognised by their legal form: "Coolblue B.V.", "Free SAS", "Pixel & Pine Ltd".
+        // 1. Companies, recognized by their legal form: "Coolblue B.V.", "Free SAS", "Pixel & Pine Ltd".
         for (i, line) in lines.enumerated() where !has(makerLine, line) {
             let ns = line as NSString
             for match in legalForm.matches(in: line, range: NSRange(location: 0, length: ns.length)) {

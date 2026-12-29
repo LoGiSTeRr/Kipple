@@ -9,5 +9,5 @@ email **hello@kippleclean.app** with the steps to reproduce it. Please don't ope
 
 We'll answer within a few days, fix it as a priority and credit you in the release notes if you'd like.
 
-How Kipple keeps files safe is described in the README (PathGuard, the Removal Log, History, the AI analysis
+How Kipple keeps files safe is described in [docs/development.md](docs/development.md) (PathGuard, the Removal Log, History, the AI analysis
 rules) and in the code: `KippleCore/Sources/KippleCore/PathGuard.swift` and `KippleCore/Sources/KippleCore/AI/`.

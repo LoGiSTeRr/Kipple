@@ -7,8 +7,8 @@
   "pillar": false,
   "order": 8,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
-  "answer": "Better not by hand. This hidden folder holds temporary files and caches that macOS and your apps are using right now. Save your work and restart instead: that empties the temporary part, and macOS also clears old files there every night. If you've lost a document you opened from an email, look for it before you restart. Is the folder huge again soon after? Then one app keeps filling it, and the name inside usually says which.",
+  "updated": "2026-12-29",
+  "answer": "Better not by hand. This hidden folder holds temporary files and caches that macOS and your apps are using right now. A restart empties the temporary part, and macOS clears old files there every night. Before you restart, save any document you opened from an email in your Documents folder, because it may exist only here. And if the disk is almost full, copy your files first. Is the folder huge again soon after? Then one app keeps filling it.",
   "facts": [
     ["What it is", "Temporary files and caches, for each account on the Mac"],
     ["What empties it", "A restart: the folders T and X. Safe mode: also C"],
@@ -17,7 +17,7 @@
   ],
   "card": "Restart instead. What T, C, 0, X and zz are, which of them a restart empties, and what happened when we deleted them by hand.",
   "faq": [
-    { "q": "I already deleted everything in there. What now?", "a": "Save your work and restart. macOS <a href=\"https://keith.github.io/xcode-man-pages/confstr.3.html\">makes these folders again</a> when an app asks for them. In our test the apps that were open kept running, and the caches started to fill again within three minutes." },
+    { "q": "I already deleted everything in there. What now?", "a": "Save your work, documents from emails under a new name in Documents, and restart. macOS <a href=\"https://keith.github.io/xcode-man-pages/confstr.3.html\">makes these folders again</a> when an app asks for them. In our test the apps that were open kept running, and the caches started to fill again within three minutes." },
     { "q": "Why can't I open the zz folder?", "a": "It isn't yours. <code>zz</code> belongs to accounts macOS uses for its own background work, such as <code>_windowserver</code>. There were 30 of them on our test Mac. Leave it alone: we didn't try deleting anything in there." },
     { "q": "Is /private/tmp the same folder?", "a": "No. That's another folder for temporary files, with a cleaner of its own. It runs at midnight and removes what nobody has opened or changed for more than 3 days. Leave that one to macOS too." }
   ],
@@ -56,8 +56,8 @@
 <h2 id="clear">How do I clear it safely?</h2>
 <p>Restart. Your apps are closed at that moment, so nothing is pulled away from under them.</p>
 <ol>
-<li>Save your documents and quit your apps with <kbd>Command</kbd> <kbd>Q</kbd>.</li>
-<li>Choose <b>Apple menu › Restart</b>.</li>
+<li>Did you open a document from an email? Save it under a new name in Documents. A normal save can leave it in <code>T</code>, and the restart deletes it. Save everything else and quit your apps with <kbd>Command</kbd> <kbd>Q</kbd>.</li>
+<li>Choose <b>Apple menu › Restart</b>. If less than about 1 GB is free, <a href="/guides/mac-disk-full-cant-delete-files#running">copy the files you can't lose first</a>.</li>
 <li>Look at <a href="#size">the size</a> again. If <code>C</code> is the big one, go on to step 4.</li>
 <li>Start once in <a href="https://support.apple.com/en-us/116946">safe mode</a>. With Apple silicon: shut down, hold the power button until the startup options appear, select your disk, hold <kbd>Shift</kbd> and click <b>Continue in Safe Mode</b>. With Intel: hold <kbd>Shift</kbd> while the Mac starts. Log in, then restart normally.</li>
 </ol>

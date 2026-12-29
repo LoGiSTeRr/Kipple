@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 10,
   "published": "2026-12-28",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "answer": "For photos, the Photos app that's on your Mac. For files, Nektony's Duplicate File Finder: its free version also removes what it finds, to the Trash. If you'd rather lose nothing, Hyperspace turns duplicates into copies that share their space. Kipple, which we make, is the right one if you don't want to judge every pair yourself: it leaves out photo libraries, apps and code, and counts only copies that take real space. Finding is free, removing is part of the $27 app.",
   "facts": [
     ["Photos", "The Photos app, under Duplicates. Free"],
@@ -22,7 +22,7 @@
     { "q": "Can a Mac find duplicate files without an app?", "a": "Photos can, for pictures. Finder can't. For a few big files, sort a folder by size: two files with exactly the same size next to each other are suspects. <a href=\"/guides/does-deleting-duplicates-free-up-space-mac#same\">Here's how to make sure they're the same</a>." }
   ],
   "related": ["does-deleting-duplicates-free-up-space-mac", "best-app-to-organize-files-mac", "best-free-mac-cleaner", "find-large-files-on-mac"],
-  "checked": "On December 24, 2026, we ran two finders from Homebrew on a test Mac with macOS 26.7.3: Czkawka's command and fclones 0.35.0, on a folder with 19 planted files. Gemini 2 and PureMac didn't open in that test, so we have no result for them. Everything else about the nine comes from their makers' pages and the App Store, read on December 28, 2026. What Kipple counts and leaves out is taken from its code, version 0.9.3. It wasn't part of the test.",
+  "checked": "On December 24, 2026, we ran two finders from Homebrew on a test Mac with macOS 26.7.3: Czkawka's command and fclones 0.35.0, on a folder with 19 planted files. Gemini 2 and PureMac didn't open in that test, so we have no result for them. Everything else about the nine comes from their makers' pages and the App Store, read on December 28, 2026. What Kipple counts and leaves out is taken from its code, version 0.9.5. It wasn't part of the test.",
   "cta": { "h": "Which copies really take space?", "p": "Kipple finds identical files, says which copy to keep, and counts only what you'd get back. Finding them is free." }
 }
 -->
@@ -58,7 +58,7 @@
 <tr><th><a href="https://apps.apple.com/us/app/gemini-2-the-duplicate-finder/id1090488118">Gemini 2</a><br>2.10.2</th><td>Similar photos, and one click for everything</td><td>$19.99 a year in the App Store</td><td>To the Trash. Its Smart Cleanup does that without a look first</td><td>Not said</td></tr>
 <tr><th><a href="https://hypercritical.co/hyperspace/">Hyperspace</a><br>1.8.4</th><td>Keeping every file and still saving space</td><td>Scan free. $9.99 for a month, $49.99 for good. macOS 15</td><td>Nothing is removed</td><td><b>Yes</b></td></tr>
 <tr><th><a href="https://apps.apple.com/us/app/diskdedupe/id1457961323">diskDedupe</a><br>2.23</th><td>The same as Hyperspace</td><td>$19.99 once. macOS 15.5</td><td>Nothing is removed</td><td><b>Yes</b></td></tr>
-<tr><th>Kipple<br>0.9.3, ours</th><td>Files, with the risky places left out</td><td>Finding is free. Removing is part of the $27 app, paid once</td><td>To the Trash, with an Undo</td><td><b>Yes.</b> It asks the disk, and counts them as zero</td></tr>
+<tr><th>Kipple<br>0.9.5, ours</th><td>Files, with the risky places left out</td><td>Finding is free. Removing is part of the $27 app, paid once</td><td>To the Trash, with an Undo</td><td><b>Yes.</b> It asks the disk, and counts them as zero</td></tr>
 </tbody>
 </table></div>
 <p>Two more for special cases: <a href="https://overmacs.com/">PhotoSweeper</a> ($14.99) compares photos that look alike, also outside of Photos. And <a href="https://dougscripts.com/dupin">Dupin</a> ($15) looks for songs that are in Music twice.</p>
@@ -68,7 +68,7 @@
 <li><b>Only photos:</b> none of these. Open Photos and click <b>Duplicates</b> in the sidebar. It keeps the best version and merges the details.</li>
 <li><b>A one-time cleanup of Downloads and Documents:</b> Nektony, in the free version. You tick each pair yourself, which is slow but safe.</li>
 <li><b>Big files you need in two places,</b> such as footage in two projects: Hyperspace. Both stay, and the space comes back.</li>
-<li><b>You're not sure what a pair is good for:</b> Kipple, a Mac app that also explains and sorts what's on your disk. It skips hidden folders, apps, photo libraries and code on its own, and suggests which copy to keep. If duplicates are all you want to get rid of, $27 is too much. Take a free one.</li>
+<li><b>You're not sure what a pair is good for:</b> Kipple, a Mac app that also explains and sorts what's on your disk. It <a href="/help/what-kipple-never-touches">skips hidden folders, apps, photo libraries and code</a> on its own, and suggests which copy to keep. If duplicates are all you want to get rid of, <a href="/help/price-and-license">$27</a> is too much. Take a free one.</li>
 <li><b>You're used to Terminal and have 100,000 files:</b> fclones. Look at its list before you let it remove anything.</li>
 </ul>
 

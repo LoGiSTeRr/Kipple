@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 7,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "answer": "Yes. It's a virtual computer that Claude's Mac app runs some tasks in, and Claude can download it again. Delete it from Claude's own menu: Help › Troubleshooting › Delete Cowork VM Bundle and Restart. Your chats stay. Files that exist only inside it are lost, so save those first. It often comes back by itself, even for people who never use Cowork, unless you also switch it off in Claude's settings file.",
   "facts": [
     ["Where it is", "<code>vm_bundles</code>, in Claude's folder in Application Support"],
@@ -20,7 +20,7 @@
     { "q": "Can I delete only rootfs.img, the biggest file inside?", "a": "It won't last. Claude keeps a compressed copy next to it, <code>rootfs.img.zst</code>, and <a href=\"https://github.com/anthropics/claude-code/issues/22543#issuecomment-4306381619\">unpacks it again in under a minute</a>. Remove the whole bundle, from Claude's menu." },
     { "q": "Can I move it to an external disk?", "a": "No. If Claude's folder is really a link to another disk, the virtual computer <a href=\"https://claude.com/docs/cowork/changelog\">can't start</a>. Anthropic's release notes for November 24, 2026 say so." },
     { "q": "Should I lock the folder with chmod, as people suggest?", "a": "The setting on this page is the better way. Locking the folder also keeps the bundle away, but it takes a Terminal command to do and another to undo, and in a year you won't remember why Claude's tasks fail. The setting is one line that says what it does." },
-    { "q": "I only use Claude Code in Terminal. Do I need it?", "a": "No. The bundle belongs to Claude's desktop app. Claude Code in Terminal keeps its things in <code>~/.claude</code>, a different folder, and that one holds <a href=\"https://code.claude.com/docs/en/claude-directory\">your settings and past sessions</a>. Leave it alone." }
+    { "q": "I only use Claude Code in Terminal. Do I need it?", "a": "No. The bundle belongs to Claude's desktop app. Claude Code in Terminal keeps its things in <code>~/.claude</code>, a different folder, and that one holds <a href=\"https://code.claude.com/docs/en/claude-directory\">your settings and past sessions</a>. Leave it alone, or see <a href=\"/guides/cursor-codex-claude-code-storage-mac#claude\">which parts of it can go</a>." }
   ],
   "related": ["what-can-developers-delete-on-mac", "can-i-delete-docker-raw-mac", "delete-ai-models-on-mac", "can-i-delete-application-support-folder"],
   "checked": "On December 24, 2026, we read Anthropic's documentation and its release notes up to version 19.56994.1, and went through the 89 comments on the public report about this file. The menu names come from two other Mac app makers who quote them from Claude's app this month. That the bundle returns by itself, and that the settings line stops it, comes from the people linked, not from Anthropic. We haven't tried it on a Mac of our own.",

@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 19,
   "published": "2026-12-28",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "answer": "Take Mole if you want a cleaner and an uninstaller: its app costs $19 once for two Macs and has a map of the disk, and its Terminal version is free. Kipple is the one to take if your files are as messy as your caches: it explains what's big, finds duplicates, gives files clear names and folders, and puts what you remove in the Trash, for $27 once. We make Kipple.",
   "facts": [
     ["Price", "Mole $19 once for two Macs, Terminal version free. Kipple $27 once for one, $39 for up to three"],
@@ -22,11 +22,25 @@
     { "q": "Which of the two can I try for free?", "a": "Both. Mole's app scans for free, and each of its tools works twice before you pay. In Kipple, looking is free and shows every explanation, and cleaning is locked until you buy. Neither asks for a card to look." }
   ],
   "related": ["cleanmymac-vs-mole", "is-mole-safe-on-mac", "kipple-vs-cleanmymac", "mac-cleaner-without-subscription"],
-  "checked": "We make Kipple. We ran Mole's free command, version 1.77.0, on a test Mac with macOS 26.7.3 and 22 planted files, on December 24, 2026. Version 1.78.0 is out now, and we haven't run that one. We haven't run Mole's $19 app: what we say about it comes from its manual, price page and release notes up to version 1.26.2, read on December 28, 2026. What Kipple does is taken from its own list, version 0.9.3.",
+  "checked": "We make Kipple. We ran Mole's free command, version 1.77.0, on a test Mac with macOS 26.7.3 and 22 planted files, on December 24, 2026. Version 1.78.0 is out now, and we haven't run that one. We haven't run Mole's $19 app: what we say about it comes from its manual, price page and release notes up to version 1.26.2, read on December 28, 2026. What Kipple does is taken from its own list, version 0.9.5.",
   "cta": { "h": "Is it caches, or is it your files?", "p": "Kipple shows what's big on your Mac and says what each thing is, and it shows what your messy files could be called. Looking is free." }
 }
 -->
 <p>We'll say the uncomfortable part first: if you compare only the cleaning, Mole wins. It's cheaper, knows more tools and removes apps with their data. <b>Kipple, a Mac app that explains what fills your disk and tidies messy files,</b> is a different kind of help. You can see it in what's left after a cleaning.</p>
+
+<h2 id="better">Who is better at what?</h2>
+<div class="gtable"><table>
+<thead><tr><th>What you want</th><th>Better</th><th>Why</th></tr></thead>
+<tbody>
+<tr><th>To clean caches for less</th><td><b>Mole</b></td><td>$19 once, or free in Terminal</td></tr>
+<tr><th>To remove apps with their data</th><td><b>Mole</b></td><td>Kipple moves only the app itself</td></tr>
+<tr><th>A map of the disk</th><td><b>Mole</b></td><td>Kipple has none</td></tr>
+<tr><th>One license for two Macs</th><td><b>Mole</b></td><td>$19 covers both. With Kipple that's $39</td></tr>
+<tr><th>Order in Downloads</th><td><b>Kipple</b></td><td>It reads each file and suggests a name and a folder. Mole doesn't sort files</td></tr>
+<tr><th>To find duplicates</th><td><b>Kipple</b></td><td>Mole's manual lists no such tool</td></tr>
+<tr><th>Caches that go to the Trash</th><td><b>Kipple</b></td><td>Mole does it only after you change a setting</td></tr>
+</tbody>
+</table></div>
 
 <h2 id="left">What stays on the Mac after Mole has cleaned?</h2>
 <p>We filled a test Mac with typical files and ran Mole's free command, <code>mo clean</code>. It took <a href="/guides/is-mole-safe-on-mac#test">39 GB of caches</a> and left the things below alone. That was right, because many of them can't be made again. But the command doesn't tell you they're there. So what do the two apps say about them?</p>
@@ -48,8 +62,8 @@
 <ul>
 <li><b>It puts files in order.</b> Kipple reads what's in a PDF, photo or document, on your Mac, and suggests a name with the sender and date and one of twenty folders, from Invoices to Screenshots. Look the names over before you say yes. On 150 sample invoices it got the sender right 135 times and the date 127 times.</li>
 <li><b>It finds identical files,</b> and it doesn't count copies that take no space. <a href="/guides/does-deleting-duplicates-free-up-space-mac">Why that matters</a> is a page of its own. <a href="https://mole.fit/docs">Mole's manual</a> lists no such tool.</li>
-<li><b>It uses the Trash for caches as well.</b> Mole's app deletes them for good, unless you choose <b>Move to Trash</b> in <b>Settings › General › Cleaning</b>. If you buy Mole, change that first. In Kipple four things can't go to the Trash: Time Machine snapshots, old simulators, Docker's leftovers and the Trash itself. It asks before each.</li>
-<li><b>It can look into folders nobody has written about.</b> Mole has a sentence for <a href="https://mole.fit/docs">more than 5,000 known folders</a>, far more than Kipple's list of 43 things. For a big folder that's on neither list, Kipple can ask Anthropic's Claude what it probably is. AI analysis is part of Kipple Pro.</li>
+<li><b>It uses the Trash for caches as well.</b> Mole's app deletes them for good, unless you choose <b>Move to Trash</b> in <b>Settings › General › Cleaning</b>. If you buy Mole, change that first. In Kipple <a href="/help/undo">four things</a> can't go to the Trash: Time Machine snapshots, old simulators, Docker's leftovers and the Trash itself. It asks before each.</li>
+<li><b>It can look into folders nobody has written about.</b> Mole has a sentence for <a href="https://mole.fit/docs">more than 5,000 known folders</a>, far more than Kipple's list of 44 things. For a big folder that's on neither list, Kipple can ask Anthropic's Claude what it probably is. <a href="/help/free-version">The first AI analysis is free</a>, more are part of Kipple Pro.</li>
 </ul>
 
 <h2 id="mole">What does Mole do that Kipple doesn't?</h2>

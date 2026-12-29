@@ -1,0 +1,45 @@
+[
+  {
+    "v": "0.9.5",
+    "d": "2026-12-29",
+    "new": [
+      "See how much the chats of Cursor, Codex and Claude Code take, and how to remove old ones with the tool itself.",
+      "Chats and settings of more coding tools are kept, whatever the AI says about the folder.",
+      "Leave single folders out of AI analysis, with the ••• beside them.",
+      "Sorting no longer stalls when you press Stop and then Read again. Emptying the Trash says when something stayed there."
+    ]
+  },
+  {
+    "v": "0.9.4",
+    "d": "2026-12-28",
+    "new": [
+      "Your first AI analysis is free, without a license key.",
+      "The first 10 files you sort are free. If you undo a sort, those files don't count.",
+      "Kipple shows what it found on your own Mac before you decide about Pro."
+    ]
+  },
+  {
+    "v": "0.9.3",
+    "d": "2026-12-28",
+    "new": [
+      "AI analysis: Kipple asks an AI about the big folders it doesn't recognize.",
+      "Kipple looks inside every folder before it offers it. Your own files, code that's only on this Mac, photo and music libraries, and keys stay, whatever the AI says.",
+      "A note when a folder syncs with your other devices, or changed in the last two days."
+    ]
+  },
+  {
+    "v": "0.9.2",
+    "d": "2026-12-25",
+    "new": [
+      "Attachments you opened in Mail are listed by their own file name.",
+      "pnpm's store isn't offered for cleaning anymore, because installed tools can live in it."
+    ]
+  },
+  {
+    "v": "0.9.1",
+    "d": "2026-12-24",
+    "new": [
+      "Every kind of file gets a clear name, not only papers: slides, spreadsheets, ebooks, music, videos, archives, and photos by what they show."
+    ]
+  }
+]

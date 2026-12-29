@@ -1,4 +1,4 @@
-// AI analysis: the app sends short descriptions of big folders Kipple doesn't recognise, Claude says what each one
+// AI analysis: the app sends short descriptions of big folders Kipple doesn't recognize, Claude says what each one
 // is and whether it comes back by itself. The contract (shapes, limits, safety rules, credits) is docs/ai-analysis.md.
 //
 // POST /v1/ai/credits { key, machine }                                 -> { ok, credits, levels }

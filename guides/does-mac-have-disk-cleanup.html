@@ -1,0 +1,72 @@
+<!--
+{
+  "title": "Does a Mac Have Disk Cleanup, Like Windows?",
+  "h1": "Does a Mac have a <span class=\"ac\">Disk Cleanup</span> like Windows?",
+  "description": "No, but every part of it has a counterpart. Where to find each one on a Mac, what macOS cleans by itself, and a five-minute cleanup you can do today.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 23,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "No, a Mac has no single tool like it. macOS splits up the job. It clears caches, logs and downloaded updates by itself when space runs low, and a restart clears temporary files. For the rest, open System Settings › General › Storage. That page shows what fills your disk, and you can remove apps and big files there. The one thing you'll miss is a list of temporary files with boxes to tick.",
+  "facts": [
+    ["Closest thing", "<b>System Settings › General › Storage</b>"],
+    ["Cleans by itself?", "Yes, caches and logs, when space runs low"],
+    ["Temporary files", "Restart the Mac"],
+    ["Need an extra app?", "<a href=\"/guides/do-you-need-a-mac-cleaner\">Usually not</a>"]
+  ],
+  "card": "Where Recycle Bin, temporary files, Windows.old, Storage Sense and defragmenting went, and a five-minute cleanup with what your Mac already has.",
+  "faq": [
+    { "q": "Do I need to defragment a Mac?", "a": "No. macOS has no tool for it, and <a href=\"https://eclecticlight.co/2024/10/05/a-brief-history-of-defragging/\">on an SSD with Apple's file system it brings nothing</a>. The best-known Mac app for defragmenting disappeared in 2019, together with its maker. Here's <a href=\"/guides/mac-maintenance-checklist#skip\">what else a Mac doesn't need</a>." },
+    { "q": "Is Disk Utility the same as Disk Cleanup?", "a": "No, only the names are alike. Disk Utility checks, repairs, divides and erases disks. It has an <b>Erase</b> button that wipes everything on the disk you selected, so don't use it to look for junk. The one thing you can clean up there is <a href=\"/guides/delete-time-machine-local-snapshots#how\">old snapshots</a>." }
+  ],
+  "related": ["what-can-i-delete-on-mac-to-free-up-space", "do-you-need-a-mac-cleaner", "why-is-system-data-so-big-on-mac", "find-large-files-on-mac"],
+  "checked": "On December 29, 2026, we read Microsoft's pages about Disk Cleanup, freeing up space and Storage Sense, and Apple's guide for macOS 27. The picture and the waiting times for the Storage page come from our test Mac with macOS 27.0.1, from December 24. We didn't try the Windows tools ourselves for this page.",
+  "cta": { "h": "Miss the list from Windows?", "p": "Kipple comes close to it: a list of what fills your Mac, with the size of each thing, what it is and what happens if you delete it. Looking is free." }
+}
+-->
+<h2 id="table">Where did each part go?</h2>
+<p>Microsoft itself has moved on from Disk Cleanup. <a href="https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/free-up-drive-space-in-windows">Its help page</a> now sends you to <b>Settings › System › Storage</b>. The Mac's page has nearly the same address, but it does less. Here's the rest:</p>
+<div class="gtable"><table>
+<thead><tr><th>On Windows</th><th>On a Mac</th></tr></thead>
+<tbody>
+<tr><th>Cleanup recommendations</th><td><b>System Settings › General › Storage</b>. It shows sizes, and you delete single apps and files. There's no button that cleans everything</td></tr>
+<tr><th>Recycle Bin</th><td>The Trash, at the end of the Dock. It keeps everything until you empty it. If you want, macOS <a href="https://support.apple.com/guide/mac-help/mchlp1093/mac">deletes what's been in there for 30 days</a></td></tr>
+<tr><th>Temporary files</th><td>They're in a hidden folder. macOS <a href="/guides/can-i-delete-private-var-folders-mac">clears old ones every night, and the rest when you restart</a></td></tr>
+<tr><th>Temporary internet files</th><td>Safari's website data goes by itself when space runs low. In Chrome <a href="/guides/chrome-safari-taking-up-space-mac">you clear them in the browser</a></td></tr>
+<tr><th>Previous Windows installation</th><td>There's no old macOS to delete. But an update that broke off can leave <a href="/guides/can-i-delete-macos-install-data">a folder called macOS Install Data</a></td></tr>
+<tr><th>Restore points</th><td>If you use Time Machine, your Mac keeps snapshots of the last 24 hours. They go by themselves, or <a href="/guides/delete-time-machine-local-snapshots">you delete them in Disk Utility</a></td></tr>
+<tr><th>Storage Sense</th><td>macOS clears caches without a switch. Two more things you can turn on: emptying the Trash, and removing films you've watched. Unlike Storage Sense, it has no setting for old files in Downloads</td></tr>
+<tr><th>Uninstalling programs</th><td>You drag the app from Applications to the Trash. Its data stays, and <a href="/guides/find-leftovers-of-deleted-mac-apps">here's how to find it</a></td></tr>
+<tr><th>Registry cleaners</th><td>A Mac has no registry. <a href="/guides/ccleaner-alternatives-mac#windows">You don't need a CCleaner for it</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="how">How do I clean up a Mac in five minutes?</h2>
+<ol>
+<li>Choose <b>Apple menu › System Settings › General › Storage</b> and wait until <a href="/guides/how-to-check-storage-on-mac#settings">every row has a size</a>. On our test Mac that took more than four minutes the first time, and about one minute later on.</li>
+<li>Click the ⓘ next to <b>Applications</b>. Remove what you don't use, starting with games.</li>
+<li>Click the ⓘ next to <b>Documents</b>, then <b>Large Files</b> and after that <b>Downloads</b>. Select a file and click <b>Show in Finder</b>. If you don't need it, put it in the Trash from there.</li>
+<li>Click the Trash in the Dock and look through it. Then click <b>Empty</b>.</li>
+<li>Save your work and choose <b>Apple menu › Restart</b>. That takes care of the temporary files. If less than about 1 GB is free, <a href="/guides/mac-disk-full-cant-delete-files#running">copy the files you can't lose first</a>, because a full Mac may not start again.</li>
+</ol>
+<p class="gnote gwarn"><b>Don't click Delete under Documents.</b> It <a href="/guides/why-is-documents-taking-up-so-much-space-mac#window">skips the Trash</a>, so the file is gone for good.</p>
+<figure><img src="/assets/guides/storage-settings-macos-27.webp" alt="The Storage page in System Settings: a colored bar with 167 of 203 GB used, three recommendations called Store in iCloud, Optimize Storage and Empty Trash automatically, and rows for Applications, Developer and Documents with their sizes" width="722" height="798" loading="lazy"><figcaption>The Storage page on our test Mac with macOS 27.0.1. The ⓘ at the end of a row shows what's in it.</figcaption></figure>
+<p>What do the three buttons at the top do? <a href="https://support.apple.com/guide/mac-help/sysp4ee93ca4/mac">Apple's guide</a> explains them:</p>
+<ul>
+<li><b>Store in iCloud</b> puts files, photos and messages in Apple's cloud. When space runs low, your Mac keeps only the recent ones. Beyond the free 5 GB it costs money every month, <a href="https://support.apple.com/en-us/102624">from $0.99 for 50 GB in the US</a>.</li>
+<li><b>Optimize Storage</b> removes films you've watched in the TV app, and older attachments in Mail when space runs low. If you use neither app, it gives you nothing.</li>
+<li><b>Empty Trash automatically</b> is useful for nearly everyone. Only remember that what it deletes after 30 days can't be put back.</li>
+</ul>
+
+<h2 id="system">Why can't I clean System Data?</h2>
+<p>Because it isn't one thing. Apple calls it <a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">everything that doesn't fit the other rows</a>: caches, logs, temporary files, snapshots, data of other apps. The row has no ⓘ, and Apple says you can't manage it.</p>
+<p>So this is what newcomers from Windows miss most. If the row is much larger than you'd expect, <a href="/guides/why-is-system-data-so-big-on-mac">look for the one or two big things in it</a>. That works better than clearing a hundred small caches.</p>
+
+<h2 id="scripts">Should I run the cleaning commands from the internet?</h2>
+<p>No. Many pages still tell you to type <code>sudo periodic daily weekly monthly</code> in Terminal. Those scripts tidied up logs and temporary files years ago. <a href="https://eclecticlight.co/2024/11/06/sequoia-catches-periodic-and-vms/">macOS 15 removed the command</a>, because the system had been doing that work in other ways for a long time.</p>
+<p>Be careful with commands that start with <code>rm</code>, too. They delete at once, without the Trash and without asking.</p>
+
+<h2 id="rest">What does neither of them clean?</h2>
+<p>The big things. Old iPhone backups, videos, games, AI models and chats often take tens of gigabytes. No system deletes those for you, because it can't know whether you still want them. Here's <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what you can delete, and what could be your only copy</a>.</p>
+<p>If you'd rather have it all in one window, there are apps for that, and <a href="/guides/best-free-mac-cleaner">some of the good ones are free</a>. We make one ourselves. It's called Kipple, it shows what fills the disk for free, and deleting with it costs $27 once.</p>

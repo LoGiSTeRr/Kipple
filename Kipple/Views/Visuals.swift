@@ -74,7 +74,7 @@ struct MiniJar: View {
         return world.bodies.enumerated().map { (x: $1.x, y: $1.y, r: $1.radius, color: colors[$0 % colors.count]) }
     }()
 
-    /// Most of the jar unknown: the big stones grey, as Kipple sees a Mac without Full Disk Access.
+    /// Most of the jar unknown: the big stones gray, as Kipple sees a Mac without Full Disk Access.
     var hidden = false
     @Environment(\.colorScheme) private var scheme
 

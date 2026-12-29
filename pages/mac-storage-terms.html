@@ -1,0 +1,23 @@
+<!--
+{
+  "checked": "2026-12-29",
+  "crumb": "Mac storage words",
+  "kind": "terms",
+  "title": "Mac Storage Terms: {{termCount}} Words in Plain English",
+  "h1": "Mac storage words, <span class=\"ac\">explained in plain English</span>",
+  "description": "What purgeable, System Data, snapshot, container, swap and other storage words on a Mac mean: {{termCount}} terms in plain English, each with what to do about it.",
+  "answer": "Three words cause most of the confusion. Purgeable means files that are still there, but that macOS may delete when it needs room. System Data isn't a folder: it's everything that no other row in Storage settings takes. And a snapshot remembers your disk as it was, so files you've deleted since still take their space. All {{termCount}} words are below, each with a link to what you can do.",
+  "faq": [
+    { "q": "What's the difference between memory and storage?", "a": "Storage is the disk, where your files stay when the Mac is off. Memory is where open apps work, and it's empty after a restart. When a Mac says that its disk is almost full, that's storage. When it says that your system has run out of application memory, quit apps first: deleting files only helps then if the disk is full too." },
+    { "q": "Is purgeable space free space?", "a": "Not yet. The files are still there, and macOS decides when they go. Finder may count them as available already, which is why an app can say the disk is full while Finder shows room. Here's <a href=\"/guides/can-i-delete-purgeable-space-mac\">how to clear some of it yourself</a>." },
+    { "q": "What's the difference between a container and the Containers folder?", "a": "They only share the name. The container in Disk Utility is the part of the disk that holds all your volumes. The Containers folder in your Library holds your apps' private data. You can't delete the first, and you shouldn't delete the second." },
+    { "q": "Which of these can I delete?", "a": "Used installers, leftovers of deleted apps, most caches and old local snapshots. Here's <a href=\"/guides/what-can-i-delete-on-mac-to-free-up-space\">the full list, the safe things first</a>. Leave Preboot, Recovery, swap and sleepimage alone." }
+  ]
+}
+-->
+<h2 id="all">Which word are you looking for?</h2>
+{{termIndex}}
+{{termTables}}
+<h2 id="where">Where do these explanations come from?</h2>
+<p>From our guides, which name their sources: Apple's own pages, people who have taken macOS apart, and <a href="/mac-storage-tests">our own tests</a>. When a line says "our test Mac", we measured it ourselves in December 2026. Your numbers will differ.</p>
+<p>Is a word missing, or is one still hard to understand? Write to <a href="mailto:{{email}}">{{email}}</a>.</p>
