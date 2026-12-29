@@ -36,6 +36,13 @@
     <description>RenameClick if you only want names: it reads files on your Mac, shows each name first, and gives 100 names a month free or any number for $36 once. Filewise if it must cost nothing. NameQuick for invoices in your own pattern and Zush for photos, video and audio, though both use a server unless you change that. If names, folders and a full disk are one big mess, our own app Kipple does all three for $27 once.</description>
   </item>
   <item>
+    <title>What's the best Mac cleaner in 2026?</title>
+    <link>https://kippleclean.app/guides/best-mac-cleaner</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>It depends on your problem. For caches, free of charge: Purge, because it uses the Trash. For one polished app that does everything, malware included: CleanMyMac, $39.95 a year. To pay only once: Mole for Mac, $19. To remove apps: AppCleaner, free. To see what's big: DaisyDisk, $9.99. If you don't know what a folder is and whether it can go: Kipple, $27 once, which we make. If your Mac still has room, take none.</description>
+  </item>
+  <item>
     <title>Which Mac cleaner is best for beginners?</title>
     <link>https://kippleclean.app/guides/best-mac-cleaner-for-beginners</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-beginners</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-review</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Yes, if you'd use at least three of its tools every month: cleaning, uninstalling, updates, the malware scan. The yearly plan is the one to take, about $80 over two years for one Mac. No, if you only need space back once. The free trial or a single month does that. We haven't used CleanMyMac. This is from MacPaw's price, refund and help pages and from the 250 newest App Store reviews. We make Kipple, a rival.</description>
-  </item>
-  <item>
-    <title>What's a good alternative to DaisyDisk?</title>
-    <link>https://kippleclean.app/guides/daisydisk-alternatives-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/daisydisk-alternatives-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>For the map, GrandPerspective: free, and deleted files go to the Trash. For Time Machine snapshots, Disk Utility, which is on your Mac. For a full Google Drive or Dropbox, their own websites. So you can replace nearly all of DaisyDisk for nothing, just not in one window. Kipple, which we make, is the alternative if the map only left you guessing: it has no map, but it says what the big folders are and whether they come back, for $27 once.</description>
   </item>
 </channel>
 </rss>
