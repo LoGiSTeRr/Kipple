@@ -155,6 +155,13 @@
     <description>Old chats, and only with the tools' own commands. Cursor, now called Grok Build, keeps them in one file that can pass 100 GB: run Delete Old Chats, then GC Agent KV Blobs. In Codex, use codex delete for sessions you're done with. Claude Code removes most of its own after 30 days, and claude purge clears a project at once. Don't delete the whole .codex or .claude folder: your settings are in there too.</description>
   </item>
   <item>
+    <title>Can I delete Intel apps on my Mac?</title>
+    <link>https://kippleclean.app/guides/delete-intel-apps-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/delete-intel-apps-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, the ones you don't use. On macOS 27 you'll find them in System Settings › General › About, behind the Details button next to Intel-based Apps. The ones you still need can stay: they work on macOS 27, and stop with macOS 28, except for certain old games. Before you delete an app that made files for you, open those files once more and save them in a format another app can read.</description>
+  </item>
+  <item>
     <title>Does freeing up space make a Mac faster?</title>
     <link>https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-developers</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>If you work with several languages: ClearDisk. It's free and open source, knows 79 cache folders and uses the Trash. Only Xcode? DevCleaner. Only node_modules? npkill. Rather stay in the Terminal? Mole's free mo command. DevCleaner, npkill and mo delete for good, so read the list before you press Return. Kipple, which we make, is the right one if the rest of your Mac is full too: it explains Xcode's files and iPhone backups in one list, for $27 once.</description>
-  </item>
-  <item>
-    <title>What's the best Mac cleaner for video editors?</title>
-    <link>https://kippleclean.app/guides/best-mac-cleaner-for-video-editors</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-video-editors</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Start with your editing app: Premiere, Final Cut and Resolve each have a button that clears their own cache, free. If you have many projects on many disks, add a tool made for your editor: Vacuum or Arctic for Final Cut, Clip Sweeper for Premiere, Cache Kid for a mix. Kipple, which we make, is the right one for the rest of the Mac: it clears Adobe's media cache and explains other big things, from iPhone backups to old installers, for $27 once.</description>
   </item>
 </channel>
 </rss>

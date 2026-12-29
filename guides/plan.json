@@ -136,6 +136,7 @@
   {"id": "A28", "slug": "does-mac-have-disk-cleanup", "cluster": "storage", "pillar": false, "batch": 23, "question": "Does a Mac have a Disk Cleanup like Windows?"},
   {"id": "A29", "slug": "how-to-check-storage-on-mac", "cluster": "storage", "pillar": false, "batch": 23, "question": "How do I check the storage on my Mac?"},
   {"id": "A30", "slug": "does-freeing-up-space-make-a-mac-faster", "cluster": "storage", "pillar": false, "batch": 23, "question": "Does freeing up space make a Mac faster?"},
+  {"id": "D26", "slug": "delete-intel-apps-mac", "cluster": "apps", "pillar": false, "batch": 23, "question": "Can I delete Intel apps on my Mac?"},
   {"id": "E40", "slug": "best-mac-cleaner", "cluster": "cleaners", "pillar": false, "batch": 23, "question": "What's the best Mac cleaner in 2026?"},
   {"id": "E37", "slug": "cleanmymac-vs-ccleaner", "cluster": "cleaners", "pillar": false, "batch": 23, "question": "CleanMyMac or CCleaner for my Mac?"},
   {"id": "E38", "slug": "cleanmymac-vs-onyx", "cluster": "cleaners", "pillar": false, "batch": 23, "question": "CleanMyMac or OnyX: which one should I use?"}
