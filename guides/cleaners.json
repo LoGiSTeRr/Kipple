@@ -10,7 +10,7 @@
     "free": "look", "freeText": "The scan and one cleaning",
     "goes": "unsaid", "goesText": "Duplicates go to the Trash. For the rest, its help doesn't say", "goesUrl": "https://mackeeper.com/help/how-to-use-duplicates-finder/",
     "version": "7.8", "date": "2026-09", "macos": "macOS 10.15", "from": "10.15" },
-  { "id": "maccleaner-pro", "name": "MacCleaner Pro", "by": "Nektony", "group": "all", "url": "https://nektony.com/mac-cleaner-pro", "guide": "best-mac-cleaner-for-beginners", "open": "closed",
+  { "id": "maccleaner-pro", "name": "MacCleaner Pro", "by": "Nektony", "group": "all", "url": "https://nektony.com/mac-cleaner-pro", "guide": "is-maccleaner-pro-safe", "open": "closed",
     "price": "$85.95 once or $39.95 a year, for one Mac. Until January 4: $65.95 or $29.95", "priceUrl": "https://nektony.com/mac-cleaner-pro/buy", "once": 85.95, "three": 119.85,
     "free": "look", "freeText": "Everything for 2 days. After that it only scans",
     "goes": "trash", "goesText": "Unless you change that", "goesUrl": "https://nektony.com/help/mac-cleaner-pro/faq",

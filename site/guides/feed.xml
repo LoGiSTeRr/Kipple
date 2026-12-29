@@ -239,6 +239,13 @@
     <description>Probably yes, today. We found no report of malware or of a security hole in the Mac version. But Cleaner One Pro is the former Dr. Cleaner Pro, which Apple removed from its store in 2018 because it sent browser history to its maker, Trend Micro. The company says it took that out and deleted the data. Today a paid copy sends your email address and your Mac's name, and one tool sends a list of your apps. We make a rival.</description>
   </item>
   <item>
+    <title>Is MacCleaner Pro safe, and do you have the real one?</title>
+    <link>https://kippleclean.app/guides/is-maccleaner-pro-safe</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-maccleaner-pro-safe</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, if it's the one by Nektony, as far as we can tell. We found no report of malware or of a security hole in it. It asks before it deletes, and what it deletes goes to the Trash. The trap is the name. Mac Cleanup Pro and Advanced Mac Cleaner sound almost the same, and Malwarebytes removes both as unwanted programs. The real one comes only from nektony.com, not from the App Store. We make a rival.</description>
+  </item>
+  <item>
     <title>Is PureMac safe to use on a Mac?</title>
     <link>https://kippleclean.app/guides/is-puremac-safe</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/is-puremac-safe</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/spotlight-index-size-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Usually not. On our test Mac, Spotlight's main index took 1.58 GB for a disk with 295 GB on it. When Spotlight does fill a Mac, it's mostly a second index that has run away: CoreSpotlight, in the Metadata folder of your Library. People have found 96 GB, 150 GB and even 580 GB there. You can measure that one in Finder. You rebuild the main index in System Settings, not by deleting its folder.</description>
-  </item>
-  <item>
-    <title>Why is Telegram taking up so much space on my Mac?</title>
-    <link>https://kippleclean.app/guides/telegram-taking-up-space-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/telegram-taking-up-space-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Because Telegram keeps a copy of the photos and videos from your chats, and the usual Mac app has no size limit until you set one. In Telegram, open Settings, Data and Storage, Storage Usage, clear the cache and choose a maximum size. Your chats stay, and pictures download again when you open them. If you have Secret Chats, don't log out and don't delete Telegram's folder. They aren't in Telegram's cloud, so you'd lose them.</description>
   </item>
 </channel>
 </rss>

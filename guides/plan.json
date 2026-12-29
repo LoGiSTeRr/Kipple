@@ -143,5 +143,6 @@
   {"id": "C12", "slug": "brew-uninstall-zap-mac", "cluster": "developer", "pillar": false, "batch": 24, "question": "Can brew uninstall --zap delete my own files?"},
   {"id": "A31", "slug": "your-disk-is-almost-full-mac", "cluster": "storage", "pillar": false, "batch": 24, "question": "What does \"Your disk is almost full\" mean on a Mac?"},
   {"id": "E41", "slug": "best-uninstaller-for-mac", "cluster": "cleaners", "pillar": false, "batch": 24, "question": "What's the best app uninstaller for a Mac?"},
-  {"id": "E42", "slug": "is-cleaner-one-pro-safe-mac", "cluster": "cleaners", "pillar": false, "batch": 24, "question": "Is Cleaner One Pro safe for a Mac?"}
+  {"id": "E42", "slug": "is-cleaner-one-pro-safe-mac", "cluster": "cleaners", "pillar": false, "batch": 24, "question": "Is Cleaner One Pro safe for a Mac?"},
+  {"id": "E43", "slug": "is-maccleaner-pro-safe", "cluster": "cleaners", "pillar": false, "batch": 25, "question": "Is MacCleaner Pro safe?"}
 ]
