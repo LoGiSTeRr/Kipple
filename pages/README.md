@@ -5,6 +5,7 @@ every page says the same. `node scripts/build-pages.mjs` writes `site/help/*.htm
 their lines in the sitemap and in llms.txt. `node scripts/check-pages.mjs` must pass before it goes live: it also compares the facts with the
 home page, the terms, the structured data, the update feed and the app's own code.
 
+`/mac-storage-terms` is made from `guides/terms.json`: a word, two or three plain sentences, and the guide that says what to do. It has to say the same as the guide.
 `/mac-storage-tests` is made from `guides/tests.json`: only things we measured ourselves, each with the guide that describes it. A new line there needs
 the same number in that guide.
 

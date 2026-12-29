@@ -27,7 +27,7 @@ function path(p, cut) {
 }
 
 /// The last sentence of the advice leads to the guide, so no two hundred links say "More".
-function linkLast(text, href, title) {
+export function linkLast(text, href, title) {
   const at = text.slice(0, -1).lastIndexOf(". ") + 1;
   return `${esc(text.slice(0, at))}${at ? " " : ""}<a href="${href}" title="${esc(title)}">${esc(text.slice(at).trim())}</a>`;
 }

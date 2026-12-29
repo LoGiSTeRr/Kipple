@@ -5,10 +5,11 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ORIGIN, FOLDERS, TESTS, head, NAV, FOOTER, PERSON, ORG, esc, plain, day, withAnchors, labelCells, softBreaks, between, folderBox, readGuides } from "./build-guides.mjs";
+import { ORIGIN, FOLDERS, TESTS, TERMS, head, NAV, FOOTER, PERSON, ORG, esc, plain, day, withAnchors, labelCells, softBreaks, between, folderBox, readGuides } from "./build-guides.mjs";
 import { folderList } from "./folder-list.mjs";
 import { cleanerList } from "./cleaner-list.mjs";
 import { testList } from "./test-list.mjs";
+import { termList, termId } from "./term-list.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "pages");
@@ -24,7 +25,7 @@ export const VERSIONS = JSON.parse(readFileSync(join(SRC, "versions.json"), "utf
 const TITLES = new Map(readGuides().map((g) => [g.slug, plain(g.h1)]));
 const LIST = folderList(FOLDERS, TITLES);
 const CLEANERS = cleanerList(JSON.parse(readFileSync(join(ROOT, "guides/cleaners.json"), "utf8")), FACTS, TITLES);
-const TOKENS = { ...FACTS, ...LIST, ...CLEANERS.tokens, ...testList(TESTS), releasedLong: day(FACTS.released),
+const TOKENS = { ...FACTS, ...LIST, ...CLEANERS.tokens, ...testList(TESTS), ...termList(TERMS, TITLES), releasedLong: day(FACTS.released),
   versions: VERSIONS.map((v) => `<h3>${v.v}, ${day(v.d)}</h3>\n<ul>${v.new.map((n) => `<li>${n}</li>`).join("")}</ul>`).join("\n") };
 const fill = (text, file) => text.replace(/\{\{(\w+)\}\}/g, (_, k) => {
   if (TOKENS[k] === undefined) throw new Error(`${file}: no fact called ${k} in pages/facts.json`);
@@ -41,7 +42,7 @@ function read(file, slug) {
 }
 
 export const readHelp = () => readdirSync(join(SRC, "help")).filter((f) => f.endsWith(".html")).map((f) => read(`help/${f}`, f.replace(/\.html$/, ""))).sort((a, b) => a.order - b.order);
-export const readPages = () => ["facts", "download", "mac-folders", "mac-cleaners", "mac-storage-tests"].map((slug) => read(`${slug}.html`, slug));
+export const readPages = () => ["facts", "download", "mac-folders", "mac-cleaners", "mac-storage-tests", "mac-storage-terms"].map((slug) => read(`${slug}.html`, slug));
 
 /// The price page, and the page about the AI test. With "preview": true a page gets "-preview" in its address, stays out of search engines, the
 /// sitemap and llms.txt, and nothing links to it. Taking that line out puts it live (and /pricing out of site/_redirects).
@@ -64,17 +65,20 @@ const STUCK = `
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Still stuck?</b><p>In Kipple, choose Help › Talk to Daniel, or write to <a href="mailto:${FACTS.email}">${FACTS.email}</a>. You'll usually have an answer within a day.</p></div>
     </aside>`;
-/// "kind": "list" is a page about Macs, not about the app: the folder list, which is a data set as well. "cleaners" is the same for the cleaner list, "tests" for our measurements.
+/// "kind": "list" is a page about Macs, not about the app: the folder list, which is a data set as well. "cleaners" is the same for the cleaner list, "tests" for our measurements, "terms" for the words.
 const byList = (p) => `<p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Checked <time datetime="${p.checked}">${day(p.checked)}</time></p>`;
-const isList = (p) => ["list", "cleaners", "tests"].includes(p.kind);
+const isList = (p) => ["list", "cleaners", "tests", "terms"].includes(p.kind);
 const dataset = (p, url) => p.kind === "tests"
   ? { name: "Mac storage tests", description: `${TESTS.length} things measured on Macs with macOS 15, 26 and 27 in December 2026: what frees space, what makes a Mac slow, how big things are, and why the numbers in different places differ.`, keywords: ["macOS", "disk space", "free space", "Finder", "benchmark"], file: "/tests.json" }
   : p.kind === "cleaners"
   ? { name: "Mac cleaners compared", description: `${CLEANERS.data.length} Mac cleaners: price, what works without paying, where deleted files go, what the AI in them does, newest version and the macOS each one needs.`, keywords: ["Mac cleaner", "CleanMyMac", "price", "Trash", "AI"], file: "/cleaners.json" }
   : { name: "Mac folders and whether they can be deleted", description: `${LIST.folderCount} entries with ${LIST.folderNames} paths and names of folders and files on a Mac: what each one is, whether it can be deleted, and what to do.`, keywords: ["macOS", "Library folder", "disk space", "caches", "what is this folder"], file: "/folders.json" };
+/// Words aren't data: they get the type made for a glossary.
+const termSet = (p, url) => ({ "@context": "https://schema.org", "@type": "DefinedTermSet", name: "Mac storage words", description: p.description, url, inLanguage: "en", creator: PERSON, publisher: ORG,
+  hasDefinedTerm: TERMS.map((t) => ({ "@type": "DefinedTerm", name: t.term, ...(t.also ? { alternateName: t.also } : {}), description: t.what, url: `${url}#${termId(t)}` })) });
 const listSchema = (p, url, data = dataset(p, url)) => [
   { "@context": "https://schema.org", "@type": "Article", headline: plain(p.h1), description: p.description, url, mainEntityOfPage: url, dateModified: p.checked, datePublished: "2026-12-29", inLanguage: "en", author: PERSON, publisher: ORG, image: `${ORIGIN}/assets/og.png` },
-  { "@context": "https://schema.org", "@type": "Dataset", name: data.name, description: data.description, url, dateModified: p.checked, inLanguage: "en", creator: PERSON, publisher: ORG,
+  p.kind === "terms" ? termSet(p, url) : { "@context": "https://schema.org", "@type": "Dataset", name: data.name, description: data.description, url, dateModified: p.checked, inLanguage: "en", creator: PERSON, publisher: ORG,
     keywords: data.keywords, isAccessibleForFree: true,
     distribution: [{ "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${ORIGIN}${data.file}` }] },
 ];

@@ -27,9 +27,12 @@ export const PLAN = JSON.parse(readFileSync(join(SRC, "plan.json"), "utf8"));
 /// Our own measurements, for the page "Mac storage in numbers". The guides they come from link back to it.
 export const TESTS = JSON.parse(readFileSync(join(SRC, "tests.json"), "utf8"));
 const TESTED = new Set(TESTS.map((x) => x.to.match(/^\/guides\/([\w-]+)/)?.[1]));
+/// The words a Mac uses for its storage, for the page "Mac storage words".
+export const TERMS = JSON.parse(readFileSync(join(SRC, "terms.json"), "utf8"));
 /// The pages that aren't guides but answer the same questions, on the guides page.
 const LISTS = [
   ["/mac-folders", "Mac folders from A to Z", (n) => `${n} folders and files: what each one is, whether it can go, and what you'd lose.`],
+  ["/mac-storage-terms", "Mac storage words explained", () => `Purgeable, snapshot, System Data, swap: ${TERMS.length} words your Mac uses, in plain English.`],
   ["/mac-storage-tests", "Mac storage in numbers", () => `${TESTS.length} things we measured on test Macs, from full disks to 3,000 files on the desktop.`],
   ["/mac-cleaners", "Mac cleaners compared", () => "Price, what's free, where deleted files go, and what the AI in them does. All in one table."],
   ["/ai-folder-test", "We asked our AI about 500 folders", () => "What it got right, what it got wrong, and which folder names mislead it."],

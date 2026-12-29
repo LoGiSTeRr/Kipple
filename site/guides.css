@@ -176,6 +176,7 @@
 @media (min-width: 601px) {
   .flist table { table-layout: fixed; }
   .flist th:first-child { width: 42%; }
+  .wlist th:first-child { width: 31%; } /* /mac-storage-terms: words, not paths */
   .flist tr:has(> :nth-child(3)) > :nth-child(2) { width: 116px; padding-left: 0; padding-right: 0; }
 }
 
