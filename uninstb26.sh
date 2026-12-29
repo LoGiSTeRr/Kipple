@@ -36,7 +36,7 @@ expect { -re "(?i)password:" { puts "ASKS FOR A PASSWORD"; send "\003" } -re "(?
 expect { -re "(?i)press" { send "q" } eof { exit 0 } timeout { } }
 exit 0
 E
-  limit 220 expect "$WORK/mo.exp" "$n" 2>&1 | sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' | tr '\r' '\n' | grep -v -E '^\s*$|Scanning|^[|/\\-]|[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏⠖⠲]' | awk '!s[$0]++' | cut -c1-190 | head -60 | sed "s|$HOME|~|;s/^/      /"; own; trash; }
+  limit 220 expect "$WORK/mo.exp" "$n" 2>&1 | sed $'s/\x1b\\[[0-9;?]*[A-Za-z]//g' | tr '\r' '\n' | grep -v -E '^\s*$|Scanning|^[|/\\-]' | awk '!s[$0]++' | cut -c1-190 | head -60 | sed "s|$HOME|~|;s/^/      /"; own; trash; }
 with_puremac() { local a=$1 n=${1%.app}; pkill -9 -x PureMac; sleep 1; open -a PureMac; sleep 7; limit 10 "$UI" press PureMac "^Uninstaller$"; sleep 9; [ "$a" = Slack.app ] && { shot pure-apps; limit 20 "$UI" dump PureMac 220 | cut -c1-150 | sed 's/^/      /'; }
   case $a in zoom.us.app) n="[Zz]oom";; esac; limit 10 "$UI" press PureMac "^$n"; sleep 7; shot "pure-$a"; limit 20 "$UI" texts PureMac | cut -c1-190 | sed "s|$HOME|~|;s/^/      /" | tail -45
   limit 10 "$UI" press PureMac "^(Uninstall|Remove|Move to Trash|Delete)( |$|…)"; sleep 5; shot "pure-b-$a"; limit 10 "$UI" press PureMac "^(Uninstall|Remove|Move to Trash|Delete|Confirm|OK)( |$|…)"; sleep 8; shot "pure-c-$a"; own; trash; pkill -9 -x PureMac; }
@@ -44,7 +44,7 @@ with_puremac() { local a=$1 n=${1%.app}; pkill -9 -x PureMac; sleep 1; open -a P
 rounds() { local a t; for a in "$WORK"/truth/*.app; do a=$(basename "$a"); [ -e "$WORK/bak/$a/Applications/$a" ] || continue; echo; echo "### $a"
     for t in pearcleaner mole puremac; do back "$a"; plant; places > "$WORK/before"; echo "  $t $(date +%T)"; with_$t "$a"; sleep 2; verdict "$t" "$a"; done; done; }
 
-sed -i '' 's/for c in \$APPS appcleaner pearcleaner puremac app-cleaner; do/for c in $APPS appcleaner pearcleaner puremac bruno scummvm-app openttd actual; do/' /tmp/uninst-parts.sh 2>/dev/null
+#sed -i '' 's/for c in \$APPS appcleaner pearcleaner puremac app-cleaner; do/for c in $APPS appcleaner pearcleaner puremac bruno scummvm-app openttd actual; do/' /tmp/uninst-parts.sh 2>/dev/null
 echo "# Lab results, uninstallers, second round, macOS $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m), $(date -u +%Y-%m-%d) ${GITHUB_SHA::7}" > "$OUT"
 for n in prepare zaps installs lists rounds; do echo "== $n $(date +%T)"; { echo; echo "## $n"; echo; $n 2>&1; } | tee -a "$OUT"; cd "$SRC"; done
 echo "own things still there at the end:"; ls -d ~/Documents/* ~/Music/* ~/Movies/* ~/Documents/work/* 2>/dev/null | sed "s|$HOME|~|" | tee -a "$OUT"
