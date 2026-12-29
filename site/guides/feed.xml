@@ -78,6 +78,13 @@
     <description>If it's a few gigabytes, leave it: your Mac uses it to sync with iCloud and fills it again within minutes. If it has 100 GB or more, a sync is stuck, and you can clear it. First check that Photos and iCloud Drive have nothing left to upload. Then quit Photos, move the one big folder inside CloudKit to the Trash and restart. Look again the next day, because until you fix what's stuck, it can fill your disk again.</description>
   </item>
   <item>
+    <title>Can I delete .dmg files after installing an app?</title>
+    <link>https://kippleclean.app/guides/can-i-delete-dmg-files-after-installing-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-i-delete-dmg-files-after-installing-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes. Once the app is in your Applications folder and opens from there, the .dmg has done its job, and the app stays when you delete it. Eject the opened disk first, then move the .dmg to the Trash and empty it. The same goes for .pkg files. Keep a .dmg if it holds your own files or a backup, or if you paid for the app and can't download it again.</description>
+  </item>
+  <item>
     <title>Can I delete the macOS Install Data folder?</title>
     <link>https://kippleclean.app/guides/can-i-delete-macos-install-data</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/can-i-delete-macos-install-data</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/best-duplicate-file-finder-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>For photos, the Photos app that's on your Mac. For files, Nektony's Duplicate File Finder: its free version also removes what it finds, to the Trash. If you'd rather lose nothing, Hyperspace turns duplicates into copies that share their space. Kipple, which we make, is the right one if you don't want to judge every pair yourself: it leaves out photo libraries, apps and code, and counts only copies that take real space. Finding is free, removing is part of the $27 app.</description>
-  </item>
-  <item>
-    <title>What's the best Mac cleaner for developers?</title>
-    <link>https://kippleclean.app/guides/best-mac-cleaner-for-developers</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-developers</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>If you work with several languages: ClearDisk. It's free and open source, knows 79 cache folders and uses the Trash. Only Xcode? DevCleaner. Only node_modules? npkill. Rather stay in the Terminal? Mole's free mo command. DevCleaner, npkill and mo delete for good, so read the list before you press Return. Kipple, which we make, is the right one if the rest of your Mac is full too: it explains Xcode's files and iPhone backups in one list, for $27 once.</description>
   </item>
 </channel>
 </rss>

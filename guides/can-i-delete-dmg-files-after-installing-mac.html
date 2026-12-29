@@ -1,0 +1,91 @@
+<!--
+{
+  "title": "Can I Delete .dmg Files After Installing an App on Mac?",
+  "h1": "Can I delete <span class=\"ac\">.dmg files</span> after installing an app?",
+  "description": "Yes, once the app opens from your Applications folder. How to check that in ten seconds, how big 37 popular installers are, and which .dmg files to keep.",
+  "cluster": "safe",
+  "pillar": false,
+  "order": 18,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Yes. Once the app is in your Applications folder and opens from there, the .dmg has done its job, and the app stays when you delete it. Eject the opened disk first, then move the .dmg to the Trash and empty it. The same goes for .pkg files. Keep a .dmg if it holds your own files or a backup, or if you paid for the app and can't download it again.",
+  "facts": [
+    ["Does it remove the app?", "No, if the app is in Applications"],
+    ["Space you get back", "About 230 MB for a typical app"],
+    ["The biggest we found", "Microsoft Office, 3 GB"],
+    ["Keep", "Disk images with your own files"]
+  ],
+  "card": "The app stays when the .dmg goes, with one exception. How to check it, what 37 popular installers weigh, and which disk images aren't installers at all.",
+  "faq": [
+    { "q": "Does deleting the .dmg uninstall the app?", "a": "No. The .dmg is the box the app came in. If you dragged the app to Applications, that's a full copy, and it doesn't need the box. On a test Mac with macOS 27 we installed Firefox, deleted its .dmg, and nothing asked for it." },
+    { "q": "Do I need the .dmg for updates?", "a": "No. Apps from the web look for updates by themselves or have <b>Check for Updates</b> in their menu. They download what they need. If you ever want the app again, get the newest .dmg from the maker, not the old one from your Downloads." },
+    { "q": "Can I delete .pkg, .xip and .zip files too?", "a": "Yes, once the app is installed. A <code>.pkg</code> puts the app in place and isn't needed after that. A <code>.xip</code> is mostly Xcode, and a <code>.zip</code> is only the wrapping. Open a .zip you don't know first, because people also send photos and papers that way." },
+    { "q": "Why does my Mac say the disk is in use?", "a": "Something from the opened disk is still running, often the app itself. Quit it and close the window that shows the disk. Then click the eject symbol next to its name in Finder's sidebar again. If that doesn't help, a restart closes it." }
+  ],
+  "related": ["can-i-delete-everything-in-downloads-folder-mac", "organize-downloads-folder-automatically-mac", "which-apps-can-i-delete-on-mac", "can-i-delete-macos-install-data"],
+  "checked": "On December 29, 2026, we asked the servers of 37 popular Mac apps how big their current installer is, without downloading it. The addresses are from Homebrew, a public catalog of Mac apps, and we counted only .dmg and .pkg files. Some makers' websites give you a small starter file instead, so yours can be smaller. Firefox was installed and its .dmg deleted on a test Mac with macOS 27.0.1. On test Macs with macOS 15, 26 and 27, the Trash also took a disk image that was still open. The steps are from Apple's guide. What we say about Kipple comes from its code.",
+  "cta": { "h": "Find the old installers in one list", "p": "Kipple shows the installers in your Downloads with their size, next to everything else that's big. Nothing is ticked for you. Looking is free." }
+}
+-->
+<h2 id="check">How do I know that the app doesn't need it?</h2>
+<p>There's one mistake to rule out: opening the app from inside the .dmg, without ever copying it to your Mac. It runs like that, so you may not have noticed. But then the .dmg <b>is</b> your app. This takes ten seconds:</p>
+<ol>
+<li>Open the app.</li>
+<li>Control-click its icon in the Dock and choose <b>Options › Show in Finder</b>.</li>
+<li>Look at the folder that opens. If it's <b>Applications</b>, the .dmg can go. If it's a window with the app and an arrow in it, or a disk with the app's name, drag the app to Applications now. Then quit it and open the copy.</li>
+</ol>
+<p>A question mark in the Dock is a hint too. It means that your Mac <a href="https://www.idownloadblog.com/2026/07/21/question-mark-mac-dock/">can't find the app where it used to be</a>. If the icon went that way after a restart, the app probably only lived in the .dmg.</p>
+
+<h2 id="delete">How do I delete it properly?</h2>
+<ol>
+<li><b>Eject the disk.</b> When you open a .dmg, your Mac shows its contents like a USB stick. Click the eject symbol next to its name in Finder's sidebar. This removes nothing yet. The file is still in Downloads.</li>
+<li><b>Move the .dmg to the Trash.</b> Choose <b>Go › Downloads</b> in Finder, select it and press <kbd>Command</kbd> <kbd>Delete</kbd>.</li>
+<li><b>Empty the Trash.</b> The space comes back now, not before.</li>
+</ol>
+<p>If you forget the first step, don't worry. In our test the Trash took a .dmg whose disk was still open, without a question. Eject the disk afterwards.</p>
+
+<h2 id="size">How much space do I get back?</h2>
+<p>About 230 MB for a typical app. That's the middle of 37 popular installers we looked at, from 12 MB to 3 GB. All 37 together would take 14 GB, so a few years of downloads can add up:</p>
+<div class="gtable"><table>
+<caption>The current full installers for Macs with an Apple chip, December 29, 2026. .dmg or .pkg</caption>
+<thead><tr><th>App</th><th class="num">Installer</th></tr></thead>
+<tbody>
+<tr><th>Microsoft Office</th><td class="num"><b>3,040 MB</b></td></tr>
+<tr><th>Android Studio</th><td class="num"><b>1,512 MB</b></td></tr>
+<tr><th>CapCut</th><td class="num"><b>1,426 MB</b></td></tr>
+<tr><th>LM Studio</th><td class="num">702 MB</td></tr>
+<tr><th>Docker Desktop</th><td class="num">577 MB</td></tr>
+<tr><th>Microsoft Edge</th><td class="num">412 MB</td></tr>
+<tr><th>Dropbox</th><td class="num">387 MB</td></tr>
+<tr><th>Microsoft Teams</th><td class="num">385 MB</td></tr>
+<tr><th>Blender</th><td class="num">360 MB</td></tr>
+<tr><th>Google Chrome</th><td class="num">291 MB</td></tr>
+<tr><th>Zoom</th><td class="num">228 MB</td></tr>
+<tr><th>Spotify</th><td class="num">186 MB</td></tr>
+<tr><th>Firefox</th><td class="num">169 MB</td></tr>
+<tr><th>Notion</th><td class="num">121 MB</td></tr>
+<tr><th>Slack</th><td class="num">117 MB</td></tr>
+<tr><th>Discord</th><td class="num">12 MB</td></tr>
+</tbody>
+</table></div>
+<p>It gets more when the same installer is there three times, as <code>Zoom.pkg</code>, <code>Zoom (1).pkg</code> and <code>Zoom (2).pkg</code>. And one kind is in a class of its own: an app called <b>Install macOS</b> in Applications takes <a href="/guides/not-enough-space-to-update-macos">about 18 GB</a>. That can go too, unless you're about to use it.</p>
+
+<h2 id="keep">Which .dmg files should I keep?</h2>
+<p>Not every .dmg is an installer. It's a disk in a file, and anything can be on a disk. So open the ones you don't recognize:</p>
+<div class="gtable"><table>
+<thead><tr><th>What's inside</th><th>Verdict</th><th>Why</th></tr></thead>
+<tbody>
+<tr><th>An app you've installed</th><td><span class="v v-safe">Delete</span></td><td>You can download it again</td></tr>
+<tr><th>An app you never installed</th><td><span class="v v-safe">Delete</span></td><td>If you want it one day, get the new version then</td></tr>
+<tr><th>Your own files, or it asks for a password</th><td><span class="v v-keep">Keep</span></td><td>Somebody made it, <a href="https://support.apple.com/guide/disk-utility/dskutl11888/mac">with Disk Utility</a> for example, to store or lock files. It may be the only copy</td></tr>
+<tr><th>A copy of a whole disk or an old Mac</th><td><span class="v v-keep">Keep</span></td><td>That's a backup. If it's too big for your Mac, move it to another disk, not to the Trash</td></tr>
+<tr><th>An app you paid for, whose maker is gone</th><td><span class="v v-keep">Keep</span></td><td>You can't get it again. Move it to an external disk, with the license key</td></tr>
+<tr><th>The driver of an old printer or sound card</th><td><span class="v v-care">Your call</span></td><td>Look first if the maker still offers it</td></tr>
+</tbody>
+</table></div>
+<p>Names that end in <code>.sparseimage</code> or <code>.sparsebundle</code> are the same kind of thing, and nearly always somebody's own files or a backup. Leave those alone until you've looked inside.</p>
+
+<h2 id="find">How do I find all of them?</h2>
+<p>Most are in Downloads. To find the others, open a Finder window, press <kbd>Command</kbd> <kbd>F</kbd>, type <code>.dmg</code> and press <kbd>Return</kbd>. Choose <b>View › as List</b> and look for <b>Disk Image</b> in the column Kind. Then do the same with <code>.pkg</code>. If a file is in a folder called <b>Library</b> or <b>System</b>, leave it. It belongs to an app or to macOS.</p>
+<p>Want it to happen by itself? A free shortcut can move whatever is older than 30 days out of Downloads: here's <a href="/guides/organize-downloads-folder-automatically-mac">how to set it up</a>. And if you're in there anyway, here's <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">what else in Downloads can go, and what may be the only copy</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, lists the <code>.dmg</code>, <code>.pkg</code> and <code>.xip</code> files in Downloads once they come to 100 MB. It ticks none of them, because it can't know which one is your backup. It doesn't look for them in other folders, and it needs Full Disk Access for this part.</p>
