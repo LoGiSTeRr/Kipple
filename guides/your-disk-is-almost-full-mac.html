@@ -8,7 +8,7 @@
   "order": 12,
   "published": "2026-12-29",
   "updated": "2026-12-29",
-  "answer": "Your Mac has about 1 GB left, and soon apps can't save anymore. Take it seriously: save your work, don't restart, and don't start a big download. Then empty the Trash and delete the biggest things in Downloads. That's the quickest way to get gigabytes back. The buttons in Storage settings rarely help at that moment. On our test Mac, macOS had been clearing its own caches since 12 GB, without a word. So there's little left that it could still do by itself.",
+  "answer": "Your Mac has about 1 GB left, and soon apps can't save anymore. Take it seriously: save your work, don't restart, and don't start a big download. Then empty the Trash and delete the biggest things in Downloads. That's the quickest way to get gigabytes back. The buttons in Storage settings rarely help at that moment. On our test Mac, macOS had been clearing its own caches since about 10 GB, without a word. So there's little left that it could still do by itself.",
   "facts": [
     ["When it comes", "At about 1 GB free"],
     ["First step", "Save your work. Don't restart yet"],
@@ -18,7 +18,7 @@
   "card": "It comes when only about 1 GB is left. What to do in the next ten minutes, which button helps, and how to be warned earlier.",
   "faq": [
     { "q": "Can I ignore the message?", "a": "For a few minutes, not for a day. macOS needs room for memory and for its own files. When the last gigabyte is gone, apps can't save, and you can't even make a new folder. A Mac that's full to the last byte sometimes doesn't start again." },
-    { "q": "It says almost full, but I have hundreds of gigabytes free. Why?", "a": "First check that both speak of the same disk: an external one or a second volume has its own space. If it's your Mac's own disk, compare Finder with Disk Utility, because <a href=\"/guides/mac-says-not-enough-disk-space-but-there-is\">Finder counts space that isn't free yet</a>. In 2016, macOS Sierra also had a fault that showed the message with 760 GB free. We found no such report for macOS 26 or 27." },
+    { "q": "It says almost full, but I have hundreds of gigabytes free. Why?", "a": "First check that both speak of the same disk: an external disk or a second partition has its own space. If it's your Mac's own disk, compare Finder with Disk Utility, because <a href=\"/guides/mac-says-not-enough-disk-space-but-there-is\">Finder counts space that isn't free yet</a>. In 2016, macOS Sierra also had a fault that showed the message with 760 GB free. We found no such report for macOS 26 or 27." },
     { "q": "Is a message on a website that my Mac is full real?", "a": "No. A website can't see your disk. If it's in the browser window, or offers a download or a phone number, close the page. The real one comes from macOS, in the corner at the top right, and leads to System Settings." }
   ],
   "related": ["mac-disk-full-cant-delete-files", "how-much-free-space-should-a-mac-have", "what-can-i-delete-on-mac-to-free-up-space", "how-to-check-storage-on-mac"],
@@ -51,10 +51,10 @@
 <tr><th>Between 4.2 and 3.1 GB</th><td>It asks for Time Machine's snapshots to be removed too</td></tr>
 <tr><th>About 1 GB</th><td>The message comes. This one is from the Eclectic Light Company's test on macOS 26</td></tr>
 <tr><th>0.3 GB</th><td>Text files can still be saved, and TextEdit still opens</td></tr>
-<tr><th>0.1 GB</th><td><a href="/guides/mac-disk-full-cant-delete-files#works">Nothing can be saved anymore</a></td></tr>
+<tr><th>0.1 GB</th><td><a href="/guides/mac-disk-full-cant-delete-files#works">Nothing can be saved anymore</a>. From an earlier test on macOS 26.7.3</td></tr>
 </tbody>
 </table></div>
-<p>That's why the message is worth more than it looks. By then, what could go by itself is gone, and what's left are your things: apps, files, backups.</p>
+<p>That's why the message is worth more than it looks. By then, most of what could go by itself is gone, and what's left are your things: apps, files, backups.</p>
 <p>In 2016 it was different. macOS Sierra <a href="https://apple.stackexchange.com/questions/254485/silencing-your-disk-is-almost-full-notification">warned at 20 GB, users found out</a>, and many wanted to get rid of it. Most advice about this message is from then.</p>
 
 <h2 id="buttons">Do the buttons in Storage settings help?</h2>

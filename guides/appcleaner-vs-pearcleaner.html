@@ -2,13 +2,13 @@
 {
   "title": "AppCleaner vs Pearcleaner: Which One Finds More?",
   "h1": "AppCleaner or Pearcleaner: <span class=\"ac\">which finds more?</span>",
-  "description": "We let both remove 12 apps on a test Mac. AppCleaner left 4 MB of 2.5 GB. Pearcleaner found a bit more, and listed our own folders in Documents too.",
+  "description": "We tried both on a test Mac with the same apps. AppCleaner left 4 MB of 2.5 GB. Pearcleaner found a bit more, and listed our own folders in Documents too.",
   "cluster": "cleaners",
   "pillar": false,
   "order": 34,
   "published": "2026-12-29",
   "updated": "2026-12-29",
-  "answer": "Take AppCleaner. We tried both with 12 popular apps on a test Mac. AppCleaner removed nearly all they had left, 2.5 GB except for 4 MB, and nothing that wasn't theirs. Pearcleaner found slightly more, but its lists also held our own folders in Documents and a settings folder that many apps share. Its maker stopped working on it at the end of 2025. Both are free. For a small app, dragging it to the Trash is enough.",
+  "answer": "Take AppCleaner. We tried both on a test Mac. AppCleaner removed 11 popular apps with nearly all they had left, 2.5 GB except for 4 MB, and nothing that wasn't theirs. Pearcleaner found slightly more, but its lists also held our own folders in Documents and a settings folder that many apps share. Its last version is from November 2025, and the project is on hold. Both are free. For a small app, dragging it to the Trash is enough.",
   "facts": [
     ["Most people", "AppCleaner 3.7, free, macOS 15 to 27"],
     ["Finds more", "Pearcleaner, slightly. But also things that aren't the app's"],
@@ -22,7 +22,7 @@
     { "q": "Is Pearcleaner open source?", "a": "Not quite. Anyone can read and change its code, but its license forbids selling it, and <a href=\"/guides/free-open-source-mac-cleaners#licenses\">real open source has to allow that</a>. AppCleaner's code isn't public at all." }
   ],
   "related": ["find-leftovers-of-deleted-mac-apps", "best-free-mac-cleaner", "free-open-source-mac-cleaners", "which-apps-can-i-delete-on-mac"],
-  "checked": "On December 29, 2026, we installed 12 apps with Homebrew on a test Mac with macOS 26.7.3, opened each for 25 seconds, and wrote down what it had created. AppCleaner 3.7 then really removed them. With Pearcleaner 5.4.3 we only looked at the lists, from its Terminal version, which searches the same way. We removed nothing with it, so for Pearcleaner \"missed\" means \"not on its list\". Before every try, each app and its files were put back from a copy. We had also made folders of our own with the apps' names. An app you've used for years has more files. We also read both makers' pages, five open reports, the security notice, and Nektony's and MacKeeper's comparisons. Both sell a rival. We make Kipple, version 0.9.4. It isn't an uninstaller.",
+  "checked": "On December 29, 2026, we installed 12 apps with Homebrew on a test Mac with macOS 26.7.3, opened each for 25 seconds, and wrote down what it had created. AppCleaner 3.7 then really removed them, except Zoom, which asked for a password. With Pearcleaner 5.4.3 we only looked at the lists, from its Terminal version, which searches the same way. We removed nothing with it, so for Pearcleaner \"missed\" means \"not on its list\". Before every try, each app and its files were put back from a copy. We had also made folders of our own with the apps' names. An app you've used for years has more files. We also read both makers' pages, five open reports, the security notice, and Nektony's and MacKeeper's comparisons. Both sell a rival. We make Kipple, version 0.9.4. It isn't an uninstaller.",
   "cta": { "h": "It's about space, not about one app?", "p": "Kipple shows the big things on your Mac and says what each one is. It doesn't remove apps, but looking is free." }
 }
 -->
@@ -35,7 +35,6 @@
 <tr><th>Price</th><td>Free</td><td>Free</td></tr>
 <tr><th>Shows an app's files before it deletes them</th><td>Yes</td><td>Yes</td></tr>
 <tr><th>Finds what earlier apps left</th><td>No. Install the app again, then remove it</td><td>Yes, in the window. Its Terminal version <a href="https://github.com/alienator88/Pearcleaner/issues/624">may list files of apps you still have</a></td></tr>
-<tr><th>Removes several apps at once</th><td>Yes</td><td><a href="https://app-cleaner.com/blog/appcleaner-vs-pearcleaner">Not in Nektony's test</a></td></tr>
 <tr><th>Asks when you put an app in the Trash</th><td>Yes, with SmartDelete turned on</td><td>Yes, with Sentinel turned on</td></tr>
 <tr><th>Extras</th><td>None</td><td>Homebrew, plug-ins, app updates, unused languages and more</td></tr>
 <tr><th>Newest version</th><td><a href="https://freemacsoft.net/appcleaner/releasenotes.html">3.7, September 22, 2026</a></td><td><a href="https://github.com/alienator88/Pearcleaner/releases">5.4.3, November 26, 2025</a></td></tr>
@@ -47,7 +46,7 @@
 <p>Our own app isn't in the table, because it doesn't fit: Kipple, a Mac app that explains what fills your disk, can't remove an app together with its files.</p>
 
 <h2 id="more">Which one finds more?</h2>
-<p>Pearcleaner, by a hair. But it also finds what it shouldn't. We put 12 popular apps on a test Mac, opened each one, and wrote down every place it had written to. Then we let each tool loose on the same apps. Zoom isn't in these numbers, because its removal asks for a password.</p>
+<p>Pearcleaner, by a hair. But it also finds what it shouldn't. We put 12 popular apps on a test Mac, opened each one, and wrote down every place it had written to. Then AppCleaner removed the apps, and from Pearcleaner we took the lists of what it would remove. Zoom isn't in these numbers, because its removal asks for a password.</p>
 <div class="gtable"><table>
 <caption>Discord, Figma, Notion, OBS, Signal, Slack, Spotify, Steam, Telegram, Visual Studio Code and VLC on macOS 26.7.3. They had written 2.5 GB to 57 places</caption>
 <thead><tr><th>What we looked at</th><th>AppCleaner 3.7</th><th>Pearcleaner 5.4.3</th></tr></thead>
@@ -105,13 +104,13 @@
 <h2 id="trash">When is dragging an app to the Trash enough?</h2>
 <p>When the app is small, or when you may want it back. What stays behind is often a few megabytes, and it does no harm. We deleted 13 apps on a test Mac that way, and <a href="/guides/find-leftovers-of-deleted-mac-apps#how-much">five folders held 95 percent of what was left</a>.</p>
 <div class="gtable"><table>
-<caption>Sizes from our test on December 24, 2026. Each app had been open for less than a minute</caption>
+<caption>Sizes from an earlier test, December 24, 2026, so they differ from those above. Each app had been open for less than a minute</caption>
 <thead><tr><th>The app</th><th>Is the Trash enough?</th><th>Why</th></tr></thead>
 <tbody>
 <tr><th>Small, tried once</th><td><span class="v v-safe">Yes</span></td><td>VLC left two tiny files. Telegram and WhatsApp left 4 to 6 MB each</td></tr>
 <tr><th>You may come back to it</th><td><span class="v v-safe">Yes</span></td><td>Your settings are still there when you install it again</td></tr>
 <tr><th>Comes with an uninstaller</th><td><span class="v v-care">Use that one</span></td><td><a href="https://support.apple.com/en-us/102610">Apple calls it the best way</a>, also for parts that start with your Mac. Common with antivirus, VPN and printer software</td></tr>
-<tr><th>Big, or full of downloads</th><td><span class="v v-keep">No</span></td><td>Discord left 853 MB, Steam 888 MB, Visual Studio Code 1.37 GB</td></tr>
+<tr><th>Big, or full of downloads</th><td><span class="v v-keep">No</span></td><td>Discord left 853 MB, Steam 888 MB, and Visual Studio Code 1.37 GB, because it had just downloaded an update</td></tr>
 <tr><th>Has an icon in the menu bar</th><td><span class="v v-care">Look first</span></td><td>A part may keep running. Check <b>System Settings › General › Login Items &amp; Extensions</b></td></tr>
 </tbody>
 </table></div>
@@ -122,7 +121,7 @@
 <ul>
 <li><b>Take AppCleaner if</b> you want to remove an app now and then. Drop it on the window, read the list, delete. Against it: it can't find what earlier apps left, it can miss a big folder as with OneDrive, and its code isn't public.</li>
 <li><b>Take Pearcleaner if</b> you're on macOS 13 to 26, you know your way around the Library folder, and you want the search for old leftovers or the Homebrew tools. Against it: nobody fixes it, and you have to check every line.</li>
-<li><b>Take PureMac if</b> you want open code that's still being worked on. It removes apps too, and puts them in the Trash. Against it: it's from 2026, and <a href="/guides/best-free-mac-cleaner#picks">an early version broke some users' apps</a>.</li>
+<li><b>Take PureMac if</b> you want open code that's still being worked on. It removes apps too, and puts them in the Trash. Against it: it's from 2026, and <a href="/guides/best-free-mac-cleaner#picks">in July its default cleaning broke several apps of one user</a>. That's fixed.</li>
 <li><b>Take none if</b> the app brings its own uninstaller, or leaves next to nothing.</li>
 </ul>
 <p>And Kipple? Not for this. It's the wrong tool for removing an app, and we say that as its makers. It's for a full disk where you don't know what the big folders are. Looking is free there, and cleaning costs $27 once.</p>
@@ -132,7 +131,7 @@
 <ol>
 <li><b>Get the real one.</b> AppCleaner comes from <a href="https://freemacsoft.net/appcleaner/">freemacsoft.net</a>. There are ads on that page, so click the version number and nothing else. Pearcleaner's maker has only itsalin.com and GitHub. A fake Pearcleaner site <a href="/guides/best-free-mac-cleaner#fake">spread malware in summer 2026</a>.</li>
 <li><b>Give it access.</b> AppCleaner 3.7 asks for Full Disk Access. Without it, <a href="https://freemacsoft.net/appcleaner/releasenotes.html">some files may stay</a>.</li>
-<li><b>Take these out of the list:</b> anything in Documents or Desktop, whole folders called Preferences or Application Support, names that start with <code>com.apple</code> unless the app is Apple's, and folders of a maker whose other apps you keep, such as Microsoft or Adobe.</li>
+<li><b>Take these out of the list:</b> anything in Documents, Desktop, Music, Movies, Pictures or Public, whole folders called Preferences, ByHost, Application Support or <code>share</code>, everything that starts with <code>com.apple</code>, and folders of a maker whose other apps you keep, such as Microsoft or Adobe. Is the app itself from Apple, like Logic Pro? Then keep only the lines with that app's own name.</li>
 <li><b>Look up what you don't know</b> in our <a href="/mac-folders">list of more than 200 Mac folders</a>. When in doubt, leave it. A few megabytes aren't worth it.</li>
 <li><b>Restart your Mac and use it for a few days.</b> The user with Pixelmator only saw the damage after a restart. The files were still in the Trash, so they could go back.</li>
 <li><b>Then empty the Trash.</b> The space is free from that moment.</li>

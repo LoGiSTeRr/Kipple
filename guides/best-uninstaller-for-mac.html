@@ -2,7 +2,7 @@
 {
   "title": "Best App Uninstaller for Mac in 2026, Tested on 12 Apps",
   "h1": "What's the best <span class=\"ac\">app uninstaller</span> for a Mac?",
-  "description": "We let the free uninstallers remove the same apps on a test Mac: what each one leaves behind, and which one also takes folders that are yours.",
+  "description": "We tried the free uninstallers with the same apps on a test Mac: what each leaves behind, and which also list or take folders that are yours.",
   "cluster": "cleaners",
   "pillar": false,
   "order": 33,
@@ -15,7 +15,7 @@
     ["Installed with Homebrew", "<code>brew uninstall</code>, without <code>--zap</code>"],
     ["Paid, with updates and more", "App Cleaner &amp; Uninstaller, $14.95 a year or $34.95 once"]
   ],
-  "card": "The same apps, removed by each free uninstaller on one Mac: what stays behind, and which tool also lists folders that are yours. With a pick for each case.",
+  "card": "The free uninstallers with the same apps on one Mac: what stays behind, and which tool also lists folders that are yours. With a pick for each case.",
   "faq": [
     { "q": "Does a Mac have a built-in uninstaller?", "a": "No. Apple's way is to drag the app to the Trash, or to use the uninstaller an app brings along. The Trash takes the app itself. Its settings, caches and downloads stay in your Library folder." },
     { "q": "Is AppCleaner the same as App Cleaner & Uninstaller?", "a": "No. AppCleaner by FreeMacSoft is free. App Cleaner &amp; Uninstaller by Nektony is paid: after two days you see the list, but can't remove anything with one click. The names are easy to mix up, so check the address." },
@@ -41,7 +41,7 @@
 </table></div>
 
 <h2 id="test">What did each uninstaller leave behind?</h2>
-<p>We put popular apps on a test Mac, opened each for 25 seconds, and wrote down every place it had written to. Then each uninstaller got the same apps. Before every try we put everything back from a copy.</p>
+<p>We put popular apps on a test Mac, opened each for 25 seconds, and wrote down every place it had written to. AppCleaner and Homebrew then removed them, and from Pearcleaner we took the list. Before every try we put everything back from a copy.</p>
 <div class="gtable"><table>
 <caption>Eleven apps on macOS 26.7.3: Discord, Figma, Notion, OBS, Signal, Slack, Spotify, Steam, Telegram, Visual Studio Code and VLC. They had written 2.5 GB to 57 places</caption>
 <thead><tr><th>How we removed them</th><th class="num">Places left</th><th class="num">Size left</th><th>Folders of ours</th></tr></thead>
@@ -56,7 +56,7 @@
 <li><b>AppCleaner</b> missed one folder worth mentioning: 3.6 MB of Telegram's.</li>
 <li><b>Homebrew</b> missed one big file. Signal had downloaded an update of 345 MB, and that place isn't on Homebrew's list.</li>
 <li><b>Pearcleaner</b> finds the most, and more than it should. It's also <a href="/guides/appcleaner-vs-pearcleaner#developed">not being developed at the moment</a>. We only looked at its lists and removed nothing with it.</li>
-<li><b>Zoom</b> isn't in the numbers, because it asks for an administrator's password, and nobody was there to type it. Homebrew removed it anyway.</li>
+<li><b>Zoom</b> isn't in the numbers, because it asks for an administrator's password, and nobody was there to type it. Homebrew could remove it, because our test Mac doesn't ask for a password in Terminal. Yours will.</li>
 </ul>
 <p>Two free cleaners, Mole and PureMac, can remove apps too. We haven't measured that yet, and we haven't measured the paid uninstallers.</p>
 
@@ -67,10 +67,10 @@
 <tbody>
 <tr><th>AppCleaner</th><td>Left all of them alone. They weren't on its lists either</td></tr>
 <tr><th>Pearcleaner</th><td>Listed every folder whose name was exactly the app's. When the list opens, <a href="/guides/appcleaner-vs-pearcleaner#wrong">everything on it is ticked</a></td></tr>
-<tr><th>Homebrew with <code>--zap</code></th><td>Took <code>Documents/Zoom</code>, the folder for recorded meetings. <a href="/guides/brew-uninstall-zap-mac#which">95 other apps have something like that on their lists</a></td></tr>
+<tr><th>Homebrew with <code>--zap</code></th><td>Took <code>Documents/Zoom</code>, the folder for recorded meetings. <a href="/guides/brew-uninstall-zap-mac#which">80 other apps have a whole folder of yours on their lists, and 15 single files</a></td></tr>
 </tbody>
 </table></div>
-<p>All three move things to the Trash, so there's a way back until you empty it. Read the list before you click, and wait a few days with the Trash.</p>
+<p>With all three, your files go to the Trash, so there's a way back until you empty it. Homebrew deletes only the app itself at once. Read the list before you click, and wait a few days with the Trash.</p>
 
 <h2 id="trash">What does an uninstaller do that the Trash doesn't?</h2>
 <p>It looks for the files the app has put elsewhere, mostly in your Library folder. The Trash gets only the app. That matters for a few apps and not for the rest:</p>

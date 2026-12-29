@@ -26,7 +26,7 @@
     <link>https://kippleclean.app/guides/appcleaner-vs-pearcleaner</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/appcleaner-vs-pearcleaner</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Take AppCleaner. We tried both with 12 popular apps on a test Mac. AppCleaner removed nearly all they had left, 2.5 GB except for 4 MB, and nothing that wasn't theirs. Pearcleaner found slightly more, but its lists also held our own folders in Documents and a settings folder that many apps share. Its maker stopped working on it at the end of 2025. Both are free. For a small app, dragging it to the Trash is enough.</description>
+    <description>Take AppCleaner. We tried both on a test Mac. AppCleaner removed 11 popular apps with nearly all they had left, 2.5 GB except for 4 MB, and nothing that wasn't theirs. Pearcleaner found slightly more, but its lists also held our own folders in Documents and a settings folder that many apps share. Its last version is from November 2025, and the project is on hold. Both are free. For a small app, dragging it to the Trash is enough.</description>
   </item>
   <item>
     <title>What's the best AI file renamer for Mac?</title>
@@ -61,7 +61,7 @@
     <link>https://kippleclean.app/guides/brew-uninstall-zap-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/brew-uninstall-zap-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Yes, for some apps. With --zap, Homebrew also removes everything on a list that volunteers keep for each app. For 96 of its 7,980 Mac apps, that list names something in your Documents, Desktop, Music, Movies or Pictures folder. The best known is Zoom: the folder with your recordings goes too. The dry run doesn't warn you. It all lands in the Trash, so you can get it back until you empty that. Without --zap, your files stay.</description>
+    <description>Yes, for some apps. With --zap, Homebrew also removes everything on a list that volunteers keep for each app. For 96 of its 7,980 Mac apps, that list names something in your Documents, Desktop, Music, Movies or Pictures folder. The best known is Zoom: the folder with your recordings goes too. The dry run doesn't warn you. Your folders land in the Trash, so you can get them back until you empty it. Without --zap your files stay. We found one exception, Final Fantasy XIV.</description>
   </item>
   <item>
     <title>BuhoCleaner or CleanMyMac: which one is better?</title>
@@ -201,7 +201,7 @@
     <link>https://kippleclean.app/guides/find-files-not-opened-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/find-files-not-opened-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Don't search by the last opened date alone. It skips every file you've never opened, and those are the most forgotten ones. In Finder, press Command-F and search for files that were last modified before a year ago and are larger than 100 MB. Then show the column Date Last Opened. An old date or an empty line means you haven't opened the file. Old isn't the same as useless, so look inside before you delete.</description>
+    <description>Don't search by the last opened date alone. It skips every file you've never opened, and those are the most forgotten ones. In Finder, press Command-F and search for files larger than 100 MB that were last changed more than a year ago. Then show the column Date Last Opened. An old date means nobody has opened the file since. No date means it was never opened in an app. Old isn't the same as useless, so look inside before you delete.</description>
   </item>
   <item>
     <title>Which free and open-source Mac cleaners are worth using?</title>
@@ -264,7 +264,7 @@
     <link>https://kippleclean.app/guides/mac-maintenance-checklist</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/mac-maintenance-checklist</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Very little. Let backups run, install updates, and restart every few weeks. Every few months, look at your free space, at what starts with your Mac, and at the apps you don't use. That's all of it. You can skip repairing permissions, maintenance scripts, defragmenting and resetting the SMC. You don't have to clear caches on a schedule either: when we timed it, apps opened no faster afterward.</description>
+    <description>Very little. Let backups run, install updates, and restart every few weeks. Every few months, look at your free space and at what starts with your Mac, and once a year at the apps you don't use. That's nearly all of it. You can skip repairing permissions, maintenance scripts, defragmenting and resetting the SMC. You don't have to clear caches on a schedule either: when we timed it, apps opened no faster afterward.</description>
   </item>
   <item>
     <title>Why don't the numbers in my Mac's Storage settings add up?</title>
