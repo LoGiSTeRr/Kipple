@@ -1,0 +1,2 @@
+Kipple 0.9.5 (905) from f57132b: success
+0a66c04acf58ff9d66af64463f59aeffae6491234e6bee73cc5b9ad2945492d7  out/Kipple.dmg

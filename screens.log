@@ -1,0 +1,366 @@
+2026-12-29 13:46:12.543 Kipple[11670:37139] ApplePersistenceIgnoreState: Existing state will not be touched. New state will be written to /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/app.kipple.Kipple.savedState
+screenshot renderer starting: /Users/runner/work/Kipple/Kipple/out/screens
+rendering…
+building sample data
+sample data ready: 44 culprits
+01-welcome-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01-welcome-light
+02-scanning-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 02-scanning-light
+03-results-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 03-results-free-light
+04-emergency-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04-emergency-pro-light
+04b-storage-cleaned-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04b-storage-cleaned-light
+04e-storage-compact-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04e-storage-compact-light
+12-license-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12-license-light
+12d-license-ai-found-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12d-license-ai-found-light
+12e-license-ai-trash-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12e-license-ai-trash-light
+12f-license-clean-up-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12f-license-clean-up-light
+13b-settings-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13b-settings-free-light
+13-settings-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13-settings-light
+17-tidy-read-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 17-tidy-read-light
+18-tidy-ready-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18-tidy-ready-light
+18e-tidy-free-ready-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18e-tidy-free-ready-light
+18f-tidy-free-sorted-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18f-tidy-free-sorted-light
+18g-tidy-free-sorted-narrow-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18g-tidy-free-sorted-narrow-light
+20-history-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 20-history-light
+24-ai-storage-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24-ai-storage-pro-light
+24b-ai-storage-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b-ai-storage-free-light
+24b2-ai-storage-free-used-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b2-ai-storage-free-used-light
+24b3-ai-storage-free-compact-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b3-ai-storage-free-compact-light
+24c2-ai-consent-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24c2-ai-consent-free-light
+24g2-ai-detail-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24g2-ai-detail-free-light
+24f-ai-results-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24f-ai-results-light
+24g-ai-detail-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24g-ai-detail-light
+24h2-ai-confirm-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24h2-ai-confirm-light
+24j-ai-settings-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24j-ai-settings-light
+25-unknown-pro-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25-unknown-pro-light
+25b-unknown-free-light: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25b-unknown-free-light
+01-welcome-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 01-welcome-dark
+02-scanning-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 02-scanning-dark
+03-results-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 03-results-free-dark
+04-emergency-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04-emergency-pro-dark
+04b-storage-cleaned-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04b-storage-cleaned-dark
+04e-storage-compact-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 04e-storage-compact-dark
+12-license-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12-license-dark
+12d-license-ai-found-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12d-license-ai-found-dark
+12e-license-ai-trash-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12e-license-ai-trash-dark
+12f-license-clean-up-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 12f-license-clean-up-dark
+13b-settings-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13b-settings-free-dark
+13-settings-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 13-settings-dark
+17-tidy-read-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 17-tidy-read-dark
+18-tidy-ready-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18-tidy-ready-dark
+18e-tidy-free-ready-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18e-tidy-free-ready-dark
+18f-tidy-free-sorted-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18f-tidy-free-sorted-dark
+18g-tidy-free-sorted-narrow-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 18g-tidy-free-sorted-narrow-dark
+20-history-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 20-history-dark
+24-ai-storage-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24-ai-storage-pro-dark
+24b-ai-storage-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b-ai-storage-free-dark
+24b2-ai-storage-free-used-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b2-ai-storage-free-used-dark
+24b3-ai-storage-free-compact-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24b3-ai-storage-free-compact-dark
+24c2-ai-consent-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24c2-ai-consent-free-dark
+24g2-ai-detail-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24g2-ai-detail-free-dark
+24f-ai-results-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24f-ai-results-dark
+24g-ai-detail-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24g-ai-detail-dark
+24h2-ai-confirm-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24h2-ai-confirm-dark
+24j-ai-settings-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 24j-ai-settings-dark
+25-unknown-pro-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25-unknown-pro-dark
+25b-unknown-free-dark: model
+  hosting view
+  window
+  settle
+  capture
+rendered 25b-unknown-free-dark
+done

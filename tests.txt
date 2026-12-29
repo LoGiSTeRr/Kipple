@@ -1,0 +1,5 @@
+Animals/Penguin.heic: Penguin
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.
