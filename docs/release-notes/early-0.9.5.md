@@ -4,6 +4,7 @@ New in 0.9.5:
 
 - **See what your AI coding chats take.** Cursor, Codex and Claude Code keep every chat, and that can be many gigabytes. Kipple shows the size for each tool, and how to remove old chats with the tool itself. It never deletes them.
 - **AI analysis knows more of what's yours.** Chats and settings of Copilot, Windsurf, Zed, OpenCode and other coding tools are kept, whatever the AI says about the folder.
+- **Leave single folders out of AI analysis.** Click the ••• beside a folder and choose Leave Out of AI Analysis. Kipple never describes that folder to the AI, or anything in it, until you include it again.
 
 Fixed:
 

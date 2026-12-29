@@ -5,6 +5,7 @@
     "new": [
       "See how much the chats of Cursor, Codex and Claude Code take, and how to remove old ones with the tool itself.",
       "Chats and settings of more coding tools are kept, whatever the AI says about the folder.",
+      "Leave single folders out of AI analysis, with the ••• beside them.",
       "Sorting no longer stalls when you press Stop and then Read again. Emptying the Trash says when something stayed there."
     ]
   },
