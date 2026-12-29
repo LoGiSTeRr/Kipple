@@ -155,6 +155,13 @@
     <description>Hazel, if the same kinds of files keep coming and each has its place: you write the rules once, pay $42 once, and it all happens on your Mac. Sparkle, the AI organizer from Every, if you have thousands of mixed files and no system: it suggests the folders and keeps filing, for $119 a year or $179 once, but reads your files in the cloud. Neither, if only Downloads is messy. We make Kipple, which also sorts files.</description>
   </item>
   <item>
+    <title>How do I check the storage on my Mac?</title>
+    <link>https://kippleclean.app/guides/how-to-check-storage-on-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/how-to-check-storage-on-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Choose Apple menu › System Settings › General › Storage. The bar at the top shows how much is used and how much is free, and the rows below it show what takes the space. The first time, give it a few minutes to count. If you only want the number, choose View › Show Status Bar in Finder: from then on every window shows it at the bottom. For the exact free space, open Disk Utility.</description>
+  </item>
+  <item>
     <title>Is BuhoCleaner safe, and is it any good?</title>
     <link>https://kippleclean.app/guides/is-buhocleaner-safe</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/is-buhocleaner-safe</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-cleanmymac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>CleanMyMac does more: it also looks for malware, updates and uninstalls apps, and has eighteen years behind it. It costs $39.95 a year or $119.95 once. Kipple does less for $27 once: it explains what fills your Mac, puts what you remove in the Trash, and gives messy files clear names and folders. Want one app for everything? CleanMyMac. Want to understand a full disk, or tidy Downloads? Kipple. We make Kipple, so check our reasons.</description>
-  </item>
-  <item>
-    <title>Kipple or DaisyDisk for a full Mac?</title>
-    <link>https://kippleclean.app/guides/kipple-vs-daisydisk</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-daisydisk</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>DaisyDisk if you want to see where every gigabyte is and you'll judge for yourself: a map of the whole disk, $9.99 once for five Macs. Kipple if you see a big folder and don't know what it is: it explains what it finds and whether it comes back, for $27 once. The bigger difference shows when you delete. DaisyDisk removes files for good after five seconds, Kipple moves them to the Trash. We make Kipple.</description>
   </item>
 </channel>
 </rss>

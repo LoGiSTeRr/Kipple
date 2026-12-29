@@ -120,6 +120,18 @@
 </tbody>
 </table></div>
 <p>So apps open about as fast either way. What grows is Finder: it keeps a small picture of every file ready. With 300 files that's nothing you'd notice. With 3,000 it takes nearly a tenth of all the memory in a Mac with 8 GB, and has half a minute of work to do each time it starts. On such a Mac, one folder is worth the minute. On one with 16 GB or more, tidy up because you want to find things, not for speed.</p>
+<p>And which way of tidying gives the memory back? Only the folder. We tried it with the 3,000 files on a second test Mac:</p>
+<div class="gtable"><table>
+<caption>Measured once each on December 28, 2026, on an M1 with 7 GB of memory and macOS 27.0.1, 25 seconds after a restart of Finder.</caption>
+<thead><tr><th>3,000 files on the desktop</th><th class="num">Finder's memory</th></tr></thead>
+<tbody>
+<tr><th data-th="3,000 files on the desktop">All of them showing</th><td data-th="Finder's memory" class="num">769 MB</td></tr>
+<tr><th data-th="3,000 files on the desktop">Use Stacks on, three piles to see</th><td data-th="Finder's memory" class="num">661 MB</td></tr>
+<tr><th data-th="3,000 files on the desktop">Hidden in System Settings, nothing to see</th><td data-th="Finder's memory" class="num">777 MB</td></tr>
+<tr><th data-th="3,000 files on the desktop">In one folder on the desktop</th><td data-th="Finder's memory" class="num">27 MB</td></tr>
+</tbody>
+</table></div>
+<p>So the folder can stay on the desktop if you like. What counts is that the files aren't loose anymore.</p>
 <p>If your Mac is slow and the desktop isn't that full, it's something else. The first thing to look at is <a href="/guides/how-much-free-space-should-a-mac-have#faster">how much space is left on the disk</a>.</p>
 
 <h2 id="stay">How does it stay empty?</h2>
@@ -142,7 +154,7 @@
       <details><summary>If I delete something from the desktop, is it gone on my other devices?</summary><p>If <b>Desktop &amp; Documents Folders</b> is on in your iCloud settings, yes. Then a file you delete on one device <a href="https://support.apple.com/en-us/109344">is deleted on all of them</a>. For 30 days you find it under Recently Deleted in the Files app or on iCloud.com.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On December 28, 2026, we put 0, 300 and 3,000 made-up files on the desktop of a test Mac with macOS 26.7.3, an M1 with 7 GB of memory. For each number we restarted Finder, measured it for 20 seconds and timed how long TextEdit, Safari, Notes and Calendar take to open. We did that seven times in mixed order. We also tried Stacks, hiding the items and New Folder with Selection with 300 files, the last one from the File menu. Your own Mac will give other numbers, but the pattern should hold.</p>
+    <p class="gchecked"><b>How this was checked.</b> On December 28, 2026, we put 0, 300 and 3,000 made-up files on the desktop of a test Mac with macOS 26.7.3, an M1 with 7 GB of memory. For each number we restarted Finder, measured it for 20 seconds and timed how long TextEdit, Safari, Notes and Calendar take to open. We did that seven times in mixed order. We also tried Stacks, hiding the items and New Folder with Selection with 300 files, the last one from the File menu. The same evening, on a test Mac with macOS 27.0.1, we measured which way of tidying 3,000 files gives the memory back. Your own Mac will give other numbers, but the pattern should hold.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>300 files, and no time for them?</b><p>Kipple goes through your desktop and Downloads, suggests a clear name and a folder for each file, and moves nothing until you click Sort. Undo puts it all back. The first 10 files are free.</p></div>
