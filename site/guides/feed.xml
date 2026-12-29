@@ -120,11 +120,25 @@
     <description>Put everything into one folder first. Press Command A on the desktop, right-click one of the files and choose New Folder with Selection. In our test that cleared 300 files at once, and Undo brought all of them back. Then take out what you need this week, and go through the rest when you have time. Use Stacks is quicker still, but it only looks tidy: every file stays on the desktop.</description>
   </item>
   <item>
+    <title>CleanMyMac or CCleaner for my Mac?</title>
+    <link>https://kippleclean.app/guides/cleanmymac-vs-ccleaner</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-vs-ccleaner</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>CCleaner's free version, if you only want to clear caches, cookies and duplicates at home and don't mind choosing them yourself. CleanMyMac, if you're ready to pay: for $39.95 a year it has more tools than CCleaner Professional for $44.95, among them a malware scan, app updates and a map of your disk. Neither, if photos, videos or backups fill the disk, because those are for you to decide. We make Kipple, a rival to both.</description>
+  </item>
+  <item>
     <title>CleanMyMac or MacKeeper: which one should I take?</title>
     <link>https://kippleclean.app/guides/cleanmymac-vs-mackeeper</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-vs-mackeeper</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>CleanMyMac, if you want space back and your apps in order: $39.95 a year, or $119.95 once. MacKeeper, if you want a virus scanner that's always on, a VPN and an ad blocker on one bill: $71.40 the first year, then $95.40. Neither, if you only need space this one time. MacKeeper's bad name comes from its earlier owners, so let the price decide, not the rumors. We make Kipple, which competes with both.</description>
+  </item>
+  <item>
+    <title>CleanMyMac or OnyX: which one should I use?</title>
+    <link>https://kippleclean.app/guides/cleanmymac-vs-onyx</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-vs-onyx</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>OnyX, if one thing on your Mac is broken or you want settings that Apple hides, and you're willing to read every switch first. It's free. CleanMyMac, if you want to see what's big, remove and update apps and scan for malware in one window. It costs $39.95 a year or $119.95 once. Neither, if your Mac works and has space. Both can delete things you'd miss, but not the same things. We make Kipple, which competes with both.</description>
   </item>
   <item>
     <title>How do I clear the Homebrew cache?</title>
@@ -272,20 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-video-editors</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Start with your editing app: Premiere, Final Cut and Resolve each have a button that clears their own cache, free. If you have many projects on many disks, add a tool made for your editor: Vacuum or Arctic for Final Cut, Clip Sweeper for Premiere, Cache Kid for a mix. Kipple, which we make, is the right one for the rest of the Mac: it clears Adobe's media cache and explains other big things, from iPhone backups to old installers, for $27 once.</description>
-  </item>
-  <item>
-    <title>What's a good alternative to CCleaner on a Mac?</title>
-    <link>https://kippleclean.app/guides/ccleaner-alternatives-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/ccleaner-alternatives-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Purge, if you want one free app: it clears caches, finds duplicates and removes apps with their leftovers, and it uses the Trash. The rest of CCleaner is already on your Mac: Safari and Chrome clear their own history and cookies, and System Settings switches off startup items. Two alternatives you'll see everywhere, Avast Cleanup and AVG TuneUp, belong to the same company as CCleaner. We make Kipple, a paid cleaner that explains what it finds.</description>
-  </item>
-  <item>
-    <title>Is CleanMyMac worth the money?</title>
-    <link>https://kippleclean.app/guides/cleanmymac-review</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-review</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Yes, if you'd use at least three of its tools every month: cleaning, uninstalling, updates, the malware scan. The yearly plan is the one to take, about $80 over two years for one Mac. No, if you only need space back once. The free trial or a single month does that. We haven't used CleanMyMac. This is from MacPaw's price, refund and help pages and from the 250 newest App Store reviews. We make Kipple, a rival.</description>
   </item>
 </channel>
 </rss>
