@@ -7,7 +7,9 @@ D1 database. The site itself doesn't need it: if it's down, pages work and nothi
   links) to `/api/hit`. `count.js` here stores them. No cookies; the IP address is never stored: it goes into a number
   made with a secret that changes every day and is deleted the next (`tidy`). So a "visitor" is one person on one day.
   What we promise about it: site/privacy.html › This website. Change both together.
-- `worker.js` serves the dashboard and its data to one person: a button emails a sign-in link to `FOUNDER_EMAIL`.
+- `worker.js` serves the dashboard and its data to one person: a button emails a sign-in link to
+  `FOUNDER_EMAIL`. The button isn't on /admin, where anyone could press it, but at `/admin/<DOOR>`. `DOOR` is a secret of
+  this Worker (32 to 64 of a-z and 0-9): `npx wrangler secret put DOOR`. A new one closes the old address.
 - Sales come from Whop through the license server's back door (`server/license/inside.js`, a service binding), without
   names. A sale goes to the visitor who saw the thank-you page at that moment; the others count in the totals only.
 - `ui/` is the page (React, built into `public/admin/`, committed). `ui/stats.js` does all the adding up in the browser.

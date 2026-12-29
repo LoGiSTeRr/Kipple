@@ -12,10 +12,11 @@ const head = (title, more = "") => `<!DOCTYPE html>
 </head>`;
 
 /// `message` is always one of worker.js's own sentences, `token` always 64 hex characters.
-export function loginPage(message = "", { token = "", sent = false } = {}) {
+/// `door` is the private address the page is at: only there it has the button that sends the email.
+export function loginPage(message = "", { token = "", door = "" } = {}) {
   const form = token
     ? `<form method="post" action="/admin/open"><input type="hidden" name="t" value="${token}"><button class="login-btn">Sign in on this browser</button></form>`
-    : sent ? "" : `<form method="post" action="/admin/login"><button class="login-btn">Email me a sign-in link</button></form>`;
+    : door ? `<form method="post" action="${door}"><button class="login-btn">Email me a sign-in link</button></form>` : "";
   return `${head("Kipple admin")}
 <body class="login">
 <main>
@@ -27,6 +28,9 @@ ${form}
 </body>
 </html>`;
 }
+
+/// What everyone else sees at /admin.
+export const privatePage = () => loginPage("This page is private.");
 
 export const appPage = () => `${head("Analytics · Kipple admin", `\n<script src="/admin/app.js" defer></script>`)}
 <body><div id="app"></div></body>

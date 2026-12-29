@@ -1,10 +1,11 @@
 // kippleclean.app/admin: who visits the site, from where, and what they do. And /api/hit, which counts it (count.js).
 //
-// Signing in: one button emails a link to Daniel's address (the license server knows it and sends it). The link works
-// once, for 15 minutes, and signs that browser in for 90 days. No password exists. Tokens are stored only as SHA-256.
+// Signing in: /admin itself shows strangers nothing. The button is at a private address, /admin/<DOOR> (a secret of this
+// Worker: the repo is public). It emails a link to Daniel's address (the license server knows it and sends it). The link
+// works once, for 15 minutes, and signs that browser in for 90 days. No password exists. Tokens are stored only as SHA-256.
 
 import { hit, randomHex, sha256 } from "./count.js";
-import { loginPage, appPage } from "./pages.js";
+import { loginPage, privatePage, appPage } from "./pages.js";
 
 const COOKIE = "kipple_admin";
 const LINK_MS = 15 * 60_000;
@@ -34,6 +35,10 @@ async function signedIn(request, env, now) {
   return (await env.DB.prepare("SELECT token FROM logins WHERE token = ? AND kind = 'browser' AND expires > ?").bind(hash, now).first()) ? hash : null;
 }
 
+/// The private address with the sign-in button. Without the secret there's no such address, and nobody new gets in.
+const DOOR = /^[a-z0-9]{32,64}$/;
+const atDoor = async (path, env) => DOOR.test(env.DOOR || "") && (await sha256(path)) === (await sha256(`/admin/${env.DOOR}`));
+
 /// A form only counts when it was sent from our own page.
 function ownForm(request) {
   const site = request.headers.get("Sec-Fetch-Site"), origin = request.headers.get("Origin");
@@ -53,15 +58,16 @@ export async function handle(request, env, now = Date.now()) {
     return out;
   }
 
-  if (path === "/admin/login" && request.method === "POST") {
-    if (!ownForm(request)) return html(loginPage("Please try again from this page."), 403);
+  if (await atDoor(path, env)) {
+    if (request.method !== "POST") return (await signedIn(request, env, now)) ? go("/admin") : html(loginPage("", { door: path }));
+    if (!ownForm(request)) return html(loginPage("Please try again from this page.", { door: path }), 403);
     const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM logins WHERE kind = 'link' AND created > ?").bind(now - 3_600_000).first();
-    if (recent.n >= LINKS_PER_HOUR) return html(loginPage("Five links went out in the last hour. Use the newest one, or wait a little."), 429);
+    if (recent.n >= LINKS_PER_HOUR) return html(loginPage("Five links went out in the last hour. Use the newest one, or wait a little.", { door: path }), 429);
     const token = randomHex();
     await env.DB.prepare("INSERT INTO logins (token, kind, created, expires) VALUES (?, 'link', ?, ?)").bind(await sha256(token), now, now + LINK_MS).run();
     const sent = await env.LICENSE.fetch("https://inside/login-link", { method: "POST", body: JSON.stringify({ link: `${url.origin}/admin/open?t=${token}` }) })
       .then((r) => r.ok, () => false);
-    return sent ? html(loginPage("Sent. Open the link in your email within 15 minutes.", { sent: true })) : html(loginPage("The email couldn't go out. Try again in a minute."), 502);
+    return sent ? html(loginPage("Sent. Open the link in your email within 15 minutes.")) : html(loginPage("The email couldn't go out. Try again in a minute.", { door: path }), 502);
   }
 
   if (path === "/admin/open") {
@@ -78,7 +84,7 @@ export async function handle(request, env, now = Date.now()) {
   }
 
   const me = await signedIn(request, env, now);
-  if (path === "/admin") return html(me ? appPage() : loginPage());
+  if (path === "/admin") return me ? html(appPage()) : html(privatePage(), 404);
   if (!me) return json({ error: "Sign in again" }, 401);
 
   if (path === "/admin/logout" && request.method === "POST" && ownForm(request)) {
