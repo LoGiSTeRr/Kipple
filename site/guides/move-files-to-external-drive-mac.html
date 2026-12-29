@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Move Files From a Mac to an External Drive</title>
+  <meta name="description" content="Dragging only copies, so your Mac stays full. The keys that really move files, what we lost on the way in a test, and what to do before you erase the originals.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/move-files-to-external-drive-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="How to Move Files From a Mac to an External Drive">
+  <meta property="og:description" content="Dragging only copies, so your Mac stays full. The keys that really move files, what we lost on the way in a test, and what to do before you erase the originals.">
+  <meta property="og:url" content="https://kippleclean.app/guides/move-files-to-external-drive-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/move-files-to-external-drive-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I move files from my Mac to an external drive?","description":"Dragging only copies, so your Mac stays full. The keys that really move files, what we lost on the way in a test, and what to do before you erase the originals.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/move-files-to-external-drive-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/move-files-to-external-drive-mac","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I move files from my Mac to an external drive?","item":"https://kippleclean.app/guides/move-files-to-external-drive-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I have to empty the Trash after moving files?","acceptedAnswer":{"@type":"Answer","text":"Not after Option-Command-V. In our test the files never went to the Trash, and the space was free right away. If you copied them and then deleted the originals, yes: the space comes back when you empty the Trash."}},{"@type":"Question","name":"Can I undo it?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you do it right after. We pressed Command Z, and Finder brought the whole folder back to the Mac. Later, you move the files back the same way as you moved them out."}},{"@type":"Question","name":"How long does it take?","acceptedAnswer":{"@type":"Answer","text":"That depends on the drive far more than on the Mac. An SSD is several times as fast as an old hard disk. Many small files are slower than one big one. Keep the Mac awake and don't unplug the drive until Finder is done."}}]}</script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
+    <h1>How do I move files from my Mac to an <span class="ac">external drive?</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#steps">How do I move them, step by step?</a><a href="#copy">Isn't it safer to copy first?</a><a href="#lost">What gets lost on the way?</a><a href="#small">What if the drive is too small?</a><a href="#format">Which format should the drive have?</a><a href="#stay">What should I not move like this?</a><a href="#after">What do I have to think of afterward?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Select the files in Finder and press Command-C. Then open the external drive and press Option-Command-V. That moves them. If you only drag them, your Mac makes a copy and stays as full as before. In our test, the dates, tags and comments came along, also on a drive formatted for Windows. From then on the files exist only once, so keep a second copy of everything you'd miss.</p></div>
+    <dl class="gfacts"><div><dt>Move, not copy</dt><dd><kbd>Command</kbd> <kbd>C</kbd>, then <kbd>Option</kbd> <kbd>Command</kbd> <kbd>V</kbd></dd></div><div><dt>Just dragging</dt><dd>Makes a copy. Frees nothing</dd></div><div><dt>Format for the drive</dt><dd>APFS, or exFAT if you also use Windows</dd></div><div><dt>Leave on the Mac</dt><dd>The Library folder</dd></div></dl>
+
+<h2 id="steps">How do I move them, step by step?</h2>
+<ol>
+<li><b>Connect the drive.</b> It shows up in the sidebar of a Finder window, under Locations.</li>
+<li><b>Select the files or folders</b> on your Mac and press <kbd>Command</kbd> <kbd>C</kbd>.</li>
+<li><b>Open the drive,</b> or a folder on it, and press <kbd>Option</kbd> <kbd>Command</kbd> <kbd>V</kbd>. You'll also find it in the menu: open <b>Edit</b>, hold <kbd>Option</kbd>, and <b>Paste Item</b> turns into <b>Move Item Here</b>.</li>
+<li><b>Wait until the progress bar is gone.</b></li>
+<li><b>Eject the drive before you unplug it.</b> Click the eject symbol next to its name in the sidebar.</li>
+</ol>
+<p>You'd rather use the mouse? Hold <kbd>Command</kbd> while you drag. Apple says it <a href="https://support.apple.com/en-us/102650">moves the files instead of copying them</a>.</p>
+
+<h2 id="copy">Isn't it safer to copy first?</h2>
+<p>Yes, for things you can't get again. Copying takes one step more, and you can look before anything is gone:</p>
+<ol>
+<li>Drag the folder to the drive.</li>
+<li>Open a few files there, above all the last ones.</li>
+<li>Click the folder on the Mac, press <kbd>Command</kbd> <kbd>I</kbd>, and do the same with the copy. Both should have the same number of items.</li>
+<li>Put the one on the Mac in the Trash and empty it. The space comes back now, not before.</li>
+</ol>
+
+<h2 id="lost">What gets lost on the way?</h2>
+<p>Nearly nothing. We expected worse, at least from a drive in a format that Windows uses:</p>
+<div class="gtable"><table>
+<caption>Copied and moved with Finder on macOS 26.7.3, December 29, 2026</caption>
+<thead><tr><th>What the files had</th><th>On an APFS drive</th><th>On an exFAT drive</th></tr></thead>
+<tbody>
+<tr><th data-th="What the files had">The dates they were made and changed</th><td data-th="On an APFS drive">Kept</td><td data-th="On an exFAT drive">Kept</td></tr>
+<tr><th data-th="What the files had">Tags and comments from Finder</th><td data-th="On an APFS drive">Kept</td><td data-th="On an exFAT drive">Kept, in a small hidden file next to the photo</td></tr>
+<tr><th data-th="What the files had">A link to another file</th><td data-th="On an APFS drive">Kept</td><td data-th="On an exFAT drive">Kept</td></tr>
+<tr><th data-th="What the files had">Two copies that shared their space</th><td data-th="On an APFS drive">Each takes its full size</td><td data-th="On an exFAT drive">Each takes its full size</td></tr>
+</tbody>
+</table></div>
+<p>The hidden files have names that start with <code>._</code>. On a Windows PC you'll see them. They can stay, or go if you don't need the tags.</p>
+
+<h3 id="less">Why did I get back less than I moved?</h3>
+<p>That's the last row. When you duplicate a file in Finder, both share the same data, and the copy takes next to no space. On another drive they can't share. Our folder held a video and a duplicate of it. It took 634 MB on the drive, but the Mac only got 260 MB back. Here's <a href="/guides/does-deleting-duplicates-free-up-space-mac">more about duplicates that take no space</a>.</p>
+<p>Nothing came back at all? Then Time Machine may be <a href="/guides/mac-storage-still-full-after-deleting-files#snapshots">holding on to the files for another day</a>.</p>
+
+<h2 id="small">What if the drive is too small?</h2>
+<p>Then nothing happens to your files. We tried to move 1.4 GB to a drive with 0.6 GB free. Finder refused, left nothing behind on the drive, and every file was still on the Mac:</p>
+<figure><img src="/assets/guides/finder-disk-too-small.webp" alt="A message from Finder on macOS 26: The item Trip can't be copied because there isn't enough free space. One button, OK" width="600" height="186" loading="lazy"><figcaption>Finder on our test Mac with macOS 26.7.3</figcaption></figure>
+
+<h2 id="format">Which format should the drive have?</h2>
+<div class="gtable"><table>
+<thead><tr><th>Format</th><th>Take it if</th><th>Good to know</th></tr></thead>
+<tbody>
+<tr><th data-th="Format">APFS</th><td data-th="Take it if">Only Macs use the drive</td><td data-th="Good to know">It's <a href="https://support.apple.com/guide/disk-utility/dsku19ed921c/mac">what your Mac uses itself</a>, and it can be encrypted. Photos and Final Cut libraries belong on this one</td></tr>
+<tr><th data-th="Format">exFAT</th><td data-th="Take it if">You also connect it to a Windows PC</td><td data-th="Good to know">Fine for documents, films and pictures</td></tr>
+<tr><th data-th="Format">NTFS</th><td data-th="Take it if">Don't</td><td data-th="Good to know">Windows drives often come this way. Your Mac <a href="https://support.apple.com/en-us/101830">may read it, but can't save anything on it</a></td></tr>
+</tbody>
+</table></div>
+<p class="gnote gwarn">Changing the format erases the drive. Copy what's on it somewhere else first. Then Control-click the drive in Finder's sidebar and choose <a href="https://support.apple.com/guide/mac-help/mchl027f1d66/mac"><b>Erase Disk</b></a>.</p>
+
+<h2 id="stay">What should I not move like this?</h2>
+<ul>
+<li><b>The Library folder, or anything in it.</b> Apps look for their files there and nowhere else.</li>
+<li><b>Your photo library.</b> It can move, but Photos has to know about it. <a href="/guides/move-photos-library-to-external-drive-mac">Here are the steps</a>.</li>
+<li><b>Steam games and old iPhone backups.</b> Both have their own way: <a href="/guides/steam-games-taking-up-space-mac#disk">games</a>, <a href="/guides/can-i-delete-old-iphone-backups-on-mac#move">backups</a>.</li>
+<li><b>Files in iCloud Drive that you need on your iPhone.</b> That includes Desktop and Documents if iCloud keeps them. Once a file has left the folder, it's gone from your other devices too. Instead, <a href="/guides/does-icloud-drive-take-up-space-on-mac#free">remove only the download</a>.</li>
+</ul>
+
+<h2 id="after">What do I have to think of afterward?</h2>
+<ul>
+<li><b>The drive is now the only copy.</b> Every drive fails one day. Time Machine <a href="https://eclecticlight.co/2024/07/09/excluding-folders-and-files-from-time-machine-spotlight-and-icloud-drive/">leaves out external drives</a> until you allow yours in <a href="https://support.apple.com/guide/mac-help/mh15622/mac"><b>System Settings › General › Time Machine › Options</b></a>.</li>
+<li><b>Don't use your backup drive for it.</b> Apple says to use that one <a href="https://support.apple.com/en-us/104984">only for backups</a>. And if it fails, you'd lose the file and its backup together.</li>
+<li><b>The drive has a Trash of its own.</b> When we deleted the folder there, no space came back until we emptied the Trash, with the drive still connected.</li>
+</ul>
+<p>Not sure what to move? <a href="/guides/find-large-files-on-mac">Find the largest files first</a>. Old films and finished projects are the easiest: big, and you rarely open them.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Do I have to empty the Trash after moving files?</summary><p>Not after Option-Command-V. In our test the files never went to the Trash, and the space was free right away. If you copied them and then deleted the originals, yes: the space comes back when you empty the Trash.</p></details>
+      <details><summary>Can I undo it?</summary><p>Yes, if you do it right after. We pressed <kbd>Command</kbd> <kbd>Z</kbd>, and Finder brought the whole folder back to the Mac. Later, you move the files back the same way as you moved them out.</p></details>
+      <details><summary>How long does it take?</summary><p>That depends on the drive far more than on the Mac. An SSD is several times as fast as an old hard disk. Many small files are slower than one big one. Keep the Mac awake and don't unplug the drive until Finder is done.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we copied and moved a folder in Finder on a test Mac with macOS 26.7.3: two videos, a photo with a tag, a comment and an old date, a text file and a link. The three external drives were disk images, formatted as APFS and exFAT, so we can't say how fast a real one is. What the formats are for, and which one a Mac can't write to, is from Apple's guides. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Not sure what's worth moving?</b><p>Kipple shows the biggest folders on your Mac and says in plain words what they are, so you see what can move and what has to stay. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/free-up-space-on-mac-without-deleting"><b>How to free up space on a Mac without deleting your files</b><span>Three ways to keep everything and still get space: move it, let iCloud hold it, or shrink it. What each one saved in our tests.</span></a>
+      <a class="gcard" href="/guides/move-photos-library-to-external-drive-mac"><b>How do I move my Photos library to an external drive?</b><span>The copying is easy. What iCloud does afterwards, what stops working without the disk, and the moment when the old library can go.</span></a>
+      <a class="gcard" href="/guides/find-large-files-on-mac"><b>How do I find large files on my Mac?</b><span>The tip you find everywhere didn't work on our Mac. We put big files in nine places and tried three ways to find them. Only one found them all.</span></a>
+      <a class="gcard" href="/guides/is-256gb-enough-for-a-mac"><b>Is 256 GB enough for a MacBook Neo, or any Mac?</b><span>What's really left of 256 GB, what each kind of use adds to it, and who should pay for 512.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

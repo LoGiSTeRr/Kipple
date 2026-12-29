@@ -1,0 +1,106 @@
+<!--
+{
+  "title": "Virtual Machine Too Big on Your Mac? Shrink or Delete It",
+  "h1": "My <span class=\"ac\">virtual machine</span> is huge. How do I shrink or delete it?",
+  "description": "Parallels, UTM, VMware Fusion or VirtualBox: where the big file is, how to make it smaller, how to delete it, and which files in Windows are really your Mac's.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 21,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Clean up inside Windows, delete old snapshots, shut Windows down, then use the app's own button: Reclaim in Parallels, Clean Up Virtual Machine in VMware Fusion, Reclaim Space in UTM. Deleting files in Windows isn't enough, because the file on your Mac keeps its size. Don't need the machine anymore? Start it once more, copy out what's yours, and remove it in the app. If you only delete the app, the big file stays.",
+  "facts": [
+    ["Parallels", "<code>~/Parallels</code>, a file ending in <code>.pvm</code>"],
+    ["VMware Fusion", "<code>~/Virtual Machines</code>, ending in <code>.vmwarevm</code>"],
+    ["UTM", "Right-click it in UTM, <b>Show in Finder</b>. Ends in <code>.utm</code>"],
+    ["VirtualBox", "<code>~/VirtualBox VMs</code>, a disk ending in <code>.vdi</code>"]
+  ],
+  "card": "Shrink, move or delete a virtual machine in Parallels, UTM, VMware Fusion or VirtualBox, and the trap with folders Windows shares with your Mac.",
+  "faq": [
+    { "q": "Can I just drag the .pvm or .utm file to the Trash?", "a": "Yes, once the machine is shut down and you've saved what's yours. It even has an advantage: until you empty the Trash, you can put it back. Parallels itself says to <a href=\"https://kb.parallels.com/en/5029\">do it this way if the app is already gone</a>. If the app is still there, remove the empty entry from its list afterward." },
+    { "q": "It says 128 GB. Does it really take that much?", "a": "Not always. That can be the limit you once set, while the file <a href=\"https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/storage.html\">only grows as it fills up</a>. Click the file in Finder and press <kbd>Command</kbd> <kbd>I</kbd>. If you see two sizes, the one before \"on disk\" is what you'd get back." },
+    { "q": "Should Time Machine back up my virtual machine?", "a": "Broadcom advises against it for VMware Fusion, because <a href=\"https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/fusion-pro/26H1/using-vmware-fusion/protecting-your-virtual-machines/using-time-machine-when-you-have-vmware-fusion-on-your-mac.html\">every small change copies the whole file again</a>. Parallels says the backup is only safe if Windows was <a href=\"https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/advanced-topics/working-with-virtual-machines/backing-up-a-virtual-machine\">stopped or suspended</a> at the time. If you leave it out, copy it to another disk yourself now and then." }
+  ],
+  "related": ["can-i-delete-docker-raw-mac", "mac-storage-full-but-cant-find-files", "find-large-files-on-mac", "what-can-developers-delete-on-mac"],
+  "checked": "On December 29, 2026, we read the makers' current guides: Parallels Desktop 27, VMware Fusion Pro 26H1, UTM 5 and VirtualBox 7.2, plus Parallels' help pages, some of which are years old. That UTM deletes at once, without the Trash, is from UTM's published source code. The sizes are what single owners reported on Parallels' forum. Broadcom's page on deleting a Fusion machine didn't open, so we only say what its other pages say. We have no virtual machines on our test Macs and haven't tried these steps ourselves.",
+  "cta": { "h": "Not sure it's the virtual machine?", "p": "Kipple shows what else fills your Mac, with sizes and in plain words: backups, AI models, caches, Docker. Virtual machines aren't on its list, so it won't touch yours. Looking is free." }
+}
+-->
+<h2 id="where">Where is the big file?</h2>
+<p>A virtual machine is a whole computer, packed into one item in Finder. Everything in it counts as one size, so it's easy to miss. Usually it's here:</p>
+<div class="gtable"><table>
+<thead><tr><th>App</th><th>Where it keeps machines</th></tr></thead>
+<tbody>
+<tr><th>Parallels</th><td><a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/advanced-topics/working-with-virtual-machines/about-virtual-machines/set-where-virtual-machines-are-stored"><code>~/Parallels</code></a>, or <a href="https://kb.parallels.com/en/117333"><code>/Users/Shared/Parallels</code></a>. The App Store edition uses its own folder in <code>~/Library/Group Containers</code></td></tr>
+<tr><th>VMware Fusion</th><td><a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/fusion-pro/26H1/using-vmware-fusion/understanding-vmware-fusion/navigating-and-taking-action-using-the-vmware-fusion-interface/default-file-location-of-a-virtual-machine.html"><code>~/Virtual Machines</code></a>. If you've had Fusion since before version 11, look in Documents</td></tr>
+<tr><th>UTM</th><td><a href="/guides/is-it-safe-to-delete-containers-folder-mac">Its private folder in Containers</a>, unless you moved it</td></tr>
+<tr><th>VirtualBox</th><td><a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html"><code>~/VirtualBox VMs</code></a>, one folder for each machine</td></tr>
+</tbody>
+</table></div>
+<p>In Parallels, Fusion and UTM you can also right-click a machine in the list and choose <b>Show in Finder</b>. Did you find <code>Docker.raw</code> instead? Here's <a href="/guides/can-i-delete-docker-raw-mac">how to empty Docker's disk</a>. And <code>claudevm.bundle</code> belongs to Claude, which <a href="/guides/can-i-delete-claudevm-bundle-mac">downloads it again when it needs it</a>.</p>
+
+<h2 id="why">I deleted files in Windows. Why is it still as big?</h2>
+<p>Because the file on your Mac only learns to grow. When Windows writes something, the file gets bigger. When you delete something, Windows can use that room again, but <a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/fusion-pro/26H1/using-vmware-fusion/configuring-your-virtual-machines/add-a-device/managing-virtual-hard-disks/clean-up-a-virtual-machine.html">your Mac doesn't get it back</a>. For that, the file has to be shrunk from outside.</p>
+<p class="gnote gwarn"><b>Careful with Parallels.</b> Unless you changed it, Desktop, Documents and Downloads in Windows <a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/use-windows-on-your-mac/setting-how-windows-works-with-macos/sharing-items-between-macos-and-windows/sharing-files-and-folders">are the same folders as on your Mac</a>. Whatever you delete there is gone from your Mac too, and the machine doesn't get any smaller. With Parallels 19 and older it may not even be in the Trash.</p>
+<p>To see which it is, look at <b>Actions › Configure › Options › Sharing › Share Mac</b>. If <b>Mirror Mac and Windows user folders</b> is on, leave those folders alone when you clean up. VMware Fusion can do the same, if somebody turned on <a href="https://knowledge.broadcom.com/external/article/328885">mirrored folders</a>. You find them under <b>Virtual Machine › Settings › Sharing</b>.</p>
+
+<h2 id="snapshots">What do snapshots and suspending cost?</h2>
+<p>Often more than your own files.</p>
+<ul>
+<li><b>A snapshot</b> is a saved moment you can go back to. To make that possible, everything written since then is stored separately, and that part <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html">keeps growing as you work</a>. One owner's single snapshot took <a href="https://forum.parallels.com/threads/why-does-parallels-take-up-so-much-disk-space.342751/">20 GB</a>.</li>
+<li><b>Some are made automatically,</b> if that's switched on. Parallels calls it <a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/advanced-topics/working-with-virtual-machines/saving-snapshots-of-a-virtual-machine">SmartGuard</a>, VMware Fusion <a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/fusion-pro/26H1/using-vmware-fusion/protecting-your-virtual-machines/autoprotect/set-up-automatic-snapshots-with-autoprotect.html">AutoProtect</a>. Lower the number it keeps.</li>
+<li><b>Suspending</b> writes the machine's memory to your disk. With 8 GB of memory, that <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html">can be 8 GB more</a>. If you just quit Parallels, <a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/use-windows-on-your-mac/getting-started/shutdown-and-suspend-windows">Windows is suspended, not shut down</a>. UTM <a href="https://docs.getutm.app/preferences/macos/">does the same</a>.</li>
+</ul>
+
+<h2 id="shrink">How do I make it smaller?</h2>
+<p>In this order. If there's anything in it you can't lose, shut Windows down and copy the machine to another disk first. And don't wait until your Mac is full: the work <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/storage.html">needs free space itself</a> for a while. If you have none, <a href="#move">move the machine to an external drive</a> and do it there.</p>
+<ol>
+<li><b>Clean up in Windows.</b> Open <b>Settings › System › Storage</b>. Look for an old Windows version and big programs. Don't delete OneDrive files: they'd be gone from the cloud and your other devices too. Right-click the OneDrive folder and choose <b>Free up space</b> instead. One owner got OneDrive and an old Windows out of the machine, then shrank it, and went <a href="https://forum.parallels.com/threads/why-does-parallels-take-up-so-much-disk-space.342751/">from 104 GB to 30</a>.</li>
+<li><b>Delete snapshots you don't need,</b> in the app and never in Finder. You then can't go back to them, but today's state stays. Parallels and UTM can't shrink a machine that has any.</li>
+<li><b>Shut Windows down</b> from its Start menu. If it was suspended, start it first.</li>
+<li><b>Use the button for your app,</b> and let it finish. Parallels warns that stopping halfway <a href="https://kb.parallels.com/en/123553">can damage the machine</a>.</li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>App</th><th>How to shrink it</th><th>Good to know</th></tr></thead>
+<tbody>
+<tr><th>Parallels</th><td><a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/advanced-topics/working-with-virtual-machines/freeing-up-disk-space"><b>File › Free Up Disk Space</b></a>, or <b>Reclaim</b> under <b>Configure › General</b></td><td><a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/parallels-desktop-preferences-and-virtual-machine-settings/virtual-machine-settings/general-settings"><b>Reclaim disk space on shutdown</b></a> does it for you from then on</td></tr>
+<tr><th>VMware Fusion</th><td><b>Window › Virtual Machine Library</b>, select it, then <a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/fusion-pro/26H1/using-vmware-fusion/configuring-your-virtual-machines/add-a-device/managing-virtual-hard-disks/clean-up-a-virtual-machine.html"><b>Settings › General › Clean Up Virtual Machine</b></a></td><td>Only Windows machines give space back</td></tr>
+<tr><th>UTM</th><td>Right-click it, <b>Edit</b>, click the drive, <a href="https://docs.getutm.app/settings-qemu/drive/resize-and-compress/"><b>Reclaim Space</b></a></td><td>UTM calls this experimental, so make that copy. Run Optimize Drives in Windows first. The guide doesn't list the button for machines that use Apple's virtualization</td></tr>
+<tr><th>VirtualBox</th><td>No button. In Windows, run Microsoft's <a href="https://learn.microsoft.com/en-us/sysinternals/downloads/sdelete">SDelete</a> with <code>sdelete -z c:</code>, shut down, then use the line below in Terminal</td><td>Works for disks that <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/vboxmanage.html">grow as needed</a>, not for a fixed size</td></tr>
+</tbody>
+</table></div>
+<pre><code>VBoxManage modifymedium disk "/path/to/your-disk.vdi" --compact</code></pre>
+<p>Rarely use the machine, but want to keep it? Parallels can also <a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/advanced-topics/working-with-virtual-machines/archiving-unarchiving-virtual-machines">archive it</a>: right-click it in Control Center and choose <b>Archive</b>. It takes less room and has to be unpacked before you can start it.</p>
+
+<h2 id="move">Can I move it to an external drive?</h2>
+<p>Yes, and you can run it from there. Use an SSD. Parallels suggests <a href="https://kb.parallels.com/en/114118">HFS+ or exFAT</a> as the format, because a Mac can't write to NTFS by itself. Shut the machine down before you start.</p>
+<ul>
+<li><b>Parallels:</b> copy the <code>.pvm</code> file to the drive and double-click the copy. If you're asked, choose <b>Moved</b>. Delete the original only when the copy starts.</li>
+<li><b>VMware Fusion:</b> right-click it, choose <b>Delete</b>, then <a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/fusion-pro/26H1/using-vmware-fusion/understanding-vmware-fusion/navigating-and-taking-action-using-the-vmware-fusion-interface/change-the-file-location-of-a-virtual-machine.html"><b>Keep File</b></a>. Drag the file to the drive, which makes a copy. Double-click the copy and choose <b>I Moved It</b>. Delete the original only when the copy starts.</li>
+<li><b>UTM and VirtualBox:</b> right-click it and choose <b>Move</b>. UTM <a href="https://docs.getutm.app/basics/actions/">copies it and removes the original</a> itself.</li>
+</ul>
+<p>After that, the drive has the only copy. Parallels also warns that a slow or shaky connection <a href="https://kb.parallels.com/en/122874">can ruin the files inside</a>, and that snapshots and suspending are limited there. So keep a second copy.</p>
+
+<h2 id="delete">How do I delete it for good?</h2>
+<p>Look inside first. Everything that exists only in the machine goes with it: files, programs, their settings and sign-ins.</p>
+<ol>
+<li><b>Start it.</b> If Parallels says <a href="https://kb.parallels.com/en/122911">your subscription has expired</a>, it wants you to renew first. So do this while it still runs.</li>
+<li><b>Look in four places:</b> the desktop, Documents, Downloads and your own folder in <code>C:\Users</code>. Think of programs that keep data elsewhere, such as bookkeeping, and of old email.</li>
+<li><b>Copy what's yours to the Mac</b> and open it there. With Parallels, your Desktop, Documents and Downloads may be on the Mac already. Don't count on it: find one of those files in Finder before you go on.</li>
+<li><b>Sign out of paid programs</b> that count devices.</li>
+<li><b>Shut it down and remove it:</b></li>
+</ol>
+<div class="gtable"><table>
+<thead><tr><th>App</th><th>How to delete</th><th>Second chance?</th></tr></thead>
+<tbody>
+<tr><th>Parallels</th><td>Right-click it in Control Center, <a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/advanced-topics/working-with-virtual-machines/removing-a-virtual-machine"><b>Remove › Move to Trash</b></a>. <b>Keep Files</b> frees nothing</td><td>Don't count on it. Parallels says you <a href="https://kb.parallels.com/en/5029">might not be able to restore it</a></td></tr>
+<tr><th>VMware Fusion</th><td>Right-click it, <b>Delete</b>. <b>Keep File</b> frees nothing</td><td>Look in the Trash before you empty it</td></tr>
+<tr><th>UTM</th><td>Right-click it, <b>Delete</b>. If you moved it, it says <b>Remove</b>, and <a href="https://docs.getutm.app/basics/actions/">the file stays where you put it</a></td><td><a href="https://github.com/utmapp/UTM/blob/main/Platform/UTMData.swift">No. It's gone at once</a></td></tr>
+<tr><th>VirtualBox</th><td>Right-click it, <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html"><b>Remove</b></a>, and choose to remove its files too</td><td>Don't count on it</td></tr>
+</tbody>
+</table></div>
+<h3 id="app">Should I keep the app?</h3>
+<p>Keep it if you may need Windows again. If not, delete it <b>after</b> the machine. Parallels says clearly that <a href="https://kb.parallels.com/en/124255">removing the app doesn't remove the machine</a>, and that's how people end up with a huge file they no longer recognize.</p>
+<h3 id="space">I deleted it, and the space isn't back</h3>
+<p>Empty the Trash. If that changes nothing, Time Machine's snapshots on your Mac may still hold the file for up to a day. Someone who had deleted three machines of 50 to 64 GB <a href="https://forum.parallels.com/threads/parallels-not-releasing-storage-when-vms-are-deleted.352091/">saw no change at first</a>. Here's <a href="/guides/delete-time-machine-local-snapshots">how to check for those snapshots</a>, and <a href="/guides/mac-storage-still-full-after-deleting-files">what else can keep the space</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, doesn't know virtual machines by name. A big folder like that shows up with its name and size only, and what to do with it is up to you. If you're still looking for the big thing, start with <a href="/guides/mac-storage-full-but-cant-find-files">the places Finder doesn't show</a>.</p>

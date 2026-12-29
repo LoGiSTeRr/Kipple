@@ -28,6 +28,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -79,7 +80,7 @@
 </table></div>
 
 <h2 id="macos">What does macOS clean up by itself?</h2>
-<p>More than most cleaners tell you. Apple's guide says that when space is needed, macOS <a href="https://support.apple.com/guide/mac-help/optimize-storage-space-sysp4ee93ca4/mac">clears caches and logs that are safe to delete</a>: interrupted downloads, app and macOS updates waiting to be installed, website data from Safari and more. Old Time Machine snapshots go too.</p>
+<p>More than most cleaners tell you. Apple's guide says that when space is needed, macOS <a href="https://support.apple.com/guide/mac-help/optimize-storage-space-sysp4ee93ca4/mac">clears caches and logs that are safe to delete</a>: interrupted downloads, app and macOS updates waiting to be installed, website data from Safari and more. Old Time Machine snapshots go too. If you come from Windows, <a href="/guides/does-mac-have-disk-cleanup">here's what replaces Disk Cleanup and Storage Sense</a>. What's left for you is <a href="/guides/mac-maintenance-checklist">a short list of things to do every few months</a>.</p>
 <p>There are gaps, and that's where a good cleaner earns its place:</p>
 <ul>
 <li><b>Other apps' caches.</b> macOS only clears those if <a href="https://eclecticlight.co/2026/09/02/caches-and-purging-in-macos-tahoe/">the app has marked them for it</a>.</li>
@@ -89,7 +90,7 @@
 
 <h2 id="faster">Will cleaning make my Mac faster?</h2>
 <p>Hardly ever. A cache is there to save time. When you delete it, the app has to make it again, and is slower until it's done. Apple recommends clearing caches in one case, <a href="https://support.apple.com/en-us/102624">to make room for a while</a>, for example for an update.</p>
-<p>There's one real exception. When the disk is so full that macOS has no room to work, everything gets slow or fails. Then every gigabyte helps, and it doesn't matter whether an app or you deleted it.</p>
+<p>There's one real exception. When the disk is so full that macOS has no room to work, things get slow or fail. Then every gigabyte helps, and it doesn't matter whether an app or you deleted it. That point comes late: <a href="/guides/does-freeing-up-space-make-a-mac-faster">in our test</a>, a Mac with 3 GB free was as quick as with 100.</p>
 
 <h2 id="wrong">What can go wrong?</h2>
 <p>A cleaner decides by rules what counts as rubbish. If a rule is wrong, it deletes something of yours, and often you notice weeks later.</p>
@@ -103,17 +104,18 @@
 <ol>
 <li><b>Can you see the files?</b> There should be a list with names and folders behind every number. "12 GB of junk" with nothing to open isn't enough.</li>
 <li><b>Do you recognize something of yours in it?</b> Look for names from Documents, Desktop, Movies and Music. If one is on the list, stop.</li>
-<li><b>Where do deleted files go?</b> Search the maker's help for "Trash". If they're deleted at once, you have no way back.</li>
+<li><b>Where do deleted files go?</b> Search the maker's help for "Trash", or look at <a href="/mac-cleaners#trash">what we found for the known ones</a>. If they're deleted at once, you have no way back.</li>
 <li><b>Is anything ticked that you'd have to download again?</b> That's slow on a bad connection, and some things can't be downloaded anymore.</li>
 <li><b>Does it scare you?</b> Red numbers, "your Mac is at risk" and a countdown have one purpose. A disk that's getting full isn't an emergency. Saw it in your browser? <a href="/guides/is-mackeeper-safe#popup">What to do about such a pop-up</a>.</li>
 </ol>
-<p>Don't go by a well-known name alone. CCleaner's Mac app had <a href="/guides/is-ccleaner-safe-mac">a security hole up to version 1.18.30</a>, for example, and <a href="/guides/is-buhocleaner-safe#old">BuhoCleaner had one in 1.15.2</a>. So check when the last update came out, and install it before you scan.</p>
+<p>Don't go by a well-known name alone. CCleaner's Mac app had <a href="/guides/is-ccleaner-safe-mac">a security hole up to version 1.18.30</a>, for example, and <a href="/guides/is-buhocleaner-safe#old">BuhoCleaner had one in 1.15.2</a>. And Trend Micro's cleaner <a href="/guides/is-cleaner-one-pro-safe-mac#2018">sent browser history to its maker until 2018</a>. So check when the last update came out, and install it before you scan.</p>
 <p class="gnote gwarn">Have a backup before the first real cleaning, whichever app you use. Files deleted without the Trash usually can't be brought back from a Mac's built-in disk, not even by a specialist.</p>
 
 <h2 id="fake">How do I avoid the fake ones?</h2>
 <p>Don't start from an ad. In January 2026, ads for "mac cleaner" on Google led to <a href="https://hackread.com/malicious-google-ads-mac-fake-mac-cleaner/">copies of Apple's support pages</a>. In March there was <a href="https://www.malwarebytes.com/blog/threat-intel/2026/03/fake-cleanmymac-site-installs-shub-stealer-and-backdoors-crypto-wallets">a fake CleanMyMac site</a>. Both asked visitors to copy a line into Terminal. Anyone who did gave away passwords, browser data and crypto wallets.</p>
 <ul>
 <li>Type the maker's address yourself, or use the App Store.</li>
+<li>Read the name letter by letter. MacCleaner Pro is a real app, and <a href="/guides/is-maccleaner-pro-safe#which">Mac Cleanup Pro is an unwanted one</a>.</li>
 <li>A cleaner with a window comes as an app you drag to Applications. If the page wants you to paste something into Terminal instead, close it.</li>
 <li>Some free tools for developers really are installed in Terminal. For those, go to their page on GitHub or Homebrew, not to a search result.</li>
 <li>Did you paste such a line already? Disconnect the Mac from the internet and change your passwords from another device, starting with your email.</li>
@@ -124,10 +126,11 @@
 <li><b>You want to see what's big,</b> and you'll judge for yourself: a disk map such as <a href="/guides/daisydisk-vs-omnidisksweeper-vs-grandperspective">DaisyDisk, OmniDiskSweeper or GrandPerspective</a>. Two of them are free. Here's <a href="/guides/best-free-mac-cleaner#free">what "free" means for twelve well-known cleaners</a>. Not sure if you need a map or a cleaner? Here's <a href="/guides/cleanmymac-vs-daisydisk">how CleanMyMac and DaisyDisk differ</a>.</li>
 <li><b>You want one app for everything,</b> with virus scan and uninstaller: CleanMyMac. Read <a href="/guides/is-cleanmymac-safe">what it deletes and sends by default</a> first. If you can do without the virus scan, there are <a href="/guides/cleanmymac-alternatives">other apps for the same jobs</a>, and <a href="/guides/mac-cleaner-without-subscription">eight you pay only once</a>.</li>
 <li><b>You're at home in Terminal:</b> Mole is free and thorough. <a href="/guides/is-mole-safe-on-mac">Read what it deletes at once</a> before the first run. Never used Terminal? <a href="/guides/cleanmymac-vs-mole#terminal">Take another way</a>.</li>
+<li><b>You're not technical,</b> and afraid of deleting the wrong thing: look at <a href="/guides/best-mac-cleaner-for-beginners">which cleaners let you take a mistake back</a>.</li>
 <li><b>You'd rather ask Claude or ChatGPT:</b> good for explanations, risky for deleting. Here's <a href="/guides/is-it-safe-to-let-ai-clean-your-mac">how to get their help and do the deleting yourself</a>.</li>
 <li><b>You don't know what the big folders are,</b> and don't want to break anything: that's what we made Kipple for, a Mac app that explains each thing it finds. It says whether something comes back by itself and what you'd lose. Things it counts as safe, such as caches, are ticked from the start. So are older Time Machine snapshots and simulator versions that no simulator uses. Go through the list before you clean. It doesn't look for viruses, doesn't speed anything up, and it won't recognize every folder. Looking is free. Cleaning with it costs $27 once, and most of what it finds you can also delete by hand. Here's <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">the list, with the steps for each</a>.</li>
 </ul>
-<p>Not sure you need any of them? Open <b>System Settings › General › Storage</b> now. If there's room and nothing on your Mac is failing, close it again and do something nicer.</p>
+<p>Want one name for your problem? Here's <a href="/guides/best-mac-cleaner">the best cleaner for each of eight problems</a>. Not sure you need any of them? Open <b>System Settings › General › Storage</b> now. If there's room and nothing on your Mac is failing, close it again and do something nicer.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">

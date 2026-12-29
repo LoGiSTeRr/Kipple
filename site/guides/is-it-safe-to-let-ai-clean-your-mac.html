@@ -28,6 +28,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -35,6 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Is it safe to let Claude or ChatGPT clean up your Mac?","description":"Asking what a folder is: fine. Letting it delete: only within limits. Which assistants ask first, which skip the Trash, and a request you can copy.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/is-it-safe-to-let-ai-clean-your-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/is-it-safe-to-let-ai-clean-your-mac","articleSection":"Mac cleaners","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Is it safe to let Claude or ChatGPT clean up your Mac?","item":"https://kippleclean.app/guides/is-it-safe-to-let-ai-clean-your-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can ChatGPT see the files on my Mac?","acceptedAnswer":{"@type":"Answer","text":"Not from a browser. There it sees what you paste or upload. The desktop app can read and change the files in a folder once you've added that folder to a project."}},{"@type":"Question","name":"Can I get back what an assistant deleted?","acceptedAnswer":{"@type":"Answer","text":"Stop the assistant first. Then look in the Trash, though it's probably not there, and in Time Machine or another backup. If the file was in iCloud Drive, sign in at iCloud.com within 30 days and look in Recently Deleted and in Data Recovery."}},{"@type":"Question","name":"Is Claude safer than ChatGPT for cleaning a Mac?","acceptedAnswer":{"@type":"Answer","text":"We haven't tested them against each other, and their makers' pages don't settle it. By default the Claude app asks before it deletes files in your folder. On OpenAI's pages we found no such question for ChatGPT. Which folder you give it, and whether you have a backup, matters more."}},{"@type":"Question","name":"Can it clean up by clicking around in my apps?","acceptedAnswer":{"@type":"Answer","text":"Claude and ChatGPT can both do that. It's called computer use. Leave it off for cleaning. With Claude, it isn't limited to the folders you connected, and the question before deleting doesn't cover it."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -113,7 +115,7 @@ My macOS version:
 My list:</code></pre></li>
 <li><b>Check what it calls safe,</b> with the two-minute check above. Start with the five biggest.</li>
 <li><b>Clear it in the app</b> if the app can do that. Otherwise quit the app and move the folder to the Trash in Finder.</li>
-<li><b>Use your Mac for a week, then empty the Trash.</b> The space is free only after that. If something's missing before then, Control-click it in the Trash and choose <b>Put Back</b>. Can't wait that long? Here's how to <a href="/guides/mac-disk-full-cant-delete-files">get a completely full disk moving again</a>.</li>
+<li><b>Use your Mac for a week, then empty the Trash.</b> The space is free only after that. If something's missing before then, quit the app it belongs to, Control-click it in the Trash and choose <b>Put Back</b>. If the app has made a new folder with the same name, move that one to your desktop first. Can't wait that long? Here's how to <a href="/guides/mac-disk-full-cant-delete-files">get a completely full disk moving again</a>.</li>
 </ol>
 
 <h2 id="products">Which assistants can delete files, and do they ask first?</h2>
@@ -130,6 +132,8 @@ My list:</code></pre></li>
 </table></div>
 <p>"Not stated" means we didn't find it on those pages. Assume the file is gone.</p>
 <p>None of those pages tells you to turn on Full Disk Access, and cleaning is no reason to. Without it, macOS keeps folders like your iPhone backups closed. If you use one of these tools in Terminal, look at Terminal's own switch in <b>System Settings › Privacy &amp; Security › Full Disk Access</b>. When that's on, <a href="https://eclecticlight.co/2026/04/07/privacy-protected-folders/">it counts for every tool you run in Terminal</a>.</p>
+
+<p>Sorting is easier on your files than cleaning, because nothing has to go. We gave Claude a folder of 54 files to put in order, and <a href="/guides/can-chatgpt-organize-files-mac">all of them were still there afterwards</a>.</p>
 
 <h2 id="wrong">What has gone wrong so far?</h2>
 <p>Here are three cases from 2026, told by the people they happened to. They don't rank the products.</p>
@@ -178,7 +182,7 @@ My list:</code></pre></li>
 <ul>
 <li><b>Ask in a chat</b> if a folder name means nothing to you and you'll check the answer. Anyone can do this.</li>
 <li><b>Give it a folder</b> if you have a backup and can read the commands it shows you. Sorting Downloads is a good first job.</li>
-<li><b>Don't let it delete</b> if you have no backup, if the folder holds the only copy of your photos or your work, or if you'd click yes without reading.</li>
+<li><b>Don't let it delete</b> if you have no backup, if the folder holds the only copy of your photos or your work, or if you'd click yes without reading. Then <a href="/guides/best-mac-cleaner-for-beginners">a cleaner with a button that puts things back</a> is the better choice.</li>
 </ul>
 <p class="gnote"><b>We make Kipple,</b> a Mac app that shows what fills your disk, so we're not neutral here. Kipple explains folders from a fixed list that ships with the app. In Caches it lists what every app has there, but it can't tell you more about a single one. For big folders that aren't on its list, it can ask an AI too: Anthropic's Claude, with the AI credits that come with Pro or with your own Anthropic key. The first AI analysis is free, more are part of Kipple Pro. It sends the folder's path without your name, its size, dates, the kinds of files, up to eight file names and the names of known project files such as <code>package.<wbr>json</code>, never what's inside them. The answer is only advice, as with any assistant, and nothing is deleted until you click. Other cleaners have AI too: here's <a href="/guides/best-ai-mac-cleaner#compare">what each one's AI does, and what it sends</a>. Looking is free, and Pro costs $27 once.</p>
 <p>Start with the list and the request above. Delete nothing until you've looked up the biggest names on it.</p>

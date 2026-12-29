@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mac Storage Numbers Don't Add Up? What Each Row Counts</title>
+  <meta name="description" content="The rows do add up, because System Data is whatever is left over. But they aren't folders, and free space comes in three versions. Which number to trust.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/mac-storage-numbers-dont-add-up">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Mac Storage Numbers Don't Add Up? What Each Row Counts">
+  <meta property="og:description" content="The rows do add up, because System Data is whatever is left over. But they aren't folders, and free space comes in three versions. Which number to trust.">
+  <meta property="og:url" content="https://kippleclean.app/guides/mac-storage-numbers-dont-add-up">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/mac-storage-numbers-dont-add-up.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why don't the numbers in my Mac's Storage settings add up?","description":"The rows do add up, because System Data is whatever is left over. But they aren't folders, and free space comes in three versions. Which number to trust.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/mac-storage-numbers-dont-add-up.jpg","mainEntityOfPage":"https://kippleclean.app/guides/mac-storage-numbers-dont-add-up","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Why don't the numbers in my Mac's Storage settings add up?","item":"https://kippleclean.app/guides/mac-storage-numbers-dont-add-up"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my Mac show less storage than the box says?","acceptedAnswer":{"@type":"Answer","text":"Because some of it never reaches you. Apple says the formatting and the system use some of the space. The disk also has small hidden parts that your Mac needs to start, so the part you see is slightly smaller than the whole disk. That's normal on every Mac."}},{"@type":"Question","name":"Why do the numbers change while I'm looking at them?","acceptedAnswer":{"@type":"Answer","text":"Because the page is still counting. On our test Mac with macOS 27.0.1, it took more than four minutes to settle the first time, and 19 to 74 seconds after that. New files can also start out in the wrong row: on another Mac, a big download was in System Data first and moved to Documents minutes later."}},{"@type":"Question","name":"Which row are Time Machine snapshots in?","acceptedAnswer":{"@type":"Answer","text":"Our sources disagree. Howard Oakley of Eclectic Light found that they often end up in System Data. The maker of a storage app, who took macOS 27.2 apart, says macOS treats them as space it can clear, not as System Data. Don't look for them there. Disk Utility lists them: select the Data volume and choose View › Show APFS Snapshots."}}]}</script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
+    <h1>Why don't the numbers in my Mac's <span class="ac">Storage settings</span> add up?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#add">Do the rows in Storage settings add up?</a><a href="#rows">What does each row really count?</a><a href="#documents">Why isn't Documents the size of my Documents folder?</a><a href="#free">Why do Finder, Storage settings and Disk Utility show different free space?</a><a href="#folders">Why don't my folders add up to the space in use?</a><a href="#trust">Which number should you trust for what?</a><a href="#problem">When is a difference a real problem?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>The rows do add up. On our test Mac, they came to the space in use, because System Data is simply whatever the other rows leave over. Two other things don't match. The rows aren't folders: Documents counts most of your home folder, not just your Documents folder. And Finder may count space as available that macOS has only promised to clear. For free space, trust Disk Utility. To find what's big, go by folders, not rows.</p></div>
+    <dl class="gfacts"><div><dt>The rows, added up</dt><dd>172.63 GB, of 172.6 GB in use, on our test Mac with macOS 27.0.1</dd></div><div><dt>The real free space</dt><dd>Disk Utility, the <b>Container</b> line, <b>Free</b></dd></div><div><dt>Documents</dt><dd>Your home folder without Library, hidden folders included</dd></div><div><dt>System Data</dt><dd>The remainder. macOS doesn't measure it</dd></div></dl>
+
+<h2 id="add">Do the rows in Storage settings add up?</h2>
+<p>Yes, once the page has finished counting. We added them up on a test Mac with macOS 27.0.1. The page said 172.6 GB were in use:</p>
+<div class="gtable"><table>
+<caption>System Settings › General › Storage on our test Mac, December 24, 2026</caption>
+<thead><tr><th>Row</th><th>Size</th></tr></thead>
+<tbody>
+<tr><th data-th="Row">Applications</th><td data-th="Size" class="num">19.87 GB</td></tr>
+<tr><th data-th="Row">Developer</th><td data-th="Size" class="num">24.49 GB</td></tr>
+<tr><th data-th="Row">Documents</th><td data-th="Size" class="num">22.83 GB</td></tr>
+<tr><th data-th="Row">Other Users &amp; Shared</th><td data-th="Size" class="num">1.78 GB</td></tr>
+<tr><th data-th="Row">macOS</th><td data-th="Size" class="num">25.88 GB</td></tr>
+<tr><th data-th="Row">System Data</th><td data-th="Size" class="num">77.78 GB</td></tr>
+<tr><th data-th="Row">Together</th><td data-th="Size" class="num"><b>172.63 GB</b></td></tr>
+</tbody>
+</table></div>
+<p>The maker of a storage app did the same sum on a Mac with macOS 27.2, and <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">it fit there too</a>. That isn't proof of good counting. It can't come out any other way: macOS sizes the other rows, takes them away from the space in use, and <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">calls the rest System Data</a>. Anything it doesn't know, or hasn't got to yet, ends up there. That's why System Data is <a href="/guides/why-is-system-data-so-big-on-mac">so often the biggest row, and so hard to explain</a>.</p>
+<p>So if your sum is far off, wait a few minutes and read the page again.</p>
+
+<h2 id="rows">What does each row really count?</h2>
+<p>Often more, or less, than its name suggests. The surprises are in the last column. Rows you don't have, macOS leaves out. For other words you may run into, such as purgeable or snapshot, there's <a href="/mac-storage-terms">a list of Mac storage words</a>.</p>
+<div class="gtable"><table>
+<thead><tr><th>Row</th><th>What it counts</th><th>What surprises people</th></tr></thead>
+<tbody>
+<tr><th data-th="Row">Applications</th><td data-th="What it counts">The apps you installed. Apple's own <a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">system apps aren't in it</a></td><td data-th="What surprises people">It also holds what apps keep in <code>~/<wbr>Library/<wbr>Application Support</code>. That's why the list behind the ⓘ can <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">add up to 13 GB while the row says 21</a></td></tr>
+<tr><th data-th="Row">Documents</th><td data-th="What it counts">Everything in your home folder that no other row takes, except Library</td><td data-th="What surprises people">Desktop, Downloads and hidden folders are in it. <a href="#documents">More below</a></td></tr>
+<tr><th data-th="Row">iCloud Drive</th><td data-th="What it counts"><a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">Files stored in iCloud Drive</a></td><td data-th="What surprises people">If you keep Desktop and Documents in iCloud, they can count here instead</td></tr>
+<tr><th data-th="Row">Photos</th><td data-th="What it counts">One library only, <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">the System Photo Library</a></td><td data-th="What surprises people">A second library, or pictures in ordinary folders, aren't in this row</td></tr>
+<tr><th data-th="Row">Music</th><td data-th="What it counts"><a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">What you bought in Music</a>, says Apple</td><td data-th="What surprises people">It can miss a lot. One Mac had over 100 GB of music, and <a href="https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/">the row showed less than 50</a>. <a href="/guides/music-tv-podcasts-downloads-mac#size">Look at its folder instead</a></td></tr>
+<tr><th data-th="Row">Other Users &amp; Shared</th><td data-th="What it counts">Other accounts on this Mac, and the Shared folder</td><td data-th="What surprises people">The folder of an account you deleted <a href="/guides/other-users-and-shared-mac-storage">moves to System Data</a></td></tr>
+<tr><th data-th="Row">macOS</th><td data-th="What it counts">macOS and the hidden parts it starts from</td><td data-th="What surprises people">On our test Mac it was exactly three volumes: System 13.65, Preboot 10.73 and Recovery 1.50 GB. An update that waits to be installed counts here too, <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">10.7 GB on another Mac</a></td></tr>
+<tr><th data-th="Row">System Data</th><td data-th="What it counts">The remainder</td><td data-th="What surprises people">Files you downloaded can be in it: <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">12 GB from OneDrive</a> on one Mac, because cloud folders sit in Library</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="documents">Why isn't Documents the size of my Documents folder?</h2>
+<p>Because the row means documents of any kind, wherever they are in your home folder. On the Mac above, the Documents folder held 4.3 GB. The row said 22.83.</p>
+<p>The rest was in Movies, Downloads, folders we'd made ourselves, and above all in hidden folders of programming tools. When we added up the whole home folder without Library, we got 22.8 GB, which is the row. Tidying up your Documents folder may therefore change very little. Here's <a href="/guides/why-is-documents-taking-up-so-much-space-mac">how to find what fills the Documents row</a>, hidden folders included.</p>
+
+<h2 id="free">Why do Finder, Storage settings and Disk Utility show different free space?</h2>
+<p>Because "available" and "free" aren't the same. Free is empty right now. Available can also include purgeable space: files that are still there, but that macOS says it could clear if it had to. We read all three at the same moment on two test Macs, both new and with macOS 27.0.1:</p>
+<div class="gtable"><table>
+<thead><tr><th>Where</th><th class="num">December 24</th><th class="num">December 29</th><th>What that is</th></tr></thead>
+<tbody>
+<tr><th data-th="Where">Disk Utility, Container, Free</th><td data-th="December 24" class="num">45.1 GB</td><td data-th="December 29" class="num">45.4 GB</td><td data-th="What that is">Empty right now, both times</td></tr>
+<tr><th data-th="Where">Storage settings</th><td data-th="December 24" class="num">45.2 GB</td><td data-th="December 29" class="num">47.3 GB</td><td data-th="What that is">On the second Mac with 1.8 GB that macOS only promises</td></tr>
+<tr><th data-th="Where">Finder</th><td data-th="December 24" class="num">46.9 GB</td><td data-th="December 29" class="num">45.4 GB</td><td data-th="What that is">On the first Mac with such a promise of 1.8 GB</td></tr>
+</tbody>
+</table></div>
+<p>So you can't tell from Finder or Storage settings which of the two you're looking at. A small gap like this is normal, and no reason to do anything. But it can be huge. One owner of a 1 TB Mac saw <a href="https://talk.tidbits.com/t/why-is-disk-free-space-inconsistent/31373">634 GB free in Finder, and 267 in Disk Utility</a>. It can also turn around: on another Mac, Finder said 86 GB and <a href="https://forums.macrumors.com/threads/give-me-my-mac-back.2490661/">Storage settings said 104</a>. Finder <a href="https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/">refreshes its number only now and then</a>, while Disk Utility does it when you click.</p>
+<p>Terminal seems to disagree with all of them. On a test Mac with macOS 15.8, <code>df <span class="opt">-h</span></code> said 44 where Disk Utility said 47.7. It's the same space in bigger units. Apple's windows call <a href="https://support.apple.com/en-us/102119">a billion bytes one gigabyte</a>. For <a href="https://keith.github.io/xcode-man-pages/df.1.html">the units of <code>df <span class="opt">-h</span></code></a> it takes about 7 percent more.</p>
+
+<h2 id="folders">Why don't my folders add up to the space in use?</h2>
+<p><b>If you get less,</b> you haven't seen everything:</p>
+<ul>
+<li>Finder hides folders that start with a dot, and your Library folder.</li>
+<li>You can't look into another account. On our test Mac, Get Info said "Zero bytes" for one with 2.2 GB in it.</li>
+<li>Almost half of macOS, on our test Mac, sits on volumes that Finder doesn't show. <a href="/guides/other-volumes-in-container-mac">Here's how to see all of them</a>.</li>
+<li>Snapshots have no folder at all.</li>
+</ul>
+<p><b>If you get more,</b> something was counted twice:</p>
+<ul>
+<li><b>Copies made in Finder.</b> A duplicate on the same disk shares its space with the original until you change one of them. With a 2 GB file, our free space stayed the same after <b>Duplicate</b>. Added up, the two still look like 4 GB. That's also why <a href="/guides/does-deleting-duplicates-free-up-space-mac">deleting such a duplicate frees nothing</a>.</li>
+<li><b>Files with empty room in them,</b> such as the disks of virtual machines. A 20 GB disk image on our test Mac took 16 KB in reality. Finder's list shows 20 GB.</li>
+</ul>
+<p>Storage settings gets the second one right: it shows <a href="https://eclecticlight.co/2025/12/20/explainer-storage-settings/">the space a file really takes</a>, not the size it claims.</p>
+
+<h2 id="trust">Which number should you trust for what?</h2>
+<div class="gtable"><table>
+<thead><tr><th>You want to know</th><th>Look here</th><th>Don't go by</th></tr></thead>
+<tbody>
+<tr><th data-th="You want to know">Does this file, app or update fit?</th><td data-th="Look here">Disk Utility: <b>View › Show All Devices</b>, click <b>Container</b>, read <b>Free</b></td><td data-th="Don't go by">Available in Finder</td></tr>
+<tr><th data-th="You want to know">Did my clean-up work?</th><td data-th="Look here">The same Free number, before and after emptying the Trash</td><td data-th="Don't go by">System Data, or the colored bar</td></tr>
+<tr><th data-th="You want to know">Where should I start looking?</th><td data-th="Look here">Storage settings, the biggest row</td><td data-th="Don't go by">The names of the rows</td></tr>
+<tr><th data-th="You want to know">What exactly is big?</th><td data-th="Look here">Finder sorted by size, or <a href="/guides/best-disk-space-analyzer-mac">an app that shows folders by size</a></td><td data-th="Don't go by">The lists behind the ⓘ, which leave out hidden folders</td></tr>
+<tr><th data-th="You want to know">How big is macOS?</th><td data-th="Look here">Storage settings, the row <b>macOS</b></td><td data-th="Don't go by">The System folder in Finder</td></tr>
+</tbody>
+</table></div>
+<p>Compare a number only with the same number from before. Yesterday's Finder and today's Disk Utility tell you nothing about what changed.</p>
+
+<h2 id="problem">When is a difference a real problem?</h2>
+<ul>
+<li><b>Finder says there's plenty, but your Mac says the disk is full.</b> Then a large part is only promised. Here's <a href="/guides/mac-says-not-enough-disk-space-but-there-is">how to turn it into real space</a>.</li>
+<li><b>You deleted a lot, and Free hasn't moved.</b> The Trash, a snapshot or an open app may still hold it. <a href="/guides/mac-storage-still-full-after-deleting-files">Go through the causes in this order</a>.</li>
+<li><b>System Data grows every week.</b> A folder that no other row counts is getting bigger. Right after an update, <a href="/guides/macos-27-system-data-huge">that's normal for some days</a>.</li>
+</ul>
+<p>In all other cases, leave it. A few gigabytes between two windows are two ways of counting, not lost space.</p>
+<p>If you'd rather see folders than rows, Kipple, a Mac app that shows what fills your disk and explains it, does that for free, hidden folders included. Its sizes won't match the rows either, for the reasons on this page.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Why does my Mac show less storage than the box says?</summary><p>Because some of it never reaches you. Apple says the formatting and the system <a href="https://support.apple.com/en-us/102119">use some of the space</a>. The disk also has small hidden parts that your Mac needs to start, so the part you see is <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">slightly smaller than the whole disk</a>. That's normal on every Mac.</p></details>
+      <details><summary>Why do the numbers change while I'm looking at them?</summary><p>Because the page is still counting. On our test Mac with macOS 27.0.1, it took more than four minutes to settle the first time, and 19 to 74 seconds after that. New files can also start out in the wrong row: on another Mac, <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">a big download was in System Data first</a> and moved to Documents minutes later.</p></details>
+      <details><summary>Which row are Time Machine snapshots in?</summary><p>Our sources disagree. Howard Oakley of Eclectic Light found that they <a href="https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/">often end up in System Data</a>. The maker of a storage app, who took macOS 27.2 apart, says macOS <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">treats them as space it can clear</a>, not as System Data. Don't look for them there. Disk Utility lists them: select the <b>Data</b> volume and choose <b>View › Show APFS Snapshots</b>.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> In December 2026, on test Macs with macOS 27.0.1, we added up the rows of Storage settings, put files of known sizes in different folders to see which row grows, and read the free space in three places at the same moment. Units and Finder copies were checked on macOS 15.8.3. What we couldn't test there, such as Photos, Mail, iCloud Drive and Music, comes from Apple's guide and the articles linked beside it, read on December 29, 2026. Our numbers come from a few test Macs, so yours will differ. How they're counted shouldn't. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See the folders behind the rows</b><p>Kipple goes by folders and files, not by rows, and says in plain words what each big one is and whether it can go. Its free number includes the space macOS promises to clear, as Finder's does, so use Disk Utility for the exact one. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/why-is-system-data-so-big-on-mac"><b>Why is System Data so big on my Mac?</b><span>What people found behind 100 to 700 GB of it, what isn't in there at all, and five places to look on your own Mac.</span></a>
+      <a class="gcard" href="/guides/why-is-documents-taking-up-so-much-space-mac"><b>Why is Documents taking up so much space on my Mac?</b><span>It isn't your Documents folder. We put files in a dozen places to see what the row counts, and what its own window keeps from you.</span></a>
+      <a class="gcard" href="/guides/mac-says-not-enough-disk-space-but-there-is"><b>Why does my Mac say there isn't enough disk space when there is?</b><span>Take the number your Mac shows apart into free now and only promised, then find the fix, from old snapshots to a USB stick in the wrong format.</span></a>
+      <a class="gcard" href="/guides/mac-storage-still-full-after-deleting-files"><b>Why is my Mac's storage still full after I deleted files?</b><span>Find your case in a short list, see which number in Disk Utility settles it, and how long to wait.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

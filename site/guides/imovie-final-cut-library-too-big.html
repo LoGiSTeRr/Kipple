@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-25">
-  <meta property="article:modified_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,11 +28,12 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is my iMovie or Final Cut library so big?","description":"It holds your videos, plus files the app can make again. What can go, where the button is, and why deleting an iMovie project frees almost nothing.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/imovie-final-cut-library-too-big.jpg","mainEntityOfPage":"https://kippleclean.app/guides/imovie-final-cut-library-too-big","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Why is my iMovie or Final Cut library so big?","description":"It holds your videos, plus files the app can make again. What can go, where the button is, and why deleting an iMovie project frees almost nothing.","datePublished":"2026-12-25","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/imovie-final-cut-library-too-big.jpg","mainEntityOfPage":"https://kippleclean.app/guides/imovie-final-cut-library-too-big","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Why is my iMovie or Final Cut library so big?","item":"https://kippleclean.app/guides/imovie-final-cut-library-too-big"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I delete the whole iMovie library?","acceptedAnswer":{"@type":"Answer","text":"Only if you want nothing from it. Your projects and the clips you imported are inside. First export the movies you want to keep with File › Share › File, and play them once. An exported movie is an ordinary video and doesn't need iMovie. The next time you open iMovie, it starts with an empty library."}},{"@type":"Question","name":"Does deleting render files harm my project?","acceptedAnswer":{"@type":"Answer","text":"No. Your clips and your edits stay as they are. Effects and titles may stutter until they're rendered again, and the next export can take longer. If an export is running, let it finish first."}}]}</script>
   <script src="/count.js" defer></script>
@@ -53,15 +54,15 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#apps">Apps, backups and cloud</a></p>
     <h1>Why is my <span class="ac">iMovie or Final Cut library</span> so big?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
   <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#inside">What's inside the library?</a><a href="#imovie">How do I make my iMovie library smaller?</a><a href="#final-cut">How do I make a Final Cut library smaller?</a><a href="#twice">Do I have every video twice?</a><a href="#move">How do I move the library to another disk?</a><a href="#look">Can I look inside without breaking it?</a><a href="#outside">What do they keep outside the library?</a><a href="#questions">Common questions</a></nav>
 
   <article class="gbody">
-    <div class="ganswer"><b>Short answer</b><p>Because your videos are inside it, not just your edits. iMovie and Final Cut usually copy clips into the library, then add files of their own, called render files. Final Cut can also add optimized and proxy copies. All of those extras can go, with a button inside the app, and can be made again. Your original clips can't. So never delete anything inside the library in Finder.</p></div>
-    <dl class="gfacts"><div><dt>Can always go</dt><dd>Render files. The app makes them again</dd></div><div><dt>Only in Final Cut</dt><dd>Optimized and proxy copies can go too</dd></div><div><dt>Must stay</dt><dd>Original media, which means your videos</dd></div><div><dt>The iMovie trap</dt><dd>Deleting a project or a clip doesn't help. <a href="#event">Deleting a whole event does</a></dd></div></dl>
+    <div class="ganswer"><b>Short answer</b><p>Because your videos are inside it, not just your edits. iMovie and Final Cut usually copy clips into the library, then add files of their own, called render files. Those can always go, with a button inside the app. Final Cut can also add optimized and proxy copies. They can go too, but only if you still have the original clips, because Final Cut makes them from those. Never delete anything inside the library in Finder.</p></div>
+    <dl class="gfacts"><div><dt>Can always go</dt><dd>Render files. The app makes them again</dd></div><div><dt>Only in Final Cut</dt><dd>Optimized and proxy copies can go too, if you still have the originals</dd></div><div><dt>Must stay</dt><dd>Original media, which means your videos</dd></div><div><dt>The iMovie trap</dt><dd>Deleting a project or a clip doesn't help. <a href="#event">Deleting a whole event does</a></dd></div></dl>
 
 <h2 id="inside">What's inside the library?</h2>
 <p>In Finder it looks like one file, usually in Movies. It's really a folder full of videos. Some are yours, and the app made the rest.</p>
@@ -98,7 +99,8 @@
 </ol>
 
 <h2 id="final-cut">How do I make a Final Cut library smaller?</h2>
-<p>First see what's big. Select the library in the sidebar and choose <b>File › Library Properties</b>. It <a href="https://support.apple.com/guide/final-cut-pro/set-storage-locations-ver7db6ffe77/mac">adds up your original, optimized and proxy media</a>. The size at <b>Cache</b> covers render and analysis files. Then:</p>
+<p>First see what's big. Select the library in the sidebar and choose <b>File › Library Properties</b>. It <a href="https://support.apple.com/guide/final-cut-pro/set-storage-locations-ver7db6ffe77/mac">adds up your original, optimized and proxy media</a>. The size at <b>Cache</b> covers render and analysis files.</p>
+<p class="gnote gwarn">Keep the optimized and proxy copies if someone gave you <a href="https://support.apple.com/guide/final-cut-pro/create-a-proxy-only-project-vere88b1ee9f/mac">a library with only proxies</a>, or if the disk with your originals is lost. Final Cut makes them from the originals.</p>
 <ol>
 <li>Choose <b>File › Delete Generated Library Files</b>.</li>
 <li>Tick <b>Delete Render Files</b>. Take all of them, or only the unused ones if you're still editing.</li>
@@ -106,7 +108,6 @@
 <li>Click <b>OK</b>.</li>
 </ol>
 <p>Render files come back when you work on the project again. Optimized and proxy media <a href="https://support.apple.com/en-us/119610">you'd have to make again yourself</a>.</p>
-<p class="gnote gwarn">For that, Final Cut needs the originals. If someone gave you <a href="https://support.apple.com/guide/final-cut-pro/create-a-proxy-only-project-vere88b1ee9f/mac">a library with only proxies</a>, or the disk with your originals is lost, keep the copies.</p>
 
 <h3 id="still">Is it still big?</h3>
 <ul>
@@ -152,7 +153,7 @@
 <li><b>Motion Templates</b>, in Movies. Titles and effects your projects may use. Leave it.</li>
 <li><b>The hidden caches.</b> Other guides mention <code>~/<wbr>Library/<wbr>Caches/<wbr>com.<wbr>apple.<wbr>FinalCut</code> and iMovie's folder in Containers. We found nobody who measured anything big there, so skip them. And <a href="/guides/is-it-safe-to-delete-containers-folder-mac">don't delete a container by hand</a>.</li>
 </ul>
-<p>Did you delete a lot and your Mac is still full? Empty the Trash, then see <a href="/guides/mac-storage-still-full-after-deleting-files#snapshots">what else can hold on to the space</a>. If the library wasn't the big one after all, here's <a href="/guides/mac-storage-full-but-cant-find-files">how to find what is</a>. If you also edit in Resolve or Premiere, clear <a href="/guides/davinci-resolve-cache-mac">Resolve's cache</a> and <a href="/guides/is-adobe-media-cache-safe-to-delete">Adobe's</a> too. And if you have dozens of libraries, <a href="/guides/best-mac-cleaner-for-video-editors#tools">four small apps go through all of them at once</a>.</p>
+<p>Did you delete a lot and your Mac is still full? Empty the Trash, then see <a href="/guides/mac-storage-still-full-after-deleting-files#snapshots">what else can hold on to the space</a>. If the library wasn't the big one after all, here's <a href="/guides/mac-storage-full-but-cant-find-files">how to find what is</a>. If you also edit in Resolve or Premiere, clear <a href="/guides/davinci-resolve-cache-mac">Resolve's cache</a> and <a href="/guides/is-adobe-media-cache-safe-to-delete">Adobe's</a> too. CapCut has <a href="/guides/capcut-taking-up-space-mac#clear">four caches, on two tabs of its settings</a>. And if you have dozens of libraries, <a href="/guides/best-mac-cleaner-for-video-editors#tools">four small apps go through all of them at once</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">

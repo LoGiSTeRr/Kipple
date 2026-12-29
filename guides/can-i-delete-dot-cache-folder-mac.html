@@ -7,8 +7,8 @@
   "pillar": false,
   "order": 9,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
-  "answer": "Not the whole folder in one go. Many tools share <code>~/.cache</code>, and most of what they keep there is downloads they can fetch again. A few keep more: LM Studio can have all your chats in it if you've used it since before 2025, and Hugging Face has your sign-in. So open the folder, see which folder inside is big, and clear only that one, with the tool's own command if it has one.",
+  "updated": "2026-12-29",
+  "answer": "Not the whole folder in one go. Many tools share <code>~/.cache</code>, and most of what they keep there is downloads they can fetch again. So open it, see which folder inside is big, and clear only that one, with the tool's own command if it has one. Two hold more than downloads: LM Studio can have all your chats in it if you've used it since before 2025, and Hugging Face has your sign-in. In those, take only the models.",
   "facts": [
     ["Where it is", "<code>~/.cache</code>, hidden in your home folder"],
     ["Made by", "Tools somebody installed. A brand-new Mac account has none"],
@@ -17,7 +17,7 @@
   ],
   "card": "It's shared by many tools. A list of the folders inside: what each one is, what comes back, and the ones that hold more than a cache.",
   "faq": [
-    { "q": "I already deleted .cache. What now?", "a": "Don't empty the Trash yet. Open it, and press <kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd> if you don't see the folder. Select it and choose <a href=\"https://support.apple.com/guide/mac-help/mchlp1093/mac\"><b>File › Put Back</b></a>. If the Trash is empty, use your tools as usual while you're online: most of them download what they need. For LM Studio's chats, look in your backup." },
+    { "q": "I already deleted .cache. What now?", "a": "Don't empty the Trash yet. Open it, and press <kbd>Command</kbd> <kbd>Shift</kbd> <kbd>.</kbd> if you don't see the folder. Quit your tools. If there's already a new <code>.cache</code> in your home folder, move that one to your desktop. Then select the old one in the Trash and choose <a href=\"https://support.apple.com/guide/mac-help/mchlp1093/mac\"><b>File › Put Back</b></a>. If the Trash is empty, use your tools as usual while you're online: most of them download what they need. For LM Studio's chats, look in your backup." },
     { "q": "Why does .cache keep coming back?", "a": "Because you still use a tool that keeps its downloads there. It makes the folder again the next time it runs. Nothing is wrong." },
     { "q": "Why is LibreOfficeDev in my Open With menu?", "a": "It's most likely in <code>.cache/codex-runtimes</code>. OpenAI's app keeps a copy of LibreOffice there, and <a href=\"https://github.com/openai/codex/issues/42359\">macOS lists it like any other app</a>. You didn't install it by mistake." }
   ],

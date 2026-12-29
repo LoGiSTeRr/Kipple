@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Check Storage on a Mac, and Which Number to Trust</title>
+  <meta name="description" content="Four places show how much space is left, and they don't say the same. Which one is quick, which one is exact, and which one shows what fills the disk.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/how-to-check-storage-on-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="How to Check Storage on a Mac, and Which Number to Trust">
+  <meta property="og:description" content="Four places show how much space is left, and they don't say the same. Which one is quick, which one is exact, and which one shows what fills the disk.">
+  <meta property="og:url" content="https://kippleclean.app/guides/how-to-check-storage-on-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/how-to-check-storage-on-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I check the storage on my Mac?","description":"Four places show how much space is left, and they don't say the same. Which one is quick, which one is exact, and which one shows what fills the disk.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/how-to-check-storage-on-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/how-to-check-storage-on-mac","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I check the storage on my Mac?","item":"https://kippleclean.app/guides/how-to-check-storage-on-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What's the difference between storage and memory?","acceptedAnswer":{"@type":"Answer","text":"Storage is the disk. Your files, photos and apps are on it, and they stay there when the Mac is off. Memory is what open apps work with, and it's empty after a restart. If a Mac has 8 or 16 GB of something, that's memory. The larger number, from 256 GB up, is storage. Deleting files frees storage, not memory."}},{"@type":"Question","name":"How do I check my iCloud storage on a Mac?","acceptedAnswer":{"@type":"Answer","text":"That's a different space, on Apple's servers. Open System Settings, click your name at the top, then iCloud. A full iCloud doesn't fill your Mac, and a full Mac doesn't fill iCloud. Here's when iCloud files take space on both."}},{"@type":"Question","name":"How do I check the space on an external drive?","acceptedAnswer":{"@type":"Answer","text":"Click the drive in the sidebar of a Finder window. With the status bar on, the number at the bottom is now the space on that drive. Or select the drive and choose File › Get Info."}}]}</script>
+  <script src="/copy.js" defer></script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
+    <h1>How do I check the <span class="ac">storage on my Mac?</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#ways">Where can I see it, and what does each place show?</a><a href="#settings">How do I read the Storage page?</a><a href="#quick">How do I see it without opening Settings?</a><a href="#exact">Which number is the right one?</a><a href="#enough">Is what I have left enough?</a><a href="#what">How do I find out what fills it?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Choose Apple menu › System Settings › General › Storage. The bar at the top shows how much is used and how much is free, and the rows below it show what takes the space. The first time, give it a few minutes to count. If you only want the number, choose View › Show Status Bar in Finder: from then on every window shows it at the bottom. For the exact free space, open Disk Utility.</p></div>
+    <dl class="gfacts"><div><dt>What fills it</dt><dd><b>System Settings › General › Storage</b></dd></div><div><dt>Quickest</dt><dd>Finder, <b>View › Show Status Bar</b></dd></div><div><dt>Exact</dt><dd>Disk Utility, the number next to <b>Free</b></dd></div><div><dt>Enough?</dt><dd><a href="/guides/how-much-free-space-should-a-mac-have">50 GB free is comfortable</a></dd></div></dl>
+
+<h2 id="ways">Where can I see it, and what does each place show?</h2>
+<p>There are four places. One tells you what fills the disk, the others only how full it is:</p>
+<div class="gtable"><table>
+<thead><tr><th>Where</th><th>How long it takes</th><th>Good for</th></tr></thead>
+<tbody>
+<tr><th data-th="Where">System Settings › General › Storage</th><td data-th="How long it takes">One to four minutes, until all rows have a number</td><td data-th="Good for">Seeing what takes the space</td></tr>
+<tr><th data-th="Where">The bottom of any Finder window</th><td data-th="How long it takes">At once</td><td data-th="Good for">Keeping an eye on it every day</td></tr>
+<tr><th data-th="Where">Disk Utility</th><td data-th="How long it takes">A few seconds</td><td data-th="Good for">The exact number, before an update or a big download</td></tr>
+<tr><th data-th="Where">Terminal</th><td data-th="How long it takes">A second</td><td data-th="Good for">Copying the number into a message, or checking a Mac from afar</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="settings">How do I read the Storage page?</h2>
+<p>From the bar down. The bar is your whole disk. Each color is a kind of file, and the lightest part at the right end, with a number in it, is what's free.</p>
+<figure><img src="/assets/guides/storage-settings-macos-27.webp" alt="The Storage page in System Settings: a colored bar with 167.02 of 203.49 GB used and 36.47 GB free, three recommendations, and rows for Applications, Developer and Documents with their sizes" width="722" height="798" loading="lazy"><figcaption>Our test Mac with macOS 27.0.1. It has 36.47 GB left of 203.49.</figcaption></figure>
+<p>Under the recommendations, each row has a size. Click the ⓘ at the end of a row to see what's in it. Two rows have none: <b>System Data</b> and <b>Other Users &amp; Shared</b>. Apple says <a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">you can only look at their size</a>.</p>
+<p>Wait before you believe a number. As long as a row is still counting, the others can change too. On our test Mac the page needed more than four minutes the first time, and 19 to 74 seconds after that.</p>
+<p>Is your Mac older, with macOS 12 or earlier? Then choose <a href="https://support.apple.com/en-us/102624"><b>Apple menu › About This Mac</b> and click <b>Storage</b></a>.</p>
+
+<h2 id="quick">How do I see it without opening Settings?</h2>
+<p>Turn on a line in Finder once, and it stays:</p>
+<ol>
+<li>Open any Finder window.</li>
+<li>Choose <b>View › Show Status Bar</b>.</li>
+<li>Look at the bottom of the window. It says how many items are in the folder, and how much space is available on the disk.</li>
+</ol>
+<p>That's the best habit of all, because macOS itself <a href="/guides/how-much-free-space-should-a-mac-have">only warns you when almost nothing is left</a>.</p>
+
+<h2 id="exact">Which number is the right one?</h2>
+<p>The one in Disk Utility. Open it with Spotlight, choose <b>View › Show All Devices</b>, click the line that starts with <b>Container</b>, and read what it says next to <b>Free</b>.</p>
+<p>Finder and Storage settings can show a little more, because they may count space that macOS promises to clear if it's needed. Which of them does it isn't always the same. On December 24, our test Mac had 45.1 GB in Disk Utility, 45.2 in Storage settings and 46.9 in Finder. On the next one, five days later, it was 45.4 in both Disk Utility and Finder, and 47.3 in Storage settings. A difference like that is normal. If yours is tens of gigabytes, here's <a href="/guides/mac-says-not-enough-disk-space-but-there-is">why an app may say there's no space although Finder shows plenty</a>.</p>
+<p>If you like Terminal, this prints the exact number, too:</p>
+<pre><code>diskutil info / | grep "Free Space"</code></pre>
+
+<h2 id="enough">Is what I have left enough?</h2>
+<p>With 50 GB free, yes. Between 10 and 30, make room soon, because an update of macOS may not fit. Below 10, do it today. On a small disk that's hard to keep up, so here's <a href="/guides/is-256gb-enough-for-a-mac">how to live with 256 GB</a>. That's the short version, and here's <a href="/guides/how-much-free-space-should-a-mac-have">the long one, with the reasons</a>.</p>
+
+<h2 id="what">How do I find out what fills it?</h2>
+<p>Start with the longest row on the Storage page. If it's Applications or Photos, you know where to go. If it's Documents, the name is misleading: <a href="/guides/why-is-documents-taking-up-so-much-space-mac">that row counts most of your home folder</a>. And if it's System Data, <a href="/guides/why-is-system-data-so-big-on-mac">these are the usual suspects</a>.</p>
+<p>The rows are Apple's way of sorting, though, and they hide the folders behind them. To see real folders with their sizes, <a href="/guides/mac-storage-full-but-cant-find-files#home">one Finder window is enough</a>. An app is quicker. Kipple, which we make, lists the biggest things with an explanation of each, and looking is free.</p>
+<p>Purgeable, container, snapshot: if a word on these screens stops you, <a href="/mac-storage-terms">here they all are in plain English</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>What's the difference between storage and memory?</summary><p>Storage is the disk. Your files, photos and apps are on it, and they stay there when the Mac is off. Memory is what open apps work with, and it's empty after a restart. If a Mac has 8 or 16 GB of something, that's memory. The larger number, from 256 GB up, is storage. Deleting files frees storage, not memory.</p></details>
+      <details><summary>How do I check my iCloud storage on a Mac?</summary><p>That's a different space, on Apple's servers. Open <b>System Settings</b>, click your name at the top, then <b>iCloud</b>. A full iCloud doesn't fill your Mac, and a full Mac doesn't fill iCloud. Here's <a href="/guides/does-icloud-drive-take-up-space-on-mac">when iCloud files take space on both</a>.</p></details>
+      <details><summary>How do I check the space on an external drive?</summary><p>Click the drive in the sidebar of a Finder window. With the status bar on, the number at the bottom is now the space on that drive. Or select the drive and choose <b>File › Get Info</b>.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we read Apple's pages about storage for macOS 27. The picture and the waiting times come from our test Mac with macOS 27.0.1, from December 24. The free space was read in all three places at the same moment, on December 24 and, on a second Mac like it, on December 29. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Know the number, but not the reason?</b><p>Kipple shows what fills your Mac, biggest first, in plain words, with what happens if you delete it. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/how-much-free-space-should-a-mac-have"><b>How much free space should a Mac have?</b><span>One number for every disk size, what the room is used for, and why the 10 and 20 percent rules don't fit a Mac of today.</span></a>
+      <a class="gcard" href="/guides/mac-storage-numbers-dont-add-up"><b>Why don't the numbers in my Mac's Storage settings add up?</b><span>We added up every row in Storage settings and compared three kinds of free space at the same moment. What each number counts, and which one to trust.</span></a>
+      <a class="gcard" href="/guides/mac-storage-full-but-cant-find-files"><b>Why is my Mac's storage full when I can't find the files?</b><span>What each row in Storage settings really counts, one Finder window that shows hidden folders with sizes, and which app hides its files where.</span></a>
+      <a class="gcard" href="/guides/does-mac-have-disk-cleanup"><b>Does a Mac have a Disk Cleanup like Windows?</b><span>Where Recycle Bin, temporary files, Windows.old, Storage Sense and defragmenting went, and a five-minute cleanup with what your Mac already has.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

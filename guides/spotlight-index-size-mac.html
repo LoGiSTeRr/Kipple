@@ -1,0 +1,125 @@
+<!--
+{
+  "title": "Spotlight Index Size on Mac: What's Normal, What's Broken",
+  "h1": "Is <span class=\"ac\">Spotlight's index</span> filling up my Mac?",
+  "description": "Usually not: ours was 1.58 GB for 295 GB of files. But a second index, in CoreSpotlight, can run past 100 GB. How to measure both and rebuild safely.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 20,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Usually not. On our test Mac, Spotlight's main index took 1.58 GB for a disk with 295 GB on it. When Spotlight does fill a Mac, it's mostly a second index that has run away: CoreSpotlight, in the Metadata folder of your Library. People have found 96 GB, 150 GB and even 580 GB there. You can measure that one in Finder. You rebuild the main index in System Settings, not by deleting its folder.",
+  "facts": [
+    ["Normal, main index", "1.58 GB for 295 GB of files, on our test Mac"],
+    ["The one that runs away", "<code>~/Library/Metadata/CoreSpotlight</code>"],
+    ["Largest one reported", "580 GB, on an Intel iMac with macOS 15"],
+    ["After an update", "Let it finish first. Apple says hours or even days"]
+  ],
+  "card": "Your Mac has two Spotlight indexes. One is small and hidden, the other can run past 100 GB. How to measure each, and what to do when one is broken.",
+  "faq": [
+    { "q": "Can I turn Spotlight off to save space?", "a": "It isn't worth it. The index was about half a percent of what it covers on our test Mac, and with indexing off <a href=\"https://mintstorage.app/build-journey/system-data-after-macos-27-spotlight-index/\">search finds none of your files or installed apps</a>. Apple also warns that a Mac whose whole internal disk is excluded <a href=\"https://support.apple.com/guide/mac-help/prevent-spotlight-searches-in-files-mchl1bb43b84/mac\">no longer tells you about software updates</a>. Exclude one folder instead." },
+    { "q": "Does rebuilding the index delete my files?", "a": "No. An index is a list made from your files, so macOS can always make it again. Until it's done, search finds less than usual. Apple says indexing <a href=\"https://support.apple.com/en-us/102321\">can take hours or even days</a>, and goes faster when the Mac is plugged in, online and not in use." },
+    { "q": "What is SpotlightKnowledgeEvents?", "a": "A folder of working files for the second index. In macOS 15 it sat in <code>~/Library/Metadata</code>, and <a href=\"https://darthnull.org/spotlight-update-15.4.1/\">since macOS 15.4 it's inside CoreSpotlight</a>. When somebody opened the big files, most of them <a href=\"https://darthnull.org/disk-space-woes/\">held text from emails</a>. Your emails themselves are somewhere else, in Mail's own folder." }
+  ],
+  "related": ["why-is-system-data-so-big-on-mac", "what-is-mediaanalysisd-mac", "what-can-i-delete-from-mac-library-folder", "mac-says-not-enough-disk-space-but-there-is"],
+  "checked": "We measured the main index on test Macs with macOS 15.8.3 and 26.7.3, and the size of the Metadata folder on those and on macOS 27.0.1, in December 2026. They're nearly new accounts, so a Mac in daily use will have more. The runaway index never showed up on them: every case here is somebody's report about their own Mac, linked beside it, and some of those people make Mac apps for storage themselves. We read all of them on December 29, 2026. The steps to rebuild are Apple's. We didn't delete either index ourselves.",
+  "cta": { "h": "Not Spotlight? See what it is", "p": "Kipple shows what fills your Mac, biggest first, and says what each thing is and whether it can go. macOS keeps the main Spotlight index private, so Kipple can't show its size and doesn't clean it. It finds the rest. Looking is free." }
+}
+-->
+<h2 id="two">Why does a Mac have two Spotlight indexes?</h2>
+<p>Because it searches two kinds of things. One index covers the files on a disk. The other covers what's inside your apps, such as mail, messages and notes. <a href="https://eclecticlight.co/2026/07/04/spotlight-and-core-spotlight-are-different/">They're separate systems</a>, and rebuilding one does nothing for the other. So if CoreSpotlight is the big one, a rebuild of the main index won't give you your space back.</p>
+<div class="gtable"><table>
+<thead><tr><th></th><th>Main index</th><th>Core Spotlight</th></tr></thead>
+<tbody>
+<tr><th>Where</th><td><code>.Spotlight-V100</code>, hidden, at the top of every indexed disk</td><td><code>~/Library/Metadata/CoreSpotlight</code>, one for each account</td></tr>
+<tr><th>Our test Macs</th><td>1.58 GB for 295 GB of files (macOS 15.8.3), 1.28 GB (macOS 26.7.3)</td><td>0.2 to 0.4 GB for the whole <code>Metadata</code> folder, on new accounts</td></tr>
+<tr><th>Other Macs that worked fine</th><td><a href="https://eclecticlight.co/2025/07/30/a-deeper-dive-into-spotlight-indexes/">1.7 to 5.4 GB</a></td><td><a href="https://pangalin.com/help/corespotlight-metadata-mac/">2.8 GB</a></td></tr>
+<tr><th>Largest reported</th><td><a href="https://www.blopig.com/blog/2026/01/finding-250gb-of-missing-storage-on-my-mac-a-warning-for-large-dataset-users/">233 GB</a></td><td><a href="https://web.archive.org/web/20261116214802/https://discussions.apple.com/thread/255903107?page=1">580 GB</a></td></tr>
+<tr><th>Can you see it?</th><td>Only in Terminal</td><td>In Finder</td></tr>
+<tr><th>What to do if it's broken</th><td><a href="#rebuild">Rebuild it in System Settings</a></td><td><a href="#core">Clear the stuck part</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="hidden">Why don't Finder and Storage settings show it?</h2>
+<p>Finder leaves the main index out, <a href="https://eclecticlight.co/2025/07/30/a-deeper-dive-into-spotlight-indexes/">even when you make hidden files visible</a>, because the folder sits on a part of the disk that Finder blends into another. macOS also blocks other apps from reading it, so a storage app may show it only as hidden space.</p>
+<p>In <b>System Settings › General › Storage</b>, <a href="https://github.com/1architect/macspace-releases/blob/main/Docs/Research.md">both indexes count as System Data</a>. That row is a remainder and has no list you could open. If it's the row that worries you, <a href="/guides/why-is-system-data-so-big-on-mac">go through the usual reasons for a big System Data</a> before you blame Spotlight.</p>
+
+<h2 id="see">How do you see how big it is?</h2>
+<p><b>Core Spotlight first,</b> because it's easy and it's the one that runs away:</p>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>~/Library/Metadata</code></li>
+<li>Select <code>CoreSpotlight</code> and choose <b>File › Get Info</b>. The size can take a minute.</li>
+<li>If you also see a <code>SpotlightKnowledgeEvents</code> folder there, check that one too.</li>
+</ol>
+<p><b>The main index</b> needs Terminal. This command only adds up sizes and changes nothing:</p>
+<ol>
+<li>Go to <b>System Settings › Privacy &amp; Security › Full Disk Access</b> and turn on Terminal. Without that, <a href="https://eclecticlight.co/2025/07/30/a-deeper-dive-into-spotlight-indexes/">even an administrator gets "Operation not permitted"</a>.</li>
+<li>Open Terminal and enter this. It asks for your Mac's password, and nothing appears while you type it.
+<pre><code>sudo du -sh /System/Volumes/Data/.Spotlight-V100</code></pre></li>
+<li>Turn Full Disk Access for Terminal off again.</li>
+</ol>
+
+<h2 id="broken">How do you tell normal from broken?</h2>
+<p>By measuring twice, not once. A healthy index can swell and shrink again: one person had 2.8 GB twelve hours after moving to macOS 26, and <a href="https://eclecticlight.co/2025/07/30/a-deeper-dive-into-spotlight-indexes/">1.9 GB a few hours later</a>. Apple gives no limit, so the lines below are our own reading of the reports.</p>
+<div class="gtable"><table>
+<thead><tr><th>What you see</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><th>A few gigabytes, and search works</th><td><span class="v v-safe">Normal</span> Leave it. Your space went somewhere else</td></tr>
+<tr><th>It grows in the first days after an update, a new Mac or a big copy</th><td><span class="v v-care">Wait</span> Keep the Mac plugged in and online. Press <kbd>Command</kbd> <kbd>Space</kbd>: a bar at the top shows that indexing is under way</td></tr>
+<tr><th>Over 10 GB, and bigger again when you look a few days later</th><td><span class="v v-keep">Broken</span> Fix the index that's growing</td></tr>
+<tr><th>Tens of gigabytes, more than a week after the last update</th><td><span class="v v-keep">Broken</span> The same</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="versions">Which versions of macOS have the problem?</h2>
+<p>The runaway index was reported on macOS 15, 26 and 27. In the reports we read, Intel Macs with macOS 15 had it worst. Each line is one person's Mac, not an average.</p>
+<div class="gtable"><table>
+<thead><tr><th>macOS</th><th>What was found in <code>~/Library/Metadata</code></th></tr></thead>
+<tbody>
+<tr><th>15.2 and 15.3</th><td><a href="https://web.archive.org/web/20261116214802/https://discussions.apple.com/thread/255903107?page=1">150 GB on a 2018 Mac mini</a>. In the same discussion, somebody had 550 and 580 GB on two Intel iMacs, but 8 and 42 GB on two Macs with Apple chips</td></tr>
+<tr><th>15.4.1</th><td>The update emptied the folder on an Intel Mac mini. <a href="https://darthnull.org/spotlight-update-15.4.1/">Five hours later it had almost 5 GB again</a></td></tr>
+<tr><th>26.5</th><td><a href="https://web.archive.org/web/20261113191414/https://discussions.apple.com/thread/256321674">96.4 GB on a 24-inch iMac</a>, in July 2026</td></tr>
+<tr><th>27.0.1, our test Mac</th><td>207 MB for the whole folder, on a new account</td></tr>
+<tr><th>27.2</th><td><a href="https://pangalin.com/help/corespotlight-metadata-mac/">From 2 to 106 GB in under two weeks</a>. 98 GB of it were working files that macOS never cleared. The index beside them was 2.8 GB</td></tr>
+</tbody>
+</table></div>
+<p>So macOS 27 hasn't ended it everywhere. Apple's <a href="https://support.apple.com/en-us/127257">list of what's new in macOS 27</a> doesn't mention a fix, and we found no statement from Apple about the growth.</p>
+
+<h2 id="rebuild">How do you rebuild the main index safely?</h2>
+<p>In System Settings, with <a href="https://support.apple.com/en-us/102321">Apple's own method</a>. You tell Spotlight to ignore the disk, then to stop ignoring it, and it starts over.</p>
+<p class="gnote gwarn"><b>Don't stop halfway.</b> If your disk stays in that list, search finds nothing on it, and your Mac <a href="https://support.apple.com/guide/mac-help/prevent-spotlight-searches-in-files-mchl1bb43b84/mac">stops telling you about software updates</a>. Step 4 takes it out again.</p>
+<ol>
+<li>Open <b>System Settings › Spotlight</b>. On some versions it's called <b>Siri &amp; Spotlight</b>.</li>
+<li>Scroll down and click <b>Search Privacy</b> or <b>Spotlight Privacy</b>.</li>
+<li>Click the plus button and choose your disk, usually Macintosh HD. Wait about half a minute.</li>
+<li>Select the disk in the list and click the minus button to take it out.</li>
+<li>Click <b>Done</b> and quit System Settings.</li>
+</ol>
+<p>A new index won't be smaller if the old one was healthy. And in the reports of a truly huge one, the cause was on the disk: <b>folders with an enormous number of files.</b> A researcher whose index had reached 233 GB suspected <a href="https://www.blopig.com/blog/2026/01/finding-250gb-of-missing-storage-on-my-mac-a-warning-for-large-dataset-users/">hundreds of thousands of folders of data</a>. After the update to macOS 27, another Mac's index grew by tens of gigabytes in two days, and <a href="https://mintstorage.app/build-journey/system-data-after-macos-27-spotlight-index/">more than half of what it listed came from two folders of datasets</a>. If you have folders like that, or code projects with millions of files, add only those to the list, and leave them in it.</p>
+
+<h2 id="core">What helps when CoreSpotlight has run away?</h2>
+<p>Clear what's stuck, then stop what feeds it. Do this only if the folder has tens of gigabytes, and make a Time Machine backup first.</p>
+<ol>
+<li><b>Update macOS</b> and wait a day. On one Mac an update emptied the folder, even if only for a few hours.</li>
+<li><b>Close your Pages documents.</b> Long ones in iCloud Drive get indexed again each time they're saved. For one writer, <a href="https://sixcolors.com/post/2026/06/spotlight-and-icloud-drive-headbang-in-the-cpu-mosh-pit/">moving the document to a folder outside iCloud</a> ended it and gave the space back. The document is then only on this Mac, and gone from your iPhone and iPad.</li>
+<li><b>Find the part that's big.</b> Open <code>CoreSpotlight</code> in Finder, choose <b>View › as List</b>, then <b>View › Show View Options</b>, and turn on <b>Calculate all sizes</b>. In the reports it was <code>SpotlightKnowledgeEvents</code> on macOS 15, and <code>DocumentProcessing</code> on macOS 27.</li>
+<li><b>Move only that folder to the Trash,</b> and restart. Check that Spotlight and Mail still find things, then empty the Trash. Only then is the space free.</li>
+<li><b>Look again after a week.</b></li>
+</ol>
+<p>Your mail, messages and documents aren't in there, only notes about them. Search may find less for a while. Somebody who did this several times on two Macs <a href="https://web.archive.org/web/20261116214802/https://discussions.apple.com/thread/255903107?page=1">had no search for 15 to 20 minutes</a>, and nothing worse. An editor at Macworld <a href="https://www.macworld.com/article/3193334/system-freezes-plagued-my-mac-for-months-a-simple-fix-finally-solved-it.html">removed the whole CoreSpotlight folder</a>, and two weeks later the freezes on that Mac hadn't come back. But for others <a href="https://web.archive.org/web/20261116214917/https://discussions.apple.com/thread/255903107?page=3">it filled up again within days</a>.</p>
+<p>If that happens to you, take away its food. One person with almost 20 GB of mail cleared the folder, turned off Mail and Messages in the Spotlight settings and added <code>Library/Mail</code> to Search Privacy. In the days after, <a href="https://web.archive.org/web/20261116214802/https://discussions.apple.com/thread/255903107?page=1">it stayed under 1 GB</a>. The price is that Spotlight no longer finds your mail. Tell Apple as well, with the Feedback Assistant app on your Mac: only an update can really fix this.</p>
+
+<h2 id="dont">What shouldn't you delete by hand?</h2>
+<ul>
+<li><b>The <code>.Spotlight-V100</code> folder on your Mac's own disk.</b> You'll find advice to start in Recovery and remove it with a Terminal command. That did free <a href="https://dev.to/vvo/how-to-avoid-spotlight-using-hundreds-of-gbs-and-rebuild-its-index-4kki">hundreds of gigabytes on one Mac</a> after everything else had failed. But a typing mistake there can take your files with it, with no Trash to get them back from. Rebuild first, and leave Recovery for when that doesn't work and someone who knows it can help.</li>
+<li><b>Single files inside <code>.Spotlight-V100</code>.</b> The Eclectic Light Company, which has studied these indexes for years, <a href="https://eclecticlight.co/2024/11/19/when-and-how-to-rebuild-spotlight-indexes/">advises against changing anything in there</a>.</li>
+<li><b>The rest of <code>~/Library</code>.</b> Some folders in there are your data. <a href="/guides/what-can-i-delete-from-mac-library-folder">This table goes through them one by one</a>.</li>
+</ul>
+
+<h2 id="usb">Why is .Spotlight-V100 on my USB stick?</h2>
+<p>Because your Mac indexes sticks and external drives too, and keeps each index on the drive it belongs to. You notice it when you plug the stick into a Windows PC, a TV or a car. It's harmless. On a stick with six songs, somebody measured <a href="https://flaviocopes.com/apps/tutorials/hidden-folders-usb-drive-mac/">less than 1 MB</a>. On a 250 GB drive it was <a href="https://web.archive.org/web/20261116075505/https://discussions.apple.com/thread/256218179">almost 600 MB</a>.</p>
+<p>You can delete it there, but it comes back as long as Spotlight indexes the stick. To stop that, add the stick in <b>Search Privacy</b>, as in the steps above, and leave it in the list. That doesn't work for a backup disk: <a href="https://support.apple.com/guide/mac-help/prevent-spotlight-searches-in-files-mchl1bb43b84/mac">Time Machine disks are always indexed</a>. Skip the old trick with an empty file named <code>.metadata_never_index</code>: for one person <a href="https://web.archive.org/web/20261116075505/https://discussions.apple.com/thread/256218179">it didn't stop anything</a>. Other names you don't know on a drive are in <a href="/guides/what-is-this-folder-on-my-mac">our list of mystery folders</a>.</p>
+
+<h2 id="else">What if both indexes are small?</h2>
+<p>Then Spotlight isn't your problem, and rebuilding it won't free anything. A neighbor of it might be: <a href="/guides/what-is-mediaanalysisd-mac">the cache of mediaanalysisd, which reads your pictures</a>, has the same habit of filling a disk. If your Mac shows free space and still says it's full, read <a href="/guides/mac-says-not-enough-disk-space-but-there-is">why both can be true at once</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, can tell you for free what else is big. It can't look into the main index: macOS doesn't let it, so Kipple says that and shows you Apple's steps instead of a made-up number.</p>

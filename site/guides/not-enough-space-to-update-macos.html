@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-25">
-  <meta property="article:modified_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,11 +28,12 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I update macOS when there isn't enough space?","description":"How much space macOS 27 needs, the 3 GB update that's easy to miss below the big one, and the quickest ways to make 20 GB of room.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/not-enough-space-to-update-macos.jpg","mainEntityOfPage":"https://kippleclean.app/guides/not-enough-space-to-update-macos","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I update macOS when there isn't enough space?","description":"How much space macOS 27 needs, the 3 GB update that's easy to miss below the big one, and the quickest ways to make 20 GB of room.","datePublished":"2026-12-25","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/not-enough-space-to-update-macos.jpg","mainEntityOfPage":"https://kippleclean.app/guides/not-enough-space-to-update-macos","articleSection":"System Data and storage","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I update macOS when there isn't enough space?","item":"https://kippleclean.app/guides/not-enough-space-to-update-macos"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does more iCloud storage help?","acceptedAnswer":{"@type":"Answer","text":"Not by itself. An iCloud plan adds space at Apple, not on your Mac. It helps only if you then remove the downloads of files that are in iCloud anyway."}},{"@type":"Question","name":"Can I choose an external disk for the download?","acceptedAnswer":{"@type":"Answer","text":"Not in Software Update. We found no setting for it on our test Mac with macOS 26, and Apple's pages don't mention one. Only an installer on a USB stick keeps part of it off your disk."}},{"@type":"Question","name":"Is it bad to skip macOS 27 for now?","acceptedAnswer":{"@type":"Answer","text":"No, as long as you take the security updates for the macOS you have. In December 2026, macOS 26, 15 and 14 all got one. If yours is older than that, make the room and move up."}}]}</script>
   <script src="/count.js" defer></script>
@@ -53,7 +54,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
     <h1>How do I update macOS when there <span class="ac">isn't enough space</span>?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -125,7 +126,7 @@
 <ul>
 <li><b>Don't start with barely enough.</b> When updates go wrong, it's <a href="https://eclecticlight.co/2026/09/10/prepare-to-update-or-upgrade-macos/">mostly on Macs with little free space</a>. Get a few gigabytes more than you need, and make a backup first.</li>
 <li><b>Don't look for a way around the check.</b> In early 2021, the installer of macOS Big Sur started without checking the space. That <a href="https://www.macrumors.com/2021/02/15/macos-big-sur-11-2-1-revised/">could cost people their data</a>.</li>
-<li><b>Don't fight with a folder called macOS Install Data.</b> It belongs to an update that's getting ready or was broken off, and macOS may refuse to delete it, even if you're an administrator. Some tips have you switch off a protection of the whole Mac to get rid of it. It isn't worth it.</li>
+<li><b>Don't fight with a folder called macOS Install Data.</b> It belongs to an update that's getting ready or was broken off, and macOS may refuse to delete it, even if you're an administrator. Some tips have you switch off a protection of the whole Mac to get rid of it. It isn't worth it. Here's <a href="/guides/can-i-delete-macos-install-data">how to empty it without that</a>.</li>
 <li><b>Don't clean your whole Library folder for this.</b> Most caches come back, and one wrong folder costs you more than an update. If you want to look there, <a href="/guides/what-can-i-delete-from-mac-library-folder">check each folder first</a>.</li>
 </ul>
 
@@ -135,7 +136,7 @@
 <p>You may also read that you should erase the Mac, install the new macOS and bring your files back from a backup. That works only if something other than your files fills the disk. If it's your files, they'll fill it again. Moving some of them out for good is the better plan.</p>
 
 <h2 id="after">Does the space come back after the update?</h2>
-<p>Most of it does. The download is deleted, and the old macOS is replaced by the new one. Give it a day or two before you judge: the update to 27.2 <a href="https://eclecticlight.co/2026/10/26/apple-has-just-released-updates-to-golden-gate-27-2-26-7-2-and-15-8-2/">could leave a snapshot of about 30 GB</a> that goes by itself.</p>
+<p>Most of it does. The download is deleted, and the old macOS is replaced by the new one. Give it some days before you judge. After macOS 27, <a href="/guides/macos-27-system-data-huge#macs">most owners who kept track waited two to seven</a>. The update to 27.2 <a href="https://eclecticlight.co/2026/10/26/apple-has-just-released-updates-to-golden-gate-27-2-26-7-2-and-15-8-2/">could leave a snapshot of about 30 GB</a> that goes by itself.</p>
 <p>There's one lasting change if you come from macOS 26. macOS 27 downloads Apple's AI models on Macs that support them, and you can't switch that off. Apple says <a href="https://support.apple.com/en-us/121115">up to 14 GB</a>, and some owners saw more. Here's <a href="/guides/apple-intelligence-storage-macos-27">what you can do about it</a>. On a small disk, that alone can be a reason to stay on macOS 26 for now.</p>
 <p>And so that the next update just goes in, <a href="/guides/how-much-free-space-should-a-mac-have">keep about 50 GB free</a>. Kipple, a Mac app that shows what fills your disk and explains it, can help you find them: old installers, snapshots, backups and caches, each with its size and what you'd lose. Every step on this page also works without it.</p>
 

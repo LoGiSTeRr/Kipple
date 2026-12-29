@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,11 +28,12 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I get back the space Apple Intelligence takes on macOS 27?","description":"macOS 27 has no switch that removes Apple Intelligence. What still frees some of its space, what each workaround risks, and how much you can expect back.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/apple-intelligence-storage-macos-27.jpg","mainEntityOfPage":"https://kippleclean.app/guides/apple-intelligence-storage-macos-27","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I get back the space Apple Intelligence takes on macOS 27?","description":"macOS 27 has no switch that removes Apple Intelligence. What still frees some of its space, what each workaround risks, and how much you can expect back.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/apple-intelligence-storage-macos-27.jpg","mainEntityOfPage":"https://kippleclean.app/guides/apple-intelligence-storage-macos-27","articleSection":"System Data and storage","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I get back the space Apple Intelligence takes on macOS 27?","item":"https://kippleclean.app/guides/apple-intelligence-storage-macos-27"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Apple Intelligence part of System Data?","acceptedAnswer":{"@type":"Answer","text":"No. macOS counts it under macOS, behind the ⓘ on that row. If your System Data is the big one, the cause is something else: the usual suspects in System Data."}},{"@type":"Question","name":"I'm still on macOS 26. Should I turn Apple Intelligence off before I update?","acceptedAnswer":{"@type":"Answer","text":"It should free space now, but it won't keep the models away. After the update, macOS 27 downloads them once you're online, and you can't refuse. If the space matters more to you than the new features, you can wait. Apple still brings out updates for macOS 26. They're further down in Software Update, below the big one."}},{"@type":"Question","name":"Does turning off summaries and Writing Tools free any space?","acceptedAnswer":{"@type":"Answer","text":"We found nobody who got space back that way. Those switches stop the features. Apple's page about them doesn't mention the models or your storage."}}]}</script>
   <script src="/count.js" defer></script>
@@ -53,7 +54,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
     <h1>How do I get back the space <span class="ac">Apple Intelligence</span> takes on macOS 27?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -66,7 +67,7 @@
 <h2 id="first">What should you try first?</h2>
 <p>Turn off Siri and give macOS a day. It's Apple's own switch, you can turn it back on, and on at least one Mac the number fell right away.</p>
 <ol>
-<li><b>Updated in the last day or two? Wait first.</b> Apple says the models can <a href="https://support.apple.com/en-us/121115">take more room than usual</a> during an update and shortly after it. One Mac used <a href="https://eclecticlight.co/2026/09/18/how-did-golden-gate-affect-free-disk-space/">150 GB more a day after moving to macOS 27</a>, then settled at about 30 GB more.</li>
+<li><b>Updated in the last day or two? Wait first.</b> Apple says the models can <a href="https://support.apple.com/en-us/121115">take more room than usual</a> during an update and shortly after it. One Mac used <a href="https://eclecticlight.co/2026/09/18/how-did-golden-gate-affect-free-disk-space/">150 GB more a day after moving to macOS 27</a>, then settled at about 30 GB more. Here are <a href="/guides/macos-27-system-data-huge">the numbers from five other Macs</a>.</li>
 <li><b>Write down two numbers.</b> In <b>System Settings › General › Storage</b>, click the ⓘ beside <b>macOS</b> for the size of Apple Intelligence. Then open Disk Utility, choose <b>View › Show All Devices</b>, click the line that starts with <b>Container</b> and note <b>Free</b>. That second number is <a href="/guides/mac-storage-still-full-after-deleting-files#check">the one to trust</a>.</li>
 <li><b>Turn off Siri.</b> Open <b>System Settings › Siri</b>, click <a href="https://support.apple.com/guide/mac-help/siri-settings-on-mac-mchl3fd7fc15/27/mac/27"><b>Turn Off Siri</b></a> and confirm. If you turn it on again later, you may have to set it up again.</li>
 <li><b>Compare both numbers tomorrow.</b></li>
@@ -155,7 +156,7 @@
       <details><summary>Does turning off summaries and Writing Tools free any space?</summary><p>We found nobody who got space back that way. Those switches stop the features. Apple's page about them <a href="https://support.apple.com/guide/mac-help/turn-restrict-access-apple-intelligence-mchlb2e44f94/27/mac/27">doesn't mention the models or your storage</a>.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> We have no measurements of our own here. Our test Macs run macOS 15.8 and 26.7 and have no Apple Intelligence models, and we haven't tried any of these methods, RemoveMacAI included. On December 24, 2026, we read Apple's guides for macOS 15, 26 and 27, its notes for every macOS 27 update, and its storage requirements as they are now and as they were archived in July, September, October and November. Sizes and results come from the reports linked beside them. We couldn't open AppleInsider's own test, only Gadget Hacks' account of it.</p>
+    <p class="gchecked"><b>How this was checked.</b> We have no measurements of our own here. Our test Macs have no Apple Intelligence models, and we haven't tried any of these methods, RemoveMacAI included. On December 24, 2026, we read Apple's guides for macOS 15, 26 and 27, its notes for every macOS 27 update, and its storage requirements as they are now and as they were archived in July, September, October and November. Sizes and results come from the reports linked beside them. We couldn't open AppleInsider's own test, only Gadget Hacks' account of it.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Find the space you can get back</b><p>Kipple can't remove Apple Intelligence. It does show what else fills your disk, from old iPhone backups to app caches and AI models you downloaded, with sizes. Looking is free.</p></div>

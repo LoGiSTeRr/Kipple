@@ -28,6 +28,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -35,6 +36,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to free up space on a Mac without deleting your files","description":"Move it, let iCloud keep it, or make it smaller. What each way saves on a Mac, measured, and why zipping your photos and videos gets you nothing.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/free-up-space-on-mac-without-deleting.jpg","mainEntityOfPage":"https://kippleclean.app/guides/free-up-space-on-mac-without-deleting","articleSection":"System Data and storage","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How to free up space on a Mac without deleting your files","item":"https://kippleclean.app/guides/free-up-space-on-mac-without-deleting"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should Optimize Mac Storage be on or off?","acceptedAnswer":{"@type":"Answer","text":"On, if your disk is small and you're online most of the time. Off, if you work without internet a lot, or want your Time Machine backup to have every photo and file at full size. There are two switches with this name, one in Photos and one for iCloud Drive."}},{"@type":"Question","name":"Does a bigger iCloud plan give my Mac more space?","acceptedAnswer":{"@type":"Answer","text":"Not by itself. The plan is room at Apple. Your Mac gets space only when full-size files leave it, and for that you need the switches above."}},{"@type":"Question","name":"Can I compress the whole disk?","acceptedAnswer":{"@type":"Answer","text":"No, macOS has no switch for that. It wouldn't help much either, because photos, videos and music are compressed already."}}]}</script>
+  <script src="/copy.js" defer></script>
   <script src="/count.js" defer></script>
 </head>
 <body class="gpage">
@@ -86,7 +88,7 @@
 <li><b>Old iPhone backups.</b> You can <a href="/guides/can-i-delete-old-iphone-backups-on-mac#move">store them on the disk</a> and bring them back when you need one.</li>
 <li><b>Big apps from the App Store.</b> A setting there <a href="https://support.apple.com/guide/app-store/download-install-large-apps-a-separate-disk-fir06754f864/mac">puts apps over 1 GB on another disk</a>.</li>
 </ul>
-<p>Folders with finished work, films and old downloads are simpler. Drag them to the disk, open a few files there, then put the ones on your Mac in the Trash and empty it. Dragging to another disk makes a copy, so nothing is free before that.</p>
+<p>Folders with finished work, films and old downloads are simpler. Drag them to the disk, open a few files there, then put the ones on your Mac in the Trash and empty it. Dragging to another disk makes a copy, so nothing is free before that. There's also <a href="/guides/move-files-to-external-drive-mac">a way to move them in one step</a>.</p>
 <p class="gnote gwarn">Apart from those games and backups, leave everything in the Library folder where it is. Apps look for their files there and nowhere else. And once the disk holds the only copy, it needs a backup too.</p>
 
 <h2 id="cloud">How do I let iCloud keep the big files?</h2>
@@ -159,7 +161,7 @@
       <details><summary>Can I compress the whole disk?</summary><p>No, macOS has no switch for that. It wouldn't help much either, because photos, videos and music are compressed already.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, on a test Mac with macOS 26.7.3, we zipped nine kinds of files, made a PDF and a photo smaller with macOS's own tools, and compressed two apps and a folder of code. How much you save depends on your files. Apple's steps are from its current guides for macOS 27.</p>
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, on a test Mac with macOS 26.7.3, we zipped nine kinds of files, made a PDF and a photo smaller with macOS's own tools, and compressed two apps and a folder of code. How much you save depends on your files. Apple's steps are from its current guides for macOS 27. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>What could go without touching your files?</b><p>Kipple shows what fills your Mac and marks what comes back by itself. Your own files stay where they are. Looking is free.</p></div>

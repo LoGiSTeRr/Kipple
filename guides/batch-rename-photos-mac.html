@@ -54,7 +54,7 @@
 
 <h2 id="date">Why does Finder write the wrong date?</h2>
 <p>Because <b>Name and Date</b> means the date of today. We gave it four photos taken between July 2023 and March 2025. All four got the minute in which we clicked <b>Rename</b>:</p>
-<pre><code>File 2026-12-24 at 8.36.58 PM.JPG
+<pre class="out"><code>File 2026-12-24 at 8.36.58 PM.JPG
 File 2026-12-24 at 8.36.58 PM 2.JPG
 File 2026-12-24 at 8.36.58 PM 3.JPG
 File 2026-12-24 at 8.36.58 PM 4.JPG</code></pre>
@@ -68,6 +68,8 @@ File 2026-12-24 at 8.36.58 PM 4.JPG</code></pre>
 <li>If the list looks right, do the same again with <code>FileName</code> in place of <code>TestName</code>. Now it renames them.</li>
 </ol>
 <p>Two photos from the same second don't get in each other's way. In our test, the second one got <code>-1</code> at the end and the third one <code>-2</code>. A file without a date inside keeps its old name.</p>
+
+<p>For screenshots there's a better way: <a href="/guides/change-screenshot-name-mac">change the word macOS gives new ones</a>, and it writes the right date itself.</p>
 
 <h2 id="pairs">What about files that belong together?</h2>
 <p>Often one photo is two files. A Live Photo exported in its original format is <a href="https://support.apple.com/guide/photos/export-photos-videos-slideshows-memories-pht6e157c5f/mac">a picture and a short video</a>. Many cameras save a JPEG and a raw file, and Lightroom may add an <code>.xmp</code> file with your edits. What holds them together is the name: <code>IMG_0001.HEIC</code> and <code>IMG_0001.MOV</code>.</p>

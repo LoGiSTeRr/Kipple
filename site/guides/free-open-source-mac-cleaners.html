@@ -28,6 +28,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -72,7 +73,7 @@
 <li><b>Take <a href="https://github.com/AlexSergey/fresher">Fresher</a> if</b> you write software. It gives each of its 53 kinds of files a danger level, and never goes online. <b>Weak spot:</b> it has only been out since November 26, 2026, and Finder's <b>Put Back</b> <a href="https://github.com/AlexSergey/fresher/issues/20">doesn't work reliably for what it moved</a>. Use Fresher's own History instead.</li>
 <li><b>Take <a href="https://github.com/2ykwang/mac-cleanup-go">mac-cleanup-go</a> if</b> you like Terminal and want the Trash as a safety net. <b>Weak spot:</b> it doesn't remove apps.</li>
 <li><b>Take <a href="https://github.com/tw93/Mole">Mole's command</a> if</b> you're at home in Terminal and have a backup. It does more than mac-cleanup-go, removing apps included, and it's the only one here we've really cleaned a Mac with: <a href="/guides/is-mole-safe-on-mac#test">it left everything personal alone</a>. <b>Weak spot:</b> <code>mo clean</code> deletes at once and empties your Trash as well.</li>
-<li><b>Take <a href="https://github.com/momenbasel/PureMac">PureMac</a> if</b> you want caches, apps and duplicates in one window. <b>Weak spot:</b> what it cleans up can be gone for good. In July, a user wrote that <a href="https://github.com/momenbasel/PureMac/issues/144">several apps no longer worked after a cleaning with the normal settings</a>. That was fixed 11 days later, in version 2.9.5.</li>
+<li><b>Take <a href="https://github.com/momenbasel/PureMac">PureMac</a> if</b> you want caches, apps and duplicates in one window. <b>Weak spot:</b> what it cleans after a scan is gone for good. In July, a user wrote that <a href="https://github.com/momenbasel/PureMac/issues/144">several apps no longer worked after a cleaning with the normal settings</a>. That was fixed 11 days later, in version 2.9.5. We've read its code since: <a href="/guides/is-puremac-safe">three ticks to take out before you clean</a>.</li>
 <li><b>Take <a href="https://github.com/iliyami/MacSai">Mac Sai</a> if</b> you also want a map of the disk and a search for known malware. <b>Weak spot:</b> it tries to do 22 jobs, and the search isn't an antivirus, as its page says itself.</li>
 <li><b>Take none if</b> you only want a faster Mac, or space for one update. <a href="/guides/do-you-need-a-mac-cleaner">Your Mac clears part of it without any app</a>, and <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">the big things are quicker to delete by hand</a>.</li>
 </ul>
@@ -85,7 +86,7 @@
 <tbody>
 <tr><th data-th="Cleaner">Purge</th><td data-th="License"><span class="v v-safe">Open</span> MIT</td><td data-th="Who writes it">One person made 96 of 100 changes</td><td data-th="Newest version">1.23.0, December 28. macOS 13</td><td data-th="Deleted files go">To the Trash, with a short list of exceptions</td></tr>
 <tr><th data-th="Cleaner">Fresher</th><td data-th="License"><span class="v v-safe">Open</span> MIT or Apache 2.0, as you like</td><td data-th="Who writes it">One person, 99 of 100</td><td data-th="Newest version">0.5.0, December 27. macOS 13</td><td data-th="Deleted files go">To the Trash. For good only if you tick that</td></tr>
-<tr><th data-th="Cleaner">PureMac</th><td data-th="License"><span class="v v-safe">Open</span> MIT</td><td data-th="Who writes it">One person, 71 of 100</td><td data-th="Newest version">3.6.0, December 22. macOS 13</td><td data-th="Deleted files go">Apps and duplicates to the Trash. Caches can be gone for good</td></tr>
+<tr><th data-th="Cleaner">PureMac</th><td data-th="License"><span class="v v-safe">Open</span> MIT</td><td data-th="Who writes it">One person, 71 of 100</td><td data-th="Newest version">3.6.0, December 22. macOS 13</td><td data-th="Deleted files go">Apps and duplicates to the Trash. Caches are gone for good</td></tr>
 <tr><th data-th="Cleaner">Mac Sai</th><td data-th="License"><span class="v v-safe">Open</span> BSD</td><td data-th="Who writes it">One person, 73 of 100</td><td data-th="Newest version">1.33.1, December 1. macOS 14</td><td data-th="Deleted files go">To the Trash, unless you use its Shredder or empty the Trash</td></tr>
 <tr><th data-th="Cleaner">mac-cleanup-go</th><td data-th="License"><span class="v v-safe">Open</span> MIT</td><td data-th="Who writes it">One person, nearly all</td><td data-th="Newest version">2.1.0, December 27. Its page names no macOS</td><td data-th="Deleted files go">To the Trash, except Docker's data, the Terminal history and what was in the Trash already</td></tr>
 <tr><th data-th="Cleaner">Mole's command</th><td data-th="License"><span class="v v-safe">Open</span> GPL. The $19 app with a window is closed</td><td data-th="Who writes it">One person, about 7 of 10</td><td data-th="Newest version">1.78.0, December 23. macOS 12</td><td data-th="Deleted files go">Caches are gone at once. Removed apps go to the Trash</td></tr>
@@ -99,7 +100,7 @@
 
 <h2 id="matters">Does the license matter if I only want to clean?</h2>
 <p>Not today, because all nine are free to use at home. It matters on the day the maker stops.</p>
-<p>With MIT, BSD, Apache and GPL, anyone may carry on with the code, and even earn money with it. With GPL, whoever passes on a changed version has to keep it open. With Pearcleaner, somebody could carry on too, but couldn't charge for the app or for help with it. That's no small thing here: its maker <a href="https://github.com/alienator88/Pearcleaner#readme">put it on hold indefinitely</a>, and <a href="/guides/best-free-mac-cleaner#pearcleaner">two serious reports have no answer from them</a>.</p>
+<p>With MIT, BSD, Apache and GPL, anyone may carry on with the code, and even earn money with it. With GPL, whoever passes on a changed version has to keep it open. With Pearcleaner, somebody could carry on too, but couldn't charge for the app or for help with it. That's no small thing here: its maker <a href="https://github.com/alienator88/Pearcleaner#readme">put it on hold indefinitely</a>, and <a href="/guides/best-free-mac-cleaner#pearcleaner">serious reports have no answer from them</a>. If you want it for removing apps, <a href="/guides/appcleaner-vs-pearcleaner">compare it with AppCleaner first</a>.</p>
 
 <h2 id="safer">Is an open-source cleaner safer?</h2>
 <p>It's easier to check, and that isn't the same as safe. This is what open code gives you:</p>
@@ -130,7 +131,7 @@
 
 <p class="gnote"><b>We make Kipple,</b> a Mac app that explains what fills your disk, and it isn't open source. You can read its code, but nobody may change it or pass it on without our permission. So by the list above, it fails at step one. If open code is a must for you, take Purge. Kipple is for something else: it asks an AI about folders that no list knows, and gives badly named files clear names. The scan is free, and cleaning costs <a href="/pricing">$27 once</a>.</p>
 
-<p>Don't mind closed code? Then you have more to choose from. AppCleaner, OnyX and OmniDiskSweeper are free without limits, and <a href="/guides/best-free-mac-cleaner">we sorted them by the job you want done</a>. If you only came here to get away from a subscription, <a href="/guides/mac-cleaner-without-subscription">these cleaners cost money just once</a>.</p>
+<p>Don't mind closed code? Then you have more to choose from. AppCleaner, OnyX and OmniDiskSweeper are free without limits. They're all in <a href="/mac-cleaners">Mac cleaners compared</a>, and <a href="/guides/best-free-mac-cleaner">we sorted them by the job you want done</a>. If you only came here to get away from a subscription, <a href="/guides/mac-cleaner-without-subscription">these cleaners cost money just once</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">

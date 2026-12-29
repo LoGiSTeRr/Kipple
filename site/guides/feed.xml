@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Kipple guides</title>
+  <link>https://kippleclean.app/guides/</link>
+  <atom:link href="https://kippleclean.app/guides/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>What fills a Mac, what can go, and how to keep files in order. By the maker of Kipple, the AI cleaner and organizer for Mac.</description>
+  <language>en-us</language>
+  <lastBuildDate>Tue, 29 Dec 2026 00:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Why is Android Studio taking up so much space on my Mac?</title>
+    <link>https://kippleclean.app/guides/android-studio-emulator-storage-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/android-studio-emulator-storage-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Because every simulated phone, Android version and tool stays until you remove it. The phones grow while you use them, and often take the most. Delete the ones you don't start anymore in Device Manager, then old versions in the SDK Manager. You can download or make all of that again, but not what you had inside a phone. Before you delete anything by hand, look for files ending in .jks or .keystore. One of them may be the only key to your app.</description>
+  </item>
+  <item>
+    <title>Which app can clear System Data on a Mac?</title>
+    <link>https://kippleclean.app/guides/app-to-clear-system-data-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/app-to-clear-system-data-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>No app clears all of it, because System Data is a mix of many things. To see what's in yours, start with System Data Unpacked: it's free, lists each part with its size and removes what you pick. For Time Machine snapshots, use Disk Utility, which is already on your Mac. For caches and logs in one click, CleanMyMac. For an explanation in plain words before you delete, Kipple, which we make. Did it jump only today? Restart and wait a day first.</description>
+  </item>
+  <item>
+    <title>AppCleaner or Pearcleaner: which finds more?</title>
+    <link>https://kippleclean.app/guides/appcleaner-vs-pearcleaner</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/appcleaner-vs-pearcleaner</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Take AppCleaner. We tried both on a test Mac. AppCleaner removed 11 popular apps with nearly all they had left, 2.5 GB except for 4 MB, and nothing that wasn't theirs. Pearcleaner found slightly more, but its lists also held our own folders in Documents and a settings folder that many apps share. Its last version is from November 2025, and the project is on hold. Both are free. For a small app, dragging it to the Trash is enough.</description>
+  </item>
+  <item>
+    <title>What's the best AI file renamer for Mac?</title>
+    <link>https://kippleclean.app/guides/best-ai-file-renamer-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-ai-file-renamer-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>RenameClick if you only want names: it reads files on your Mac, shows each name first, and gives 100 names a month free or any number for $36 once. Filewise if it must cost nothing. NameQuick for invoices in your own pattern and Zush for photos, video and audio, though both use a server unless you change that. If names, folders and a full disk are one big mess, our own app Kipple does all three for $27 once.</description>
+  </item>
+  <item>
+    <title>What's the best Mac cleaner in 2026?</title>
+    <link>https://kippleclean.app/guides/best-mac-cleaner</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>It depends on your problem. For caches, free of charge: Purge, because it uses the Trash. For one polished app that does everything, malware included: CleanMyMac, $39.95 a year. To pay only once: Mole for Mac, $19. To remove apps: AppCleaner, free. To see what's big: DaisyDisk, $9.99. If you don't know what a folder is and whether it can go: Kipple, $27 once, which we make. If your Mac still has room, take none.</description>
+  </item>
+  <item>
+    <title>Which Mac cleaner is best for beginners?</title>
+    <link>https://kippleclean.app/guides/best-mac-cleaner-for-beginners</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-beginners</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Start with System Settings › General › Storage. It's free, and for many people it's enough. If you want an app, take one that says what each thing is and puts files back with a button. Kipple does both for $27 once. We make it, and it's new. Of the well-known ones, MacCleaner Pro is the most forgiving: it uses the Trash too. Mole explains folders for $19 once, but set it to use the Trash first. MacKeeper has people in its chat.</description>
+  </item>
+  <item>
+    <title>What's the best app uninstaller for a Mac?</title>
+    <link>https://kippleclean.app/guides/best-uninstaller-for-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-uninstaller-for-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>AppCleaner, and it's free. On our test Mac, 11 popular apps had written 2.5 GB next to themselves. AppCleaner removed all of it but 4 MB, and touched nothing that wasn't theirs. If an app brings its own uninstaller, as antivirus and VPN apps often do, use that one instead. If you only tried a small app once, drag it to the Trash. A paid uninstaller is worth it only if you want updates and startup items in the same window.</description>
+  </item>
+  <item>
+    <title>Can brew uninstall --zap delete your own files?</title>
+    <link>https://kippleclean.app/guides/brew-uninstall-zap-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/brew-uninstall-zap-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, for some apps. With --zap, Homebrew also removes everything on a list that volunteers keep for each app. For 96 of its 7,980 Mac apps, that list names something in your Documents, Desktop, Music, Movies or Pictures folder. The best known is Zoom: the folder with your recordings goes too. The dry run doesn't warn you. Your folders land in the Trash, so you can get them back until you empty it. Without --zap your files stay. We found one exception, Final Fantasy XIV.</description>
+  </item>
+  <item>
+    <title>BuhoCleaner or CleanMyMac: which one is better?</title>
+    <link>https://kippleclean.app/guides/buhocleaner-vs-cleanmymac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/buhocleaner-vs-cleanmymac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>BuhoCleaner, if you only want to clear caches, remove apps and find duplicates: $25.99 once, later versions included. CleanMyMac, if you also want a malware scan, app updates and an explanation for single files: $39.95 a year, or $119.95 once for the current big version. Take neither if videos or old backups fill the disk. Our own app Kipple, $27 once, is for a third case: you don't know what your big folders are.</description>
+  </item>
+  <item>
+    <title>Can ChatGPT or Claude tell me what to delete on my Mac?</title>
+    <link>https://kippleclean.app/guides/can-ai-tell-me-what-to-delete-on-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-ai-tell-me-what-to-delete-on-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Mostly, if you ask the right way. We asked Claude about 500 invented Mac folders, and 284 of them had to stay. When it got only names and sizes, it said &quot;delete&quot; for 5 to 8 of those. With three more sentences in the question it was 0 or 1, because it said &quot;not sure&quot; more often. So add those, and open every folder it isn't sure about. We didn't test ChatGPT.</description>
+  </item>
+  <item>
+    <title>Can ChatGPT or Claude organize the files on your Mac?</title>
+    <link>https://kippleclean.app/guides/can-chatgpt-organize-files-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-chatgpt-organize-files-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, but not in the browser. In their Mac apps, ChatGPT, Claude and Gemini can sort and rename the files in a folder you give them. Siri can too, since macOS 27.3. In our test Claude kept all 54 files, but useful names came only when we asked for them. Ask for a plan first, tell it to delete nothing, and have it save a list of every move, so you can go back.</description>
+  </item>
+  <item>
+    <title>Can I delete the CloudKit cache on my Mac?</title>
+    <link>https://kippleclean.app/guides/can-i-delete-cloudkit-cache-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-i-delete-cloudkit-cache-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>If it's a few gigabytes, leave it: your Mac uses it to sync with iCloud and fills it again within minutes. If it has 100 GB or more, a sync is stuck, and you can clear it. First check that Photos and iCloud Drive have nothing left to upload. Then quit Photos, move the one big folder inside CloudKit to the Trash and restart. Look again the next day, because until you fix what's stuck, it can fill your disk again.</description>
+  </item>
+  <item>
+    <title>Can I delete .dmg files after installing an app?</title>
+    <link>https://kippleclean.app/guides/can-i-delete-dmg-files-after-installing-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-i-delete-dmg-files-after-installing-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes. Once the app is in your Applications folder and opens from there, the .dmg has done its job, and the app stays when you delete it. Eject the opened disk first, then move the .dmg to the Trash and empty it. The same goes for .pkg files. Keep a .dmg if it holds your own files or a backup, or if you paid for the app and can't download it again.</description>
+  </item>
+  <item>
+    <title>Can I delete the macOS Install Data folder?</title>
+    <link>https://kippleclean.app/guides/can-i-delete-macos-install-data</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-i-delete-macos-install-data</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, as long as no update is waiting to be installed. The folder holds what macOS unpacked for an update, and it normally disappears when that update is done. So finish the update first, or let Software Update run once. If the folder is still there, open it and move what's inside to the Trash. The empty folder may refuse to go, and that's fine: it takes no space. Don't switch off your Mac's protection for it.</description>
+  </item>
+  <item>
+    <title>Can I delete the Relocated Items folder on my Mac?</title>
+    <link>https://kippleclean.app/guides/can-i-delete-relocated-items-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-i-delete-relocated-items-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, once you've looked inside. It holds what a macOS update couldn't put back: mostly old settings of a few kilobytes, which your Mac no longer uses. But if you once kept a folder of your own at the top level of your disk, that's in there too, and it may be the only copy. So check the size first. If it's tiny, you can also just leave it, because deleting it gains you nothing and the Trash sometimes refuses it.</description>
+  </item>
+  <item>
+    <title>Can Siri organize the files on your Mac?</title>
+    <link>https://kippleclean.app/guides/can-siri-organize-files-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/can-siri-organize-files-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, since macOS 27.3 from December 14, 2026. With Siri AI (Beta) turned on, Siri can make folders and move, copy, rename and delete files in Finder, up to a thousand at a time. You need a Mac with an Apple chip. Ask it to move old files into a folder you check yourself, and not to delete them: Apple doesn't say whether they'd go to the Trash.</description>
+  </item>
+  <item>
+    <title>Why is CapCut taking up so much space on my Mac?</title>
+    <link>https://kippleclean.app/guides/capcut-taking-up-space-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/capcut-taking-up-space-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Because CapCut keeps what it downloads and makes: effects, previews, lighter copies of your clips. Open its Settings and clear the cache on the Draft tab, then the rendering cache on the Performance tab. Clear the proxies and remuxed files there only if you still have your original videos. Your projects stay. Don't throw away the CapCut folder in Movies, because they're in it. And keep the clips you imported: CapCut normally only points to them.</description>
+  </item>
+  <item>
+    <title>How do I change the name Mac screenshots get?</title>
+    <link>https://kippleclean.app/guides/change-screenshot-name-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/change-screenshot-name-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>macOS has no setting for it, but one line in Terminal does it: defaults write com.apple.screencapture name &quot;Invoice&quot;. Your next screenshot is then called Invoice, with the date and time. You don't have to restart anything. defaults delete com.apple.screencapture name brings the old name back. The word is the same for every screenshot, though. For names that say what's in the picture you need an app.</description>
+  </item>
+  <item>
+    <title>How do I clean up a messy desktop on my Mac?</title>
+    <link>https://kippleclean.app/guides/clean-up-messy-desktop-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/clean-up-messy-desktop-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Put everything into one folder first. Press Command A on the desktop, right-click one of the files and choose New Folder with Selection. In our test that cleared 300 files at once, and Undo brought all of them back. Then take out what you need this week, and go through the rest when you have time. Use Stacks is quicker still, but it only looks tidy: every file stays on the desktop.</description>
+  </item>
+  <item>
+    <title>CleanMyMac or CCleaner for my Mac?</title>
+    <link>https://kippleclean.app/guides/cleanmymac-vs-ccleaner</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-vs-ccleaner</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>CCleaner's free version, if you only want to clear caches, cookies and duplicates at home and don't mind choosing them yourself. CleanMyMac, if you're ready to pay: for $39.95 a year it has more tools than CCleaner Professional for $44.95, among them a malware scan, app updates and a map of your disk. Neither, if photos, videos or backups fill the disk, because those are for you to decide. We make Kipple, a rival to both.</description>
+  </item>
+  <item>
+    <title>CleanMyMac or MacKeeper: which one should I take?</title>
+    <link>https://kippleclean.app/guides/cleanmymac-vs-mackeeper</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-vs-mackeeper</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>CleanMyMac, if you want space back and your apps in order: $39.95 a year, or $119.95 once. MacKeeper, if you want a virus scanner that's always on, a VPN and an ad blocker on one bill: $71.40 the first year, then $95.40. Neither, if you only need space this one time. MacKeeper's bad name comes from its earlier owners, so let the price decide, not the rumors. We make Kipple, which competes with both.</description>
+  </item>
+  <item>
+    <title>CleanMyMac or OnyX: which one should I use?</title>
+    <link>https://kippleclean.app/guides/cleanmymac-vs-onyx</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/cleanmymac-vs-onyx</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>OnyX, if one thing on your Mac is broken or you want settings that Apple hides, and you're willing to read every switch first. It's free. CleanMyMac, if you want to see what's big, remove and update apps and scan for malware in one window. It costs $39.95 a year or $119.95 once. Neither, if your Mac works and has space. Both can delete things you'd miss, but not the same things. We make Kipple, which competes with both.</description>
+  </item>
+  <item>
+    <title>How do I clear the Homebrew cache?</title>
+    <link>https://kippleclean.app/guides/clear-homebrew-cache-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/clear-homebrew-cache-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Run brew cleanup --prune=all. It deletes every download Homebrew kept in ~/Library/Caches/Homebrew, and old versions of what you installed. Your programs stay and keep working. Plain brew cleanup keeps the downloads of everything you have now, so it often frees nothing: on our test Mac the cache was 100 MB before and after. Add -n to see the list first.</description>
+  </item>
+  <item>
+    <title>Cursor, Codex or Claude Code fills my Mac. What can I delete?</title>
+    <link>https://kippleclean.app/guides/cursor-codex-claude-code-storage-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/cursor-codex-claude-code-storage-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Old chats, and only with the tools' own commands. Cursor, now called Grok Build, keeps them in one file that can pass 100 GB: run Delete Old Chats, then GC Agent KV Blobs. In Codex, use codex delete for sessions you're done with. Claude Code removes most of its own after 30 days, and claude purge clears a project at once. Don't delete the whole .codex or .claude folder: your settings are in there too.</description>
+  </item>
+  <item>
+    <title>Can I delete Intel apps on my Mac?</title>
+    <link>https://kippleclean.app/guides/delete-intel-apps-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/delete-intel-apps-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, the ones you don't use. On macOS 27 you'll find them in System Settings › General › About, behind the Details button next to Intel-based Apps. The ones you still need can stay: they work on macOS 27, and stop with macOS 28, except for certain old games. Before you delete an app that made files for you, open those files once more and save them in a format another app can read.</description>
+  </item>
+  <item>
+    <title>Does freeing up space make a Mac faster?</title>
+    <link>https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Only if the disk is almost full. We timed the same jobs on a test Mac with 100 GB free and with less and less, down to 2 GB. Apps opened just as fast every time. Saving a big file and searching a folder took about twice as long, but only with 2 GB left. With 3 GB or more, we saw no difference. So if your Mac is slow and has room, look at its memory first.</description>
+  </item>
+  <item>
+    <title>Does a Mac have a Disk Cleanup like Windows?</title>
+    <link>https://kippleclean.app/guides/does-mac-have-disk-cleanup</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/does-mac-have-disk-cleanup</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>No, a Mac has no single tool like it. macOS splits up the job. It clears caches, logs and downloaded updates by itself when space runs low, and a restart clears temporary files. For the rest, open System Settings › General › Storage. That page shows what fills your disk, and you can remove apps and big files there. The one thing you'll miss is a list of temporary files with boxes to tick.</description>
+  </item>
+  <item>
+    <title>How do I find files I haven't opened in a long time on my Mac?</title>
+    <link>https://kippleclean.app/guides/find-files-not-opened-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/find-files-not-opened-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Don't search by the last opened date alone. It skips every file you've never opened, and those are the most forgotten ones. In Finder, press Command-F and search for files larger than 100 MB that were last changed more than a year ago. Then show the column Date Last Opened. An old date means nobody has opened the file since. No date means it was never opened in an app. Old isn't the same as useless, so look inside before you delete.</description>
+  </item>
+  <item>
+    <title>Which free and open-source Mac cleaners are worth using?</title>
+    <link>https://kippleclean.app/guides/free-open-source-mac-cleaners</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/free-open-source-mac-cleaners</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Purge, for most people: it has a window, says why each thing can go, and moves it to the Trash. Fresher, if you write software. In Terminal, mac-cleanup-go, which uses the Trash too, or Mole's free command, which deletes caches for good. PureMac and Mac Sai are open source as well. Pearcleaner isn't, and it's on hold. Open code means that anyone can check what a cleaner deletes. It doesn't mean that somebody has.</description>
+  </item>
+  <item>
+    <title>Hazel or Sparkle: which one should sort my files?</title>
+    <link>https://kippleclean.app/guides/hazel-vs-sparkle-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/hazel-vs-sparkle-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Hazel, if the same kinds of files keep coming and each has its place: you write the rules once, pay $42 once, and it all happens on your Mac. Sparkle, the AI organizer from Every, if you have thousands of mixed files and no system: it suggests the folders and keeps filing, for $119 a year or $179 once, but reads your files in the cloud. Neither, if only Downloads is messy. We make Kipple, which also sorts files.</description>
+  </item>
+  <item>
+    <title>How do I check the storage on my Mac?</title>
+    <link>https://kippleclean.app/guides/how-to-check-storage-on-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/how-to-check-storage-on-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Choose Apple menu › System Settings › General › Storage. The bar at the top shows how much is used and how much is free, and the rows below it show what takes the space. The first time, give it a few minutes to count. If you only want the number, choose View › Show Status Bar in Finder: from then on every window shows it at the bottom. For the exact free space, open Disk Utility.</description>
+  </item>
+  <item>
+    <title>How do I uninstall an app on a Mac, so that nothing stays?</title>
+    <link>https://kippleclean.app/guides/how-to-uninstall-apps-on-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/how-to-uninstall-apps-on-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Quit the app, then look for its own uninstaller, next to it in Applications or in its menus. If there's none, drag the app to the Trash and empty it. For small apps that's all. Big ones leave their data behind: in our test, 13 deleted apps left 4 GB. The free app AppCleaner takes that part along. Many pages still tell you to use Launchpad. It's gone since macOS 26.</description>
+  </item>
+  <item>
+    <title>Is BuhoCleaner safe, and is it any good?</title>
+    <link>https://kippleclean.app/guides/is-buhocleaner-safe</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-buhocleaner-safe</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, if yours is up to date. We found no report of malware, and Apple has notarized BuhoCleaner, says its maker Dr.Buho. But version 1.15.2 had a hole that let another program on the Mac take full control. It was fixed in January 2026, so update or remove an old copy. For caches and old apps it looks like a fair choice, at $25.99 once. Read each list first, because its help doesn't say whether deleted files go to the Trash. We make a rival.</description>
+  </item>
+  <item>
+    <title>Is Cleaner One Pro safe, after what happened in 2018?</title>
+    <link>https://kippleclean.app/guides/is-cleaner-one-pro-safe-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-cleaner-one-pro-safe-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Probably yes, today. We found no report of malware or of a security hole in the Mac version. But Cleaner One Pro is the former Dr. Cleaner Pro, which Apple removed from its store in 2018 because it sent browser history to its maker, Trend Micro. The company says it took that out and deleted the data. Today a paid copy sends your email address and your Mac's name, and one tool sends a list of your apps. We make a rival.</description>
+  </item>
+  <item>
+    <title>Is MacCleaner Pro safe, and do you have the real one?</title>
+    <link>https://kippleclean.app/guides/is-maccleaner-pro-safe</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-maccleaner-pro-safe</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, if it's the one by Nektony, as far as we can tell. We found no report of malware or of a security hole in it. It asks before it deletes, and what it deletes goes to the Trash. The trap is the name. Mac Cleanup Pro and Advanced Mac Cleaner sound almost the same, and Malwarebytes removes both as unwanted programs. The real one comes only from nektony.com, not from the App Store. We make a rival.</description>
+  </item>
+  <item>
+    <title>Is PureMac safe to use on a Mac?</title>
+    <link>https://kippleclean.app/guides/is-puremac-safe</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-puremac-safe</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, if you read its lists before you clean. PureMac is free, its code is public, and its maker says Apple has checked it for malware. Apps, their leftovers and duplicates go to the Trash. Everything else it cleans is deleted at once, and it ticks some things nobody can give you back, such as your Trash and Xcode's archives. That's what the code of version 3.6.0 says. We make a rival app, so check it for yourself.</description>
+  </item>
+  <item>
+    <title>What maintenance does a Mac need, and how often?</title>
+    <link>https://kippleclean.app/guides/mac-maintenance-checklist</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/mac-maintenance-checklist</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Very little. Let backups run, install updates, and restart every few weeks. Every few months, look at your free space and at what starts with your Mac, and once a year at the apps you don't use. That's nearly all of it. You can skip repairing permissions, maintenance scripts, defragmenting and resetting the SMC. You don't have to clear caches on a schedule either: when we timed it, apps opened no faster afterward.</description>
+  </item>
+  <item>
+    <title>Why don't the numbers in my Mac's Storage settings add up?</title>
+    <link>https://kippleclean.app/guides/mac-storage-numbers-dont-add-up</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/mac-storage-numbers-dont-add-up</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>The rows do add up. On our test Mac, they came to the space in use, because System Data is simply whatever the other rows leave over. Two other things don't match. The rows aren't folders: Documents counts most of your home folder, not just your Documents folder. And Finder may count space as available that macOS has only promised to clear. For free space, trust Disk Utility. To find what's big, go by folders, not rows.</description>
+  </item>
+  <item>
+    <title>Why is System Data so big after updating to macOS 27?</title>
+    <link>https://kippleclean.app/guides/macos-27-system-data-huge</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/macos-27-system-data-huge</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Because the update isn't over when your Mac starts again. For some days it can hold a copy of the old state, called a snapshot, while Spotlight reads all your files again. Both swell System Data. On three of six Macs whose owners kept track, most of it came back by itself within two to five days. What stays, macOS 27 and its Apple Intelligence models, is shown under macOS instead. So wait a week before you delete anything, unless your disk is almost full.</description>
+  </item>
+  <item>
+    <title>How do I move files from my Mac to an external drive?</title>
+    <link>https://kippleclean.app/guides/move-files-to-external-drive-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/move-files-to-external-drive-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Select the files in Finder and press Command-C. Then open the external drive and press Option-Command-V. That moves them. If you only drag them, your Mac makes a copy and stays as full as before. In our test, the dates, tags and comments came along, also on a drive formatted for Windows. From then on the files exist only once, so keep a second copy of everything you'd miss.</description>
+  </item>
+</channel>
+</rss>

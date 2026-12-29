@@ -23,7 +23,22 @@ export const CLUSTERS = JSON.parse(readFileSync(join(SRC, "clusters.json"), "utf
 /// Every guide that is planned or written (docs/seo/TOPICAL_MAP.md explains the choice).
 export const PLAN = JSON.parse(readFileSync(join(SRC, "plan.json"), "utf8"));
 /// What the "What is this folder?" box knows: places, a verdict, what it is, what to do, and the guide that says more.
-export const FOLDERS = JSON.parse(readFileSync(join(SRC, "folders.json"), "utf8"));
+/// "else" is where an entry leads as long as the guide in "to" isn't live yet.
+/// Our own measurements, for the page "Mac storage in numbers". The guides they come from link back to it.
+export const TESTS = JSON.parse(readFileSync(join(SRC, "tests.json"), "utf8"));
+const TESTED = new Set(TESTS.map((x) => x.to.match(/^\/guides\/([\w-]+)/)?.[1]));
+/// The words a Mac uses for its storage, for the page "Mac storage words".
+export const TERMS = JSON.parse(readFileSync(join(SRC, "terms.json"), "utf8"));
+/// The pages that aren't guides but answer the same questions, on the guides page.
+const LISTS = [
+  ["/mac-folders", "Mac folders from A to Z", (n) => `${n} folders and files: what each one is, whether it can go, and what you'd lose.`],
+  ["/mac-storage-terms", "Mac storage words explained", () => `Purgeable, snapshot, System Data, swap: ${TERMS.length} words your Mac uses, in plain English.`],
+  ["/mac-storage-tests", "Mac storage in numbers", () => `${TESTS.length} things we measured on test Macs, from full disks to 3,000 files on the desktop.`],
+  ["/mac-cleaners", "Mac cleaners compared", () => "Price, what's free, where deleted files go, and what the AI in them does. All in one table."],
+  ["/ai-folder-test", "We asked our AI about 500 folders", () => "What it got right, what it got wrong, and which folder names mislead it."],
+];
+export const FOLDERS = JSON.parse(readFileSync(join(SRC, "folders.json"), "utf8")).map(({ else: until, ...f }) =>
+  until && !existsSync(join(SRC, `${f.to.split("#")[0]}.html`)) ? { ...f, to: until } : f);
 
 export const esc = (s) => String(s).replace(/&(?!#?\w+;)/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
@@ -55,12 +70,13 @@ const ICONS = `
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">`;
 
-export function head({ title, description, url, type, extra = "", schema, picture = "/assets/og.png", script, robots = "index, follow, max-image-preview:large, max-snippet:-1" }) {
+export function head({ title, description, url, type, extra = "", schema, picture = "/assets/og.png", script, copy, robots = "index, follow, max-image-preview:large, max-snippet:-1" }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -84,7 +100,7 @@ export function head({ title, description, url, type, extra = "", schema, pictur
   <meta property="og:image:height" content="630">${extra}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">${ICONS}
-  ${schema.map(ld).join("\n  ")}${script ? `\n  <script src="${script}" defer></script>\n  <noscript><style>.fbox { display: none; }</style></noscript>` : ""}
+  ${schema.map(ld).join("\n  ")}${script ? `\n  <script src="${script}" defer></script>\n  <noscript><style>.fbox { display: none; }</style></noscript>` : ""}${copy ? `\n  <script src="/copy.js" defer></script>` : ""}
   <script src="/count.js" defer></script>
 </head>`;
 }
@@ -159,10 +175,10 @@ function card(g) {
 }
 
 /// The folder search: site/folders.js fills it, in the browser. On the guides page, and in guides with "search": [three or four names to try].
-export const folderBox = (names, list = true) => `  <section class="fbox" id="what-is-this-folder">
-    <label for="fq">What is this folder?</label>
-    <div class="ffield"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg><input id="fq" type="search" placeholder="A name or a path, like DerivedData" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="fhint"></div>
-    <p class="fhint" id="fhint"><span>Try</span> ${names.map((n) => `<button type="button">${n}</button>`).join(" ")} <span>What you type stays in your browser.</span>${list ? ` <a href="/mac-folders">See the whole list</a>` : ""}</p>
+export const folderBox = (names, list = true, label = "What is this folder?", hint = "A name or a path, like DerivedData") => `  <section class="fbox" id="what-is-this-folder">
+    <label for="fq">${label}</label>
+    <div class="ffield"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5 17 17"/></svg><input id="fq" type="search" placeholder="${hint}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="fhint"></div>
+    <p class="fhint" id="fhint"><span>Try</span> ${names.map((n) => `<button type="button">${n}</button>`).join(" ")} <span>What you type stays in your browser.</span>${list ? ` <a href="/mac-folders">See every folder</a>` : ""}</p>
     <div class="fres" id="fres" aria-live="polite"></div>
   </section>`;
 
@@ -204,9 +220,9 @@ function article(g, all) {
 
   const facts = (g.facts ?? []).length
     ? `\n    <dl class="gfacts">${g.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${softBreaks(v)}</dd></div>`).join("")}</dl>` : "";
-  const cta = g.cta ?? { h: "See what's filling your Mac", p: "Kipple explains what takes up space in plain English and says what's safe to remove. For folders nobody recognises, ask its AI. Looking around is free." };
+  const cta = g.cta ?? { h: "See what's filling your Mac", p: "Kipple explains what takes up space in plain English and says what's safe to remove. For folders nobody recognizes, ask its AI. Looking around is free." };
 
-  return `${head({ title: g.title, description: g.description, url, type: "article", schema, picture, script: g.search && "/folders.js",
+  return `${head({ title: g.title, description: g.description, url, type: "article", schema, picture, script: g.search && "/folders.js", copy: /<pre>/.test(g.body),
     extra: `\n  <meta property="article:published_time" content="${g.published}">\n  <meta property="article:modified_time" content="${g.updated}">` })}
 <body class="gpage">
 ${NAV}
@@ -229,7 +245,7 @@ ${faq.length ? `
     <h2 id="questions">Common questions</h2>
     <div class="faq">${faq.map(({ q, a }) => `\n      <details><summary>${q}</summary><p>${a}</p></details>`).join("")}
     </div>` : ""}
-${g.checked ? `\n    <p class="gchecked"><b>How this was checked.</b> ${g.checked}</p>` : ""}
+${g.checked ? `\n    <p class="gchecked"><b>How this was checked.</b> ${g.checked}${TESTED.has(g.slug) ? ` Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.` : ""}</p>` : ""}
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>${cta.h}</b><p>${cta.p}</p></div>
@@ -277,7 +293,8 @@ ${NAV}
     <p class="lede">What each thing is, whether it's safe to delete, and how to do it by hand. No app needed, though Kipple does most of it for you.</p>
   </header>
 
-${folderBox(["vm_bundles", "Group Containers", "AssetsV2", ".npm"])}
+${folderBox(["System Data", "duplicates", "vm_bundles", "Group Containers"], true, "Search the guides, or look up a folder", "Like Docker or iPhone backup")}
+  <nav class="gtopics" aria-label="Topics">${groups.map((c) => `<a href="#${c.id}">${c.name} <small>${c.list.length}</small></a>`).join("")}<a href="#lists">Lists and tests <small>${LISTS.length}</small></a></nav>
 ${groups.map((c) => `
   <section class="ggroup" id="${c.id}">
     <h2>${c.name}</h2>
@@ -286,9 +303,16 @@ ${groups.map((c) => `
     </div>
   </section>`).join("\n")}
 
+  <section class="ggroup" id="lists">
+    <h2>Lists and tests</h2>
+    <p>Pages to look something up in, and what we found out by trying it.</p>
+    <div class="gcards">${LISTS.map(([to, name, text]) => `\n      <a class="gcard" href="${to}"><b>${name}</b><span>${text(FOLDERS.length)}</span></a>`).join("")}
+    </div>
+  </section>
+
   <section class="ggroup ghow">
     <h2>How these guides are made</h2>
-    <p>Kipple keeps a list of the folders that fill Macs, what makes them and whether they come back. These guides use that list. Commands and folder locations are checked against Apple's documentation or run on a real Mac, and each guide says which. When something can't be confirmed, it's left out. Kipple is a paid app, so where a guide mentions it, the free way to do the same thing is there too.</p>
+    <p>Kipple keeps a list of the folders that fill Macs, what makes them and whether they come back. These guides use that list. Commands and folder locations are checked against Apple's documentation or run on a real Mac, and each guide says which. What we measured there is <a href="/mac-storage-tests">on a page of its own</a>. When something can't be confirmed, it's left out. Kipple is a paid app, so where a guide mentions it, the free way to do the same thing is there too.</p>
   </section>
 </main>
 ${FOOTER}`;
@@ -314,6 +338,31 @@ export function between(text, open, close, content, before) {
   return text.slice(0, at) + block + "\n" + text.slice(at);
 }
 
+/// The 40 guides changed last, for feed readers and for search engines that look here for news (robots.txt names it too).
+function feed(all) {
+  const day = (d) => new Date(`${d}T00:00:00Z`).toUTCString();
+  const newest = [...all].sort((a, b) => b.updated.localeCompare(a.updated) || b.published.localeCompare(a.published) || a.slug.localeCompare(b.slug)).slice(0, 40);
+  return `<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Kipple guides</title>
+  <link>${ORIGIN}/guides/</link>
+  <atom:link href="${ORIGIN}/guides/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>What fills a Mac, what can go, and how to keep files in order. By the maker of Kipple, the AI cleaner and organizer for Mac.</description>
+  <language>en-us</language>
+  <lastBuildDate>${day(newest[0].updated)}</lastBuildDate>
+${newest.map((g) => `  <item>
+    <title>${esc(plain(g.h1))}</title>
+    <link>${ORIGIN}/guides/${g.slug}</link>
+    <guid isPermaLink="true">${ORIGIN}/guides/${g.slug}</guid>
+    <pubDate>${day(g.updated)}</pubDate>
+    <description>${esc(plain(g.answer))}</description>
+  </item>`).join("\n")}
+</channel>
+</rss>
+`;
+}
+
 export function build() {
   const all = readGuides();
   if (existsSync(OUT)) rmSync(OUT, { recursive: true });
@@ -323,6 +372,8 @@ export function build() {
 
   const titles = new Map(all.map((g) => [g.slug, plain(g.h1)]));
   writeFileSync(join(SITE, "folders.json"), `[\n${FOLDERS.map((f) => JSON.stringify({ ...f, guide: titles.get(f.to.split("#")[0]) })).join(",\n")}\n]\n`);
+
+  writeFileSync(join(OUT, "feed.xml"), feed(all));
 
   const newest = all.map((g) => g.updated).sort().at(-1);
   const sitemap = readFileSync(join(SITE, "sitemap.xml"), "utf8").replace(/\r\n/g, "\n");

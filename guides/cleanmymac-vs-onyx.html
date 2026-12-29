@@ -1,0 +1,98 @@
+<!--
+{
+  "title": "CleanMyMac vs OnyX: What Each Deletes, and Who Needs It",
+  "h1": "CleanMyMac or OnyX: <span class=\"ac\">which one should I use?</span>",
+  "description": "OnyX is free and repairs things. CleanMyMac costs $39.95 a year and shows what's big. What each one deletes if you don't look, and which of them fits your Mac.",
+  "cluster": "cleaners",
+  "pillar": false,
+  "order": 37,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "OnyX, if one thing on your Mac is broken or you want settings that Apple hides, and you're willing to read every switch first. It's free. CleanMyMac, if you want to see what's big, remove and update apps and scan for malware in one window. It costs $39.95 a year or $119.95 once. Neither, if your Mac works and has space. Both can delete things you'd miss, but not the same things. We make Kipple, which competes with both.",
+  "facts": [
+    ["OnyX", "Free. The maker takes donations"],
+    ["CleanMyMac", "$39.95 a year or $119.95 once, for one Mac"],
+    ["Would take old iPhone backups", "CleanMyMac"],
+    ["Would take Xcode's archives and your browsing history", "OnyX, in its maker's pictures"]
+  ],
+  "card": "One is a free box of switches, the other a paid cleaner with a map and a malware scan. Nine things they could delete, side by side, and the repairs that only one of them does.",
+  "faq": [
+    { "q": "Can I use OnyX and CleanMyMac on the same Mac?", "a": "Yes. OnyX runs nothing in the background, so the two don't meet. There's just no point in clearing the caches with both, because the second run finds little." },
+    { "q": "What's the catch if OnyX is free?", "a": "There's no paid version behind it. The maker <a href=\"https://www.titanium-software.fr/en/index.html\">asks for donations</a> and says the app contains no adware and needs no registration. What you give instead is time: you have to know what each switch does. And the license says that you use it at your own risk." },
+    { "q": "Does either of them make a Mac faster?", "a": "Rarely. Clearing caches <a href=\"/guides/is-it-safe-to-delete-caches-on-mac\">made no measurable difference to how fast seven apps started</a> on our test Mac. If the Mac is short of memory or the disk is full, <a href=\"/guides/do-you-need-a-mac-cleaner#faster\">other steps help more</a>." }
+  ],
+  "related": ["is-onyx-safe-mac", "is-cleanmymac-safe", "onyx-alternatives-mac", "cleanmymac-alternatives"],
+  "checked": "We ran neither app. On December 29, 2026, we read the OnyX pages of its maker, with release notes, license and screenshots, and MacPaw's help, terms, refund policy and comparison with OnyX. Which switches are on in OnyX comes from the maker's own screenshots. They may show the maker's choice and not how the app arrives. What CleanMyMac ticks comes from MacPaw's help for the version from its website. So go by the lists on your Mac. CleanMyMac's prices come from an article by MacPaw dated November 23, 2026. We make Kipple, which competes with both.",
+  "cta": { "h": "Only want to know what's big?", "p": "Kipple lists what fills your Mac, with the size and a plain explanation for each thing. Looking is free." }
+}
+-->
+<h2 id="difference">What's the difference between CleanMyMac and OnyX?</h2>
+<p>OnyX is a box of switches, and CleanMyMac is a cleaner. OnyX rebuilds what macOS keeps behind the scenes, clears caches and changes hidden settings. Going by its maker's pictures, it doesn't show how much space a switch would free. CleanMyMac starts with that: it lists what it found, with sizes, and adds a map of the disk, a malware scan and updates for your apps.</p>
+<p>They suit different people, and the makers know it. MacPaw, which sells CleanMyMac, writes that <a href="https://macpaw.com/cleanmymac/cleanmymac-vs-onyx">"OnyX has many advanced instruments that power users will like"</a>. In Homebrew, a catalog mostly used from Terminal, OnyX is far ahead: <a href="https://formulae.brew.sh/cask/onyx">7,526 installs in the 30 days to December 28, 2026</a>, against <a href="https://formulae.brew.sh/cask/cleanmymac">1,396</a> for CleanMyMac.</p>
+
+<h2 id="deletes">What does each one delete if I don't look?</h2>
+<p>Each would take something that the other leaves alone. The sharpest case: CleanMyMac ticks old iPhone backups, and OnyX doesn't. In its maker's pictures, OnyX deletes the archives of apps you've built, and CleanMyMac doesn't.</p>
+<div class="gtable"><table>
+<caption>OnyX: the maker's <a href="https://www.titanium-software.fr/en/onyx_captures.html">screenshots</a>. CleanMyMac: MacPaw's help. Both read on December 29, 2026</caption>
+<thead><tr><th>What</th><th>OnyX</th><th>CleanMyMac</th><th>What you'd lose</th></tr></thead>
+<tbody>
+<tr><th>iPhone and iPad backups</th><td>Off</td><td><a href="https://macpaw.com/support/cleanmymac/knowledgebase/system-junk"><b>Ticked,</b> all but the newest</a></td><td><a href="/guides/can-i-delete-old-iphone-backups-on-mac#which">Maybe the last copy</a> of an old phone</td></tr>
+<tr><th>Xcode's archives</th><td><b>On</b></td><td>Not ticked</td><td>Finished versions of your own apps. <a href="/guides/why-is-xcode-taking-up-so-much-space#archives">Nobody can give you these again</a></td></tr>
+<tr><th>Browsing history</th><td><b>On</b></td><td>Not in the first scan. <a href="https://macpaw.com/support/cleanmymac/knowledgebase/privacy">Under Protection</a>, a tile can take it</td><td>Pages you'd want to find again</td></tr>
+<tr><th>Time Machine's copies on the Mac</th><td><b>On</b></td><td><a href="https://macpaw.com/support/cleanmymac/knowledgebase/maintenance-tasks">A task of its own</a>, under Performance</td><td><a href="/guides/delete-time-machine-local-snapshots#lose">Your way back</a> while the backup disk is away</td></tr>
+<tr><th>Screen recordings</th><td><b>On</b></td><td>Not in its help</td><td>OnyX's pages don't say which ones, so turn it off</td></tr>
+<tr><th>Attachments you opened in Mail</th><td><b>On,</b> one switch for all</td><td><a href="https://macpaw.com/support/cleanmymac/knowledgebase/mail-attachments"><b>Ticked,</b> except those you've changed</a></td><td>A form you filled in <a href="/guides/mac-mail-taking-up-space#edited">may exist only here</a></td></tr>
+<tr><th>Old versions of documents</th><td>No switch for it</td><td><a href="https://macpaw.com/support/cleanmymac/knowledgebase/system-junk-cleanup-list"><b>Ticked,</b> those saved less than four hours apart</a></td><td>Steps in between. The first and the last version stay</td></tr>
+<tr><th>The Trash</th><td><b>On</b></td><td><a href="https://macpaw.com/support/cleanmymac/knowledgebase/trash-bins"><b>Ticked</b></a></td><td>What you kept there until you're sure</td></tr>
+<tr><th>Caches and logs</th><td><b>On</b></td><td><b>Ticked</b></td><td>Little. <a href="/guides/is-it-safe-to-delete-caches-on-mac">Most come back by themselves</a></td></tr>
+</tbody>
+</table></div>
+<p>On the pages we read, neither maker promises that you can get these files back. And the Trash is no safety net if the same run empties it. A backup is.</p>
+
+<h2 id="compare">How do they compare in everything else?</h2>
+<div class="gtable"><table>
+<caption>From the makers' own pages, December 29, 2026. US prices for one Mac</caption>
+<thead><tr><th>Question</th><th>OnyX</th><th>CleanMyMac</th></tr></thead>
+<tbody>
+<tr><th>Price</th><td><a href="https://www.titanium-software.fr/en/index.html"><b>Free</b></a></td><td><a href="https://cleanmymac.com/blog/cleanmymac-vs-cleanmymac-x"><b>$39.95 a year</b></a>, $9.95 a month or $119.95 once. Seven days to try, <a href="https://macpaw.com/legal/cleanmymac-terms-of-service">with your payment details</a></td></tr>
+<tr><th>After five years</th><td>Nothing</td><td>$199.75 at today's price, or $119.95 until the next big version</td></tr>
+<tr><th>Shows sizes before it cleans</th><td>Not in the maker's pictures</td><td>Yes</td></tr>
+<tr><th>Finds big files and duplicates</th><td>No tool for it on its site</td><td>Yes. Removed ones are <a href="https://macpaw.com/support/cleanmymac/knowledgebase/large-and-old">gone for good</a></td></tr>
+<tr><th>Removes apps with their files</th><td><a href="https://www.titanium-software.fr/en/onyx_captures.html">Yes, one at a time</a></td><td><a href="https://macpaw.com/support/cleanmymac/knowledgebase/uninstaller">Yes, several at once</a>, and you can open the list of files first</td></tr>
+<tr><th>Updates your other apps</th><td>No</td><td>Yes</td></tr>
+<tr><th>Malware scan</th><td>No</td><td>Yes</td></tr>
+<tr><th>Hidden settings for Finder, Dock and more</th><td>Yes</td><td>No</td></tr>
+<tr><th>Runs in the background</th><td><a href="https://www.titanium-software.fr/en/index.html">Nothing</a></td><td><a href="https://macpaw.com/support/cleanmymac/knowledgebase/cleanmymac-processes">A health monitor and an updater</a>, and a menu bar icon</td></tr>
+<tr><th>Full Disk Access</th><td><a href="https://www.titanium-software.fr/en/onyx_release.html">Asks for it</a></td><td><a href="https://macpaw.com/support/cleanmymac/knowledgebase/full-disk-access">Asks for it</a></td></tr>
+<tr><th>Newest version</th><td><a href="https://www.titanium-software.fr/en/onyx.html">5.1.4, December 15, 2026</a></td><td><a href="https://cleanmymac.com/">5.8.0, December 22, 2026</a></td></tr>
+<tr><th>Who makes it</th><td>Titanium Software in France, since 2003</td><td>MacPaw, founded in Kyiv in 2008</td></tr>
+</tbody>
+</table></div>
+<p class="gnote"><b>One line on MacPaw's page isn't right.</b> Its <a href="https://macpaw.com/cleanmymac/cleanmymac-vs-onyx">comparison with OnyX</a> puts a cross next to uninstalling apps. OnyX can do that: there's a pane for it, and <a href="https://www.titanium-software.fr/en/onyx_release.html">the latest versions improved it</a>.</p>
+
+<h2 id="repairs">Can CleanMyMac do the repairs that OnyX does?</h2>
+<p>Some of them. CleanMyMac has <a href="https://macpaw.com/support/cleanmymac/knowledgebase/maintenance-tasks">eight maintenance tasks</a>, but not all eight run on every Mac. The periodic scripts need macOS 13 or older, and freeing up memory needs an Intel Mac. With Apple silicon and macOS 14 or newer, six are left. The edition from the App Store has none of them.</p>
+<ul>
+<li><b>In both:</b> rebuild the search index, rebuild Mail's index, clear the cache for website addresses, and clear out Time Machine's copies on the Mac.</li>
+<li><b>Only OnyX names them:</b> rebuild the list of which app opens which file, and clear the caches for icons and fonts. If icons are wrong or text looks garbled, OnyX is the one to take.</li>
+<li><b>In your Mac already:</b> for the search index, <a href="https://support.apple.com/en-us/102321">System Settings</a> will do.</li>
+</ul>
+<p>Don't choose either for its maintenance scripts, which <a href="https://www.drbuho.com/review/onyx-vs-cleanmymac">Dr.Buho's comparison of 2026</a> still counts for both. macOS had a tool that ran them every day, week and month. <a href="https://eclecticlight.co/2024/11/06/sequoia-catches-periodic-and-vms/">It's gone since macOS 15</a>, because the system now does those jobs in other ways. It isn't the only old advice around: here's <a href="/guides/mac-maintenance-checklist#skip">what else you can skip</a>.</p>
+
+<h2 id="old">Which one is better for an older Mac?</h2>
+<p>CleanMyMac from macOS 11 on, and OnyX for anything older. There's <a href="https://www.titanium-software.fr/en/onyx.html">a separate OnyX for each macOS</a>, all the way back to 10.2, but only the newest is still being worked on.</p>
+<ul>
+<li><b>macOS 27:</b> both are up to date.</li>
+<li><b>macOS 11 to 26:</b> there's an OnyX for each, but its maker has stopped developing them. CleanMyMac's current version still runs there. That goes for every Intel Mac too, because OnyX for macOS 27 needs Apple silicon.</li>
+<li><b>macOS 10.15 or older:</b> today's CleanMyMac doesn't run. The one before it, CleanMyMac X, <a href="https://cleanmymac.com/blog/cleanmymac-vs-cleanmymac-x">was built for macOS 10.13 and later</a>, but gets no new features. OnyX still has a version for you.</li>
+</ul>
+<p>After a big macOS update, get the matching OnyX before you use it again. The maker says not to use one made for an earlier system.</p>
+
+<h2 id="which">Which one should I use?</h2>
+<ul>
+<li><b>OnyX</b> if you can name the problem: wrong icons, garbled fonts, a Dock setting. Turn on that one switch and leave the rest off. Before a bigger run, read <a href="/guides/is-onyx-safe-mac#switches">what each switch costs you</a>. Only want the hidden settings? <a href="/guides/onyx-alternatives-mac#parts">They come as a smaller app too</a>.</li>
+<li><b>CleanMyMac</b> if the disk fills up again and again and you'd like a guided app that does several jobs. First <a href="/guides/is-cleanmymac-safe#first">take the Trash and the iPhone backups out of Smart Care</a>. And see <a href="/guides/cleanmymac-review#who">who gets their money's worth</a>.</li>
+<li><b>Neither</b> if you only heard that a Mac needs cleaning now and then. <a href="/guides/do-you-need-a-mac-cleaner">It doesn't</a>. For a full disk, <b>System Settings › General › Storage</b> shows you where to start.</li>
+</ul>
+<p class="gnote"><b>We make Kipple,</b> so here's where it stands. It shows what fills the disk and says what each thing is, and what you remove goes to the Trash. The few things that can't go there ask first. <a href="/help/free-version">Looking is free</a>, cleaning costs $27 once. It repairs nothing, has no hidden settings and no malware scan. For a broken icon, take OnyX: <a href="/guides/kipple-vs-onyx#problem">we say so on our own comparison too</a>.</p>
+<p>Not sure if you need OnyX at all? Restart your Mac first. If the problem is gone, so is the reason for a tool.</p>

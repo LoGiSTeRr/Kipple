@@ -1,0 +1,95 @@
+<!--
+{
+  "title": "\"Your Disk Is Almost Full\" on a Mac: What to Do First",
+  "h1": "What does <span class=\"ac\">\"Your disk is almost full\"</span> mean on a Mac?",
+  "description": "It comes late, at about 1 GB. What to do in the next ten minutes, which of the offered buttons helps, and how to get warned earlier or not at all.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 12,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Your Mac has about 1 GB left, and soon apps can't save anymore. Take it seriously: save your work, don't restart, and don't start a big download. Then empty the Trash and delete the biggest things in Downloads. That's the quickest way to get gigabytes back. The buttons in Storage settings rarely help at that moment. On our test Mac, macOS had been clearing its own caches since about 10 GB, without a word. So there's little left that it could still do by itself.",
+  "facts": [
+    ["When it comes", "At about 1 GB free"],
+    ["First step", "Save your work. Don't restart yet"],
+    ["Fastest space", "Trash, then Downloads, then old iPhone backups"],
+    ["Aim for", "<a href=\"/guides/how-much-free-space-should-a-mac-have\">30 GB today, 50 GB in the long run</a>"]
+  ],
+  "card": "It comes when only about 1 GB is left. What to do in the next ten minutes, which button helps, and how to be warned earlier.",
+  "faq": [
+    { "q": "Can I ignore the message?", "a": "For a few minutes, not for a day. macOS needs room for memory and for its own files. When the last gigabyte is gone, apps can't save, and you can't even make a new folder. A Mac that's full to the last byte sometimes doesn't start again." },
+    { "q": "It says almost full, but I have hundreds of gigabytes free. Why?", "a": "First check that both speak of the same disk: an external disk or a second partition has its own space. If it's your Mac's own disk, compare Finder with Disk Utility, because <a href=\"/guides/mac-says-not-enough-disk-space-but-there-is\">Finder counts space that isn't free yet</a>. In 2016, macOS Sierra also had a fault that showed the message with 760 GB free. We found no such report for macOS 26 or 27." },
+    { "q": "Is a message on a website that my Mac is full real?", "a": "No. A website can't see your disk. If it's in the browser window, or offers a download or a phone number, close the page. The real one comes from macOS, in the corner at the top right, and leads to System Settings." }
+  ],
+  "related": ["mac-disk-full-cant-delete-files", "how-much-free-space-should-a-mac-have", "what-can-i-delete-on-mac-to-free-up-space", "how-to-check-storage-on-mac"],
+  "checked": "On December 29, 2026, we filled a rented test Mac with macOS 27.0.1 step by step, down to 0.3 GB, and read its log. On another one we asked the program behind the message for its settings and read the words it uses. When the message comes, and what its buttons do, is from a test by the Eclectic Light Company on macOS 26.6.2 and from Apple's help. We haven't seen the message ourselves: our test Macs show no notifications at all.",
+  "cta": { "h": "What is it that fills your disk?", "p": "Kipple shows the big things on your Mac, says in plain words what each one is, and which of it can go. Looking is free." }
+}
+-->
+<h2 id="now">What should I do right now?</h2>
+<p>Ten minutes are enough to get out of danger. In this order:</p>
+<ol>
+<li><b>Save what's open</b>, and copy the most important file to a USB stick or send it to yourself. Don't restart yet: a Mac without any free space <a href="/guides/mac-disk-full-cant-delete-files">may not start up again</a>.</li>
+<li><b>Stop what's filling the disk.</b> A download, a video export, a big copy, a sync that has just begun.</li>
+<li><b>Empty the Trash.</b> Look into it first, then right-click it in the Dock and choose <b>Empty Trash</b>. Files in the Trash still take their full space.</li>
+<li><b>Sort Downloads by size.</b> Open it in Finder, choose <b>View › as List</b>, click <b>Size</b>. Films, zip files and <a href="/guides/can-i-delete-dmg-files-after-installing-mac">installers that end in .dmg</a> are at the top. Delete them and empty the Trash again.</li>
+<li><b>Look for old iPhone backups.</b> One can have 50 GB or more. Here's <a href="/guides/can-i-delete-old-iphone-backups-on-mac">where they are and which to keep</a>.</li>
+<li><b>Quit your browser and big apps</b>, then open them again. macOS uses the disk when memory runs short, and gives <a href="/guides/can-i-delete-swap-files-sleepimage-mac">that space back after apps are closed</a>, though not always at once.</li>
+</ol>
+<p>Now you have some air. For the rest, go through <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what you can delete, from safest to riskiest</a>.</p>
+
+<h2 id="when">When does the message come?</h2>
+<p>Late. On macOS 26, <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">The Eclectic Light Company saw it at about 1 GB</a>. We couldn't check that ourselves, because our test Macs don't show any messages, not even one we sent.</p>
+<p>It says "Your disk is almost full. Save space by optimizing storage." and has a button called <b>Manage…</b>, which opens Storage settings. That's how it's written in macOS 27.0.1. If you see it inside your browser, it isn't from your Mac.</p>
+<p>macOS itself notices much earlier. We filled a test Mac step by step and read its log:</p>
+<div class="gtable"><table>
+<caption>Test Mac with macOS 27.0.1 and a disk of 203 GB, December 29, 2026. Yours may start at other numbers</caption>
+<thead><tr><th>Space left</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><th>Just under 12.6 GB</th><td>macOS asks its services to clear what they can spare</td></tr>
+<tr><th>About 10 GB</th><td>It clears caches by itself</td></tr>
+<tr><th>Between 4.2 and 3.1 GB</th><td>It asks for Time Machine's snapshots to be removed too</td></tr>
+<tr><th>About 1 GB</th><td>The message comes. This one is from the Eclectic Light Company's test on macOS 26</td></tr>
+<tr><th>0.3 GB</th><td>Text files can still be saved, and TextEdit still opens</td></tr>
+<tr><th>0.1 GB</th><td><a href="/guides/mac-disk-full-cant-delete-files#works">Nothing can be saved anymore</a>. From an earlier test on macOS 26.7.3</td></tr>
+</tbody>
+</table></div>
+<p>That's why the message is worth more than it looks. By then, most of what could go by itself is gone, and what's left are your things: apps, files, backups.</p>
+<p>In 2016 it was different. macOS Sierra <a href="https://apple.stackexchange.com/questions/254485/silencing-your-disk-is-almost-full-notification">warned at 20 GB, users found out</a>, and many wanted to get rid of it. Most advice about this message is from then.</p>
+
+<h2 id="buttons">Do the buttons in Storage settings help?</h2>
+<p>Hardly, when it's urgent. The message leads to <b>System Settings › General › Storage</b>. Three switches are offered there:</p>
+<div class="gtable"><table>
+<thead><tr><th>Switch</th><th>What it gives you today</th><th>Turn it on?</th></tr></thead>
+<tbody>
+<tr><th>Store in iCloud</th><td>Nothing at first. Your files have to be uploaded before the Mac can let go of them, and the free plan has 5 GB</td><td><span class="v v-care">Later, if you pay for iCloud</span></td></tr>
+<tr><th>Optimize Storage</th><td>Films and shows from the Apple TV app that you've watched, and older attachments in Mail. If you use neither, nothing</td><td><span class="v v-safe">Yes</span> It does no harm</td></tr>
+<tr><th>Empty Trash automatically</th><td>What has been in the Trash for over 30 days. Empty it yourself, that's everything</td><td><span class="v v-safe">Yes</span> If you don't store things in the Trash</td></tr>
+</tbody>
+</table></div>
+<p>The list below them is more useful. Click the ⓘ next to <b>Applications</b> or <b>Documents</b>, and you see your biggest apps and files and can delete them right there. It can take a few minutes until the numbers appear.</p>
+
+<h2 id="earlier">How do I get warned earlier?</h2>
+<p>We found no setting for that. But you can keep the number in sight:</p>
+<ul>
+<li><b>In every Finder window.</b> Choose <b>View › Show Status Bar</b>. At the bottom it says how much is available. Free, and it takes a second.</li>
+<li><b>In the menu bar.</b> Several small apps show it there. Kipple, which we make, does it too in its paid version, and tells you when one thing has grown by 5 GB or more in a week. That's often more use than the free space alone, because it names the cause.</li>
+</ul>
+<p>When the number goes below 30 GB, make room on a quiet evening. It's much easier than at 1 GB.</p>
+
+<h2 id="off">How do I turn the message off?</h2>
+<p>We found no switch for it in macOS. People suggest two ways, and the second no longer works:</p>
+<ul>
+<li><b>Keep it quiet for an evening.</b> If it breaks into a film or a talk, turn on <b>Do Not Disturb</b>: click the switches at the top right of the menu bar, then <b>Focus</b>. <a href="https://apple.stackexchange.com/questions/254485/silencing-your-disk-is-almost-full-notification">That hides this message too</a>, says a user who tried it in 2019. All others are quiet as well.</li>
+<li><b>Change its settings.</b> That's what most advice says. The program behind the message is called <code>diskspaced</code>, and <a href="https://apple.stackexchange.com/questions/254485/silencing-your-disk-is-almost-full-notification">commands from 2016 and 2017</a> made it warn at 10 GB instead of 20, or less often. We asked the program in macOS 27.0.1 which settings it knows. Only one is left, for a log of its errors.</li>
+</ul>
+<p>You can also find commands that stop the program altogether. We'd leave it running. At 1 GB there's nothing left to put off, and without the message you'd find out when your work can't be saved.</p>
+
+<h2 id="back">Why does the message keep coming back?</h2>
+<p>Because something keeps growing. If you've deleted 20 GB and they're gone a week later, don't delete more, find out what it is:</p>
+<ul>
+<li><b>The number doesn't move after deleting?</b> Then <a href="/guides/mac-storage-still-full-after-deleting-files">the space is still held</a>, by the Trash or by a snapshot that goes away within a day.</li>
+<li><b>It's System Data?</b> <a href="/guides/why-is-system-data-so-big-on-mac">These things are in it</a>, and the biggest is often something you can delete.</li>
+<li><b>It's always the same app?</b> Chats, music, videos and AI models grow without asking. <a href="/guides/how-to-check-storage-on-mac">Check once a month</a>, and you'll see who it is.</li>
+<li><b>It's simply all yours?</b> Then <a href="/guides/free-up-space-on-mac-without-deleting">move your films or old projects to an external disk</a>. That's the only thing that helps for good.</li>
+</ul>

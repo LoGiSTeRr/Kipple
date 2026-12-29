@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mac Storage Tests: 48 Things We Measured</title>
+  <meta name="description" content="What frees space on a Mac, what makes it slow, and why the numbers never match: 48 tests on macOS 15, 26 and 27, each with its result.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/mac-storage-tests">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Mac Storage Tests: 48 Things We Measured">
+  <meta property="og:description" content="What frees space on a Mac, what makes it slow, and why the numbers never match: 48 tests on macOS 15, 26 and 27, each with its result.">
+  <meta property="og:url" content="https://kippleclean.app/mac-storage-tests">
+  <meta property="og:image" content="https://kippleclean.app/assets/pages/mac-storage-tests.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Mac storage in numbers: 48 things we measured","description":"What frees space on a Mac, what makes it slow, and why the numbers never match: 48 tests on macOS 15, 26 and 27, each with its result.","url":"https://kippleclean.app/mac-storage-tests","mainEntityOfPage":"https://kippleclean.app/mac-storage-tests","dateModified":"2026-12-29","datePublished":"2026-12-29","inLanguage":"en","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/og.png"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Mac storage tests","description":"48 things measured on Macs with macOS 15, 26 and 27 in December 2026: what frees space, what makes a Mac slow, how big things are, and why the numbers in different places differ.","url":"https://kippleclean.app/mac-storage-tests","dateModified":"2026-12-29","inLanguage":"en","creator":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"keywords":["macOS","disk space","free space","Finder","benchmark"],"isAccessibleForFree":true,"distribution":[{"@type":"DataDownload","encodingFormat":"application/json","contentUrl":"https://kippleclean.app/tests.json"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will I get the same numbers on my Mac?","acceptedAnswer":{"@type":"Answer","text":"The same pattern, but other numbers. Our Macs were nearly empty, had Xcode on them and stood in a data center. Yours has your files, other apps, and perhaps a faster chip. Take the sizes as examples, not as what's normal."}},{"@type":"Question","name":"Can I use these numbers in an article or a video?","acceptedAnswer":{"@type":"Answer","text":"Yes. Please link to this page or to the guide a line leads to, and keep the version of macOS with the number. The whole list is also there as a file."}},{"@type":"Question","name":"Why did you test this?","acceptedAnswer":{"@type":"Answer","text":"We make Kipple, an app that shows what fills a Mac and says what can go. For that we have to know what really happens. Some results don't help us sell it: if a Mac has room, no cleaner makes it faster, ours included."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Mac storage in numbers","item":"https://kippleclean.app/mac-storage-tests"}]}</script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <h1>Mac storage in numbers: <span class="ac">48 things we measured</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Checked <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#speed">What makes a Mac slower, or faster?</a><a href="#space">What gives space back, and what doesn't?</a><a href="#full">What happens on a full disk, and in the Trash?</a><a href="#numbers">Why do the numbers never match?</a><a href="#size">How big are these things?</a><a href="#files">What does Finder do with your files?</a><a href="#tools">What do cleaners and AI do?</a><a href="#how">How did we test?</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>In short</b><p>In December 2026 we tried 48 things on rented test Macs, because most advice about Mac storage comes without a number. A Mac with 3 GB free was as quick as one with 100. Deleting a copy made in Finder freed nothing. Clearing caches didn't make apps open faster. And 13 deleted apps left 4 GB behind.</p></div>
+
+<h2 id="speed">What makes a Mac slower, or faster?</h2>
+<p>Less than people say. The Macs were rented M1 models with 7 GB of memory.</p>
+<div class="gtable"><table><thead><tr><th>What we did</th><th>What happened</th><th>macOS</th></tr></thead><tbody>
+<tr><th data-th="What we did"><a href="/guides/does-freeing-up-space-make-a-mac-faster#test">Take a Mac from 100 GB free down to 2</a></th><td data-th="What happened">No difference down to 3 GB. With 2 GB left, saving a 1 GB file took 3.2 seconds instead of 1.4, and searching a folder 11.6 instead of 5.5. Apps opened as fast as ever.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/does-freeing-up-space-make-a-mac-faster#caches">Delete the caches, then open seven Apple apps</a></th><td data-th="What happened">22.6 seconds without the caches, 23.2 with them. That difference is chance.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/does-freeing-up-space-make-a-mac-faster#caches">Open the same seven apps a second time</a></th><td data-th="What happened">10.4 seconds, because macOS still had them in memory.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/clean-up-messy-desktop-mac#slow">Put 3,000 files on the desktop</a></th><td data-th="What happened">Finder's memory grew from about 25 MB to between 765 and 844. Four apps opened about as fast as before.</td><td data-th="macOS">26.7.3, 27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/clean-up-messy-desktop-mac#slow">Tidy those 3,000 files with Stacks, or hide them</a></th><td data-th="What happened">It gave next to no memory back: 661 and 777 MB. With all of them in one folder it was 27 MB.</td><td data-th="macOS">27.0.1</td></tr>
+</tbody></table></div>
+<h2 id="space">What gives space back, and what doesn't?</h2>
+<p>We looked at the free space before and after.</p>
+<div class="gtable"><table><thead><tr><th>What we did</th><th>What happened</th><th>macOS</th></tr></thead><tbody>
+<tr><th data-th="What we did"><a href="/guides/does-deleting-duplicates-free-up-space-mac">Delete one of two copies made in Finder</a></th><td data-th="What happened">Nothing came back. Such copies share their data until one of them is changed.</td><td data-th="macOS">15.8.3, 26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/find-leftovers-of-deleted-mac-apps#how-much">Delete 13 apps after opening each one once</a></th><td data-th="What happened">4 GB stayed behind, in 112 places. Five folders held 95 percent of it.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/how-to-delete-old-ios-simulators#versions">Delete an iPhone system version from Xcode</a></th><td data-th="What happened">It was listed with 10.4 GB. Five seconds later, 15.4 GB more were free, because its caches went too.</td><td data-th="macOS">15.8.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/can-i-delete-macos-install-data#app">Delete the installer of macOS 27</a></th><td data-th="What happened">18.0 GB, and all of it was back within 20 seconds.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/clear-homebrew-cache-mac">Clean up Homebrew with brew cleanup</a></th><td data-th="What happened">Nothing: the cache had 100 MB before and after. It keeps the downloads of everything that's installed.</td><td data-th="macOS">15.8.3, 26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/android-studio-emulator-storage-mac#phones">Delete a simulated Android phone we had never used</a></th><td data-th="What happened">33 MB came back. The 2.4 GB of Android itself stayed until we removed the system image.</td><td data-th="macOS">15.8.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/can-i-delete-private-var-folders-mac#hand">Empty macOS's temporary folders while four apps are running</a></th><td data-th="What happened">410 MB came back, and all four kept running. We tried it once, with no unsaved work open.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/free-up-space-on-mac-without-deleting#zip">Compress files in Finder</a></th><td data-th="What happened">Photos and videos got no smaller. Word files lost 8 percent, tables 74, and plain text 83.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/free-up-space-on-mac-without-deleting#apps">Compress an app with a hidden feature of macOS</a></th><td data-th="What happened">Firefox went from 556 to 246 MB. It still opened, and its signature was still valid.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/move-files-to-external-drive-mac#less">Move a folder with a video and its duplicate to an external drive</a></th><td data-th="What happened">It took 634 MB on the drive, but the Mac got only 260 MB back. On the Mac, the two had shared their space.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/delete-intel-apps-mac#universal">Look for Intel code in 20 popular apps</a></th><td data-th="What happened">12 still brought their program twice. The half for Intel came to 2.2 GB, and WhatsApp had the most, with 459 MB.</td><td data-th="macOS">27.0.1</td></tr>
+</tbody></table></div>
+<h2 id="full">What happens on a full disk, and in the Trash?</h2>
+<p>We filled a disk until nothing could be saved, and put awkward things in the Trash.</p>
+<div class="gtable"><table><thead><tr><th>What we did</th><th>What happened</th><th>macOS</th></tr></thead><tbody>
+<tr><th data-th="What we did"><a href="/guides/mac-disk-full-cant-delete-files#works">Fill the disk until not even one line of text can be saved</a></th><td data-th="What happened">macOS still reported about 120 MB free.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/mac-disk-full-cant-delete-files#works">Move a file to the Trash on a completely full disk</a></th><td data-th="What happened">Finder offers to delete it for good instead. Other apps say there isn't enough space.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/cant-empty-trash-mac#test">Empty a Trash with a locked file, an open file and a running app in it</a></th><td data-th="What happened">All of them were gone, without another question.</td><td data-th="macOS">26.7.3, 27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/cant-empty-trash-mac#test">Empty a Trash with 100,000 small files</a></th><td data-th="What happened">7 seconds on macOS 26, and 12 on macOS 27.</td><td data-th="macOS">26.7.3, 27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/cant-empty-trash-mac#long">Delete a folder with a path of 1,116 characters</a></th><td data-th="What happened">macOS refuses, because the path name is too long. Shorter names for the outer folders fixed it.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/can-i-delete-purgeable-space-mac#auto">Fill a disk of 203 GB step by step and read the log</a></th><td data-th="What happened">macOS starts to clear space at about 12 GB free, again at 10, and asks for the snapshots below 4.2.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/your-disk-is-almost-full-mac#off">Ask the program behind &quot;Your disk is almost full&quot; for its settings</a></th><td data-th="What happened">Only one is left, for a log of its errors. The ones that old advice changes, for the limit and how often it comes, no longer exist.</td><td data-th="macOS">27.0.1</td></tr>
+</tbody></table></div>
+<h2 id="numbers">Why do the numbers never match?</h2>
+<p>The same disk, asked in different places.</p>
+<div class="gtable"><table><thead><tr><th>What we did</th><th>What happened</th><th>macOS</th></tr></thead><tbody>
+<tr><th data-th="What we did"><a href="/guides/mac-storage-numbers-dont-add-up#free">Ask three places for the free space at the same moment</a></th><td data-th="What happened">Twice, five days apart. Disk Utility had the lowest number both times. First Finder showed 2 GB more, then Storage settings did.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/how-to-check-storage-on-mac#settings">Open Storage settings for the first time</a></th><td data-th="What happened">It took more than four minutes until every row had its number. Later on it took 19 to 74 seconds.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/why-is-documents-taking-up-so-much-space-mac#window">Look for hidden folders in Storage settings</a></th><td data-th="What happened">They count as Documents, but the list there leaves them out. It showed 14.8 GB of 25.8.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/other-users-and-shared-mac-storage#counts">Delete an account, but keep its home folder</a></th><td data-th="What happened">Other Users &amp; Shared fell from 3.15 to 1.05 GB. The free space didn't change, the files only moved to System Data.</td><td data-th="macOS">15.8.3, 26.7.3, 27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/how-to-delete-old-ios-simulators#du">Measure Xcode's simulators with du in Terminal</a></th><td data-th="What happened">It reported 373 GB on a disk of 343 GB. Really it was 121 GB, because du counts mounted images again.</td><td data-th="macOS">15.8.3</td></tr>
+</tbody></table></div>
+<h2 id="size">How big are these things?</h2>
+<p>On our test Macs. On yours, most of them are bigger, because you use it every day.</p>
+<div class="gtable"><table><thead><tr><th>What we did</th><th>What happened</th><th>macOS</th></tr></thead><tbody>
+<tr><th data-th="What we did"><a href="/guides/how-much-free-space-should-a-mac-have">Add up what macOS itself takes</a></th><td data-th="What happened">21.7 GB with macOS 26, and 25.9 GB with macOS 27, start-up files and Recovery included.</td><td data-th="macOS">26.7.3, 27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/spotlight-index-size-mac">Measure Spotlight's index</a></th><td data-th="What happened">1.58 GB for a disk with 295 GB on it.</td><td data-th="macOS">15.8.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/how-to-delete-old-ios-simulators#devices">Start a new simulated iPhone once</a></th><td data-th="What happened">It grew from 18 MB to 1.4 GB. Erasing it brought it back to 18 MB.</td><td data-th="macOS">15.8.3, 26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/why-is-xcode-taking-up-so-much-space#deriveddata">Build one small Mac app in Xcode</a></th><td data-th="What happened">439 MB of build files. We deleted them, and the next build took 78 seconds instead of 4 and made them again.</td><td data-th="macOS">15.8.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/clear-npm-pip-gradle-caches-mac#projects">Start a new web project with Next.js</a></th><td data-th="What happened">514 MB and 22,063 files in node_modules, before writing a line.</td><td data-th="macOS">15.8.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/clear-slack-teams-discord-spotify-cache-mac#discord">Look at where Discord keeps itself</a></th><td data-th="What happened">The app in Applications has 18 MB. The real one sits in the Library, with 779 MB.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/can-i-delete-dmg-files-after-installing-mac#size">Ask how big the installers of 37 popular apps are</a></th><td data-th="What happened">From 12 MB for Discord to 3 GB for Microsoft Office. The middle one has about 230 MB, and all 37 together 14 GB.</td><td data-th="macOS">Not needed</td></tr>
+</tbody></table></div>
+<h2 id="files">What does Finder do with your files?</h2>
+<p>Two searches and two ways to rename.</p>
+<div class="gtable"><table><thead><tr><th>What we did</th><th>What happened</th><th>macOS</th></tr></thead><tbody>
+<tr><th data-th="What we did"><a href="/guides/find-large-files-on-mac#finder">Search in Finder for files over 1 GB</a></th><td data-th="What happened">The usual advice, size:&gt;1GB, found nothing. With size:&gt;1000000000 there were 8.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/find-large-files-on-mac">Search the home folder for them in Terminal</a></th><td data-th="What happened">find needed 21 seconds and saw every one, hidden folders included.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/batch-rename-photos-mac">Rename photos in Finder with Name and Date</a></th><td data-th="What happened">It writes the moment of renaming, not the day the photo was taken.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/batch-rename-photos-mac#pairs">Number photos that have a video or a raw file</a></th><td data-th="What happened">Every file gets a number of its own, so the photo and its video no longer have the same name.</td><td data-th="macOS">27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/find-files-not-opened-mac#counts">Look at a file without opening it in an app</a></th><td data-th="What happened">The space bar, the gallery view, the Info window, moving and renaming all leave no opening date. For the Mac it was never opened.</td><td data-th="macOS">26.7.3, 27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/find-files-not-opened-mac#missed">Search for files last opened over a year ago</a></th><td data-th="What happened">It skips every file that was never opened. Searching by the day of the last change finds them.</td><td data-th="macOS">26.7.3, 27.0.1</td></tr>
+<tr><th data-th="What we did"><a href="/guides/move-files-to-external-drive-mac#lost">Move a photo with a tag, a comment and an old date to a drive formatted for Windows</a></th><td data-th="What happened">It kept all three. The tag and the comment are in a small hidden file next to it.</td><td data-th="macOS">26.7.3</td></tr>
+</tbody></table></div>
+<h2 id="tools">What do cleaners and AI do?</h2>
+<p>One cleaner and two tests with AI, which don't need a Mac.</p>
+<div class="gtable"><table><thead><tr><th>What we did</th><th>What happened</th><th>macOS</th></tr></thead><tbody>
+<tr><th data-th="What we did"><a href="/guides/is-mole-safe-on-mac#test">Let the cleaner Mole 1.77 loose on a Mac full of Xcode</a></th><td data-th="What happened">39 GB gone, deleted for good and not moved to the Trash. It left the iPhone backup and the AI models alone.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/can-chatgpt-organize-files-mac">Give an AI 54 messy files to organize</a></th><td data-th="What happened">Claude lost none of them, four times out of four. Useful names came only when we asked for them.</td><td data-th="macOS">Not needed</td></tr>
+<tr><th data-th="What we did"><a href="/ai-folder-test">Ask an AI about 500 invented Mac folders</a></th><td data-th="What happened">The better model gave the expected answer for 485. It called none of the 284 folders removable that must stay.</td><td data-th="macOS">Not needed</td></tr>
+<tr><th data-th="What we did"><a href="/guides/brew-uninstall-zap-mac">Remove Zoom with Homebrew's --zap</a></th><td data-th="What happened">Our own folder with recordings went to the Trash too, in seven seconds and without a question. Put Back brought it back.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/appcleaner-vs-pearcleaner#wrong">Open six apps in the uninstaller Pearcleaner</a></th><td data-th="What happened">All 66 lines were ticked, among them five folders we had made ourselves in Documents, Movies and Music.</td><td data-th="macOS">26.7.3</td></tr>
+<tr><th data-th="What we did"><a href="/guides/best-uninstaller-for-mac#test">Remove eleven popular apps with AppCleaner 3.7</a></th><td data-th="What happened">They had written 2.5 GB next to themselves. All of it went except 4 MB, and none of our own folders.</td><td data-th="macOS">26.7.3</td></tr>
+</tbody></table></div>
+<h2 id="how">How did we test?</h2>
+<ul>
+<li><b>The Macs.</b> GitHub's build machines for developers: virtual Macs with Apple silicon in a data center, with macOS 15.8.3, 26.7.3 and 27.0.1. Each test got a fresh one that was thrown away afterwards.</li>
+<li><b>How often.</b> The speed tests ran two to four times for each step, except where the guide says otherwise. Most of the others ran once, on one or two versions of macOS.</li>
+<li><b>The sizes.</b> 1 GB is 1,000,000,000 bytes, as in Finder.</li>
+<li><b>What we couldn't test.</b> A Mac that somebody has used for years, a real Photos library in iCloud, iPhone backups, Mail and Time Machine. Where our guides say something about those, they name another source.</li>
+</ul>
+<p>Every line leads to the guide with the details, the exact steps and what to do with the result. If you repeat one and get something else, write to <a href="mailto:hello@kippleclean.app">hello@kippleclean.app</a>. We'd like to know.</p>
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Will I get the same numbers on my Mac?</summary><p>The same pattern, but other numbers. Our Macs were nearly empty, had Xcode on them and stood in a data center. Yours has your files, other apps, and perhaps a faster chip. Take the sizes as examples, not as what's normal.</p></details>
+      <details><summary>Can I use these numbers in an article or a video?</summary><p>Yes. Please link to this page or to the guide a line leads to, and keep the version of macOS with the number. The whole list is also there <a href="/tests.json">as a file</a>.</p></details>
+      <details><summary>Why did you test this?</summary><p>We make Kipple, an app that shows what fills a Mac and says what can go. For that we have to know what really happens. Some results don't help us sell it: if a Mac has room, no cleaner makes it faster, ours included.</p></details>
+    </div>
+
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>See it on your own Mac</b><p>Looking around is free, with one AI analysis and the first 10 sorted files.</p></div>
+      <a class="btn btn-ink" href="/download">Download free</a>
+    </aside>
+  </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

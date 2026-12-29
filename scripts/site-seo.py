@@ -40,7 +40,7 @@ app = {
     "operatingSystem": "macOS 14 or later (Apple Silicon and Intel)",
     "description": (
         "Kipple is an AI Mac cleaner and file organizer. It explains what fills your Mac, even System Data and big "
-        "folders nobody recognises, cleans safely (removals go to the Trash first, with Put Back) and gives messy "
+        "folders nobody recognizes, cleans safely (removals go to the Trash first, with Put Back) and gives messy "
         "files clear names and folders. Your files stay on your Mac."
     ),
     "featureList": [

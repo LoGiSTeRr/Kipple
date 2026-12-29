@@ -7,8 +7,8 @@
   "pillar": false,
   "order": 18,
   "published": "2026-12-25",
-  "updated": "2026-12-25",
-  "answer": "Yes. Quit Lightroom Classic and move the folder that ends in Previews.lrdata to the Trash. Your photos and edits aren't in it, and Lightroom builds new previews for the photos you look at. Keep the two files beside it: .lrcat and .lrcat-data hold your edits. The other Lightroom, which keeps photos in Adobe's cloud, has a Lightroom Library.lrlibrary instead. Only delete that once Lightroom says everything is backed up.",
+  "updated": "2026-12-29",
+  "answer": "Yes, if you still have the original photos. Quit Lightroom Classic and move the folder that ends in Previews.lrdata to the Trash, but not the one with Smart in its name. Your photos and edits aren't in it, and Lightroom builds new previews for the photos you look at. Keep .lrcat and .lrcat-data: they hold your edits. The other Lightroom, which keeps photos in Adobe's cloud, has a Lightroom Library.lrlibrary. Only delete that once Lightroom says everything is backed up.",
   "facts": [
     ["Where it is", "<code>Pictures/Lightroom</code>, beside the catalog"],
     ["What you lose", "Time. Folders open slower until the previews are back"],
@@ -32,7 +32,7 @@
 <thead><tr><th>File or folder</th><th>What's in it</th><th>Can it go?</th></tr></thead>
 <tbody>
 <tr><th><code>… Previews.lrdata</code></th><td>Pictures of your photos with your edits, so you can browse quickly</td><td><span class="v v-safe">Safe</span> Adobe says <a href="https://helpx.adobe.com/lightroom-classic/help/create-catalogs.html">it's made again</a> when you work in that catalog. <a href="#previews">Here's how</a></td></tr>
-<tr><th><code>… Smart Previews.lrdata</code></th><td>Small copies you can edit <a href="https://helpx.adobe.com/lightroom-classic/help/lightroom-smart-previews.html">while the disk with your originals isn't connected</a></td><td><span class="v v-care">Your call</span> They save space if your photos are on another disk: 500 photos of 14 GB took 400 MB in Adobe's example. To remove them, use <b>Library › Previews › Discard Smart Previews</b></td></tr>
+<tr><th><code>… Smart Previews.lrdata</code></th><td>Small copies you can edit <a href="https://helpx.adobe.com/lightroom-classic/help/lightroom-smart-previews.html">while the disk with your originals isn't connected</a></td><td><span class="v v-care">Your call</span> Keep them if the originals are lost, because they may be the best copies you have. They also save space if your photos are on another disk: 500 photos of 14 GB took 400 MB in Adobe's example. To remove them, use <b>Library › Previews › Discard Smart Previews</b></td></tr>
 <tr><th><code>Backups</code></th><td>Copies of your catalog by date. <a href="https://helpx.adobe.com/lightroom-classic/help/back-catalog.html">No photos are in them</a></td><td><span class="v v-care">Keep the newest few</span> Lightroom Classic adds one each time and doesn't clear up. Adobe says to delete old ones</td></tr>
 <tr><th><code>Old Lightroom catalogs</code></th><td>The catalog from before an upgrade, zipped</td><td><span class="v v-care">Look first</span> Once the new version works and you don't want to go back, <a href="https://helpx.adobe.com/lightroom-classic/help/create-catalogs.html">you can delete it</a></td></tr>
 <tr><th><code>Mobile Downloads.lrdata</code></th><td>Original photos that came from your phone or the cloud</td><td><span class="v v-keep">Keep</span> until you've <a href="#phone">moved the photos out</a></td></tr>

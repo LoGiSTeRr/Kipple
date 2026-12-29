@@ -1,0 +1,101 @@
+<!--
+{
+  "title": "How to Uninstall Apps on a Mac, by Type of App",
+  "h1": "How do I uninstall an app on a Mac, <span class=\"ac\">so that nothing stays?</span>",
+  "description": "For most apps the Trash is enough. Which ones need their own uninstaller, what replaced Launchpad, and how to remove an app that's gone but still running.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 27,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Quit the app, then look for its own uninstaller, next to it in Applications or in its menus. If there's none, drag the app to the Trash and empty it. For small apps that's all. Big ones leave their data behind: in our test, 13 deleted apps left 4 GB. The free app AppCleaner takes that part along. Many pages still tell you to use Launchpad. It's gone since macOS 26.",
+  "facts": [
+    ["Most apps", "Applications folder, then the Trash"],
+    ["Adobe, antivirus, VPN", "Their own uninstaller"],
+    ["Left behind by 13 apps", "<a href=\"/guides/find-leftovers-of-deleted-mac-apps#how-much\">4 GB, nearly all of it in five folders</a>"],
+    ["Deleting doesn't", "Cancel a subscription, or delete your documents"]
+  ],
+  "card": "The right way depends on where the app came from. A table for every kind, what replaced Launchpad, and what to do when an app is gone but still running.",
+  "faq": [
+    { "q": "Does deleting an app cancel my subscription?", "a": "No. <a href=\"https://support.apple.com/en-us/102610\">Apple says so</a>, and it's the same for apps from a website. Cancel it first. For apps from the App Store that's in <a href=\"https://support.apple.com/en-us/118428\">the settings of your Apple Account</a>, for others on the maker's site." },
+    { "q": "Can I get a deleted app back?", "a": "From the App Store, yes, <a href=\"https://support.apple.com/guide/app-store/fir0fb69db23/mac\">without paying again</a>. Others you download again from the maker, so look for your license key before you delete the app. If its folder in the Library is still there, your settings often come back too." },
+    { "q": "Is it enough to remove the icon from the Dock?", "a": "No. The Dock only holds a shortcut. The app is still in Applications and takes the same space as before." }
+  ],
+  "related": ["which-apps-can-i-delete-on-mac", "find-leftovers-of-deleted-mac-apps", "best-uninstaller-for-mac", "appcleaner-vs-pearcleaner"],
+  "checked": "On December 29, 2026, we read Apple's support page about deleting apps, its App Store guide for macOS 27, its page about web apps from Safari, Google's help for apps from Chrome, a report on MacRumors about macOS 26 and 27, and what the makers of Little Snitch found out about system extensions. The sizes are from our own tests with 13 popular apps on macOS 26.7.3. We haven't tried the way through the App Store ourselves.",
+  "cta": { "h": "Not sure which app is worth deleting?", "p": "Kipple shows what fills your Mac, and says in plain words which folder belongs to which app. Looking is free." }
+}
+-->
+<h2 id="steps">What are the steps?</h2>
+<ol>
+<li><b>Save what's yours, and cancel what you pay for.</b> Chats and projects can live inside the app's own folder.</li>
+<li><b>Quit the app.</b> If it has an icon in the menu bar, quit it there too.</li>
+<li><b>Look for an uninstaller.</b> It can be in the same folder as the app, or in a menu or the settings of the app. Apple calls it <a href="https://support.apple.com/en-us/102610">the best way</a>, because it also takes what starts with your Mac.</li>
+<li><b>None? Drag the app to the Trash.</b> In Finder, choose <b>Go › Applications</b>. You can also select the app and press <kbd>Command</kbd> <kbd>Delete</kbd>.</li>
+<li><b>Empty the Trash.</b> Until then, the app takes as much space as before.</li>
+</ol>
+<p>You can't find it in Applications? Search for it with Spotlight, hold <kbd>Command</kbd> and double-click it. <a href="https://support.apple.com/en-us/102610">Finder then shows where it is</a>.</p>
+
+<h2 id="type">Does it depend on the kind of app?</h2>
+<p>Yes, and that's where most guides stop too early. Find yours:</p>
+<div class="gtable"><table>
+<thead><tr><th>The app is</th><th>Do this</th><th>Good to know</th></tr></thead>
+<tbody>
+<tr><th>From the App Store, or downloaded as a .dmg</th><td>Drag it to the Trash</td><td>Its data stays in the Library. <a href="#left">When that matters</a></td></tr>
+<tr><th>From Adobe, or an antivirus or VPN app</th><td>Use its own uninstaller</td><td>These put parts deep into macOS. The Trash only gets the visible one</td></tr>
+<tr><th>A game in Steam</th><td><a href="/guides/steam-games-taking-up-space-mac">Uninstall it inside Steam</a></td><td>Deleting Steam itself <a href="/guides/steam-games-taking-up-space-mac#remove">leaves the games where they are</a></td></tr>
+<tr><th>Installed with Homebrew</th><td>Type <code>brew uninstall</code> and its name</td><td>Before you add <code>--zap</code>, <a href="/guides/brew-uninstall-zap-mac">read what it takes along</a></td></tr>
+<tr><th>A website saved from Safari</th><td>Choose <b>Go › Home</b>, open the folder <b>Applications</b> there, and <a href="https://support.apple.com/en-us/104996">drag it to the Trash</a></td><td>That's a second Applications folder, only for you</td></tr>
+<tr><th>A website saved from Chrome</th><td>Open it, click the three dots at the top right, then <a href="https://support.google.com/chrome/answer/9658361"><b>Uninstall</b></a></td><td>You can delete its data in the same step</td></tr>
+<tr><th>Parallels, VMware or UTM</th><td>Remove the virtual machine in the app first</td><td>Otherwise <a href="/guides/virtual-machine-taking-up-space-mac#app">a file of many gigabytes stays</a></td></tr>
+<tr><th>One of Apple's own</th><td>Pages, GarageBand and a few more go like any other app</td><td><a href="/guides/which-apps-can-i-delete-on-mac#apple">Which of them can go</a>, and which are part of macOS</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="launchpad">Where did the X in Launchpad go?</h2>
+<p>It went with Launchpad. Up to macOS 15 you could open Launchpad, hold an icon until it jiggled and click the X, if the app came from the App Store. macOS 26 replaced Launchpad with a window called Apps. Apple's own guide <a href="https://support.apple.com/guide/app-store/fir0fb69db23/mac">still says that holding the icon works there</a>. A Mac user who tried it on macOS 26 and 27 <a href="https://forums.macrumors.com/threads/mac-app-store-apps-deletion-process-broken-in-macos-26-27-mac-user-guide-contradicts-reality.2484693/">reports that nothing happens</a>, and found another way for apps from the App Store:</p>
+<ol>
+<li>Open the App Store and click your name at the bottom left.</li>
+<li>Choose <b>Apps &amp; Purchase History</b>, then <b>Your Apps</b>.</li>
+<li>Point at the app, click the three dots and choose <b>Delete</b>.</li>
+</ol>
+<p>It does the same as the Trash, so you don't miss anything if you stay with Finder. For a list with sizes, open <b>System Settings › General › Storage</b> and click the ⓘ next to <b>Applications</b>. You can delete apps there as well.</p>
+
+<h2 id="left">What stays behind, and does it matter?</h2>
+<p>An app keeps its settings, caches and data in your Library folder, and the Trash doesn't know about them. Whether you should care depends on the app. Some of what we measured, after less than a minute of use:</p>
+<div class="gtable"><table>
+<caption>From our test on macOS 26.7.3 in December 2026. <a href="/guides/find-leftovers-of-deleted-mac-apps#how-much">All 13 apps</a></caption>
+<thead><tr><th>Deleted app</th><th>What it left</th></tr></thead>
+<tbody>
+<tr><th>Visual Studio Code</th><td>1.37 GB, mostly an update it had downloaded</td></tr>
+<tr><th>Steam</th><td>888 MB</td></tr>
+<tr><th>Discord</th><td>853 MB</td></tr>
+<tr><th>Slack</th><td>10 MB</td></tr>
+<tr><th>VLC</th><td>Nearly nothing</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><b>Small app, little used?</b> Forget the rest. It does no harm and takes no space worth naming.</li>
+<li><b>Big app, or used for years?</b> Drag it onto AppCleaner instead of the Trash. It's free, and <a href="/guides/best-uninstaller-for-mac#test">in another test with 11 apps it left 4 MB of 2.5 GB</a>.</li>
+<li><b>Already deleted?</b> Here's <a href="/guides/find-leftovers-of-deleted-mac-apps#find">how to find the big folders by hand</a>.</li>
+</ul>
+
+<h2 id="running">The app is gone, but something of it still runs. Why?</h2>
+<p>Firewalls, VPN and antivirus apps add a part to macOS that's called a system extension. When you put such an app in the Trash, macOS says it will remove that part too. The makers of the firewall Little Snitch found that on macOS 26 <a href="https://obdev.at/blog/deletion-impossible-2/">it often doesn't, and gives no error</a>. This is how they get rid of it:</p>
+<ol>
+<li>Open <b>System Settings › General › Login Items &amp; Extensions</b> and scroll down to <b>Extensions</b>.</li>
+<li>Switch from <b>By App</b> to <b>By Category</b>.</li>
+<li>Click the ⓘ next to <b>Network Extensions</b>. An antivirus app's part is usually <a href="https://support.eset.com/en/kb7636-allow-system-extensions-for-your-eset-product-for-mac">under <b>Endpoint Security Extensions</b></a>.</li>
+<li>Click the three dots beside the app's name and choose <b>Delete Extension</b>.</li>
+</ol>
+<p>On the same page, look through the list of things that open at login. If a name there belongs to an app you've deleted, <a href="/guides/find-leftovers-of-deleted-mac-apps#start">here's how to remove it</a>.</p>
+
+<h2 id="wont">What if it can't be deleted?</h2>
+<ul>
+<li><b>"It's open."</b> Press <kbd>Option</kbd> <kbd>Command</kbd> <kbd>Esc</kbd>, select the app and click <b>Force Quit</b>. If that doesn't help, restart and delete it before you open anything.</li>
+<li><b>"It's locked."</b> Finder asks if you want to move it anyway. Click <b>Continue</b>.</li>
+<li><b>"It's required by macOS."</b> Then it stays. It's one of Apple's own and costs you next to nothing.</li>
+<li><b>It asks for a password.</b> It was installed for everyone on this Mac. Enter the name and password of an administrator, usually your own.</li>
+<li><b>It comes back.</b> Something installs it again. Here are <a href="/guides/which-apps-can-i-delete-on-mac#wont">that case and the others in detail</a>.</li>
+</ul>
+<p>Kipple, which we make, has no uninstaller. It shows which folders are big and which app they belong to, so you see whether deleting an app would be worth it.</p>

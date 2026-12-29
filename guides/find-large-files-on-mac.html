@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 16,
   "published": "2026-12-25",
-  "updated": "2026-12-25",
+  "updated": "2026-12-29",
   "answer": "In Finder, press Command F, click This Mac and type size:>1000000000 to list what's over 1 GB. The shorter size:>1GB, which many guides give, found nothing on our Mac with macOS 27. Finder also skips most of your Library and all hidden folders. For a fuller list, open Terminal and run find ~ -type f -size +1G. It only looks. On our test Mac it took 21 seconds and found every one in our home folder, hidden ones included.",
   "facts": [
     ["Quickest", "Finder search: <code>size:>1000000000</code>"],
@@ -89,14 +89,15 @@
 <tr><th><code>.dmg</code>, <code>.pkg</code></th><td>An installer, usually</td><td><span class="v v-safe">Safe</span> once the app is installed. A few <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">aren't installers</a></td></tr>
 <tr><th><code>.zip</code></th><td>Packed files</td><td><span class="v v-care">Look first</span> Is the unpacked folder beside it?</td></tr>
 <tr><th><code>.mov</code>, <code>.mp4</code></th><td>A video, often a screen recording</td><td><span class="v v-care">Look first</span> Does a project still use it?</td></tr>
-<tr><th><code>.photoslibrary</code></th><td>All your photos</td><td><span class="v v-keep">Keep</span> You can <a href="/guides/move-photos-library-to-external-drive-mac">move it to another disk</a></td></tr>
+<tr><th><code>.photoslibrary</code></th><td>All your photos</td><td><span class="v v-keep">Keep</span> You can <a href="/guides/move-photos-library-to-external-drive-mac">move it to another disk</a>. For <a href="/guides/move-files-to-external-drive-mac">all other files, it's simpler</a></td></tr>
 <tr><th><code>.fcpbundle</code>, <code>.imovielibrary</code></th><td>Final Cut or iMovie projects</td><td><span class="v v-care">Your call</span> Its <a href="/guides/imovie-final-cut-library-too-big">render files can go</a>, your clips can't</td></tr>
 <tr><th><code>Previews.lrdata</code></th><td>Lightroom's previews</td><td><span class="v v-safe">Safe</span> <a href="/guides/can-i-delete-lightroom-previews-mac">What's beside it isn't</a></td></tr>
 <tr><th><code>.gguf</code>, <code>.safetensors</code></th><td>An AI model</td><td><span class="v v-safe">Safe</span> A download, unless you made it. Here's <a href="/guides/delete-ai-models-on-mac">how each app deletes them</a></td></tr>
 <tr><th><code>Docker.raw</code></th><td>Everything Docker keeps</td><td><span class="v v-keep">Don't delete it</span> <a href="/guides/can-i-delete-docker-raw-mac">Clear it from inside Docker</a></td></tr>
-<tr><th><code>.pvm</code>, <code>.utm</code></th><td>A whole computer, such as Windows in Parallels</td><td><span class="v v-care">Look first</span> Start it and check for your files</td></tr>
+<tr><th><code>.pvm</code>, <code>.utm</code></th><td>A whole computer, such as Windows in Parallels</td><td><span class="v v-care">Look first</span> Start it and check for your files. Then <a href="/guides/virtual-machine-taking-up-space-mac">shrink it, move it or delete it</a></td></tr>
 <tr><th><code>rootfs.img</code></th><td>Often Claude's virtual computer</td><td><span class="v v-care">Your call</span> <a href="/guides/can-i-delete-claudevm-bundle-mac">What's in it</a></td></tr>
-<tr><th><code>swapfile</code>, <code>sleepimage</code></th><td>Your Mac's memory on disk</td><td><span class="v v-keep">Leave it</span> <a href="/guides/can-i-delete-swap-files-sleepimage-mac">Restarting is enough</a></td></tr>
+<tr><th><code>swapfile</code>, <code>sleepimage</code></th><td>Your Mac's memory on disk</td><td><span class="v v-keep">Leave it</span> <a href="/guides/can-i-delete-swap-files-sleepimage-mac">Restarting is enough</a>. Disk almost full? <a href="/guides/mac-disk-full-cant-delete-files#running">Copy your files first</a></td></tr>
 </tbody>
 </table></div>
+<p>Big, but do you still use it? Here's <a href="/guides/find-files-not-opened-mac">how to see which files you haven't opened in a year</a>.</p>
 <p>Something else? Look at the folder it's in, because that usually names the app. Here's <a href="/guides/what-is-this-folder-on-my-mac">whose folder it is</a>. And if you know what you have but not where to start, go by <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what you'd lose with each</a>.</p>

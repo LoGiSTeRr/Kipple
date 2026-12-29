@@ -1,0 +1,109 @@
+<!--
+{
+  "title": "Why Is Telegram Taking Up So Much Space on My Mac?",
+  "h1": "Why is <span class=\"ac\">Telegram</span> taking up so much space on my Mac?",
+  "description": "It has no size limit until you set one. Which Telegram app you have, how to clear it, what its button can miss, and what you can't download again.",
+  "cluster": "apps",
+  "pillar": false,
+  "order": 23,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Because Telegram keeps a copy of the photos and videos from your chats, and the usual Mac app has no size limit until you set one. In Telegram, open Settings, Data and Storage, Storage Usage, clear the cache and choose a maximum size. Your chats stay, and pictures from normal chats download again. If you have Secret Chats, save their pictures first, because those may not come back. And don't log out or delete Telegram's folder, or you lose those chats.",
+  "facts": [
+    ["Where it is", "<code>~/Library/Group Containers/<wbr>6N38VWS5BX.ru.keepcoder.Telegram</code>"],
+    ["Size limit", "None, until you <a href=\"#clear\">choose one</a>"],
+    ["Comes back", "Photos, videos and files from normal chats, groups and channels"],
+    ["Doesn't", "Secret Chats, and <a href=\"#back\">whatever the sender has deleted</a>"]
+  ],
+  "card": "Telegram has no size limit until you set one, and its clear button can miss a part. What comes back from the cloud, and what doesn't.",
+  "faq": [
+    { "q": "Does clearing the cache delete anything on my phone?", "a": "No. Your Mac and your phone each keep their own copies, and clearing the cache only removes the ones on this Mac. Deleting a message or a chat is different: that's gone from all your devices." },
+    { "q": "What is 6N38VWS5BX.ru.keepcoder.Telegram?", "a": "It's the folder of Telegram for macOS, the usual Mac app. The code in front <a href=\"https://github.com/TelegramMessenger/telegram-macos/blob/master/packages/ApiCredentials/Sources/ApiCredentials/Config.swift\">belongs to its maker</a>. Besides photos and videos it holds your sign-in and your chats, so don't delete the whole folder while you use Telegram." }
+  ],
+  "related": ["whatsapp-taking-up-space-on-mac", "can-i-delete-group-containers-mac", "can-i-delete-messages-attachments-mac", "clear-slack-teams-discord-spotify-cache-mac"],
+  "checked": "On December 29, 2026. We read Telegram's FAQ and the public source code of both Mac apps. The newest versions that day were 13.5.0 from Telegram's site and 13.3.0 in the App Store, and 7.5.3 of Telegram Desktop. The menu names, folders and starting limits on this page come from there. We also read an open change request about files the clear button misses, the maker's channel, and one measurement by someone else (macOS 26.5.1, November 8, 2026). We haven't cleared Telegram on a Mac of our own, and we haven't deleted its media folder by hand. Telegram doesn't say whether pictures from Secret Chats can be downloaded again after you clear them, so we treat them as if they can't.",
+  "cta": { "h": "Telegram may be only part of it", "p": "Kipple shows what else fills your Mac, with the size of each thing, what it is and what happens if you delete it. WhatsApp's photos and old iPhone backups have a line of their own. Looking is free." }
+}
+-->
+<h2 id="which">Which Telegram do I have?</h2>
+<p>There are two different Telegram apps for the Mac, and both are official. They keep their files in different places, and their settings have different names. In your Applications folder, both can simply be called Telegram. So open the app's settings and look at the list:</p>
+<div class="gtable"><table>
+<thead><tr><th>In its settings you see</th><th>You have</th><th>It keeps its files in</th></tr></thead>
+<tbody>
+<tr><th><b>Data and Storage</b></th><td>Telegram for macOS, from the App Store or macos.telegram.org</td><td><code>~/Library/Group Containers/6N38VWS5BX.ru.keepcoder.Telegram</code></td></tr>
+<tr><th><b>Advanced</b>, and a button with three lines at the top left</th><td>Telegram Desktop, from desktop.telegram.org</td><td><code>~/Library/Application Support/Telegram Desktop</code></td></tr>
+<tr><th>The same, but the app is called Telegram Lite</th><td><a href="https://telegram.org/faq#q-why-do-you-have-two-apps-in-the-mac-app-store">Telegram Desktop from the App Store</a></td><td><a href="https://mole.fit/tested-apps/telegram-desktop"><code>~/Library/Containers/org.telegram.desktop</code></a></td></tr>
+</tbody>
+</table></div>
+<p>To see the size, choose <b>Go › Go to Folder…</b> in Finder, paste the path and press <kbd>Return</kbd>. Then choose <b>File › Get Info</b>. If you've tried both apps over the years, both folders may be there.</p>
+
+<h2 id="why">Why does it get so big?</h2>
+<p>Every photo and video you look at in Telegram is saved on your Mac, so it opens faster the next time. The two apps handle that differently:</p>
+<ul>
+<li><b>Telegram for macOS has no limit at first.</b> Its <a href="https://github.com/TelegramMessenger/Telegram-iOS/blob/master/submodules/TelegramCore/Sources/SyncCore/SyncCore_CacheStorageSettings.swift">starting settings</a>, the same as on the iPhone, remove media from channels after a week without opening it, and from groups after a month. Media from private chats stay forever.</li>
+<li><b>Telegram Desktop stops at about 2 GB</b> for each account and <a href="https://github.com/desktop-app/lib_storage/blob/master/storage/cache/storage_cache_types.h">clears files older than a month</a>. If this one is big, look at <a href="#downloads">its folder in Downloads</a> first.</li>
+</ul>
+<p>How big can it get? In November 2026 one Mac owner found <a href="https://shedi.app/guides/group-containers-mac">35 GB in Telegram's folder</a>. 34 GB of that were media, in 286,213 files. The chats themselves took 1.3 GB.</p>
+
+<h2 id="clear">How do I clear it and keep my chats?</h2>
+<p>Inside Telegram. That removes the copies on this Mac, and the chats stay as they are.</p>
+<p class="gnote gwarn">Do you have Secret Chats? Save the pictures you need from them first. Telegram promises a new download <a href="#back">for cloud chats only</a>.</p>
+<h3>In Telegram for macOS</h3>
+<ol>
+<li>Open Telegram's settings and choose <b>Data and Storage › Storage Usage</b>. The first count can take a few minutes.</li>
+<li>You see how much photos, videos and files take, and which chats are the big ones. Untick what should stay.</li>
+<li>Click <b>Clear Entire Cache</b>. If you've unticked something, the button says <b>Clear Selected</b>.</li>
+<li>On the same screen, move <b>Maximum Cache Size</b> to 5 or 16 GB. From then on, Telegram <a href="https://mole.fit/blog/telegram-whatsapp-storage-mac">removes what you haven't used for longest</a> when it gets fuller than that.</li>
+</ol>
+<p>There you can also choose how long media stays. <b>Private Chats</b> is the one that starts at forever. In the app's code, Secret Chats follow it too, so if you have some, leave it at forever. And think twice about a maximum size then: once it's reached, pictures from Secret Chats may go too.</p>
+<h3>In Telegram Desktop and Telegram Lite</h3>
+<ol>
+<li>Click the three lines, then <b>Settings › Advanced › Manage local storage</b>.</li>
+<li>Click <b>Clear all</b>, and keep the window open until it's done.</li>
+<li>Below that you can lower the <b>Total size limit</b>.</li>
+</ol>
+<p>This app has no Secret Chats, so there's nothing to save first.</p>
+<p>Do you use more than one account in the app? Switch to the next one and do the same there, because each has its own storage.</p>
+
+<h2 id="back">What comes back from the cloud, and what doesn't?</h2>
+<p>Telegram's servers keep your normal chats, and your Mac only has a copy. But a picture can come back only as long as its message is still there.</p>
+<div class="gtable"><table>
+<thead><tr><th>What</th><th>After you clear the cache</th></tr></thead>
+<tbody>
+<tr><th>Photos, videos and files in normal chats, groups and channels</th><td><span class="v v-safe">Comes back</span> It downloads again when you open it</td></tr>
+<tr><th>Something the sender deleted</th><td><span class="v v-keep">Gone</span> In a private chat, either of you can <a href="https://telegram.org/faq#q-can-i-delete-my-messages">delete any message for both sides</a>, without a trace. In groups and channels, others can delete theirs</td></tr>
+<tr><th>Secret Chats</th><td><span class="v v-care">Don't count on it</span> They're <a href="https://telegram.org/faq#q-how-are-secret-chats-different">not in Telegram's cloud</a>. If you log out, <a href="https://telegram.org/faq#q-how-do-i-log-out">you lose all of them</a></td></tr>
+<tr><th>A photo you sent and then deleted from your Mac</th><td><span class="v v-care">Smaller</span> Telegram <a href="https://telegram.org/faq#q-how-do-i-send-photos-in-full-quality">shrinks photos before it sends them</a>, unless you sent it as a file</td></tr>
+<tr><th>Everything, if you stop using Telegram</th><td><span class="v v-keep">Gone</span> After 18 months without you, <a href="https://telegram.org/faq#q-how-does-account-self-destruction-work">the account is deleted with all its media</a>. You can change that time</td></tr>
+</tbody>
+</table></div>
+<p>So if a photo matters to you, don't leave it to a chat. Save it from Telegram and keep it with your other photos.</p>
+
+<h2 id="still">I cleared it, and the folder is still huge. Why?</h2>
+<p>This has puzzled people for years, and part of the answer is only days old. In Telegram for macOS, a photo or video you open full size can leave a second copy that the app loses track of. <b>Clear Entire Cache</b> misses it. A volunteer <a href="https://github.com/TelegramMessenger/telegram-macos/pull/5031">measured this on December 27, 2026</a>, in the new Linux version that shares its code with the Mac's: after a photo and a film had been opened, the button freed almost nothing. With their fix, it freed nearly half of the folder. The app's developer tried the fix on a Mac and wrote that it works.</p>
+<p>On December 29 it wasn't in the app yet. It should also remove the old copies when Telegram starts. So install the next updates first, then look at the folder again.</p>
+<p>If you can't wait, you can remove the media folder yourself:</p>
+<p class="gnote gwarn">This also takes the pictures from your Secret Chats, and they may not come back. Save what you need, and wait until everything you've sent has arrived.</p>
+<ol>
+<li>Quit Telegram with <b>Telegram › Quit Telegram</b>. Closing the window isn't enough.</li>
+<li>In Telegram's folder, open <code>stable</code>, or <code>appstore</code> if you got it from the App Store. Then open the folder that starts with <code>account-</code>, and in it <code>postbox</code>.</li>
+<li>Drag only <code>media</code> to the Trash. Leave <code>db</code> right next to it, because <a href="https://shedi.app/guides/group-containers-mac">that's your chats</a>.</li>
+<li>Open Telegram and look at a few chats. If all is well, empty the Trash. If not, quit Telegram. It has made a new <code>media</code> folder by now, so move that one out of the way. Then click the old one in the Trash and choose <b>File › Put Back</b>.</li>
+</ol>
+<p>Don't be surprised if you can't open the files in there. Since the end of November, the version from Telegram's site <a href="https://t.me/tmacos/5">encrypts them</a>. You can no longer pick out single pictures in Finder, as older guides suggest.</p>
+
+<h2 id="downloads">Why are there Telegram files in Downloads too?</h2>
+<p>Because documents get a copy there, and clearing the cache doesn't touch it.</p>
+<ul>
+<li><b>Telegram for macOS</b> puts a PDF, a ZIP or any other document you download <a href="https://github.com/TelegramMessenger/telegram-macos/blob/master/packages/MediaFileSaving/Sources/MediaFileSaving/DownloadedFilePaths.swift">into Downloads as well</a>. You can choose another place under <b>Data and Storage › Download Folder</b>.</li>
+<li><b>Telegram Desktop</b> makes a folder called <code>Telegram Desktop</code> in Downloads, and Lite one called <code>Telegram Lite</code>. Files of up to 8 MB from private chats and groups <a href="https://github.com/telegramdesktop/tdesktop/blob/dev/Telegram/SourceFiles/data/data_auto_download.cpp">land there by themselves</a>, whether you wanted them or not.</li>
+</ul>
+<p>These can go if the message is still in the chat and you don't need the file. Sort the folder by size and start at the top. If you're not sure about the rest of the folder, here's <a href="/guides/can-i-delete-everything-in-downloads-folder-mac#check">how to check it in a few minutes</a>.</p>
+
+<h2 id="less">How do I keep it small?</h2>
+<p>Set the size limit from above, and turn off what you don't want to download. In Telegram for macOS, open <b>Data and Storage</b> and look for <b>Automatic Media Download</b>. At first, Telegram fetches <a href="https://github.com/TelegramMessenger/telegram-macos/blob/master/packages/InAppSettings/Sources/InAppSettings/AutomaticMediaDownloadCategoryPeers.swift">all photos and videos of up to 10 MB</a>, also from channels you only scroll through. Click <b>Videos</b> and turn off <b>Channels</b>, for a start. In Telegram Desktop the same choice is under <b>Settings › Advanced</b>.</p>
+
+<h2 id="remove">What if I don't use Telegram on this Mac anymore?</h2>
+<p>Then everything can go, once you've saved what you need from Secret Chats. Log out in Telegram's settings, quit it and move it to the Trash. The folder can stay behind: when Mole's maker removed Telegram, <a href="https://mole.fit/tested-apps/telegram">it was still there afterwards</a>. Look for the one from <a href="#which">the first table</a> and move it to the Trash too. Your normal chats are still on your phone. Many apps leave folders like this, so here's <a href="/guides/find-leftovers-of-deleted-mac-apps">how to find the leftovers of the others</a>.</p>
+<p>Kipple, a Mac app that shows what fills your disk and explains it, has no entry for Telegram. If its folder is larger than 1 GB, it can turn up among the big folders Kipple doesn't recognize. For Telegram for macOS, it needs Full Disk Access to see that. For clearing, Telegram's own screen is the better place, because it knows which file belongs to which chat.</p>
+<p>Do you use other chat apps as well? <a href="/guides/whatsapp-taking-up-space-on-mac">WhatsApp works the other way round</a>: what you delete on the Mac is gone from your phone too. <a href="/guides/can-i-delete-messages-attachments-mac">Messages keeps every photo</a> as well. And if none of them is the big one, start with <a href="/guides/mac-storage-full-but-cant-find-files">the whole disk and its biggest row</a>.</p>

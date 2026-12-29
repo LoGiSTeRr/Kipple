@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-24">
-  <meta property="article:modified_time" content="2026-12-24">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -28,11 +28,12 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
   <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I delete Messages attachments on my Mac?","description":"Yes, but with Messages in iCloud on, they go from your iPhone too. What each way of deleting does on your phone, and how to save your photos first.","datePublished":"2026-12-24","dateModified":"2026-12-24","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/can-i-delete-messages-attachments-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/can-i-delete-messages-attachments-mac","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I delete Messages attachments on my Mac?","description":"Yes, but with Messages in iCloud on, they go from your iPhone too. What each way of deleting does on your phone, and how to save your photos first.","datePublished":"2026-12-24","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/can-i-delete-messages-attachments-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/can-i-delete-messages-attachments-mac","articleSection":"Apps, backups and cloud","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Can I delete Messages attachments on my Mac?","item":"https://kippleclean.app/guides/can-i-delete-messages-attachments-mac"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it counted under Messages or under System Data?","acceptedAnswer":{"@type":"Answer","text":"The Messages line in Storage settings covers your conversations and their attachments. Apple doesn't say where the second, hidden library of the same pictures is counted. If the big number is System Data, start with what makes System Data grow."}},{"@type":"Question","name":"If I delete a photo, does the other person lose it too?","acceptedAnswer":{"@type":"Answer","text":"No. Deleting changes only your own conversations, not those of the people you wrote to."}},{"@type":"Question","name":"Does this free up iCloud storage as well?","acceptedAnswer":{"@type":"Answer","text":"With Messages in iCloud on, it should, because attachments count toward your iCloud storage. It isn't instant: a deleted message leaves iCloud for good after 40 days. One person who deleted dozens of large videos in Storage settings saw no change after 30."}}]}</script>
   <script src="/count.js" defer></script>
@@ -53,7 +54,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#apps">Apps, backups and cloud</a></p>
     <h1>Can I delete <span class="ac">Messages attachments</span> on my Mac?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-24">December 24, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -91,7 +92,7 @@
 <ul>
 <li><b>One photo or video:</b> in the conversation, click the <a href="https://support.apple.com/guide/messages/send-images-ichtb967d30b/mac">Save Photo button</a> next to it. You'll find it in Photos under <a href="https://support.apple.com/guide/photos/view-photos-and-videos-you-recently-saved-pht0d36e8b6c/mac"><b>Recently Saved</b></a>.</li>
 <li><b>Many from one conversation:</b> click the person's name or the group icon at the top, open <b>Photos</b>, select the ones you want and <a href="https://www.macworld.com/article/234031/how-to-export-and-delete-attachments-from-messages.html">drag them to a folder</a> in Finder.</li>
-<li><b>Everything on this Mac:</b> quit Messages, choose <b>Go › Go to Folder…</b> in Finder, enter <code>~/<wbr>Library/<wbr>Messages</code> and copy the <code>Attachments</code> folder to an external disk. The pictures are all in it, but in <a href="https://forums.macrumors.com/threads/why-are-message-attachments-saved-locally-on-mac.2477274/">hundreds of folders with codes for names</a>, and nothing tells you who sent them.</li>
+<li><b>Everything that's on this Mac:</b> quit Messages, choose <b>Go › Go to Folder…</b> in Finder, enter <code>~/<wbr>Library/<wbr>Messages</code> and copy the <code>Attachments</code> folder to an external disk. It has every picture that's on this Mac, but not the ones that are only in iCloud. They're in <a href="https://forums.macrumors.com/threads/why-are-message-attachments-saved-locally-on-mac.2477274/">hundreds of folders with codes for names</a>, and nothing tells you who sent them.</li>
 <li><b>The words too:</b> on macOS 15, <b>File › Print</b> can <a href="https://support.apple.com/guide/messages/print-or-create-a-pdf-of-a-conversation-icht3149a8ad/14.0/mac/15.0">make a PDF of a conversation</a>. Apple's guides for macOS 26 and 27 don't mention it anymore.</li>
 </ul>
 <p>A photo with a download arrow is in iCloud but not on this Mac, so none of these ways can save it yet. Click the arrow first. For a whole conversation, there's a <a href="https://support.apple.com/guide/messages/download-photos-videos-icloud-messages-mac-icht02671c2f/14.0/mac/15.0"><b>Download</b> button</a> at the bottom of the panel that opens when you click the name.</p>
@@ -126,7 +127,7 @@
 <li>Still on the iPhone, open the conversations that matter and scroll back. Make sure the old photos are there.</li>
 <li>On the Mac, choose <b>Messages › Settings › iMessage</b> and deselect <b>Enable Messages in iCloud</b>. Click <b>Disable This Device</b>. Don't click <b>Disable All</b>, which <a href="https://www.macworld.com/article/2557001/how-to-fix-messages-syncing-on-a-mac.html">turns it off on your other devices too</a>.</li>
 <li>Let the download finish. Then delete one unimportant photo in Storage settings and wait a day, because syncing can be slow.</li>
-<li>If that photo is still on your iPhone, delete the rest.</li>
+<li>Is that photo still on your iPhone, and is the switch on the Mac still off? That's a good sign, but not proof, because deletions can arrive late. So first save what you couldn't bear to lose, then delete the rest.</li>
 </ol>
 <p>New messages <a href="https://forums.macrumors.com/threads/dropping-large-imessage-backup-from-icloud.2484915/">still arrive on the Mac</a> afterwards, so it will slowly grow again.</p>
 
@@ -139,7 +140,7 @@
 <li><b>The space may not all come back.</b> One person got <a href="https://forums.macrumors.com/threads/help-messages-take-up-too-much-space-store-in-icloud-only.2445412/">73 GB</a>. But Messages keeps the same pictures in a second hidden place, and a reader of Howard Oakley's article about it found that <a href="https://eclecticlight.co/2025/12/12/did-you-know-your-photos-are-being-syndicated/">both share the same space on the disk</a>. Space shared like that comes back only when both are gone.</li>
 </ul>
 <p>With Messages in iCloud off, there's nothing to download from. If only this Mac had a picture, it's gone when you empty the Trash.</p>
-<p>Already done it? If the files are still in the Trash, quit Messages, select them there and choose <b>File › Put Back</b>. If the Trash is empty, look on your iPhone first. A Time Machine backup <a href="https://apple.stackexchange.com/questions/346664/how-do-i-extract-and-combine-messages-from-time-machine-backups-of-library-mes">has the Messages folder too</a>, so you can copy single pictures out of it.</p>
+<p>Already done it? If the files are still in the Trash, quit Messages, select them there and choose <b>File › Put Back</b>. If you deleted the whole <code>Attachments</code> folder and there's a new one by now, move the new one to your desktop first. If the Trash is empty, look on your iPhone first. A Time Machine backup <a href="https://apple.stackexchange.com/questions/346664/how-do-i-extract-and-combine-messages-from-time-machine-backups-of-library-mes">has the Messages folder too</a>, so you can copy single pictures out of it.</p>
 
 <h2 id="folder">What else is in Messages' folders?</h2>
 <p>Two of these sound like caches, but Apple describes none of them. Delete attachments in Messages or Storage settings, and leave the rest.</p>
@@ -158,7 +159,7 @@
 <h2 id="space">Why hasn't the space come back?</h2>
 <p>If you deleted in Messages, the files wait in Recently Deleted for up to 30 days. If you're sure, choose <b>View › Recently Deleted</b>, select the conversations and click <b>Delete</b>. You can't recover them after that.</p>
 <p>If you used Storage settings, a Time Machine snapshot may hold the files for another day. Here's <a href="/guides/mac-storage-still-full-after-deleting-files">how to check what's still holding deleted files</a>.</p>
-<p>If Messages was only a small part of it, WhatsApp keeps its own pile of photos, with <a href="/guides/whatsapp-taking-up-space-on-mac">its own rules about what disappears from your phone</a>. For the rest, go through <a href="/guides/mac-storage-full-but-cant-find-files">the places where large files hide</a>.</p>
+<p>If Messages was only a small part of it, WhatsApp keeps its own pile of photos, with <a href="/guides/whatsapp-taking-up-space-on-mac">its own rules about what disappears from your phone</a>. Telegram collects them as well, <a href="/guides/telegram-taking-up-space-mac">without a limit until you set one</a>. For the rest, go through <a href="/guides/mac-storage-full-but-cant-find-files">the places where large files hide</a>.</p>
 
     <h2 id="questions">Common questions</h2>
     <div class="faq">

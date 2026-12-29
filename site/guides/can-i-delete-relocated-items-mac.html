@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can I Delete the Relocated Items Folder on My Mac?</title>
+  <meta name="description" content="macOS puts files it couldn't place after an update into Relocated Items. What to look for before you delete it, and what to do when the Trash won't empty.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/can-i-delete-relocated-items-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Can I Delete the Relocated Items Folder on My Mac?">
+  <meta property="og:description" content="macOS puts files it couldn't place after an update into Relocated Items. What to look for before you delete it, and what to do when the Trash won't empty.">
+  <meta property="og:url" content="https://kippleclean.app/guides/can-i-delete-relocated-items-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/can-i-delete-relocated-items-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I delete the Relocated Items folder on my Mac?","description":"macOS puts files it couldn't place after an update into Relocated Items. What to look for before you delete it, and what to do when the Trash won't empty.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/can-i-delete-relocated-items-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/can-i-delete-relocated-items-mac","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Can I delete the Relocated Items folder on my Mac?","item":"https://kippleclean.app/guides/can-i-delete-relocated-items-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What's the difference between Relocated Items and Previously Relocated Items?","acceptedAnswer":{"@type":"Answer","text":"Only the age. When an update makes a new Relocated Items folder and there's already one, the old one gets the longer name. After a few updates you can have several, with numbers. The same rule goes for each: look inside, then decide."}},{"@type":"Question","name":"I deleted the folder on my desktop. Is everything gone?","acceptedAnswer":{"@type":"Answer","text":"No. That was only a shortcut. The folder is still in Users › Shared, with all that was in it."}},{"@type":"Question","name":"A folder is missing since the update. Could it be in there?","acceptedAnswer":{"@type":"Answer","text":"Yes, if it was at the top level of your disk, next to Applications and Users. macOS no longer lets anyone keep things there. Someone found their whole developer folder in Relocated Items. Drag yours to your home folder. If it was in Documents or on the desktop, look in iCloud Drive instead."}}]}</script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#safe">Is it safe to delete?</a></p>
+    <h1>Can I delete the <span class="ac">Relocated Items</span> folder on my Mac?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#what">What is in it?</a><a href="#look">How do you check it?</a><a href="#delete">How do you delete it?</a><a href="#wont">The Trash won't empty. What now?</a><a href="#space">Will this free up space?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Yes, once you've looked inside. It holds what a macOS update couldn't put back: mostly old settings of a few kilobytes, which your Mac no longer uses. But if you once kept a folder of your own at the top level of your disk, that's in there too, and it may be the only copy. So check the size first. If it's tiny, you can also just leave it, because deleting it gains you nothing and the Trash sometimes refuses it.</p></div>
+    <dl class="gfacts"><div><dt>Where it is</dt><dd><code>/<wbr>Users/<wbr>Shared/<wbr>Relocated Items</code></dd></div><div><dt>On your desktop</dt><dd>Only a shortcut to it</dd></div><div><dt>Usual size</dt><dd>Under 1 MB</dd></div><div><dt>Largest one reported</dt><dd>About 300 GB of someone's own files</dd></div></dl>
+
+<h2 id="what">What is in it?</h2>
+<p>Things macOS found during an update and couldn't put back where they were. <a href="https://support.apple.com/guide/mac-help/mchl8ae423a3/mac">Apple's page about it</a> is short, and doesn't say if you can delete it. In practice it's one of three:</p>
+<div class="gtable"><table>
+<thead><tr><th>What you find</th><th>What it is</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="What you find">Folders named <code>Configuration</code>, <code>private</code>, <code>etc</code></th><td data-th="What it is">Old versions of settings files. You, an app or macOS once changed them, and the update brought its own</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> unless you once changed such a file yourself. Then copy it out first</td></tr>
+<tr><th data-th="What you find">A folder you know, or your own files</th><td data-th="What it is">Something that was at the top level of your disk. Since macOS 10.15, <a href="https://support.apple.com/en-us/101400">nothing may be stored there</a></td><td data-th="Can it go?"><span class="v v-care">It's yours</span> Move it to your home folder, or delete it because you decided to</td></tr>
+<tr><th data-th="What you find">Folders of old programs or drivers</th><td data-th="What it is">Parts of software that the new macOS doesn't run</td><td data-th="Can it go?"><span class="v v-care">Your call</span> Fine to delete if all your apps still work</td></tr>
+</tbody>
+</table></div>
+<p>Often there's also a PDF from Apple in it that explains the folder. On our two test Macs there was none, and no shortcut on the desktop either.</p>
+
+<h2 id="look">How do you check it?</h2>
+<ol>
+<li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>/<wbr>Users/<wbr>Shared</code>.</li>
+<li>Click <b>Relocated Items</b> and press <kbd>Command</kbd> <kbd>I</kbd>. Do the same with every folder called <b>Previously Relocated Items</b>.</li>
+<li><b>A few kilobytes or megabytes?</b> Open it anyway, because your own texts and notes are small too. If you only see folders like <code>Configuration</code>, delete it or leave it.</li>
+<li><b>Hundreds of megabytes or more?</b> Open it, choose <b>View › as List</b>, and click your way down the arrows until you see what's big.</li>
+</ol>
+<p class="gnote gwarn"><b>Big means it's probably yours.</b> One person's whole storage folder had ended up in there, and they were glad they looked: deleting it unseen would have cost them <a href="https://www.macrumors.com/guide/relocated-items/">about 300 GB</a>, only to be had back from a backup.</p>
+
+<h2 id="delete">How do you delete it?</h2>
+<ol>
+<li>Wait a week or two after the update, until you've used the apps you need. If one of them misses something, <a href="https://appleinsider.com/articles/20/01/19/what-macos-catalinas-relocated-items-are-and-how-to-delete-them">it may be in there</a>.</li>
+<li>Drag the folder from <b>Users › Shared</b> to the Trash. Your Mac asks for a password.</li>
+<li>Empty the Trash.</li>
+<li>If there's still a shortcut on your desktop, throw that away as well.</li>
+</ol>
+<p>On our test Macs with macOS 15 and 26, Finder did ask: it wants the name and password of an administrator before it moves the folder. If your account isn't one, somebody who has one must do it, or you leave the folder where it is.</p>
+<figure><img src="/assets/guides/relocated-items-password.webp" alt="The Relocated Items folder open in Finder with one folder inside, Configuration. In front of it, Finder says it wants to move Relocated Items to the Trash and asks for a name and password" width="1076" height="509" loading="lazy"><figcaption>macOS 15. The only thing in it was a folder with old settings.</figcaption></figure>
+
+<h2 id="wont">The Trash won't empty. What now?</h2>
+<p>Put it back, and be done with it. In the Trash, select the folder and choose <b>File › Put Back</b>. Some of the old files are <a href="https://sixcolors.com/post/2021/08/quick-tip-delete-that-pesky-un-deletable-folder/">still protected as if they were part of macOS</a>, and then neither Finder nor your password helps. Those are the tiny ones. In Users › Shared they do no harm, and the rest of your Trash empties normally again.</p>
+<p>Your own files in there aren't protected. If you want their space back, move them out first, one folder at a time.</p>
+<p>You must get rid of it? There is a way that leaves your Mac's protection on, but it's done in Terminal, without a Trash, and a typing mistake can delete the wrong thing. Dan Moren of Six Colors <a href="https://sixcolors.com/post/2021/08/quick-tip-delete-that-pesky-un-deletable-folder/">describes it</a>: start the Mac in Recovery, open the Data disk in Disk Utility, then remove the folder in Terminal. Make a backup first.</p>
+<p class="gnote gwarn"><b>Don't turn off System Integrity Protection for this.</b> Several guides tell you to, with a command called <code>csrutil disable</code>. It takes away the protection of your whole Mac to delete a few kilobytes, and it isn't needed.</p>
+<p>If something else is stuck in your Trash, here are <a href="/guides/cant-empty-trash-mac">the other reasons why it won't empty</a>.</p>
+
+<h2 id="space">Will this free up space?</h2>
+<p>Almost never. On our test Macs it was half a megabyte with macOS 15 and 0.7 MB with macOS 26: seven or eight settings files for logging in to other computers, all in <code>Configuration › private › etc</code>. The most anyone measured without own files in it was <a href="https://appleinsider.com/articles/20/01/19/what-macos-catalinas-relocated-items-are-and-how-to-delete-them">1.07 GB, on a Mac mini in January 2020</a>. If an update has filled your disk, look at <a href="/guides/macos-27-system-data-huge">what macOS 27 leaves behind</a> instead. And if it's the folder around it that is big, see <a href="/guides/other-users-and-shared-mac-storage">what apps put in Users › Shared</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>What's the difference between Relocated Items and Previously Relocated Items?</summary><p>Only the age. When an update makes a new Relocated Items folder and there's already one, the old one gets the longer name. After a few updates you can have several, with numbers. The same rule goes for each: look inside, then decide.</p></details>
+      <details><summary>I deleted the folder on my desktop. Is everything gone?</summary><p>No. <a href="https://support.apple.com/guide/mac-help/mchl8ae423a3/mac">That was only a shortcut</a>. The folder is still in <b>Users › Shared</b>, with all that was in it.</p></details>
+      <details><summary>A folder is missing since the update. Could it be in there?</summary><p>Yes, if it was at the top level of your disk, next to Applications and Users. macOS no longer lets anyone keep things there. Someone found <a href="https://appleinsider.com/articles/20/01/19/what-macos-catalinas-relocated-items-are-and-how-to-delete-them">their whole developer folder</a> in Relocated Items. Drag yours to your home folder. If it was in Documents or on the desktop, look in iCloud Drive instead.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we read Apple's page about this folder and the reports of AppleInsider, MacRumors and Six Colors. We also looked into the folder on two test Macs, with macOS 15.8.3 and 26.7.3, and dragged it to the Trash. Finder asked for an administrator's password both times, which we don't have there. So what comes after it, and the case of a Trash that won't empty, is from the reports.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>It's rarely this folder</b><p>If your disk is full, something much bigger is behind it. Kipple shows what fills your Mac and says in plain words what each thing is and whether it can go. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/other-users-and-shared-mac-storage"><b>What is Other Users &amp; Shared in my Mac's storage?</b><span>Everyone else's files, and one folder that apps like to fill. Why Finder says zero, and why deleting an account may free nothing at all.</span></a>
+      <a class="gcard" href="/guides/cant-empty-trash-mac"><b>Why won't my Mac's Trash empty?</b><span>Locked files, open files and running apps get the blame. We tested them. What blocks the Trash instead, and how to get rid of the one item that stays.</span></a>
+      <a class="gcard" href="/guides/what-is-this-folder-on-my-mac"><b>What is this folder on my Mac, and can I delete it?</b><span>Whose is it, and can it go? Five quick checks for any folder, and an A to Z of more than 60 names with a verdict for each.</span></a>
+      <a class="gcard" href="/guides/macos-27-system-data-huge"><b>Why is System Data so big after updating to macOS 27?</b><span>What happens to your disk in the days after macOS 27, with real numbers from six Macs: what goes by itself, what stays, and when to stop waiting.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

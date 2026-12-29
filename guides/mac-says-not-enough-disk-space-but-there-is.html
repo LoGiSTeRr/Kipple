@@ -7,8 +7,8 @@
   "pillar": false,
   "order": 5,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
-  "answer": "Because the number you see includes a promise. Finder and Storage settings add space macOS says it could clear, such as old snapshots and caches, to what's really free. Many apps count only what's free now, and macOS doesn't always clear the rest in time. For the real number, open Disk Utility, choose View › Show All Devices, click the Container line and read Free. If that's too small, delete old Time Machine snapshots first. If it's enough, look at the disk you're copying to.",
+  "updated": "2026-12-29",
+  "answer": "Because the number you see includes a promise. Finder, and sometimes Storage settings, adds space macOS says it could clear, such as old snapshots and caches, to what's really free. Many apps count only what's free now, and macOS can be slow clearing the rest. For the real number, open Disk Utility, choose View › Show All Devices, click the Container line and read Free. If that's too small, delete old Time Machine snapshots first. If it's enough, look at the disk you're copying to.",
   "facts": [
     ["The number to trust", "<b>Free</b> on the <b>Container</b> line in Disk Utility"],
     ["The sum", "Available = free now + what macOS says it could clear (\"purgeable\")"],
@@ -108,7 +108,7 @@
 <li><b>Filling the disk with a giant file</b>, so that macOS has to clear up. What you get back is <a href="https://eclecticlight.co/2026/11/25/what-space-is-purgeable-and-how-to-purge-it/">unpredictable, and can be next to nothing</a>. Meanwhile, with about 1 GB left, <a href="https://eclecticlight.co/2026/09/07/what-happens-when-a-macs-boot-volumes-run-out-of-space/">even making a new folder can fail</a>, and your apps can't save.<span data-when-live="can-i-delete-purgeable-space-mac"> Another guide answers <a href="/guides/can-i-delete-purgeable-space-mac">whether you can clear purgeable space yourself</a>.</span></li>
 <li><b>Pasting <code>tmutil thinlocalsnapshots</code> with a made-up number.</b> The number is <a href="https://keith.github.io/xcode-man-pages/tmutil.8.html">how many bytes to free</a>. Ask for far too many and you can lose every snapshot, the newest included. Our two test Macs had no snapshots, and there the command just reported that it had failed.</li>
 <li><b>Turning off Optimize Mac Storage.</b> <a href="https://iboysoft.com/howto/mac-says-not-enough-disk-space-but-there-is.html">iBoysoft recommends it</a>, but it works against you. While it's on, macOS <a href="https://support.apple.com/guide/mac-help/store-files-in-icloud-drive-mchle5a61431/mac">can move older files to iCloud</a> when space is needed. Turn it off, and your Mac <a href="https://www.macrumors.com/how-to/enable-disable-optimize-mac-storage/">may download files again</a>.</li>
-<li><b>Rebuilding Spotlight's index.</b> It was 1.6 GB on one of our test Macs and 1.3 GB on the other, and macOS makes it again.</li>
+<li><b>Rebuilding Spotlight's index.</b> It was 1.6 GB on one of our test Macs and 1.3 GB on the other, and macOS makes it again. Only <a href="/guides/spotlight-index-size-mac">the second index, CoreSpotlight,</a> can be worth it.</li>
 <li><b>First Aid.</b> It <a href="https://support.apple.com/guide/disk-utility/repair-a-storage-device-dskutl1040/mac">repairs errors in how the disk is organized</a>. It doesn't free space.</li>
 </ul>
 <p>Once the job is done, find out what keeps eating your space, or you'll be back here at the next update. If the gray bar in Storage settings is the biggest one, look at <a href="/guides/why-is-system-data-so-big-on-mac">what other people found inside System Data</a>. For any other bar, here's <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what can go and what has to stay</a>.</p>

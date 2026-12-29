@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 19,
   "published": "2026-12-25",
-  "updated": "2026-12-25",
+  "updated": "2026-12-29",
   "answer": "It's what lies next to your own home folder: the other accounts on this Mac, and a folder called Shared that every account can use. Apps put big things in Shared, so you can have this row even if nobody else uses your Mac. You can't delete any of it in Storage settings, so look at Shared in Finder first. For another person's account, Finder may say zero bytes when it's full. One line in Terminal shows the real size.",
   "facts": [
     ["What it counts", "<a href=\"#counts\">Other accounts, the Shared folder and saved accounts</a>"],
@@ -63,15 +63,15 @@
 <div class="gtable"><table>
 <thead><tr><th>What you find</th><th>What it is</th><th>Can it go?</th></tr></thead>
 <tbody>
-<tr><th>Epic Games</th><td>Unreal Engine and games. People went looking for <a href="https://forums.unrealengine.com/t/how-to-uninstall-ue5-on-mac/591202">18 GB</a> and <a href="https://forums.unrealengine.com/t/where-is-ue5-4-installed-on-macbook-pro-m2/1894091">54 GB</a> because it isn't in Applications</td><td><span class="v v-safe">Yes</span> if you don't use it. Remove it under <b>Library</b> in the Epic Games Launcher. You can download it again</td></tr>
+<tr><th>Epic Games</th><td>Unreal Engine and games. People went looking for <a href="https://forums.unrealengine.com/t/how-to-uninstall-ue5-on-mac/591202">18 GB</a> and <a href="https://forums.unrealengine.com/t/where-is-ue5-4-installed-on-macbook-pro-m2/1894091">54 GB</a> because it isn't in Applications</td><td><span class="v v-safe">Yes</span> if nobody on this Mac uses it. Remove it under <b>Library</b> in the Epic Games Launcher. You can download it again, but <a href="/guides/steam-games-taking-up-space-mac#saves">check where a game keeps your progress</a> first</td></tr>
 <tr><th>Parallels</th><td><a href="https://kb.parallels.com/en/9303">A Windows or Linux computer</a> that several accounts share. Its name ends in <code>.pvm</code></td><td><span class="v v-care">Your call</span> Everything saved in that Windows goes with it. Start it and look first</td></tr>
 <tr><th>Native Instruments, or names of instruments</th><td>Sound libraries. Native Access <a href="https://community.native-instruments.com/discussion/comment/108924">puts them here</a></td><td><span class="v v-care">In the app</span> Your music projects need the ones they use. Remove or move them with Native Access, not in Finder</td></tr>
-<tr><th>Relocated Items, Previously Relocated Items</th><td><a href="https://support.apple.com/en-us/101400">What a macOS update couldn't put back</a>. Mostly a few small settings. Someone else found <a href="https://www.macrumors.com/guide/relocated-items/">about 300 GB of their own files</a> in it</td><td><span class="v v-care">Look first</span> There's a PDF inside that explains it. Tiny? Then leave it. Big? Then it's something of yours</td></tr>
+<tr><th>Relocated Items, Previously Relocated Items</th><td><a href="https://support.apple.com/en-us/101400">What a macOS update couldn't put back</a>. Mostly a few small settings. Someone else found <a href="https://www.macrumors.com/guide/relocated-items/">about 300 GB of their own files</a> in it</td><td><span class="v v-care">Look first</span> There's a PDF inside that explains it. Tiny? Then leave it. Big? Then <a href="/guides/can-i-delete-relocated-items-mac">it's something of yours</a></td></tr>
 <tr><th>Adobe, Red Giant and other app names</th><td><a href="https://everywherefast.com/blog/users-shared-folder-mac">Licenses and shared settings</a>, rarely big</td><td><span class="v v-keep">Keep</span> while you use the app, or it may ask you to sign in again</td></tr>
 <tr><th>Photos, videos, documents</th><td>Someone on this Mac put them there for the others</td><td><span class="v v-care">Ask first</span> It may be the only copy</td></tr>
 </tbody>
 </table></div>
-<p>Put things in the Trash rather than deleting them for good, and open your apps once before you empty it. Leave the folder <b>Shared</b> itself where it is. It's part of macOS, and apps expect it.</p>
+<p>Put things in the Trash rather than deleting them for good. Before you empty it, open your apps once, and ask the others on this Mac to do the same. Leave the folder <b>Shared</b> itself where it is. It's part of macOS, and apps expect it.</p>
 
 <h2 id="delete">How do I get the space of an old account back?</h2>
 <p class="gnote gwarn"><b>First make sure nothing in it is needed.</b> Log in to that account, look through it, and copy what matters to an external disk. Photos, messages and documents that aren't in iCloud may exist nowhere else.</p>
@@ -88,7 +88,7 @@
 <tr><th>Delete the home folder</th><td><span class="v v-safe">Yes</span> All of it</td><td>Nothing. It can't be undone</td></tr>
 </tbody>
 </table></div>
-<p>Was the account deleted long ago, but its folder or a disk image is still there? Then somebody made one of the first two choices. Apple also says to <a href="https://support.apple.com/en-us/102624">check the Users folder for data of deleted users</a>. When you're sure nobody needs it, put it in the Trash. macOS asks for your password, because it isn't yours. The space comes back when you empty the Trash.</p>
+<p>Was the account deleted long ago, but its folder or a disk image is still there? Then somebody made one of the first two choices. Apple also says to <a href="https://support.apple.com/en-us/102624">check the Users folder for data of deleted users</a>. You can't look into such a folder from your own account, and "Zero bytes" doesn't mean it's empty. Measure it with <a href="#size">the line for Terminal</a>, and ask the person it belonged to. When you're sure nobody needs it, put it in the Trash. macOS asks for your password, because it isn't yours. The space comes back when you empty the Trash.</p>
 <p>If the other person still uses the Mac, don't delete anything for them. Ask them to log in and tidy up in their own account. <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">The same list works there</a>.</p>
 
 <h2 id="empty">The row is huge, but I can't find anything</h2>

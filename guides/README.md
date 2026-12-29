@@ -39,7 +39,7 @@ A JSON header in a comment, then the article body in plain HTML:
 - A link to a guide that isn't written yet turns into plain words. If the words make no sense without the link ("More on X."), put
   `<span data-when-live="slug"> <a href="/guides/slug">More on X</a>.</span>` around it: it stays away until that guide exists.
 - `<h2>` for sections (each one gets an anchor and a line in "On this page"), `<h3>` inside them. Never `<h1>`.
-- `<ol>` for steps, `<ul>` for lists, `<pre><code>…</code></pre>` for commands, `<code>` for paths and file names,
+- `<ol>` for steps, `<ul>` for lists, `<pre><code>…</code></pre>` for commands (they get a Copy button; `<pre class="out">` for what a program shows, without one), `<code>` for paths and file names,
   `<kbd>` for keys, `<b>` for button and menu names.
 - Menu paths: `<b>System Settings › General › Storage</b>`.
 - Tables: `<div class="gtable"><table>…</table></div>`, numbers with `class="num"`, an optional `<caption>` for the source.

@@ -7,10 +7,10 @@
   "pillar": false,
   "order": 7,
   "published": "2026-12-25",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "answer": "Search the folder your projects are in, not the whole Mac. <code>find ~/Projects -name node_modules -type d -prune -exec du -sh {} +</code> lists each one with its size and deletes nothing. Then move the ones from projects you're done with to the Trash. <code>npm ci</code> brings one back, as long as the project still has its lockfile. Leave the ones inside apps and in <code>.vscode</code>: those programs need them.",
   "facts": [
-    ["What's in it", "Copies of packages. None of your own code"],
+    ["What's in it", "Copies of packages. None of your own code, unless you changed a package by hand"],
     ["How big", "481 MB in a brand-new Next.js project"],
     ["Comes back?", "Yes, with <code>npm ci</code> and the lockfile"],
     ["Leave", "Those inside apps, <code>.vscode</code> and npm itself"]
@@ -48,7 +48,7 @@
 <tr><th><code>~/.npm/_npx/…</code></th><td>What <code>npx</code> fetched. A few megabytes</td><td>Nothing bad. It's fetched again</td></tr>
 </tbody>
 </table></div>
-<p>If a line in your list starts with <code>/Applications</code>, <code>/opt</code> or <code>/usr</code>, or has a hidden folder like <code>.vscode</code> or <code>.nvm</code> in it, skip it.</p>
+<p>If a line in your list has <code>.app/</code> in it, starts with <code>/Applications</code>, <code>/opt</code> or <code>/usr</code>, or has a hidden folder like <code>.vscode</code> or <code>.nvm</code> in it, skip it. Skip it too if the folder around it isn't a project of yours.</p>
 
 <h2 id="before">What can I lose?</h2>
 <p>Normally only time: the packages are downloaded again. Before you delete one, look for these four things. Each takes a few seconds.</p>
@@ -93,4 +93,4 @@ Our test folder had 22,025 files and was in the Trash in under a second. macOS 2
 <p>Kipple, a Mac app that shows what fills your disk, lists the <code>node_modules</code> of your projects by size as well, next to the rest: <a href="/guides/how-to-delete-old-ios-simulators">old simulators</a>, <a href="/guides/can-i-delete-docker-raw-mac">Docker</a>, caches. It moves the ones you tick to the Trash.</p>
 
 <h2 id="next">Was that enough?</h2>
-<p>If the space is gone again in a month, the folder isn't the cause. Each new project brings hundreds of megabytes. So make it a habit: when a project is finished, push it and throw its <code>node_modules</code> away. npm also keeps a second copy of everything in <code>~/.npm</code>, and <a href="/guides/clear-npm-pip-gradle-caches-mac">you can clear that one with a single command</a>. For anything bigger, see <a href="/guides/what-can-developers-delete-on-mac">what else a developer can delete</a>, sorted by what it costs to get back.</p>
+<p>If the space is gone again in a month, the folder isn't the cause. Each new project brings hundreds of megabytes. So make it a habit: when a project is finished, push it and throw its <code>node_modules</code> away. npm also keeps a second copy of everything in <code>~/.npm</code>, and <a href="/guides/clear-npm-pip-gradle-caches-mac">you can clear that one with a single command</a>. Do you build for Android as well? <a href="/guides/android-studio-emulator-storage-mac">The emulator's phones</a> take far more. For anything bigger, see <a href="/guides/what-can-developers-delete-on-mac">what else a developer can delete</a>, sorted by what it costs to get back.</p>

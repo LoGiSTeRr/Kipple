@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Change the Screenshot Name on a Mac</title>
+  <meta name="description" content="One Terminal line changes the word Screenshot to your own. What happens without the date, how to go back, and how to name screenshots by what's in them.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/change-screenshot-name-mac">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="How to Change the Screenshot Name on a Mac">
+  <meta property="og:description" content="One Terminal line changes the word Screenshot to your own. What happens without the date, how to go back, and how to name screenshots by what's in them.">
+  <meta property="og:url" content="https://kippleclean.app/guides/change-screenshot-name-mac">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/change-screenshot-name-mac.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How do I change the name Mac screenshots get?","description":"One Terminal line changes the word Screenshot to your own. What happens without the date, how to go back, and how to name screenshots by what's in them.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/change-screenshot-name-mac.jpg","mainEntityOfPage":"https://kippleclean.app/guides/change-screenshot-name-mac","articleSection":"Organizing files","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How do I change the name Mac screenshots get?","item":"https://kippleclean.app/guides/change-screenshot-name-mac"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I change the name without Terminal?","acceptedAnswer":{"@type":"Answer","text":"Not for new screenshots. The Options menu of the Screenshot app has the folder, the timer and the thumbnail, but no name."}},{"@type":"Question","name":"Do screen recordings get my word too?","acceptedAnswer":{"@type":"Answer","text":"We only tested screenshots. Recordings are called Screen Recording with the date and time, and you can rename them in Finder like any file."}},{"@type":"Question","name":"Why is there no Screenshot folder?","acceptedAnswer":{"@type":"Answer","text":"macOS doesn't make one. Screenshots land on the desktop until you choose something else. Make a folder in Pictures, then press Shift Command 5 and choose it under Options › Other Location."}}]}</script>
+  <script src="/copy.js" defer></script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#organize">Organizing files</a></p>
+    <h1>How do I change the <span class="ac">name Mac screenshots get?</span></h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#word">How do I use my own word?</a><a href="#date">Can I leave out the date and time?</a><a href="#space">Why do scripts stumble over the default name?</a><a href="#folder">How do I save them somewhere else?</a><a href="#old">How do I rename the screenshots I already have?</a><a href="#content">Can a screenshot be named by what's in it?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>macOS has no setting for it, but one line in Terminal does it: <code>defaults write com.apple.screencapture name "Invoice"</code>. Your next screenshot is then called Invoice, with the date and time. You don't have to restart anything. <code>defaults delete com.apple.screencapture name</code> brings the old name back. The word is the same for every screenshot, though. For names that say what's in the picture you need an app.</p></div>
+    <dl class="gfacts"><div><dt>Own word</dt><dd><code>defaults write com.<wbr>apple.<wbr>screencapture name "Shot"</code></dd></div><div><dt>Back to normal</dt><dd><code>defaults delete com.<wbr>apple.<wbr>screencapture name</code></dd></div><div><dt>Other folder</dt><dd><kbd>Shift</kbd> <kbd>Command</kbd> <kbd>5</kbd>, then <b>Options</b></dd></div><div><dt>Old screenshots</dt><dd>Keep their names. Rename them in Finder</dd></div></dl>
+
+<h2 id="word">How do I use my own word?</h2>
+<ol>
+<li>Open <b>Terminal</b>. It's in Applications, in the Utilities folder.</li>
+<li>Paste this line with your word between the quotation marks, and press <kbd>Return</kbd>:
+<pre><code>defaults write com.apple.screencapture name "Invoice"</code></pre></li>
+<li>Take a screenshot. It's called something like <code>Invoice <span class="opt">2026-12-29</span> at 10.15.02 AM.png</code>.</li>
+</ol>
+<p>Many guides add <code>killall SystemUIServer</code>. On macOS 27 it worked for us without that. The line changes one setting for your user account and touches no files.</p>
+<p>To go back, remove the setting:</p>
+<pre><code>defaults delete com.apple.screencapture name</code></pre>
+<p>That's better than writing "Screenshot" in its place. The word macOS uses depends on your language, and this way you get the right one back.</p>
+
+<h2 id="date">Can I leave out the date and time?</h2>
+<p>You can, but think twice.</p>
+<pre><code>defaults write com.apple.screencapture include-date -bool false</code></pre>
+<p>macOS then counts instead. On our test Mac the first one was <code>Shot.png</code>, the next <code>Shot 1.png</code> and then <code>Shot 2.png</code>.</p>
+<p class="gnote gwarn">The date is what keeps names apart. Without it you soon have several different pictures called <code>Shot.png</code> in different folders. If you put them together and click <b>Replace</b> in Finder's question, one of them is gone. Click <b>Keep Both</b>.</p>
+<p>To get the date back: <code>defaults delete com.<wbr>apple.<wbr>screencapture include-date</code>.</p>
+
+<h2 id="space">Why do scripts stumble over the default name?</h2>
+<p>In front of AM and PM there's a special narrow space, not the one your space bar makes. It looks the same. So a script or a search that you type with a normal space doesn't find the file. We looked at the name on macOS 27, and it's there.</p>
+<p>In Terminal, press <kbd>Tab</kbd> to fill in the name, or use a star: <code>Screenshot*</code>. A clock with 24 hours has no AM or PM, so the special space goes too. You find that switch in <b>System Settings › General › Date &amp; Time</b>.</p>
+
+<h2 id="folder">How do I save them somewhere else?</h2>
+<p>Use the menu, not Terminal:</p>
+<ol>
+<li>Press <kbd>Shift</kbd> <kbd>Command</kbd> <kbd>5</kbd>.</li>
+<li>Click <b>Options</b>. Under <b>Save to</b>, choose a folder from the list or <b>Other Location</b>.</li>
+</ol>
+<p>That's <a href="https://support.apple.com/guide/mac-help/take-a-screenshot-mh26782/mac">how Apple describes it</a>. The old Terminal line for the folder, with <code>location</code> in it, did nothing on our Mac with macOS 27. The pictures kept landing on the desktop, even after a restart of the part of macOS that takes them.</p>
+
+<h2 id="old">How do I rename the screenshots I already have?</h2>
+<p>Finder changes many names at once:</p>
+<ol>
+<li>Select the screenshots, hold <kbd>Control</kbd> and click one of them. Choose <b>Rename</b>.</li>
+<li>Choose <b>Replace Text</b>. Put "Screenshot" in the first field and your word in the second.</li>
+<li>Look at the example at the bottom and click <b>Rename</b>. <kbd>Command</kbd> <kbd>Z</kbd> brings the old names back.</li>
+</ol>
+<p>Don't use <b>Name and Date</b> there. It writes <a href="/guides/batch-rename-photos-mac">the moment of renaming, not the day of the picture</a>.</p>
+
+<h2 id="content">Can a screenshot be named by what's in it?</h2>
+<p>Not by macOS. A screenshot full of text is easy for an app to name, though, since your Mac can read text in pictures. There are two kinds of apps for that:</p>
+<ul>
+<li><b>On your Mac.</b> The picture stays with you. That matters, because screenshots often show chats, bank pages or passwords.</li>
+<li><b>Through a server.</b> The picture is sent to an AI, which can also describe a screenshot without words. Ask yourself first what's in your screenshots.</li>
+</ul>
+<p>We compared <a href="/guides/best-ai-file-renamer-mac">twelve apps that name files by content</a>, with what leaves your Mac for each.</p>
+<p>Kipple, a Mac app that cleans up and sorts, is the first kind. It takes the most important line of text and the time from the name, for example "Flight status screenshot 2026-11-13 at 10.15.02", and puts the file in a folder called Screenshots. If it can't read anything useful, the old name stays.</p>
+<p>And if the desktop is already full of them, <a href="/guides/clean-up-messy-desktop-mac">clear it into one folder first</a>. Most screenshots are needed for a day. Sort that folder by date, keep the few that matter, and <a href="/guides/how-to-organize-files-on-mac">give those a place</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>Can I change the name without Terminal?</summary><p>Not for new screenshots. The <b>Options</b> menu of the Screenshot app has the folder, the timer and the thumbnail, but no name.</p></details>
+      <details><summary>Do screen recordings get my word too?</summary><p>We only tested screenshots. Recordings are called Screen Recording with the date and time, and you can rename them in Finder like any file.</p></details>
+      <details><summary>Why is there no Screenshot folder?</summary><p>macOS doesn't make one. Screenshots land on the desktop until you choose something else. Make a folder in Pictures, then press <kbd>Shift</kbd> <kbd>Command</kbd> <kbd>5</kbd> and choose it under <b>Options › Other Location</b>.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 24, 2026, we changed the word, switched the date off, changed the file type, tried to change the folder from Terminal and undid it all, on a test Mac with macOS 27.0.1. How to choose a folder in the Screenshot app is from Apple's own guide, read on December 29.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Let the screenshot name itself.</b><p>Kipple reads the words in a screenshot on your Mac and suggests a name from them, with the date. You see every name first, and Undo brings the old ones back. The first 10 files are free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/best-ai-file-renamer-mac"><b>What's the best AI file renamer for Mac?</b><span>Five questions for twelve ways to rename files by content: where the content goes, the price of 1,000 names, whether you see them first, undo, and whether files stay where they are.</span></a>
+      <a class="gcard" href="/guides/batch-rename-photos-mac"><b>How do I rename a lot of photos at once on a Mac?</b><span>Finder's date option stamps today's date on old photos. What works instead, and how not to tear apart a photo and its movie.</span></a>
+      <a class="gcard" href="/guides/how-to-organize-files-on-mac"><b>How do I organize files on a Mac?</b><span>Start fresh in 15 minutes and leave the old pile where it is. Which folders to make, when to split one, and what a study of 296 people found.</span></a>
+      <a class="gcard" href="/guides/rename-pdfs-by-content-mac"><b>How do I rename PDFs by what's inside them?</b><span>Free in Finder on macOS 27, one by one. For a pile of invoices or scans: what works, how often the name was wrong in our test, and what to check before you trust a name.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

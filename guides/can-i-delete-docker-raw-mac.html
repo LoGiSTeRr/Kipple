@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 5,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "answer": "Yes, but everything in Docker goes with it: all images, all containers and all volumes, so your local databases too. Docker makes a new, empty file the next time it starts. Check the real size first. Finder's list shows the limit, such as 64 GB or 1 TB, not the space the file takes. If it really is big, delete what you don't use inside Docker instead. The file then gets smaller by itself, usually within a few minutes.",
   "facts": [
     ["Where it is", "<code>~/Library/Containers/com.docker.docker/Data/vms/0/data</code>"],
@@ -76,6 +76,8 @@ docker exec my-db pg_dumpall -U postgres &gt; ~/docker-backup/my-db.sql</code></
 <p class="gnote gwarn">Open the file and look for your table names before you delete anything. If the command fails, it still leaves a file, but an empty one.</p>
 <p>For any other volume, stop its container and pack the whole volume into one file. <code>docker volume ls</code> shows the names. This starts a small Linux container, which reads the volume and writes the file to your Mac:</p>
 <pre><code>docker run --rm -v my-volume:/data -v ~/docker-backup:/backup alpine tar czf /backup/my-volume.tar.gz -C /data .</code></pre>
+<p class="gnote gwarn">Check this file too, because Docker doesn't complain about a wrong name. It <a href="https://docs.docker.com/engine/storage/volumes/">makes a new, empty volume</a> and packs that one. This lists what's in the file. If you don't see your data, look at the name again:</p>
+<pre><code>tar tzf ~/docker-backup/my-volume.tar.gz</code></pre>
 <p>These two bring the data back, into a running Postgres and into an empty volume:</p>
 <pre><code>docker exec -i my-db psql -U postgres &lt; ~/docker-backup/my-db.sql
 docker run --rm -v my-volume:/data -v ~/docker-backup:/backup alpine tar xzf /backup/my-volume.tar.gz -C /data</code></pre>
@@ -116,7 +118,7 @@ docker run --rm -v my-volume:/data -v ~/docker-backup:/backup alpine tar xzf /ba
 <pre><code>docker run --rm --privileged --pid=host docker/desktop-reclaim-space</code></pre>
 It was made <a href="https://hub.docker.com/r/docker/desktop-reclaim-space">for Intel in 2019</a>, so a warning about the platform is normal on a Mac with an Apple chip. <code>--privileged</code> gives it full access to Docker's Linux system. Never add it for an image you don't trust.</li>
 <li><b>Did Docker.raw shrink, but your free space didn't grow?</b> Then Time Machine's local snapshots still hold the old data, for up to 24 hours. They cover the whole disk, <a href="https://eclecticlight.co/2026/09/09/take-control-of-snapshots/">even what your backups leave out</a>. Wait, or <a href="/guides/delete-time-machine-local-snapshots">delete the snapshots yourself</a>.</li>
-<li><b>Is <code>du</code> still far above <code>docker system df</code>?</b> Log files are one reason: Docker <a href="https://docs.docker.com/engine/storage/drivers/#container-size-on-disk">leaves them out of a container's size</a>. Containers made since version 4.94, October 2026, <a href="https://docs.docker.com/desktop/release-notes/#4940">keep their logs small</a>. Remove an older one and create it again, and its log is gone.</li>
+<li><b>Is <code>du</code> still far above <code>docker system df</code>?</b> Log files are one reason: Docker <a href="https://docs.docker.com/engine/storage/drivers/#container-size-on-disk">leaves them out of a container's size</a>. Containers made since version 4.94, October 2026, <a href="https://docs.docker.com/desktop/release-notes/#4940">keep their logs small</a>. Removing an older one and creating it again gets rid of its log. But everything written inside the container goes with it. So first check with <code>docker inspect</code>, as above, that your data is in a folder or in a volume with a name.</li>
 <li><b>Nothing works?</b> Save your databases, then choose <b>Troubleshoot › Clean up data</b>, called Clean / Purge data in older versions. Docker <a href="https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/">keeps its settings</a> and starts over with an empty file.</li>
 </ol>
 <h3 id="hidden">Did your images and containers disappear after an update?</h3>
@@ -138,7 +140,7 @@ If it ends with "operation not permitted", Docker says you can ignore that.</li>
 <li>Move Docker from Applications to the Trash.</li>
 <li>In Finder, check two folders that may be left: <code>~/Library/Group Containers/group.com.docker</code> with Docker's settings, and the hidden <code>~/.docker</code> with the settings of the <code>docker</code> command and any AI models. If you've switched to OrbStack or Colima, keep <code>.docker</code>: they use the same command.</li>
 </ol>
-<p><b>Is the app gone already?</b> This is the one case for deleting Docker.raw by hand. Open its folder in Finder as described at the top and move the file to the Trash. The space comes back when you empty it.</p>
+<p><b>Is the app gone already?</b> Then you can delete Docker.raw by hand. Your old databases are still in it, so if you may need one, install Docker again and save it first. If not, open the folder in Finder as described at the top and move the file to the Trash. The space comes back when you empty it.</p>
 
 <h2 id="others">Which other disk files are there?</h2>
 <p>Docker keeps some things outside Docker.raw, and every tool that runs Linux on a Mac has a disk of its own. The rule is the same for all: clean up in the tool, not in Finder.</p>
@@ -155,4 +157,4 @@ If it ends with "operation not permitted", Docker says you can ignore that.</li>
 </tbody>
 </table></div>
 <p>Did you try <code>docker sandbox</code> in early 2026? Then look in <code>~/.docker/sandboxes/vm</code>. Each sandbox had a Docker.raw of its own there, <a href="https://github.com/docker/desktop-feedback/issues/106">17 GB in one report</a>. Docker <a href="https://docs.docker.com/desktop/release-notes/#4800">removed that command in version 4.80</a>, and we found nothing from Docker about the files it left.</p>
-<p>Still short of space? Docker is one part of it.<span data-when-live="what-can-developers-delete-on-mac"> Go on with <a href="/guides/what-can-developers-delete-on-mac">what else a developer can clear, and what each thing costs</a>.</span> If you build for iPhone, <a href="/guides/how-to-delete-old-ios-simulators">old iOS simulators</a> are the next place to look. If you write JavaScript, it's <a href="/guides/find-and-delete-node-modules-mac">the node_modules of old projects</a>.</p>
+<p>Still short of space? Docker is one part of it.<span data-when-live="what-can-developers-delete-on-mac"> Go on with <a href="/guides/what-can-developers-delete-on-mac">what else a developer can clear, and what each thing costs</a>.</span> If you build for iPhone, <a href="/guides/how-to-delete-old-ios-simulators">old iOS simulators</a> are the next place to look. If you write JavaScript, it's <a href="/guides/find-and-delete-node-modules-mac">the node_modules of old projects</a>. Would you rather have one tool for all of it? Here's <a href="/guides/best-mac-cleaner-for-developers">what each cleaner knows about developer files</a>.</p>

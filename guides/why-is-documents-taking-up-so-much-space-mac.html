@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 18,
   "published": "2026-12-25",
-  "updated": "2026-12-25",
+  "updated": "2026-12-29",
   "answer": "Because the row doesn't mean your Documents folder. It counts almost everything in your home folder: downloads, videos, virtual machines, and hidden folders that apps and tools made. On our test Mac it said 22.8 GB, and the Documents folder held 4.3. Click the ⓘ on the row and look at Large Files, then at File Browser. If that adds up to much less than the row, the rest is in hidden folders. One line in Terminal shows them.",
   "facts": [
     ["What it counts", "<a href=\"#counts\">Your whole home folder</a>, except Library"],
@@ -41,7 +41,7 @@
 <tr><th>Users, Shared</th><td><span class="v v-keep">No</span> That's the row <a href="/guides/other-users-and-shared-mac-storage">Other Users &amp; Shared</a></td></tr>
 </tbody>
 </table></div>
-<p>So if you once installed something for programming or AI, or moved a video project to your Mac for a week, it's all in this row. It's also why tidying up the Documents folder often changes so little.</p>
+<p>So if you once installed something for programming or AI, or moved a video project to your Mac for a week, it's all in this row. It's also why tidying up the Documents folder often changes so little. Other rows have odd rules too: here's <a href="/guides/mac-storage-numbers-dont-add-up#rows">what each row in Storage settings counts</a>.</p>
 
 <h2 id="window">Why can't I find it in the window?</h2>
 <p>Because the window that opens behind the ⓘ shows less than the row counts. Here's one of our test Macs. The row says 19.87 GB. Everything in the list adds up to about 5.</p>
@@ -74,9 +74,9 @@
 <thead><tr><th>What you find</th><th>Can it go?</th></tr></thead>
 <tbody>
 <tr><th>Downloads</th><td><span class="v v-care">Look first</span> Installers can go. <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">Tickets, forms and the only copy of a photo</a> are in there too</td></tr>
-<tr><th>Videos and screen recordings</th><td><span class="v v-care">Move them</span> to <a href="/guides/free-up-space-on-mac-without-deleting#move">an external disk</a></td></tr>
+<tr><th>Videos and screen recordings</th><td><span class="v v-care">Move them</span> to <a href="/guides/move-files-to-external-drive-mac">an external disk</a></td></tr>
 <tr><th>iMovie and Final Cut libraries</th><td><span class="v v-care">Part of it</span> <a href="/guides/imovie-final-cut-library-too-big">What the app made can go, your videos can't</a></td></tr>
-<tr><th>Parallels, Virtual Machines</th><td><span class="v v-care">Your call</span> A whole computer in one file. Start it and save your files first, then remove it in the app</td></tr>
+<tr><th>Parallels, Virtual Machines</th><td><span class="v v-care">Your call</span> A whole computer in one file. Start it and save your files first, then <a href="/guides/virtual-machine-taking-up-space-mac">shrink it or remove it in the app</a></td></tr>
 <tr><th><code>.ollama</code>, <code>.lmstudio</code></th><td><span class="v v-safe">Yes</span> AI models, often many gigabytes. <a href="/guides/delete-ai-models-on-mac">Remove them the right way</a></td></tr>
 <tr><th><code>.cache</code></th><td><span class="v v-care">Mostly</span> <a href="/guides/can-i-delete-dot-cache-folder-mac">Look inside, then delete single folders</a></td></tr>
 <tr><th><code>.npm</code>, <code>.gradle</code>, <code>.m2</code>, <code>.cargo</code></th><td><span class="v v-care">The caches in them</span> not the whole folder, because logins and settings can be in there. <a href="/guides/clear-npm-pip-gradle-caches-mac">The command for each</a></td></tr>

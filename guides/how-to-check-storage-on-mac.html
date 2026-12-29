@@ -1,0 +1,69 @@
+<!--
+{
+  "title": "How to Check Storage on a Mac, and Which Number to Trust",
+  "h1": "How do I check the <span class=\"ac\">storage on my Mac?</span>",
+  "description": "Four places show how much space is left, and they don't say the same. Which one is quick, which one is exact, and which one shows what fills the disk.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 25,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Choose Apple menu › System Settings › General › Storage. The bar at the top shows how much is used and how much is free, and the rows below it show what takes the space. The first time, give it a few minutes to count. If you only want the number, choose View › Show Status Bar in Finder: from then on every window shows it at the bottom. For the exact free space, open Disk Utility.",
+  "facts": [
+    ["What fills it", "<b>System Settings › General › Storage</b>"],
+    ["Quickest", "Finder, <b>View › Show Status Bar</b>"],
+    ["Exact", "Disk Utility, the number next to <b>Free</b>"],
+    ["Enough?", "<a href=\"/guides/how-much-free-space-should-a-mac-have\">50 GB free is comfortable</a>"]
+  ],
+  "card": "Settings, Finder, Disk Utility or Terminal: what each one shows, how long it takes, and why they never quite agree.",
+  "faq": [
+    { "q": "What's the difference between storage and memory?", "a": "Storage is the disk. Your files, photos and apps are on it, and they stay there when the Mac is off. Memory is what open apps work with, and it's empty after a restart. If a Mac has 8 or 16 GB of something, that's memory. The larger number, from 256 GB up, is storage. Deleting files frees storage, not memory." },
+    { "q": "How do I check my iCloud storage on a Mac?", "a": "That's a different space, on Apple's servers. Open <b>System Settings</b>, click your name at the top, then <b>iCloud</b>. A full iCloud doesn't fill your Mac, and a full Mac doesn't fill iCloud. Here's <a href=\"/guides/does-icloud-drive-take-up-space-on-mac\">when iCloud files take space on both</a>." },
+    { "q": "How do I check the space on an external drive?", "a": "Click the drive in the sidebar of a Finder window. With the status bar on, the number at the bottom is now the space on that drive. Or select the drive and choose <b>File › Get Info</b>." }
+  ],
+  "related": ["how-much-free-space-should-a-mac-have", "mac-storage-numbers-dont-add-up", "mac-storage-full-but-cant-find-files", "does-mac-have-disk-cleanup"],
+  "checked": "On December 29, 2026, we read Apple's pages about storage for macOS 27. The picture and the waiting times come from our test Mac with macOS 27.0.1, from December 24. The free space was read in all three places at the same moment, on December 24 and, on a second Mac like it, on December 29.",
+  "cta": { "h": "Know the number, but not the reason?", "p": "Kipple shows what fills your Mac, biggest first, in plain words, with what happens if you delete it. Looking is free." }
+}
+-->
+<h2 id="ways">Where can I see it, and what does each place show?</h2>
+<p>There are four places. One tells you what fills the disk, the others only how full it is:</p>
+<div class="gtable"><table>
+<thead><tr><th>Where</th><th>How long it takes</th><th>Good for</th></tr></thead>
+<tbody>
+<tr><th>System Settings › General › Storage</th><td>One to four minutes, until all rows have a number</td><td>Seeing what takes the space</td></tr>
+<tr><th>The bottom of any Finder window</th><td>At once</td><td>Keeping an eye on it every day</td></tr>
+<tr><th>Disk Utility</th><td>A few seconds</td><td>The exact number, before an update or a big download</td></tr>
+<tr><th>Terminal</th><td>A second</td><td>Copying the number into a message, or checking a Mac from afar</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="settings">How do I read the Storage page?</h2>
+<p>From the bar down. The bar is your whole disk. Each color is a kind of file, and the lightest part at the right end, with a number in it, is what's free.</p>
+<figure><img src="/assets/guides/storage-settings-macos-27.webp" alt="The Storage page in System Settings: a colored bar with 167.02 of 203.49 GB used and 36.47 GB free, three recommendations, and rows for Applications, Developer and Documents with their sizes" width="722" height="798" loading="lazy"><figcaption>Our test Mac with macOS 27.0.1. It has 36.47 GB left of 203.49.</figcaption></figure>
+<p>Under the recommendations, each row has a size. Click the ⓘ at the end of a row to see what's in it. Two rows have none: <b>System Data</b> and <b>Other Users &amp; Shared</b>. Apple says <a href="https://support.apple.com/guide/mac-help/change-storage-settings-mchl3d437fbc/mac">you can only look at their size</a>.</p>
+<p>Wait before you believe a number. As long as a row is still counting, the others can change too. On our test Mac the page needed more than four minutes the first time, and 19 to 74 seconds after that.</p>
+<p>Is your Mac older, with macOS 12 or earlier? Then choose <a href="https://support.apple.com/en-us/102624"><b>Apple menu › About This Mac</b> and click <b>Storage</b></a>.</p>
+
+<h2 id="quick">How do I see it without opening Settings?</h2>
+<p>Turn on a line in Finder once, and it stays:</p>
+<ol>
+<li>Open any Finder window.</li>
+<li>Choose <b>View › Show Status Bar</b>.</li>
+<li>Look at the bottom of the window. It says how many items are in the folder, and how much space is available on the disk.</li>
+</ol>
+<p>That's the best habit of all, because macOS itself <a href="/guides/how-much-free-space-should-a-mac-have">only warns you when almost nothing is left</a>.</p>
+
+<h2 id="exact">Which number is the right one?</h2>
+<p>The one in Disk Utility. Open it with Spotlight, choose <b>View › Show All Devices</b>, click the line that starts with <b>Container</b>, and read what it says next to <b>Free</b>.</p>
+<p>Finder and Storage settings can show a little more, because they may count space that macOS promises to clear if it's needed. Which of them does it isn't always the same. On December 24, our test Mac had 45.1 GB in Disk Utility, 45.2 in Storage settings and 46.9 in Finder. On the next one, five days later, it was 45.4 in both Disk Utility and Finder, and 47.3 in Storage settings. A difference like that is normal. If yours is tens of gigabytes, here's <a href="/guides/mac-says-not-enough-disk-space-but-there-is">why an app may say there's no space although Finder shows plenty</a>.</p>
+<p>If you like Terminal, this prints the exact number, too:</p>
+<pre><code>diskutil info / | grep "Free Space"</code></pre>
+
+<h2 id="enough">Is what I have left enough?</h2>
+<p>With 50 GB free, yes. Between 10 and 30, make room soon, because an update of macOS may not fit. Below 10, do it today. On a small disk that's hard to keep up, so here's <a href="/guides/is-256gb-enough-for-a-mac">how to live with 256 GB</a>. That's the short version, and here's <a href="/guides/how-much-free-space-should-a-mac-have">the long one, with the reasons</a>.</p>
+
+<h2 id="what">How do I find out what fills it?</h2>
+<p>Start with the longest row on the Storage page. If it's Applications or Photos, you know where to go. If it's Documents, the name is misleading: <a href="/guides/why-is-documents-taking-up-so-much-space-mac">that row counts most of your home folder</a>. And if it's System Data, <a href="/guides/why-is-system-data-so-big-on-mac">these are the usual suspects</a>.</p>
+<p>The rows are Apple's way of sorting, though, and they hide the folders behind them. To see real folders with their sizes, <a href="/guides/mac-storage-full-but-cant-find-files#home">one Finder window is enough</a>. An app is quicker. Kipple, which we make, lists the biggest things with an explanation of each, and looking is free.</p>
+<p>Purgeable, container, snapshot: if a word on these screens stops you, <a href="/mac-storage-terms">here they all are in plain English</a>.</p>

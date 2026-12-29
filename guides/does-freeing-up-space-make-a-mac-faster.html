@@ -1,0 +1,66 @@
+<!--
+{
+  "title": "Does Freeing Up Space Make a Mac Faster? We Timed It",
+  "h1": "Does freeing up space make a <span class=\"ac\">Mac faster?</span>",
+  "description": "Only when the disk is almost full. We timed a Mac with 100, 40, 10, 5, 3 and 2 GB free. Where it gets slow, and what to do if space isn't the reason.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 24,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Only if the disk is almost full. We timed the same jobs on a test Mac with 100 GB free and with less and less, down to 2 GB. Apps opened just as fast every time. Saving a big file and searching a folder took about twice as long, but only with 2 GB left. With 3 GB or more, we saw no difference. So if your Mac is slow and has room, look at its memory first.",
+  "facts": [
+    ["3 GB free or more", "No difference in our test"],
+    ["2 GB free", "Saving and searching took about twice as long"],
+    ["Opening apps", "The same with 100 GB and with 2 GB"],
+    ["Slow with room to spare?", "<a href=\"#instead\">Look at memory first</a>"]
+  ],
+  "card": "Everybody says it, nobody shows numbers. We timed apps, saving and searching with 100 GB free and with 2 GB, and found where it really gets slow.",
+  "faq": [
+    { "q": "Will deleting photos make my Mac faster?", "a": "Not by itself. Photos on the disk don't slow anything down while nobody opens them. It helps only if the disk was almost full before. The same goes for videos, documents and games you don't play." },
+    { "q": "Does emptying the Trash speed up a Mac?", "a": "Only if the disk is almost full and the Trash holds the gigabytes you're missing. Files in the Trash take space, but they don't keep the Mac busy." },
+    { "q": "Does restarting a Mac make it faster?", "a": "It can, when a program got stuck, and it costs nothing to try. But every app starts more slowly the first time after it. With its memory emptied, our test Mac needed 23.2 seconds to open seven apps, and 10.4 when they had been open before." }
+  ],
+  "related": ["how-much-free-space-should-a-mac-have", "do-you-need-a-mac-cleaner", "clean-up-messy-desktop-mac", "is-it-safe-to-delete-caches-on-mac"],
+  "checked": "On December 28, 2026, we ran both tests on rented test Macs with an M1, 7 GB of memory and macOS 26.7.3. Those are virtual Macs in a data center. The memory was emptied before each timed job, except where we say so. The space was blocked with one big empty file. For the caches, the numbers are the middle of four rounds. We didn't test websites, games or a Mac that runs out of memory. What Apple recommends for a slow Mac was read on December 29. We make Kipple, version 0.9.4, which finds big files and doesn't promise speed.",
+  "cta": { "h": "Down to the last few gigabytes?", "p": "Kipple shows what fills your Mac, biggest first, with what each thing is and what happens if you delete it. Looking is free." }
+}
+-->
+<h2 id="test">What happened when we filled the disk?</h2>
+<p>Nothing, for a long time. We took a test Mac with 100 GB free, took its space away step by step, and timed the same jobs again:</p>
+<div class="gtable"><table>
+<caption>13 rounds in mixed order on December 28, 2026, on a rented M1 with 7 GB of memory and macOS 26.7.3. Where we did more than one round, this is the middle value.</caption>
+<thead><tr><th>Free space</th><th class="num">Rounds</th><th class="num">Save a 1 GB file</th><th class="num">Search 12,829 small files</th><th class="num">Open five Apple apps</th></tr></thead>
+<tbody>
+<tr><th>About 100 GB</th><td class="num">4</td><td class="num">1.4 s</td><td class="num">5.5 s</td><td class="num">18.3 s</td></tr>
+<tr><th>40 GB</th><td class="num">2</td><td class="num">1.4 s</td><td class="num">6.0 s</td><td class="num">20.2 s</td></tr>
+<tr><th>10 GB</th><td class="num">2</td><td class="num">1.6 s</td><td class="num">4.7 s</td><td class="num">21.4 s</td></tr>
+<tr><th>5 GB</th><td class="num">2</td><td class="num">1.7 s</td><td class="num">5.5 s</td><td class="num">18.3 s</td></tr>
+<tr><th>3 GB</th><td class="num">1</td><td class="num">1.4 s</td><td class="num">6.6 s</td><td class="num">17.9 s</td></tr>
+<tr><th>2 GB</th><td class="num">2</td><td class="num"><b>3.2 s</b></td><td class="num"><b>11.6 s</b></td><td class="num">18.0 s</td></tr>
+</tbody>
+</table></div>
+<p>The ups and downs from 100 to 3 GB are chance. Four rounds with 100 GB free differed from each other about as much. The last row isn't: both rounds with 2 GB left were slower at saving and searching than all the other eleven. The apps didn't care even then.</p>
+<p>We also copied a folder, unpacked an archive, deleted thousands of files and built a small program. None of that showed a clear pattern.</p>
+<p>Two things this test can't tell you. The Mac was a virtual one in a data center, and its space was only blocked, not filled with files. A real disk that has been full for months can write big files more slowly, because <a href="https://eclecticlight.co/2025/03/17/why-ssds-slow-down-and-how-to-avoid-it/">it uses empty space as a fast buffer</a>. And we didn't run out of memory and space at the same time. That's the worst case, because macOS puts what doesn't fit in memory on the disk.</p>
+
+<h2 id="caches">Does clearing caches make it faster?</h2>
+<p>No. We deleted the caches in the Library folder, emptied the memory and opened seven Apple apps. That took 22.6 seconds. With the caches in place it was 23.2. That difference is chance, too.</p>
+<p>Something else mattered far more. The same seven apps needed only 10.4 seconds when they had been open shortly before, because macOS still had them in memory. So a button that "frees memory" makes the next start of your apps slower, not faster.</p>
+<p>What we couldn't test is the web. After you clear a browser's cache, pages have to load their pictures again. Here's <a href="/guides/is-it-safe-to-delete-caches-on-mac">what else caches are for</a>.</p>
+
+<h2 id="instead">What do I do if my Mac is slow and has room?</h2>
+<p>Look at what it's doing right now. Open <b>Activity Monitor</b> with Spotlight and go through these in order:</p>
+<ol>
+<li>Click <b>Memory</b>. Is the graph called Memory Pressure at the bottom yellow or red? Then your apps need more memory than the Mac has. Click the heading <b>Memory</b> to sort by it, and quit the biggest thing you don't need. It's often a browser with many tabs.</li>
+<li>Click <b>CPU</b> and sort by <b>% CPU</b>. If one app stays near the top all the time while you aren't using it, quit it and open it again.</li>
+<li>Did you just update macOS, or copy a lot of files? Then the Mac is making its search list again, or <a href="/guides/what-is-mediaanalysisd-mac">looking through your photos</a>. Leave it plugged in overnight.</li>
+<li>Open <b>System Settings › General › Login Items &amp; Extensions</b>. Remove what doesn't need to start with the Mac.</li>
+<li>Are there thousands of files on your desktop? <a href="/guides/clean-up-messy-desktop-mac#slow">That takes hundreds of megabytes of memory</a>. One folder fixes it.</li>
+<li>Restart, if you haven't for weeks. It ends whatever got stuck.</li>
+</ol>
+<p>Apple has <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">a short list of its own</a>. Too little free space is on it as well, but without a number. And here's <a href="/guides/mac-maintenance-checklist">what's worth doing while the Mac still runs well</a>.</p>
+
+<h2 id="howmuch">How much do I have to free?</h2>
+<p>For speed, a few gigabytes were enough in our test. Keep more than that anyway. An update of macOS needs far more, and so can an app that saves a big project. Here's <a href="/guides/how-much-free-space-should-a-mac-have">how much to keep free, and for what</a>.</p>
+<p>We make Kipple, an app that shows what fills a Mac. If your disk is almost full, it helps you find the big things. If it isn't, neither Kipple nor any other cleaner will make your Mac faster. That's what these numbers say, and we'd rather tell you before you pay for one.</p>

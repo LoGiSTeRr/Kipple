@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can I Delete the macOS Install Data Folder?</title>
+  <meta name="description" content="Up to 12 GB from an update that was broken off, in a place Finder doesn't show. How to open it, when it goes by itself, and which advice to skip.">
+  <meta name="author" content="Daniel Borodin">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f3eb">
+  <link rel="canonical" href="https://kippleclean.app/guides/can-i-delete-macos-install-data">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kipple">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Can I Delete the macOS Install Data Folder?">
+  <meta property="og:description" content="Up to 12 GB from an update that was broken off, in a place Finder doesn't show. How to open it, when it goes by itself, and which advice to skip.">
+  <meta property="og:url" content="https://kippleclean.app/guides/can-i-delete-macos-install-data">
+  <meta property="og:image" content="https://kippleclean.app/assets/guides/og/can-i-delete-macos-install-data.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-29">
+  <meta property="article:modified_time" content="2026-12-29">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@danielborodin_">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="application/rss+xml" title="Kipple guides" href="/guides/feed.xml">
+  <link rel="preload" href="/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Can I delete the macOS Install Data folder?","description":"Up to 12 GB from an update that was broken off, in a place Finder doesn't show. How to open it, when it goes by itself, and which advice to skip.","datePublished":"2026-12-29","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/can-i-delete-macos-install-data.jpg","mainEntityOfPage":"https://kippleclean.app/guides/can-i-delete-macos-install-data","articleSection":"Is it safe to delete?","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"Can I delete the macOS Install Data folder?","item":"https://kippleclean.app/guides/can-i-delete-macos-install-data"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What happens if I delete it while an update is waiting?","acceptedAnswer":{"@type":"Answer","text":"The update can't use what it prepared, and macOS has to download and unpack it again. That costs you time, not files. Never do it while the update is running, though. If you see a progress bar under the Apple logo, wait."}},{"@type":"Question","name":"It says the folder is required by macOS. Is that true?","acceptedAnswer":{"@type":"Answer","text":"Not for daily use. macOS shows that message for everything it protects, and this folder is on the list so that nothing disturbs an update halfway. One person got rid of it, and the next security update then installed normally."}},{"@type":"Question","name":"The folder is on my company's Mac. What should I do?","acceptedAnswer":{"@type":"Answer","text":"Ask your IT department. On managed Macs they start the updates, and the folder may belong to one that's planned. Someone with such a Mac found 11.8 GB in it, and nobody else could tell them why."}}]}</script>
+  <script src="/copy.js" defer></script>
+  <script src="/count.js" defer></script>
+</head>
+<body class="gpage">
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="28" height="28">Kipple</a>
+  <a class="link" href="/#ai">AI</a>
+  <a class="link" href="/#steps">How it works</a>
+  <a class="link" href="/#features">Features</a>
+  <a class="link" href="/guides/">Guides</a>
+  <a class="link" href="/pricing">Pricing</a>
+  <a class="btn btn-ink" href="/">See Kipple</a>
+</nav>
+
+<main class="gwrap">
+  <header class="ghead">
+    <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#safe">Is it safe to delete?</a></p>
+    <h1>Can I delete the <span class="ac">macOS Install Data</span> folder?</h1>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
+  </header>
+
+  <div class="gcols">
+  <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#which">Which of the three is it?</a><a href="#find">Why can't I find it in Finder?</a><a href="#why">Why is it still there?</a><a href="#empty">How do you get rid of it?</a><a href="#dont">Which advice should you skip?</a><a href="#app">What about the app called Install macOS?</a><a href="#update">Do I need the space for an update?</a><a href="#questions">Common questions</a></nav>
+
+  <article class="gbody">
+    <div class="ganswer"><b>Short answer</b><p>Yes, as long as no update is waiting to be installed. The folder holds what macOS unpacked for an update, and it normally disappears when that update is done. So finish the update first, or let Software Update run once. If the folder is still there, open it and move what's inside to the Trash. The empty folder may refuse to go, and that's fine: it takes no space. Don't switch off your Mac's protection for it.</p></div>
+    <dl class="gfacts"><div><dt>Where it is</dt><dd><code>/<wbr>System/<wbr>Volumes/<wbr>Data</code>. Finder's Macintosh HD doesn't show it</dd></div><div><dt>What it is</dt><dd>Unpacked parts of a macOS update</dd></div><div><dt>Sizes people reported</dt><dd>1.3 to 11.8 GB</dd></div><div><dt>Not the same</dt><dd><b>Install macOS</b> in Applications, 12 to 18 GB</dd></div></dl>
+
+<h2 id="which">Which of the three is it?</h2>
+<p>macOS uses three names that are easy to mix up. Only one of them is stubborn.</p>
+<div class="gtable"><table>
+<thead><tr><th>Name</th><th>What it is</th><th>Can it go?</th></tr></thead>
+<tbody>
+<tr><th data-th="Name"><code>macOS Install Data</code><br>in <code>/<wbr>System/<wbr>Volumes/<wbr>Data</code></th><td data-th="What it is">An update, unpacked and waiting, or broken off</td><td data-th="Can it go?"><span class="v v-care">Your call</span> When no update is waiting. <a href="#empty">Empty it like this</a></td></tr>
+<tr><th data-th="Name"><code>Install macOS …</code><br>in Applications</th><td data-th="What it is">The installer for a whole macOS. It's an app, not your system</td><td data-th="Can it go?"><span class="v v-safe">Safe</span> Drag it to the Trash. <a href="#app">More below</a></td></tr>
+<tr><th data-th="Name"><b>Update</b>, <b>Preboot</b>, <b>Recovery</b><br>in Disk Utility</th><td data-th="What it is">Parts of your disk that macOS starts and updates from</td><td data-th="Can it go?"><span class="v v-keep">Leave it</span> Here's <a href="/guides/other-volumes-in-container-mac">what each one does</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="find">Why can't I find it in Finder?</h2>
+<p>Since macOS Catalina your disk has two parts that look like one: the system, which can't be changed, and the part with your data. Finder's <b>Macintosh HD</b> shows only a few folders of the second one. This folder isn't among them, so an app that measures your disk may list it and Finder doesn't.</p>
+<p>Choose <b>Go › Go to Folder…</b> in Finder, enter this and press Return:</p>
+<pre><code>/System/Volumes/Data</code></pre>
+<p>The new window has the same name, but it shows everything at the top of that part. If there's no macOS Install Data in it, your Mac has cleaned up already.</p>
+<figure><img src="/assets/guides/finder-two-macintosh-hd.webp" alt="Two Finder windows, both named Macintosh HD. The first shows Applications, Library, System and Users. The second also shows macOS Install Data, MobileSoftwareUpdate and pkg" width="1077" height="676" loading="lazy"><figcaption>macOS 26, the same disk twice. Above, Macintosh HD from the sidebar. Below, <code>/<wbr>System/<wbr>Volumes/<wbr>Data</code>.</figcaption></figure>
+<p>Leave the other folders you see there alone. <code>Mobile<wbr>Software<wbr>Update</code> also belongs to macOS's updates.</p>
+
+<h2 id="why">Why is it still there?</h2>
+<p>Because the update never reached its end. A Mac administrator puts it simply: <a href="https://community.jamf.com/general-discussions-2/os-x-install-data-folder-in-root-folder-4013">usually this folder is deleted after a successful upgrade</a>. These are the ways people ended up with it:</p>
+<ul>
+<li><b>They changed their mind.</b> One person started to reinstall macOS, canceled, and had <a href="https://web.archive.org/web/20261116184139/https://discussions.apple.com/thread/8376868">1.26 GB they couldn't remove</a>.</li>
+<li><b>The update failed.</b> Someone started one by accident, got <a href="https://web.archive.org/web/20261116185536/https://discussions.apple.com/thread/8637875">a white screen full of code</a>, and found the folder afterward.</li>
+<li><b>It's waiting.</b> macOS can download and prepare an update before it asks you to restart.</li>
+</ul>
+
+<h2 id="empty">How do you get rid of it?</h2>
+<ol>
+<li><b>Look for a waiting update.</b> Open <b>System Settings › General › Software Update</b>. If there's one for the macOS you have, install it. When it's done, look for the folder again. That may be all it takes.</li>
+<li><b>Make a backup.</b> You're about to delete something next to macOS itself.</li>
+<li><b>Open the folder.</b> <a href="#find">Go to <code>/<wbr>System/<wbr>Volumes/<wbr>Data</code></a> and double-click <b>macOS Install Data</b>.</li>
+<li><b>Select what's inside and move it to the Trash.</b> Not the folder, only its contents. Your Mac asks for an administrator's password.</li>
+<li><b>Empty the Trash and restart.</b></li>
+</ol>
+<p>Why the contents and not the folder? Because that's where macOS draws the line. On one Mac with macOS 13.6.9, <a href="https://web.archive.org/web/20261118140305/https://discussions.apple.com/thread/255760528">the folder itself couldn't be moved, but about 10 GB inside it could</a>. What stayed was an empty shell with zero bytes. You can leave that where it is.</p>
+<p>If your Mac refuses that too, let it be until the next macOS update. It normally clears the folder when it's done, and until then the folder does nothing but take space. Need that space today? <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">Here's what goes more easily</a>.</p>
+
+<h2 id="dont">Which advice should you skip?</h2>
+<ul>
+<li><b>Turning off System Integrity Protection.</b> Many answers start with <code>csrutil disable</code>. It takes the protection away from all of macOS, and people forget to turn it back on. That's a high price for 10 GB.</li>
+<li><b><code>sudo rm <span class="opt">-rf</span></code> in Terminal.</b> For one person it <a href="https://web.archive.org/web/20261116184139/https://discussions.apple.com/thread/8376868">only gave "Operation not permitted"</a>. And there are spaces in the folder's name: forget the quotation marks, and the command goes looking for three other things to delete, without a Trash.</li>
+<li><b>Erasing the Mac and starting over.</b> It works, of course. It's also a whole weekend for something the next update may clear by itself.</li>
+</ul>
+
+<h2 id="app">What about the app called Install macOS?</h2>
+<p>That one can go without a second thought, unless you're about to use it. It's <a href="https://support.apple.com/en-us/102662">the full installer</a>, and it's in Applications. On our test Mac, the one for macOS 27 had 18.0 GB, and all of it came back within seconds after we deleted it. Older ones have 12 to 18 GB. If you need it again, you can download it from Apple as long as they offer that version.</p>
+<p>A few very old ones are stubborn. With the installer for macOS Mojave from 2018, people get the message that it's <a href="https://web.archive.org/web/20261117110825/https://discussions.apple.com/thread/252963451">in use, even after a restart</a>. In that case take it out of the Trash and put it into any folder, so that the rest of your Trash can be emptied. It's about 6 GB. We found no way to remove it that worked for everyone and left the Mac's protection on.</p>
+
+<h2 id="update">Do I need the space for an update?</h2>
+<p>Then there's a better plan than fighting with this folder. The small security update for the macOS you already have needs far less than the jump to macOS 27, and there are quicker places to find 20 GB. Here's <a href="/guides/not-enough-space-to-update-macos">how much you need and what to clear first</a>.</p>
+
+    <h2 id="questions">Common questions</h2>
+    <div class="faq">
+      <details><summary>What happens if I delete it while an update is waiting?</summary><p>The update can't use what it prepared, and macOS has to download and unpack it again. That costs you time, not files. Never do it while the update is running, though. If you see a progress bar under the Apple logo, wait.</p></details>
+      <details><summary>It says the folder is required by macOS. Is that true?</summary><p>Not for daily use. macOS shows that message for everything it protects, and this folder is on the list so that nothing disturbs an update halfway. One person got rid of it, and <a href="https://web.archive.org/web/20261116185536/https://discussions.apple.com/thread/8637875">the next security update then installed normally</a>.</p></details>
+      <details><summary>The folder is on my company's Mac. What should I do?</summary><p>Ask your IT department. On managed Macs they start the updates, and the folder may belong to one that's planned. Someone with such a Mac found <a href="https://web.archive.org/web/20261118134403/https://discussions.apple.com/thread/255543745">11.8 GB in it</a>, and nobody else could tell them why.</p></details>
+    </div>
+
+    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we read Apple's page about installing macOS, a discussion among Mac administrators, and six reports from Apple's own community, from 2017 to 2024. That community closed in November 2026, so we link to saved copies. Apple has no page about this folder. That emptying it works comes from one person with macOS 13. We haven't been able to repeat it with a real update, because our test Macs can't prepare one. So on December 28 we made a folder with this name in the same place on two test Macs, with macOS 15.8.3 and 26.7.3. Both showed where Finder lists it and that moving its contents asks for a password. We stopped there. The size of the installer app, and that deleting it gives the space back at once, we measured on December 24, 2026, on a test Mac with macOS 27.0.1. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
+    <aside class="gcta">
+      <img src="/assets/icon.png" alt="" width="52" height="52">
+      <div><b>Looking for more than 12 GB?</b><p>Kipple shows what else fills your Mac, with sizes and in plain words: old backups, caches, AI models, Time Machine's local copies. It doesn't touch macOS or its updates. Looking is free.</p></div>
+      <a class="btn btn-ink" href="/">See Kipple</a>
+    </aside>
+
+    <aside class="gauthor">
+      <b><a href="/about">Daniel Borodin</a></b>
+      <p>Independent developer and maker of Kipple, the AI cleaner and organizer for Mac. It explains what fills your disk and moves what you remove to the Trash first. Something here wrong or out of date? <a href="mailto:hello@kippleclean.app">Tell me</a> and I'll fix it.</p>
+    </aside>
+  </article>
+  </div>
+
+  <section class="grelated" aria-label="Related guides">
+    <h2>Read next</h2>
+    <div class="gcards">
+      <a class="gcard" href="/guides/not-enough-space-to-update-macos"><b>How do I update macOS when there isn't enough space?</b><span>What each update really needs, the small one hidden below the big one, and how to make 20 GB of room without deleting your own files.</span></a>
+      <a class="gcard" href="/guides/macos-27-system-data-huge"><b>Why is System Data so big after updating to macOS 27?</b><span>What happens to your disk in the days after macOS 27, with real numbers from six Macs: what goes by itself, what stays, and when to stop waiting.</span></a>
+      <a class="gcard" href="/guides/other-volumes-in-container-mac"><b>What is Other Volumes in Container, and can I delete it?</b><span>A huge gray bar in Disk Utility that's mostly your own files. How to see what's in it, and the one kind of volume you can really delete.</span></a>
+      <a class="gcard" href="/guides/can-i-delete-relocated-items-mac"><b>Can I delete the Relocated Items folder on my Mac?</b><span>What a macOS update couldn't put back. How to see if something of yours is in there, and what to do when the Trash refuses to empty.</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/assets/icon.png" alt="" width="22" height="22">Kipple</span>
+    <span>Made by <a href="https://x.com/danielborodin_">Daniel Borodin</a> · No cookies on this site · © 2026</span>
+    <nav><a href="/pricing">Pricing</a><a href="/guides/">Guides</a><a href="/help/">Help</a><a href="/facts">Facts</a><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@kippleclean.app">Contact</a></nav>
+  </div>
+</footer>
+</body>
+</html>

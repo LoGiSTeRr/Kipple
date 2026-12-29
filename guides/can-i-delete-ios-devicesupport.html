@@ -50,7 +50,7 @@
 <h2 id="lost">What can't you get back?</h2>
 <p>The files for an iOS version that none of your devices runs anymore. For iPhone and iPad, Apple describes only one source: a device with that version on it.</p>
 <p>You'd notice when you open a crash report file (<code>.ips</code> or <code>.crash</code>) from that version, or read one your app sent you <a href="https://recoursive.com/2024/09/04/symbolicating-MetricKit-crashDiagnostic-MXCrashDiagnostic/">through MetricKit</a>. Lines from Apple's own frameworks then stay numbers. Here's one line with the files and one without, both from <a href="https://developer.apple.com/documentation/xcode/adding-identifiable-symbol-names-to-a-crash-report">Apple's examples</a>:</p>
-<pre><code>UIKitCore   0x1a6cff6ec forwardMethod1 + 108
+<pre class="out"><code>UIKitCore   0x1a6cff6ec forwardMethod1 + 108
 UIKitCore   0x00000001b3da6230 0x1b3348000 + 10871344</code></pre>
 <p>Lines from your own app don't depend on this folder. They need the dSYM files in Xcode's Archives. And reports in Xcode's Crashes organizer, from TestFlight and the App Store, <a href="https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs">come with the names in them</a> if you uploaded your app with its symbols.</p>
 <p>Did you delete one you need? Ask a colleague who still has it: <a href="https://github.com/Zuikyo/iOS-System-Symbols">a copy from another Mac works</a>. Or use <a href="https://blacktop.github.io/ipsw/docs/guides/symbolicate/">ipsw</a>, a free tool that isn't from Apple. It downloads the firmware for a model and version and reads the crash report with that.</p>
