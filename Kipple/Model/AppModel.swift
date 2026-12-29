@@ -50,6 +50,11 @@ struct UnknownFolderRow: Identifiable, Equatable {
     var aiCulpritID: String?
     /// The wallet, password manager, mail app or messenger these folders belong to: never described to AI.
     var privateApp: String? = nil
+    /// The user left it out of AI analysis: never described to AI either.
+    var isLeftOut = false
+
+    /// AI analysis asks about this one. The one place that says so, for the list, the button and the analysis itself.
+    var canAskAI: Bool { privateApp == nil && !isLeftOut }
 
     var id: String { candidate.id }
     var isGroup: Bool { candidate.kind == .group }
@@ -501,7 +506,8 @@ final class AppModel {
             }
             guard !members.isEmpty else { continue }
             rows.append(UnknownFolderRow(candidate: candidate, members: members, bytes: max(0, candidate.bytes - gone),
-                                         ai: info, aiCulpritID: culpritID, privateApp: PrivatePlaces.name(for: candidate.url)))
+                                         ai: info, aiCulpritID: culpritID, privateApp: PrivatePlaces.name(for: candidate.url),
+                                         isLeftOut: aiLeftOut.covers(candidate)))
         }
         let others = answeredRows(besides: rows)
         if !others.isEmpty { rows = (rows + others).sorted { $0.bytes > $1.bytes } }
@@ -538,9 +544,33 @@ final class AppModel {
                                            memberBytes: found.map { $0.item.bytes })
             let choosable = found.contains { $0.culpritID == AIFindings.reviewCulpritID }
             return UnknownFolderRow(candidate: candidate, members: candidate.members, bytes: candidate.bytes, ai: info,
-                                    aiCulpritID: choosable ? AIFindings.reviewCulpritID : first.culpritID)
+                                    aiCulpritID: choosable ? AIFindings.reviewCulpritID : first.culpritID,
+                                    isLeftOut: aiLeftOut.covers(candidate))
         }
     }
+
+    // MARK: Folders left out of AI analysis
+
+    /// Kept on this Mac only. Previews (screenshots, flow tests) never write it.
+    private(set) var aiLeftOut: AILeftOut = AppModel.savedLeftOut() {
+        didSet {
+            guard aiLeftOut != oldValue else { return }
+            if !isPreview { UserDefaults.standard.set(try? JSONEncoder().encode(aiLeftOut), forKey: DefaultsKey.aiLeftOut) }
+            deriveUnknown()
+        }
+    }
+
+    private static func savedLeftOut() -> AILeftOut {
+        UserDefaults.standard.data(forKey: DefaultsKey.aiLeftOut)
+            .flatMap { try? JSONDecoder().decode(AILeftOut.self, from: $0) } ?? AILeftOut()
+    }
+
+    /// A row's menu. An answer AI already gave stays until the next analysis; what leaves this Mac from now on doesn't
+    /// include this folder.
+    func leaveOutOfAI(_ row: UnknownFolderRow) { aiLeftOut.add(row.candidate) }
+    func includeInAI(_ row: UnknownFolderRow) { aiLeftOut.remove(row.candidate) }
+    /// Settings › AI analysis.
+    func includeAllInAI() { aiLeftOut.removeAll() }
 
     /// The short privacy line under a scan. With AI analysis on (or the free one used), folder descriptions do go out
     /// (never files), so "nothing" would be wrong.
@@ -1015,7 +1045,7 @@ final class AppModel {
     /// Pro was just turned on, with nothing waiting to be carried on, and there are folders AI can explain: how many.
     var foldersToAskAfterActivation: Int {
         guard AIServices.isOffered, afterPro == nil, canStartAIAnalysis else { return 0 }
-        return unknownRows.filter { $0.privateApp == nil && $0.aiCulpritID == nil }.count
+        return unknownRows.filter { $0.canAskAI && $0.aiCulpritID == nil }.count
     }
 
     /// Asks AI once the license sheet has closed.
@@ -1393,6 +1423,8 @@ final class AppModel {
     static let aiNothingWithoutAccess = "Everything big that Kipple can see is already explained. It can't look into Desktop, Documents and app data until you allow Full Disk Access."
     /// Only wallets, password managers, mail and messengers are left.
     static let aiOnlyPrivate = "The big folders left belong to apps Kipple keeps private, so nothing was sent to AI."
+    /// The same, and the user left some out.
+    static let aiOnlyPrivateOrLeftOut = "The big folders left are private or left out by you, so nothing was sent to AI."
     /// What that cost: nothing. Said after every analysis that didn't happen.
     static let aiNotCharged = "Nothing was charged."
     static let aiFreeKept = "Your free analysis is still there."
@@ -1602,9 +1634,12 @@ final class AppModel {
         }
         if Task.isCancelled { showAI(.idle, run); return }
         // Wallets, password managers, mail and messengers: AI never hears about those, not even their names.
-        let candidates = listed.filter { PrivatePlaces.name(for: $0.url) == nil }
+        // Neither about the ones the user left out.
+        let askable = listed.filter { PrivatePlaces.name(for: $0.url) == nil }
+        let leftOut = aiLeftOut
+        let candidates = askable.filter { !leftOut.covers($0) }
         guard !candidates.isEmpty else {
-            let note = (!listed.isEmpty ? Self.aiOnlyPrivate : fullDiskAccess ? Self.aiNothingToAnalyze : Self.aiNothingWithoutAccess) + " " + kept
+            let note = (!askable.isEmpty ? Self.aiOnlyPrivateOrLeftOut : !listed.isEmpty ? Self.aiOnlyPrivate : fullDiskAccess ? Self.aiNothingToAnalyze : Self.aiNothingWithoutAccess) + " " + kept
             showAI(.done, run)
             aiNote = note
             AccessibilityNotification.Announcement(note).post()

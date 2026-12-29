@@ -54,8 +54,11 @@ one is, whether it comes back by itself, and whether it's safe to remove.
   app version.
 - Sent while AI analysis is turned on: about once a day, a credit balance check with the license key and the
   Mac hash only (no folder data), so the button can show the balance. Nothing at all while it's off.
-- Never sent: file contents, anything from protected areas (Photos, Mail, Messages, Keychains…), the hardware ID
-  itself.
+- Never sent: file contents, anything from protected areas (Photos, Mail, Messages, Keychains…), folders of wallets,
+  password managers, mail and messaging apps, folders the user left out, the hardware ID itself.
+- Left out by the user: "Leave Out of AI Analysis" in a row's menu, kept on this Mac (`AILeftOut`). It covers the
+  folder, everything in it and any folder that holds it, so the next scan can't bring it back one level higher or
+  lower. "Include Again" in Settings › AI analysis undoes it.
 - With credits, the license server passes the descriptions to Anthropic's API (Claude) and returns the answers. It
   stores only the license's credit ledger (credits used and bought, which credit codes were redeemed, how many
   analyses today, and the last 20 changes: when, Quick or Deep, how many credits). It

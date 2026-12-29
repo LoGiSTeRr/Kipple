@@ -278,6 +278,7 @@ struct AIPrivacyList: View {
     static let notSent = [
         "What's inside your files",
         "Anything from Photos, mail and messaging apps, wallets or password managers",
+        "Any folder you leave out: the ••• menu beside it in the list",
         "Your name, your email, or your Mac's hardware ID",
     ]
 
@@ -763,6 +764,11 @@ struct AISettingsSection: View {
                     }
                 }
                 ownKey
+            }
+            if !model.aiLeftOut.isEmpty {
+                LabeledContent("Left out by you") {
+                    Button("Include \(model.aiLeftOut.count) Again") { model.includeAllInAI() }
+                }
             }
             DisclosureGroup("What is sent?", isExpanded: $showingSent) {
                 VStack(alignment: .leading, spacing: 10) {

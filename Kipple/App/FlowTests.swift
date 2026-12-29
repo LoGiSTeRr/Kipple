@@ -644,11 +644,49 @@ enum FlowTests {
         model.sheet = nil
         snapshot(MainView(), model, size: CGSize(width: 980, height: 2000), to: out.appendingPathComponent("flow-unknown-ai.png"))
 
+        await leaveOutFlow(model, listed: listed)
         await creditsFlow(model, base: base, disk: disk, out: out)
 
         model.aiKeyOverride = nil
         model.aiStore = AIAnalysisStore()
         model.aiEnabled = false
+    }
+
+    /// A folder left out with its row's menu: the next analysis doesn't hear about it, not even its name.
+    private static func leaveOutFlow(_ model: AppModel, listed: Int) async {
+        guard let row = model.unknownRows.first(where: { !$0.isGroup && $0.canAskAI }) else {
+            check(false, "there's a folder to leave out")
+            return
+        }
+        let name = row.candidate.url.lastPathComponent
+        model.leaveOutOfAI(row)
+        let after = model.unknownRows.first { $0.id == row.id }
+        check(after?.isLeftOut == true && after?.canAskAI == false && model.unknownRows.count == listed,
+              "a folder left out stays in the list, marked (\(name))")
+        let fake = FakeAIAnalyzer()
+        model.aiAnalyzer = fake
+        model.runAIAnalysis(level: .quick)
+        _ = await wait(90) { aiSettled(model) }
+        let sent = await fake.received
+        let json = (try? JSONEncoder().encode(sent)).map { String(decoding: $0, as: UTF8.self) } ?? name
+        check(model.aiPhase == .done && sent.count == listed - 1, "the next analysis asks about one less (\(sent.count) of \(listed))")
+        check(!json.contains(name), "…and never mentions its name")
+        model.sheet = nil
+
+        // All of them left out: nothing to ask, nothing sent, nothing charged.
+        for row in model.unknownRows { model.leaveOutOfAI(row) }
+        let silent = FakeAIAnalyzer()
+        model.aiAnalyzer = silent
+        model.runAIAnalysis(level: .quick)
+        _ = await wait(90) { aiSettled(model) }
+        let calls = await silent.calls
+        check(calls == 0 && model.aiNote?.hasPrefix(AppModel.aiOnlyPrivateOrLeftOut) == true,
+              "with all of them left out, nothing is sent (\(model.aiNote ?? "no note"))")
+        model.aiNote = nil
+        model.sheet = nil
+
+        model.includeAllInAI()
+        check(model.aiLeftOut.isEmpty && model.unknownRows.allSatisfy { !$0.isLeftOut }, "Include Again in Settings brings them back")
     }
 
     /// AI analysis has stopped: done, failed, or back to idle.

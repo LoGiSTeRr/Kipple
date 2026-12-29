@@ -44,7 +44,7 @@ struct UnknownFoldersSection: View {
 
     /// AI has answered for everything here it may be asked about. (Right after a scan the answers' names are here before
     /// the answers are: Kipple is looking inside those folders again.)
-    private var allAnswered: Bool { someAnswered && rows.allSatisfy { answered($0) || $0.privateApp != nil } }
+    private var allAnswered: Bool { someAnswered && rows.allSatisfy { answered($0) || !$0.canAskAI } }
     private var someAnswered: Bool { rows.contains(where: answered) }
     private func answered(_ row: UnknownFolderRow) -> Bool {
         row.aiCulpritID != nil || (model.aiIsRestoring && row.ai?.verdict != nil)
@@ -64,7 +64,7 @@ struct UnknownFoldersSection: View {
     }
     /// Something here AI may be asked about. Not while the search field hides some: AI is asked about all of them.
     private var canAsk: Bool {
-        AIServices.isOffered && rows.count == model.unknownRows.count && rows.contains { $0.privateApp == nil }
+        AIServices.isOffered && rows.count == model.unknownRows.count && rows.contains(where: \.canAskAI)
     }
 
     var body: some View {
@@ -141,7 +141,11 @@ struct UnknownFolderRowView: View {
     private var detail: String {
         var line = place
         if row.isGroup { line = verdict == nil ? "In \(place)" : "\(groupName) in \(place)" }
-        if row.privateApp != nil { line = "Private, never sent to AI · " + line }
+        if row.privateApp != nil {
+            line = "Private, never sent to AI · " + line
+        } else if row.isLeftOut {
+            line = "Left out of AI analysis · " + line
+        }
         if let date = row.candidate.newestModification {
             line += " · changed \(date.formatted(date: .abbreviated, time: .omitted))"
         }
@@ -150,7 +154,7 @@ struct UnknownFolderRowView: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            SymbolTile(name: row.privateApp != nil ? "lock.fill" : verdict != nil ? "sparkles" : row.isGroup ? "square.stack.3d.down.right.fill" : "folder.fill",
+            SymbolTile(name: !row.canAskAI ? "lock.fill" : verdict != nil ? "sparkles" : row.isGroup ? "square.stack.3d.down.right.fill" : "folder.fill",
                        size: 42, tint: tint)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
@@ -175,6 +179,19 @@ struct UnknownFolderRowView: View {
                     ForEach(Self.actions(for: row), id: \.self) { action in
                         button(for: action)
                     }
+                    if canLeaveOut {
+                        // The same "more" button as in the detail sheet's corner.
+                        Menu {
+                            leaveOutButton
+                        } label: {
+                            Image(systemName: "ellipsis.circle")
+                        }
+                        .menuStyle(.borderlessButton)
+                        .menuIndicator(.hidden)
+                        .fixedSize()
+                        .help("More")
+                        .accessibilityLabel("More about \(title)")
+                    }
                 }
             }
             // The chevron column every list row has, so sizes and buttons line up with the rows above. Shown once
@@ -197,9 +214,24 @@ struct UnknownFolderRowView: View {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(row.candidate.url.path, forType: .string)
             }
+            if canLeaveOut {
+                Divider()
+                leaveOutButton
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityText)
+    }
+
+    /// Private apps' folders are never sent anyway.
+    private var canLeaveOut: Bool { AIServices.isOffered && row.privateApp == nil }
+
+    @ViewBuilder private var leaveOutButton: some View {
+        if row.isLeftOut {
+            Button("Include in AI Analysis") { model.includeInAI(row) }
+        } else {
+            Button("Leave Out of AI Analysis") { model.leaveOutOfAI(row) }
+        }
     }
 
     /// A row AI has answered for opens that answer, like a click on any other list row opens its details.

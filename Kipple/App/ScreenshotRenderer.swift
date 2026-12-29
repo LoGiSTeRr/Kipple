@@ -624,6 +624,19 @@ enum ScreenshotRenderer {
                       m.previewUnknown(sample.longNameFolders())
                   },
                   view: { AnyView(UnknownSectionHost().padding(20).background(Paper.background)) }),
+            // One folder left out of AI analysis with its row's menu, and where Settings brings it back.
+            Shot(name: "25h-unknown-left-out", size: CGSize(width: 940, height: 820),
+                  setup: { m in
+                      sample.loadedUnknown(m, license: .free, ai: false)
+                      if let row = m.unknownRows.first(where: { $0.id == "c4" }) { m.leaveOutOfAI(row) }
+                  },
+                  view: { AnyView(UnknownSectionHost().padding(20).background(Paper.background)) }),
+            Shot(name: "25i-settings-left-out", size: CGSize(width: 540, height: 760),
+                  setup: { m in
+                      sample.loadedUnknown(m, ai: false)
+                      for row in m.unknownRows.prefix(2) { m.leaveOutOfAI(row) }
+                  },
+                  view: { AnyView(SettingsHost { AISettingsSection(show: { _ in }) }) }),
         ]
 
         // Filmstrips of the motion (light only): the jar's pour and reveal, dust into the Trash, files flying into folders.
