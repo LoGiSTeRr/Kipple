@@ -146,5 +146,6 @@
   {"id": "E42", "slug": "is-cleaner-one-pro-safe-mac", "cluster": "cleaners", "pillar": false, "batch": 24, "question": "Is Cleaner One Pro safe for a Mac?"},
   {"id": "E43", "slug": "is-maccleaner-pro-safe", "cluster": "cleaners", "pillar": false, "batch": 25, "question": "Is MacCleaner Pro safe?"},
   {"id": "A32", "slug": "how-to-uninstall-apps-on-mac", "cluster": "apps", "pillar": false, "batch": 25, "question": "How do I uninstall an app on a Mac?"},
-  {"id": "A33", "slug": "mac-maintenance-checklist", "cluster": "storage", "pillar": false, "batch": 25, "question": "What maintenance does a Mac need?"}
+  {"id": "A33", "slug": "mac-maintenance-checklist", "cluster": "storage", "pillar": false, "batch": 25, "question": "What maintenance does a Mac need?"},
+  {"id": "A34", "slug": "move-files-to-external-drive-mac", "cluster": "storage", "pillar": false, "batch": 25, "question": "How do I move files from my Mac to an external drive?"}
 ]

@@ -281,11 +281,11 @@
     <description>Because the update isn't over when your Mac starts again. For some days it can hold a copy of the old state, called a snapshot, while Spotlight reads all your files again. Both swell System Data. On most Macs whose owners kept track, the space came back by itself within two to seven days. What stays, macOS 27 and its Apple Intelligence models, is shown under macOS instead. So wait a week before you delete anything, unless your disk is almost full.</description>
   </item>
   <item>
-    <title>Can I delete downloads from Music, TV and Podcasts on my Mac?</title>
-    <link>https://kippleclean.app/guides/music-tv-podcasts-downloads-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/music-tv-podcasts-downloads-mac</guid>
+    <title>How do I move files from my Mac to an external drive?</title>
+    <link>https://kippleclean.app/guides/move-files-to-external-drive-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/move-files-to-external-drive-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Yes, if you choose Remove Download. That takes the file off this Mac, and the song, film or episode stays in the app, ready to stream or download again. Don't choose Delete from Library, because that takes it out of your library too. Be careful with music from your own CDs and with videos you imported. Apple didn't sell you those, so the file on your Mac may be the only one there is.</description>
+    <description>Select the files in Finder and press Command-C. Then open the external drive and press Option-Command-V. That moves them. If you only drag them, your Mac makes a copy and stays as full as before. In our test, the dates, tags and comments came along, also on a drive formatted for Windows. From then on the files exist only once, so keep a second copy of everything you'd miss.</description>
   </item>
 </channel>
 </rss>
