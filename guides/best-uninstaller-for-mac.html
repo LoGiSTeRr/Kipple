@@ -23,7 +23,7 @@
     { "q": "Does Kipple uninstall apps?", "a": "No, and it isn't in the table for that reason. Kipple, which we make, explains what fills your disk. It can put an app you haven't used for months in the Trash, but it doesn't hunt for that app's files." }
   ],
   "related": ["appcleaner-vs-pearcleaner", "find-leftovers-of-deleted-mac-apps", "which-apps-can-i-delete-on-mac", "brew-uninstall-zap-mac"],
-  "checked": "On December 29, 2026, we installed 12 apps with Homebrew on a rented test Mac with macOS 26.7.3, opened each for 25 seconds and wrote down what it had created. AppCleaner and Homebrew then really removed them. From Pearcleaner we only took the lists, from its Terminal version. Before every try, each app and its files were put back from a copy. An app you've used for years has more files. Prices, trials and versions come from the makers' pages. We didn't test the paid uninstallers. We make Kipple, a Mac app that isn't an uninstaller.",
+  "checked": "On December 29, 2026, we installed 12 apps with Homebrew on a rented test Mac with macOS 26.7.3, opened each for 25 seconds and wrote down what it had created. AppCleaner and Homebrew then really removed them. From Pearcleaner 5.4.3 we only took the lists, from its Terminal version and for six apps from its window. From Mole 1.77 we took the lists for the same six. Before every try, each app and its files were put back from a copy. An app you've used for years has more files. Prices, trials and versions come from the makers' pages. We didn't test the paid uninstallers. We make Kipple, a Mac app that isn't an uninstaller.",
   "cta": { "h": "The app is gone, and the disk is still full?", "p": "Then it was something else. Kipple shows the big things on your Mac and says what each one is. Looking is free." }
 }
 -->
@@ -58,7 +58,7 @@
 <li><b>Pearcleaner</b> finds the most, and more than it should. It's also <a href="/guides/appcleaner-vs-pearcleaner#developed">not being developed at the moment</a>. We only looked at its lists and removed nothing with it.</li>
 <li><b>Zoom</b> isn't in the numbers, because it asks for an administrator's password, and nobody was there to type it. Homebrew could remove it, because our test Mac doesn't ask for a password in Terminal. Yours will.</li>
 </ul>
-<p>Two free cleaners, Mole and PureMac, can remove apps too. We haven't measured that yet, and we haven't measured the paid uninstallers.</p>
+<p>Two free cleaners, Mole and PureMac, can remove apps too. From Mole we have the lists for six of the apps. It keeps an app's main folder in Application Support and says so, under "Personal data kept". So your settings and sign-ins stay, and so do most of the megabytes: about 157 for the six. For PureMac we have no result, and we haven't measured the paid uninstallers.</p>
 
 <h2 id="own">Can an uninstaller delete my own files?</h2>
 <p>Yes, some can. Most of them search by name. If you have a folder that's called like the app, it can end up on the list. Before the test we made such folders with a file of ours in each: <code>Documents/Slack</code>, <code>Documents/Figma</code>, <code>Documents/Notion</code>, <code>Music/Spotify</code>, <code>Movies/OBS</code> and a few more.</p>
@@ -67,10 +67,11 @@
 <tbody>
 <tr><th>AppCleaner</th><td>Left all of them alone. They weren't on its lists either</td></tr>
 <tr><th>Pearcleaner</th><td>Listed every folder whose name was exactly the app's. When the list opens, <a href="/guides/appcleaner-vs-pearcleaner#wrong">everything on it is ticked</a></td></tr>
+<tr><th>Mole</th><td>Didn't list any of them. We looked at five: Figma, OBS, Slack, Spotify and Zoom</td></tr>
 <tr><th>Homebrew with <code>--zap</code></th><td>Took <code>Documents/Zoom</code>, the folder for recorded meetings. <a href="/guides/brew-uninstall-zap-mac#which">80 other apps have a whole folder of yours on their lists, and 15 single files</a></td></tr>
 </tbody>
 </table></div>
-<p>With all three, your files go to the Trash, so there's a way back until you empty it. Homebrew deletes only the app itself at once. Read the list before you click, and wait a few days with the Trash.</p>
+<p>With all four, your files go to the Trash, so there's a way back until you empty it. Homebrew deletes only the app itself at once. Read the list before you click, and wait a few days with the Trash.</p>
 
 <h2 id="trash">What does an uninstaller do that the Trash doesn't?</h2>
 <p>It looks for the files the app has put elsewhere, mostly in your Library folder. The Trash gets only the app. That matters for a few apps and not for the rest:</p>

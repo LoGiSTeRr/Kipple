@@ -61,7 +61,7 @@
   <nav class="gtoc" aria-label="On this page"><b>On this page</b><a href="#what">What takes the space in CapCut?</a><a href="#clear">How do I clear CapCut's cache?</a><a href="#finder">Can I just delete the Cache folder in Finder?</a><a href="#originals">What can't I get back?</a><a href="#projects">How do I get rid of old projects?</a><a href="#remove">What if I don't use CapCut anymore?</a><a href="#still">What if CapCut wasn't the big one?</a><a href="#questions">Common questions</a></nav>
 
   <article class="gbody">
-    <div class="ganswer"><b>Short answer</b><p>Because CapCut keeps what it downloads and makes: effects, previews, lighter copies of your clips. Open its Settings and clear the cache on two tabs, Draft and Performance. Your projects stay. Don't throw away the CapCut folder in Movies, because your projects are in it. And keep the clips you imported. CapCut normally only points to them, so if you delete one from Downloads, it's missing from your project too.</p></div>
+    <div class="ganswer"><b>Short answer</b><p>Because CapCut keeps what it downloads and makes: effects, previews, lighter copies of your clips. Open its Settings and clear the cache on the Draft tab, then the rendering cache on the Performance tab. Clear the proxies and remuxed files there only if you still have your original videos. Your projects stay. Don't throw away the CapCut folder in Movies, because they're in it. And keep the clips you imported: CapCut normally only points to them.</p></div>
     <dl class="gfacts"><div><dt>Where it is</dt><dd><code>~/<wbr>Movies/<wbr>CapCut/<wbr>User Data</code></dd></div><div><dt>Can go</dt><dd>The caches, <a href="#clear">with CapCut's own buttons</a></dd></div><div><dt>Only copy</dt><dd>The <code>Projects</code> folder, and the clips you imported</dd></div><div><dt>The app itself</dt><dd>2.8 GB, and its installer 1.43 GB (version 10.0.0)</dd></div></dl>
 
 <h2 id="what">What takes the space in CapCut?</h2>
@@ -100,7 +100,7 @@
 <li><b><code>agencycache</code></b> is most likely the proxies, because the Chinese word for a proxy also means an agency. Use the button on the Performance tab instead.</li>
 <li><b>Anything else:</b> open a few files with the space bar. If you see your own pictures or clips, copy them out first.</li>
 </ul>
-<p>Then open a project, play it to the end and empty the Trash. If something is missing, quit CapCut and choose <b>File › Put Back</b> in the Trash instead.</p>
+<p>Then open a project, play it to the end and empty the Trash. If something is missing, quit CapCut and move the new folder with the same name out of the way. Then click the old one in the Trash and choose <b>File › Put Back</b>.</p>
 <h3 id="leftovers">What about installers?</h3>
 <p>Look in <code>User Data</code> for a folder called <code>Download</code>. In Jianying Pro, folders in it that start with "update" are <a href="https://github.com/geekplux/capcut-cleaner">installers of past updates</a>, 606 MB on one Mac. They can go. The file you first installed CapCut from may still be in Downloads. For version 10.0.0 it was a <a href="/guides/can-i-delete-dmg-files-after-installing-mac">.dmg you no longer need</a>, of 1.43 GB.</p>
 
@@ -130,7 +130,7 @@
 <h2 id="remove">What if I don't use CapCut anymore?</h2>
 <p>Deleting the app gives you 2.8 GB, and maybe not the rest. When Mole's maker removed CapCut 9.4.1, <a href="https://mole.fit/tested-apps/capcut">the folder in Movies stayed</a>. CapCut itself is more careful: <a href="https://www.capcut.com/help/update-capcut-pc-for-latest-version">"Uninstalling may cause loss of locally saved projects."</a> So take out what you want first.</p>
 <ol>
-<li>Export the projects you care about, or copy their folders to another disk.</li>
+<li>Export the projects you care about. To keep one editable, first <a href="#originals">put its clips into the project</a>, then copy its folder to another disk. Without that step, the clips aren't in it.</li>
 <li>Quit CapCut and move it from Applications to the Trash.</li>
 <li>Open <code>~/<wbr>Movies/<wbr>CapCut</code>. Look through it for finished videos, because CapCut remembers whatever folder you once exported to. Then it can go.</li>
 <li>Last, look in <code>~/<wbr>Library/<wbr>Containers</code> for <code>com.<wbr>lemon.<wbr>lvoverseas</code>. In Finder it may simply be called CapCut.</li>

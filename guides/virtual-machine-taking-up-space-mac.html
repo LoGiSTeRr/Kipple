@@ -42,7 +42,7 @@
 <h2 id="why">I deleted files in Windows. Why is it still as big?</h2>
 <p>Because the file on your Mac only learns to grow. When Windows writes something, the file gets bigger. When you delete something, Windows can use that room again, but <a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/fusion-pro/26H1/using-vmware-fusion/configuring-your-virtual-machines/add-a-device/managing-virtual-hard-disks/clean-up-a-virtual-machine.html">your Mac doesn't get it back</a>. For that, the file has to be shrunk from outside.</p>
 <p class="gnote gwarn"><b>Careful with Parallels.</b> Unless you changed it, Desktop, Documents and Downloads in Windows <a href="https://docs.parallels.com/landing/pdfm-ug/parallels-desktop-for-mac-27-users-guide/use-windows-on-your-mac/setting-how-windows-works-with-macos/sharing-items-between-macos-and-windows/sharing-files-and-folders">are the same folders as on your Mac</a>. Whatever you delete there is gone from your Mac too, and the machine doesn't get any smaller. With Parallels 19 and older it may not even be in the Trash.</p>
-<p>To see which it is, look at <b>Actions › Configure › Options › Sharing › Share Mac</b>. If <b>Mirror Mac and Windows user folders</b> is on, leave those folders alone when you clean up.</p>
+<p>To see which it is, look at <b>Actions › Configure › Options › Sharing › Share Mac</b>. If <b>Mirror Mac and Windows user folders</b> is on, leave those folders alone when you clean up. VMware Fusion can do the same, if somebody turned on <a href="https://knowledge.broadcom.com/external/article/328885">mirrored folders</a>. You find them under <b>Virtual Machine › Settings › Sharing</b>.</p>
 
 <h2 id="snapshots">What do snapshots and suspending cost?</h2>
 <p>Often more than your own files.</p>
@@ -53,9 +53,9 @@
 </ul>
 
 <h2 id="shrink">How do I make it smaller?</h2>
-<p>In this order. Copy the machine to another disk first if there's anything in it you can't lose. And don't wait until your Mac is full: the work <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/storage.html">needs free space itself</a> for a while. If you have none, <a href="#move">move the machine to an external drive</a> and do it there.</p>
+<p>In this order. If there's anything in it you can't lose, shut Windows down and copy the machine to another disk first. And don't wait until your Mac is full: the work <a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/storage.html">needs free space itself</a> for a while. If you have none, <a href="#move">move the machine to an external drive</a> and do it there.</p>
 <ol>
-<li><b>Clean up in Windows.</b> Open <b>Settings › System › Storage</b>. Look for an old Windows version, big programs and OneDrive files. One owner cleared out OneDrive and an old Windows, then shrank the machine, and went <a href="https://forum.parallels.com/threads/why-does-parallels-take-up-so-much-disk-space.342751/">from 104 GB to 30</a>.</li>
+<li><b>Clean up in Windows.</b> Open <b>Settings › System › Storage</b>. Look for an old Windows version and big programs. Don't delete OneDrive files: they'd be gone from the cloud and your other devices too. Right-click the OneDrive folder and choose <b>Free up space</b> instead. One owner got OneDrive and an old Windows out of the machine, then shrank it, and went <a href="https://forum.parallels.com/threads/why-does-parallels-take-up-so-much-disk-space.342751/">from 104 GB to 30</a>.</li>
 <li><b>Delete snapshots you don't need,</b> in the app and never in Finder. You then can't go back to them, but today's state stays. Parallels and UTM can't shrink a machine that has any.</li>
 <li><b>Shut Windows down</b> from its Start menu. If it was suspended, start it first.</li>
 <li><b>Use the button for your app,</b> and let it finish. Parallels warns that stopping halfway <a href="https://kb.parallels.com/en/123553">can damage the machine</a>.</li>
@@ -76,7 +76,7 @@
 <p>Yes, and you can run it from there. Use an SSD. Parallels suggests <a href="https://kb.parallels.com/en/114118">HFS+ or exFAT</a> as the format, because a Mac can't write to NTFS by itself. Shut the machine down before you start.</p>
 <ul>
 <li><b>Parallels:</b> copy the <code>.pvm</code> file to the drive and double-click the copy. If you're asked, choose <b>Moved</b>. Delete the original only when the copy starts.</li>
-<li><b>VMware Fusion:</b> right-click it, choose <b>Delete</b>, then <a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/fusion-pro/26H1/using-vmware-fusion/understanding-vmware-fusion/navigating-and-taking-action-using-the-vmware-fusion-interface/change-the-file-location-of-a-virtual-machine.html"><b>Keep File</b></a>. Move the file in Finder, double-click it and choose <b>I Moved It</b>.</li>
+<li><b>VMware Fusion:</b> right-click it, choose <b>Delete</b>, then <a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/fusion-pro/26H1/using-vmware-fusion/understanding-vmware-fusion/navigating-and-taking-action-using-the-vmware-fusion-interface/change-the-file-location-of-a-virtual-machine.html"><b>Keep File</b></a>. Drag the file to the drive, which makes a copy. Double-click the copy and choose <b>I Moved It</b>. Delete the original only when the copy starts.</li>
 <li><b>UTM and VirtualBox:</b> right-click it and choose <b>Move</b>. UTM <a href="https://docs.getutm.app/basics/actions/">copies it and removes the original</a> itself.</li>
 </ul>
 <p>After that, the drive has the only copy. Parallels also warns that a slow or shaky connection <a href="https://kb.parallels.com/en/122874">can ruin the files inside</a>, and that snapshots and suspending are limited there. So keep a second copy.</p>
@@ -86,7 +86,7 @@
 <ol>
 <li><b>Start it.</b> If Parallels says <a href="https://kb.parallels.com/en/122911">your subscription has expired</a>, it wants you to renew first. So do this while it still runs.</li>
 <li><b>Look in four places:</b> the desktop, Documents, Downloads and your own folder in <code>C:\Users</code>. Think of programs that keep data elsewhere, such as bookkeeping, and of old email.</li>
-<li><b>Copy what's yours to the Mac</b> and open it there. With Parallels, files in the shared folders are already on your Mac, and they stay.</li>
+<li><b>Copy what's yours to the Mac</b> and open it there. With Parallels, your Desktop, Documents and Downloads may be on the Mac already. Don't count on it: find one of those files in Finder before you go on.</li>
 <li><b>Sign out of paid programs</b> that count devices.</li>
 <li><b>Shut it down and remove it:</b></li>
 </ol>

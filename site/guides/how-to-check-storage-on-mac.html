@@ -95,7 +95,7 @@
 
 <h2 id="exact">Which number is the right one?</h2>
 <p>The one in Disk Utility. Open it with Spotlight, choose <b>View › Show All Devices</b>, click the line that starts with <b>Container</b>, and read what it says next to <b>Free</b>.</p>
-<p>Finder usually shows a little more. It counts space that macOS promises to clear if it's needed. We looked at all three at the same moment: Disk Utility said 45.1 GB, Storage settings 45.2 and Finder 46.9. A difference like that is normal. If yours is tens of gigabytes, here's <a href="/guides/mac-says-not-enough-disk-space-but-there-is">why an app may say there's no space although Finder shows plenty</a>.</p>
+<p>Finder and Storage settings can show a little more, because they may count space that macOS promises to clear if it's needed. Which of them does it isn't always the same. On December 24, our test Mac had 45.1 GB in Disk Utility, 45.2 in Storage settings and 46.9 in Finder. On the next one, five days later, it was 45.4 in both Disk Utility and Finder, and 47.3 in Storage settings. A difference like that is normal. If yours is tens of gigabytes, here's <a href="/guides/mac-says-not-enough-disk-space-but-there-is">why an app may say there's no space although Finder shows plenty</a>.</p>
 <p>If you like Terminal, this prints the exact number, too:</p>
 <pre><code>diskutil info / | grep "Free Space"</code></pre>
 
@@ -114,7 +114,7 @@
       <details><summary>How do I check the space on an external drive?</summary><p>Click the drive in the sidebar of a Finder window. With the status bar on, the number at the bottom is now the space on that drive. Or select the drive and choose <b>File › Get Info</b>.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we read Apple's pages about storage for macOS 27. The picture, the waiting times and the three numbers come from our test Mac with macOS 27.0.1, from December 24. The numbers were read at the same moment. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
+    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we read Apple's pages about storage for macOS 27. The picture and the waiting times come from our test Mac with macOS 27.0.1, from December 24. The free space was read in all three places at the same moment, on December 24 and, on a second Mac like it, on December 29. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Know the number, but not the reason?</b><p>Kipple shows what fills your Mac, biggest first, in plain words, with what happens if you delete it. Looking is free.</p></div>

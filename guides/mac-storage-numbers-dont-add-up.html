@@ -65,16 +65,16 @@
 <p>The rest was in Movies, Downloads, folders we'd made ourselves, and above all in hidden folders of programming tools. When we added up the whole home folder without Library, we got 22.8 GB, which is the row. Tidying up your Documents folder may therefore change very little. Here's <a href="/guides/why-is-documents-taking-up-so-much-space-mac">how to find what fills the Documents row</a>, hidden folders included.</p>
 
 <h2 id="free">Why do Finder, Storage settings and Disk Utility show different free space?</h2>
-<p>Because "available" and "free" aren't the same. Free is empty right now. Available can also include purgeable space: files that are still there, but that macOS says it could clear if it had to. We read all three at the same moment, on a test Mac with macOS 27.0.1:</p>
+<p>Because "available" and "free" aren't the same. Free is empty right now. Available can also include purgeable space: files that are still there, but that macOS says it could clear if it had to. We read all three at the same moment on two test Macs, both new and with macOS 27.0.1:</p>
 <div class="gtable"><table>
-<thead><tr><th>Where</th><th>It said</th><th>What that is</th></tr></thead>
+<thead><tr><th>Where</th><th class="num">December 24</th><th class="num">December 29</th><th>What that is</th></tr></thead>
 <tbody>
-<tr><th>Disk Utility, Container, Free</th><td class="num">45.1 GB</td><td>Empty right now</td></tr>
-<tr><th>Storage settings</th><td class="num">45.2 GB</td><td>Almost the same, on this Mac</td></tr>
-<tr><th>Finder</th><td class="num">46.9 GB</td><td>With 1.8 GB that macOS only promises</td></tr>
+<tr><th>Disk Utility, Container, Free</th><td class="num">45.1 GB</td><td class="num">45.4 GB</td><td>Empty right now, both times</td></tr>
+<tr><th>Storage settings</th><td class="num">45.2 GB</td><td class="num">47.3 GB</td><td>On the second Mac with 1.8 GB that macOS only promises</td></tr>
+<tr><th>Finder</th><td class="num">46.9 GB</td><td class="num">45.4 GB</td><td>On the first Mac with such a promise of 1.8 GB</td></tr>
 </tbody>
 </table></div>
-<p>A small gap like this is normal, and no reason to do anything. But it can be huge. One owner of a 1 TB Mac saw <a href="https://talk.tidbits.com/t/why-is-disk-free-space-inconsistent/31373">634 GB free in Finder, and 267 in Disk Utility</a>. It can also turn around: on another Mac, Finder said 86 GB and <a href="https://forums.macrumors.com/threads/give-me-my-mac-back.2490661/">Storage settings said 104</a>. Finder <a href="https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/">refreshes its number only now and then</a>, while Disk Utility does it when you click.</p>
+<p>So you can't tell from Finder or Storage settings which of the two you're looking at. A small gap like this is normal, and no reason to do anything. But it can be huge. One owner of a 1 TB Mac saw <a href="https://talk.tidbits.com/t/why-is-disk-free-space-inconsistent/31373">634 GB free in Finder, and 267 in Disk Utility</a>. It can also turn around: on another Mac, Finder said 86 GB and <a href="https://forums.macrumors.com/threads/give-me-my-mac-back.2490661/">Storage settings said 104</a>. Finder <a href="https://eclecticlight.co/2025/02/11/what-is-system-data-in-storage-settings/">refreshes its number only now and then</a>, while Disk Utility does it when you click.</p>
 <p>Terminal seems to disagree with all of them. On a test Mac with macOS 15.8, <code>df -h</code> said 44 where Disk Utility said 47.7. It's the same space in bigger units. Apple's windows call <a href="https://support.apple.com/en-us/102119">a billion bytes one gigabyte</a>. For <a href="https://keith.github.io/xcode-man-pages/df.1.html">the units of <code>df -h</code></a> it takes about 7 percent more.</p>
 
 <h2 id="folders">Why don't my folders add up to the space in use?</h2>

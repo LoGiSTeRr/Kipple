@@ -22,7 +22,7 @@
     { "q": "Can I use --zap when the app is already gone?", "a": "Yes, with <code>--force</code>: <code>brew uninstall --zap --force zoom</code>. Homebrew then works through the list without the app. That's handy for leftovers, and it takes your folders in the same way, so look at the list first." }
   ],
   "related": ["clear-homebrew-cache-mac", "find-leftovers-of-deleted-mac-apps", "appcleaner-vs-pearcleaner", "what-can-developers-delete-on-mac"],
-  "checked": "On December 29, 2026, we downloaded Homebrew's public data for all 7,980 casks and counted every place in Documents, Desktop, Music, Movies and Pictures that a zap list names. On a rented test Mac with macOS 26.7.3, we removed eleven apps with zap, and Zoom with a file of ours in its folder. What the dry run says, and how things get into the Trash, we read in the code of Homebrew 7.0.23. What's in each app's folder comes from its maker's pages. For Zoom, a help page of the University of Oregon. We didn't install the other apps in the table.",
+  "checked": "On December 29, 2026, we downloaded Homebrew's public data for all 7,980 casks and counted every place in Documents, Desktop, Music, Movies and Pictures that a zap list names. On a rented test Mac with macOS 26.7.3, we removed eleven apps with zap, and Zoom with a file of ours in its folder. What the dry run says, and how things get into the Trash, we read in the code of Homebrew 7.0.23. What's in each app's folder comes from its maker's pages. For Zoom, a help page of the University of Oregon. We also removed Actual, OpenTTD, ScummVM and Bruno that way. The other apps in the table we didn't install.",
   "cta": { "h": "Removing apps to get space back?", "p": "Kipple shows what's big on your Mac and says what each thing is. It isn't an uninstaller, and it leaves Documents, Music and Movies to you. Looking is free." }
 }
 -->
@@ -63,6 +63,7 @@
 <li><b>96 take what's inside.</b> In 81 cases that's a whole folder, in the others single files such as a log.</li>
 <li><b>45 only take a folder that's empty.</b> Bruno, a tool for developers, is one of them. If you have files in there, they stay.</li>
 </ul>
+<p>We tried four more, each with a file of ours in the folder. The ones of Actual, OpenTTD and ScummVM went to the Trash with the file in them. Bruno's stayed.</p>
 <h3 id="all">The other apps that take a whole folder</h3>
 <p>Not every folder here is precious. Some hold only examples or logs. But if you've used one of these apps, look before you zap:</p>
 <ul>
@@ -75,7 +76,7 @@
 <p>Lists change, and yours may differ from ours by the time you read this. So look at the one for your app.</p>
 
 <h2 id="look">How do I see the list before I run it?</h2>
-<p>Not with the dry run. <code>brew uninstall --zap -n zoom</code> sounds like the right command, but in Homebrew 7 <a href="https://github.com/Homebrew/brew/blob/main/Library/Homebrew/cask/installer/removal.rb">it only answers "Would uninstall Cask zoom"</a>. It says nothing about your folders.</p>
+<p>Not with the dry run. <code>brew uninstall --zap -n zoom</code> sounds like the right command, but in Homebrew 7 <a href="https://github.com/Homebrew/brew/blob/main/Library/Homebrew/cask/installer/removal.rb">it only answers "Would uninstall Cask zoom"</a>. It says nothing about your folders. The real command does name them, under "Trashing files", but only while it's doing it. With Zoom, all of it took seven seconds, and it asked nothing.</p>
 <p>This line does. It works on any Mac, and removes nothing. Put your app's name in place of <code>zoom</code>:</p>
 <pre><code>curl -s https://formulae.brew.sh/api/cask/zoom.json | grep -oE '"~/(Documents|Desktop|Music|Movies|Pictures)[^"]*"'</code></pre>
 <p>It asks Homebrew's website for the list, and shows only the places in your own folders. For Zoom, it answers <code>"~/Desktop/Zoom"</code> and <code>"~/Documents/Zoom"</code>.</p>
@@ -95,7 +96,7 @@
 <ol>
 <li><b>Don't empty the Trash,</b> and don't run a cleaner now. Most of them offer to empty it.</li>
 <li><b>Open the Trash</b> in the Dock and look for the folder by its own name, such as "Zoom". If you'd deleted one with that name before, the newer one may have a time added.</li>
-<li><b>Right-click it and choose Put Back.</b> Homebrew uses macOS's own way of moving things to the Trash, so Finder should know where the folder was. If you don't see <b>Put Back</b>, drag it to where it belongs.</li>
+<li><b>Right-click it and choose Put Back.</b> On our test Mac, that put Zoom's folder back into Documents, with everything in it. If you don't see <b>Put Back</b>, drag it to where it belongs.</li>
 </ol>
 <p>Is the Trash empty already? Then you need a backup, <a href="https://support.apple.com/guide/mac-help/restore-files-mh11422/mac">for example from Time Machine</a>. And check Zoom's website: <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0067567">recordings you saved to the cloud</a> aren't on your Mac, so zap can't reach them.</p>
 

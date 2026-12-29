@@ -69,7 +69,7 @@
 <p>So it isn't a cache like a browser's, which only saves time. "You can always delete caches" isn't true for this one. In <a href="/guides/is-it-safe-to-delete-caches-on-mac">our list of caches</a> we say to leave it, and that's still our advice unless it's far too big.</p>
 
 <h2 id="size">How big is too big?</h2>
-<p>A few gigabytes are normal. One person deleted theirs, and <a href="https://forums.macrumors.com/threads/how-disable-cloudkit-caches.2360018/">two minutes later it was back</a> with about 2 GB. If yours is bigger than everything you have in iCloud, that's not a sync, that's a fault. To look:</p>
+<p>A few gigabytes are normal. Between 10 and 100, look again after a day or two. If it's still growing, treat it as stuck. One person deleted theirs, and <a href="https://forums.macrumors.com/threads/how-disable-cloudkit-caches.2360018/">two minutes later it was back</a> with about 2 GB. If yours is bigger than everything you have in iCloud, that's not a sync, that's a fault. To look:</p>
 <ol>
 <li>In Finder, choose <b>Go › Go to Folder…</b> and enter <code>~/<wbr>Library/<wbr>Caches/<wbr>CloudKit</code>.</li>
 <li>Choose <b>View › as List</b>, then <b>View › Show View Options</b>, and turn on <b>Calculate all sizes</b>.</li>
@@ -86,10 +86,11 @@
 <p>Don't be surprised if <a href="/guides/mac-storage-numbers-dont-add-up">the numbers don't match</a>. One person's folder said 94 GB, and <a href="https://web.archive.org/web/20240516053714/https://discussions.apple.com/thread/253804178">about 300 GB came back</a> when it was gone.</p>
 
 <h2 id="clear">How do you clear it safely?</h2>
-<p>The order matters. The first two steps protect the only thing you could lose: something that isn't in iCloud yet.</p>
+<p>The order matters. The first three steps protect the only thing you could lose: something that isn't in iCloud yet.</p>
 <ol>
 <li><b>Check Photos.</b> Open it, go to the very end of your library and <a href="https://support.apple.com/en-us/119921">read what's below the last picture</a>. It shouldn't say that something is uploading or couldn't sync. Here's <a href="/guides/photos-library-so-big-with-icloud-photos#uploaded">what each message means</a>.</li>
 <li><b>Check iCloud Drive.</b> In Finder, click <b>iCloud Drive</b> and look at the symbols next to your newest files. <a href="/guides/does-icloud-drive-take-up-space-on-mac">A dotted cloud means it's still waiting</a>. Copy such a file to another disk or a USB stick first.</li>
+<li><b>Does the big folder belong to another app?</b> Open that app on your iPhone or at iCloud.com, and see that your newest things are there.</li>
 <li><b>Quit Photos</b> and the other apps that sync.</li>
 <li><b>Move only the big folder to the Trash,</b> such as <code>com.<wbr>apple.<wbr>cloudphotod</code>. Leave the rest of CloudKit. Two other folders sound alike and must stay: <code>Mobile Documents</code> in your Library <a href="https://eclecticlight.co/2026/08/25/an-icloud-primer/">is your iCloud Drive</a>, and <code>CloudDocs</code> <a href="/guides/does-icloud-drive-take-up-space-on-mac#clouddocs">keeps track of what's uploaded</a>.</li>
 <li><b>Restart the Mac.</b> Open Photos and a few files from iCloud Drive, and see that all is there.</li>
@@ -111,6 +112,7 @@
 <tr><th data-th="What happened">Two Macs, macOS 15.3, <a href="https://web.archive.org/web/20261116104202/https://discussions.apple.com/thread/255976758">February 2025</a></th><td data-th="Size" class="num">11 GB a day</td><td data-th="What helped">The same file downloaded every day. Deleting the folder stopped it for two or three days</td></tr>
 </tbody>
 </table></div>
+<p class="gnote gwarn"><b>Don't copy the first one without a backup.</b> While a sync is stuck, some of your newest photos may exist only in that library. The same goes for files if you turn iCloud Drive off.</p>
 <p>Most of these are from 2022 and macOS 12. We found no such wave for macOS 26 or 27, so if you have an old macOS, the update may be the cure.</p>
 
 <h2 id="stop">How do you stop it?</h2>
@@ -136,7 +138,7 @@
       <details><summary>What is cloudd? It's busy all the time.</summary><p>The program behind CloudKit, and part of macOS. Photos, Notes, Calendar and many other apps sync through it. After you've added a lot of photos or set up a new Mac, it can be busy for days. If it never rests and the folder keeps growing, <a href="#again">something is stuck</a>.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we read nine reports by people whose CloudKit folder had grown too big, from 2015 to 2025. Eight are from Apple's own community, which closed in November 2026, so we link to saved copies. Each is one person with one Mac, and most are about macOS 12. Apple has no page about this folder. What the parts of iCloud do is from The Eclectic Light Company. We moved the whole folder to the Trash on two test Macs, 3 MB with macOS 15.8.3 and 5 MB with macOS 26.7.3, then opened Notes, Reminders, Safari and Freeform. About a minute later both had a new folder, with 1 and 2 MB in it. But we have no iCloud account on our test Macs, so we haven't seen a stuck sync ourselves and can't promise that these steps end it.</p>
+    <p class="gchecked"><b>How this was checked.</b> On December 29, 2026, we read nine reports by people whose CloudKit folder had grown too big, from 2015 to 2025. Eight are from Apple's own community, which closed in November 2026, so we link to saved copies. Nearly each one is a single person with a single Mac, and most are about macOS 12. Apple has no page about this folder. What the parts of iCloud do is from The Eclectic Light Company. We moved the whole folder to the Trash on two test Macs, 3 MB with macOS 15.8.3 and 5 MB with macOS 26.7.3, then opened Notes, Reminders, Safari and Freeform. About a minute later both had a new folder, with 1 and 2 MB in it. But we have no iCloud account on our test Macs, so we haven't seen a stuck sync ourselves and can't promise that these steps end it.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>See what else is in System Data</b><p>Kipple shows what fills your Mac and explains it in plain words. It lists app caches with their sizes, and leaves CloudKit out on purpose, because no cleaner can know if an upload is waiting there. Looking is free.</p></div>

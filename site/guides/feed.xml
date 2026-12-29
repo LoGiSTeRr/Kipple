@@ -124,7 +124,7 @@
     <link>https://kippleclean.app/guides/capcut-taking-up-space-mac</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/capcut-taking-up-space-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Because CapCut keeps what it downloads and makes: effects, previews, lighter copies of your clips. Open its Settings and clear the cache on two tabs, Draft and Performance. Your projects stay. Don't throw away the CapCut folder in Movies, because your projects are in it. And keep the clips you imported. CapCut normally only points to them, so if you delete one from Downloads, it's missing from your project too.</description>
+    <description>Because CapCut keeps what it downloads and makes: effects, previews, lighter copies of your clips. Open its Settings and clear the cache on the Draft tab, then the rendering cache on the Performance tab. Clear the proxies and remuxed files there only if you still have your original videos. Your projects stay. Don't throw away the CapCut folder in Movies, because they're in it. And keep the clips you imported: CapCut normally only points to them.</description>
   </item>
   <item>
     <title>How do I change the name Mac screenshots get?</title>
@@ -278,7 +278,7 @@
     <link>https://kippleclean.app/guides/macos-27-system-data-huge</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/macos-27-system-data-huge</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Because the update isn't over when your Mac starts again. For some days it can hold a copy of the old state, called a snapshot, while Spotlight reads all your files again. Both swell System Data. On most Macs whose owners kept track, the space came back by itself within two to seven days. What stays, macOS 27 and its Apple Intelligence models, is shown under macOS instead. So wait a week before you delete anything, unless your disk is almost full.</description>
+    <description>Because the update isn't over when your Mac starts again. For some days it can hold a copy of the old state, called a snapshot, while Spotlight reads all your files again. Both swell System Data. On three of six Macs whose owners kept track, most of it came back by itself within two to five days. What stays, macOS 27 and its Apple Intelligence models, is shown under macOS instead. So wait a week before you delete anything, unless your disk is almost full.</description>
   </item>
   <item>
     <title>How do I move files from my Mac to an external drive?</title>

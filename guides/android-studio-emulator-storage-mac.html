@@ -17,7 +17,7 @@
   ],
   "card": "Where Android Studio puts its gigabytes on a Mac, what you lose with each part, and why a file of a few kilobytes matters more than all of them.",
   "faq": [
-    { "q": "Does the space come back if I delete Android Studio?", "a": "Only the space of the app itself. The SDK, the simulated phones, Gradle's downloads and <a href=\"https://developer.android.com/studio/troubleshoot#directories\">Studio's own folders</a> are all outside the app and stay. If you're done with Android for good, look for your signing keys first, then remove those folders too." },
+    { "q": "Does the space come back if I delete Android Studio?", "a": "Only the space of the app itself. The SDK, the simulated phones, Gradle's downloads and <a href=\"https://developer.android.com/studio/troubleshoot#directories\">Studio's own folders</a> are all outside the app and stay. If you're done with Android for good, look for your signing keys first, and for passwords in <code>~/.gradle/gradle.properties</code>. Then those folders can go. Keep <code>.gradle</code> if you build anything else with it." },
     { "q": "Why does the emulator say there isn't enough disk space?", "a": "It wants <a href=\"https://developer.android.com/studio/run/emulator-troubleshooting#disk-space\">at least 5 GB free</a> and doesn't start below that. Google asks for <a href=\"https://developer.android.com/studio/install\">16 GB free</a> to work with Android Studio and the emulator. Delete a phone or an old Android version first." },
     { "q": "Can I move the simulated phones to an external disk?", "a": "Yes. Google has a setting for it, the variable <a href=\"https://developer.android.com/tools/variables\"><code>ANDROID_AVD_HOME</code></a>, and names a full disk as the reason. There are two catches. Next to each phone is a small .ini file with the old path in it, which you have to change. And Android Studio doesn't see the variable when you start it from the Dock. <a href=\"https://dev.to/oscherler/move-android-studio-virtual-devices-on-a-mac-5ej5\">One developer describes how to solve both</a>. We haven't tried it." }
   ],
@@ -38,7 +38,7 @@
 <tr><th>NDK, for code in C and C++<br><code>sdk/ndk</code></th><td>8.9 GB on our test Mac, over half of the SDK</td><td><span class="v v-care">Your call</span> Old versions pile up here. A project that needs one gets it back</td></tr>
 <tr><th>Platforms and build tools<br><code>sdk/platforms</code>, <code>sdk/build-tools</code></th><td>2.9 GB and 1 GB on our test Mac</td><td><span class="v v-safe">Safe</span> for versions your projects don't use. They download again</td></tr>
 <tr><th>Gradle's downloads<br><code>~/.gradle</code></th><td>Grows with every project</td><td><span class="v v-care">Your call</span> <a href="/guides/clear-npm-pip-gradle-caches-mac#gradle">What to clear and what to keep in there</a></td></tr>
-<tr><th>Folders of old Android Studio versions<br>in <code>~/Library</code></th><td>Differs a lot</td><td><span class="v v-safe">Safe</span> once you don't use that version. <a href="#studio">Studio finds them itself</a></td></tr>
+<tr><th>Folders of old Android Studio versions<br>in <code>~/Library</code></th><td>Differs a lot</td><td><span class="v v-care">Your call</span> Fine once the new version has your settings and your code is committed. <a href="#studio">Studio finds them itself</a></td></tr>
 <tr><th>Signing keys<br><code>.jks</code>, <code>.keystore</code></th><td>A few KB</td><td><span class="v v-keep">Leave it</span> <a href="#keys">Read this first</a></td></tr>
 </tbody>
 </table></div>
@@ -52,7 +52,7 @@
 </ul>
 <p class="gnote gwarn">Find your keys before you delete a folder by hand. This only lists them:</p>
 <pre><code>find ~ \( -name "*.jks" -o -name "*.keystore" \) -not -path "*/node_modules/*" 2>/dev/null</code></pre>
-<p>macOS may ask whether Terminal can look into Documents or Downloads. Copy what you find to a safe place that isn't this Mac, along with its passwords. The file is useless without them.</p>
+<p>macOS may ask whether Terminal can look into Documents or Downloads. Copy what you find to a safe place that isn't this Mac, along with its passwords. The file is useless without them. Nothing found doesn't prove there's none, because a key can have another ending, such as <code>.p12</code>. The line with <code>storeFile</code> in your project's Gradle files shows its name.</p>
 <p><code>debug.keystore</code> is the exception. Android Studio makes it for testing and <a href="https://developer.android.com/studio/publish/app-signing#debug-mode">makes a new one if it's gone</a>. The new one has another fingerprint, though. If you registered the old one with a service, such as Google sign-in or Maps, you have to register again, and a phone with a test version of your app <a href="https://developer.android.com/studio/publish/app-signing#considerations">won't take a new one over it</a>. So there's no reason to delete it.</p>
 
 <h2 id="phones">Which simulated phones can I delete?</h2>
@@ -70,7 +70,7 @@
 <tr><th>Delete</th><td>The phone and everything in it</td><td><b>The Android version it ran on.</b> That's <a href="#sdk">a separate step</a></td></tr>
 </tbody>
 </table></div>
-<p>That last line surprises people. We made a phone with Android 16 on a test Mac and deleted it again, and 33 MB came back, because we had never used it. The 2.4 GB of Android 16 stayed until we removed the system image as well.</p>
+<p>That last line surprises people. We made a phone with Android 16 on a test Mac and deleted it again, and 33 MB came back, because it had never really run. The 2.4 GB of Android 16 stayed until we removed the system image as well.</p>
 <p>Wiping helps most with a phone you've used for years. For the developer with the 45 GB phone, <a href="https://thoughtbot.com/blog/how-i-saved-100-gb-of-disk-space-on-my-mac">10 GB were left after it</a>.</p>
 <h3 id="snapshots">What are snapshots, and do I need them?</h3>
 <p>A snapshot is the phone's whole state at one moment. By default the emulator <a href="https://developer.android.com/studio/run/emulator-snapshots">saves one for each phone every time you close it</a>, so that it starts up to ten times faster. That's called Quick Boot. It keeps only the latest, but any you save by hand stay until you delete them.</p>
@@ -90,8 +90,8 @@
 <h2 id="studio">What about Android Studio's own folders?</h2>
 <p>Each version makes its own set: <a href="https://developer.android.com/studio/troubleshoot#directories">settings, caches and logs</a>, in three places in your Library. After a few years there's a row of them.</p>
 <ul>
-<li><b>Old versions:</b> choose <b>Help › Delete Leftover IDE Directories</b>. It lists the folders that belong to no installed version, with size and date, and deletes the ones you pick. The same window <a href="https://developer.android.com/studio/intro/update#delete">opens by itself</a> when you start a new major version for the first time. Google's page calls it Delete Unused Android Studio Directories.</li>
-<li><b>The version you use:</b> choose <b>File › Invalidate Caches</b>. Don't delete the folder in <code>~/Library/Caches/Google</code> by hand. It also holds <a href="/guides/is-it-safe-to-delete-caches-on-mac">Local History</a>, which can bring back code you never committed. And don't delete the whole <code>Google</code> folder, because Chrome keeps its cache there too.</li>
+<li><b>Old versions:</b> choose <b>Help › Delete Leftover IDE Directories</b>. It lists the folders that belong to no installed version, with size and date, and deletes the ones you pick. The old version's Local History goes with them. The same window <a href="https://developer.android.com/studio/intro/update#delete">opens by itself</a> when you start a new major version for the first time. Google's page calls it Delete Unused Android Studio Directories.</li>
+<li><b>The version you use:</b> choose <b>File › Invalidate Caches</b>. If the window offers to clear Local History too, leave that unticked. Don't delete the folder in <code>~/Library/Caches/Google</code> by hand. It also holds <a href="/guides/is-it-safe-to-delete-caches-on-mac">Local History</a>, which can bring back code you never committed. And don't delete the whole <code>Google</code> folder, because Chrome keeps its cache there too.</li>
 </ul>
 
 <h2 id="order">In what order should I clean up?</h2>
