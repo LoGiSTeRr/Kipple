@@ -134,6 +134,13 @@
     <description>Old chats, and only with the tools' own commands. Cursor, now called Grok Build, keeps them in one file that can pass 100 GB: run Delete Old Chats, then GC Agent KV Blobs. In Codex, use codex delete for sessions you're done with. Claude Code removes most of its own after 30 days, and claude purge clears a project at once. Don't delete the whole .codex or .claude folder: your settings are in there too.</description>
   </item>
   <item>
+    <title>Does freeing up space make a Mac faster?</title>
+    <link>https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/does-freeing-up-space-make-a-mac-faster</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Only if the disk is almost full. We timed the same jobs on a test Mac with 100 GB free and with less and less, down to 2 GB. Apps opened just as fast every time. Saving a big file and searching a folder took about twice as long, but only with 2 GB left. With 3 GB or more, we saw no difference. So if your Mac is slow and has room, look at its memory first.</description>
+  </item>
+  <item>
     <title>Does a Mac have a Disk Cleanup like Windows?</title>
     <link>https://kippleclean.app/guides/does-mac-have-disk-cleanup</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/does-mac-have-disk-cleanup</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/daisydisk-alternatives-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>For the map, GrandPerspective: free, and deleted files go to the Trash. For Time Machine snapshots, Disk Utility, which is on your Mac. For a full Google Drive or Dropbox, their own websites. So you can replace nearly all of DaisyDisk for nothing, just not in one window. Kipple, which we make, is the alternative if the map only left you guessing: it has no map, but it says what the big folders are and whether they come back, for $27 once.</description>
-  </item>
-  <item>
-    <title>Kipple or CleanMyMac: which should I buy?</title>
-    <link>https://kippleclean.app/guides/kipple-vs-cleanmymac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/kipple-vs-cleanmymac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>CleanMyMac does more: it also looks for malware, updates and uninstalls apps, and has eighteen years behind it. It costs $39.95 a year or $119.95 once. Kipple does less for $27 once: it explains what fills your Mac, puts what you remove in the Trash, and gives messy files clear names and folders. Want one app for everything? CleanMyMac. Want to understand a full disk, or tidy Downloads? Kipple. We make Kipple, so check our reasons.</description>
   </item>
 </channel>
 </rss>

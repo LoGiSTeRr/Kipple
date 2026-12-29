@@ -20,7 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="article:published_time" content="2026-12-25">
-  <meta property="article:modified_time" content="2026-12-25">
+  <meta property="article:modified_time" content="2026-12-29">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:creator" content="@danielborodin_">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -33,7 +33,7 @@
   <link rel="preload" href="/fonts/ShipporiMincho-SemiBold-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/guides.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How much free space should a Mac have?","description":"About 50 GB, whatever the size of your disk. What that room is for, what stops working below it, and how to keep it free on a 256 GB Mac.","datePublished":"2026-12-25","dateModified":"2026-12-25","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/how-much-free-space-should-a-mac-have.jpg","mainEntityOfPage":"https://kippleclean.app/guides/how-much-free-space-should-a-mac-have","articleSection":"System Data and storage","inLanguage":"en"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How much free space should a Mac have?","description":"About 50 GB, whatever the size of your disk. What that room is for, what stops working below it, and how to keep it free on a 256 GB Mac.","datePublished":"2026-12-25","dateModified":"2026-12-29","author":{"@type":"Person","name":"Daniel Borodin","url":"https://kippleclean.app/about","jobTitle":"Developer of Kipple","sameAs":["https://x.com/danielborodin_"]},"publisher":{"@type":"Organization","@id":"https://kippleclean.app/#org","name":"Kipple","url":"https://kippleclean.app/","logo":{"@type":"ImageObject","url":"https://kippleclean.app/icon-512.png"}},"image":"https://kippleclean.app/assets/guides/og/how-much-free-space-should-a-mac-have.jpg","mainEntityOfPage":"https://kippleclean.app/guides/how-much-free-space-should-a-mac-have","articleSection":"System Data and storage","inLanguage":"en"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kipple","item":"https://kippleclean.app/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://kippleclean.app/guides/"},{"@type":"ListItem","position":3,"name":"How much free space should a Mac have?","item":"https://kippleclean.app/guides/how-much-free-space-should-a-mac-have"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does purgeable space count as free?","acceptedAnswer":{"@type":"Answer","text":"Only in part. An update or a copy in Finder can make macOS clear some of it, but it doesn't always work at that moment. So count what Disk Utility calls Free, and see the purgeable part as a reserve."}},{"@type":"Question","name":"How much free space does an external disk need?","acceptedAnswer":{"@type":"Answer","text":"It depends on what's on it. A Time Machine disk is meant to fill up: when it's full, macOS deletes the oldest backups. On a disk that only holds files, leave enough for the biggest one you still want to copy. macOS updates and memory don't use that disk, so the 50 GB don't apply."}},{"@type":"Question","name":"Is it bad to have hundreds of gigabytes free?","acceptedAnswer":{"@type":"Answer","text":"No, but it doesn't make your Mac faster either. Free space helps up to the point where nothing has to wait for room. After that it's only a reserve for later."}}]}</script>
   <script src="/count.js" defer></script>
@@ -54,7 +54,7 @@
   <header class="ghead">
     <p class="gcrumb"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> <a href="/guides/#storage">System Data and storage</a></p>
     <h1>How much <span class="ac">free space</span> should a Mac have?</h1>
-    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-25">December 25, 2026</time></p>
+    <p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Updated <time datetime="2026-12-29">December 29, 2026</time></p>
   </header>
 
   <div class="gcols">
@@ -105,7 +105,7 @@
 
 <h2 id="faster">Will my Mac be faster with more free space?</h2>
 <p>Only if it's nearly full now. Apple names <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">too little free space</a> as one reason for a slow Mac. A full disk leaves no room for memory that doesn't fit, and it also makes writing slower: the SSD uses <a href="https://eclecticlight.co/2025/03/17/why-ssds-slow-down-and-how-to-avoid-it/">part of its empty space as a fast buffer</a> for big files.</p>
-<p>Going from 50 to 200 GB is different. We found no test in which that made a Mac noticeably quicker. If yours is slow with 50 GB free, look at <b>Memory</b> in Activity Monitor instead.</p>
+<p>Going from 50 to 200 GB is different. We found no test of it, so <a href="/guides/does-freeing-up-space-make-a-mac-faster">we timed a Mac ourselves</a>: with 3 GB free it was as quick as with 100, and only at 2 GB did saving and searching take twice as long. If yours is slow with 50 GB free, look at <b>Memory</b> in Activity Monitor instead.</p>
 
 <h2 id="percent">Where does the 10 or 20 percent rule come from?</h2>
 <p>From other computers, mostly. Two places where it was right:</p>

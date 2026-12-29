@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 2,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "answer": "Mostly yes. Nearly everything in ~/Library/Caches is a copy that apps make again, so with an app closed you can move its cache to the Trash. Go folder by folder, never all at once. A few folders hold more than a cache: unsaved InDesign work, progress in some old games, edit history in programming apps. Leave those, and what starts with com.apple.",
   "facts": [
     ["Where it is", "<code>~/Library/Caches</code>, in your home folder"],
@@ -23,7 +23,7 @@
     { "q": "How often should I clear caches?", "a": "Only when there's a reason: one of them has grown to many gigabytes, or an app misbehaves and its maker suggests it. On a schedule you delete files your apps are about to make again." }
   ],
   "related": ["what-can-i-delete-from-mac-library-folder", "can-i-delete-application-support-folder", "is-it-safe-to-delete-containers-folder-mac", "clear-npm-pip-gradle-caches-mac"],
-  "checked": "On December 24, 2026, folders and what they hold were checked in documentation from Apple, JetBrains, Google, Unity, Poetry, Playwright, Cypress and rclone. We could read Adobe's help only as quoted in search results. Its page on recovery spells the InDesign path slightly differently from its own list of file locations. Ours follows the list, and Adobe's community agrees with it. Apple publishes no list of what Time Machine skips: that, like Deno's folder and what macOS cleans up by itself, comes from the articles we link to. Sizes and the Xcode test come from a test Mac with macOS 15.8.3 (Xcode 16.4). We didn't delete the exceptions to see what breaks.",
+  "checked": "On December 24, 2026, folders and what they hold were checked in documentation from Apple, JetBrains, Google, Unity, Poetry, Playwright, Cypress and rclone. We could read Adobe's help only as quoted in search results. Its page on recovery spells the InDesign path slightly differently from its own list of file locations. Ours follows the list, and Adobe's community agrees with it. Apple publishes no list of what Time Machine skips: that, like Deno's folder and what macOS cleans up by itself, comes from the articles we link to. Sizes and the Xcode test come from a test Mac with macOS 15.8.3 (Xcode 16.4). We didn't delete the exceptions to see what breaks. The start times of seven apps come from a test Mac with macOS 26.7.3, measured on December 28, 2026.",
   "cta": { "h": "See which apps keep the biggest caches", "p": "Open Kipple and your app caches are listed by size, next to everything else that fills your disk. Apple's own are left out. Looking is free." }
 }
 -->
@@ -91,7 +91,7 @@
 <p>If you emptied the Trash and the number in Settings hasn't moved, <a href="/guides/mac-storage-still-full-after-deleting-files">something else is holding on to the space</a>.</p>
 
 <h2>Does clearing caches make a Mac faster?</h2>
-<p>No, it makes apps slower for a while. A cache is there to save an app from downloading or working something out twice. Apple's guide for developers says an app <a href="https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html">doesn't need its cache to work, only to work faster</a>. Take it away, and the next start or the next page takes longer until it's rebuilt.</p>
+<p>No. A cache is there to save an app from downloading or working something out twice. Apple's guide for developers says an app <a href="https://developer.apple.com/library/archive/documentation/FileManagement/Conceptual/FileSystemProgrammingGuide/FileSystemOverview/FileSystemOverview.html">doesn't need its cache to work, only to work faster</a>. Take it away, and the app has to build it again. For seven Apple apps that was <a href="/guides/does-freeing-up-space-make-a-mac-faster#caches">too little to measure</a>: they opened in 22.6 seconds without their caches and in 23.2 with them. Where a cache holds gigabytes, or pages you visit often, the first time can take longer.</p>
 <p>There are two exceptions. A disk that's <a href="/guides/how-much-free-space-should-a-mac-have#faster">almost full</a> does slow a Mac down: it's the <a href="https://support.apple.com/guide/mac-help/if-your-mac-runs-slowly-mchlp1731/mac">first cause on Apple's list</a>, and any space you free helps, from caches or elsewhere. And a damaged cache can make one app stall or show old content. Clearing that app's cache is a fair thing to try. Neither is a reason to clean every week, and <a href="/guides/do-you-need-a-mac-cleaner">most Macs don't need a cleaner app</a>. If you still want one, <a href="/guides/cleanmymac-alternatives#test">look at what it ticks by itself</a> before you press the button.</p>
 
 <h2>Does a restart or safe mode clear caches?</h2>

@@ -134,5 +134,6 @@
   {"id": "F19", "slug": "can-siri-organize-files-mac", "cluster": "organize", "pillar": false, "batch": 22, "question": "Can Siri organize the files on my Mac?"},
   {"id": "F20", "slug": "find-files-not-opened-mac", "cluster": "organize", "pillar": false, "batch": 22, "question": "How do I find files I haven't opened in a long time on my Mac?"},
   {"id": "A28", "slug": "does-mac-have-disk-cleanup", "cluster": "storage", "pillar": false, "batch": 23, "question": "Does a Mac have a Disk Cleanup like Windows?"},
-  {"id": "A29", "slug": "how-to-check-storage-on-mac", "cluster": "storage", "pillar": false, "batch": 23, "question": "How do I check the storage on my Mac?"}
+  {"id": "A29", "slug": "how-to-check-storage-on-mac", "cluster": "storage", "pillar": false, "batch": 23, "question": "How do I check the storage on my Mac?"},
+  {"id": "A30", "slug": "does-freeing-up-space-make-a-mac-faster", "cluster": "storage", "pillar": false, "batch": 23, "question": "Does freeing up space make a Mac faster?"}
 ]
