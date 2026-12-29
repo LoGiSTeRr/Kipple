@@ -22,7 +22,7 @@
     { "q": "A folder is missing since the update. Could it be in there?", "a": "Yes, if it was at the top level of your disk, next to Applications and Users. macOS no longer lets anyone keep things there. Someone found <a href=\"https://appleinsider.com/articles/20/01/19/what-macos-catalinas-relocated-items-are-and-how-to-delete-them\">their whole developer folder</a> in Relocated Items. Drag yours to your home folder. If it was in Documents or on the desktop, look in iCloud Drive instead." }
   ],
   "related": ["other-users-and-shared-mac-storage", "cant-empty-trash-mac", "what-is-this-folder-on-my-mac", "macos-27-system-data-huge"],
-  "checked": "On December 29, 2026, we read Apple's page about this folder and the reports of AppleInsider, MacRumors and Six Colors. The night before, we looked into the folder on a test Mac with macOS 15.8.3 and dragged it to the Trash. Finder asked for an administrator's password, which we don't have on that Mac. So what comes after it, and the case of a Trash that won't empty, is from the reports.",
+  "checked": "On December 29, 2026, we read Apple's page about this folder and the reports of AppleInsider, MacRumors and Six Colors. We also looked into the folder on two test Macs, with macOS 15.8.3 and 26.7.3, and dragged it to the Trash. Finder asked for an administrator's password both times, which we don't have there. So what comes after it, and the case of a Trash that won't empty, is from the reports.",
   "cta": { "h": "It's rarely this folder", "p": "If your disk is full, something much bigger is behind it. Kipple shows what fills your Mac and says in plain words what each thing is and whether it can go. Looking is free." }
 }
 -->
@@ -36,7 +36,7 @@
 <tr><th>Folders of old programs or drivers</th><td>Parts of software that the new macOS doesn't run</td><td><span class="v v-care">Your call</span> Fine to delete if all your apps still work</td></tr>
 </tbody>
 </table></div>
-<p>Often there's also a PDF from Apple in it that explains the folder. On our test Mac there was none, and no shortcut on the desktop either.</p>
+<p>Often there's also a PDF from Apple in it that explains the folder. On our two test Macs there was none, and no shortcut on the desktop either.</p>
 
 <h2 id="look">How do you check it?</h2>
 <ol>
@@ -54,7 +54,7 @@
 <li>Empty the Trash.</li>
 <li>If there's still a shortcut on your desktop, throw that away as well.</li>
 </ol>
-<p>On our test Mac with macOS 15.8.3, Finder did ask: it wants the name and password of an administrator before it moves the folder. If your account isn't one, somebody who has one must do it, or you leave the folder where it is.</p>
+<p>On our test Macs with macOS 15 and 26, Finder did ask: it wants the name and password of an administrator before it moves the folder. If your account isn't one, somebody who has one must do it, or you leave the folder where it is.</p>
 <figure><img src="/assets/guides/relocated-items-password.webp" alt="The Relocated Items folder open in Finder with one folder inside, Configuration. In front of it, Finder says it wants to move Relocated Items to the Trash and asks for a name and password" width="1076" height="509" loading="lazy"><figcaption>macOS 15. The only thing in it was a folder with old settings.</figcaption></figure>
 
 <h2 id="wont">The Trash won't empty. What now?</h2>
@@ -65,4 +65,4 @@
 <p>If something else is stuck in your Trash, here are <a href="/guides/cant-empty-trash-mac">the other reasons why it won't empty</a>.</p>
 
 <h2 id="space">Will this free up space?</h2>
-<p>Almost never. On our test Mac it was half a megabyte: seven settings files for logging in to other computers, all in <code>Configuration › private › etc</code>. The most anyone measured without own files in it was <a href="https://appleinsider.com/articles/20/01/19/what-macos-catalinas-relocated-items-are-and-how-to-delete-them">1.07 GB, on a Mac mini in January 2020</a>. If an update has filled your disk, look at <a href="/guides/macos-27-system-data-huge">what macOS 27 leaves behind</a> instead. And if it's the folder around it that is big, see <a href="/guides/other-users-and-shared-mac-storage">what apps put in Users › Shared</a>.</p>
+<p>Almost never. On our test Macs it was half a megabyte with macOS 15 and 0.7 MB with macOS 26: seven or eight settings files for logging in to other computers, all in <code>Configuration › private › etc</code>. The most anyone measured without own files in it was <a href="https://appleinsider.com/articles/20/01/19/what-macos-catalinas-relocated-items-are-and-how-to-delete-them">1.07 GB, on a Mac mini in January 2020</a>. If an update has filled your disk, look at <a href="/guides/macos-27-system-data-huge">what macOS 27 leaves behind</a> instead. And if it's the folder around it that is big, see <a href="/guides/other-users-and-shared-mac-storage">what apps put in Users › Shared</a>.</p>

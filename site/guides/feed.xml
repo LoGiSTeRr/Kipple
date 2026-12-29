@@ -26,7 +26,7 @@
     <link>https://kippleclean.app/guides/appcleaner-vs-pearcleaner</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/appcleaner-vs-pearcleaner</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Pearcleaner finds more, but take AppCleaner. In a test by Nektony, which sells a rival, Pearcleaner found clearly more for one of four apps, and for another it also listed files that belonged elsewhere. Its maker stopped working on it at the end of 2025, and users report lost settings and documents. AppCleaner was updated for macOS 27 in September 2026. Both are free. For a small app, dragging it to the Trash is enough.</description>
+    <description>Take AppCleaner. We tried both with 12 popular apps on a test Mac. AppCleaner removed nearly all they had left, 2.4 GB except for 4 MB, and nothing that wasn't theirs. Pearcleaner found slightly more, but its lists also held our own folders in Documents and a settings folder that many apps share. Its maker stopped working on it at the end of 2025. Both are free. For a small app, dragging it to the Trash is enough.</description>
   </item>
   <item>
     <title>What's the best AI file renamer for Mac?</title>
@@ -48,6 +48,13 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-beginners</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Start with System Settings › General › Storage. It's free, and for many people it's enough. If you want an app, take one that says what each thing is and puts files back with a button. Kipple does both for $27 once. We make it, and it's new. Of the well-known ones, MacCleaner Pro is the most forgiving: it uses the Trash too. Mole explains folders for $19 once, but set it to use the Trash first. MacKeeper has people in its chat.</description>
+  </item>
+  <item>
+    <title>Can brew uninstall --zap delete your own files?</title>
+    <link>https://kippleclean.app/guides/brew-uninstall-zap-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/brew-uninstall-zap-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Yes, for some apps. With --zap, Homebrew also removes everything on a list that volunteers keep for each app. For 96 of its 7,980 Mac apps, that list names something in your Documents, Desktop, Music, Movies or Pictures folder. The best known is Zoom: the folder with your recordings goes too. The dry run doesn't warn you. It all lands in the Trash, so you can get it back until you empty that. Without --zap, your files stay.</description>
   </item>
   <item>
     <title>BuhoCleaner or CleanMyMac: which one is better?</title>
@@ -218,6 +225,13 @@
     <description>Yes, if yours is up to date. We found no report of malware, and Apple has notarized BuhoCleaner, says its maker Dr.Buho. But version 1.15.2 had a hole that let another program on the Mac take full control. It was fixed in January 2026, so update or remove an old copy. For caches and old apps it looks like a fair choice, at $25.99 once. Read each list first, because its help doesn't say whether deleted files go to the Trash. We make a rival.</description>
   </item>
   <item>
+    <title>Is Cleaner One Pro safe, after what happened in 2018?</title>
+    <link>https://kippleclean.app/guides/is-cleaner-one-pro-safe-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/is-cleaner-one-pro-safe-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Probably yes, today. We found no report of malware or of a security hole in the Mac version. But Cleaner One Pro is the former Dr. Cleaner Pro, which Apple removed from its store in 2018 because it sent browser history to its maker, Trend Micro. The company says it took that out and deleted the data. Today a paid copy sends your email address and your Mac's name, and one tool sends a list of your apps. We make a rival.</description>
+  </item>
+  <item>
     <title>Is PureMac safe to use on a Mac?</title>
     <link>https://kippleclean.app/guides/is-puremac-safe</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/is-puremac-safe</guid>
@@ -272,20 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/virtual-machine-taking-up-space-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Clean up inside Windows, delete old snapshots, shut Windows down, then use the app's own button: Reclaim in Parallels, Clean Up Virtual Machine in VMware Fusion, Reclaim Space in UTM. Deleting files in Windows isn't enough, because the file on your Mac keeps its size. Don't need the machine anymore? Start it once more, copy out what's yours, and remove it in the app. If you only delete the app, the big file stays.</description>
-  </item>
-  <item>
-    <title>What's the best AI Mac cleaner?</title>
-    <link>https://kippleclean.app/guides/best-ai-mac-cleaner</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/best-ai-mac-cleaner</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>It depends on what the AI should do. To find out what a strange file is without sending anything anywhere: CleanMyMac, whose Smart Insights runs on your Mac. To clean and sort by chatting: Sparkle, which reads your files in the cloud. To explain big folders no cleaner has a name for: Kipple, which we make. It sends folder names and sizes to Claude, never what's in your files. For caches alone, you don't need AI.</description>
-  </item>
-  <item>
-    <title>What's the best app to organize files on a Mac?</title>
-    <link>https://kippleclean.app/guides/best-app-to-organize-files-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/best-app-to-organize-files-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>It depends on the pile. For regular files that follow a pattern, Hazel. For an archive of papers you search for years, EagleFiler or DEVONthink. For design files, Eagle. For research papers, Zotero, which is free. Kipple, which we make, is the right one for a heap of downloads, scans and invoices with names that say nothing: it reads each file on your Mac, suggests a clear name and folder, and has an Undo, for $27 once. And for a few folders, Finder is enough.</description>
   </item>
 </channel>
 </rss>

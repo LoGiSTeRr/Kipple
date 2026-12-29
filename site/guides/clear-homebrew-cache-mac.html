@@ -96,7 +96,7 @@
 <p>So if you need gigabytes, look for big programs you no longer use:</p>
 <pre><code>du -sh "$(brew --cellar)"/* | sort -rh | head -15</code></pre>
 <p>Before you remove one, ask what needs it: <code>brew uses <span class="opt">--installed</span> llvm@18</code>. If nothing comes back and you don't use it yourself, <code>brew uninstall llvm@18</code> gives you the space.</p>
-<p>Apps you installed with <code>brew install <span class="opt">--cask</span></code> aren't in that folder. They sit in Applications, like any other app. <a href="/guides/which-apps-can-i-delete-on-mac">How to tell which apps can go</a> is the same question with or without Homebrew.</p>
+<p>Apps you installed with <code>brew install <span class="opt">--cask</span></code> aren't in that folder. They sit in Applications, like any other app. <a href="/guides/which-apps-can-i-delete-on-mac">How to tell which apps can go</a> is the same question with or without Homebrew. Careful with one option when you remove them: <a href="/guides/brew-uninstall-zap-mac"><code><span class="opt">--zap</span></code> can take a folder in Documents along</a>, such as Zoom's recordings.</p>
 
 <h2 id="keep">What else does the command remove?</h2>
 <p>Three things people don't expect:</p>

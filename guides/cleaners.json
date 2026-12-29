@@ -46,7 +46,7 @@
     "free": "part", "freeText": "Junk, duplicates, removing apps",
     "goes": "unsaid", "goesText": "It can empty the Trash too",
     "version": "2.11.194", "date": "2026-06-19", "macos": "Its page names 10.12 to 13", "from": "10.12" },
-  { "id": "cleaner-one", "name": "Cleaner One Pro", "by": "Trend Micro", "group": "all", "url": "https://cleanerone.trendmicro.com/cleaner-one-pro-for-mac/", "guide": "best-free-mac-cleaner", "open": "closed",
+  { "id": "cleaner-one", "name": "Cleaner One Pro", "by": "Trend Micro", "group": "all", "url": "https://cleanerone.trendmicro.com/cleaner-one-pro-for-mac/", "guide": "is-cleaner-one-pro-safe-mac", "open": "closed",
     "price": "Free, or from $19.99 a year", "priceUrl": "https://apps.apple.com/us/app/id1133028347", "three": 59.97,
     "free": "part", "freeText": "Junk, big files, a disk map. Not duplicates or removing apps",
     "goes": "unsaid", "goesText": "For duplicates, you choose. For the rest, its store page doesn't say", "goesUrl": "https://apps.apple.com/us/app/id1133028347",

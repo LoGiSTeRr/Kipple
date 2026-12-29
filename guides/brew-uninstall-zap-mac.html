@@ -1,0 +1,109 @@
+<!--
+{
+  "title": "brew uninstall --zap: Can It Delete Your Own Files?",
+  "h1": "Can brew uninstall --zap <span class=\"ac\">delete your own files?</span>",
+  "description": "Yes, for some apps. For 96 of Homebrew's 7,980 Mac apps, zap also takes something from Documents, Music or Desktop. See the list before you run it.",
+  "cluster": "developer",
+  "pillar": false,
+  "order": 10,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Yes, for some apps. With <code>--zap</code>, Homebrew also removes everything on a list that volunteers keep for each app. For 96 of its 7,980 Mac apps, that list names something in your Documents, Desktop, Music, Movies or Pictures folder. The best known is Zoom: the folder with your recordings goes too. The dry run doesn't warn you. It all lands in the Trash, so you can get it back until you empty that. Without <code>--zap</code>, your files stay.",
+  "facts": [
+    ["Without --zap", "The app goes. Your files and its settings stay"],
+    ["With --zap", "Everything on the app's list goes too"],
+    ["Where to", "The Trash, until you empty it"],
+    ["The dry run", "Names only the app, not your folders"]
+  ],
+  "card": "Zoom's recordings, Tableau's workbooks, Ableton's library: what zap takes from your own folders, why the dry run doesn't warn you, and one line that does.",
+  "faq": [
+    { "q": "What's the difference between brew uninstall and brew zap?", "a": "There's no command called <code>brew zap</code> any more. It's an option: <code>brew uninstall --zap</code>. Plain <code>brew uninstall</code> removes the app. With <code>--zap</code> its settings, caches and everything else on the app's list go as well." },
+    { "q": "Does --zap work for command line tools?", "a": "No. It's only for casks, which is Homebrew's word for Mac apps. Tools such as ffmpeg or node are formulae, and <code>brew uninstall ffmpeg</code> removes them. Their settings in your home folder stay." },
+    { "q": "Can I use --zap when the app is already gone?", "a": "Yes, with <code>--force</code>: <code>brew uninstall --zap --force zoom</code>. Homebrew then works through the list without the app. That's handy for leftovers, and it takes your folders in the same way, so look at the list first." }
+  ],
+  "related": ["clear-homebrew-cache-mac", "find-leftovers-of-deleted-mac-apps", "appcleaner-vs-pearcleaner", "what-can-developers-delete-on-mac"],
+  "checked": "On December 29, 2026, we downloaded Homebrew's public data for all 7,980 casks and counted every place in Documents, Desktop, Music, Movies and Pictures that a zap list names. On a rented test Mac with macOS 26.7.3, we removed eleven apps with zap, and Zoom with a file of ours in its folder. What the dry run says, and how things get into the Trash, we read in the code of Homebrew 7.0.23. What's in each app's folder comes from its maker's pages. For Zoom, a help page of the University of Oregon. We didn't install the other apps in the table.",
+  "cta": { "h": "Removing apps to get space back?", "p": "Kipple shows what's big on your Mac and says what each thing is. It isn't an uninstaller, and it leaves Documents, Music and Movies to you. Looking is free." }
+}
+-->
+<h2 id="what">What does --zap remove?</h2>
+<p>Everything on the app's own list. Homebrew's manual says <a href="https://docs.brew.sh/Manpage">all files associated with the app</a>, and that's decided by people: volunteers write down for each app where it keeps its things.</p>
+<p>On a test Mac, we installed Zoom with Homebrew, put a file of our own into its folder in Documents, and removed the app with <code>--zap</code>. The folder was gone too. Side by side, from Homebrew's list for Zoom:</p>
+<div class="gtable"><table>
+<caption>The plain command <a href="https://github.com/Homebrew/homebrew-cask/blob/main/Casks/z/zoom.rb">doesn't touch your home folder at all</a>.</caption>
+<thead><tr><th>What</th><th><code>brew uninstall zoom</code></th><th><code>brew uninstall --zap zoom</code></th></tr></thead>
+<tbody>
+<tr><th>The app</th><td>Gone</td><td>Gone</td></tr>
+<tr><th>Its settings, caches and logs in Library</th><td>Stay</td><td>To the Trash</td></tr>
+<tr><th><code>Documents/Zoom</code> with your recordings</th><td>Stays</td><td><b>To the Trash</b></td></tr>
+</tbody>
+</table></div>
+<p>Homebrew's own rules say that a list <a href="https://docs.brew.sh/Cask-Cookbook#stanza-zap">shouldn't include files you made yourself</a>. But a folder in Documents that an app creates is a borderline case, and not every volunteer decides it the same way.</p>
+
+<h2 id="which">Which apps take a folder of yours with them?</h2>
+<p>Zoom is the one most people have. These are on the list too, and all of them can hold work of yours:</p>
+<div class="gtable"><table>
+<caption>From Homebrew's list of all 7,980 apps, December 29, 2026</caption>
+<thead><tr><th>App</th><th>Folder that goes with --zap</th><th>What's in it</th></tr></thead>
+<tbody>
+<tr><th>Zoom</th><td><code>Documents/Zoom</code>, <code>Desktop/Zoom</code></td><td><a href="https://service.uoregon.edu/TDClient/2030/Portal/KB/ArticleDet?ID=101835">Recordings you saved on this Mac</a></td></tr>
+<tr><th>Tableau Desktop</th><td><code>Documents/My Tableau Repository</code></td><td><a href="https://help.tableau.com/current/pro/desktop/en-us/environ_filesandfolders.htm">Workbooks and data sources</a></td></tr>
+<tr><th>Ableton Live</th><td><code>Music/Ableton</code></td><td><a href="https://help.ableton.com/hc/en-us/articles/209774665-The-Live-Browser">Your User Library</a>: presets, grooves and samples you saved</td></tr>
+<tr><th>Max</th><td><code>Documents/Max 9</code></td><td><a href="https://docs.cycling74.com/userguide/search_path">Your library, snapshots and packages</a></td></tr>
+<tr><th>Mixxx</th><td><code>Music/Mixxx</code></td><td><a href="https://manual.mixxx.org/2.4/en/chapters/djing_with_mixxx">Recordings of your mixes</a></td></tr>
+<tr><th>Engine DJ</th><td><code>Music/Engine Library</code></td><td><a href="https://support.enginedj.com/en/support/solutions/articles/69000815206">Everything it knows about your tracks</a></td></tr>
+<tr><th>FxFactory</th><td><code>Movies/Motion Templates</code></td><td><a href="https://support.apple.com/guide/final-cut-pro/ver37e11fb98/mac">Titles and effects for Final Cut Pro</a>, also those from other makers</td></tr>
+<tr><th>Actual</th><td><code>Documents/Actual</code></td><td><a href="https://actualbudget.org/docs/migration">Your budgets</a>, in older versions</td></tr>
+<tr><th>OpenTTD, RetroArch</th><td>A folder with the name of the game in Documents</td><td>Settings and saved games</td></tr>
+<tr><th>Reunion, Papers</th><td><code>Documents/Reunion Files</code>, <code>Documents/Papers Library</code></td><td>By its name, your family trees and your papers</td></tr>
+</tbody>
+</table></div>
+<p>We went through the lists of all 7,980 apps. 141 name a place in Documents, Desktop, Music, Movies or Pictures:</p>
+<ul>
+<li><b>96 take what's inside.</b> In 81 cases that's a whole folder, in the others single files such as a log.</li>
+<li><b>45 only take a folder that's empty.</b> Bruno, a tool for developers, is one of them. If you have files in there, they stay.</li>
+</ul>
+<h3 id="all">The other apps that take a whole folder</h3>
+<p>Not every folder here is precious. Some hold only examples or logs. But if you've used one of these apps, look before you zap:</p>
+<ul>
+<li><b>In Documents:</b> Angband, BBackupp, cardPresso, ChordPotion, Cinebench, Cisdem PDF Converter OCR, Concept2 Utility, Connect Fonts, Cork, DJUCED, EMEETLINK, EV3 Classroom, Google Web Designer, HyperConnect, IK Product Manager, JRiver Media Center, Jump Desktop, Keyman, LehrerOffice, lemonlime, LiClipse, Linphone, LoginputMac, LTspice, NoMachine, NoSQLBooster for MongoDB, OpenBCI, PHD2, PrivadoVPN, QGroundControl, Raze, ReactStudio, Receipts, Rocks'n'Diamonds, ScummVM, Shutter Encoder, Tableau Prep, Touch Portal, TouchOSC, VOICEPEAK and WireframeSketcher.</li>
+<li><b>In Music:</b> Captain Plugins Epic, Doppler, Doughnut, OpenBoard, SoundSiphon and Submariner.</li>
+<li><b>In Movies or Pictures:</b> 4K Stogram, Capto, Cisdem Data Recovery, MakeMKV, OpenBoard and UniConverter.</li>
+<li><b>On the Desktop:</b> FriTax, IBKR Desktop, Luniistore and Prosys OPC UA Browser.</li>
+</ul>
+<p><b>One app does it even without --zap:</b> Final Fantasy XIV. Its folder in <code>Documents/My Games</code> is on the list <a href="https://formulae.brew.sh/cask/final-fantasy-xiv-online">for the plain command</a>. It was the only one we found.</p>
+<p>Lists change, and yours may differ from ours by the time you read this. So look at the one for your app.</p>
+
+<h2 id="look">How do I see the list before I run it?</h2>
+<p>Not with the dry run. <code>brew uninstall --zap -n zoom</code> sounds like the right command, but in Homebrew 7 <a href="https://github.com/Homebrew/brew/blob/main/Library/Homebrew/cask/installer/removal.rb">it only answers "Would uninstall Cask zoom"</a>. It says nothing about your folders.</p>
+<p>This line does. It works on any Mac, and removes nothing. Put your app's name in place of <code>zoom</code>:</p>
+<pre><code>curl -s https://formulae.brew.sh/api/cask/zoom.json | grep -oE '"~/(Documents|Desktop|Music|Movies|Pictures)[^"]*"'</code></pre>
+<p>It asks Homebrew's website for the list, and shows only the places in your own folders. For Zoom, it answers <code>"~/Desktop/Zoom"</code> and <code>"~/Documents/Zoom"</code>.</p>
+<p>No answer means that none of these five folders is on the list. It can also mean that the name is wrong, so check it with <code>brew list --cask</code>.</p>
+<p>Want to see all of it? Open the app's page on <a href="https://formulae.brew.sh/cask/">formulae.brew.sh</a> and click the link next to <b>Cask code</b>. Near the end, everything under <code>zap trash:</code> goes, with what's in it. Folders under <code>rmdir:</code> go only if they're empty.</p>
+<p>Most of the lines start with <code>~/Library</code>. That's the app's settings, caches and data. It can matter too: the chats and notes of some apps exist only there. Here are <a href="/guides/can-i-delete-application-support-folder">the folders where that happens most</a>.</p>
+
+<h2 id="safe">How do I remove an app completely, without that risk?</h2>
+<ol>
+<li><b>Move your folder first.</b> Put <code>Documents/Zoom</code> somewhere else, for example into <code>Movies</code>, or give it another name. The list only knows the original place.</li>
+<li><b>Then run it with --zap.</b> You get the clean removal, and your files aren't where it looks.</li>
+</ol>
+<p>Or leave out <code>--zap</code>. For most apps, what stays behind is small: <a href="/guides/find-leftovers-of-deleted-mac-apps#how-much">of 13 apps we deleted</a>, five left nearly all of it. You can take care of one big folder by hand.</p>
+
+<h2 id="back">I already ran it. Can I get my files back?</h2>
+<p>Yes, as long as you haven't emptied the Trash. For all 96 apps, the list sends your folders there, and deletes none of them at once.</p>
+<ol>
+<li><b>Don't empty the Trash,</b> and don't run a cleaner now. Most of them offer to empty it.</li>
+<li><b>Open the Trash</b> in the Dock and look for the folder by its own name, such as "Zoom". If you'd deleted one with that name before, the newer one may have a time added.</li>
+<li><b>Right-click it and choose Put Back.</b> Homebrew uses macOS's own way of moving things to the Trash, so Finder should know where the folder was. If you don't see <b>Put Back</b>, drag it to where it belongs.</li>
+</ol>
+<p>Is the Trash empty already? Then you need a backup, <a href="https://support.apple.com/guide/mac-help/restore-files-mh11422/mac">for example from Time Machine</a>. And check Zoom's website: <a href="https://support.zoom.com/hc/en/article?id=zm_kb&amp;sysparm_article=KB0067567">recordings you saved to the cloud</a> aren't on your Mac, so zap can't reach them.</p>
+
+<h2 id="hidden">Does anything else run --zap for me?</h2>
+<p>Yes, and there you may not notice:</p>
+<ul>
+<li><b>Pearcleaner.</b> When you uninstall an app in its Homebrew section, <a href="https://github.com/alienator88/Pearcleaner/blob/main/Pearcleaner/Logic/Brew/HomebrewUninstaller.swift">it always adds <code>--zap</code></a>. In its normal window it only does so if you've turned on the Homebrew setting.</li>
+<li><b>nix-darwin.</b> With <a href="https://github.com/nix-darwin/nix-darwin/blob/master/modules/homebrew.nix"><code>homebrew.onActivation.cleanup = "zap"</code></a>, every app you take out of your configuration is zapped. <code>"uninstall"</code> is the milder choice.</li>
+<li><b>A Brewfile.</b> <a href="https://docs.brew.sh/Manpage"><code>brew bundle cleanup --zap</code></a> does the same for every app that isn't in the file. It asks first, unless you add <code>--force</code>.</li>
+</ul>
+<p>Mole, a free cleaner for Terminal, goes the other way. It removes Homebrew's apps <a href="https://github.com/tw93/Mole/blob/V1.77.0/lib/uninstall/batch.sh">without <code>--zap</code> on purpose</a>, because the list can reach things you didn't choose.</p>
