@@ -225,6 +225,13 @@
     <description>Choose Apple menu › System Settings › General › Storage. The bar at the top shows how much is used and how much is free, and the rows below it show what takes the space. The first time, give it a few minutes to count. If you only want the number, choose View › Show Status Bar in Finder: from then on every window shows it at the bottom. For the exact free space, open Disk Utility.</description>
   </item>
   <item>
+    <title>How do I uninstall an app on a Mac, so that nothing stays?</title>
+    <link>https://kippleclean.app/guides/how-to-uninstall-apps-on-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/how-to-uninstall-apps-on-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Quit the app, then look for its own uninstaller, next to it in Applications or in its menus. If there's none, drag the app to the Trash and empty it. For small apps that's all. Big ones leave their data behind: in our test, 13 deleted apps left 4 GB. The free app AppCleaner takes that part along. Many pages still tell you to use Launchpad. It's gone since macOS 26.</description>
+  </item>
+  <item>
     <title>Is BuhoCleaner safe, and is it any good?</title>
     <link>https://kippleclean.app/guides/is-buhocleaner-safe</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/is-buhocleaner-safe</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/outlook-office-taking-up-space-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Because Outlook keeps your mail on the Mac too, in a folder called UBF8T346G9.Office. Since the switch to the new Outlook, it can be there twice. Mail that's on the server can go from the Mac and comes back. Folders under On My Computer and mail from old POP accounts may exist nowhere else, so check those first. Then let Outlook keep fewer days, or set it up fresh. Word and Excel are big too, but don't grow like this.</description>
-  </item>
-  <item>
-    <title>Is Spotlight's index filling up my Mac?</title>
-    <link>https://kippleclean.app/guides/spotlight-index-size-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/spotlight-index-size-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Usually not. On our test Mac, Spotlight's main index took 1.58 GB for a disk with 295 GB on it. When Spotlight does fill a Mac, it's mostly a second index that has run away: CoreSpotlight, in the Metadata folder of your Library. People have found 96 GB, 150 GB and even 580 GB there. You can measure that one in Finder. You rebuild the main index in System Settings, not by deleting its folder.</description>
   </item>
 </channel>
 </rss>
