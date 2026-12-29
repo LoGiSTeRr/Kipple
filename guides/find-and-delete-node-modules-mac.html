@@ -7,10 +7,10 @@
   "pillar": false,
   "order": 7,
   "published": "2026-12-25",
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "answer": "Search the folder your projects are in, not the whole Mac. <code>find ~/Projects -name node_modules -type d -prune -exec du -sh {} +</code> lists each one with its size and deletes nothing. Then move the ones from projects you're done with to the Trash. <code>npm ci</code> brings one back, as long as the project still has its lockfile. Leave the ones inside apps and in <code>.vscode</code>: those programs need them.",
   "facts": [
-    ["What's in it", "Copies of packages. None of your own code"],
+    ["What's in it", "Copies of packages. None of your own code, unless you changed a package by hand"],
     ["How big", "481 MB in a brand-new Next.js project"],
     ["Comes back?", "Yes, with <code>npm ci</code> and the lockfile"],
     ["Leave", "Those inside apps, <code>.vscode</code> and npm itself"]
@@ -48,7 +48,7 @@
 <tr><th><code>~/.npm/_npx/…</code></th><td>What <code>npx</code> fetched. A few megabytes</td><td>Nothing bad. It's fetched again</td></tr>
 </tbody>
 </table></div>
-<p>If a line in your list starts with <code>/Applications</code>, <code>/opt</code> or <code>/usr</code>, or has a hidden folder like <code>.vscode</code> or <code>.nvm</code> in it, skip it.</p>
+<p>If a line in your list has <code>.app/</code> in it, starts with <code>/Applications</code>, <code>/opt</code> or <code>/usr</code>, or has a hidden folder like <code>.vscode</code> or <code>.nvm</code> in it, skip it. Skip it too if the folder around it isn't a project of yours.</p>
 
 <h2 id="before">What can I lose?</h2>
 <p>Normally only time: the packages are downloaded again. Before you delete one, look for these four things. Each takes a few seconds.</p>

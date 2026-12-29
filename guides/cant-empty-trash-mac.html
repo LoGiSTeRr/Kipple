@@ -7,10 +7,10 @@
   "pillar": false,
   "order": 11,
   "published": "2026-12-25",
-  "updated": "2026-12-25",
-  "answer": "Restart, and empty the Trash before you open anything. If one item stays, Control-click it and choose Delete Immediately, so you see which one it is and what macOS says about it. In our tests on macOS 26 and 27, locked files, open files and running apps all emptied fine. What did block the Trash was a folder nested too deep. Other causes people run into are iCloud Drive and a damaged external disk.",
+  "updated": "2026-12-29",
+  "answer": "Restart, and empty the Trash before you open anything. Is less than about 1 GB free? Then copy your files first, because a full Mac may not start again. If one item stays, Control-click it and choose Delete Immediately, so you see which one it is and what macOS says about it. In our tests on macOS 26 and 27, locked files, open files and running apps all emptied fine. What did block the Trash was a folder nested too deep.",
   "facts": [
-    ["Try first", "Restart, then empty it before you open an app"],
+    ["Try first", "Restart, then empty it before you open an app. Disk nearly full? Copy your files first"],
     ["Find the one that blocks", "Control-click it, <b>Delete Immediately</b>"],
     ["It comes back", "It's <a href=\"#back\">an iCloud file</a>. Recover it on iCloud.com"],
     ["Holding Option", "Only skips the question. It forces nothing"]
@@ -38,6 +38,7 @@
 <tr><th>"The disk is full"</th><td><a href="/guides/mac-disk-full-cant-delete-files">What to do when the disk is full to the last byte</a></td></tr>
 </tbody>
 </table></div>
+<p>Is less than about 1 GB free? Then don't restart yet. <a href="/guides/mac-disk-full-cant-delete-files#running">Copy the files you can't lose first</a>, because a full Mac may not start again.</p>
 <p>Before you go into any of this, <b>restart your Mac and empty the Trash first thing</b>. A restart closes every program that might be holding on to a file, also those without a window. If you're lucky, you can stop reading here.</p>
 
 <h2 id="test">What blocks the Trash, and what doesn't?</h2>
@@ -103,7 +104,7 @@
 <h2 id="hangs">What if it hangs or takes forever?</h2>
 <ul>
 <li><b>Give it a moment, if there are many files.</b> In our test, 100,000 small files were gone from the built-in disk after 7 to 12 seconds. A slow external disk takes far longer.</li>
-<li><b>Old Time Machine backups are the hard case.</b> They're huge numbers of files, and macOS protects them. They don't belong in the Trash at all. If the disk holds nothing else you need, erase it in Disk Utility. That takes seconds instead of hours.</li>
+<li><b>Old Time Machine backups are the hard case.</b> They're huge numbers of files, and macOS protects them. They don't belong in the Trash at all. Erasing the disk in Disk Utility takes seconds instead of hours. But it takes every backup on it, the newest too. So do it only if you need nothing on that disk, and make a new backup right away.</li>
 <li><b>It hangs even with a single file?</b> One person <a href="https://apple.stackexchange.com/questions/465461/filecoordinationd-is-blocking-my-trash-from-emptying-it">looked at what held the Trash</a> and found <code>filecoordinationd</code>. That's a part of macOS that keeps programs, and cloud services such as iCloud or Dropbox, from getting in each other's way. After quitting it in Terminal, the Trash emptied. A restart does the same without Terminal.</li>
 <li><b>Try another user account.</b> Someone else waited ten minutes for a single picture to go, but <a href="https://apple.stackexchange.com/questions/455572/moving-to-trash-takes-too-long-emptying-trash-takes-more-than-10-minutes-even">in a new account on the same Mac it worked fine</a>. If that's you, the cause sits in your account and not in macOS.</li>
 </ul>

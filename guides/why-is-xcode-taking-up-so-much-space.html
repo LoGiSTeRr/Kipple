@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 2,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "answer": "Because the app, 3 to 5 GB, is only a small part of it. The rest is simulators, build files, system files copied from your iPhone, and a copy of every app version you archived. Your Mac counts most of that as Developer or System Data. Start with iOS versions you no longer test on and the build files of old projects. You can get both back. Keep the archives of apps you've published: nobody can give you those again, not even Apple.",
   "facts": [
     ["Look first", "<b>Xcode › Settings › Components</b>, then <code>~/Library/Developer</code>"],
@@ -119,7 +119,7 @@
 <h2 id="uninstall">What stays when you delete Xcode?</h2>
 <p>Nearly everything except the app. Simulator versions, build files, device files and archives are all outside it. The order matters, because the tool that deletes simulators is part of Xcode.</p>
 <ol>
-<li>Copy the archives of apps you've published to another disk. Step 4 takes away the originals.</li>
+<li>Copy the archives of apps you've published to another disk, because step 4 takes away the originals. Need test data from a simulator? <a href="/guides/how-to-delete-old-ios-simulators#devices">Copy that out too</a>, because step 2 deletes it for good.</li>
 <li>In <b>Settings › Components</b>, delete every simulator version. Then <a href="/guides/how-to-delete-old-ios-simulators#devices">delete the simulators themselves</a>, and <a href="/guides/how-to-delete-old-ios-simulators#sets">the hidden ones for previews and tests</a>.</li>
 <li>Quit Xcode and drag it to the Trash, with any second copy.</li>
 <li>In Finder, go to <code>~/Library/Developer</code> and drag the folder <b>Xcode</b> to the Trash. Take only that one: <a href="https://macpaw.com/how-to/uninstall-xcode-on-macos">other tools use the folder around it</a>. Your code snippets, key bindings and themes for Xcode go too.</li>
