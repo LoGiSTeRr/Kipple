@@ -183,6 +183,13 @@
     <description>No, a Mac has no single tool like it. macOS splits up the job. It clears caches, logs and downloaded updates by itself when space runs low, and a restart clears temporary files. For the rest, open System Settings › General › Storage. That page shows what fills your disk, and you can remove apps and big files there. The one thing you'll miss is a list of temporary files with boxes to tick.</description>
   </item>
   <item>
+    <title>How do I find files I haven't opened in a long time on my Mac?</title>
+    <link>https://kippleclean.app/guides/find-files-not-opened-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/find-files-not-opened-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Don't search by the last opened date alone. It skips every file you've never opened, and those are the most forgotten ones. In Finder, press Command-F and search for files that were last modified before a year ago and are larger than 100 MB. Then show the column Date Last Opened. An old date or an empty line means you haven't opened the file. Old isn't the same as useless, so look inside before you delete.</description>
+  </item>
+  <item>
     <title>Which free and open-source Mac cleaners are worth using?</title>
     <link>https://kippleclean.app/guides/free-open-source-mac-cleaners</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/free-open-source-mac-cleaners</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/best-app-to-organize-files-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>It depends on the pile. For regular files that follow a pattern, Hazel. For an archive of papers you search for years, EagleFiler or DEVONthink. For design files, Eagle. For research papers, Zotero, which is free. Kipple, which we make, is the right one for a heap of downloads, scans and invoices with names that say nothing: it reads each file on your Mac, suggests a clear name and folder, and has an Undo, for $27 once. And for a few folders, Finder is enough.</description>
-  </item>
-  <item>
-    <title>What's the best duplicate file finder for Mac?</title>
-    <link>https://kippleclean.app/guides/best-duplicate-file-finder-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/best-duplicate-file-finder-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>For photos, the Photos app that's on your Mac. For files, Nektony's Duplicate File Finder: its free version also removes what it finds, to the Trash. If you'd rather lose nothing, Hyperspace turns duplicates into copies that share their space. Kipple, which we make, is the right one if you don't want to judge every pair yourself: it leaves out photo libraries, apps and code, and counts only copies that take real space. Finding is free, removing is part of the $27 app.</description>
   </item>
 </channel>
 </rss>
