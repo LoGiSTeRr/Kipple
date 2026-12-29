@@ -1,0 +1,15 @@
+total 0
+drwx------+  3 runner  staff    96 Oct  5 04:13 .
+drwxr-x---+ 40 runner  staff  1280 Dec 28 23:53 ..
+-rw-r--r--   1 runner  staff     0 Oct  5 04:13 .localized
+round 1 23:56:00
+round 2 23:57:23
+ls: stdout: Undefined error: 0
+round 3 23:58:25
+round 4 23:59:25
+ls: stdout: Undefined error: 0
+round 5 00:00:24
+round 6 00:01:49
+round 7 00:02:45
+ls: stdout: Undefined error: 0
+
