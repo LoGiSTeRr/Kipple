@@ -24,6 +24,16 @@ export const CLUSTERS = JSON.parse(readFileSync(join(SRC, "clusters.json"), "utf
 export const PLAN = JSON.parse(readFileSync(join(SRC, "plan.json"), "utf8"));
 /// What the "What is this folder?" box knows: places, a verdict, what it is, what to do, and the guide that says more.
 /// "else" is where an entry leads as long as the guide in "to" isn't live yet.
+/// Our own measurements, for the page "Mac storage in numbers". The guides they come from link back to it.
+export const TESTS = JSON.parse(readFileSync(join(SRC, "tests.json"), "utf8"));
+const TESTED = new Set(TESTS.map((x) => x.to.match(/^\/guides\/([\w-]+)/)?.[1]));
+/// The pages that aren't guides but answer the same questions, on the guides page.
+const LISTS = [
+  ["/mac-folders", "Mac folders from A to Z", (n) => `${n} folders and files: what each one is, whether it can go, and what you'd lose.`],
+  ["/mac-storage-tests", "Mac storage in numbers", () => `${TESTS.length} things we measured on test Macs, from full disks to 3,000 files on the desktop.`],
+  ["/mac-cleaners", "Mac cleaners compared", () => "Price, what's free, where deleted files go, and what the AI in them does. All in one table."],
+  ["/ai-folder-test", "We asked our AI about 500 folders", () => "What it got right, what it got wrong, and which folder names mislead it."],
+];
 export const FOLDERS = JSON.parse(readFileSync(join(SRC, "folders.json"), "utf8")).map(({ else: until, ...f }) =>
   until && !existsSync(join(SRC, `${f.to.split("#")[0]}.html`)) ? { ...f, to: until } : f);
 
@@ -232,7 +242,7 @@ ${faq.length ? `
     <h2 id="questions">Common questions</h2>
     <div class="faq">${faq.map(({ q, a }) => `\n      <details><summary>${q}</summary><p>${a}</p></details>`).join("")}
     </div>` : ""}
-${g.checked ? `\n    <p class="gchecked"><b>How this was checked.</b> ${g.checked}</p>` : ""}
+${g.checked ? `\n    <p class="gchecked"><b>How this was checked.</b> ${g.checked}${TESTED.has(g.slug) ? ` Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.` : ""}</p>` : ""}
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>${cta.h}</b><p>${cta.p}</p></div>
@@ -281,7 +291,7 @@ ${NAV}
   </header>
 
 ${folderBox(["System Data", "duplicates", "vm_bundles", "Group Containers"], true, "Search the guides, or look up a folder", "Like Docker or iPhone backup")}
-  <nav class="gtopics" aria-label="Topics">${groups.map((c) => `<a href="#${c.id}">${c.name} <small>${c.list.length}</small></a>`).join("")}</nav>
+  <nav class="gtopics" aria-label="Topics">${groups.map((c) => `<a href="#${c.id}">${c.name} <small>${c.list.length}</small></a>`).join("")}<a href="#lists">Lists and tests <small>${LISTS.length}</small></a></nav>
 ${groups.map((c) => `
   <section class="ggroup" id="${c.id}">
     <h2>${c.name}</h2>
@@ -290,9 +300,16 @@ ${groups.map((c) => `
     </div>
   </section>`).join("\n")}
 
+  <section class="ggroup" id="lists">
+    <h2>Lists and tests</h2>
+    <p>Pages to look something up in, and what we found out by trying it.</p>
+    <div class="gcards">${LISTS.map(([to, name, text]) => `\n      <a class="gcard" href="${to}"><b>${name}</b><span>${text(FOLDERS.length)}</span></a>`).join("")}
+    </div>
+  </section>
+
   <section class="ggroup ghow">
     <h2>How these guides are made</h2>
-    <p>Kipple keeps a list of the folders that fill Macs, what makes them and whether they come back. These guides use that list. Commands and folder locations are checked against Apple's documentation or run on a real Mac, and each guide says which. When something can't be confirmed, it's left out. Kipple is a paid app, so where a guide mentions it, the free way to do the same thing is there too.</p>
+    <p>Kipple keeps a list of the folders that fill Macs, what makes them and whether they come back. These guides use that list. Commands and folder locations are checked against Apple's documentation or run on a real Mac, and each guide says which. What we measured there is <a href="/mac-storage-tests">on a page of its own</a>. When something can't be confirmed, it's left out. Kipple is a paid app, so where a guide mentions it, the free way to do the same thing is there too.</p>
   </section>
 </main>
 ${FOOTER}`;

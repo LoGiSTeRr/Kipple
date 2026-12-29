@@ -58,9 +58,20 @@ Your Photos library, Messages, mailboxes, passwords and macOS itself. That rule 
 
 How they compare: [Kipple vs. CleanMyMac](https://kippleclean.app/guides/kipple-vs-cleanmymac), [Hazel](https://kippleclean.app/guides/kipple-vs-hazel), [Mole](https://kippleclean.app/guides/kipple-vs-mole).
 
+## What did we find out by testing?
+
+Most advice about Mac storage comes without a number, so we measured it on test Macs with macOS 15, 26 and 27:
+
+- A Mac with 3 GB free was as quick as one with 100. At 2 GB, saving and searching took about twice as long.
+- Deleting a copy made in Finder freed nothing, because such copies share their data.
+- 13 deleted apps left 4 GB behind, in 112 places.
+- 3,000 files on the desktop cost Finder about 770 MB of memory. Use Stacks doesn't give it back. One folder does.
+
+All results, with the guide each one comes from: [Mac storage in numbers](https://kippleclean.app/mac-storage-tests).
+
 ## Free guides
 
-A hundred free guides about Mac storage, none of which need Kipple. The most useful ones:
+More than 130 free guides about Mac storage, none of which need Kipple. The most useful ones:
 
 - [Why is System Data so big on my Mac?](https://kippleclean.app/guides/why-is-system-data-so-big-on-mac)
 - [What can I delete from my Mac's Library folder?](https://kippleclean.app/guides/what-can-i-delete-from-mac-library-folder)

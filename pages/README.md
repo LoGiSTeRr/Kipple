@@ -5,5 +5,8 @@ every page says the same. `node scripts/build-pages.mjs` writes `site/help/*.htm
 their lines in the sitemap and in llms.txt. `node scripts/check-pages.mjs` must pass before it goes live: it also compares the facts with the
 home page, the terms, the structured data, the update feed and the app's own code.
 
+`/mac-storage-tests` is made from `guides/tests.json`: only things we measured ourselves, each with the guide that describes it. A new line there needs
+the same number in that guide.
+
 A help page: the title is the question, the first two sentences are the whole answer, 200 to 400 words, the exact words of the buttons.
 After a new version: change `version`, `released` and `size`, add it to `pages/versions.json`, build, check. (The Release workflow does the first part.)

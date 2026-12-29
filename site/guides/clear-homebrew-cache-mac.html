@@ -122,7 +122,7 @@
       <details><summary>Is it safe to delete /opt/homebrew?</summary><p>No. That's Homebrew itself with everything you installed through it. To remove a program, use <code>brew uninstall</code> and its name. To remove Homebrew completely, use <a href="https://docs.brew.sh/FAQ">its own uninstall script</a>.</p></details>
     </div>
 
-    <p class="gchecked"><b>How this was checked.</b> We measured the cache before and after both commands with Homebrew 7.0.21 on December 23, 2026, on test Macs with macOS 15.8 and 26.7. There we ran --prune=all together with -s. That --prune=all is enough for the downloads, and that a cleanup also removes helpers nothing needs any more, is from Homebrew's manual and its source code, read on December 29.</p>
+    <p class="gchecked"><b>How this was checked.</b> We measured the cache before and after both commands with Homebrew 7.0.21 on December 23, 2026, on test Macs with macOS 15.8 and 26.7. There we ran --prune=all together with -s. That --prune=all is enough for the downloads, and that a cleanup also removes helpers nothing needs any more, is from Homebrew's manual and its source code, read on December 29. Everything we've measured so far is on one page: <a href="/mac-storage-tests">Mac storage in numbers</a>.</p>
     <aside class="gcta">
       <img src="/assets/icon.png" alt="" width="52" height="52">
       <div><b>Homebrew is rarely the only one.</b><p>Kipple shows the downloads of Homebrew, npm, pip, Cargo and Gradle by size, next to Xcode, Docker, AI models and the rest of your disk. Looking is free.</p></div>
