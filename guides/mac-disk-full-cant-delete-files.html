@@ -7,8 +7,8 @@
   "pillar": false,
   "order": 7,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
-  "answer": "Don't restart yet. First copy the files you can't lose to another disk, because a full Mac that still runs may not start again. Then make a little room: delete one big file you can download again, or old Time Machine snapshots in Disk Utility. After that, restart. If the Mac no longer starts, try safe mode. If that fails too, open Disk Utility in macOS Recovery, mount the volume called Data and delete the snapshots there.",
+  "updated": "2026-12-29",
+  "answer": "Don't restart yet. First copy the files you can't lose to another disk, because a full Mac that still runs may not start again. Then make a little room: delete one big file you can download again, or old Time Machine snapshots in Disk Utility. After that, restart. If the Mac no longer starts, try safe mode, then Disk Utility in macOS Recovery. Mount the volume called Data there, copy your files out if you have no backup, and only then delete old snapshots.",
   "facts": [
     ["Before anything else", "Copy what you can't replace to another disk"],
     ["Delete first", "One big file you can download again"],
@@ -66,12 +66,13 @@
 
 <h3 id="snapshots">5. Delete old snapshots</h3>
 <p><span class="v v-care">Can't be undone</span> If you use Time Machine, this can bring back the most. A snapshot is a record of your disk at one moment, and it keeps the space of files you've deleted since. Your files as they are now aren't touched, and neither is your backup disk.</p>
+<p>Missing a file from the last few days? A snapshot may be the only place that still has it, so read <a href="/guides/delete-time-machine-local-snapshots#lose">what you lose with a snapshot</a> first. And keep the newest one if you can.</p>
 <ol>
 <li>Open Disk Utility. In the <b>View</b> menu, choose <b>Show All Devices</b>, then <b>Show APFS Snapshots</b>.</li>
 <li>Click the volume called <b>Data</b> or <b>Macintosh HD - Data</b>. Stay away from <b>Erase</b>.</li>
 <li>In the list at the bottom, select the old ones whose names start with <code>com.apple.TimeMachine</code>. Control-click and choose <b>Delete</b>.</li>
 </ol>
-<p>Keep the newest if you can. If there's only one and it's big, delete it too: the next backup just takes longer. Missing a file from the last few days? Read <a href="/guides/delete-time-machine-local-snapshots#lose">what you lose with a snapshot</a> before you do this.</p>
+<p>If there's only one and it's big, delete it too: the next backup just takes longer.</p>
 
 <h3>6. Now restart</h3>
 <p>Do this even if nothing above worked, but only when your files are copied. No way to copy them? Get an external disk first. The Mac can wait. A restart clears the memory macOS keeps on the disk, and lets go of deleted files an app still had open. That can be a lot: one owner of a 256 GB Mac mini goes <a href="https://eclecticlight.co/2025/07/24/beware-the-full-startup-disk/">from 17 GB free to as much as 40</a>.</p>

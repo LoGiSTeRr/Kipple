@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 8,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
+  "updated": "2026-12-29",
   "answer": "Yes, for every file that's really on your Mac. Files that are only online take next to nothing, even if Finder shows their full size. To get space back, right-click what you don't need offline and choose Free Up Space in OneDrive, Remove Download in Google Drive or Make online-only in Dropbox. The files stay in the cloud. Don't use the Trash for this: it deletes them online too.",
   "facts": [
     ["Where the files are", "<code>~/Library/CloudStorage</code>"],
@@ -79,7 +79,7 @@
 <ol>
   <li><b>Check that everything is online.</b> Look for your newest files and your biggest folders on the service's website. The app should say it's up to date. If Google Drive has told you about files in <b>Lost &amp; Found</b>, copy them somewhere else now: it couldn't upload them, and they're <a href="https://support.google.com/drive/answer/2565956?hl=en">deleted when you disconnect</a>.</li>
   <li><b>Copy out what you want on your Mac.</b> Hold <kbd>Option</kbd> while you drag it to an ordinary folder. Without Option you move it, and <a href="https://support.google.com/drive/answer/12178485?hl=en">it leaves the cloud</a>. Files that are only online won't stay on your Mac when you sign out.</li>
-  <li><b>Check your Desktop and Documents.</b> If the service syncs them, the files on your desktop really live in its folder. In OneDrive, look under <b>Preferences › Backup › Manage backup</b>. For any service on macOS 15 or later, look in Finder under <a href="https://support.apple.com/guide/mac-help/store-your-folders-with-a-third-party-mchl81f43c68/mac"><b>Settings › General</b></a>. After you turn it off, the files <a href="https://support.microsoft.com/en-us/onedrive/back-up-your-folders-with-onedrive">stay in the cloud folder</a> and your desktop looks empty. Move them back before you go on.</li>
+  <li><b>Check your Desktop and Documents.</b> If the service syncs them, the files on your desktop really live in its folder. In OneDrive, look under <b>Preferences › Backup › Manage backup</b>. For any service on macOS 15 or later, look in Finder under <a href="https://support.apple.com/guide/mac-help/store-your-folders-with-a-third-party-mchl81f43c68/mac"><b>Settings › General</b></a>. After you turn it off, the files <a href="https://support.microsoft.com/en-us/onedrive/back-up-your-folders-with-onedrive">stay in the cloud folder</a> and your desktop looks empty. Copy them back before you go on. Hold <kbd>Option</kbd> while you drag here too, so they stay in the cloud.</li>
   <li><b>Sign out in the app.</b> Click its icon in the menu bar.
     <ul>
       <li>OneDrive: <a href="https://support.microsoft.com/en-us/onedrive/turn-off-disable-or-uninstall-onedrive"><b>Help &amp; Settings › Preferences › Account › Unlink this Mac</b></a></li>
@@ -92,16 +92,16 @@
     <ul>
       <li>OneDrive leaves what was downloaded in <a href="https://techcommunity.microsoft.com/blog/onedriveblog/inside-the-new-files-on-demand-experience-on-macos/3058922">an ordinary folder</a>.</li>
       <li>Google Drive removes what it had downloaded. <a href="https://support.google.com/drive/answer/2375012?hl=en&amp;co=GENIE.Platform%3DDesktop">A mirrored folder stays</a>.</li>
-      <li>Dropbox leaves what was downloaded. If Finder's sidebar still has a Dropbox that says "This is an unlinked Dropbox", the button <a href="https://help.dropbox.com/installs/dropbox-for-macos-support"><b>Delete "Dropbox"</b></a> at the top right removes it.</li>
+      <li>Dropbox leaves what was downloaded. If Finder's sidebar still has a Dropbox that says "This is an unlinked Dropbox", the button <a href="https://help.dropbox.com/installs/dropbox-for-macos-support"><b>Delete "Dropbox"</b></a> at the top right removes it. Look inside first, and copy out anything you can't find on dropbox.com.</li>
     </ul>
   </li>
 </ol>
 
 <h3 id="old">Can I delete an old folder in CloudStorage?</h3>
-<p>Only if it's no longer connected, and you can test that. Put a small new file in it, wait a few minutes and look on the website, signed in to the same account.</p>
+<p>Only if it's no longer connected, and you can test that. Open the app, make sure you're signed in, and wait until it says that everything is up to date. Then put a small new file in the folder, wait an hour and look on the website, signed in to the same account.</p>
 <ul>
   <li><b>The file shows up:</b> the folder is connected. Deleting it would delete your files online. Go back to step 1.</li>
-  <li><b>It doesn't, and nothing is paused or offline:</b> the folder is only on this Mac. Compare its newest files with the website, because changes since it was cut off were never uploaded. Then move it to the Trash, use your Mac for a week, and empty it.</li>
+  <li><b>It doesn't, and the app still says that everything is up to date:</b> the folder is only on this Mac. Compare its newest files with the website, because changes since it was cut off were never uploaded. Then move it to the Trash, use your Mac for a week, and empty it.</li>
 </ul>
 
 <h2 id="restore">I put something in the Trash. Can I get it back?</h2>

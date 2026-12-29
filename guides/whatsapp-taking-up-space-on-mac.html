@@ -7,8 +7,8 @@
   "pillar": false,
   "order": 2,
   "published": "2026-12-24",
-  "updated": "2026-12-24",
-  "answer": "Because WhatsApp keeps its own copy of the photos, videos and voice messages it downloads on your Mac. The messages themselves take very little. Be careful how you clean up: what you delete inside WhatsApp on the Mac is deleted on your phone too. To free only the Mac, turn off automatic downloads, check that everything you care about is on your phone, then unlink the Mac and link it again.",
+  "updated": "2026-12-29",
+  "answer": "Because WhatsApp keeps its own copy of the photos, videos and voice messages it downloads. Be careful: what you delete inside WhatsApp on the Mac is deleted on your phone too. To free only the Mac, turn off automatic downloads and save what isn't on your phone. Then unlink the Mac, move the Media folder to the Trash if it's still big, and link the Mac again. Only the more recent chats come back to it. Older ones stay on your phone.",
   "facts": [
     ["Where it is", "<code>~/Library/Group Containers/<wbr>group.net.whatsapp.WhatsApp.shared</code>"],
     ["What's big", "The <code>Media</code> folder inside <code>Message</code>"],
@@ -17,7 +17,7 @@
   ],
   "card": "What gets deleted on your phone when you clean up WhatsApp on the Mac, what doesn't, and how to free only the Mac.",
   "faq": [
-    { "q": "Can I delete the whole group.net.whatsapp.WhatsApp.shared folder?", "a": "Only if you're done with WhatsApp on this Mac. The Mac's messages are in it, not just the photos. Log the Mac out on your phone and delete the app first. WhatsApp says that <a href=\"https://faq.whatsapp.com/807139050546238/?cms_platform=mac-desktop\">removes all of its data</a>, but macOS by itself <a href=\"https://developer.apple.com/documentation/foundation/filemanager/containerurl(forsecurityapplicationgroupidentifier:)\">never removes such a folder</a>, so check whether it's still there." },
+    { "q": "Can I delete the whole group.net.whatsapp.WhatsApp.shared folder?", "a": "Only if you're done with WhatsApp on this Mac. The Mac's messages are in it, not just the photos, and some may exist nowhere else, for example if you changed phones. So check your phone and save what's missing there first. Then log the Mac out on your phone and delete the app. WhatsApp says that <a href=\"https://faq.whatsapp.com/807139050546238/?cms_platform=mac-desktop\">removes all of its data</a>, but macOS by itself <a href=\"https://developer.apple.com/documentation/foundation/filemanager/containerurl(forsecurityapplicationgroupidentifier:)\">never removes such a folder</a>, so check whether it's still there." },
     { "q": "Will other people in the chat lose the photos I delete?", "a": "No. <b>Delete for me</b> <a href=\"https://faq.whatsapp.com/1370476507114859/?cms_platform=mac-desktop\">doesn't change anyone else's chat</a>. So if you deleted a photo by mistake, ask someone who was in the chat to send it again." }
   ],
   "related": ["can-i-delete-group-containers-mac", "can-i-delete-messages-attachments-mac", "photos-library-so-big-with-icloud-photos", "mac-mail-taking-up-space"],
@@ -75,7 +75,7 @@
 <ol>
 <li>In WhatsApp on the Mac, open Settings, then <b>Storage and data</b>. Under <a href="https://faq.whatsapp.com/366146522333492/?cms_platform=mac-desktop"><b>Media auto-download</b></a>, turn off videos and documents, or all of it. New ones then wait until you click them.</li>
 <li>In Settings, open <b>Chats</b> and turn off <a href="https://idownloadblog.com/2026/10/16/stop-whatsapp-saving-files-mac"><b>Save to Downloads</b></a>.</li>
-<li>Look in your Downloads folder for files whose names start with "WhatsApp". They're separate copies, so moving them to the Trash changes nothing in your chats. Keep any that are no longer in a chat. Clearing out the whole folder? <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">Look for files that exist only there</a> first.</li>
+<li>Look in your Downloads folder for files whose names start with "WhatsApp". Leave ZIP files such as "WhatsApp Chat" alone, because those are chats you exported. The photos and videos are separate copies, so moving them to the Trash changes nothing in your chats. Keep any that are no longer in a chat. Clearing out the whole folder? <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">Look for files that exist only there</a> first.</li>
 </ol>
 <h3>For photos you don't want anywhere: delete them in WhatsApp</h3>
 <p>This is easiest on the phone, where <b>Storage and data › Manage storage</b> shows what takes the most. What you delete there should disappear from the Mac as well. On the Mac, click the chat's name, then <b>Media, Links, and Docs</b>, <b>Select</b>, the trash can and <a href="https://faq.whatsapp.com/372400548572711/?cms_platform=mac-desktop"><b>Delete for me</b></a>. The <b>Media</b> icon on the left can put the largest files on top, but it only covers <a href="https://faq.whatsapp.com/842274731791640/?cms_platform=mac-desktop">the past 14 days</a>.</p>
@@ -90,7 +90,7 @@
 <li>Use WhatsApp for a week before you empty the Trash. The space comes back only then.</li>
 </ol>
 <h3>Only if nothing else fits: Finder</h3>
-<p>If one chat has filled the Mac and you don't want to unlink, quit WhatsApp and move that chat's folder out of <code>Media</code> to the Trash. Its photos will then be missing on the Mac, and nobody can promise they'll download again. If you miss them, quit WhatsApp, select the folder in the Trash and choose <b>File › Put Back</b>.</p>
+<p>If one chat has filled the Mac and you don't want to unlink, quit WhatsApp and move that chat's folder out of <code>Media</code> to the Trash. Its photos will then be missing on the Mac, and nobody can promise they'll download again. If you miss them, quit WhatsApp, select the folder in the Trash and choose <b>File › Put Back</b>. If the chat has a new folder by then, move that one to your desktop first. Don't choose Replace, or its new photos are gone.</p>
 <p>Kipple, a Mac app that shows what fills your disk, measures this same <code>Media</code> folder. Once you allow Full Disk Access, and if there's more than 100 MB in it, WhatsApp's photos and videos get their own line, marked as your call. It can't tell which photos your phone still has, and removing them from Kipple (part of Pro) leaves the same gaps as the Finder route.</p>
 
 <h2>Are the other WhatsApp folders leftovers?</h2>
