@@ -7,7 +7,7 @@
   "pillar": false,
   "order": 16,
   "published": "2026-12-25",
-  "updated": "2026-12-25",
+  "updated": "2026-12-29",
   "answer": "In Finder, press Command F, click This Mac and type size:>1000000000 to list what's over 1 GB. The shorter size:>1GB, which many guides give, found nothing on our Mac with macOS 27. Finder also skips most of your Library and all hidden folders. For a fuller list, open Terminal and run find ~ -type f -size +1G. It only looks. On our test Mac it took 21 seconds and found every one in our home folder, hidden ones included.",
   "facts": [
     ["Quickest", "Finder search: <code>size:>1000000000</code>"],
@@ -96,7 +96,7 @@
 <tr><th><code>Docker.raw</code></th><td>Everything Docker keeps</td><td><span class="v v-keep">Don't delete it</span> <a href="/guides/can-i-delete-docker-raw-mac">Clear it from inside Docker</a></td></tr>
 <tr><th><code>.pvm</code>, <code>.utm</code></th><td>A whole computer, such as Windows in Parallels</td><td><span class="v v-care">Look first</span> Start it and check for your files. Then <a href="/guides/virtual-machine-taking-up-space-mac">shrink it, move it or delete it</a></td></tr>
 <tr><th><code>rootfs.img</code></th><td>Often Claude's virtual computer</td><td><span class="v v-care">Your call</span> <a href="/guides/can-i-delete-claudevm-bundle-mac">What's in it</a></td></tr>
-<tr><th><code>swapfile</code>, <code>sleepimage</code></th><td>Your Mac's memory on disk</td><td><span class="v v-keep">Leave it</span> <a href="/guides/can-i-delete-swap-files-sleepimage-mac">Restarting is enough</a></td></tr>
+<tr><th><code>swapfile</code>, <code>sleepimage</code></th><td>Your Mac's memory on disk</td><td><span class="v v-keep">Leave it</span> <a href="/guides/can-i-delete-swap-files-sleepimage-mac">Restarting is enough</a>. Disk almost full? <a href="/guides/mac-disk-full-cant-delete-files#running">Copy your files first</a></td></tr>
 </tbody>
 </table></div>
 <p>Big, but do you still use it? Here's <a href="/guides/find-files-not-opened-mac">how to see which files you haven't opened in a year</a>.</p>
