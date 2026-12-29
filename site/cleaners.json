@@ -116,8 +116,8 @@
   "ai": "Explains big folders the app doesn't recognize",
   "aiWhere": "Anthropic's Claude, through our server, and only when you ask",
   "aiUrl": "/privacy",
-  "version": "0.9.4",
-  "date": "2026-12-28",
+  "version": "0.9.5",
+  "date": "2026-12-29",
   "macos": "macOS 14",
   "priceOnce": 27,
   "more": "https://kippleclean.app/facts"

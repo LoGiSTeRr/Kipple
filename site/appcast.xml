@@ -4,18 +4,30 @@
   <channel>
     <title>Kipple</title>
     <item>
-      <title>Kipple 0.9.4</title>
-      <pubDate>Mon, 28 Dec 2026 19:51:34 GMT</pubDate>
-      <sparkle:version>904</sparkle:version>
-      <sparkle:shortVersionString>0.9.4</sparkle:shortVersionString>
+      <title>Kipple 0.9.5</title>
+      <pubDate>Tue, 29 Dec 2026 12:48:03 GMT</pubDate>
+      <sparkle:version>905</sparkle:version>
+      <sparkle:shortVersionString>0.9.5</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <description><![CDATA[
 <p>An early version of Kipple, out before Apple has finished setting up the developer account that signs it. It's the full app: a license key from kippleclean.app works in it.</p>
-<p>New in 0.9.4:</p>
+<p>New in 0.9.5:</p>
 <ul>
-<li><b>Your first AI analysis is free.</b> Ask what the big folders on your Mac are, without a license key.</li>
-<li><b>Sort your first 10 files for free.</b> Kipple names them and puts them in folders. Undo puts them back, and then they don't count.</li>
-<li><b>After that you decide.</b> Kipple shows what it found on your own Mac, and what Kipple Pro would do with it.</li>
+<li><b>See what your AI coding chats take.</b> Cursor, Codex and Claude Code keep every chat, and that can be many gigabytes. Kipple shows the size for each tool, and how to remove old chats with the tool itself. It never deletes them.</li>
+<li><b>AI analysis knows more of what's yours.</b> Chats and settings of Copilot, Windsurf, Zed, OpenCode and other coding tools are kept, whatever the AI says about the folder.</li>
+<li><b>Leave single folders out of AI analysis.</b> Click the ••• beside a folder and choose Leave Out of AI Analysis. Kipple never describes that folder to the AI, or anything in it, until you include it again.</li>
+</ul>
+<p>Fixed:</p>
+<ul>
+<li>Tidy could stop answering when you pressed Stop and then Read again, or read two large folders at once.</li>
+<li>After emptying the Trash, Kipple now says when something stayed there, and counts only what was really freed.</li>
+<li>A folder that macOS keeps closed is no longer called empty. Turn on Full Disk Access, and Kipple reads it again by itself.</li>
+<li>If you cancel a scan, the big folders found before it stay in the list.</li>
+<li>A credits link from the email opens with its code filled in, even when another window is open.</li>
+<li>Auto-tidy checks once more that it's still turned on before it moves a file.</li>
+<li>With Reduce Motion on, the stones in the jar settle after a clean instead of hanging in the air.</li>
+<li>When your Mac is almost full and the Trash holds something, the Clean up button stays where it was.</li>
+<li>The purchase window and the lists you confirm fit their window.</li>
 </ul>
 <p><b>Because Apple hasn't checked this version yet, macOS stops it the first time you open it:</b></p>
 <p>1. Open the download and drag Kipple to Applications. If you have an earlier version, quit it first, then let the new one replace it.</p>
