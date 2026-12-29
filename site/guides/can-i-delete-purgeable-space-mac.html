@@ -132,7 +132,7 @@
 
 <h2 id="auto">Why doesn't macOS clear it by itself?</h2>
 <p>It does, but only at certain moments: when snapshots are a day old, when Finder copies something that doesn't fit, while <a href="https://eclecticlight.co/2026/09/02/caches-and-purging-in-macos-tahoe/">a macOS update is being installed</a>, and when the disk is almost full. At other times it leaves everything where it is, which is what you want, because these things make your Mac quicker or save your files.</p>
-<p>How full is almost full? We filled a test Mac with macOS 27.0.1 step by step and read its log. Its disk has 203 GB, so yours may start at other numbers:</p>
+<p>How full is almost full? <a href="/guides/your-disk-is-almost-full-mac#when">The message with those words</a> comes much later than you'd think. We filled a test Mac with macOS 27.0.1 step by step and read its log. Its disk has 203 GB, so yours may start at other numbers:</p>
 <div class="gtable"><table>
 <thead><tr><th>Space left</th><th>What macOS did</th></tr></thead>
 <tbody>
@@ -141,7 +141,6 @@
 <tr><th data-th="Space left">Between 4.2 and 3.1 GB</th><td data-th="What macOS did">Noted that it's very low, and asked for snapshots to be removed as well</td></tr>
 </tbody>
 </table></div>
-<p>It said nothing about it on the screen, not even with 0.3 GB left.</p>
 <p>It fails when macOS hasn't noticed yet what it could clear. In <a href="https://eclecticlight.co/2026/08/27/why-can-purging-snapshots-fail/">a test on macOS 26.6.2</a>, a copy was refused 24 minutes after 95 GB had been deleted, because the space held by snapshots still counted as zero. About seven minutes later the same copy worked. Some apps also never ask macOS to clear anything. If that's your problem, go to <a href="/guides/mac-says-not-enough-disk-space-but-there-is#fix">what to do when something needs the space right now</a>.</p>
 
 <h2 id="tricks">Do the well-known tricks work?</h2>
