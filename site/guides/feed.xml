@@ -260,6 +260,13 @@
     <description>Yes, if you read its lists before you clean. PureMac is free, its code is public, and its maker says Apple has checked it for malware. Apps, their leftovers and duplicates go to the Trash. Everything else it cleans is deleted at once, and it ticks some things nobody can give you back, such as your Trash and Xcode's archives. That's what the code of version 3.6.0 says. We make a rival app, so check it for yourself.</description>
   </item>
   <item>
+    <title>What maintenance does a Mac need, and how often?</title>
+    <link>https://kippleclean.app/guides/mac-maintenance-checklist</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/mac-maintenance-checklist</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>Very little. Let backups run, install updates, and restart every few weeks. Every few months, look at your free space, at what starts with your Mac, and at the apps you don't use. That's all of it. You can skip repairing permissions, maintenance scripts, defragmenting and resetting the SMC. You don't have to clear caches on a schedule either: when we timed it, apps opened no faster afterward.</description>
+  </item>
+  <item>
     <title>Why don't the numbers in my Mac's Storage settings add up?</title>
     <link>https://kippleclean.app/guides/mac-storage-numbers-dont-add-up</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/mac-storage-numbers-dont-add-up</guid>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/music-tv-podcasts-downloads-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Yes, if you choose Remove Download. That takes the file off this Mac, and the song, film or episode stays in the app, ready to stream or download again. Don't choose Delete from Library, because that takes it out of your library too. Be careful with music from your own CDs and with videos you imported. Apple didn't sell you those, so the file on your Mac may be the only one there is.</description>
-  </item>
-  <item>
-    <title>Why is Outlook taking up so much space on my Mac?</title>
-    <link>https://kippleclean.app/guides/outlook-office-taking-up-space-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/outlook-office-taking-up-space-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Because Outlook keeps your mail on the Mac too, in a folder called UBF8T346G9.Office. Since the switch to the new Outlook, it can be there twice. Mail that's on the server can go from the Mac and comes back. Folders under On My Computer and mail from old POP accounts may exist nowhere else, so check those first. Then let Outlook keep fewer days, or set it up fresh. Word and Excel are big too, but don't grow like this.</description>
   </item>
 </channel>
 </rss>

@@ -57,8 +57,8 @@ const OWN_KEY = { slug: "own-key", h1: "How do I use my own Anthropic key?", sho
 const card = (h) => `<a class="gcard" href="/help/${h.slug}"><b>${h.h1.replace(/<\/?span[^>]*>/g, "")}</b><span>${h.card}</span></a>`;
 const crumbs = (list) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) });
 const pageSchema = (p, url, type = "WebPage") => ({ "@context": "https://schema.org", "@type": type, name: plain(p.h1), description: p.description, url, dateModified: p.checked, inLanguage: "en",
-  author: PERSON, publisher: ORG, about: { "@type": "SoftwareApplication", name: "Kipple", url: `${ORIGIN}/`, applicationCategory: "UtilitiesApplication", operatingSystem: FACTS.macos, softwareVersion: FACTS.version } });
-const by = (p) => `<p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Checked <time datetime="${p.checked}">${day(p.checked)}</time>, version ${FACTS.version}</p>`;
+  author: PERSON, publisher: ORG, about: { "@type": "SoftwareApplication", name: "Kipple", url: `${ORIGIN}/`, applicationCategory: "UtilitiesApplication", operatingSystem: FACTS.macos, softwareVersion: p.version || FACTS.version } });
+const by = (p) => `<p class="gby">By <a href="/about" rel="author">Daniel Borodin</a>, maker of Kipple · Checked <time datetime="${p.checked}">${day(p.checked)}</time>, version ${p.version || FACTS.version}</p>`;
 
 const STUCK = `
     <aside class="gcta">

@@ -1,0 +1,77 @@
+<!--
+{
+  "title": "Mac Maintenance: What to Do, How Often, What to Skip",
+  "h1": "What maintenance does a Mac need, <span class=\"ac\">and how often?</span>",
+  "description": "A short list of what's worth doing on a Mac and how often, and nine jobs you can skip, because macOS dropped them, does them itself, or never needed them.",
+  "cluster": "storage",
+  "pillar": false,
+  "order": 26,
+  "published": "2026-12-29",
+  "updated": "2026-12-29",
+  "answer": "Very little. Let backups run, install updates, and restart every few weeks. Every few months, look at your free space, at what starts with your Mac, and at the apps you don't use. That's all of it. You can skip repairing permissions, maintenance scripts, defragmenting and resetting the SMC. You don't have to clear caches on a schedule either: when we timed it, apps opened no faster afterward.",
+  "facts": [
+    ["Most important", "A backup that runs by itself"],
+    ["Restart", "Every few weeks. Updates often do it for you"],
+    ["Free space", "<a href=\"/guides/how-much-free-space-should-a-mac-have\">About 50 GB</a>, a look every few months"],
+    ["Maintenance app needed?", "<a href=\"/guides/do-you-need-a-mac-cleaner\">Usually not</a>"]
+  ],
+  "card": "Eight things worth doing and how often, and nine from the usual lists that you can skip, with the reason for each. Two of them we timed ourselves.",
+  "faq": [
+    { "q": "How often should I clean up my Mac's storage?", "a": "When it's needed, not by the calendar. Look at the free space every few months. If you have 50 GB or more, leave it. Caches you clear come back, so a weekly cleanup mostly makes your apps fetch the same things again." },
+    { "q": "Do I have to shut down my Mac every night?", "a": "No. Closing the lid or letting it sleep is enough, and macOS uses quiet hours for its own jobs, such as clearing old temporary files. An occasional restart does what shutting down would do." },
+    { "q": "How do I clean the screen and the keyboard?", "a": "Switch the Mac off and use a soft cloth, slightly damp. Never spray anything onto it. Apple has <a href=\"https://support.apple.com/en-us/103258\">instructions for each part</a>." }
+  ],
+  "related": ["do-you-need-a-mac-cleaner", "how-to-check-storage-on-mac", "does-freeing-up-space-make-a-mac-faster", "is-onyx-safe-mac"],
+  "checked": "On December 29, 2026, we read Apple's pages about updates, Time Machine, Disk Utility, NVRAM and the SMC, reports about the parts macOS has dropped, and looked through thirteen maintenance lists from other websites. The times for opening apps are from our own test on macOS 26.7.3. How often to look at something is our advice, not a rule by Apple.",
+  "cta": { "h": "Time for a look at your free space?", "p": "Kipple shows what fills your Mac and says in plain words what each thing is, so you know whether there's anything to do. Looking is free." }
+}
+-->
+<h2 id="do">What should I do, and how often?</h2>
+<div class="gtable"><table>
+<thead><tr><th>Do this</th><th>How often</th><th>How</th></tr></thead>
+<tbody>
+<tr><th>Back up</th><td>All the time, by itself</td><td>Connect a disk and turn on Time Machine in <b>System Settings › General</b>. It then <a href="https://support.apple.com/en-us/104984">saves every hour</a>. Apple suggests a disk twice the size of your Mac's</td></tr>
+<tr><th>Test the backup</th><td>Twice a year</td><td>Get one old file back from it. A backup nobody has tried is only a hope</td></tr>
+<tr><th>Install updates</th><td>When they come</td><td>In <b>System Settings › General › Software Update</b>, click the ⓘ next to <b>Automatic Updates</b> and turn them on. A laptop <a href="https://support.apple.com/guide/mac-help/mchlpx1065/mac">only downloads them when it's plugged in</a></td></tr>
+<tr><th>Restart</th><td>Every few weeks</td><td>It ends whatever is stuck, and clears <a href="/guides/can-i-delete-private-var-folders-mac">temporary files</a> and <a href="/guides/can-i-delete-swap-files-sleepimage-mac">swap files</a></td></tr>
+<tr><th>Look at the free space</th><td>Every few months</td><td><b>System Settings › General › Storage</b>. Here's <a href="/guides/how-to-check-storage-on-mac">how to read it</a>. Under 50 GB, start with <a href="/guides/what-can-i-delete-on-mac-to-free-up-space">what you can get back later</a></td></tr>
+<tr><th>See what starts with your Mac</th><td>Every few months</td><td><b>System Settings › General › Login Items &amp; Extensions</b>. Remove or switch off what you don't need</td></tr>
+<tr><th>Delete apps you don't use</th><td>Once a year</td><td>In Storage settings, click the ⓘ next to <b>Applications</b> and sort by size. <a href="/guides/how-to-uninstall-apps-on-mac">How to uninstall each kind</a></td></tr>
+<tr><th>Sort Downloads and the desktop</th><td>When they bother you</td><td>Used installers first. <a href="/guides/can-i-delete-everything-in-downloads-folder-mac">What else can go from Downloads</a></td></tr>
+</tbody>
+</table></div>
+<p>If you only do one of these, take the first. The others can wait.</p>
+
+<h2 id="skip">What can I skip?</h2>
+<p>These still stand in many lists. Some were right once.</p>
+<div class="gtable"><table>
+<thead><tr><th>The advice</th><th>Why you can skip it</th></tr></thead>
+<tbody>
+<tr><th>Repair disk permissions</th><td>Disk Utility lost that button in 2015. Since then <a href="https://www.imore.com/say-goodbye-repairing-file-permissions-el-capitan">macOS repairs them during updates</a></td></tr>
+<tr><th>Run the maintenance scripts</th><td>The tool behind them, <code>periodic</code>, <a href="https://eclecticlight.co/2024/11/06/sequoia-catches-periodic-and-vms/">is gone since macOS 15</a>. The system does those jobs in other ways</td></tr>
+<tr><th>Defragment the disk</th><td>That was for spinning disks. On an SSD with Apple's file system <a href="https://eclecticlight.co/2024/10/05/a-brief-history-of-defragging/">it brings nothing</a></td></tr>
+<tr><th>Reset the SMC</th><td><a href="https://support.apple.com/en-us/102605">Apple says you most likely don't need to</a>. With an M chip there are no special steps: it's reset when you restart. On an Intel Mac it's a repair for trouble with charging, fans or heat</td></tr>
+<tr><th>Reset NVRAM or PRAM</th><td><a href="https://support.apple.com/en-us/102539">Not needed with an M chip</a>. On an Intel Mac it can help if a setting such as the volume won't stay</td></tr>
+<tr><th>Clear all caches every month</th><td>We tried it. Seven apps opened in 22.6 seconds without their caches and in 23.2 with them. <a href="/guides/does-freeing-up-space-make-a-mac-faster#caches">That's no difference</a></td></tr>
+<tr><th>Free up memory with an app</th><td>In the same test, the apps opened in 10.4 seconds while macOS still had them in memory. Emptying it makes the next start slower</td></tr>
+<tr><th>Run First Aid every month</th><td>It's <a href="https://support.apple.com/en-us/102611">a repair for a disk with errors</a>. Use it when a disk acts up, or before you make big changes to it</td></tr>
+<tr><th>Rebuild the Spotlight index</th><td>Only if search misses things that are there. It keeps your Mac busy for a while and changes nothing otherwise. <a href="/guides/spotlight-index-size-mac#rebuild">How it's done</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="why">Why do so many lists still name them?</h2>
+<p>Partly because old pages get a new date, partly because the lists come from companies that sell cleaners. The maker of CleanMyMac has <a href="https://cleanmymac.com/blog/how-to-run-maintenance-mac">a checklist from April 2026</a>. In it, clearing caches is a monthly job, and backing up with Time Machine a quarterly one. We'd turn that around. <a href="https://macpaw.com/how-to/mac-maintenance-guide">Another of its guides</a>, from October 2025, still names repairing disk permissions as a job its app does for you.</p>
+<p>It can be done better. <a href="https://mole.fit/blog/mac-maintenance-checklist">Mole's list from June 2026</a> puts backups first and advises against clearing caches by the calendar, although Mole is a cleaner too. So is Kipple, which we make, and we don't gain anything from telling you to clean less. But it's what our tests showed.</p>
+
+<h2 id="restart">How often does a Mac need a restart?</h2>
+<p>There's no fixed number, and Apple doesn't give one. Updates to macOS restart it anyway, and for most people that's often enough. Restart it yourself when it acts strangely. That's the first thing to try.</p>
+<p>A Mac that never sleeps is a special case, for example a Mac mini that works as a server. In April 2026, developers reported that <a href="https://tidbits.com/2026/04/09/why-the-macos-49-day-networking-bug-probably-wont-affect-you/">macOS 26 can lose its network after 49 days without a restart</a>. Time asleep doesn't seem to count, so few people ever see it. We found no word from Apple on whether it's fixed. If yours runs day and night, restart it once a month. To see how long it's been running, type this into Terminal:</p>
+<pre><code>uptime</code></pre>
+
+<h2 id="now">When is there really something to do?</h2>
+<ul>
+<li><b>"Your disk is almost full" appears.</b> Do something the same day. <a href="/guides/your-disk-is-almost-full-mac">What the message means</a>.</li>
+<li><b>The Mac is slow, but has room.</b> Cleaning won't help. <a href="/guides/does-freeing-up-space-make-a-mac-faster#instead">Six things to look at instead</a>.</li>
+<li><b>An update doesn't fit.</b> Here's <a href="/guides/not-enough-space-to-update-macos">how to make room for it</a>.</li>
+<li><b>Icons are wrong or text looks garbled.</b> That's what a tool like OnyX is for. <a href="/guides/is-onyx-safe-mac#need">When it's worth having</a>.</li>
+</ul>

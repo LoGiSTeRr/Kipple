@@ -9,5 +9,7 @@ home page, the terms, the structured data, the update feed and the app's own cod
 `/mac-storage-tests` is made from `guides/tests.json`: only things we measured ourselves, each with the guide that describes it. A new line there needs
 the same number in that guide.
 
+A page about a test names the version it was made with: `"version": "0.9.4"` in its header. Without that line, a page shows the newest one.
+
 A help page: the title is the question, the first two sentences are the whole answer, 200 to 400 words, the exact words of the buttons.
 After a new version: change `version`, `released` and `size`, add it to `pages/versions.json`, build, check. (The Release workflow does the first part.)

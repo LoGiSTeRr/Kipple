@@ -145,5 +145,6 @@
   {"id": "E41", "slug": "best-uninstaller-for-mac", "cluster": "cleaners", "pillar": false, "batch": 24, "question": "What's the best app uninstaller for a Mac?"},
   {"id": "E42", "slug": "is-cleaner-one-pro-safe-mac", "cluster": "cleaners", "pillar": false, "batch": 24, "question": "Is Cleaner One Pro safe for a Mac?"},
   {"id": "E43", "slug": "is-maccleaner-pro-safe", "cluster": "cleaners", "pillar": false, "batch": 25, "question": "Is MacCleaner Pro safe?"},
-  {"id": "A32", "slug": "how-to-uninstall-apps-on-mac", "cluster": "apps", "pillar": false, "batch": 25, "question": "How do I uninstall an app on a Mac?"}
+  {"id": "A32", "slug": "how-to-uninstall-apps-on-mac", "cluster": "apps", "pillar": false, "batch": 25, "question": "How do I uninstall an app on a Mac?"},
+  {"id": "A33", "slug": "mac-maintenance-checklist", "cluster": "storage", "pillar": false, "batch": 25, "question": "What maintenance does a Mac need?"}
 ]
