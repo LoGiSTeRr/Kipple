@@ -26,7 +26,7 @@
     <link>https://kippleclean.app/guides/appcleaner-vs-pearcleaner</link>
     <guid isPermaLink="true">https://kippleclean.app/guides/appcleaner-vs-pearcleaner</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Take AppCleaner. We tried both with 12 popular apps on a test Mac. AppCleaner removed nearly all they had left, 2.4 GB except for 4 MB, and nothing that wasn't theirs. Pearcleaner found slightly more, but its lists also held our own folders in Documents and a settings folder that many apps share. Its maker stopped working on it at the end of 2025. Both are free. For a small app, dragging it to the Trash is enough.</description>
+    <description>Take AppCleaner. We tried both with 12 popular apps on a test Mac. AppCleaner removed nearly all they had left, 2.5 GB except for 4 MB, and nothing that wasn't theirs. Pearcleaner found slightly more, but its lists also held our own folders in Documents and a settings folder that many apps share. Its maker stopped working on it at the end of 2025. Both are free. For a small app, dragging it to the Trash is enough.</description>
   </item>
   <item>
     <title>What's the best AI file renamer for Mac?</title>
@@ -48,6 +48,13 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/best-mac-cleaner-for-beginners</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Start with System Settings › General › Storage. It's free, and for many people it's enough. If you want an app, take one that says what each thing is and puts files back with a button. Kipple does both for $27 once. We make it, and it's new. Of the well-known ones, MacCleaner Pro is the most forgiving: it uses the Trash too. Mole explains folders for $19 once, but set it to use the Trash first. MacKeeper has people in its chat.</description>
+  </item>
+  <item>
+    <title>What's the best app uninstaller for a Mac?</title>
+    <link>https://kippleclean.app/guides/best-uninstaller-for-mac</link>
+    <guid isPermaLink="true">https://kippleclean.app/guides/best-uninstaller-for-mac</guid>
+    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+    <description>AppCleaner, and it's free. On our test Mac, 11 popular apps had written 2.5 GB next to themselves. AppCleaner removed all of it but 4 MB, and touched nothing that wasn't theirs. If an app brings its own uninstaller, as antivirus and VPN apps often do, use that one instead. If you only tried a small app once, drag it to the Trash. A paid uninstaller is worth it only if you want updates and startup items in the same window.</description>
   </item>
   <item>
     <title>Can brew uninstall --zap delete your own files?</title>
@@ -279,13 +286,6 @@
     <guid isPermaLink="true">https://kippleclean.app/guides/telegram-taking-up-space-mac</guid>
     <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
     <description>Because Telegram keeps a copy of the photos and videos from your chats, and the usual Mac app has no size limit until you set one. In Telegram, open Settings, Data and Storage, Storage Usage, clear the cache and choose a maximum size. Your chats stay, and pictures download again when you open them. If you have Secret Chats, don't log out and don't delete Telegram's folder. They aren't in Telegram's cloud, so you'd lose them.</description>
-  </item>
-  <item>
-    <title>My virtual machine is huge. How do I shrink or delete it?</title>
-    <link>https://kippleclean.app/guides/virtual-machine-taking-up-space-mac</link>
-    <guid isPermaLink="true">https://kippleclean.app/guides/virtual-machine-taking-up-space-mac</guid>
-    <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
-    <description>Clean up inside Windows, delete old snapshots, shut Windows down, then use the app's own button: Reclaim in Parallels, Clean Up Virtual Machine in VMware Fusion, Reclaim Space in UTM. Deleting files in Windows isn't enough, because the file on your Mac keeps its size. Don't need the machine anymore? Start it once more, copy out what's yours, and remove it in the app. If you only delete the app, the big file stays.</description>
   </item>
 </channel>
 </rss>
