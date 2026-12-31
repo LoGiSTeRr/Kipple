@@ -5,7 +5,7 @@ name: CI
 # without the GitHub CLI) can read them with:  git fetch origin ci-logs && git show origin/ci-logs:SUMMARY.md
 on:
   push:
-    branches-ignore: [ci-logs, "ci-verify-*", "early-dmg*"]
+    branches-ignore: [ci-logs, "ci-verify-*", "early-dmg*", signing-test]
     # Guides are checked by scripts/check-guides.mjs before they're pushed. Nothing here looks at them, and Macs are scarce.
     paths-ignore: ["guides/**", "site/guides/**", "site/assets/guides/**", site/sitemap.xml, site/llms.txt]
   pull_request:
