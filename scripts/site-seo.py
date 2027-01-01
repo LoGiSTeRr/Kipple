@@ -35,7 +35,7 @@ app = {
     "url": SITE,
     "image": SITE + "assets/og.png",
     "screenshot": SITE + "assets/og.png",
-    "softwareVersion": "0.9.5",
+    "softwareVersion": "1.0.0",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "macOS 14 or later (Apple Silicon and Intel)",
     "description": (

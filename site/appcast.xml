@@ -4,41 +4,27 @@
   <channel>
     <title>Kipple</title>
     <item>
-      <title>Kipple 0.9.5</title>
-      <pubDate>Tue, 29 Dec 2026 12:48:03 GMT</pubDate>
-      <sparkle:version>905</sparkle:version>
-      <sparkle:shortVersionString>0.9.5</sparkle:shortVersionString>
+      <title>Kipple 1.0.0</title>
+      <pubDate>Fri, 01 Jan 2027 17:41:10 GMT</pubDate>
+      <sparkle:version>10000</sparkle:version>
+      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <description><![CDATA[
-<p>An early version of Kipple, out before Apple has finished setting up the developer account that signs it. It's the full app: a license key from kippleclean.app works in it.</p>
-<p>New in 0.9.5:</p>
+<p>Kipple 1.0: the AI cleaner and organizer for Mac.</p>
 <ul>
-<li><b>See what your AI coding chats take.</b> Cursor, Codex and Claude Code keep every chat, and that can be many gigabytes. Kipple shows the size for each tool, and how to remove old chats with the tool itself. It never deletes them.</li>
-<li><b>AI analysis knows more of what's yours.</b> Chats and settings of Copilot, Windsurf, Zed, OpenCode and other coding tools are kept, whatever the AI says about the folder.</li>
-<li><b>Leave single folders out of AI analysis.</b> Click the ••• beside a folder and choose Leave Out of AI Analysis. Kipple never describes that folder to the AI, or anything in it, until you include it again.</li>
+<li><b>See what's filling your Mac</b> as a jar of pebbles, with every piece named in plain English, even System Data.</li>
+<li><b>Ask AI about the big folders nobody recognizes.</b> It says what each one is, whether it comes back and whether it can go. Kipple Pro includes 300 credits, or use your own Anthropic key.</li>
+<li><b>Kipple checks for itself.</b> It looks inside a folder before it offers it. Your own files, code that's only on this Mac, photo and music libraries, and keys stay, whatever the AI says.</li>
+<li><b>Clean up safely.</b> What you remove goes to the Trash first, and Put Back brings it back. The few things that can't go there say so before you click.</li>
+<li><b>Tidy Downloads and Desktop.</b> Clear names and the right folders, read on your Mac from what's inside each file. Every change can be undone.</li>
+<li><b>Find duplicate files</b> and keep one copy.</li>
+<li><b>A menu bar watcher</b> warns you before your Mac fills up.</li>
+<li><b>Talk to Daniel,</b> the maker, from inside the app.</li>
 </ul>
-<p>Fixed:</p>
-<ul>
-<li>Tidy could stop answering when you pressed Stop and then Read again, or read two large folders at once.</li>
-<li>After emptying the Trash, Kipple now says when something stayed there, and counts only what was really freed.</li>
-<li>A folder that macOS keeps closed is no longer called empty. Turn on Full Disk Access, and Kipple reads it again by itself.</li>
-<li>If you cancel a scan, the big folders found before it stay in the list.</li>
-<li>A credits link from the email opens with its code filled in, even when another window is open.</li>
-<li>Auto-tidy checks once more that it's still turned on before it moves a file.</li>
-<li>With Reduce Motion on, the stones in the jar settle after a clean instead of hanging in the air.</li>
-<li>When your Mac is almost full and the Trash holds something, the Clean up button stays where it was.</li>
-<li>The purchase window and the lists you confirm fit their window.</li>
-</ul>
-<p><b>Because Apple hasn't checked this version yet, macOS stops it the first time you open it:</b></p>
-<p>1. Open the download and drag Kipple to Applications. If you have an earlier version, quit it first, then let the new one replace it.</p>
-<p>2. Open Kipple. macOS says it can't check it. Click <b>Done</b> (not Move to Trash).</p>
-<p>3. Open System Settings › Privacy &amp; Security, scroll down to Security and click <b>Open Anyway</b>. The button is there for about an hour after step 2.</p>
-<p>4. Confirm with your password, then click Open.</p>
-<p>You do this once for each early version. After the change, macOS may ask you to turn on Full Disk Access again. The signed version will open without these steps.</p>
-<p>macOS 14 Sonoma or later, Apple silicon and Intel.</p>
+<p>Coming from an early version or the test build? Your license key stays. If Full Disk Access is on but Kipple says it can't see everything, switch Kipple off and on again in System Settings › Privacy &amp; Security › Full Disk Access: macOS has to get to know the signed version once. The test key doesn't work here.</p>
       ]]></description>
-      <link>https://kippleclean.app/</link>
-      <sparkle:informationalUpdate></sparkle:informationalUpdate>
+      <enclosure url="https://github.com/LoGiSTeRr/Kipple/releases/download/v1.0.0/Kipple-1.0.0.dmg" type="application/octet-stream"
+                 sparkle:edSignature="05XQbHE8DKvlEKA0SLubJc7oEA1T6zkt3xx2vmLWp2NUXDiyn48mvLy3Uil9CKc/2xNJuxMfXrBsDT/5RMUWBQ==" length="6190200"/>
     </item>
   </channel>
 </rss>
