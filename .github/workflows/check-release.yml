@@ -60,11 +60,15 @@ jobs:
           # Opened like a download: macOS may ask "downloaded from the internet, open?", never "can't check".
           xattr -w com.apple.quarantine "$Q" "$APP"
           defaults delete app.kipple.Kipple > /dev/null 2>&1 || true
-          open "$APP" || true; sleep 8
+          # `open` waits until someone answers that question, so it runs on the side.
+          open "$APP" > /dev/null 2>&1 & ASKING=$!
+          sleep 10
           perl -e 'alarm 20; exec @ARGV' screencapture -x out/first-open.png || true
-          pkill -x Kipple || true; pkill -x CoreServicesUIAgent || true; sleep 1
+          kill "$ASKING" 2>/dev/null || true
+          pkill -x Kipple || true; pkill -x CoreServicesUIAgent || true; sleep 2
           xattr -dr com.apple.quarantine "$APP"
-          open "$APP"; sleep 15
+          perl -e 'alarm 30; exec @ARGV' open "$APP" || say "      open didn't return in 30 s"
+          sleep 15
           if pid=$(pgrep -x Kipple); then
             ok "Kipple runs 15 s after opening, CPU $(ps -o %cpu= -p "$pid" | tr -d ' ')%"
           else bad "Kipple isn't running 15 s after opening"; fi
