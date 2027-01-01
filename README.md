@@ -85,6 +85,6 @@ More than 130 free guides about Mac storage, none of which need Kipple. The most
 
 **Is this the clipboard manager called Kipple?** No. That's a different, open source project, and the two have nothing to do with each other.
 
-**Who makes it?** Daniel Borodin, an independent developer. Write to hello@kippleclean.app and a person answers. Found a safety problem? See [SECURITY.md](SECURITY.md).
+**Who makes it?** Two co-founders: Daniel Borodin, who builds it, and Fakhraddin Yuzbashev. macOS shows Fakhraddin Yuzbashev as the developer, because Kipple is signed with that Apple Developer account. Write to hello@kippleclean.app and a person answers. Found a safety problem? See [SECURITY.md](SECURITY.md).
 
 **How is it built?** [docs/development.md](docs/development.md) has the project layout, the tests, the safety rules in code and the release steps.

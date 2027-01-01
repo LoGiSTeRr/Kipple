@@ -69,7 +69,7 @@ org = {
     "url": SITE,
     "logo": SITE + "icon-512.png",
     "email": "hello@kippleclean.app",
-    "founder": AUTHOR,
+    "founder": [AUTHOR, {"@type": "Person", "name": "Fakhraddin Yuzbashev"}],
     "sameAs": [AUTHOR["url"]],
 }
 app["publisher"] = {"@id": SITE + "#org"}

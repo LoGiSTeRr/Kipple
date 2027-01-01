@@ -1,6 +1,6 @@
 # Kipple
 
-> Kipple is a Mac app (macOS 14 or later, Apple Silicon and Intel) that uses AI to explain what is filling a Mac's disk, even big folders nobody recognizes, cleans it safely, and gives messy files clear names and folders. It is an AI Mac cleaner and a file organizer in one. Free to look around, with one AI analysis and the first 10 sorted files; Kipple Pro is $27 once (Family: $39 for up to 3 Macs), no subscription, every update included. Made by Daniel Borodin, an independent developer.
+> Kipple is a Mac app (macOS 14 or later, Apple Silicon and Intel) that uses AI to explain what is filling a Mac's disk, even big folders nobody recognizes, cleans it safely, and gives messy files clear names and folders. It is an AI Mac cleaner and a file organizer in one. Free to look around, with one AI analysis and the first 10 sorted files; Kipple Pro is $27 once (Family: $39 for up to 3 Macs), no subscription, every update included. Made by Daniel Borodin and Fakhraddin Yuzbashev.
 
 ## What it does
 
