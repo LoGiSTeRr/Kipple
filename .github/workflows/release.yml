@@ -203,7 +203,7 @@ jobs:
           # So do the download, facts and help pages.
           node scripts/new-version.mjs "${GITHUB_REF_NAME#v}" "docs/release-notes/${GITHUB_REF_NAME#v}.md" build/Kipple.dmg
           node scripts/build-pages.mjs
-          git add site/appcast.xml scripts/site-seo.py site/index.html pages site/help site/facts.html site/download.html site/sitemap.xml site/llms.txt
+          git add site/appcast.xml scripts/site-seo.py site/index.html pages site/help site/facts.html site/download.html site/pricing.html site/sitemap.xml site/llms.txt
           git diff --cached --quiet || git commit -q -m "Appcast for Kipple ${GITHUB_REF_NAME#v}"
           git push -q origin main
 
