@@ -1,0 +1,1534 @@
+TAP version 13
+# Subtest: sources and channels read like people say them
+ok 1 - sources and channels read like people say them
+  ---
+  duration_ms: 2.783417
+  type: 'test'
+  ...
+# Subtest: visitors, clicks, sales and the rest of the first row
+ok 2 - visitors, clicks, sales and the rest of the first row
+  ---
+  duration_ms: 1.504042
+  type: 'test'
+  ...
+# Subtest: a filter counts only its people, and leaves out the sales nobody fits
+ok 3 - a filter counts only its people, and leaves out the sales nobody fits
+  ---
+  duration_ms: 0.841625
+  type: 'test'
+  ...
+# Subtest: a refund brings no money and no buyer; sales unknown isn't zero
+ok 4 - a refund brings no money and no buyer; sales unknown isn't zero
+  ---
+  duration_ms: 0.350666
+  type: 'test'
+  ...
+# Subtest: an empty period, one hour by hour, and a comparison
+ok 5 - an empty period, one hour by hour, and a comparison
+  ---
+  duration_ms: 0.271875
+  type: 'test'
+  ...
+# Subtest: a spike names the place it came from
+ok 6 - a spike names the place it came from
+  ---
+  duration_ms: 1.560042
+  type: 'test'
+  ...
+# Subtest: searching visitors
+ok 7 - searching visitors
+  ---
+  duration_ms: 0.483916
+  type: 'test'
+  ...
+# (node:1404) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a visit: pages, clicks and time together, without the address
+ok 8 - a visit: pages, clicks and time together, without the address
+  ---
+  duration_ms: 90.769833
+  type: 'test'
+  ...
+# Subtest: another person, 30 quiet minutes or another day make a new visit; the day's number can't be linked to the next
+ok 9 - another person, 30 quiet minutes or another day make a new visit; the day's number can't be linked to the next
+  ---
+  duration_ms: 3.770875
+  type: 'test'
+  ...
+# Subtest: bots, other sites, nonsense and the admin page aren't counted
+ok 10 - bots, other sites, nonsense and the admin page aren't counted
+  ---
+  duration_ms: 3.770709
+  type: 'test'
+  ...
+# Subtest: the app's Buy button is its own source; a leave can't be longer than an hour
+ok 11 - the app's Buy button is its own source; a leave can't be longer than an hour
+  ---
+  duration_ms: 1.272792
+  type: 'test'
+  ...
+# Subtest: which browser, system and device
+ok 12 - which browser, system and device
+  ---
+  duration_ms: 0.901959
+  type: 'test'
+  ...
+# Subtest: without signing in there's nothing to see
+ok 13 - without signing in there's nothing to see
+  ---
+  duration_ms: 3.709042
+  type: 'test'
+  ...
+# Subtest: the sign-in button is only at the private address
+ok 14 - the sign-in button is only at the private address
+  ---
+  duration_ms: 7.371208
+  type: 'test'
+  ...
+# Subtest: the emailed link signs in once, only by a click, for 15 minutes
+ok 15 - the emailed link signs in once, only by a click, for 15 minutes
+  ---
+  duration_ms: 4.966042
+  type: 'test'
+  ...
+# Subtest: another site can't start or finish a sign-in, and no more than five links an hour
+ok 16 - another site can't start or finish a sign-in, and no more than five links an hour
+  ---
+  duration_ms: 14.368417
+  type: 'test'
+  ...
+# Subtest: the numbers for a period: only its visits, their events and its sales
+ok 17 - the numbers for a period: only its visits, their events and its sales
+  ---
+  duration_ms: 5.627458
+  type: 'test'
+  ...
+# Subtest: visits older than two years go
+ok 18 - visits older than two years go
+  ---
+  duration_ms: 3.686958
+  type: 'test'
+  ...
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":6,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":3,"missing":3}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":1,"reserved":40,"asked":1,"stopReason":"end_turn","model":"claude-opus-5-5","charged":3,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":3,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":422,"level":"deep","digests":1,"reserved":40,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber"}
+# {"message":"ai","route":"/v1/ai/analyze","status":422,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":null}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"deep","digests":1,"reserved":40,"asked":1,"anthropicStatus":400,"error":"BadRequestError"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"deep","digests":1,"reserved":40,"asked":1,"anthropicStatus":401,"error":"AuthenticationError"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"deep","digests":1,"reserved":40,"asked":1,"anthropicStatus":429,"error":"RateLimitError"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"deep","digests":1,"reserved":40,"asked":1,"anthropicStatus":529,"error":"OverloadedError"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"max_tokens","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","settle":"failed","charged":0,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"deep","digests":1,"reserved":40,"asked":1,"anthropicStatus":529,"error":"OverloadedError","release":"failed"}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/analyze","status":402,"level":"quick","digests":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":402,"level":"quick","digests":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":402,"level":"quick","digests":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"deep","digests":1,"reserved":40,"asked":1,"gone":true}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","gone":true}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":1,"reserved":40,"asked":1,"stopReason":"end_turn","model":"claude-opus-5-5","charged":3,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":3}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":0,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/analyze","status":409,"level":"quick","digests":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/cancel","status":400}
+# {"message":"ai","route":"/v1/ai/cancel","status":400}
+# {"message":"ai","route":"/v1/ai/cancel","status":400}
+# {"message":"ai","route":"/v1/ai/cancel","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":4,"reserved":40,"asked":2,"stopReason":"end_turn","model":"claude-opus-5-5","charged":6,"verdicts":4}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":3,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":3}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":4,"reserved":3,"asked":3,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber","charged":1,"verdicts":2,"missing":2}
+# {"message":"ai","route":"/v1/ai/analyze","status":422,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber"}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":1,"reserved":40,"asked":1,"stopReason":"end_turn","model":"claude-opus-5-5","charged":3,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":429,"level":"quick","digests":1,"budget":"used up"}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-opus-5-5","charged":3,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":429,"level":"quick","digests":1,"paused":true}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":1,"anthropicStatus":400,"error":"BadRequestError"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":1,"anthropicStatus":400,"error":"BadRequestError"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":1,"anthropicStatus":401,"error":"AuthenticationError"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":1,"anthropicStatus":529,"error":"OverloadedError"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":1,"anthropicStatus":401,"error":"AuthenticationError"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":502,"level":"quick","digests":1,"reserved":3,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5"}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# (node:1405) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: credits: a license that never analyzed has its 300 included credits, and the levels
+ok 19 - credits: a license that never analyzed has its 300 included credits, and the levels
+  ---
+  duration_ms: 66.787375
+  type: 'test'
+  ...
+# Subtest: credits: spent and purchased come from the ledger
+ok 20 - credits: spent and purchased come from the ledger
+  ---
+  duration_ms: 9.887875
+  type: 'test'
+  ...
+# Subtest: credits: a family license gets the included credits once per seat, shared by its Macs
+ok 21 - credits: a family license gets the included credits once per seat, shared by its Macs
+  ---
+  duration_ms: 26.4935
+  type: 'test'
+  ...
+# Subtest: credits: AI_INCLUDED_CREDITS sets the included credits; nonsense falls back to 300
+ok 22 - credits: AI_INCLUDED_CREDITS sets the included credits; nonsense falls back to 300
+  ---
+  duration_ms: 8.04025
+  type: 'test'
+  ...
+# Subtest: credits: a ledger that isn't readable counts as empty, never as a crash
+ok 23 - credits: a ledger that isn't readable counts as empty, never as a crash
+  ---
+  duration_ms: 1.886125
+  type: 'test'
+  ...
+# Subtest: analyze: verdicts come back checked, and the real usage is charged
+ok 24 - analyze: verdicts come back checked, and the real usage is charged
+  ---
+  duration_ms: 11.41975
+  type: 'test'
+  ...
+# Subtest: analyze: Deep charges what Opus 5.5 really used
+ok 25 - analyze: Deep charges what Opus 5.5 really used
+  ---
+  duration_ms: 3.20875
+  type: 'test'
+  ...
+# Subtest: analyze: the charge never goes above the level's reserve
+ok 26 - analyze: the charge never goes above the level's reserve
+  ---
+  duration_ms: 2.981667
+  type: 'test'
+  ...
+# Subtest: analyze: a refusal is a 422 and gives every reserved credit back
+ok 27 - analyze: a refusal is a 422 and gives every reserved credit back
+  ---
+  duration_ms: 3.748875
+  type: 'test'
+  ...
+# Subtest: analyze: a refusal is caught before the content is read, even with a partial answer
+ok 28 - analyze: a refusal is caught before the content is read, even with a partial answer
+  ---
+  duration_ms: 4.912709
+  type: 'test'
+  ...
+# Subtest: analyze: Anthropic errors are a 502 and give every reserved credit back
+ok 29 - analyze: Anthropic errors are a 502 and give every reserved credit back
+  ---
+  duration_ms: 38.265958
+  type: 'test'
+  ...
+# Subtest: analyze: an answer that isn't usable is a 502 and gives every reserved credit back
+ok 30 - analyze: an answer that isn't usable is a 502 and gives every reserved credit back
+  ---
+  duration_ms: 18.836041
+  type: 'test'
+  ...
+# Subtest: analyze: a pack redeemed while Claude is thinking isn't lost
+ok 31 - analyze: a pack redeemed while Claude is thinking isn't lost
+  ---
+  duration_ms: 10.006792
+  type: 'test'
+  ...
+# Subtest: analyze: ledger trouble before Claude is a 502 and nothing is asked
+ok 32 - analyze: ledger trouble before Claude is a 502 and nothing is asked
+  ---
+  duration_ms: 0.702791
+  type: 'test'
+  ...
+# Subtest: analyze: ledger trouble while settling still returns the verdicts, for nothing
+ok 33 - analyze: ledger trouble while settling still returns the verdicts, for nothing
+  ---
+  duration_ms: 2.321458
+  type: 'test'
+  ...
+# Subtest: analyze: an analysis nobody comes back for never costs credits
+ok 34 - analyze: an analysis nobody comes back for never costs credits
+  ---
+  duration_ms: 2.3245
+  type: 'test'
+  ...
+# Subtest: analyze: a fast answer is charged its price too, and five at once can't overdraw
+ok 35 - analyze: a fast answer is charged its price too, and five at once can't overdraw
+  ---
+  duration_ms: 3.918916
+  type: 'test'
+  ...
+# Subtest: analyze: the app hangs up while Claude is thinking: Claude is stopped and nobody pays
+ok 36 - analyze: the app hangs up while Claude is thinking: Claude is stopped and nobody pays
+  ---
+  duration_ms: 3.771959
+  type: 'test'
+  ...
+# Subtest: analyze: the app hangs up just before the answer is in: nobody pays either
+ok 37 - analyze: the app hangs up just before the answer is in: nobody pays either
+  ---
+  duration_ms: 7.154875
+  type: 'test'
+  ...
+# Subtest: cancel: an answer that got lost on its way is paid back, once
+ok 38 - cancel: an answer that got lost on its way is paid back, once
+  ---
+  duration_ms: 6.252625
+  type: 'test'
+  ...
+# Subtest: cancel: while Claude is thinking the hold goes at once, and the answer costs nothing
+ok 39 - cancel: while Claude is thinking the hold goes at once, and the answer costs nothing
+  ---
+  duration_ms: 2.791833
+  type: 'test'
+  ...
+# Subtest: cancel: when it overtakes its own request, Claude is never asked
+ok 40 - cancel: when it overtakes its own request, Claude is never asked
+  ---
+  duration_ms: 2.097583
+  type: 'test'
+  ...
+# Subtest: cancel: it's no way to analyze for free
+ok 41 - cancel: it's no way to analyze for free
+  ---
+  duration_ms: 27.313416
+  type: 'test'
+  ...
+# Subtest: cancel: a request id that isn't one is a 400
+ok 42 - cancel: a request id that isn't one is a 400
+  ---
+  duration_ms: 1.088084
+  type: 'test'
+  ...
+# Subtest: asking again: folders Claude left out are asked about once more, and only those
+ok 43 - asking again: folders Claude left out are asked about once more, and only those
+  ---
+  duration_ms: 3.074708
+  type: 'test'
+  ...
+# Subtest: asking again: an answer cut off in the middle keeps what it finished
+ok 44 - asking again: an answer cut off in the middle keeps what it finished
+  ---
+  duration_ms: 5.179166
+  type: 'test'
+  ...
+# Subtest: asking again: an answer that broke the format doesn't count, and a second try usually works
+ok 45 - asking again: an answer that broke the format doesn't count, and a second try usually works
+  ---
+  duration_ms: 12.038709
+  type: 'test'
+  ...
+# Subtest: asking again: when Claude declines the list, each half is asked on its own
+ok 46 - asking again: when Claude declines the list, each half is asked on its own
+  ---
+  duration_ms: 2.308833
+  type: 'test'
+  ...
+# Subtest: asking again: one folder that's declined isn't asked again
+ok 47 - asking again: one folder that's declined isn't asked again
+  ---
+  duration_ms: 1.149333
+  type: 'test'
+  ...
+# Subtest: budget: when everyone together used AI_DAILY_BUDGET today, the AI rests until tomorrow
+ok 48 - budget: when everyone together used AI_DAILY_BUDGET today, the AI rests until tomorrow
+  ---
+  duration_ms: 3.738333
+  type: 'test'
+  ...
+# Subtest: pause: AI_PAUSED switches only the AI off
+ok 49 - pause: AI_PAUSED switches only the AI off
+  ---
+  duration_ms: 1.708208
+  type: 'test'
+  ...
+# Subtest: alerts: Daniel hears about trouble only he can fix, once in six hours, without anything about the user
+ok 50 - alerts: Daniel hears about trouble only he can fix, once in six hours, without anything about the user
+  ---
+  duration_ms: 10.8885
+  type: 'test'
+  ...
+# Subtest: alerts: five failures within half an hour are an outage, one now and then isn't
+ok 51 - alerts: five failures within half an hour are an outage, one now and then isn't
+  ---
+  duration_ms: 35.673208
+  type: 'test'
+  ...
+# {"message":"ai","route":"/v1/ai/support","status":200}
+# {"message":"ai","route":"/v1/ai/support","status":200}
+# {"message":"ai","route":"/v1/ai/support","status":404}
+# {"message":"ai","route":"/v1/ai/support","status":404}
+# {"message":"ai","route":"/v1/ai/support","status":404}
+# {"message":"ai","route":"/v1/ai/support","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":402,"level":"deep","digests":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":402,"level":"quick","digests":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":1,"reserved":40,"asked":1,"stopReason":"end_turn","model":"claude-opus-5-5","charged":3,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":429,"level":"quick","digests":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":422,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber"}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":429,"level":"quick","digests":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":429,"level":"quick","digests":1}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":1,"reserved":20,"asked":1,"stopReason":"end_turn","model":"claude-sonnet-5-5","charged":2,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":2,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":2}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":1,"reserved":40,"asked":1,"stopReason":"end_turn","model":"claude-opus-5-5","charged":3,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":1,"reserved":40,"asked":1,"stopReason":"end_turn","model":"claude-opus-5","charged":4,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":1,"reserved":40,"asked":1,"stopReason":"end_turn","model":"claude-opus-5","charged":10,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":0}
+# {"message":"ai","route":"/v1/ai/redeem","status":409}
+# {"message":"ai","route":"/v1/ai/redeem","status":409}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":404}
+# {"message":"ai","route":"/v1/ai/redeem","status":404}
+# {"message":"ai","route":"/v1/ai/redeem","status":404}
+# {"message":"ai","route":"/v1/ai/redeem","status":404}
+# {"message":"ai","route":"/v1/ai/redeem","status":404}
+# {"message":"ai","route":"/v1/ai/redeem","status":404}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":0}
+# {"message":"ai","route":"/v1/ai/redeem","status":409}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":900}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":0}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":600}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":600}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":600}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":900}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":900}
+# {"message":"ai","route":"/v1/ai/redeem","status":404}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":0}
+# Subtest: support: Daniel can see and give credits; without the token the route doesn't exist
+ok 52 - support: Daniel can see and give credits; without the token the route doesn't exist
+  ---
+  duration_ms: 46.135792
+  type: 'test'
+  ...
+# Subtest: the ledger remembers only its last changes
+ok 53 - the ledger remembers only its last changes
+  ---
+  duration_ms: 40.488125
+  type: 'test'
+  ...
+# Subtest: analyze: below the level's reservation is a 402 with the credits and levels, and Claude isn't asked
+ok 54 - analyze: below the level's reservation is a 402 with the credits and levels, and Claude isn't asked
+  ---
+  duration_ms: 5.722
+  type: 'test'
+  ...
+# Subtest: analyze: purchased credits pay once the included ones are spent
+ok 55 - analyze: purchased credits pay once the included ones are spent
+  ---
+  duration_ms: 1.735542
+  type: 'test'
+  ...
+# Subtest: daily limit: more than AI_DAILY_LIMIT (30) analyses in a UTC day is a 429, and nothing is used
+ok 56 - daily limit: more than AI_DAILY_LIMIT (30) analyses in a UTC day is a 429, and nothing is used
+  ---
+  duration_ms: 2.515875
+  type: 'test'
+  ...
+# Subtest: daily limit: AI_DAILY_LIMIT sets it, failed analyses count, and a new UTC day starts over
+ok 57 - daily limit: AI_DAILY_LIMIT sets it, failed analyses count, and a new UTC day starts over
+  ---
+  duration_ms: 6.727875
+  type: 'test'
+  ...
+# Subtest: daily limit: it's per license, not per Mac
+ok 58 - daily limit: it's per license, not per Mac
+  ---
+  duration_ms: 4.424
+  type: 'test'
+  ...
+# Subtest: levels: the defaults are the contract's, and the prompt file's
+ok 59 - levels: the defaults are the contract's, and the prompt file's
+  ---
+  duration_ms: 0.094709
+  type: 'test'
+  ...
+# Subtest: levels: each setting can be changed by its var
+ok 60 - levels: each setting can be changed by its var
+  ---
+  duration_ms: 1.641083
+  type: 'test'
+  ...
+# Subtest: levels: a misconfigured var can't make a reserve below 1 or an estimate above the reserve
+ok 61 - levels: a misconfigured var can't make a reserve below 1 or an estimate above the reserve
+  ---
+  duration_ms: 0.489
+  type: 'test'
+  ...
+# Subtest: levels: an unknown or missing level is a 400, and nothing is asked or used
+ok 62 - levels: an unknown or missing level is a 400, and nothing is asked or used
+  ---
+  duration_ms: 0.740291
+  type: 'test'
+  ...
+# Subtest: request: Quick asks Claude Haiku 5.5 at low effort, with no fallbacks (Haiku has none)
+ok 63 - request: Quick asks Claude Haiku 5.5 at low effort, with no fallbacks (Haiku has none)
+  ---
+  duration_ms: 2.755209
+  type: 'test'
+  ...
+# Subtest: request: Deep asks Claude Opus 5.5 at medium effort, with server-side refusal fallbacks
+ok 64 - request: Deep asks Claude Opus 5.5 at medium effort, with server-side refusal fallbacks
+  ---
+  duration_ms: 1.245792
+  type: 'test'
+  ...
+# Subtest: request: fallbacks go to every model but the Haiku line
+ok 65 - request: fallbacks go to every model but the Haiku line
+  ---
+  duration_ms: 0.097333
+  type: 'test'
+  ...
+# Subtest: request: the model that actually answered is reported (a fallback may have)
+ok 66 - request: the model that actually answered is reported (a fallback may have)
+  ---
+  duration_ms: 2.535208
+  type: 'test'
+  ...
+# Subtest: request: minimal digests are filled in with the contract's defaults
+ok 67 - request: minimal digests are filled in with the contract's defaults
+  ---
+  duration_ms: 7.832875
+  type: 'test'
+  ...
+# Subtest: request: the system prompt and schema are the same every time, so they cache
+ok 68 - request: the system prompt and schema are the same every time, so they cache
+  ---
+  duration_ms: 0.336209
+  type: 'test'
+  ...
+# Subtest: pricing: cents from every kind of token, at the answering model's list price
+ok 69 - pricing: cents from every kind of token, at the answering model's list price
+  ---
+  duration_ms: 0.154875
+  type: 'test'
+  ...
+# Subtest: pricing: credits are the cents rounded up, at least 1, at most the reserve
+ok 70 - pricing: credits are the cents rounded up, at least 1, at most the reserve
+  ---
+  duration_ms: 0.11225
+  type: 'test'
+  ...
+# Subtest: pricing: an unknown model is priced as the dearest known one
+ok 71 - pricing: an unknown model is priced as the dearest known one
+  ---
+  duration_ms: 0.056875
+  type: 'test'
+  ...
+# Subtest: pricing: with a fallback, every attempt in usage.iterations is billed at its own model's price
+ok 72 - pricing: with a fallback, every attempt in usage.iterations is billed at its own model's price
+  ---
+  duration_ms: 0.094917
+  type: 'test'
+  ...
+# Subtest: analyze: a fallback's answer is charged at the fallback model's price
+ok 73 - analyze: a fallback's answer is charged at the fallback model's price
+  ---
+  duration_ms: 2.056333
+  type: 'test'
+  ...
+# Subtest: redeem: a new code adds the pack's credits, marking the code first
+ok 74 - redeem: a new code adds the pack's credits, marking the code first
+  ---
+  duration_ms: 9.486667
+  type: 'test'
+  ...
+# Subtest: redeem: the same code again for the same license adds nothing
+ok 75 - redeem: the same code again for the same license adds nothing
+  ---
+  duration_ms: 1.667333
+  type: 'test'
+  ...
+# Subtest: redeem: a code redeemed for another license is a 409
+ok 76 - redeem: a code redeemed for another license is a 409
+  ---
+  duration_ms: 0.695833
+  type: 'test'
+  ...
+# Subtest: redeem: two licenses redeeming one code at the same moment: only one gets it
+ok 77 - redeem: two licenses redeeming one code at the same moment: only one gets it
+  ---
+  duration_ms: 3.137666
+  type: 'test'
+  ...
+# Subtest: redeem: a code marked for this license whose credits never arrived adds them now
+ok 78 - redeem: a code marked for this license whose credits never arrived adds them now
+  ---
+  duration_ms: 2.191583
+  type: 'test'
+  ...
+# Subtest: redeem: an unknown code, a Pro key or another product's key is a 404 unknown_code
+ok 79 - redeem: an unknown code, a Pro key or another product's key is a 404 unknown_code
+  ---
+  duration_ms: 4.787375
+  type: 'test'
+  ...
+# Subtest: redeem: a refunded or canceled pack can't be redeemed
+ok 80 - redeem: a refunded or canceled pack can't be redeemed
+  ---
+  duration_ms: 3.964459
+  type: 'test'
+  ...
+# Subtest: redeem: a pack already redeemed stays redeemed after a refund
+ok 81 - redeem: a pack already redeemed stays redeemed after a refund
+  ---
+  duration_ms: 0.833875
+  type: 'test'
+  ...
+# Subtest: redeem: an order of three packs is one code that adds all three, once
+ok 82 - redeem: an order of three packs is one code that adds all three, once
+  ---
+  duration_ms: 3.0945
+  type: 'test'
+  ...
+# Subtest: redeem: packs added to the same code later are added too, and only those
+ok 83 - redeem: packs added to the same code later are added too, and only those
+  ---
+  duration_ms: 1.082375
+  type: 'test'
+  ...
+# Subtest: redeem: refunded packs don't count, someone else's or unpaid payments neither
+ok 84 - redeem: refunded packs don't count, someone else's or unpaid payments neither
+  ---
+  duration_ms: 11.112541
+  type: 'test'
+  ...
+# {"message":"packs: payments refused","status":403}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"packs: payments refused","status":403}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":0}
+# {"message":"ai","route":"/v1/ai/redeem","status":502}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":500}
+# {"message":"ai","route":"/v1/ai/redeem","status":200,"added":300}
+# {"message":"ai","route":"/v1/ai/redeem","status":403}
+# {"message":"ai","route":"/v1/ai/redeem","status":403}
+# {"message":"ai","route":"/v1/ai/redeem","status":404}
+# {"message":"ai","route":"/v1/ai/redeem","status":503}
+# {"message":"ai","route":"/v1/ai/redeem","status":400}
+# {"message":"ai","route":"/v1/ai/redeem","status":400}
+# {"message":"ai","route":"/v1/ai/redeem","status":400}
+# {"message":"ai","route":"/v1/ai/redeem","status":400}
+# {"message":"ai","route":"/v1/ai/redeem","status":400}
+# {"message":"ai","route":"/v1/ai/redeem","status":400}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/redeem","status":502}
+# {"message":"ai","route":"/v1/ai/redeem","status":502}
+# {"message":"ai","route":"/v1/ai/analyze","status":404}
+# {"message":"ai","route":"/v1/ai/credits","status":404}
+# {"message":"ai","route":"/v1/ai/credits","status":404}
+# {"message":"ai","route":"/v1/ai/credits","status":403}
+# {"message":"ai","route":"/v1/ai/analyze","status":403}
+# {"message":"ai","route":"/v1/ai/credits","status":403}
+# {"message":"ai","route":"/v1/ai/analyze","status":403}
+# {"message":"ai","route":"/v1/ai/credits","status":403}
+# {"message":"ai","route":"/v1/ai/analyze","status":403}
+# {"message":"ai","route":"/v1/ai/redeem","status":403}
+# {"message":"ai","route":"/v1/ai/credits","status":403}
+# {"message":"ai","route":"/v1/ai/analyze","status":403}
+# {"message":"ai","route":"/v1/ai/redeem","status":403}
+# {"message":"ai","route":"/v1/ai/analyze","status":502}
+# {"message":"ai","route":"/v1/ai/credits","status":503}
+# {"message":"ai","route":"/v1/ai/analyze","status":503}
+# {"message":"ai","route":"/v1/ai/redeem","status":503}
+# {"message":"ai","route":"/v1/ai/analyze","status":503}
+# {"message":"ai","route":"/v1/ai/analyze","status":503}
+# {"message":"ai","route":"/v1/ai/analyze","status":503}
+# {"message":"ai","route":"/v1/ai/quota","status":410}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"deep","digests":20,"reserved":40,"asked":2,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1,"missing":19}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/credits","status":200}
+# {"message":"ai","route":"/v1/ai/other","status":404}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":402,"level":"quick","free":true,"digests":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":422,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber"}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":502,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"anthropicStatus":529,"error":"OverloadedError"}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":402,"level":"quick","free":true,"digests":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/cancel","status":200,"returned":0}
+# {"message":"ai","route":"/v1/ai/free","status":402,"level":"quick","free":true,"digests":1}
+# {"message":"ai","route":"/v1/ai/free","status":429,"level":"quick","free":true,"digests":1,"budget":"free used up"}
+# {"message":"ai","route":"/v1/ai/analyze","status":200,"level":"quick","digests":1,"reserved":3,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":429,"level":"quick","free":true,"digests":1,"budget":"used up"}
+# {"message":"ai","route":"/v1/ai/free","status":422,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber"}
+# {"message":"ai","route":"/v1/ai/free","status":422,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber"}
+# {"message":"ai","route":"/v1/ai/free","status":422,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber"}
+# {"message":"ai","route":"/v1/ai/free","status":422,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber"}
+# {"message":"ai","route":"/v1/ai/free","status":422,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"refusal","model":"claude-haiku-5-5","category":"cyber"}
+# {"message":"ai","route":"/v1/ai/free","status":429,"level":"quick","free":true,"digests":1}
+# {"message":"ai","route":"/v1/ai/free","status":429,"level":"quick","free":true,"digests":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":429}
+# {"message":"ai","route":"/v1/ai/free","status":429}
+# {"message":"ai","route":"/v1/ai/free","status":503}
+# {"message":"ai","route":"/v1/ai/free","status":503}
+# {"message":"ai","route":"/v1/ai/free","status":429,"level":"quick","free":true,"digests":1,"paused":true}
+# {"message":"ai","route":"/v1/ai/free","status":200,"level":"quick","free":true,"digests":1,"reserved":1,"asked":1,"stopReason":"end_turn","model":"claude-haiku-5-5","charged":1,"verdicts":1}
+# {"message":"ai","route":"/v1/ai/free","status":400}
+# {"message":"ai","route":"/v1/ai/free","status":400}
+# {"message":"ai","route":"/v1/ai/free","status":400}
+# {"message":"ai","route":"/v1/ai/free","status":400}
+# {"message":"ai","route":"/v1/ai/free","status":400}
+# {"message":"ai","route":"/v1/ai/analyze","status":400}
+# {"message":"ai","route":"/v1/ai/credits","status":400}
+# {"message":"ai","route":"/v1/ai/redeem","status":400}
+# Subtest: redeem: no payment to count is one pack, and Daniel hears about it; Whop trouble there is a 502
+ok 85 - redeem: no payment to count is one pack, and Daniel hears about it; Whop trouble there is a 502
+  ---
+  duration_ms: 29.991125
+  type: 'test'
+  ...
+# Subtest: redeem: AI_PACK_CREDITS sets what a pack adds; nonsense is 300
+ok 86 - redeem: AI_PACK_CREDITS sets what a pack adds; nonsense is 300
+  ---
+  duration_ms: 1.484125
+  type: 'test'
+  ...
+# Subtest: redeem: the license is checked like every AI endpoint
+ok 87 - redeem: the license is checked like every AI endpoint
+  ---
+  duration_ms: 0.760958
+  type: 'test'
+  ...
+# Subtest: redeem: no credits product is not_configured; a bad code is a 400; Whop or ledger trouble is a 502
+ok 88 - redeem: no credits product is not_configured; a bad code is a 400; Whop or ledger trouble is a 502
+  ---
+  duration_ms: 2.174333
+  type: 'test'
+  ...
+# Subtest: an unknown key is a 404, and nothing is used
+ok 89 - an unknown key is a 404, and nothing is used
+  ---
+  duration_ms: 0.254792
+  type: 'test'
+  ...
+# Subtest: a key for another product is unknown too (a credits code isn't a license)
+ok 90 - a key for another product is unknown too (a credits code isn't a license)
+  ---
+  duration_ms: 0.301042
+  type: 'test'
+  ...
+# Subtest: a refunded key is inactive
+ok 91 - a refunded key is inactive
+  ---
+  duration_ms: 0.744042
+  type: 'test'
+  ...
+# Subtest: a Mac the key isn't bound to is refused, and never gets bound
+ok 92 - a Mac the key isn't bound to is refused, and never gets bound
+  ---
+  duration_ms: 1.43625
+  type: 'test'
+  ...
+# Subtest: Whop trouble is a 502, and nothing is used
+ok 93 - Whop trouble is a 502, and nothing is used
+  ---
+  duration_ms: 0.307083
+  type: 'test'
+  ...
+# Subtest: without ANTHROPIC_API_KEY every endpoint says not_configured, before Whop or Claude
+ok 94 - without ANTHROPIC_API_KEY every endpoint says not_configured, before Whop or Claude
+  ---
+  duration_ms: 0.375958
+  type: 'test'
+  ...
+# Subtest: without Whop or the ledger the endpoints say not_configured too
+ok 95 - without Whop or the ledger the endpoints say not_configured too
+  ---
+  duration_ms: 1.566958
+  type: 'test'
+  ...
+# Subtest: the old quota endpoint is gone
+ok 96 - the old quota endpoint is gone
+  ---
+  duration_ms: 0.228208
+  type: 'test'
+  ...
+# Subtest: bad requests are a 400, and nothing is asked or used
+ok 97 - bad requests are a 400, and nothing is asked or used
+  ---
+  duration_ms: 7.024083
+  type: 'test'
+  ...
+# Subtest: a project file with a very long name is left out, not a reason to refuse everything
+ok 98 - a project file with a very long name is left out, not a reason to refuse everything
+  ---
+  duration_ms: 14.713833
+  type: 'test'
+  ...
+# Subtest: twenty digests in a body just under 64 KB are fine
+ok 99 - twenty digests in a body just under 64 KB are fine
+  ---
+  duration_ms: 4.38775
+  type: 'test'
+  ...
+# Subtest: the logs never hold folder descriptions, answers, keys or codes
+ok 100 - the logs never hold folder descriptions, answers, keys or codes
+  ---
+  duration_ms: 4.994333
+  type: 'test'
+  ...
+# Subtest: the AI endpoints share the per-address limit
+ok 101 - the AI endpoints share the per-address limit
+  ---
+  duration_ms: 3.451125
+  type: 'test'
+  ...
+# Subtest: only the AI routes exist
+ok 102 - only the AI routes exist
+  ---
+  duration_ms: 0.417375
+  type: 'test'
+  ...
+# Subtest: the prompt comes from ai-prompt.json, which matches KippleCore's AIPrompt.json
+ok 103 - the prompt comes from ai-prompt.json, which matches KippleCore's AIPrompt.json
+  ---
+  duration_ms: 0.560917
+  type: 'test'
+  ...
+# Subtest: the prompt file's schema and limits agree with what the server enforces
+ok 104 - the prompt file's schema and limits agree with what the server enforces
+  ---
+  duration_ms: 0.084
+  type: 'test'
+  ...
+# Subtest: the user message follows the prompt file's template, field for field
+ok 105 - the user message follows the prompt file's template, field for field
+  ---
+  duration_ms: 0.144292
+  type: 'test'
+  ...
+# Subtest: the eval's labelled folders are valid digests that fit in one request
+ok 106 - the eval's labelled folders are valid digests that fit in one request
+  ---
+  duration_ms: 0.968792
+  type: 'test'
+  ...
+# Subtest: free: a Mac without a license gets one Quick analysis, and Whop never hears of it
+ok 107 - free: a Mac without a license gets one Quick analysis, and Whop never hears of it
+  ---
+  duration_ms: 2.419791
+  type: 'test'
+  ...
+# Subtest: free: another Mac has its own; a level in the body doesn't get Deep
+ok 108 - free: another Mac has its own; a level in the body doesn't get Deep
+  ---
+  duration_ms: 2.695875
+  type: 'test'
+  ...
+# Subtest: free: no answer doesn't use it up
+ok 109 - free: no answer doesn't use it up
+  ---
+  duration_ms: 3.886875
+  type: 'test'
+  ...
+# Subtest: free: two at the same moment from one Mac are one
+ok 110 - free: two at the same moment from one Mac are one
+  ---
+  duration_ms: 1.690708
+  type: 'test'
+  ...
+# Subtest: free: an answer that got lost gives it back, once
+ok 111 - free: an answer that got lost gives it back, once
+  ---
+  duration_ms: 3.709958
+  type: 'test'
+  ...
+# Subtest: free: all of them together have a budget of their own, and customers never notice
+ok 112 - free: all of them together have a budget of their own, and customers never notice
+  ---
+  duration_ms: 2.786458
+  type: 'test'
+  ...
+# Subtest: free: what it cost counts as free and in the day's total; the day's total stops it too
+ok 113 - free: what it cost counts as free and in the day's total; the day's total stops it too
+  ---
+  duration_ms: 3.623834
+  type: 'test'
+  ...
+# Subtest: free: a Mac whose analyses keep failing stops at five a day
+ok 114 - free: a Mac whose analyses keep failing stops at five a day
+  ---
+  duration_ms: 14.03925
+  type: 'test'
+  ...
+# Subtest: free: one address can't take everybody's
+ok 115 - free: one address can't take everybody's
+  ---
+  duration_ms: 25.091166
+  type: 'test'
+  ...
+# Subtest: free: switched off, or without the AI key, it says so; the pause covers it too
+ok 116 - free: switched off, or without the AI key, it says so; the pause covers it too
+  ---
+  duration_ms: 2.294542
+  type: 'test'
+  ...
+# Subtest: free: the same checks as for customers; without a key nothing else works
+ok 117 - free: the same checks as for customers; without a key nothing else works
+  ---
+  duration_ms: 0.992541
+  type: 'test'
+  ...
+# {"message":"inside failed","pathname":"/sales","error":"whop 500"}
+# Subtest: sales: every page of paid orders, in dollars, without who bought
+ok 118 - sales: every page of paid orders, in dollars, without who bought
+  ---
+  duration_ms: 80.752
+  type: 'test'
+  ...
+# Subtest: login-link: goes to Daniel only, and only for our own admin page
+ok 119 - login-link: goes to Daniel only, and only for our own admin page
+  ---
+  duration_ms: 9.046208
+  type: 'test'
+  ...
+# Subtest: nothing of it can be reached from the internet
+ok 120 - nothing of it can be reached from the internet
+  ---
+  duration_ms: 1.493459
+  type: 'test'
+  ...
+# Subtest: Whop's published signature example verifies
+ok 121 - Whop's published signature example verifies
+  ---
+  duration_ms: 68.565041
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_kipple"}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":true,"memberId":true}
+# {"message":"key email","membership":"mem_1","kind":"pro","outcome":"sent"}
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_kipple"}
+# {"message":"key email","membership":"mem_1","kind":"pro","outcome":"already_sent"}
+# Subtest: a purchase emails the buyer their key, once
+ok 122 - a purchase emails the buyer their key, once
+  ---
+  duration_ms: 6.614833
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_kipple"}
+# {"message":"lookup membership","status":200,"wait":0}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":true,"memberId":true}
+# {"message":"key email","membership":"mem_1","kind":"pro","outcome":"sent"}
+# Subtest: the family plan says three Macs; a key missing from the webhook is looked up
+ok 123 - the family plan says three Macs; a key missing from the webhook is looked up
+  ---
+  duration_ms: 1.881292
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_kipple"}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":false,"memberId":true}
+# {"message":"key email","membership":"mem_1","kind":"pro","outcome":"founder_alerted"}
+# {"message":"webhook: bad signature","secretSet":true,"secretPrefix":"ws_","id":null,"ts":null,"sigVersions":[""]}
+# Subtest: no buyer email: Daniel is told instead of silence
+ok 124 - no buyer email: Daniel is told instead of silence
+  ---
+  duration_ms: 2.145334
+  type: 'test'
+  ...
+# {"message":"webhook: bad signature","secretSet":true,"secretPrefix":"ws_","id":"msg_test","ts":"1798917558","sigVersions":["v1"]}
+# {"message":"webhook","type":"payment.succeeded","product":null}
+# {"message":"webhook","type":"membership.activated","id":"mem_1","product":"prod_other"}
+# {"message":"webhook: not Kipple's product","product":"prod_other","expected":"prod_kipple"}
+# Subtest: unsigned, badly signed, other events and other products send nothing
+ok 125 - unsigned, badly signed, other events and other products send nothing
+  ---
+  duration_ms: 2.518625
+  type: 'test'
+  ...
+# Subtest: the email escapes what it shows
+ok 126 - the email escapes what it shows
+  ---
+  duration_ms: 0.230875
+  type: 'test'
+  ...
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"revoked"}
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"already_done"}
+# Subtest: a full refund cancels the purchase, once
+ok 127 - a full refund cancels the purchase, once
+  ---
+  duration_ms: 2.46025
+  type: 'test'
+  ...
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"revoked"}
+# Subtest: a one-off payment without a membership id finds the buyer's Kipple membership
+ok 128 - a one-off payment without a membership id finds the buyer's Kipple membership
+  ---
+  duration_ms: 0.9895
+  type: 'test'
+  ...
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"partial"}
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"webhook","type":"refund.created","id":"rf_1","product":null}
+# {"message":"refund","refund":"rf_1","outcome":"other_product"}
+# Subtest: partial refunds, pending refunds and other products keep Pro
+ok 129 - partial refunds, pending refunds and other products keep Pro
+  ---
+  duration_ms: 2.080459
+  type: 'test'
+  ...
+# Subtest: a webhook that carries only plan_id still gets the Family wording
+ok 130 - a webhook that carries only plan_id still gets the Family wording
+  ---
+  duration_ms: 0.906458
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_pack1","product":"prod_credits"}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":true,"memberId":true}
+# {"message":"key email","membership":"mem_pack1","kind":"credits","outcome":"sent"}
+# {"message":"webhook","type":"membership.activated","id":"mem_pack1","product":"prod_credits"}
+# {"message":"key email","membership":"mem_pack1","kind":"credits","outcome":"already_sent"}
+# Subtest: a credit pack emails its code with a kipple://redeem link and how to paste it, once
+ok 131 - a credit pack emails its code with a kipple://redeem link and how to paste it, once
+  ---
+  duration_ms: 2.186583
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_pack1","product":"prod_credits"}
+# {"message":"lookup membership","status":200,"wait":0}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":true,"memberId":true}
+# {"message":"key email","membership":"mem_pack1","kind":"credits","outcome":"sent"}
+# Subtest: a credit pack's email says what AI_PACK_CREDITS adds; a code missing from the webhook is looked up
+ok 132 - a credit pack's email says what AI_PACK_CREDITS adds; a code missing from the webhook is looked up
+  ---
+  duration_ms: 1.124334
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_pack1","product":"prod_credits"}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":true,"memberId":true}
+# {"message":"key email","membership":"mem_pack1","kind":"credits","outcome":"sent"}
+# (node:1408) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: an order of three packs: one email, one code, for 900 credits
+ok 133 - an order of three packs: one email, one code, for 900 credits
+  ---
+  duration_ms: 0.800167
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_pack1","product":"prod_credits"}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":true,"memberId":true}
+# {"message":"key email","membership":"mem_pack1","kind":"credits","outcome":"sent"}
+# Subtest: how many packs isn't known: the email goes out without a number
+ok 134 - how many packs isn't known: the email goes out without a number
+  ---
+  duration_ms: 2.725041
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_pack1","product":"prod_credits"}
+# {"message":"lookup member","status":200}
+# {"message":"found","key":true,"email":false,"memberId":true}
+# {"message":"key email","membership":"mem_pack1","kind":"credits","outcome":"founder_alerted"}
+# Subtest: a credit pack without a buyer email: Daniel is told how to send the code again
+ok 135 - a credit pack without a buyer email: Daniel is told how to send the code again
+  ---
+  duration_ms: 0.881209
+  type: 'test'
+  ...
+# {"message":"webhook","type":"membership.activated","id":"mem_pack1","product":"prod_credits"}
+# {"message":"webhook: not Kipple's product","product":"prod_credits","expected":"prod_kipple"}
+# Subtest: without WHOP_CREDITS_PRODUCT_ID a credit pack is just another product
+ok 136 - without WHOP_CREDITS_PRODUCT_ID a credit pack is just another product
+  ---
+  duration_ms: 0.649416
+  type: 'test'
+  ...
+# Subtest: the credits email escapes the code and links it encoded
+ok 137 - the credits email escapes the code and links it encoded
+  ---
+  duration_ms: 0.1085
+  type: 'test'
+  ...
+# {"message":"webhook","type":"refund.created","id":"rf_2","product":null}
+# {"message":"refund","refund":"rf_2","outcome":"revoked"}
+# {"message":"webhook","type":"refund.created","id":"rf_3","product":null}
+# {"message":"refund","refund":"rf_3","outcome":"other_product"}
+# Subtest: a fully refunded credit pack is canceled, so its code can't be redeemed
+ok 138 - a fully refunded credit pack is canceled, so its code can't be redeemed
+  ---
+  duration_ms: 3.323292
+  type: 'test'
+  ...
+# Subtest: a new key binds to this Mac
+ok 139 - a new key binds to this Mac
+  ---
+  duration_ms: 57.988542
+  type: 'test'
+  ...
+# Subtest: a Whop that hangs is given up on, and the app is told to try again
+ok 140 - a Whop that hangs is given up on, and the app is told to try again
+  ---
+  duration_ms: 22.973958
+  type: 'test'
+  ...
+# Subtest: the same Mac again is fine and changes nothing
+ok 141 - the same Mac again is fine and changes nothing
+  ---
+  duration_ms: 1.017958
+  type: 'test'
+  ...
+# Subtest: a key bound to another Mac is refused
+ok 142 - a key bound to another Mac is refused
+  ---
+  duration_ms: 1.579458
+  type: 'test'
+  ...
+# Subtest: an unknown key is a 404
+ok 143 - an unknown key is a 404
+  ---
+  duration_ms: 0.658458
+  type: 'test'
+  ...
+# Subtest: refunded or ended purchases are inactive
+ok 144 - refunded or ended purchases are inactive
+  ---
+  duration_ms: 1.654791
+  type: 'test'
+  ...
+# Subtest: active and trialing count as valid too
+ok 145 - active and trialing count as valid too
+  ---
+  duration_ms: 0.562583
+  type: 'test'
+  ...
+# Subtest: bad input never reaches Whop
+ok 146 - bad input never reaches Whop
+  ---
+  duration_ms: 0.667917
+  type: 'test'
+  ...
+# Subtest: only POST to the two routes
+ok 147 - only POST to the two routes
+  ---
+  duration_ms: 0.320667
+  type: 'test'
+  ...
+# Subtest: without the Whop key the server says so
+ok 148 - without the Whop key the server says so
+  ---
+  duration_ms: 0.445666
+  type: 'test'
+  ...
+# Subtest: Whop trouble is a 502, never a false 'invalid key'
+ok 149 - Whop trouble is a 502, never a false 'invalid key'
+  ---
+  duration_ms: 0.378875
+  type: 'test'
+  ...
+# Subtest: deactivate frees the key only from its own Mac
+ok 150 - deactivate frees the key only from its own Mac
+  ---
+  duration_ms: 0.397459
+  type: 'test'
+  ...
+# Subtest: the license key is URL-encoded on the way to Whop
+ok 151 - the license key is URL-encoded on the way to Whop
+  ---
+  duration_ms: 0.268125
+  type: 'test'
+  ...
+# Subtest: a key for another product in the same Whop business is unknown, and never gets bound
+ok 152 - a key for another product in the same Whop business is unknown, and never gets bound
+  ---
+  duration_ms: 0.302417
+  type: 'test'
+  ...
+# Subtest: product_id is read when Whop sends it flat
+ok 153 - product_id is read when Whop sends it flat
+  ---
+  duration_ms: 0.2355
+  type: 'test'
+  ...
+# Subtest: without the product ID the server refuses to guess
+ok 154 - without the product ID the server refuses to guess
+  ---
+  duration_ms: 0.188583
+  type: 'test'
+  ...
+# Subtest: one address hammering the server is slowed down, others aren't
+ok 155 - one address hammering the server is slowed down, others aren't
+  ---
+  duration_ms: 3.550583
+  type: 'test'
+  ...
+# Subtest: a family key covers three Macs, then says it's full
+ok 156 - a family key covers three Macs, then says it's full
+  ---
+  duration_ms: 0.530875
+  type: 'test'
+  ...
+# Subtest: a single key on a family-enabled server still covers one Mac
+ok 157 - a single key on a family-enabled server still covers one Mac
+  ---
+  duration_ms: 0.159375
+  type: 'test'
+  ...
+# Subtest: removing one Mac from a family key frees only that seat
+ok 158 - removing one Mac from a family key frees only that seat
+  ---
+  duration_ms: 0.177542
+  type: 'test'
+  ...
+# {"message":"reply refused","thread":"0123456789abcdef0123456789abcdef","tagged":false}
+# Subtest: a message is saved, the founder gets it by email with a reply address for this conversation
+ok 159 - a message is saved, the founder gets it by email with a reply address for this conversation
+  ---
+  duration_ms: 45.2235
+  type: 'test'
+  ...
+# Subtest: no email needed, no account: a message with just text works
+ok 160 - no email needed, no account: a message with just text works
+  ---
+  duration_ms: 0.684959
+  type: 'test'
+  ...
+# Subtest: bad input is refused
+ok 161 - bad input is refused
+  ---
+  duration_ms: 1.909125
+  type: 'test'
+  ...
+# Subtest: without the email key the message is still saved
+ok 162 - without the email key the message is still saved
+  ---
+  duration_ms: 1.296333
+  type: 'test'
+  ...
+# Subtest: the founder's reply from Gmail shows in the app and is copied to their inbox
+ok 163 - the founder's reply from Gmail shows in the app and is copied to their inbox
+  ---
+  duration_ms: 7.616125
+  type: 'test'
+  ...
+# Subtest: their answer by email joins the conversation and reaches the founder
+ok 164 - their answer by email joins the conversation and reaches the founder
+  ---
+  duration_ms: 1.177708
+  type: 'test'
+  ...
+# Subtest: strangers can't write into a conversation; unknown conversations are refused
+ok 165 - strangers can't write into a conversation; unknown conversations are refused
+  ---
+  duration_ms: 0.939292
+  type: 'test'
+  ...
+# Subtest: other mail to the domain (hello@) goes straight to the founder
+ok 166 - other mail to the domain (hello@) goes straight to the founder
+  ---
+  duration_ms: 0.140166
+  type: 'test'
+  ...
+# Subtest: quotes, signatures and base64 bodies
+ok 167 - quotes, signatures and base64 bodies
+  ---
+  duration_ms: 0.565416
+  type: 'test'
+  ...
+# Subtest: a burst from one address is slowed down
+ok 168 - a burst from one address is slowed down
+  ---
+  duration_ms: 16.309
+  type: 'test'
+  ...
+# {"message":"reply from another address, forwarded","thread":"0123456789abcdef0123456789abcdef"}
+# {"message":"reply refused","thread":"0123456789abcdef0123456789abcdef","tagged":false}
+# {"message":"reply from another address, forwarded","thread":"0123456789abcdef0123456789abcdef"}
+# {"message":"conversation deleted","thread":"0123456789abcdef0123456789abcdef"}
+# Subtest: with REPLY_SECRET, who the address was sent to decides who speaks: a forged founder can't post as Daniel
+ok 169 - with REPLY_SECRET, who the address was sent to decides who speaks: a forged founder can't post as Daniel
+  ---
+  duration_ms: 21.82675
+  type: 'test'
+  ...
+# Subtest: stripQuoted keeps replies written below or between quoted lines, and drops mail-app clutter
+ok 170 - stripQuoted keeps replies written below or between quoted lines, and drops mail-app clutter
+  ---
+  duration_ms: 1.231125
+  type: 'test'
+  ...
+# Subtest: the founder's bottom-posted reply is posted
+ok 171 - the founder's bottom-posted reply is posted
+  ---
+  duration_ms: 0.63325
+  type: 'test'
+  ...
+# Subtest: a founder reply with nothing left to post isn't dropped silently: he gets a note with what arrived
+ok 172 - a founder reply with nothing left to post isn't dropped silently: he gets a note with what arrived
+  ---
+  duration_ms: 2.182041
+  type: 'test'
+  ...
+# Subtest: a user's unreadable email reply is forwarded to the founder with a note
+ok 173 - a user's unreadable email reply is forwarded to the founder with a note
+  ---
+  duration_ms: 0.652916
+  type: 'test'
+  ...
+# Subtest: a failed founder email is marked, retried by the cron, and the logs hold no text or addresses
+ok 174 - a failed founder email is marked, retried by the cron, and the logs hold no text or addresses
+  ---
+  duration_ms: 0.949834
+  type: 'test'
+  ...
+# Subtest: a thrown error while emailing the founder is logged and queued, not swallowed
+ok 175 - a thrown error while emailing the founder is logged and queued, not swallowed
+  ---
+  duration_ms: 0.571542
+  type: 'test'
+  ...
+# Subtest: a failed relay of the user's emailed reply is queued too
+ok 176 - a failed relay of the user's emailed reply is queued too
+  ---
+  duration_ms: 0.519834
+  type: 'test'
+  ...
+# Subtest: after the first hour, retries happen once an hour
+ok 177 - after the first hour, retries happen once an hour
+  ---
+  duration_ms: 0.334791
+  type: 'test'
+  ...
+# Subtest: the daily digest lists conversations waiting more than a day for an answer
+ok 178 - the daily digest lists conversations waiting more than a day for an answer
+  ---
+  duration_ms: 2.308666
+  type: 'test'
+  ...
+# Subtest: the digest also names conversations whose email never reached the founder
+ok 179 - the digest also names conversations whose email never reached the founder
+  ---
+  duration_ms: 1.241417
+  type: 'test'
+  ...
+# Subtest: refusals say why: too_long, bad_email, slow_down
+ok 180 - refusals say why: too_long, bad_email, slow_down
+  ---
+  duration_ms: 20.6835
+  type: 'test'
+  ...
+# Subtest: email: "" or null removes the address; a missing field leaves it alone
+ok 181 - email: "" or null removes the address; a missing field leaves it alone
+  ---
+  duration_ms: 0.964584
+  type: 'test'
+  ...
+# Subtest: attachments are counted and attached files are never taken for the message
+ok 182 - attachments are counted and attached files are never taken for the message
+  ---
+  duration_ms: 0.162042
+  type: 'test'
+  ...
+# Subtest: a user's emailed reply with attachments: the founder gets the original email and a note
+ok 183 - a user's emailed reply with attachments: the founder gets the original email and a note
+  ---
+  duration_ms: 0.682291
+  type: 'test'
+  ...
+# Subtest: one conversation stays one email thread; the user's copy quotes what they asked
+ok 184 - one conversation stays one email thread; the user's copy quotes what they asked
+  ---
+  duration_ms: 0.311167
+  type: 'test'
+  ...
+# Subtest: if KV refuses the quick second write of the conversation, the retry is still queued
+ok 185 - if KV refuses the quick second write of the conversation, the retry is still queued
+  ---
+  duration_ms: 0.217334
+  type: 'test'
+  ...
+# Subtest: DELETE removes a conversation
+ok 186 - DELETE removes a conversation
+  ---
+  duration_ms: 0.326583
+  type: 'test'
+  ...
+1..186
+# tests 186
+# suites 0
+# pass 186
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1411.848958

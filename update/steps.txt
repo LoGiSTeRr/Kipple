@@ -1,0 +1,12 @@
+ready(Kipple.UpdaterModel.Offer(version: "1.0.1", notes: ["Kipple 1.0.1 looks at your whole Mac.", "No more gray \"Everything else\" stones. Every stone in the jar now says what it is and how big: your projects, an app\'s data, iPhone simulators, Homebrew, games. Before, a big part of a full Mac could be one gray number.", "Click a stone to see what\'s in it. Where it is, the biggest things inside, and a button that shows it in Finder.", "\"The rest of your Mac\", at the bottom of the list, goes through every place one by one, with the biggest folders in each.", "What no app can look into is named too. Another person\'s account on your Mac, for example, or snapshots.", "AI is part of the scan. Say yes once, and AI explains the big folders Kipple doesn\'t know as soon as it\'s done looking: what each one is, and whether it can go. The first time is free. With Pro it does the same for new folders after every scan. Without your yes, nothing is sent.", "Updates with one click. From now on, a small card in the corner of the window says when there\'s a new Kipple. Click Update, and it opens again as the new version.", "Two stones with the same name could show two different sizes, and neither was the size of anything on your disk.", "iPhone simulators that still work, and the files macOS makes for them, weren\'t counted anywhere."], page: nil))
+downloading(version: "1.0.1", fraction: nil)
+downloading(version: "1.0.1", fraction: Optional(0.02))
+downloading(version: "1.0.1", fraction: Optional(0.08))
+downloading(version: "1.0.1", fraction: Optional(0.22))
+downloading(version: "1.0.1", fraction: Optional(0.33))
+downloading(version: "1.0.1", fraction: Optional(0.41))
+downloading(version: "1.0.1", fraction: Optional(0.67))
+downloading(version: "1.0.1", fraction: Optional(0.88))
+downloading(version: "1.0.1", fraction: Optional(1.0))
+installing(version: "1.0.1")
+Kipple is 1.0.1 now; opened again: 40414
