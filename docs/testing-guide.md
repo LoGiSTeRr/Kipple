@@ -21,10 +21,10 @@ ask for Full Disk Access again after each new test build.
 ## What to try (about 30 minutes)
 
 **Storage (the jar)**
-1. First launch: read the welcome, click Start. Kipple then asks for Full Disk Access before it looks: follow its
+1. First launch: read the welcome, click **Start with AI** or **Start without AI**. Kipple then asks for Full Disk Access before it looks: follow its
    three steps. Did it notice by itself and start looking? Did macOS show any other permission prompt (it shouldn't)?
-2. Note how long the scan takes and what your Mac is. Look at the jar: do the pebbles make sense? Is anything still
-   a big grey stone? Click a few. Drag one onto the Trash.
+2. Note how long the scan takes and what your Mac is. Look at the jar: do the pebbles make sense? Is there
+   a big stone that doesn't say what it is? Click a few. Drag one onto the Trash.
 3. Open a few things in the list below. Are the explanations clear? Anything wrong or scary?
 4. Open **Get Kipple Pro** in the sidebar, then close it three ways: **Not now**, the **✕** in its corner, and Esc.
 5. Open **Talk to Daniel** (bottom of the sidebar, or Help › Talk to Daniel) and send anything: a bug, an idea,
@@ -41,7 +41,7 @@ ask for Full Disk Access again after each new test build.
 
 **The free parts (no key needed, in the download from the website)**
 
-1. On **Storage**, press **AI analysis** ("The first one is free"). A sheet says what is sent. Press **Analyze for Free**.
+1. If you chose **Start with AI**, the answers come by themselves after the scan. Otherwise press **AI analysis** on **Storage** ("The first one is free"). A sheet says what is sent. Press **Analyze for Free**.
 2. Do the answers make sense for folders you know? Is anything called safe to remove that you'd miss?
 3. Close the answers: the buy window opens once, with the amount AI found. **Not now** closes it for good.
 4. Press **AI analysis** again: it has a lock now and leads to Kipple Pro.

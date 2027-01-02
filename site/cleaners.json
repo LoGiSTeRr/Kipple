@@ -114,7 +114,7 @@
   "goesText": "The few things that can't go there say so first",
   "goesUrl": "/help/undo",
   "ai": "Explains big folders the app doesn't recognize",
-  "aiWhere": "Anthropic's Claude, through our server, and only when you ask",
+  "aiWhere": "Anthropic's Claude, through our server, and only after your yes",
   "aiUrl": "/privacy",
   "version": "1.0.0",
   "date": "2027-01-01",
