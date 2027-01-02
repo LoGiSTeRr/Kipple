@@ -35,6 +35,22 @@ public struct RestPlace: Sendable, Identifiable, Hashable {
             case .system, .unseen: .macOS
             }
         }
+
+        public var symbol: String {
+            switch self {
+            case .home: "folder.fill"
+            case .sharedFolder: "person.2.fill"
+            case .accounts: "person.crop.circle.fill"
+            case .volumes: "internaldrive.fill"
+            case .appData: "shippingbox.fill"
+            case .appleApps: "envelope.fill"
+            case .library: "books.vertical.fill"
+            case .tools: "terminal.fill"
+            case .system: "gearshape.2.fill"
+            case .unseen: "clock.arrow.circlepath"
+            case .leftOut: "eye.slash.fill"
+            }
+        }
     }
 
     public enum Group: String, Sendable, CaseIterable {
@@ -70,21 +86,7 @@ public struct RestPlace: Sendable, Identifiable, Hashable {
         }
     }
 
-    public var symbol: String {
-        switch kind {
-        case .home: "folder.fill"
-        case .sharedFolder: "person.2.fill"
-        case .accounts: "person.crop.circle.fill"
-        case .volumes: "internaldrive.fill"
-        case .appData: "shippingbox.fill"
-        case .appleApps: "envelope.fill"
-        case .library: "books.vertical.fill"
-        case .tools: "terminal.fill"
-        case .system: "gearshape.2.fill"
-        case .unseen: "clock.arrow.circlepath"
-        case .leftOut: "eye.slash.fill"
-        }
-    }
+    public var symbol: String { kind.symbol }
 
     /// What it is, in a sentence.
     public var summary: String {
