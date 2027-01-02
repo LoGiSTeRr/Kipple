@@ -290,7 +290,7 @@ final class JarModel {
         trashKnown = trash != nil || trashBefore > 0
         trashBytes = trash ?? trashBefore
 
-        let pebbles = PebbleBuilder.pebbles(from: report).map(named)
+        let pebbles = PebbleBuilder.pebbles(from: report).map { named($0) }
         // The Trash sits in the bin, so the jar holds the rest of what's used.
         let used = disk.map { Double(max(0, $0.usedBytes - trashBytes)) / Double(max(1, $0.totalBytes)) } ?? 0.8
         scale = PebbleBuilder.scale(for: pebbles, usedFraction: used)

@@ -215,6 +215,15 @@ final class RestFinderTests: XCTestCase {
         XCTAssertLessThanOrEqual(stones.count, 40, "a jar, not gravel")
     }
 
+    func testAFolderThatIsMostlyOneFolderIsOpenedAgain() {
+        let work = part("/Users/anna/dev/work", 95 * gb, [part("/Users/anna/dev/work/shop", 50 * gb), part("/Users/anna/dev/work/site", 40 * gb)])
+        let (own, shared) = PebbleBuilder.choose([PebbleBuilder.Piece(part: part("/Users/anna/dev", 100 * gb, [work]), opens: true)], limit: 16)
+        XCTAssertEqual(own.map(\.part.name).sorted(), ["dev, the rest", "shop", "site", "work, the rest"])
+        XCTAssertEqual((own + shared).reduce(Int64(0)) { $0 + $1.part.bytes }, 100 * gb)
+        let (one, _) = PebbleBuilder.choose([PebbleBuilder.Piece(part: work, opens: true)], limit: 1)
+        XCTAssertEqual(one.map(\.part.name), ["work"], "no room to open it: it stays one stone")
+    }
+
     func testWithoutFullDiskAccessTheRestIsPrivateFolders() {
         let r = developerReport(fda: false)
         XCTAssertEqual(r.hiddenBytes, 80 * gb)

@@ -182,7 +182,8 @@ public enum PebbleBuilder {
                 own.append(Piece(part: folder.part, place: folder.place, opens: false))
                 continue
             }
-            own += kids.map { Piece(part: $0, place: folder.place, opens: false) }
+            // A folder that is mostly one other folder ("dev" → "work") is opened once more.
+            own += kids.map { Piece(part: $0, place: folder.place, opens: $0.bytes > folder.part.bytes / 2 && $0.inside.count > 1) }
             let left = folder.part.bytes - kids.reduce(Int64(0)) { $0 + $1.bytes }
             guard left > 0 else { continue }
             let rest = Piece(part: SpacePart(name: "\(folder.part.name), the rest", url: folder.part.url, bytes: left,
