@@ -1,0 +1,6 @@
+w/Kipple.dmg: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Fakhraddin Yuzbashev (VGJ3Q8R8LF)
+/Applications/Kipple.app: accepted
+source=Notarized Developer ID
+origin=Developer ID Application: Fakhraddin Yuzbashev (VGJ3Q8R8LF)

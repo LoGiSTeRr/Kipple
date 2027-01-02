@@ -1,0 +1,4 @@
+Processing: /Users/runner/work/Kipple/Kipple/w/Kipple.dmg
+The validate action worked!
+Processing: /Applications/Kipple.app
+The validate action worked!

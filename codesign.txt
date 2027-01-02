@@ -1,0 +1,15 @@
+Executable=/Applications/Kipple.app/Contents/MacOS/Kipple
+Identifier=app.kipple.Kipple
+Format=app bundle with Mach-O universal (x86_64 arm64)
+CodeDirectory v=20500 size=45405 flags=0x10000(runtime) hashes=1408+7 location=embedded
+Signature size=9061
+Authority=Developer ID Application: Fakhraddin Yuzbashev (VGJ3Q8R8LF)
+Authority=Developer ID Certification Authority
+Authority=Apple Root CA
+Timestamp=Jan 2, 2027 at 7:30:30 PM
+Notarization Ticket=stapled
+Info.plist entries=34
+TeamIdentifier=VGJ3Q8R8LF
+Runtime Version=15.5.0
+Sealed Resources version=2 rules=13 files=13
+Internal requirements count=1 size=212

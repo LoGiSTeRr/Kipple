@@ -1,0 +1,14 @@
+ok    the site's download answers
+ok    the site's button points at it
+ok    the disk image carries Apple's ticket
+ok    macOS lets the disk image open
+ok    macOS: Notarized Developer ID
+ok    the app carries Apple's ticket (opens offline too)
+ok    every part of the app is signed
+ok    hardened runtime is on
+      version 1.0.1
+ok    Kipple runs 15 s after opening, CPU 0.0%
+ok    the update feed names 1.0.1
+ok    the update's signature fits the key inside Kipple
+ok    Kipple 0.9.5 updated itself to 1.0.1
+Kipple 1.0.1 on macos-26: success
