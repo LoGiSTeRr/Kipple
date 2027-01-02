@@ -404,7 +404,14 @@ struct UnexplainedCard: View {
                         part("gearshape.fill", "macOS itself", report.macOSBytes, note: "locked, nothing to clean")
                         part(report.fullDiskAccess ? "square.stack.3d.up.fill" : "lock.fill", report.privateTitle, report.privateBytes,
                              note: !report.fullDiskAccess ? "hidden until you allow access"
+                                : !model.restRows.isEmpty ? "not on Kipple's list, so here's where it is"
                                 : bigFolders ? "app data, system files and big folders" : "app data and system files")
+                        // Where that space is, place by place.
+                        Group {
+                            ForEach(model.restRows) { RestPlaceLine(row: $0) }
+                            if model.restRows.isEmpty && model.isLookingAtRest { RestLookingLine() }
+                        }
+                        .padding(.leading, 28)
                     }
                     if !report.fullDiskAccess || bigFolders {
                         HStack(spacing: 14) {
@@ -443,6 +450,47 @@ struct UnexplainedCard: View {
             Text(bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted)
         }
         .font(.callout)
+    }
+}
+
+/// One place the gray "Everything else" is in: its name, the biggest folders in it, and its size. In the jar's
+/// popover (`compact`) without the folders, which don't fit there.
+struct RestPlaceLine: View {
+    let row: RestRow
+    var compact = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: safeSymbol(row.symbol)).font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Paper.muted).frame(width: 18)
+            Text(row.name).foregroundStyle(Paper.ink).lineLimit(1).layoutPriority(1)
+            if !compact {
+                Text(verbatim: row.detail).font(.caption).foregroundStyle(Paper.muted).lineLimit(1).truncationMode(.tail)
+                if let url = row.url {
+                    Button("Show") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                        .buttonStyle(.plain).font(.caption).foregroundStyle(Paper.accent)
+                        .help("Show the biggest folder in Finder")
+                        .accessibilityLabel("Show \(row.name) in Finder")
+                }
+            }
+            Spacer(minLength: 8)
+            Text(row.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted).lineLimit(1).fixedSize()
+        }
+        .font(.callout)
+        .help("\(row.name): \(row.detail)")
+    }
+}
+
+/// While Kipple looks at where the gray space is.
+struct RestLookingLine: View {
+    var body: some View {
+        HStack(spacing: 10) {
+            ProgressView().controlSize(.small).frame(width: 18)
+            Text("Looking at what's in it…").foregroundStyle(Paper.muted)
+            Spacer(minLength: 8)
+        }
+        .font(.callout)
+        .accessibilityElement(children: .combine)
     }
 }
 

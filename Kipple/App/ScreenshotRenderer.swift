@@ -53,6 +53,7 @@ enum ScreenshotRenderer {
                 lines.append("")
                 lines += report.context.map { "- Context \($0.name): \($0.bytes.byteString)" }
                 lines += await unknownSpaceLines(report: report, catalog: catalog, fullDiskAccess: fda)
+                lines += await restLines(report: report)
                 print(lines.joined(separator: "\n"))
                 exit(0)
             } catch {
@@ -60,6 +61,28 @@ enum ScreenshotRenderer {
                 exit(1)
             }
         }
+    }
+
+    /// The benchmark's third part: where the gray "Everything else" is, and how much of it has no place.
+    nonisolated static func restLines(report: ScanReport) async -> [String] {
+        let started = Date()
+        guard let found = try? await RestFinder(report: report).find() else { return ["", "Where the rest is: failed"] }
+        let named = found.places.reduce(Int64(0)) { $0 + $1.bytes }
+        let rest = report.privateBytes
+        let share = rest > 0 ? String(format: "%.0f%%", Double(named) / Double(rest) * 100) : "–"
+        var lines = [
+            "",
+            "## Where \"\(report.privateTitle)\" is",
+            "",
+            "- \(rest.byteString) in all, \(named.byteString) with a place (\(share)), \(max(0, rest - named).byteString) hidden from every app",
+            "- Other accounts: \(found.otherAccounts)",
+            "- Time: \(String(format: "%.1f", Date().timeIntervalSince(started))) s",
+            "",
+            "| Place | Size | Biggest in it |",
+            "|---|---|---|",
+        ]
+        for place in found.places { lines.append("| \(place.name) | \(place.bytes.byteString) | \(place.detail) |") }
+        return lines
     }
 
     /// The benchmark's second part, the "AI analysis off" baseline: how much of the used space Kipple can name, and
@@ -595,21 +618,36 @@ enum ScreenshotRenderer {
             // "Kipple doesn't recognize these": the big folders nothing on Kipple's list explains (free), the explained
             // share under the legend, "Ask AI about these" (locked for Free), the answers merged into the rows, the
             // compact window, the gray stone's popover pointing at the list, and the moment it's still looking.
-            Shot(name: "25-unknown-pro", size: CGSize(width: 980, height: 3100),
+            Shot(name: "25-unknown-pro", size: CGSize(width: 980, height: 3350),
                   setup: { sample.loadedUnknown($0, ai: false) },
                   view: { AnyView(MainView()) }),
-            Shot(name: "25b-unknown-free", size: CGSize(width: 980, height: 3100),
+            Shot(name: "25b-unknown-free", size: CGSize(width: 980, height: 3350),
                   setup: { sample.loadedUnknown($0, license: .free, ai: false) },
                   view: { AnyView(MainView()) }),
-            Shot(name: "25c-unknown-ai-compact", size: CGSize(width: 700, height: 3900),
+            Shot(name: "25c-unknown-ai-compact", size: CGSize(width: 700, height: 4150),
                   setup: { sample.loadedUnknown($0, ai: true) },
                   view: { AnyView(MainView()) }),
             Shot(name: "25d-unknown-legend", size: CGSize(width: 980, height: 700),
                   setup: { sample.loadedUnknown($0, ai: false) },
                   view: { AnyView(MainView()) }),
-            Shot(name: "25e-jar-info-everything-else", size: CGSize(width: 380, height: 320),
+            Shot(name: "25e-jar-info-everything-else", size: CGSize(width: 380, height: 420),
                   setup: { sample.loadedUnknown($0, ai: false) },
                   view: { AnyView(JarInfoView(info: JarInfo(id: "private#0", kind: .hidden, bytes: 148 * sample.gb, anchor: .center))) }),
+            // The same click right after a scan, before Kipple knows where it is.
+            Shot(name: "25j-jar-info-looking", size: CGSize(width: 380, height: 340),
+                  setup: { m in
+                      m.loadPreview(report: sample.unknownReport(), disk: sample.roomyDisk, license: .free,
+                                    phase: .finished, fullDiskAccess: true, welcome: false)
+                      m.previewRest(nil, phase: .looking)
+                  },
+                  view: { AnyView(JarInfoView(info: JarInfo(id: "private#0", kind: .hidden, bytes: 148 * sample.gb, anchor: .center))) }),
+            // Hovering a gray stone with Full Disk Access: the whole amount, never the size of one drawn stone.
+            Shot(name: "25k-hover-everything-else", size: CGSize(width: 980, height: 700),
+                  setup: { m in
+                      sample.loadedUnknown(m, ai: false)
+                      m.jar.previewHoverPrivate()
+                  },
+                  view: { AnyView(MainView()) }),
             Shot(name: "25f-unknown-looking", size: CGSize(width: 940, height: 160),
                   setup: { m in
                       m.loadPreview(report: sample.unknownReport(), disk: sample.roomyDisk, license: .free,
@@ -1026,11 +1064,32 @@ struct SampleData {
         ]
     }
 
+    /// Where the gray space on Anna's Mac is: the folders above and everything around them.
+    func restPlaces() -> RestFindings {
+        func part(_ path: String, _ gbSize: Double) -> RestPlace.Part {
+            let url = URL(fileURLWithPath: path, isDirectory: true)
+            return RestPlace.Part(name: url.lastPathComponent, url: url, bytes: Int64(gbSize * Double(gb)))
+        }
+        let home = "/Users/anna"
+        return RestFindings(places: [
+            RestPlace(kind: .home, parts: [part("\(home)/Projects", 39.1), part("\(home)/Recordings", 12.6),
+                                           part("\(home)/Datasets", 9.1), part("\(home)/Code", 6.8)]),
+            RestPlace(kind: .appData, parts: [part("\(home)/Library/Application Support/Orbit Studio", 16.2),
+                                              part("\(home)/Library/Application Support/Figma", 1.4)]),
+            RestPlace(kind: .sharedFolder, parts: [part("/Users/Shared/Epic Games", 11.8)]),
+            RestPlace(kind: .library, parts: [part("/Library/Application Support/Logic", 7.9)]),
+            RestPlace(kind: .tools, parts: [part("/opt/homebrew", 5.3)]),
+            RestPlace(kind: .appleApps, parts: [part("\(home)/Library/Mail", 3.6)]),
+            RestPlace(kind: .system, parts: [part("/System/Volumes/Preboot", 0.7)]),
+        ], otherAccounts: 1)
+    }
+
     /// The roomy Mac, scanned, with the folder search done; optionally with AI analysis's answers merged.
     func loadedUnknown(_ model: AppModel, license: LicenseState = .pro(licensee: "License 7F2A"), ai: Bool) {
         model.loadPreview(report: unknownReport(), disk: roomyDisk, license: license, phase: .finished,
                           fullDiskAccess: true, welcome: false)
         model.previewUnknown(unknownFolders())
+        model.previewRest(restPlaces())
         if ai {
             let answers = aiFindings()
             model.previewAI(enabled: license.isPro, credits: license.isPro ? aiCredits(spent: 14) : nil,

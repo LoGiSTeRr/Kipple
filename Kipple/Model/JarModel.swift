@@ -214,16 +214,23 @@ final class JarModel {
 
     func icon(for pebble: Pebble) -> NSImage? { pebble.bundleID.flatMap { iconFor?($0) } }
 
-    /// Apps, your files, macOS and private folders are split into several stones of the same name. For one of
-    /// those, the size of all of them together, so a tooltip can say "70 GB of 405 GB" instead of leaving three
-    /// identically named stones with three different sizes. Nil for a stone that stands alone.
-    func wholeBytes(of pebble: Pebble) -> Int64? {
+    /// Apps, your files, macOS and the gray rest are one amount each, drawn as up to six stones so the jar looks like
+    /// a jar. How big each of those stones is means nothing, so its size is never said: two stones called "Everything
+    /// else" with 65.5 GB and 49.4 GB read like two things on the disk. All of them say the whole amount.
+    /// Nil for a stone that stands alone.
+    func whole(of pebble: Pebble) -> (bytes: Int64, stones: Int)? {
         if case .found = pebble.kind { return nil }
         guard let cut = pebble.id.lastIndex(of: "#") else { return nil }
         let prefix = pebble.id[...cut]
         let siblings = stones.filter { $0.pebble.id.hasPrefix(prefix) }
         guard siblings.count > 1 else { return nil }
-        return siblings.reduce(0) { $0 + $1.pebble.bytes }
+        return (siblings.reduce(Int64(0)) { $0 + $1.pebble.bytes }, siblings.count)
+    }
+
+    /// The size a stone's tip and VoiceOver say: "309 GB in all, drawn as 6 stones".
+    func sizeLine(of pebble: Pebble) -> String {
+        guard let whole = whole(of: pebble) else { return pebble.bytes.byteString }
+        return "\(whole.bytes.byteString) in all, drawn as \(whole.stones) stones"
     }
 
     func look(for pebble: Pebble) -> StoneColors.Look {

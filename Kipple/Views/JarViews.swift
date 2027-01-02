@@ -358,7 +358,7 @@ struct JarStage: View {
                 let stone = jar.stones[i]
                 Rectangle()
                     .accessibilityLabel(stone.pebble.title)
-                    .accessibilityValue("\(stone.pebble.bytes.byteString), \(Self.riskText(stone.pebble))")
+                    .accessibilityValue("\(jar.sizeLine(of: stone.pebble)), \(Self.riskText(stone.pebble))")
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { open(i) }
                     .accessibilityAction(named: "Move to Trash") {
@@ -1154,7 +1154,7 @@ struct PebbleTip: View {
                 }
                 Text(revealed ? p.title : "Something Kipple hasn't named yet").font(.system(size: 13, weight: .semibold))
                     .lineLimit(2)
-                Text(model.jar.wholeBytes(of: p).map { "\(p.bytes.byteString) of \($0.byteString) in all" } ?? p.bytes.byteString)
+                Text(model.jar.sizeLine(of: p))
                     .font(.system(size: 12)).foregroundStyle(.white.opacity(0.75)).monospacedDigit()
                 if revealed { riskChip }
                 if revealed, let culprit, !culprit.summary.isEmpty {
@@ -1211,8 +1211,11 @@ struct PebbleTip: View {
                 : stone.pebble.hasOwnTool ? "Click to see how to clean it with its own tool."
                 : "Click to see how to clean it with Apple's tools."
         case nil:
-            // The gray "Everything else" stones: the biggest folders in them are listed below the jar.
-            if stone.pebble.isPrivate && !model.unexplainedUnknownRows.isEmpty { return "Click to see what's in it." }
+            // The gray "Everything else" stones: a click says where that space is, once Kipple has looked.
+            if stone.pebble.isPrivate {
+                if !model.restRows.isEmpty || !model.unexplainedUnknownRows.isEmpty { return "Click to see what's in it." }
+                if model.isLookingAtRest { return "Kipple is still looking at what's in it." }
+            }
             return "Click to learn more."
         }
     }
@@ -1221,6 +1224,8 @@ struct PebbleTip: View {
 /// Apps, your files and macOS aren't Kipple's to clean. A click explains them and points somewhere useful.
 struct JarInfoView: View {
     let info: JarInfo
+    /// Places named here; the card under the list has all of them.
+    private static let maxPlaces = 5
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
@@ -1232,6 +1237,16 @@ struct JarInfoView: View {
                 Text(info.bytes.byteString).font(.headline.monospacedDigit()).foregroundStyle(Paper.muted)
             }
             Text(message).foregroundStyle(Paper.ink).fixedSize(horizontal: false, vertical: true)
+            if info.kind == .hidden {
+                if !model.restRows.isEmpty {
+                    VStack(spacing: 7) {
+                        ForEach(model.restRows.prefix(Self.maxPlaces)) { RestPlaceLine(row: $0, compact: true) }
+                    }
+                    .padding(.vertical, 2)
+                } else if model.isLookingAtRest {
+                    RestLookingLine()
+                }
+            }
             HStack {
                 Spacer()
                 if let actionTitle {
@@ -1271,7 +1286,7 @@ struct JarInfoView: View {
         case .system:
             model.report?.macOSMessage ?? "The system itself. It lives on its own locked volume, so there's nothing here to clean."
         case .hidden:
-            model.privateMessage
+            model.restRows.isEmpty ? model.privateMessage : model.restMessage
         }
     }
 
@@ -1283,7 +1298,9 @@ struct JarInfoView: View {
         case .system: nil
         case .hidden:
             // Without access, letting Kipple look matters most; with it, the list of big folders is the next step.
-            !model.fullDiskAccess ? "Let Kipple Look…" : model.unexplainedUnknownRows.isEmpty ? nil : "Show the Biggest"
+            !model.fullDiskAccess ? "Let Kipple Look…"
+                : !model.unexplainedUnknownRows.isEmpty ? "Show the Biggest"
+                : model.restRows.count > Self.maxPlaces ? "Show All" : nil
         }
     }
 
@@ -1297,8 +1314,8 @@ struct JarInfoView: View {
             break
         case .hidden:
             if model.fullDiskAccess {
-                // "Kipple doesn't recognize these", in the list below the jar.
-                model.jar.scrollRequest = "section-unknown"
+                // "Kipple doesn't recognize these", in the list below the jar, or the card with every place.
+                model.jar.scrollRequest = model.unexplainedUnknownRows.isEmpty ? "section-system" : "section-unknown"
             } else {
                 // The same as the card under the list: first the explanation (and Look Again), then System Settings.
                 model.sheet = .fullDiskAccess
