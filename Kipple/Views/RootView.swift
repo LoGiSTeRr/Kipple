@@ -315,7 +315,7 @@ struct WelcomeView: View {
                     .buttonStyle(LineButtonStyle())
             }
             VStack(spacing: 4) {
-                Text("For big folders Kipple doesn't know, AI gets their place, their size and a few file names. Never what's inside your files. \(model.isPro ? "It uses about 1 credit." : "The first time is free.")")
+                Text("For big folders Kipple doesn't know, AI (Anthropic's Claude) gets their place, their size and a few file names. Never what's inside your files. \(model.isPro ? "It uses about 1 credit." : "The first time is free.")")
                     .font(.callout)
                     .foregroundStyle(Paper.muted)
                     .multilineTextAlignment(.center)

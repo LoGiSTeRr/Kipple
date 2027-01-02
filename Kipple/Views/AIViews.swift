@@ -333,7 +333,7 @@ struct AIScanCard: View {
     }
 
     private var text: String {
-        let sent = "It gets their place, their size and a few file names, never what's inside your files."
+        let sent = "It's Anthropic's Claude, and it gets their place, their size and a few file names, never what's inside your files."
         return model.isPro
             ? "AI says what each one is and whether it can go, and does the same for new ones after every scan. \(sent) About 1 credit, and none when nothing's new."
             : "AI says what each one is and whether it can go. \(sent) The first time is free."
