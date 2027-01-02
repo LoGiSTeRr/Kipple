@@ -4,27 +4,29 @@
   <channel>
     <title>Kipple</title>
     <item>
-      <title>Kipple 1.0.0</title>
-      <pubDate>Fri, 01 Jan 2027 17:41:10 GMT</pubDate>
-      <sparkle:version>10000</sparkle:version>
-      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+      <title>Kipple 1.0.1</title>
+      <pubDate>Sat, 02 Jan 2027 19:31:47 GMT</pubDate>
+      <sparkle:version>10001</sparkle:version>
+      <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <description><![CDATA[
-<p>Kipple 1.0: the AI cleaner and organizer for Mac.</p>
+<p>Kipple 1.0.1 looks at your whole Mac.</p>
 <ul>
-<li><b>See what's filling your Mac</b> as a jar of pebbles, with every piece named in plain English, even System Data.</li>
-<li><b>Ask AI about the big folders nobody recognizes.</b> It says what each one is, whether it comes back and whether it can go. Kipple Pro includes 300 credits, or use your own Anthropic key.</li>
-<li><b>Kipple checks for itself.</b> It looks inside a folder before it offers it. Your own files, code that's only on this Mac, photo and music libraries, and keys stay, whatever the AI says.</li>
-<li><b>Clean up safely.</b> What you remove goes to the Trash first, and Put Back brings it back. The few things that can't go there say so before you click.</li>
-<li><b>Tidy Downloads and Desktop.</b> Clear names and the right folders, read on your Mac from what's inside each file. Every change can be undone.</li>
-<li><b>Find duplicate files</b> and keep one copy.</li>
-<li><b>A menu bar watcher</b> warns you before your Mac fills up.</li>
-<li><b>Talk to Daniel,</b> the maker, from inside the app.</li>
+<li><b>No more gray &quot;Everything else&quot; stones.</b> Every stone in the jar now says what it is and how big: your projects, an app's data, iPhone simulators, Homebrew, games. Before, a big part of a full Mac could be one gray number.</li>
+<li><b>Click a stone to see what's in it.</b> Where it is, the biggest things inside, and a button that shows it in Finder.</li>
+<li><b>&quot;The rest of your Mac&quot;</b>, at the bottom of the list, goes through every place one by one, with the biggest folders in each.</li>
+<li><b>What no app can look into is named too.</b> Another person's account on your Mac, for example, or snapshots.</li>
+<li><b>AI is part of the scan.</b> Say yes once, and AI explains the big folders Kipple doesn't know as soon as it's done looking: what each one is, and whether it can go. The first time is free. With Pro it does the same for new folders after every scan. Without your yes, nothing is sent.</li>
+<li><b>Updates with one click.</b> From now on, a small card in the corner of the window says when there's a new Kipple. Click Update, and it opens again as the new version.</li>
 </ul>
-<p>Coming from an early version or the test build? Your license key stays. If Full Disk Access is on but Kipple says it can't see everything, switch Kipple off and on again in System Settings › Privacy &amp; Security › Full Disk Access: macOS has to get to know the signed version once. The test key doesn't work here.</p>
+<p>Fixed:</p>
+<ul>
+<li>Two stones with the same name could show two different sizes, and neither was the size of anything on your disk.</li>
+<li>iPhone simulators that still work, and the files macOS makes for them, weren't counted anywhere.</li>
+</ul>
       ]]></description>
-      <enclosure url="https://github.com/LoGiSTeRr/Kipple/releases/download/v1.0.0/Kipple-1.0.0.dmg" type="application/octet-stream"
-                 sparkle:edSignature="05XQbHE8DKvlEKA0SLubJc7oEA1T6zkt3xx2vmLWp2NUXDiyn48mvLy3Uil9CKc/2xNJuxMfXrBsDT/5RMUWBQ==" length="6190200"/>
+      <enclosure url="https://github.com/LoGiSTeRr/Kipple/releases/download/v1.0.1/Kipple-1.0.1.dmg" type="application/octet-stream"
+                 sparkle:edSignature="rUlTQdfZAmI+qWp5MlaLwW9l/Gyz9WXt61uDOTaWHNWDApCSUvGQ+Q1/b9D7IaI2UTDAFsE/IdvPxFant8lMBQ==" length="6611139"/>
     </item>
   </channel>
 </rss>
