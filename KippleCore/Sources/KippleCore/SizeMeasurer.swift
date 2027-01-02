@@ -18,11 +18,33 @@ public struct SizeMeasurement: Sendable, Equatable {
     public var cancelled = false
     /// The latest change to any file inside (seconds since 1970), for "unchanged in three months".
     public var newestModification: TimeInterval = 0
+    /// The big folders and files inside, biggest first (only when asked for, with `Breakdown`).
+    public var inside: [SizeNode] = []
 
     public init() {}
 
     /// Nothing could be measured because macOS refused to let us look.
     public var couldNotRead: Bool { rootUnreadable || (hadErrors && fileCount == 0 && allocatedBytes == 0) }
+}
+
+/// A big folder or file found inside a measured one.
+public struct SizeNode: Sendable, Equatable {
+    public var path: String
+    public var isDirectory: Bool
+    public var bytes: Int64 = 0
+    /// Biggest first.
+    public var inside: [SizeNode] = []
+}
+
+/// What to note on the way through a folder: everything of at least `minimumBytes`, this many levels down.
+public struct Breakdown: Sendable {
+    public var levels: Int
+    public var minimumBytes: Int64
+
+    public init(levels: Int, minimumBytes: Int64) {
+        self.levels = levels
+        self.minimumBytes = minimumBytes
+    }
 }
 
 /// Live progress, shared between scanner tasks and the UI.
@@ -75,10 +97,12 @@ public enum SizeMeasurer {
     ///   (that would make macOS fetch listings from the network).
     /// - Skips any folder whose path is in `excluding` (used to avoid double counting).
     /// - Cancellable: checks `Task.isCancelled` periodically.
+    /// - With a `breakdown`, the same walk also notes the big folders and files inside.
     public static func measure(
         _ root: URL,
         excluding: Set<String> = [],
         trackPlaceholders: Bool = false,
+        breakdown: Breakdown? = nil,
         progress: ScanProgress? = nil
     ) -> SizeMeasurement {
         var m = SizeMeasurement()
@@ -102,7 +126,8 @@ public enum SizeMeasurer {
             return m
         }
 
-        walk(root.path, excluding: excluding, trackPlaceholders: trackPlaceholders, progress: progress, into: &m)
+        walk(root.path, excluding: excluding, trackPlaceholders: trackPlaceholders, breakdown: breakdown,
+             progress: progress, into: &m)
         return m
     }
 
@@ -110,7 +135,7 @@ public enum SizeMeasurer {
     /// (about 3x faster than FileManager's enumerator with resource keys, which builds a URL per file).
     /// Physical walk: symlinks are reported, never followed. It stays on the folder's own drive (FTS_XDEV): a network
     /// share or a mounted disk image inside a measured folder is not this Mac's space, and walking it can take ages.
-    private static func walk(_ path: String, excluding: Set<String>, trackPlaceholders: Bool,
+    private static func walk(_ path: String, excluding: Set<String>, trackPlaceholders: Bool, breakdown: Breakdown?,
                              progress: ScanProgress?, into m: inout SizeMeasurement) {
         let opened: UnsafeMutablePointer<FTS>? = path.withCString { cPath in
             let copy = strdup(cPath)
@@ -123,6 +148,23 @@ public enum SizeMeasurer {
             return
         }
         defer { fts_close(fts) }
+
+        // The folders the walk is in right now, outermost first, down to the breakdown's last level.
+        var open: [SizeNode] = []
+        let levels = breakdown?.levels ?? 0
+        let minimum = breakdown?.minimumBytes ?? .max
+        /// The walk is at something on this level: every open folder that deep or deeper is finished.
+        func close(toLevel level: Int) {
+            while open.count >= max(1, level), var done = open.popLast() {
+                done.inside.sort(by: biggestFirst)
+                if open.isEmpty {
+                    if done.bytes >= minimum { m.inside.append(done) }
+                } else {
+                    open[open.count - 1].bytes += done.bytes
+                    if done.bytes >= minimum { open[open.count - 1].inside.append(done) }
+                }
+            }
+        }
 
         var visited = 0
         var pendingFiles = 0
@@ -140,9 +182,13 @@ public enum SizeMeasurer {
                 }
             }
             let e = entry.pointee
+            let level = Int(e.fts_level)
+            // Before anything else, and also for folders that couldn't be read (they get no "leaving" event).
+            if levels > 0 && level > 0 { close(toLevel: level) }
             switch Int32(e.fts_info) {
             case FTS_D:
-                guard e.fts_level > 0 else { continue }
+                guard level > 0 else { continue }
+                if level <= levels { open.append(SizeNode(path: String(cString: e.fts_path), isDirectory: true)) }
                 if !excluding.isEmpty && excluding.contains(String(cString: e.fts_path)) {
                     _ = fts_set(fts, entry, FTS_SKIP)
                 } else if let st = e.fts_statp, st.pointee.st_flags & datalessFlag != 0 {
@@ -162,6 +208,13 @@ public enum SizeMeasurer {
                     m.placeholderCount += 1
                     continue
                 }
+                if levels > 0 {
+                    if !open.isEmpty { open[open.count - 1].bytes += allocated }
+                    if allocated >= minimum && level <= levels {
+                        let file = SizeNode(path: String(cString: e.fts_path), isDirectory: false, bytes: allocated)
+                        if open.isEmpty { m.inside.append(file) } else { open[open.count - 1].inside.append(file) }
+                    }
+                }
                 m.allocatedBytes += allocated
                 m.logicalBytes += logical
                 m.fileCount += 1
@@ -174,7 +227,15 @@ public enum SizeMeasurer {
                 break   // FTS_DP (leaving a folder), FTS_SL/FTS_SLNONE (symlinks), FTS_DC (a cycle), FTS_DOT
             }
         }
+        if levels > 0 {
+            close(toLevel: 1)
+            m.inside.sort(by: biggestFirst)
+        }
         progress?.add(files: pendingFiles, bytes: pendingBytes)
+    }
+
+    private static func biggestFirst(_ a: SizeNode, _ b: SizeNode) -> Bool {
+        a.bytes != b.bytes ? a.bytes > b.bytes : a.path < b.path
     }
 
     private static func add(_ v: URLResourceValues, to m: inout SizeMeasurement, trackPlaceholders: Bool) {

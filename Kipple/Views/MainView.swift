@@ -391,35 +391,36 @@ struct AllTidyCard: View {
     }
 }
 
+/// Everything that isn't on Kipple's list, place by place: what macOS, your folders and your apps' data take, with the
+/// biggest things in each.
 struct UnexplainedCard: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         if let report = model.report, report.unexplainedBytes > 0 {
+            let places = report.places
             HStack(alignment: .top, spacing: 16) {
-                SymbolTile(name: report.fullDiskAccess ? "square.stack.3d.up.fill" : "lock.fill", size: 46, tint: .gray)
+                SymbolTile(name: report.fullDiskAccess ? "internaldrive.fill" : "lock.fill", size: 46,
+                           tint: Color(nsColor: StoneColors.group(.macOS).dark))
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(report.fullDiskAccess ? "macOS and everything else" : "macOS and private folders").font(.headline)
+                    Text(places.isEmpty ? (report.fullDiskAccess ? "macOS and everything else" : "macOS and private folders")
+                         : "The rest of your Mac").font(.headline)
                     VStack(spacing: 6) {
                         part("gearshape.fill", "macOS itself", report.macOSBytes, note: "locked, nothing to clean")
-                        part(report.fullDiskAccess ? "square.stack.3d.up.fill" : "lock.fill", report.privateTitle, report.privateBytes,
-                             note: !report.fullDiskAccess ? "hidden until you allow access"
-                                : !model.restRows.isEmpty ? "not on Kipple's list, so here's where it is"
-                                : bigFolders ? "app data, system files and big folders" : "app data and system files")
-                        // Where that space is, place by place.
-                        Group {
-                            ForEach(model.restRows) { RestPlaceLine(row: $0) }
-                            if model.restRows.isEmpty && model.isLookingAtRest { RestLookingLine() }
+                        if report.hiddenBytes > 0 {
+                            part(report.fullDiskAccess ? "square.stack.3d.up.fill" : "lock.fill", report.privateTitle, report.hiddenBytes,
+                                 note: !report.fullDiskAccess ? "hidden until you allow access"
+                                    : bigFolders ? "app data, system files and big folders" : "app data and system files")
                         }
-                        .padding(.leading, 28)
                     }
+                    ForEach(places) { PlaceSection(place: $0) }
                     if !report.fullDiskAccess || bigFolders {
                         HStack(spacing: 14) {
                             if !report.fullDiskAccess {
                                 Button("Let Kipple Look…") { model.sheet = .fullDiskAccess }
                                     .buttonStyle(LineButtonStyle(compact: true))
                             }
-                            // Part of the gray rest is big folders Kipple can see but doesn't recognize: listed above.
+                            // Some of it is big folders Kipple can see but doesn't recognize: listed above.
                             if bigFolders {
                                 Button {
                                     model.jar.scrollRequest = "section-unknown"
@@ -438,7 +439,7 @@ struct UnexplainedCard: View {
         }
     }
 
-    /// Some of the gray rest is big folders nothing explains yet: listed under "Kipple doesn't recognize these".
+    /// Some of it is big folders nothing explains yet: listed under "Kipple doesn't recognize these".
     private var bigFolders: Bool { !model.unexplainedUnknownRows.isEmpty }
 
     private func part(_ symbol: String, _ name: String, _ bytes: Int64, note: String) -> some View {
@@ -453,44 +454,42 @@ struct UnexplainedCard: View {
     }
 }
 
-/// One place the gray "Everything else" is in: its name, the biggest folders in it, and its size. In the jar's
-/// popover (`compact`) without the folders, which don't fit there.
-struct RestPlaceLine: View {
-    let row: RestRow
-    var compact = false
+/// One place in the card above: its name and size, and the biggest folders in it. A click shows a folder in Finder.
+private struct PlaceSection: View {
+    let place: RestPlace
+    @State private var showsAll = false
+
+    private static let maxRows = 4
+    /// Smaller than this, a folder isn't worth a row.
+    private static let minimumRowBytes: Int64 = 500_000_000
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: safeSymbol(row.symbol)).font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Paper.muted).frame(width: 18)
-            Text(row.name).foregroundStyle(Paper.ink).lineLimit(1).layoutPriority(1)
-            if !compact {
-                Text(verbatim: row.detail).font(.caption).foregroundStyle(Paper.muted).lineLimit(1).truncationMode(.tail)
-                if let url = row.url {
-                    Button("Show") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-                        .buttonStyle(.plain).font(.caption).foregroundStyle(Paper.accent)
-                        .help("Show the biggest folder in Finder")
-                        .accessibilityLabel("Show \(row.name) in Finder")
-                }
+        let big = place.parts.filter { $0.bytes >= Self.minimumRowBytes }
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Image(systemName: safeSymbol(place.symbol)).font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color(nsColor: StoneColors.group(place.kind.group).dark)).frame(width: 18)
+                Text(place.name).foregroundStyle(Paper.ink)
+                Spacer(minLength: 8)
+                Text(place.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted)
             }
-            Spacer(minLength: 8)
-            Text(row.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted).lineLimit(1).fixedSize()
+            .help(place.summary)
+            .padding(.bottom, big.isEmpty ? 0 : 5)
+            if !big.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(showsAll ? big : Array(big.prefix(Self.maxRows))) { SpacePartRow(part: $0, showsPath: true) }
+                    if big.count > Self.maxRows && !showsAll {
+                        Button("Show \(big.count - Self.maxRows) more") { showsAll = true }
+                            .buttonStyle(.plain).foregroundStyle(Paper.accent)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 6)
+                            .overlay(alignment: .top) { Rectangle().fill(Paper.line).frame(height: 1) }
+                    }
+                }
+                .padding(.leading, 28)
+            }
         }
         .font(.callout)
-        .help("\(row.name): \(row.detail)")
-    }
-}
-
-/// While Kipple looks at where the gray space is.
-struct RestLookingLine: View {
-    var body: some View {
-        HStack(spacing: 10) {
-            ProgressView().controlSize(.small).frame(width: 18)
-            Text("Looking at what's in it…").foregroundStyle(Paper.muted)
-            Spacer(minLength: 8)
-        }
-        .font(.callout)
-        .accessibilityElement(children: .combine)
     }
 }
 

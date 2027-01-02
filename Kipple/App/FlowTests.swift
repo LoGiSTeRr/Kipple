@@ -499,7 +499,7 @@ enum FlowTests {
             item.url.map { url in rows.contains { $0.members.map(norm).contains(norm(url)) } } ?? false } },
               "Clean up never includes them")
         check(model.privateMessage.contains("listed below") || base.fullDiskAccess == false,
-              "the gray stone's message points at the list")
+              "the private stone's message points at the list")
         snapshot(MainView(), model, size: CGSize(width: 980, height: 1500), to: out.appendingPathComponent("flow-unknown-free.png"))
 
         await freeAnalysisFlow(model, base: base, root: root, out: out)

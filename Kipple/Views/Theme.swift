@@ -180,10 +180,23 @@ enum StoneColors {
 
     static var unknown: Look { look(0xBFB8AD, 0x9A9388) }
 
+    /// Apps, your files and the rest of the Mac: one calm color per row of the legend, so the two read together.
+    static var apps: Look { look(0x9AABC6, 0x7387A6) }
+    static var files: Look { look(0xDCC08C, 0xBD9B5C) }
+    static var hidden: Look { look(0xB99AAE, 0x92708A) }
+    static func group(_ group: RestPlace.Group) -> Look {
+        switch group {
+        case .folders: look(0xE08B8B, 0xB95F5F)
+        case .appData: look(0xC493D8, 0x9763B0)
+        case .macOS: look(0x8C9BE0, 0x5F6FBE)
+        }
+    }
+
     static func look(for pebble: Pebble, iconTint: NSColor?) -> Look {
         switch pebble.kind {
-        case .context(let id): return id == "apps" ? look(0x9AABC6, 0x7387A6) : look(0xDCC08C, 0xBD9B5C)
-        case .system: return look(0xC9C3B8, 0xA39D92)
+        case .context(let id): return id == "apps" ? apps : files
+        case .system: return pebble.isPrivate ? hidden : group(.macOS)
+        case .place(let kind): return group(kind.group)
         case .found:
             if let iconTint {
                 return Look(base: iconTint, dark: iconTint.blended(withFraction: 0.32, of: .black) ?? iconTint)
@@ -198,7 +211,7 @@ enum StoneColors {
             case .cloud: return look(0x73B9E6, 0x4590C2)
             case .leftovers: return look(0xC4B098, 0x9A8468)
             case .photosAndMessages: return look(0xE8A387, 0xC4785D)
-            case .system: return look(0xC9C3B8, 0xA39D92)
+            case .system: return group(.macOS)
             case .aiAnalysis: return look(0xB4CF62, 0x86A23A)
             }
         }

@@ -1,46 +1,51 @@
 import Foundation
 import Darwin
 
-/// One place the gray "Everything else" is in: its folders, measured one by one.
+/// A place on the disk outside apps, the user's own files and Kipple's list, with the folders measured in it.
 public struct RestPlace: Sendable, Identifiable, Hashable {
     public enum Kind: String, Sendable, CaseIterable {
         /// Folders in the home folder that aren't Desktop, Documents, Downloads or media: projects, hidden tool folders.
         case home
+        /// /Users/Shared, where some games and apps keep their files for every account.
+        case sharedFolder
+        /// Other people's accounts on this Mac. macOS keeps most of them private.
+        case accounts
+        /// Other volumes that share this disk's space (another macOS, a volume for code).
+        case volumes
         /// What apps keep in the user's Library.
         case appData
         /// Mail, Messages and the other areas of the Library that belong to Apple's apps.
         case appleApps
-        /// /Users/Shared, where some games and apps keep their files for every account.
-        case sharedFolder
-        /// Other people's accounts, as far as macOS lets this account look.
-        case accounts
         /// The Mac's main Library folder.
         case library
         /// Homebrew and other things installed from Terminal.
         case tools
         /// macOS's working files outside the locked system volume: temporary files, downloaded voices and fonts, updates.
         case system
-        /// Other volumes that share this disk's space (another macOS, a volume for code).
-        case volumes
+        /// What's left after everything Kipple could measure, on a Mac without other accounts.
+        case unseen
+        /// On Kipple's list, but the user doesn't want to see it suggested.
+        case leftOut
+
+        /// The three rows of the legend these belong to.
+        public var group: Group {
+            switch self {
+            case .home, .sharedFolder, .accounts, .volumes, .leftOut: .folders
+            case .appData, .appleApps, .library, .tools: .appData
+            case .system, .unseen: .macOS
+            }
+        }
     }
 
-    public struct Part: Sendable, Hashable {
-        public var name: String
-        public var url: URL
-        public var bytes: Int64
-
-        public init(name: String, url: URL, bytes: Int64) {
-            self.name = name
-            self.url = url
-            self.bytes = bytes
-        }
+    public enum Group: String, Sendable, CaseIterable {
+        case folders, appData, macOS
     }
 
     public var kind: Kind
     /// Biggest first, none of them empty.
-    public var parts: [Part]
+    public var parts: [SpacePart]
 
-    public init(kind: Kind, parts: [Part]) {
+    public init(kind: Kind, parts: [SpacePart]) {
         self.kind = kind
         self.parts = parts.filter { $0.bytes > 0 }
             .sorted { $0.bytes != $1.bytes ? $0.bytes > $1.bytes : $0.url.path < $1.url.path }
@@ -51,66 +56,55 @@ public struct RestPlace: Sendable, Identifiable, Hashable {
 
     public var name: String {
         switch kind {
-        case .home: "Other folders in your home"
-        case .appData: "App data"
-        case .appleApps: "Apple's apps"
+        case .home: "Folders in your home"
         case .sharedFolder: "Shared folder"
         case .accounts: "Other accounts"
-        case .library: "Files shared by apps"
-        case .tools: "Homebrew and other tools"
-        case .system: "macOS working files"
         case .volumes: "Other volumes on this disk"
+        case .appData: "App data"
+        case .appleApps: "Apple's apps"
+        case .library: "Files apps share"
+        case .tools: "Command-line tools"
+        case .system: "macOS working files"
+        case .unseen: "Snapshots and system files"
+        case .leftOut: "Not suggested"
         }
     }
 
     public var symbol: String {
         switch kind {
-        case .home: "house.fill"
-        case .appData: "shippingbox.fill"
-        case .appleApps: "envelope.fill"
+        case .home: "folder.fill"
         case .sharedFolder: "person.2.fill"
         case .accounts: "person.crop.circle.fill"
+        case .volumes: "internaldrive.fill"
+        case .appData: "shippingbox.fill"
+        case .appleApps: "envelope.fill"
         case .library: "books.vertical.fill"
         case .tools: "terminal.fill"
         case .system: "gearshape.2.fill"
-        case .volumes: "internaldrive.fill"
+        case .unseen: "clock.arrow.circlepath"
+        case .leftOut: "eye.slash.fill"
         }
     }
 
-    /// What it is, in a few words.
+    /// What it is, in a sentence.
     public var summary: String {
         switch kind {
-        case .home: "projects, tools and hidden folders"
-        case .appData: "what your apps keep in your Library"
-        case .appleApps: "Mail, Messages and others"
-        case .sharedFolder: "for every account on this Mac"
-        case .accounts: "the part macOS lets you see"
-        case .library: "in the Mac's main Library folder"
-        case .tools: "installed from Terminal"
-        case .system: "temporary files, updates, voices and fonts"
-        case .volumes: "they share this disk's space"
+        case .home: "Folders you or your tools made in your home folder, next to Desktop and Documents."
+        case .sharedFolder: "Files every account on this Mac can use. Some games and apps keep their big files here."
+        case .accounts: "Other people's accounts on this Mac. macOS keeps them private, so Kipple can't look inside: this is what's left after everything it measured, and snapshots can be part of it."
+        case .volumes: "Other volumes share this disk's space: another macOS, for example, or a volume for code."
+        case .appData: "What your apps keep in your Library: projects, downloads, settings and caches of their own."
+        case .appleApps: "What Mail, Messages and other Apple apps keep. Remove things in the app itself."
+        case .library: "Files for everyone on this Mac that apps put in the main Library folder: sounds, plug-ins, tools."
+        case .tools: "Homebrew and other tools installed from Terminal. Remove them with the tool that installed them."
+        case .system: "Files macOS works with: temporary files, updates, voices and fonts. macOS looks after them itself."
+        case .unseen: "What's left after everything Kipple could measure. It's usually Time Machine snapshots and files only macOS can open."
+        case .leftOut: "You asked Kipple not to suggest these again. Settings can bring them back."
         }
     }
 
-    /// Parts smaller than this aren't named one by one.
-    public static let namedPartBytes: Int64 = 1_000_000_000
-
-    /// "Steam 42 GB, Epic Games 18 GB": the biggest parts by name, or what the place is when nothing in it is big.
-    public var detail: String {
-        let big = parts.prefix(3).filter { $0.bytes >= Self.namedPartBytes }
-        guard !big.isEmpty else { return summary }
-        return big.map { "\($0.name) \($0.bytes.byteString)" }.joined(separator: ", ")
-    }
-
-    /// The same place without what's explained somewhere else (AI analysis's answers), so nothing counts twice.
-    public func subtracting(_ explained: [(path: String, bytes: Int64)]) -> RestPlace {
-        guard !explained.isEmpty else { return self }
-        var out = parts
-        for (path, bytes) in explained {
-            guard let i = out.firstIndex(where: { path == $0.url.path || path.hasPrefix($0.url.path + "/") }) else { continue }
-            out[i].bytes = max(0, out[i].bytes - bytes)
-        }
-        return RestPlace(kind: kind, parts: out)
+    func subtracting(_ explained: [(path: String, bytes: Int64)]) -> RestPlace {
+        explained.isEmpty ? self : RestPlace(kind: kind, parts: parts.map { $0.subtracting(explained) })
     }
 }
 
@@ -120,20 +114,37 @@ public struct RestFindings: Sendable, Equatable {
     public var places: [RestPlace]
     /// Other people's accounts on this Mac. macOS keeps most of what's in them private, whatever the user allows.
     public var otherAccounts: Int
+    /// What was left at the end of the scan, after everything Kipple measured. Fixed then: what's cleaned later must
+    /// not show up here.
+    public var unseenBytes: Int64
 
-    public init(places: [RestPlace], otherAccounts: Int = 0) {
-        self.places = places.filter { $0.bytes > 0 }.sorted { $0.bytes > $1.bytes }
+    public init(places: [RestPlace], otherAccounts: Int = 0, unseenBytes: Int64 = 0) {
+        self.places = Self.merged(places)
         self.otherAccounts = otherAccounts
+        self.unseenBytes = unseenBytes
+    }
+
+    /// One place of each kind, biggest first, none of them empty.
+    static func merged(_ places: [RestPlace]) -> [RestPlace] {
+        Dictionary(grouping: places, by: \.kind)
+            .map { RestPlace(kind: $0.key, parts: $0.value.flatMap(\.parts)) }
+            .filter { $0.bytes > 0 }
+            .sorted { $0.bytes != $1.bytes ? $0.bytes > $1.bytes : $0.kind.rawValue < $1.kind.rawValue }
+    }
+
+    mutating func add(_ kind: RestPlace.Kind, _ parts: [SpacePart]) {
+        places = Self.merged(places + [RestPlace(kind: kind, parts: parts)])
     }
 }
 
-/// Says where the gray "Everything else" is. `DiskScanner` measures what's on Kipple's list, apps and the user's own
-/// files; `UnknownSpaceFinder` lists big folders it could ask AI about, in the home folder only. Everything in between
-/// used to be one number without a place: a Mac could show 300 GB of it and not a word about where.
+/// Measures the rest of the Mac. Kipple's list, apps and the user's own files cover part of a disk; everything else used
+/// to be one gray number, "Everything else": a developer's Mac showed 309 GB of it and not a word about where. Now the
+/// scan measures these folders too, with what's big inside each, and the jar shows them as what they are.
 ///
 /// Read-only and local: it looks at sizes and never opens a file. It follows the scanner's rules (no symlinks, never
 /// off this disk, nothing downloaded from the cloud) and leaves out every item of the report, so nothing counts twice.
-/// Only with Full Disk Access: without it that space is "Private folders", and the answer is to let Kipple look.
+/// Without Full Disk Access it opens only what never makes macOS ask; the rest stays "Private folders".
+/// `DiskScanner` measures the `jobs` together with its own.
 public struct RestFinder: Sendable {
     public let home: URL
     public let report: ScanReport
@@ -154,29 +165,42 @@ public struct RestFinder: Sendable {
 
     struct Job: Sendable {
         var kind: RestPlace.Kind
-        var name: String
+        /// Nil: the folder's own name.
+        var name: String?
         var url: URL
         var excluding: Set<String>
     }
 
-    public func find(progress: ScanProgress = ScanProgress()) async throws -> RestFindings {
-        guard report.fullDiskAccess else { return RestFindings(places: []) }
-        let counted = countedPaths()
-        let list = jobs(counted: counted)
-        try Task.checkCancellation()
-        let sizes = try await measure(list, progress: progress)
-        var parts: [RestPlace.Kind: [RestPlace.Part]] = [:]
-        for (job, bytes) in zip(list, sizes) where bytes > 0 {
-            parts[job.kind, default: []].append(RestPlace.Part(name: job.name, url: job.url, bytes: bytes))
+    /// Looks by itself (tests). The app measures `jobs` as part of the scan.
+    func find() async throws -> RestFindings {
+        let list = jobs()
+        var sizes: [SizeMeasurement] = []
+        for job in list {
+            try Task.checkCancellation()
+            sizes.append(SizeMeasurer.measure(job.url, excluding: job.excluding, breakdown: SpacePart.breakdown))
+        }
+        return findings(list, sizes)
+    }
+
+    /// The measured jobs, sorted into places. With `installed`, an app's folder ("Application Support/Slack") knows
+    /// its app, for the icon.
+    func findings(_ jobs: [Job], _ sizes: [SizeMeasurement], installed: InstalledAppIndex? = nil) -> RestFindings {
+        var parts: [RestPlace.Kind: [SpacePart]] = [:]
+        for (job, size) in zip(jobs, sizes) where size.allocatedBytes > 0 {
+            var part = SpacePart(url: job.url, name: job.name, measured: size)
+            if part.bundleID == nil, job.kind == .appData, let installed {
+                part.bundleID = AppSupportCaches.bundleID(forFolder: job.url.lastPathComponent, installed: installed)
+            }
+            parts[job.kind, default: []].append(part)
         }
         if asksVolumes {
+            let counted = countedPaths()
             for volume in DiskInfo.neighborVolumes() where !counted.contains(volume.path) {
                 let url = URL(fileURLWithPath: volume.path, isDirectory: true)
                 // macOS's own small volumes (startup files, updates) belong to its working files.
                 let isApples = volume.path.hasPrefix("/System/Volumes/")
                 let name = volume.path == "/System/Volumes/Preboot" ? "Startup files" : url.lastPathComponent
-                parts[isApples ? .system : .volumes, default: []]
-                    .append(RestPlace.Part(name: name, url: url, bytes: volume.bytes))
+                parts[isApples ? .system : .volumes, default: []].append(SpacePart(name: name, url: url, bytes: volume.bytes))
             }
         }
         return RestFindings(places: parts.map { RestPlace(kind: $0.key, parts: $0.value) },
@@ -186,7 +210,7 @@ public struct RestFinder: Sendable {
     // MARK: - What's left out
 
     /// Every folder the report already counts, in every spelling. AI analysis's answers don't count here: they're
-    /// taken off afterward (`RestPlace.subtracting`), because they come and go without a new scan.
+    /// taken off afterward (`ScanReport.places`), because they come and go without a new scan.
     func countedPaths() -> Set<String> {
         var out = Set<String>()
         for result in report.found where result.sizeIsKnown && result.culprit.category != .aiAnalysis {
@@ -222,14 +246,15 @@ public struct RestFinder: Sendable {
     ]
     static let systemNames = [
         "folders": "Temporary files", "db": "System databases", "tmp": "Temporary files", "log": "System logs",
-        "AssetsV2": "Voices, fonts and models",
     ]
 
-    func jobs(counted: Set<String>) -> [Job] {
+    func jobs() -> [Job] {
+        let counted = countedPaths()
+        let all = report.fullDiskAccess
         var out: [Job] = []
         func add(_ kind: RestPlace.Kind, _ url: URL, name: String? = nil) {
             guard !counted.contains(url.path), !Self.isSymlink(url) else { return }
-            out.append(Job(kind: kind, name: name ?? url.lastPathComponent, url: url,
+            out.append(Job(kind: kind, name: name, url: url,
                            excluding: DiskScanner.nested(in: url.path, from: counted)))
         }
         func children(_ url: URL, except names: Set<String> = []) -> [URL] {
@@ -251,11 +276,21 @@ public struct RestFinder: Sendable {
                 }
             }
         }
-        addLibrary(home.appendingPathComponent("Library", isDirectory: true))
+        let library = home.appendingPathComponent("Library", isDirectory: true)
+        if all {
+            addLibrary(library)
+        } else {
+            // Other apps' containers, Mail and the like would make macOS ask, or stay shut.
+            for folder in ["Application Support", "Developer"] {
+                let url = library.appendingPathComponent(folder, isDirectory: true)
+                let parent = PathGuard.components(PathGuard.canonicalPath(url.path))
+                for child in children(url) where !rules.isProtected(parent + [child.lastPathComponent]) { add(.appData, child) }
+            }
+        }
 
         // Everyone's: the shared folder, other accounts, the main Library.
         for child in children(place("Users/Shared")) { add(.sharedFolder, child) }
-        for account in otherAccounts() { add(.accounts, account) }
+        if all { for account in otherAccounts() { add(.accounts, account) } }
         for child in children(place("Library")) {
             if Self.openedLibraryFolders.contains(child.lastPathComponent.lowercased()) {
                 for inner in children(child) { add(.library, inner) }
@@ -274,7 +309,7 @@ public struct RestFinder: Sendable {
         }
         add(.system, place("private/tmp"), name: Self.systemNames["tmp"])
         add(.system, place("cores"), name: "Crash dumps")
-        add(.system, place("System/Library/AssetsV2"), name: Self.systemNames["AssetsV2"])
+        add(.system, place("System/Library/AssetsV2"))
         // What else sits at the top of the data volume: a macOS update that was downloaded, folders moved by one.
         for child in children(place("System/Volumes/Data"), except: Self.mirroredFolders) { add(.system, child) }
         return out
@@ -294,36 +329,6 @@ public struct RestFinder: Sendable {
 
     static func isSymlink(_ url: URL) -> Bool {
         (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true
-    }
-
-    // MARK: - Measuring
-
-    /// Bounded concurrency, in the order of `jobs`. The same shape as `UnknownSpaceFinder.measure`.
-    func measure(_ jobs: [Job], progress: ScanProgress) async throws -> [Int64] {
-        guard !jobs.isEmpty else { return [] }
-        progress.addJobs(jobs.count)
-        let width = max(2, ProcessInfo.processInfo.activeProcessorCount - 2)
-        let sizes = try await withThrowingTaskGroup(of: (Int, Int64).self, returning: [Int64].self) { group in
-            var out = [Int64](repeating: 0, count: jobs.count)
-            var next = 0
-            func enqueue(_ i: Int) {
-                let job = jobs[i]
-                group.addTask {
-                    let m = SizeMeasurer.measure(job.url, excluding: job.excluding, progress: progress)
-                    progress.completeJob(name: job.name)
-                    return (i, m.allocatedBytes)
-                }
-            }
-            while next < min(width, jobs.count) { enqueue(next); next += 1 }
-            while let finished = try await group.next() {
-                out[finished.0] = finished.1
-                try Task.checkCancellation()
-                if next < jobs.count { enqueue(next); next += 1 }
-            }
-            return out
-        }
-        try Task.checkCancellation()
-        return sizes
     }
 }
 

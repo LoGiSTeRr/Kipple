@@ -20,7 +20,7 @@ enum ScreenshotRenderer {
             let fda = FullDiskAccess.isGranted()
             guard let catalog = try? CatalogLoader.loadDefault().catalog else { log("catalog failed"); exit(2) }
             let progress = ScanProgress()
-            let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fda))
+            let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fda, measureRest: true))
             do {
                 let report = try await scanner.scan(progress: progress)
                 let p = progress.snapshot
@@ -52,8 +52,8 @@ enum ScreenshotRenderer {
                 }
                 lines.append("")
                 lines += report.context.map { "- Context \($0.name): \($0.bytes.byteString)" }
+                lines += restLines(report: report)
                 lines += await unknownSpaceLines(report: report, catalog: catalog, fullDiskAccess: fda)
-                lines += await restLines(report: report)
                 print(lines.joined(separator: "\n"))
                 exit(0)
             } catch {
@@ -63,29 +63,39 @@ enum ScreenshotRenderer {
         }
     }
 
-    /// The benchmark's third part: where the gray "Everything else" is, and how much of it has no place.
-    nonisolated static func restLines(report: ScanReport) async -> [String] {
-        let started = Date()
-        guard let found = try? await RestFinder(report: report).find() else { return ["", "Where the rest is: failed"] }
-        let named = found.places.reduce(Int64(0)) { $0 + $1.bytes }
+    /// The benchmark's second part: where the rest of the Mac is, and which stones the jar gets.
+    nonisolated static func restLines(report: ScanReport) -> [String] {
         let rest = report.privateBytes
-        let share = rest > 0 ? String(format: "%.0f%%", Double(named) / Double(rest) * 100) : "–"
+        let places = report.rest?.places ?? []
+        let measured = places.reduce(Int64(0)) { $0 + $1.bytes }
+        let share = rest > 0 ? String(format: "%.1f%%", Double(measured) / Double(rest) * 100) : "–"
+        let home = FileManager.default.homeDirectoryForCurrentUser
+        let names = DigestBuilder.defaultRedactions()
+        func cell(_ text: String) -> String {
+            DigestBuilder.redact(text, home: home, names: names).replacingOccurrences(of: "|", with: "\\|")
+        }
         var lines = [
             "",
-            "## Where \"\(report.privateTitle)\" is",
+            "## The rest of the Mac",
             "",
-            "- \(rest.byteString) in all, \(named.byteString) with a place (\(share)), \(max(0, rest - named).byteString) hidden from every app",
-            "- Other accounts: \(found.otherAccounts)",
-            "- Time: \(String(format: "%.1f", Date().timeIntervalSince(started))) s",
+            "- Not on the list, an app, a file of the user's or macOS: \(rest.byteString)",
+            "- Measured folder by folder: \(measured.byteString) (\(share)); left over: \((report.rest?.unseenBytes ?? 0).byteString)",
+            "- Other accounts: \(report.rest?.otherAccounts ?? 0)",
             "",
             "| Place | Size | Biggest in it |",
             "|---|---|---|",
         ]
-        for place in found.places { lines.append("| \(place.name) | \(place.bytes.byteString) | \(place.detail) |") }
+        lines += report.places.map { "| \($0.name) | \($0.bytes.byteString) | \(cell(SpacePart.line($0.parts, count: 6) ?? "–")) |" }
+        let stones = PebbleBuilder.pebbles(from: report)
+        lines += ["", "### The jar: \(stones.count) stones, \(stones.filter(\.isSlice).count) of them without a name of their own", "",
+                  "| Stone | Kind | Size | In it |", "|---|---|---|---|"]
+        for s in stones.sorted(by: { $0.bytes > $1.bytes }) where s.culpritID == nil {
+            lines.append("| \(cell(s.title)) | \(cell("\(s.kind)")) | \(s.bytes.byteString) | \(cell(SpacePart.line(s.contents, count: 4) ?? "–")) |")
+        }
         return lines
     }
 
-    /// The benchmark's second part, the "AI analysis off" baseline: how much of the used space Kipple can name, and
+    /// The benchmark's third part, the "AI analysis off" baseline: how much of the used space Kipple can name, and
     /// the big folders it can't (what "Kipple doesn't recognize these" lists, and what AI analysis would be asked
     /// about). Paths are redacted the way AI analysis redacts them.
     nonisolated static func unknownSpaceLines(report: ScanReport, catalog: CulpritCatalog, fullDiskAccess: Bool) async -> [String] {
@@ -114,7 +124,7 @@ enum ScreenshotRenderer {
             "## What Kipple can explain (AI analysis off)",
             "",
             "- Used: \(used.byteString)",
-            "- Explained (found by the catalog, apps and your files, macOS itself): \(explained.byteString), \(percent)",
+            "- Explained (found by the catalog, apps and your files, macOS itself, folders in the rest): \(explained.byteString), \(percent)",
             "- Not explained (\(report.privateTitle.lowercased())): \(rest.byteString)",
             "- Big folders Kipple doesn't recognize: \(unknown.count), \(listed.byteString)\(share)",
             "- Finder time: \(String(format: "%.1f", seconds)) s" + (problem.map { " (failed: \($0))" } ?? ""),
@@ -396,7 +406,7 @@ enum ScreenshotRenderer {
                       m.sidebarSelection = .history
                   },
                   view: { AnyView(AppShell()) }),
-            // Hovering one of the gray stones without Full Disk Access: its part, and the whole.
+            // Hovering one of the private stones without Full Disk Access: the whole amount.
             Shot(name: "04h-storage-hover-private", size: CGSize(width: 980, height: 700),
                   setup: { m in
                       m.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
@@ -408,7 +418,7 @@ enum ScreenshotRenderer {
             Shot(name: "06b-detail-leftovers", size: CGSize(width: 660, height: 680),
                   setup: sample.loaded,
                   view: { AnyView(DetailHost(id: "leftovers")) }),
-            // A click on a gray stone (a popover in the app): what it is, and what to do.
+            // A click on a private stone (a popover in the app): what it is, and what to do.
             Shot(name: "22-jar-info-private", size: CGSize(width: 380, height: 300),
                   setup: { $0.loadPreview(report: sample.report(fda: false), disk: sample.disk, license: .free,
                                           phase: .finished, fullDiskAccess: false, welcome: false) },
@@ -617,36 +627,41 @@ enum ScreenshotRenderer {
                   view: { AnyView(SettingsHost { AISettingsSection(show: { _ in }, typedKey: "sk-ant-api03-wrong") }) }),
             // "Kipple doesn't recognize these": the big folders nothing on Kipple's list explains (free), the explained
             // share under the legend, "Ask AI about these" (locked for Free), the answers merged into the rows, the
-            // compact window, the gray stone's popover pointing at the list, and the moment it's still looking.
-            Shot(name: "25-unknown-pro", size: CGSize(width: 980, height: 3350),
+            // compact window, what a click on a folder, an app's data or a legend row says, and the moment it's still looking.
+            Shot(name: "25-unknown-pro", size: CGSize(width: 980, height: 4000),
                   setup: { sample.loadedUnknown($0, ai: false) },
                   view: { AnyView(MainView()) }),
-            Shot(name: "25b-unknown-free", size: CGSize(width: 980, height: 3350),
+            Shot(name: "25b-unknown-free", size: CGSize(width: 980, height: 4000),
                   setup: { sample.loadedUnknown($0, license: .free, ai: false) },
                   view: { AnyView(MainView()) }),
-            Shot(name: "25c-unknown-ai-compact", size: CGSize(width: 700, height: 4150),
+            Shot(name: "25c-unknown-ai-compact", size: CGSize(width: 700, height: 4800),
                   setup: { sample.loadedUnknown($0, ai: true) },
                   view: { AnyView(MainView()) }),
             Shot(name: "25d-unknown-legend", size: CGSize(width: 980, height: 700),
                   setup: { sample.loadedUnknown($0, ai: false) },
                   view: { AnyView(MainView()) }),
-            Shot(name: "25e-jar-info-everything-else", size: CGSize(width: 380, height: 420),
-                  setup: { sample.loadedUnknown($0, ai: false) },
-                  view: { AnyView(JarInfoView(info: JarInfo(id: "private#0", kind: .hidden, bytes: 148 * sample.gb, anchor: .center))) }),
-            // The same click right after a scan, before Kipple knows where it is.
-            Shot(name: "25j-jar-info-looking", size: CGSize(width: 380, height: 340),
-                  setup: { m in
-                      m.loadPreview(report: sample.unknownReport(), disk: sample.roomyDisk, license: .free,
-                                    phase: .finished, fullDiskAccess: true, welcome: false)
-                      m.previewRest(nil, phase: .looking)
-                  },
-                  view: { AnyView(JarInfoView(info: JarInfo(id: "private#0", kind: .hidden, bytes: 148 * sample.gb, anchor: .center))) }),
-            // Hovering a gray stone with Full Disk Access: the whole amount, never the size of one drawn stone.
-            Shot(name: "25k-hover-everything-else", size: CGSize(width: 980, height: 700),
-                  setup: { m in
-                      sample.loadedUnknown(m, ai: false)
-                      m.jar.previewHoverPrivate()
-                  },
+            Shot(name: "25e-jar-info-folder", size: CGSize(width: 380, height: 420),
+                  setup: { sample.loadedDeveloper($0) },
+                  view: { AnyView(JarInfoHost(kind: .folders)) }),
+            Shot(name: "25j-jar-info-app-data", size: CGSize(width: 380, height: 420),
+                  setup: { sample.loadedDeveloper($0) },
+                  view: { AnyView(JarInfoHost(kind: .appData)) }),
+            Shot(name: "25k-jar-info-legend", size: CGSize(width: 380, height: 520),
+                  setup: { sample.loadedDeveloper($0) },
+                  view: { AnyView(JarInfoHost(kind: .folders, whole: true)) }),
+            // A developer's full 494 GB Mac, most of it in places that aren't on Kipple's list: every stone is a real
+            // folder or app, none of them gray.
+            Shot(name: "25l-developer", size: CGSize(width: 980, height: 700),
+                  setup: { sample.loadedDeveloper($0) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "25m-developer-hover", size: CGSize(width: 980, height: 700),
+                  setup: { sample.loadedDeveloper($0); $0.jar.previewHover(.folders) },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "25n-developer-focus", size: CGSize(width: 980, height: 700),
+                  setup: { sample.loadedDeveloper($0); $0.jar.focus = .appData },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "25o-developer-whole-page", size: CGSize(width: 980, height: 3200),
+                  setup: { sample.loadedDeveloper($0) },
                   view: { AnyView(MainView()) }),
             Shot(name: "25f-unknown-looking", size: CGSize(width: 940, height: 160),
                   setup: { m in
@@ -815,6 +830,17 @@ private struct UnknownSectionHost: View {
 }
 
 /// Sheets read results from the model by id, like the real app does.
+/// A click on the biggest stone of a kind, or on its row in the legend (`whole`).
+private struct JarInfoHost: View {
+    let kind: JarInfo.Kind
+    var whole = false
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if let info = model.jar.previewInfo(kind, whole: whole) { JarInfoView(info: info) }
+    }
+}
+
 private struct DetailHost: View {
     let id: String
     @Environment(AppModel.self) private var model
@@ -895,13 +921,44 @@ struct SampleData {
             results.append(result("whatsapp-media", [item("Family group", 9.4), item("Work chat", 4.6)]))
         }
         let all = results.compactMap { $0 }.sorted { $0.totalBytes > $1.totalBytes }
-        return ScanReport(
+        let movies = part("Movies", "/Users/anna/Movies", 28.4, [part("Exports", "/Users/anna/Movies/Exports", 18.2),
+                                                                 part("Holiday 2025.mov", "/Users/anna/Movies/Holiday 2025.mov", 4.1)])
+        let more = fda ? [part("Documents", "/Users/anna/Documents", 14.6), part("Downloads", "/Users/anna/Downloads", 9.3),
+                          part("Desktop", "/Users/anna/Desktop", 5.1)] : [part("Music", "/Users/anna/Music", 29.0)]
+        return withRest(ScanReport(
             results: all,
-            context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 41 * gb),
+            context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 41 * gb, parts: appParts),
                       ContextBucket(id: "personal", name: "Your files", symbol: "person", bytes: 62 * gb,
-                                    note: fda ? nil : "Desktop, Documents and Downloads are counted once Full Disk Access is on.")],
+                                    note: fda ? nil : "Desktop, Documents and Downloads are counted once Full Disk Access is on.",
+                                    parts: [movies, part("Pictures", "/Users/anna/Pictures", 4.6)] + more)],
             disk: disk, fullDiskAccess: fda, duration: 38, systemBytes: 14 * gb
-        )
+        ), fda ? [] : [
+            RestPlace(kind: .home, parts: [part("Projects", "/Users/anna/Projects", 21.4)]),
+            RestPlace(kind: .appData, parts: [part("Orbit Studio", "/Users/anna/Library/Application Support/Orbit Studio", 16.2)]),
+        ])
+    }
+
+    private func part(_ name: String, _ path: String, _ gbSize: Double, _ inside: [SpacePart] = [], app: String? = nil) -> SpacePart {
+        SpacePart(name: name, url: URL(fileURLWithPath: path, isDirectory: !path.hasSuffix(".mov")), bytes: Int64(gbSize * Double(gb)),
+                  bundleID: app, inside: inside)
+    }
+
+    /// 41 GB of apps.
+    private var appParts: [SpacePart] {
+        [part("Xcode", "/Applications/Xcode.app", 12.4, app: "com.apple.dt.Xcode"),
+         part("Final Cut Pro", "/Applications/Final Cut Pro.app", 6.1, app: "com.apple.FinalCut"),
+         part("Adobe Photoshop 2026", "/Applications/Adobe Photoshop 2026/Adobe Photoshop 2026.app", 4.8, app: "com.adobe.Photoshop"),
+         part("Logic Pro", "/Applications/Logic Pro.app", 3.2, app: "com.apple.logic10"),
+         part("Microsoft Word", "/Applications/Microsoft Word.app", 2.4, app: "com.microsoft.Word"),
+         part("Figma", "/Applications/Figma.app", 0.7, app: "com.figma.Desktop")]
+    }
+
+    /// The report with these folders in the rest of the Mac, and what's left over worked out as a scan does.
+    private func withRest(_ report: ScanReport, _ places: [RestPlace], otherAccounts: Int = 0) -> ScanReport {
+        var r = report
+        r.rest = RestFindings(places: places, otherAccounts: otherAccounts,
+                              unseenBytes: max(0, r.privateBytes - places.reduce(Int64(0)) { $0 + $1.bytes }))
+        return r
     }
 
     func safePlans() -> [FixPlan] {
@@ -1013,15 +1070,99 @@ struct SampleData {
     // MARK: Folders Kipple doesn't recognize
 
     /// A fuller 1 TB Mac for the "Kipple doesn't recognize these" scenes: Kipple's list, apps and files explain most
-    /// of it, and about 150 GB is the gray rest, where the folders below live.
+    /// of it, and about 150 GB is in the rest of the Mac, where the folders below live.
     let roomyDisk = DiskInfo(totalBytes: 994_660_000_000, availableBytes: 112_400_000_000)
 
     func unknownReport() -> ScanReport {
         var r = report(fda: true)
         r.disk = roomyDisk
-        r.context = [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 41 * gb),
-                     ContextBucket(id: "personal", name: "Your files", symbol: "person", bytes: 210 * gb)]
-        return r
+        let home = "/Users/anna"
+        r.context = [
+            ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 41 * gb, parts: appParts),
+            ContextBucket(id: "personal", name: "Your files", symbol: "person", bytes: 210 * gb, parts: [
+                part("Movies", "\(home)/Movies", 96.3, [part("Wedding films", "\(home)/Movies/Wedding films", 51.2),
+                                                        part("Exports", "\(home)/Movies/Exports", 28.7),
+                                                        part("Holiday 2025.mov", "\(home)/Movies/Holiday 2025.mov", 9.4)]),
+                part("Documents", "\(home)/Documents", 61.5, [part("Archive", "\(home)/Documents/Archive", 38.0),
+                                                              part("Clients", "\(home)/Documents/Clients", 14.9)]),
+                part("Downloads", "\(home)/Downloads", 24.2), part("Desktop", "\(home)/Desktop", 12.8),
+                part("Music", "\(home)/Music", 9.6), part("Pictures", "\(home)/Pictures", 5.6),
+            ]),
+        ]
+        let out = part("out", "\(home)/Projects/ai-animations/out", 38.4)
+        return withRest(r, [
+            RestPlace(kind: .home, parts: [
+                part("Projects", "\(home)/Projects", 46.7, [part("ai-animations", "\(home)/Projects/ai-animations", 41.3, [out]),
+                                                            part("website", "\(home)/Projects/website", 3.2)]),
+                part("Recordings", "\(home)/Recordings", 12.6), part("Code", "\(home)/Code", 11.8),
+                part("Datasets", "\(home)/Datasets", 9.1),
+            ]),
+            RestPlace(kind: .appData, parts: [part("Orbit Studio", "\(home)/Library/Application Support/Orbit Studio", 16.2),
+                                              part("Figma", "\(home)/Library/Application Support/Figma", 1.4)]),
+            RestPlace(kind: .sharedFolder, parts: [part("Epic Games", "/Users/Shared/Epic Games", 11.8)]),
+            RestPlace(kind: .library, parts: [part("Logic", "/Library/Application Support/Logic", 7.9)]),
+            RestPlace(kind: .tools, parts: [part("Homebrew", "/opt/homebrew", 5.3)]),
+            RestPlace(kind: .appleApps, parts: [part("Mail", "\(home)/Library/Mail", 3.6)]),
+            RestPlace(kind: .system, parts: [part("Temporary files", "/private/var/folders", 3.9), part("Startup files", "/System/Volumes/Preboot", 0.7)]),
+        ])
+    }
+
+    /// A developer's Mac with 309 GB outside Kipple's list, the kind that used to show as gray "Everything else".
+    func developerReport() -> ScanReport {
+        let home = "/Users/anna", library = "/Users/anna/Library"
+        func result(_ id: String, _ items: [ScanItem]) -> CulpritResult? {
+            catalog.culprit(id: id).map { CulpritResult(culprit: $0, status: .found, items: items) }
+        }
+        let results: [CulpritResult?] = [
+            result("project-build-files", [item("storefront", 11.2), item("api-server", 6.8), item("mobile", 5.1)]),
+            result("xcode-derived-data", [item("Storefront-fhqzvb", 9.8), item("Weather-abcxyz", 6.2)]),
+            result("simulator-runtimes", [item("iOS 18.4", 8.3, suggested: false)]),
+            result("app-caches", [item("Google Chrome", 3.2, bundleID: "com.google.Chrome"), item("Slack", 1.4)]),
+            result("ai-coding-chats", [item("Claude Code chats", 6.4, suggested: false)]),
+            result("photos-library", [item("Photos Library", 19.5)]),
+        ]
+        let report = ScanReport(
+            results: results.compactMap { $0 }.sorted { $0.totalBytes > $1.totalBytes },
+            context: [ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 41 * gb, parts: appParts),
+                      ContextBucket(id: "personal", name: "Your files", symbol: "person", bytes: 25 * gb, parts: [
+                          part("Downloads", "\(home)/Downloads", 13.2, [part("Recordings", "\(home)/Downloads/Recordings", 8.8)]),
+                          part("Documents", "\(home)/Documents", 7.4), part("Desktop", "\(home)/Desktop", 4.4)])],
+            disk: DiskInfo(totalBytes: 494_380_000_000, availableBytes: 25_600_000_000), fullDiskAccess: true, duration: 41,
+            systemBytes: 14 * gb)
+        let simulators = ["iPhone 17 Pro", "iPhone 16e", "iPad Air"].enumerated().map { n, name in
+            part(name, "\(library)/Developer/CoreSimulator/Devices/\(name)", [31.0, 22.5, 14.1][n])
+        }
+        return withRest(report, [
+            RestPlace(kind: .home, parts: [
+                part("Projects", "\(home)/Projects", 92.6, [
+                    part("storefront", "\(home)/Projects/storefront", 34.8, [part("media", "\(home)/Projects/storefront/media", 21.3),
+                                                                             part(".git", "\(home)/Projects/storefront/.git", 9.6)]),
+                    part("ml-experiments", "\(home)/Projects/ml-experiments", 27.2, [part("datasets", "\(home)/Projects/ml-experiments/datasets", 24.0)]),
+                    part("mobile", "\(home)/Projects/mobile", 14.9), part("api-server", "\(home)/Projects/api-server", 6.3),
+                ]),
+                part("Android emulators", "\(home)/.android", 17.4), part("Tool caches", "\(home)/.cache", 9.2),
+                part(".rustup", "\(home)/.rustup", 4.6), part(".local", "\(home)/.local", 2.2), part("go", "\(home)/go", 1.1),
+            ]),
+            RestPlace(kind: .appData, parts: [
+                part("iPhone simulators", "\(library)/Developer/CoreSimulator", 71.9, simulators),
+                part("Telegram", "\(library)/Group Containers/6N38VWS5BX.ru.keepcoder.Telegram", 18.3, app: "ru.keepcoder.Telegram"),
+                part("Claude", "\(library)/Application Support/Claude", 11.7, app: "com.anthropic.claudefordesktop"),
+                part("Google", "\(library)/Application Support/Google", 8.6), part("Android", "\(library)/Android", 7.9),
+                part("Code", "\(library)/Application Support/Code", 4.1, app: "com.microsoft.VSCode"),
+                part("Notion", "\(library)/Application Support/Notion", 0.8), part("Zoom", "\(library)/Application Support/zoom.us", 0.6),
+            ]),
+            RestPlace(kind: .library, parts: [part("Developer", "/Library/Developer/CommandLineTools", 3.7)]),
+            RestPlace(kind: .tools, parts: [part("Homebrew", "/opt/homebrew", 12.8, [part("Cellar", "/opt/homebrew/Cellar", 11.1)])]),
+            RestPlace(kind: .appleApps, parts: [part("Mail", "\(library)/Mail", 2.9)]),
+            RestPlace(kind: .system, parts: [part("Temporary files", "/private/var/folders", 8.4), part("Startup files", "/System/Volumes/Preboot", 2.1),
+                                             part("System databases", "/private/var/db", 1.3)]),
+        ])
+    }
+
+    func loadedDeveloper(_ model: AppModel) {
+        let report = developerReport()
+        model.loadPreview(report: report, disk: report.disk!, license: .pro(licensee: "License 7F2A"), phase: .finished,
+                          fullDiskAccess: true, welcome: false)
     }
 
     /// What the search finds on Anna's Mac: the render bundles (a group), video exports, an app's own folder,
@@ -1064,32 +1205,11 @@ struct SampleData {
         ]
     }
 
-    /// Where the gray space on Anna's Mac is: the folders above and everything around them.
-    func restPlaces() -> RestFindings {
-        func part(_ path: String, _ gbSize: Double) -> RestPlace.Part {
-            let url = URL(fileURLWithPath: path, isDirectory: true)
-            return RestPlace.Part(name: url.lastPathComponent, url: url, bytes: Int64(gbSize * Double(gb)))
-        }
-        let home = "/Users/anna"
-        return RestFindings(places: [
-            RestPlace(kind: .home, parts: [part("\(home)/Projects", 39.1), part("\(home)/Recordings", 12.6),
-                                           part("\(home)/Datasets", 9.1), part("\(home)/Code", 6.8)]),
-            RestPlace(kind: .appData, parts: [part("\(home)/Library/Application Support/Orbit Studio", 16.2),
-                                              part("\(home)/Library/Application Support/Figma", 1.4)]),
-            RestPlace(kind: .sharedFolder, parts: [part("/Users/Shared/Epic Games", 11.8)]),
-            RestPlace(kind: .library, parts: [part("/Library/Application Support/Logic", 7.9)]),
-            RestPlace(kind: .tools, parts: [part("/opt/homebrew", 5.3)]),
-            RestPlace(kind: .appleApps, parts: [part("\(home)/Library/Mail", 3.6)]),
-            RestPlace(kind: .system, parts: [part("/System/Volumes/Preboot", 0.7)]),
-        ], otherAccounts: 1)
-    }
-
     /// The roomy Mac, scanned, with the folder search done; optionally with AI analysis's answers merged.
     func loadedUnknown(_ model: AppModel, license: LicenseState = .pro(licensee: "License 7F2A"), ai: Bool) {
         model.loadPreview(report: unknownReport(), disk: roomyDisk, license: license, phase: .finished,
                           fullDiskAccess: true, welcome: false)
         model.previewUnknown(unknownFolders())
-        model.previewRest(restPlaces())
         if ai {
             let answers = aiFindings()
             model.previewAI(enabled: license.isPro, credits: license.isPro ? aiCredits(spent: 14) : nil,

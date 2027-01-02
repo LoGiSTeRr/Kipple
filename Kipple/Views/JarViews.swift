@@ -358,7 +358,7 @@ struct JarStage: View {
                 let stone = jar.stones[i]
                 Rectangle()
                     .accessibilityLabel(stone.pebble.title)
-                    .accessibilityValue("\(jar.sizeLine(of: stone.pebble)), \(Self.riskText(stone.pebble))")
+                    .accessibilityValue("\(stone.pebble.bytes.byteString), \(Self.riskText(stone.pebble))")
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { open(i) }
                     .accessibilityAction(named: "Move to Trash") {
@@ -380,7 +380,16 @@ struct JarStage: View {
         case .review?: "yours to decide"
         case .guideOnly?: p.category == .aiAnalysis ? "AI analysis says keep it"
             : p.hasOwnTool ? "clean it with its own tool" : "clean it with Apple's tools"
-        case nil: p.kind == .system ? (p.isPrivate ? "not visible to Kipple yet" : "macOS itself") : "yours, Kipple doesn't touch it"
+        case nil: kindText(p)
+        }
+    }
+
+    private static func kindText(_ p: Pebble) -> String {
+        switch p.kind {
+        case .system: p.isPrivate ? "not visible to Kipple yet" : "macOS itself"
+        case .place(let kind) where kind.group == .macOS: "part of macOS"
+        case .place(let kind) where kind.group == .appData: "app data, Kipple doesn't touch it"
+        default: "yours, Kipple doesn't touch it"
         }
     }
 
@@ -601,8 +610,10 @@ struct JarPainter {
     private func sameKindKey(_ stone: JarModel.Stone) -> String {
         switch stone.pebble.kind {
         case .found(let id): id
-        case .context(let id): "ctx-\(id)"
+        // One app or folder is its own thing; only slices of one number belong together.
+        case .context(let id): stone.pebble.isSlice ? "ctx-\(id)" : stone.id
         case .system: stone.pebble.isPrivate ? "private" : "system"
+        case .place: stone.id
         }
     }
 
@@ -870,19 +881,24 @@ struct JarSummary: View {
         let catalog = found.filter { !AppModel.isAI($0.culprit) }
         func sum(_ risk: RiskLevel) -> Int64 { catalog.filter { $0.culprit.risk == risk }.reduce(0) { $0 + $1.totalBytes } }
         let aiBytes = found.filter { AppModel.isAI($0.culprit) }.reduce(Int64(0)) { $0 + $1.totalBytes }
-        let apps = report.context.first { $0.id == "apps" }?.bytes ?? 0
-        let files = report.context.filter { $0.id != "apps" }.reduce(0) { $0 + $1.bytes }
+        let context = report.netContext
+        let apps = context.first { $0.id == "apps" }?.bytes ?? 0
+        let files = context.filter { $0.id != "apps" }.reduce(0) { $0 + $1.bytes }
+        let places = report.places
+        func rest(_ group: RestPlace.Group) -> Int64 { places.filter { $0.kind.group == group }.reduce(0) { $0 + $1.bytes } }
         return [
             Row(title: "Safe to clean", bytes: model.safeFoundBytes, color: Paper.accent, focus: .safe, style: .safe),
             Row(title: "Yours to decide", bytes: sum(.review), color: Paper.amber, focus: .review, style: .review),
             Row(title: "Apple's own tools", bytes: sum(.guideOnly), color: Paper.guide, focus: .guide, style: .guide),
             Row(title: "AI analysis", bytes: aiBytes, color: CulpritCategory.aiAnalysis.color, focus: .ai, style: .ai),
-            Row(title: "Apps", bytes: apps, color: Color(nsColor: Paper.hex(0x9AABC6)), focus: .apps, style: .dot),
-            Row(title: "Your files", bytes: files, color: Color(nsColor: Paper.hex(0xDCC08C)), focus: .files, style: .dot),
-            Row(title: report.privateTitle, bytes: report.privateBytes, color: Color(nsColor: Paper.hex(0xB5AE9F)), focus: .hidden, style: .dot),
+            Row(title: "Apps", bytes: apps, color: Color(nsColor: StoneColors.apps.base), focus: .apps, style: .dot),
+            Row(title: "Your files", bytes: files, color: Color(nsColor: StoneColors.files.base), focus: .files, style: .dot),
+            Row(title: "Other folders", bytes: rest(.folders), color: Color(nsColor: StoneColors.group(.folders).base), focus: .folders, style: .dot),
+            Row(title: "App data", bytes: rest(.appData), color: Color(nsColor: StoneColors.group(.appData).base), focus: .appData, style: .dot),
+            Row(title: report.privateTitle, bytes: report.hiddenBytes, color: Color(nsColor: StoneColors.hidden.base), focus: .hidden, style: .dot),
             // macOS is always there: its measured size, even when other numbers overlap and leave no gap for it.
-            Row(title: "macOS itself", bytes: max(report.macOSBytes, report.systemBytes ?? 0),
-                color: Color(nsColor: Paper.hex(0xC9C3B8)), focus: .system, style: .dot),
+            Row(title: rest(.macOS) > 0 ? "macOS" : "macOS itself", bytes: max(report.macOSBytes, report.systemBytes ?? 0) + rest(.macOS),
+                color: Color(nsColor: StoneColors.group(.macOS).base), focus: .system, style: .dot),
         ].filter { $0.bytes > 0 }
     }
 
@@ -911,9 +927,9 @@ struct JarSummary: View {
                 .font(.caption).foregroundStyle(Paper.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
-                .help(model.unexplainedUnknownRows.isEmpty
-                      ? "What Kipple found, your apps and files, and macOS itself. The rest is in the gray stones."
-                      : "What Kipple found, your apps and files, and macOS itself. The biggest folders it doesn't recognize are listed below the jar.")
+                .help(model.fullDiskAccess
+                      ? "Everything Kipple measured and can name. What's missing, macOS keeps to itself: snapshots, or other people's accounts on this Mac."
+                      : "Everything Kipple measured and can name. What's missing are private folders: allow Full Disk Access and Kipple looks there too.")
                 .accessibilityLabel(line)
         }
     }
@@ -963,7 +979,7 @@ struct LegendRow: View {
     private var helpText: String {
         switch row.focus {
         case .safe, .review, .guide, .ai: "Show these in the list below"
-        case .apps, .files, .system, .hidden: "What is this?"
+        case .apps, .files, .folders, .appData, .system, .hidden: "What is this?"
         }
     }
 
@@ -977,6 +993,8 @@ struct LegendRow: View {
         case .ai: jar.scrollRequest = "section-unknown"
         case .apps: jar.showInfo(kind: .apps)
         case .files: jar.showInfo(kind: .files)
+        case .folders: jar.showInfo(kind: .folders)
+        case .appData: jar.showInfo(kind: .appData)
         case .system: jar.showInfo(kind: .system)
         case .hidden: jar.showInfo(kind: .hidden)
         }
@@ -1154,9 +1172,19 @@ struct PebbleTip: View {
                 }
                 Text(revealed ? p.title : "Something Kipple hasn't named yet").font(.system(size: 13, weight: .semibold))
                     .lineLimit(2)
-                Text(model.jar.sizeLine(of: p))
+                // Never the size of a drawn slice: that isn't the size of anything.
+                Text(model.jar.wholeBytes(of: p).map { "\($0.byteString) in all" } ?? p.bytes.byteString)
                     .font(.system(size: 12)).foregroundStyle(.white.opacity(0.75)).monospacedDigit()
                 if revealed { riskChip }
+                if revealed, let place {
+                    Text(verbatim: place).font(.system(size: 11.5)).foregroundStyle(.white.opacity(0.65))
+                        .lineLimit(1).truncationMode(.middle)
+                }
+                if revealed, let inside = SpacePart.line(p.contents) {
+                    Text(verbatim: inside).font(.system(size: 12)).foregroundStyle(.white.opacity(0.88))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if revealed, let culprit, !culprit.summary.isEmpty {
                     Text(culprit.summary).font(.system(size: 12)).foregroundStyle(.white.opacity(0.88))
                         .lineLimit(3)
@@ -1185,9 +1213,27 @@ struct PebbleTip: View {
         case .review?: chip("Yours to decide", 0xF2C58C, Color(nsColor: Paper.hex(0xC8802A, 0.25)))
         case .guideOnly?: chip(stone.pebble.category == .aiAnalysis ? "AI says keep"
                                     : stone.pebble.hasOwnTool ? "Use its own tool" : "Use Apple's tools", 0xD8CFC0, .white.opacity(0.12))
-        case nil: chip(stone.pebble.kind == .system ? (stone.pebble.isPrivate ? (model.fullDiskAccess ? "Other" : "Private") : "macOS")
-                                                      : "Yours", 0xD8CFC0, .white.opacity(0.12))
+        case nil: chip(kindName, 0xD8CFC0, .white.opacity(0.12))
         }
+    }
+
+    private var kindName: String {
+        switch stone.pebble.kind {
+        case .system: stone.pebble.isPrivate ? "Private" : "macOS"
+        case .context(let id): id == "apps" ? "App" : "Yours"
+        case .place(let kind):
+            switch kind.group {
+            case .folders: kind == .accounts ? "Private" : "Folder"
+            case .appData: "App data"
+            case .macOS: "macOS"
+            }
+        case .found: "Yours"
+        }
+    }
+
+    /// Where it is: "~/Projects/film".
+    private var place: String? {
+        stone.pebble.url.map { ($0.path as NSString).abbreviatingWithTildeInPath }
     }
 
     private func chip(_ text: String, _ fg: UInt32, _ bg: Color) -> some View {
@@ -1211,40 +1257,51 @@ struct PebbleTip: View {
                 : stone.pebble.hasOwnTool ? "Click to see how to clean it with its own tool."
                 : "Click to see how to clean it with Apple's tools."
         case nil:
-            // The gray "Everything else" stones: a click says where that space is, once Kipple has looked.
-            if stone.pebble.isPrivate {
-                if !model.restRows.isEmpty || !model.unexplainedUnknownRows.isEmpty { return "Click to see what's in it." }
-                if model.isLookingAtRest { return "Kipple is still looking at what's in it." }
-            }
-            return "Click to learn more."
+            return stone.pebble.contents.isEmpty ? "Click to learn more." : "Click to see what's in it."
         }
     }
 }
 
-/// Apps, your files and macOS aren't Kipple's to clean. A click explains them and points somewhere useful.
+/// Apps, your files, folders and macOS aren't Kipple's to clean. A click says what it is, where it is and what's in it.
 struct JarInfoView: View {
     let info: JarInfo
-    /// Places named here; the card under the list has all of them.
-    private static let maxPlaces = 5
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
+    /// More than this doesn't fit a popover; the first ones are what matters.
+    private static let maxRows = 7
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).font(.serif(20)).foregroundStyle(Paper.ink)
-                Spacer()
-                Text(info.bytes.byteString).font(.headline.monospacedDigit()).foregroundStyle(Paper.muted)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(title).font(.serif(20)).foregroundStyle(Paper.ink)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Text(info.bytes.byteString).font(.headline.monospacedDigit()).foregroundStyle(Paper.muted)
+                        .lineLimit(1).fixedSize()
+                }
+                if let url {
+                    Text(verbatim: (url.path as NSString).abbreviatingWithTildeInPath)
+                        .font(.caption).foregroundStyle(Paper.muted)
+                        .lineLimit(1).truncationMode(.middle)
+                        .help(url.path)
+                }
             }
             Text(message).foregroundStyle(Paper.ink).fixedSize(horizontal: false, vertical: true)
-            if info.kind == .hidden {
-                if !model.restRows.isEmpty {
-                    VStack(spacing: 7) {
-                        ForEach(model.restRows.prefix(Self.maxPlaces)) { RestPlaceLine(row: $0, compact: true) }
+            if !info.contents.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(Array(info.contents.prefix(Self.maxRows).enumerated()), id: \.offset) { _, part in SpacePartRow(part: part) }
+                    if small > 0 {
+                        HStack {
+                            Text("Everything smaller")
+                            Spacer(minLength: 8)
+                            Text(small.byteString).monospacedDigit()
+                        }
+                        .foregroundStyle(Paper.muted)
+                        .padding(.vertical, 6)
+                        .overlay(alignment: .top) { Rectangle().fill(Paper.line).frame(height: 1) }
                     }
-                    .padding(.vertical, 2)
-                } else if model.isLookingAtRest {
-                    RestLookingLine()
                 }
             }
             HStack {
@@ -1268,60 +1325,128 @@ struct JarInfoView: View {
         .frame(width: 340)
     }
 
+    /// What the rows above don't show.
+    private var small: Int64 {
+        let left = info.bytes - info.contents.prefix(Self.maxRows).reduce(Int64(0)) { $0 + $1.bytes }
+        return left >= 100_000_000 ? left : 0
+    }
+
+    private var url: URL? { info.stone?.url }
+
+    private var place: RestPlace.Kind? {
+        if case .place(let kind)? = info.stone?.kind { return kind }
+        return nil
+    }
+
     private var title: String {
+        if let stone = info.stone { return stone.title }
         switch info.kind {
-        case .apps: "Apps"
-        case .files: "Your files"
-        case .system: "macOS itself"
-        case .hidden: model.report?.privateTitle ?? "Private folders"
+        case .apps: return "Apps"
+        case .files: return "Your files"
+        case .folders: return "Other folders"
+        case .appData: return "App data"
+        case .system: return "macOS"
+        case .hidden: return model.report?.privateTitle ?? "Private folders"
         }
     }
 
     private var message: String {
         switch info.kind {
         case .apps:
-            "The apps you've installed. Kipple doesn't remove apps. To remove one you no longer use, drag it from Applications to the Trash; Kipple will find what it leaves behind next time."
+            return info.stone?.url == nil
+                ? "The apps you've installed. Kipple doesn't remove apps. To remove one you no longer use, drag it from Applications to the Trash; Kipple will find what it leaves behind next time."
+                : "An app you've installed. If you no longer use it, drag it from Applications to the Trash; Kipple will find what it leaves behind next time."
         case .files:
-            "Your documents, desktop, downloads and pictures. Kipple never touches them. Tidy can sort your Downloads and Desktop into folders."
+            return "Your documents, desktop, downloads and pictures. Kipple never touches them. Tidy can sort your Downloads and Desktop into folders."
+        case .folders:
+            if let place { return RestPlace(kind: place, parts: []).summary }
+            return "Folders on this Mac outside Documents and the other usual places: projects, tools, games, other accounts."
+        case .appData:
+            // A few small folders of different kinds on one stone: what they all are.
+            if let place, url != nil { return RestPlace(kind: place, parts: []).summary }
+            return "What your apps keep outside their own folder: projects, downloads, settings. Remove things in the app itself."
         case .system:
-            model.report?.macOSMessage ?? "The system itself. It lives on its own locked volume, so there's nothing here to clean."
+            if let place, url != nil || place == .unseen { return RestPlace(kind: place, parts: []).summary }
+            if info.stone?.kind == .system || info.contents.isEmpty {
+                return model.report?.macOSMessage ?? "The system itself. It lives on its own locked volume, so there's nothing here to clean."
+            }
+            return "macOS itself and the files it works with. It looks after them, so there's nothing here to clean."
         case .hidden:
-            model.restRows.isEmpty ? model.privateMessage : model.restMessage
+            return model.privateMessage
         }
     }
 
     /// Nil when there's nowhere useful to go (macOS itself can't be cleaned; app data isn't for removing by hand).
     private var actionTitle: String? {
+        if url != nil { return "Show in Finder" }
         switch info.kind {
-        case .apps: "Open Applications"
-        case .files: "Tidy Downloads"
-        case .system: nil
+        case .apps: return "Open Applications"
+        case .files: return "Tidy Downloads"
+        case .folders, .appData, .system: return nil
         case .hidden:
             // Without access, letting Kipple look matters most; with it, the list of big folders is the next step.
-            !model.fullDiskAccess ? "Let Kipple Look…"
-                : !model.unexplainedUnknownRows.isEmpty ? "Show the Biggest"
-                : model.restRows.count > Self.maxPlaces ? "Show All" : nil
+            return !model.fullDiskAccess ? "Let Kipple Look…" : model.unexplainedUnknownRows.isEmpty ? nil : "Show the Biggest"
         }
     }
 
     private func act() {
+        if let url {
+            NSWorkspace.shared.activateFileViewerSelecting([url])
+            return
+        }
         switch info.kind {
         case .apps:
             NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications"))
         case .files:
             model.sidebarSelection = .tidy(TidyFolder.home("Downloads").path)
-        case .system:
+        case .folders, .appData, .system:
             break
         case .hidden:
             if model.fullDiskAccess {
-                // "Kipple doesn't recognize these", in the list below the jar, or the card with every place.
-                model.jar.scrollRequest = model.unexplainedUnknownRows.isEmpty ? "section-system" : "section-unknown"
+                // "Kipple doesn't recognize these", in the list below the jar.
+                model.jar.scrollRequest = "section-unknown"
             } else {
                 // The same as the card under the list: first the explanation (and Look Again), then System Settings.
                 model.sheet = .fullDiskAccess
             }
         }
     }
+}
+
+/// One app or folder in a list of what takes space: its name, its size, and a click shows it in Finder.
+struct SpacePartRow: View {
+    let part: SpacePart
+    /// Where it is, next to the name (in wide lists).
+    var showsPath = false
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Button {
+            if canShow { NSWorkspace.shared.activateFileViewerSelecting([part.url]) }
+        } label: {
+            HStack(spacing: 8) {
+                Text(verbatim: name).foregroundStyle(Paper.ink).lineLimit(1).truncationMode(.middle).layoutPriority(1)
+                if showsPath && canShow {
+                    Text(verbatim: (part.url.path as NSString).abbreviatingWithTildeInPath)
+                        .font(.caption).foregroundStyle(Paper.muted).lineLimit(1).truncationMode(.middle)
+                }
+                Spacer(minLength: 8)
+                if canShow {
+                    Image(systemName: "magnifyingglass").font(.system(size: 10, weight: .semibold)).foregroundStyle(Paper.accent)
+                }
+                Text(part.bytes.byteString).monospacedDigit().foregroundStyle(Paper.muted).lineLimit(1).fixedSize()
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+            .overlay(alignment: .top) { Rectangle().fill(Paper.line).frame(height: 1) }
+        }
+        .buttonStyle(.plain)
+        .help(canShow ? "Show in Finder: \(part.url.path)" : name)
+        .accessibilityLabel("\(name), \(part.bytes.byteString)")
+    }
+
+    private var name: String { part.bundleID.flatMap { model.jar.nameFor?($0) } ?? part.name }
+    private var canShow: Bool { part.url.path != "/" }
 }
 
 private extension NSColor {
@@ -1435,7 +1560,7 @@ private struct GuidePebble: View {
 
     private var fill: Color {
         switch style {
-        case .plain: Color(nsColor: Paper.hex(0xB9B2A6))
+        case .plain: Color(nsColor: StoneColors.files.base)
         case .safe: Color(nsColor: Paper.hex(0xE0A86A)) // a pebble's own colour: in the jar, the tick is what says "safe"
         case .decide: Color(nsColor: Paper.hex(0x8EA9DA))
         }

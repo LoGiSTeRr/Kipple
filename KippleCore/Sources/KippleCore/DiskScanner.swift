@@ -8,19 +8,26 @@ public struct ScanEnvironment: Sendable {
     public var commandRunner: any CommandRunning
     /// Measure Applications and the user's own folders, to explain the rest of the disk.
     public var measureContext: Bool
+    /// Measure everything else on the Mac too (`RestFinder`). Only for a real scan: tests have a throwaway home folder,
+    /// but there's only one /Library.
+    public var measureRest: Bool
+    /// The top of the disk `measureRest` looks at. Tests point it at a throwaway folder.
+    var diskRoot: URL? = nil
 
     public init(
         home: URL = FileManager.default.homeDirectoryForCurrentUser,
         fullDiskAccess: Bool,
         runCommands: Bool = true,
         commandRunner: any CommandRunning = ProcessRunner(timeout: 90), // looking never waits on a hung tool
-        measureContext: Bool = true
+        measureContext: Bool = true,
+        measureRest: Bool = false
     ) {
         self.home = home
         self.fullDiskAccess = fullDiskAccess
         self.runCommands = runCommands
         self.commandRunner = commandRunner
         self.measureContext = measureContext
+        self.measureRest = measureRest
     }
 }
 
@@ -38,13 +45,20 @@ public final class DiskScanner: Sendable {
     struct Job: Sendable {
         enum Target: Sendable {
             case item(culprit: Int, item: Int)
-            case context(bucket: Int)
+            case context(bucket: Int, root: URL)
+            case rest(Int)
         }
         var target: Target
         var url: URL
         var excluding: Set<String>
         var trackPlaceholders: Bool
         var name: String
+
+        /// Apps, the user's files and the rest of the Mac, where the big folders are.
+        var isLong: Bool {
+            if case .item = target { return false }
+            return true
+        }
     }
 
     struct Resolved: Sendable {
@@ -82,7 +96,12 @@ public final class DiskScanner: Sendable {
         // so nothing is counted twice: out of "Your files" and "Apps", and out of a leftover folder that holds a cache.
         let discovered = Self.discoveredPaths(resolved)
         let itemClaims = claimed.union(discovered.nestable)
-        let contextClaims = claimed.union(discovered.all)
+        // "Your files", "Apps" and the rest of the Mac leave out what really is in the list, not everything a culprit
+        // could point at: simulators that work, or a file a culprit skips, would be counted nowhere.
+        let restFinder = RestFinder(home: env.home, report: ScanReport(
+            results: resolved.map(\.result), context: [], disk: nil, fullDiskAccess: env.fullDiskAccess, duration: 0),
+            root: env.diskRoot ?? URL(fileURLWithPath: "/", isDirectory: true), asksVolumes: env.diskRoot == nil)
+        let contextClaims = restFinder.countedPaths().union(discovered.all)
         var jobs: [Job] = []
         for (ci, r) in resolved.enumerated() {
             for ii in r.toMeasure {
@@ -102,7 +121,7 @@ public final class DiskScanner: Sendable {
                     for child in PathPattern.children(of: root).urls
                     where !contextClaims.contains(child.path) && !Self.asksForPermission(child, env: env) {
                         jobs.append(Job(
-                            target: .context(bucket: bi), url: child,
+                            target: .context(bucket: bi, root: root), url: child,
                             excluding: Self.nested(in: child.path, from: contextClaims),
                             trackPlaceholders: false, name: bucket.bucket.name
                         ))
@@ -110,12 +129,17 @@ public final class DiskScanner: Sendable {
                 }
             }
         }
+        // The rest of the Mac: every folder nothing above covers.
+        let restJobs = env.measureRest ? restFinder.jobs() : []
+        for (ri, job) in restJobs.enumerated() {
+            jobs.append(Job(target: .rest(ri), url: job.url, excluding: job.excluding, trackPlaceholders: false,
+                            name: job.name ?? PartName.readable(job.url)))
+        }
         progress.addJobs(jobs.count)
         // The context folders (apps above all: Xcode alone is hundreds of thousands of files) are the longest
         // jobs. Started last, they kept the bar near 100% for a long time with most cores idle; started first,
         // everything else fills in around them.
-        jobs = jobs.filter { if case .context = $0.target { true } else { false } }
-            + jobs.filter { if case .context = $0.target { false } else { true } }
+        jobs = jobs.filter(\.isLong) + jobs.filter { !$0.isLong }
 
         // 3. Measure with bounded concurrency.
         // Each walk blocks its thread for as long as it runs. Two cores stay free for the window, the jar and
@@ -131,7 +155,8 @@ public final class DiskScanner: Sendable {
                 let job = allJobs[i]
                 group.addTask(priority: .utility) {
                     let m = SizeMeasurer.measure(job.url, excluding: job.excluding,
-                                                 trackPlaceholders: job.trackPlaceholders, progress: progress)
+                                                 trackPlaceholders: job.trackPlaceholders,
+                                                 breakdown: job.isLong ? SpacePart.breakdown : nil, progress: progress)
                     progress.completeJob(name: job.name)
                     return (i, m)
                 }
@@ -147,21 +172,29 @@ public final class DiskScanner: Sendable {
         try Task.checkCancellation()
 
         // 4. Put the numbers back.
+        var restSizes = [SizeMeasurement](repeating: SizeMeasurement(), count: restJobs.count)
+        var inRoot: [[URL: [SpacePart]]] = Array(repeating: [:], count: buckets.count)
         for (job, m) in zip(jobs, measurements) {
             switch job.target {
             case .item(let ci, let ii):
                 resolved[ci].result.items[ii].bytes = m.allocatedBytes
                 resolved[ci].result.items[ii].placeholderBytes = m.placeholderBytes
                 if m.couldNotRead { resolved[ci].unreadableItems.insert(ii) }
-            case .context(let bi):
+            case .context(let bi, let root):
                 buckets[bi].bucket.bytes += m.allocatedBytes
+                if m.allocatedBytes > 0 { inRoot[bi][root, default: []].append(SpacePart(url: job.url, measured: m)) }
+            case .rest(let ri):
+                restSizes[ri] = m
             }
+        }
+        for bi in buckets.indices {
+            buckets[bi].bucket.parts = Self.parts(of: buckets[bi].bucket.id, inRoot[bi])
         }
 
         let results = resolved.map { Self.finish($0) }
             .sorted { $0.totalBytes > $1.totalBytes }
 
-        return ScanReport(
+        var report = ScanReport(
             results: results,
             context: buckets.map(\.bucket),
             disk: DiskInfo.current(for: env.home),
@@ -169,6 +202,28 @@ public final class DiskScanner: Sendable {
             duration: Date().timeIntervalSince(started),
             systemBytes: DiskInfo.systemVolumeUsedBytes()
         )
+        if env.measureRest {
+            var rest = restFinder.findings(restJobs, restSizes, installed: installed)
+            // Too small for a row in the list, but still on the disk.
+            rest.add(.appData, zip(resolved, resolved.map { Self.finish($0) }).compactMap { before, after in
+                before.result.sizeIsKnown && after.status == .empty ? SpacePart(found: before.result) : nil
+            })
+            report.rest = rest
+            report.noteUnseen()
+        }
+        return report
+    }
+
+    /// Apps are parts one by one. The user's files are their folders (Documents, Movies…), with what's big inside.
+    static func parts(of bucket: String, _ inRoot: [URL: [SpacePart]]) -> [SpacePart] {
+        func biggestFirst(_ a: SpacePart, _ b: SpacePart) -> Bool {
+            a.bytes != b.bytes ? a.bytes > b.bytes : a.url.path < b.url.path
+        }
+        if bucket == "apps" { return inRoot.values.flatMap { $0 }.sorted(by: biggestFirst) }
+        return inRoot.map { root, parts in
+            SpacePart(name: root.lastPathComponent, url: root, bytes: parts.reduce(Int64(0)) { $0 + $1.bytes },
+                      inside: parts.filter { $0.bytes >= SpacePart.breakdown.minimumBytes }.sorted(by: biggestFirst))
+        }.sorted(by: biggestFirst)
     }
 
     /// Light rescan for the menu bar watcher: total size of each path-based culprit, no helper tools.

@@ -35,13 +35,18 @@ struct StageLayout: Equatable {
     func jarPoint(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x - jarOrigin.x, y: p.y - jarOrigin.y) }
 }
 
-/// What a click on Apps, Your files or macOS explains (they aren't Kipple's to clean).
+/// What a click on a stone that isn't Kipple's to clean explains: an app, a folder, macOS. Or, from the legend, all
+/// the stones of one kind.
 struct JarInfo: Identifiable, Equatable {
-    /// `system` is macOS itself; `hidden` is the rest nothing explains (private folders, or app data).
-    enum Kind: Equatable { case apps, files, system, hidden }
+    /// `system` is macOS and its working files; `hidden` is what macOS keeps private.
+    enum Kind: Equatable { case apps, files, folders, appData, system, hidden }
     let id: String
     let kind: Kind
     let bytes: Int64
+    /// The stone that was clicked. Nil: everything of this kind.
+    var stone: Pebble? = nil
+    /// What's in it, biggest first.
+    var contents: [SpacePart] = []
     /// Where the popover points, relative to the stage.
     let anchor: UnitPoint
 }
@@ -135,7 +140,7 @@ final class JarModel {
         static let duration: TimeInterval = 0.32
     }
 
-    enum Focus: Equatable { case safe, review, guide, ai, apps, files, system, hidden }
+    enum Focus: Equatable { case safe, review, guide, ai, apps, files, folders, appData, system, hidden }
 
     private enum Change {
         case removal(removed: Set<String>, inTrash: Set<String>)
@@ -175,11 +180,13 @@ final class JarModel {
     var layout: StageLayout = .wide
     /// A section of the list below to scroll to (the legend asks for it).
     var scrollRequest: String?
-    /// The explanation popover for Apps, Your files or macOS.
+    /// The explanation popover for apps, files, folders and macOS.
     var info: JarInfo?
 
     /// The app's icon for a bundle ID (set by AppModel), so stones and dust match the app.
     @ObservationIgnored var iconFor: ((String) -> NSImage?)?
+    /// The app's name for a bundle ID, when it's installed: "com.tinyspeck.slackmacgap" is Slack.
+    @ObservationIgnored var nameFor: ((String) -> String?)?
     @ObservationIgnored private let ticker = FrameTicker()
     @ObservationIgnored private var queue: [Change] = []
     @ObservationIgnored private var lastTick: Date?
@@ -214,23 +221,22 @@ final class JarModel {
 
     func icon(for pebble: Pebble) -> NSImage? { pebble.bundleID.flatMap { iconFor?($0) } }
 
-    /// Apps, your files, macOS and the gray rest are one amount each, drawn as up to six stones so the jar looks like
-    /// a jar. How big each of those stones is means nothing, so its size is never said: two stones called "Everything
-    /// else" with 65.5 GB and 49.4 GB read like two things on the disk. All of them say the whole amount.
-    /// Nil for a stone that stands alone.
-    func whole(of pebble: Pebble) -> (bytes: Int64, stones: Int)? {
-        if case .found = pebble.kind { return nil }
-        guard let cut = pebble.id.lastIndex(of: "#") else { return nil }
+    /// Space known only as one number (private folders) is drawn as several stones of the same name. For one of
+    /// those, the whole number: the size of a drawn stone isn't the size of anything on the disk.
+    /// Nil for a stone that is something by itself.
+    func wholeBytes(of pebble: Pebble) -> Int64? {
+        guard pebble.isSlice, let cut = pebble.id.lastIndex(of: "#") else { return nil }
         let prefix = pebble.id[...cut]
-        let siblings = stones.filter { $0.pebble.id.hasPrefix(prefix) }
-        guard siblings.count > 1 else { return nil }
-        return (siblings.reduce(Int64(0)) { $0 + $1.pebble.bytes }, siblings.count)
+        return stones.filter { $0.pebble.id.hasPrefix(prefix) }.reduce(0) { $0 + $1.pebble.bytes }
     }
 
-    /// The size a stone's tip and VoiceOver say: "309 GB in all, drawn as 6 stones".
-    func sizeLine(of pebble: Pebble) -> String {
-        guard let whole = whole(of: pebble) else { return pebble.bytes.byteString }
-        return "\(whole.bytes.byteString) in all, drawn as \(whole.stones) stones"
+    /// An app's folder is called what the app is called.
+    private func named(_ pebble: Pebble) -> Pebble {
+        guard case .place = pebble.kind, let name = pebble.bundleID.flatMap({ nameFor?($0) }) else { return pebble }
+        var p = pebble
+        p.title = name
+        p.shortName = PebbleBuilder.shortName(for: name)
+        return p
     }
 
     func look(for pebble: Pebble) -> StoneColors.Look {
@@ -284,7 +290,7 @@ final class JarModel {
         trashKnown = trash != nil || trashBefore > 0
         trashBytes = trash ?? trashBefore
 
-        let pebbles = PebbleBuilder.pebbles(from: report)
+        let pebbles = PebbleBuilder.pebbles(from: report).map(named)
         // The Trash sits in the bin, so the jar holds the rest of what's used.
         let used = disk.map { Double(max(0, $0.usedBytes - trashBytes)) / Double(max(1, $0.totalBytes)) } ?? 0.8
         scale = PebbleBuilder.scale(for: pebbles, usedFraction: used)
@@ -579,25 +585,49 @@ final class JarModel {
         switch pebble.kind {
         case .context(let id): return id == "apps" ? JarInfo.Kind.apps : JarInfo.Kind.files
         case .system: return pebble.isPrivate ? JarInfo.Kind.hidden : JarInfo.Kind.system
+        case .place(let kind):
+            switch kind.group {
+            case .folders: return JarInfo.Kind.folders
+            case .appData: return JarInfo.Kind.appData
+            case .macOS: return JarInfo.Kind.system
+            }
         case .found: return nil
         }
     }
 
-    /// Explain a pebble that isn't Kipple's to clean.
-    func showInfo(for i: Int) {
-        guard let kind = infoKind(of: stones[i].pebble) else { return }
-        let total = stones.indices.filter { isPresent($0) && infoKind(of: stones[$0].pebble) == kind }
-            .reduce(Int64(0)) { $0 + stones[$1].pebble.bytes }
+    private func anchor(at i: Int) -> UnitPoint {
         let c = center(of: i)
-        info = JarInfo(id: stones[i].id, kind: kind, bytes: total,
-                       anchor: UnitPoint(x: c.x / layout.size.width, y: c.y / layout.size.height))
+        return UnitPoint(x: c.x / layout.size.width, y: c.y / layout.size.height)
     }
 
-    /// Explain a kind, pointing at its biggest pebble (the legend asks for it).
+    /// Explain a pebble that isn't Kipple's to clean: that one app or folder, with its own size.
+    func showInfo(for i: Int) {
+        if let found = describe(i) { info = found }
+    }
+
+    /// Explain everything of a kind, pointing at its biggest pebble (the legend asks for it).
     func showInfo(kind: JarInfo.Kind) {
+        if let found = describe(kind, at: nil) { info = found }
+    }
+
+    private func describe(_ i: Int) -> JarInfo? {
+        let pebble = stones[i].pebble
+        guard let kind = infoKind(of: pebble) else { return nil }
+        // A drawn slice of one number has nothing of its own to say: explain the whole.
+        guard !pebble.isSlice else { return describe(kind, at: i) }
+        return JarInfo(id: stones[i].id, kind: kind, bytes: pebble.bytes, stone: pebble, contents: pebble.contents,
+                       anchor: anchor(at: i))
+    }
+
+    private func describe(_ kind: JarInfo.Kind, at index: Int?) -> JarInfo? {
         let match = stones.indices.filter { isPresent($0) && infoKind(of: stones[$0].pebble) == kind }
-        guard let i = match.max(by: { stones[$0].pebble.bytes < stones[$1].pebble.bytes }) else { return }
-        showInfo(for: i)
+            .sorted { stones[$0].pebble.bytes > stones[$1].pebble.bytes }
+        guard let i = index ?? match.first else { return nil }
+        let biggest = match.map { stones[$0].pebble }.filter { !$0.isSlice }.map { p in
+            SpacePart(name: p.title, url: p.url ?? URL(fileURLWithPath: "/", isDirectory: true), bytes: p.bytes, bundleID: p.bundleID)
+        }
+        return JarInfo(id: stones[i].id, kind: kind, bytes: match.reduce(Int64(0)) { $0 + stones[$1].pebble.bytes },
+                       contents: biggest.count > 1 ? biggest : [], anchor: anchor(at: i))
     }
 
     // MARK: Focus
@@ -613,6 +643,9 @@ final class JarModel {
         case (.files, .context(let id)): return id != "apps"
         case (.system, .system): return !stone.pebble.isPrivate
         case (.hidden, .system): return stone.pebble.isPrivate
+        case (.folders, .place(let kind)): return kind.group == .folders
+        case (.appData, .place(let kind)): return kind.group == .appData
+        case (.system, .place(let kind)): return kind.group == .macOS
         default: return false
         }
     }
@@ -748,7 +781,19 @@ final class JarModel {
 
     func previewHover() { hoverID = biggestSafe.map { stones[$0].id } }
 
-    /// Screenshots: hovering the biggest of the gray "private" stones (one of several with the same name).
+    /// Screenshots: hovering the biggest stone of one kind (a folder, an app's data).
+    func previewHover(_ kind: JarInfo.Kind) {
+        hoverID = stones.filter { infoKind(of: $0.pebble) == kind }.max { $0.pebble.bytes < $1.pebble.bytes }?.id
+    }
+
+    /// Screenshots: a click on that stone.
+    func previewInfo(_ kind: JarInfo.Kind, whole: Bool = false) -> JarInfo? {
+        guard let i = stones.indices.filter({ infoKind(of: stones[$0].pebble) == kind })
+            .max(by: { stones[$0].pebble.bytes < stones[$1].pebble.bytes }) else { return nil }
+        return whole ? describe(kind, at: nil) : describe(i)
+    }
+
+    /// Screenshots: hovering the biggest of the "private" stones (one of several with the same name).
     func previewHoverPrivate() {
         hoverID = stones.filter(\.pebble.isPrivate).max { $0.pebble.bytes < $1.pebble.bytes }?.id
     }

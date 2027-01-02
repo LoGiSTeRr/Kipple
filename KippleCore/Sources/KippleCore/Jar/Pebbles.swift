@@ -7,8 +7,10 @@ public struct Pebble: Sendable, Identifiable, Hashable {
         case found(culpritID: String)
         /// Space that explains the disk but is the user's own: apps, their files.
         case context(bucketID: String)
-        /// macOS itself and everything not listed one by one.
+        /// macOS itself, and private folders without Full Disk Access.
         case system
+        /// A folder or an app's data in the rest of the Mac.
+        case place(RestPlace.Kind)
     }
 
     public var id: String
@@ -26,6 +28,12 @@ public struct Pebble: Sendable, Identifiable, Hashable {
     public var itemIDs: [String]
     /// The size of each item, in the same order as `itemIDs`.
     public var itemBytes: [Int64]
+    /// Where it is, for stones that are one folder or app.
+    public var url: URL? = nil
+    /// The big things in it, biggest first.
+    public var contents: [SpacePart] = []
+    /// One of several stones drawn for a single number. Its own size isn't the size of anything on the disk.
+    public var isSlice = false
 
     public var culpritID: String? {
         if case .found(let id) = kind { return id }
@@ -36,7 +44,7 @@ public struct Pebble: Sendable, Identifiable, Hashable {
     public var isSafe: Bool { risk == .safe }
     public var isReview: Bool { risk == .review }
     public var isMovable: Bool { risk == .safe || risk == .review }
-    /// A system stone that isn't macOS itself: private folders, or app data spread across the Library.
+    /// A system stone that isn't macOS itself: private folders (or everything else, when the scan didn't look there).
     public var isPrivate: Bool { kind == .system && id.hasPrefix(PebbleBuilder.privatePrefix) }
 
     /// The same pebble without these items (some of it was cleaned).
@@ -79,7 +87,7 @@ public struct PebbleRemoval: Sendable, Equatable {
 public enum PebbleBuilder {
     /// At most this many pebbles per culprit; the rest of its items share the last one.
     public static let pebblesPerCulprit = 3
-    /// Your own space (apps, files) and "macOS & other" are split into stones of about this size.
+    /// Space known only as one number (private folders) is split into stones of about this size.
     public static let chunkBytes: Int64 = 8_000_000_000
     public static let maxChunks = 6
     /// The Trash is shown as the bin beside the jar, never as a pebble inside it.
@@ -117,34 +125,168 @@ public enum PebbleBuilder {
                 ))
             }
         }
-        for bucket in report.context where bucket.bytes > 0 {
-            for (n, bytes) in chunks(bucket.bytes).enumerated() {
-                out.append(Pebble(
-                    id: "\(bucket.id)#\(n)", kind: .context(bucketID: bucket.id), title: bucket.name,
-                    // Only the biggest stone of a kind carries the name, so the jar isn't six "Files" in a row.
-                    shortName: n == 0 ? (bucket.id == "apps" ? "Apps" : "Files") : "",
-                    bytes: bytes, risk: nil, category: nil,
-                    symbol: bucket.symbol, bundleID: nil, itemIDs: [], itemBytes: []
-                ))
-            }
+        for bucket in report.netContext where bucket.bytes > 0 {
+            out += bucket.parts.isEmpty ? slices(of: bucket) : stones(of: bucket)
         }
-        // The space nothing else explains, in two honest parts: macOS itself, and the rest (private folders
-        // without Full Disk Access, app data spread across the Library with it). Each stone carries its own name.
-        for (n, bytes) in chunks(report.macOSBytes).enumerated() {
+        // macOS itself: one thing, one stone.
+        if report.macOSBytes > 0 {
             out.append(Pebble(
-                id: "\(systemPrefix)\(n)", kind: .system, title: "macOS itself", shortName: n == 0 ? "macOS" : "", bytes: bytes,
+                id: "\(systemPrefix)0", kind: .system, title: "macOS itself", shortName: "macOS", bytes: report.macOSBytes,
                 risk: nil, category: .system, symbol: "gearshape", bundleID: nil, itemIDs: [], itemBytes: []
             ))
         }
-        for (n, bytes) in chunks(report.privateBytes).enumerated() {
+        out += stones(of: report.places)
+        // Without Full Disk Access: what macOS doesn't let Kipple look into.
+        for (n, bytes) in chunks(report.hiddenBytes).enumerated() {
             out.append(Pebble(
                 id: "\(privatePrefix)\(n)", kind: .system, title: report.privateTitle,
                 shortName: n == 0 ? (report.fullDiskAccess ? "Other" : "Private") : "", bytes: bytes,
                 risk: nil, category: .system, symbol: report.fullDiskAccess ? "square.stack.3d.up" : "lock.fill",
-                bundleID: nil, itemIDs: [], itemBytes: []
+                bundleID: nil, itemIDs: [], itemBytes: [], isSlice: true
             ))
         }
         return out
+    }
+
+    // MARK: Real things
+
+    /// Anything smaller shares a stone with the other small things of its kind.
+    static let minimumStoneBytes: Int64 = 1_000_000_000
+    /// A folder of the user's this big is opened: its stones are what's in it, not one "Projects".
+    static let openedFolderBytes: Int64 = 10_000_000_000
+    static let maxAppStones = 7, maxFileStones = 9, maxPlaceStones = 16
+
+    /// A candidate for a stone.
+    struct Piece {
+        var part: SpacePart
+        var place: RestPlace.Kind?
+        /// A folder of the user's own, worth opening. (Inside an app's folder the names mean nothing to anyone.)
+        var opens: Bool
+    }
+
+    /// Which things get a stone of their own, and what's left for the shared ones. Nothing is lost: both together are
+    /// everything that came in.
+    static func choose(_ pieces: [Piece], limit: Int) -> (own: [Piece], shared: [Piece]) {
+        let sorted = pieces.sorted {
+            $0.part.bytes != $1.part.bytes ? $0.part.bytes > $1.part.bytes : $0.part.id < $1.part.id
+        }
+        var own = Array(sorted.prefix(limit).prefix { $0.part.bytes >= minimumStoneBytes })
+        var shared = Array(sorted.dropFirst(own.count))
+        while own.count < limit {
+            let big = own.indices.filter { own[$0].opens && own[$0].part.bytes >= openedFolderBytes && !own[$0].part.inside.isEmpty }
+            guard let i = big.max(by: { own[$0].part.bytes < own[$1].part.bytes }) else { break }
+            let folder = own.remove(at: i)
+            // One stone became several: as many as there's room for, and one for the rest of the folder.
+            let kids = folder.part.inside.prefix(limit - own.count - 1)
+            guard !kids.isEmpty else {
+                own.append(Piece(part: folder.part, place: folder.place, opens: false))
+                continue
+            }
+            own += kids.map { Piece(part: $0, place: folder.place, opens: false) }
+            let left = folder.part.bytes - kids.reduce(Int64(0)) { $0 + $1.bytes }
+            guard left > 0 else { continue }
+            let rest = Piece(part: SpacePart(name: "\(folder.part.name), the rest", url: folder.part.url, bytes: left,
+                                             inside: Array(folder.part.inside.dropFirst(kids.count))),
+                             place: folder.place, opens: false)
+            if left >= minimumStoneBytes { own.append(rest) } else { shared.append(rest) }
+        }
+        return (own, shared)
+    }
+
+    private static func stones(of bucket: ContextBucket) -> [Pebble] {
+        let isApps = bucket.id == "apps"
+        let kind = Pebble.Kind.context(bucketID: bucket.id)
+        let (own, shared) = choose(bucket.parts.map { Piece(part: $0, opens: !isApps) }, limit: isApps ? maxAppStones : maxFileStones)
+        var out = own.map { pebble($0, kind: kind, idPrefix: bucket.id, symbol: isApps ? bucket.symbol : symbol(for: $0.part)) }
+        let left = bucket.bytes - own.reduce(Int64(0)) { $0 + $1.part.bytes }
+        if left > 0 {
+            out.append(sharedPebble(shared, bytes: left, kind: kind, id: bucket.id, symbol: bucket.symbol,
+                                    title: own.isEmpty ? bucket.name : isApps ? "Smaller apps" : "Smaller files",
+                                    shortName: isApps ? "Apps" : "Files"))
+        }
+        return out
+    }
+
+    private static func stones(of places: [RestPlace]) -> [Pebble] {
+        let pieces = places.flatMap { place in
+            place.parts.map { Piece(part: $0, place: place.kind, opens: place.kind == .home || place.kind == .sharedFolder) }
+        }
+        let (own, shared) = choose(pieces, limit: maxPlaceStones)
+        var out: [Pebble] = own.compactMap { piece in
+            guard let place = piece.place else { return nil }
+            return pebble(piece, kind: .place(place), idPrefix: place.rawValue,
+                          symbol: place.group == .folders && place != .accounts && place != .leftOut ? symbol(for: piece.part) : place.symbol)
+        }
+        for group in RestPlace.Group.allCases {
+            let small = shared.filter { $0.place?.group == group }
+            let bytes = small.reduce(Int64(0)) { $0 + $1.part.bytes }
+            guard bytes > 0, let place = small.max(by: { $0.part.bytes < $1.part.bytes })?.place else { continue }
+            let names: (title: String, short: String, symbol: String) = switch group {
+            case .folders: ("Smaller folders", "Folders", "folder.fill")
+            case .appData: ("Smaller app data", "App data", "shippingbox.fill")
+            case .macOS: ("macOS working files", "macOS files", "gearshape.2.fill")
+            }
+            out.append(sharedPebble(small, bytes: bytes, kind: .place(place), id: group.rawValue, symbol: names.symbol,
+                                    title: names.title, shortName: names.short))
+        }
+        return out
+    }
+
+    private static func pebble(_ piece: Piece, kind: Pebble.Kind, idPrefix: String, symbol: String) -> Pebble {
+        Pebble(id: "\(idPrefix):\(piece.part.id)", kind: kind, title: piece.part.name, shortName: shortName(for: piece.part.name),
+               bytes: piece.part.bytes, risk: nil, category: nil, symbol: symbol, bundleID: piece.part.bundleID,
+               itemIDs: [], itemBytes: [], url: piece.part.url.path == "/" ? nil : piece.part.url, contents: piece.part.biggestInside)
+    }
+
+    private static func sharedPebble(_ pieces: [Piece], bytes: Int64, kind: Pebble.Kind, id: String, symbol: String,
+                                     title: String, shortName: String) -> Pebble {
+        let parts = pieces.map(\.part).sorted { $0.bytes != $1.bytes ? $0.bytes > $1.bytes : $0.id < $1.id }
+        return Pebble(id: "\(id):small", kind: kind, title: title, shortName: shortName, bytes: bytes, risk: nil, category: nil,
+                      symbol: symbol, bundleID: nil, itemIDs: [], itemBytes: [], contents: Array(parts.prefix(20)))
+    }
+
+    /// As many words as fit on a stone: "Final Cut Pro" → "Final Cut".
+    public static func shortName(for name: String) -> String {
+        guard name.count > 12 else { return name }
+        var out = ""
+        for word in name.split(separator: " ") {
+            let next = out.isEmpty ? String(word) : out + " " + word
+            if next.count > 12 && !out.isEmpty { break }
+            out = next
+        }
+        return out.hasSuffix(",") ? String(out.dropLast()) : out
+    }
+
+    static func symbol(for part: SpacePart) -> String {
+        switch part.url.pathExtension.lowercased() {
+        case "photoslibrary", "photolibrary", "lrlibrary", "lrdata": return "photo.fill"
+        case "mov", "mp4", "mkv", "m4v", "imovielibrary", "tvlibrary", "fcpbundle": return "film.fill"
+        case "musiclibrary", "logicx", "band": return "music.note"
+        case "zip", "dmg", "iso", "sparsebundle", "tar", "gz": return "archivebox.fill"
+        default: break
+        }
+        return switch part.url.lastPathComponent {
+        case "Movies": "film.fill"
+        case "Music": "music.note"
+        case "Pictures": "photo.fill"
+        case "Downloads": "arrow.down.circle.fill"
+        case "Documents": "doc.fill"
+        default: part.url.hasDirectoryPath ? "folder.fill" : "doc.fill"
+        }
+    }
+
+    // MARK: Space known only as one number
+
+    private static func slices(of bucket: ContextBucket) -> [Pebble] {
+        chunks(bucket.bytes).enumerated().map { n, bytes in
+            Pebble(
+                id: "\(bucket.id)#\(n)", kind: .context(bucketID: bucket.id), title: bucket.name,
+                // Only the biggest stone of a kind carries the name, so the jar isn't six "Files" in a row.
+                shortName: n == 0 ? (bucket.id == "apps" ? "Apps" : "Files") : "",
+                bytes: bytes, risk: nil, category: nil,
+                symbol: bucket.symbol, bundleID: nil, itemIDs: [], itemBytes: [], isSlice: true
+            )
+        }
     }
 
     /// What's in the Trash according to the scan. Nil when the scan couldn't look (no Full Disk Access).

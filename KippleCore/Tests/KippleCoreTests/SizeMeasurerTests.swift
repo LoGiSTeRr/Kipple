@@ -114,4 +114,28 @@ final class SizeMeasurerTests: XCTestCase {
         let brew = try XCTUnwrap(report.results.first { $0.id == "brew" })
         XCTAssertGreaterThanOrEqual(brew.totalBytes, 120_000)
     }
+
+    /// One walk gives the size and the big folders inside, and the parts never add up to more than the whole.
+    func testBreakdownNotesTheBigFoldersInside() throws {
+        let home = try TempHome()
+        try home.makeFile("box/big/deep/deeper/a.bin", bytes: 300_000)
+        try home.makeFile("box/big/b.bin", bytes: 20_000)
+        try home.makeFile("box/film.mov", bytes: 200_000)
+        try home.makeFile("box/small/c.bin", bytes: 20_000)
+        try home.makeFile("box/out/d.bin", bytes: 400_000)
+        try home.makeDir("box/empty")
+        let plain = SizeMeasurer.measure(home.path("box"), excluding: [home.path("box/out").path])
+        let m = SizeMeasurer.measure(home.path("box"), excluding: [home.path("box/out").path],
+                                     breakdown: Breakdown(levels: 2, minimumBytes: 100_000))
+        XCTAssertEqual(m.allocatedBytes, plain.allocatedBytes, "looking closer doesn't change the size")
+        XCTAssertEqual(plain.inside, [])
+        func name(_ node: SizeNode) -> String { (node.path as NSString).lastPathComponent }
+        XCTAssertEqual(m.inside.map(name), ["big", "film.mov"], "the small, the empty and the left-out folder aren't listed")
+        let big = try XCTUnwrap(m.inside.first)
+        XCTAssertEqual(big.bytes, SizeMeasurer.measure(home.path("box/big")).allocatedBytes)
+        XCTAssertEqual(big.inside.map(name), ["deep"])
+        XCTAssertEqual(big.inside.first?.inside, [], "two levels, no further")
+        XCTAssertFalse(m.inside[1].isDirectory)
+        XCTAssertLessThanOrEqual(m.inside.reduce(Int64(0)) { $0 + $1.bytes }, m.allocatedBytes)
+    }
 }

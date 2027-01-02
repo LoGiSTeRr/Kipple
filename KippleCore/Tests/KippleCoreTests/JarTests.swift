@@ -74,7 +74,8 @@ final class JarTests: XCTestCase {
         XCTAssertEqual(mac.reduce(0) { $0 + $1.bytes }, 14 * gb)
         XCTAssertEqual(rest.reduce(0) { $0 + $1.bytes }, r.privateBytes)
         XCTAssertTrue(mac.allSatisfy { $0.title == "macOS itself" })
-        XCTAssertTrue(rest.allSatisfy { $0.title == "Everything else" }, "with Full Disk Access the rest is everything else")
+        XCTAssertEqual(mac.count, 1, "macOS is one thing, so one stone")
+        XCTAssertTrue(rest.allSatisfy { $0.title == "Everything else" && $0.isSlice }, "only when the scan didn't look where it is")
         XCTAssertEqual(pebbles.filter { $0.shortName == "macOS" }.count, 1, "only one stone is painted \"macOS\"")
 
         r.fullDiskAccess = false

@@ -37,18 +37,6 @@ struct AIItemInfo: Equatable {
     var memberCount: Int
 }
 
-/// One line of "where the gray Everything else is".
-struct RestRow: Identifiable, Equatable {
-    var id: String
-    var symbol: String
-    var name: String
-    /// The biggest folders in it, or what it is.
-    var detail: String
-    var bytes: Int64
-    /// The biggest folder, to show in Finder. Nil for what no app can look into.
-    var url: URL?
-}
-
 /// One row of "Kipple doesn't recognize these": a big folder (or a set of look-alike folders in one place) that
 /// nothing on Kipple's list explains, and what AI analysis said about it, when it was asked.
 struct UnknownFolderRow: Identifiable, Equatable {
@@ -334,11 +322,6 @@ final class AppModel {
     /// Cleaned since the search (path → bytes), so their rows shrink or go; Put Back brings them back.
     @ObservationIgnored private var unknownRemoved: [String: Int64] = [:]
     @ObservationIgnored private var unknownTask: Task<Void, Never>?
-
-    /// Where the gray "Everything else" is, measured after the folders above.
-    private(set) var restFindings: RestFindings?
-    private(set) var restPhase: UnknownPhase = .idle
-    @ObservationIgnored private var restTask: Task<Void, Never>?
     /// The scan (its finish time) the folders above were found for.
     @ObservationIgnored private var unknownReportDate: Date?
 
@@ -452,6 +435,7 @@ final class AppModel {
         }
         let identity = self.identity
         jar.iconFor = { identity.identity(for: $0)?.icon }
+        jar.nameFor = { identity.identity(for: $0)?.name }
         Task { await self.loadLicense() }
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
@@ -595,16 +579,14 @@ final class AppModel {
         AIServices.isOffered && (aiEnabled || aiFreeUsed) ? "Your files stay on your Mac." : "Nothing leaves your Mac."
     }
 
-    /// Rows nothing explains yet: no AI answer in the list for them. These are part of the gray "Everything else".
+    /// Rows nothing explains yet: no AI answer in the list for them.
     var unexplainedUnknownRows: [UnknownFolderRow] { unknownRows.filter { $0.aiCulpritID == nil } }
 
     // MARK: How much Kipple can explain
 
-    /// What Kipple can name: what it found (its list, and AI analysis's answers), apps and your files, and macOS.
-    /// TODO: use ScanReport's own explained number once KippleCore has it.
-    nonisolated static func explainedBytes(of report: ScanReport) -> Int64 {
-        report.culpritBytes + report.contextBytes + report.macOSBytes
-    }
+    /// What Kipple can name: what it found (its list, and AI analysis's answers), apps and your files, macOS, and the
+    /// folders in the rest of the Mac.
+    nonisolated static func explainedBytes(of report: ScanReport) -> Int64 { report.explainedBytes }
 
     /// Share of the used space Kipple can name (0…1), or nil without a disk measurement.
     nonisolated static func explainedFraction(of report: ScanReport) -> Double? {
@@ -624,7 +606,7 @@ final class AppModel {
         return "Kipple can name \(Int((fraction * 100).rounded(.down)))% of what's on your Mac"
     }
 
-    /// What a click on the gray "Everything else" (or "Private folders") pebble says. When Kipple found big
+    /// What a click on a "Private folders" pebble says. When Kipple found big
     /// folders it doesn't recognize, it says they're listed below instead of calling everything small.
     var privateMessage: String {
         guard let report else { return "Folders macOS keeps private until you allow Full Disk Access." }
@@ -633,42 +615,6 @@ final class AppModel {
             return "App data across your Library, developer tools, shared system files, and big folders that aren't on Kipple's list. The biggest of these are listed below, under \"Kipple doesn't recognize these\"."
         }
         return report.privateMessage + " Some of it is big folders Kipple can see but doesn't recognize. The biggest are listed below."
-    }
-
-    /// Places smaller than this don't get a line.
-    private static let restRowBytes: Int64 = 100_000_000
-    /// What no app can measure gets one from here: below it's rounding.
-    private static let unseenRowBytes: Int64 = 1_000_000_000
-
-    /// Where the gray "Everything else" is, biggest first, and last what macOS lets no app measure. Empty until
-    /// Kipple has looked, and without Full Disk Access.
-    var restRows: [RestRow] {
-        guard let report, report.fullDiskAccess, let restFindings else { return [] }
-        // What AI analysis explained since has rows of its own.
-        let explained = report.found.filter { Self.isAI($0.culprit) }.flatMap(\.items)
-            .compactMap { item in item.url.map { (path: $0.path, bytes: item.bytes) } }
-        let places = restFindings.places.map { $0.subtracting(explained) }.sorted { $0.bytes > $1.bytes }
-        var rows = places.filter { $0.bytes >= Self.restRowBytes }.map { place in
-            RestRow(id: place.id, symbol: place.symbol, name: place.name, detail: place.detail, bytes: place.bytes,
-                    url: place.parts.first?.url)
-        }
-        let unseen = report.privateBytes - places.reduce(Int64(0)) { $0 + $1.bytes }
-        if unseen >= Self.unseenRowBytes {
-            let others = restFindings.otherAccounts
-            let accounts = others == 0 ? "" : others == 1 ? "another account on this Mac, " : "\(others) other accounts on this Mac, "
-            rows.append(RestRow(id: "unseen", symbol: "eye.slash.fill", name: "Hidden from every app",
-                                detail: accounts + "snapshots and macOS's own files", bytes: unseen, url: nil))
-        }
-        return rows
-    }
-
-    /// Kipple is still working out where the gray space is.
-    var isLookingAtRest: Bool { restPhase == .looking || unknownPhase == .looking }
-
-    /// Above the places in the gray stone's popover.
-    var restMessage: String {
-        "Space that isn't on Kipple's list, so Kipple can't say if any of it can go. This is where it is"
-            + (unexplainedUnknownRows.isEmpty ? ":" : ". The biggest folders are listed below the jar.")
     }
 
     /// Everything Kipple could remove (safe + review), with known sizes.
@@ -755,9 +701,6 @@ final class AppModel {
         unknownTask?.cancel()
         unknownTask = nil
         if unknownPhase == .looking { unknownPhase = .idle }
-        restTask?.cancel()
-        restTask = nil
-        if restPhase == .looking { restPhase = .idle }
         aiRestoreTask?.cancel()
         aiIsRestoring = false
         refreshFullDiskAccess()
@@ -767,7 +710,7 @@ final class AppModel {
         lastClean = nil
         cleanNote = nil
         let tracker = ScanProgress()
-        let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fullDiskAccess))
+        let scanner = DiskScanner(catalog: catalog, environment: ScanEnvironment(fullDiskAccess: fullDiskAccess, measureRest: true))
 
         scanTask = Task {
             let poller = Task { @MainActor [weak self] in
@@ -791,14 +734,12 @@ final class AppModel {
                 if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
                 // Then, quietly: the big folders nothing on Kipple's list explains, and what AI said about them before.
                 self.findUnknownFolders(for: report)
-                self.findRest(for: report)
                 self.bringBackAIFindings()
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
                 self.jar.endScan()
                 // This scan had stopped the quiet search of the last one: finish that, for the list still on screen.
                 if let last = self.report, self.unknownPhase != .done, !self.aiIsRunning { self.findUnknownFolders(for: last) }
-                if let last = self.report, self.restPhase != .done { self.findRest(for: last) }
             } catch {
                 self.scanErrorDetail = error.localizedDescription   // the raw text goes to Daniel, not on screen
                 self.phase = .failed(Self.plainScanError(error))
@@ -835,30 +776,6 @@ final class AppModel {
                 self.unknownPhase = .failed
             }
             self.unknownTask = nil
-        }
-    }
-
-    /// After the search above: where the rest of the gray space is, so "Everything else" is never a number without an
-    /// answer. As quiet as that search, and only with Full Disk Access.
-    private func findRest(for report: ScanReport) {
-        restTask?.cancel()
-        restFindings = nil
-        guard report.fullDiskAccess else {
-            restPhase = .idle
-            return
-        }
-        restPhase = .looking
-        let finder = RestFinder(report: withoutAI(report))
-        let search = unknownTask
-        restTask = Task(priority: .background) { [weak self] in
-            // One walk over the disk at a time: the list of folders comes first.
-            await search?.value
-            guard !Task.isCancelled else { return }
-            let found = try? await finder.find()
-            guard !Task.isCancelled, let self else { return }
-            self.restFindings = found
-            self.restPhase = found == nil ? .failed : .done
-            self.restTask = nil
         }
     }
 
@@ -997,10 +914,7 @@ final class AppModel {
     }
 
     private func withoutHidden(_ report: ScanReport) -> ScanReport {
-        guard !hiddenCulprits.isEmpty else { return report }
-        var r = report
-        r.results.removeAll { hiddenCulprits.contains($0.culprit.id) }
-        return r
+        hiddenCulprits.isEmpty ? report : report.leavingOut(hiddenCulprits)
     }
 
     /// From a notification or the menu bar: show that space hog.
@@ -2180,13 +2094,6 @@ final class AppModel {
         isPreview = true
         setUnknownFolders(folders, reportDate: report?.finishedAt ?? Date())
         unknownPhase = phase
-    }
-
-    /// Where the gray space is, for a screenshot (or still looking). Call after loadPreview.
-    func previewRest(_ findings: RestFindings?, phase: UnknownPhase = .done) {
-        isPreview = true
-        restFindings = findings
-        restPhase = phase
     }
 
     /// The jar right after "Clean up": safe items in the Trash. Screenshots only; nothing is touched.
