@@ -213,7 +213,7 @@ public enum PebbleBuilder {
             place.parts.map { Piece(part: $0, place: place.kind, opens: place.kind == .home || place.kind == .sharedFolder) }
         }
         let (own, shared) = choose(pieces, limit: maxPlaceStones)
-        var out: [Pebble] = own.compactMap { piece in
+        var out: [Pebble] = own.compactMap { piece -> Pebble? in
             guard let place = piece.place else { return nil }
             return pebble(piece, kind: .place(place), idPrefix: place.rawValue,
                           symbol: place.group == .folders && place != .accounts && place != .leftOut ? symbol(for: piece.part) : place.symbol)
