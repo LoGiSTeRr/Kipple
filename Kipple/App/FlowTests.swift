@@ -743,7 +743,9 @@ enum FlowTests {
         calls = await fake.calls
         let sent = await fake.received
         let levels = await fake.levels
-        check(calls == 1 && sent.count == 1 && sent.first?.path.contains("New Recordings") == true && levels == [.quick],
+        let onlyNew = sent.count == 1 && sent.first?.path.contains("New Recordings") == true
+        let onQuick = levels == [AILevel.quick]
+        check(calls == 1 && onlyNew && onQuick,
               "a later scan asks only about the new folder, on Quick (\(sent.map(\.path)))")
         check(model.sheet == nil && model.aiNote?.hasPrefix("AI explained 1 new folder") == true, "…and says so in a line (\(model.aiNote ?? "no line"))")
         check(answered() == explained + 1, "…the earlier answers are all still there (\(answered()) of \(explained + 1))")

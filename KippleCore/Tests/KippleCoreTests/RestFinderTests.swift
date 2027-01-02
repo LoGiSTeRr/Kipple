@@ -167,19 +167,20 @@ final class RestFinderTests: XCTestCase {
     /// A full Mac like the one that showed 309 GB of gray.
     private func developerReport(fda: Bool = true) -> ScanReport {
         let home = "/Users/anna"
+        let apps: [SpacePart] = (1...12).map { part("/Applications/App \($0).app", Int64($0) * gb / 2) } + [part("/Applications/Tiny.app", gb)]
+        let projects: [SpacePart] = (1...6).map { part("\(home)/Projects/p\($0)", Int64($0 * 8) * gb) }
+        let small: [SpacePart] = (1...30).map { part("\(home)/Library/Application Support/s\($0)", gb / 2) }
         var r = ScanReport(
             results: [],
             context: [
-                ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 40 * gb,
-                              parts: (1...12).map { part("/Applications/App \($0).app", Int64($0) * gb / 2) } + [part("/Applications/Tiny.app", gb)]),
+                ContextBucket(id: "apps", name: "Apps", symbol: "app", bytes: 40 * gb, parts: apps),
                 ContextBucket(id: "personal", name: "Your files", symbol: "person", bytes: 30 * gb,
                               parts: [part("\(home)/Movies", 30 * gb, [part("\(home)/Movies/Film", 22 * gb)])]),
             ],
             disk: DiskInfo(totalBytes: 494 * gb, availableBytes: 26 * gb), fullDiskAccess: fda, duration: 1, systemBytes: 14 * gb,
             rest: RestFindings(places: [
-                RestPlace(kind: .home, parts: [part("\(home)/Projects", 190 * gb, (1...6).map { part("\(home)/Projects/p\($0)", Int64($0 * 8) * gb) })]),
-                RestPlace(kind: .appData, parts: [part("\(home)/Library/Application Support/Orbit", 90 * gb)]
-                    + (1...30).map { part("\(home)/Library/Application Support/s\($0)", gb / 2) }),
+                RestPlace(kind: .home, parts: [part("\(home)/Projects", 190 * gb, projects)]),
+                RestPlace(kind: .appData, parts: [part("\(home)/Library/Application Support/Orbit", 90 * gb)] + small),
                 RestPlace(kind: .system, parts: [part("/private/var/folders", 9 * gb)]),
             ]))
         r.noteUnseen()

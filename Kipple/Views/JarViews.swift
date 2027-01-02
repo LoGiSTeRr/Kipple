@@ -899,6 +899,8 @@ struct JarSummary: View {
         let files = context.filter { $0.id != "apps" }.reduce(0) { $0 + $1.bytes }
         let places = report.places
         func rest(_ group: RestPlace.Group) -> Int64 { places.filter { $0.kind.group == group }.reduce(0) { $0 + $1.bytes } }
+        let working = rest(.macOS)
+        let macOSTotal: Int64 = max(report.macOSBytes, report.systemBytes ?? 0) + working
         return [
             Row(title: "Safe to clean", bytes: model.safeFoundBytes, color: Paper.accent, focus: .safe, style: .safe),
             Row(title: "Yours to decide", bytes: sum(.review), color: Paper.amber, focus: .review, style: .review),
@@ -910,7 +912,7 @@ struct JarSummary: View {
             Row(title: "App data", bytes: rest(.appData), color: Color(nsColor: StoneColors.group(.appData).base), focus: .appData, style: .dot),
             Row(title: report.privateTitle, bytes: report.hiddenBytes, color: Color(nsColor: StoneColors.hidden.base), focus: .hidden, style: .dot),
             // macOS is always there: its measured size, even when other numbers overlap and leave no gap for it.
-            Row(title: rest(.macOS) > 0 ? "macOS" : "macOS itself", bytes: max(report.macOSBytes, report.systemBytes ?? 0) + rest(.macOS),
+            Row(title: working > 0 ? "macOS" : "macOS itself", bytes: macOSTotal,
                 color: Color(nsColor: StoneColors.group(.macOS).base), focus: .system, style: .dot),
         ].filter { $0.bytes > 0 }
     }

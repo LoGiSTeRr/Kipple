@@ -208,7 +208,8 @@ public struct ScanReport: Sendable {
     /// Notes what's left over, once everything else in the report is final.
     mutating func noteUnseen() {
         guard let places = rest?.places else { return }
-        rest?.unseenBytes = max(0, privateBytes - places.reduce(Int64(0)) { $0 + $1.bytes })
+        let left = max(0, privateBytes - places.reduce(Int64(0)) { $0 + $1.bytes })
+        rest?.unseenBytes = left
     }
 
     /// Without these culprits (the user doesn't want them suggested). Their space is still on the disk, so it keeps a
