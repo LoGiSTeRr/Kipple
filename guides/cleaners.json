@@ -29,7 +29,7 @@
     "price": "{{price}} once for one Mac, {{family}} for {{familyMacs}}", "priceUrl": "/pricing", "once": 27,
     "free": "look", "freeText": "Looking, one AI analysis, and sorting {{freeSorts}} files",
     "goes": "trash", "goesText": "The few things that can't go there say so first", "goesUrl": "/help/undo",
-    "ai": "Explains big folders the app doesn't recognize", "aiWhere": "Anthropic's Claude, through our server, and only when you ask", "aiUrl": "/privacy",
+    "ai": "Explains big folders the app doesn't recognize", "aiWhere": "Anthropic's Claude, through our server, and only after your yes", "aiUrl": "/privacy",
     "version": "{{version}}", "date": "{{released}}", "macos": "macOS 14", "from": "14" },
   { "id": "sensei", "name": "Sensei", "by": "Cindori", "group": "all", "url": "https://cindori.com/sensei", "guide": "mac-cleaner-without-subscription", "open": "closed",
     "price": "$59 once or $29 a year, for three Macs", "priceUrl": "https://cindori.com/store/sensei", "once": 59, "three": 87,

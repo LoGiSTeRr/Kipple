@@ -16,8 +16,8 @@ public protocol AIFreeAnalyzing: Sendable {
 }
 
 /// AI analysis through Kipple's license server (`POST /v1/ai/credits`, `/v1/ai/analyze`, `/v1/ai/redeem`,
-/// `/v1/ai/cancel`, and `/v1/ai/free` without Pro). Only metadata leaves the Mac (FolderDigest), and only when the
-/// user presses the button. Every failure is an `AIAnalysisError`; none of them costs credits: every analysis has its
+/// `/v1/ai/cancel`, and `/v1/ai/free` without Pro). Only metadata leaves the Mac (FolderDigest), and only after the
+/// user's yes: with the button, or when a scan is done. Every failure is an `AIAnalysisError`; none of them costs credits: every analysis has its
 /// own number, and when its answer doesn't arrive (cancelled, offline, unreadable), the server is told so and gives
 /// its credits (or the free analysis) back. If that can't be said right away, it's said the next time.
 public actor AIAnalysisClient: AIAnalyzing, AIFreeAnalyzing {

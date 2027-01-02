@@ -5,14 +5,22 @@ license server. Change it first when the contract changes.
 
 ## Why
 
-Kipple's catalog (Culprits.json) explains the space hogs it knows by name. Everything else ends up in one grey
-"Everything else" pebble. On a developer's or creator's Mac that is often the biggest part of the disk: a render
+Kipple's catalog (Culprits.json) explains the space hogs it knows by name. Until 1.0.1, everything else ended up in one grey
+"Everything else" pebble; now each folder has its name and size, and still nobody says what it's for. On a developer's or creator's Mac that is often the biggest part of the disk: a render
 folder full of build bundles, a project's caches, an app's old versions. Plain rules can't name what they have
 never seen. AI analysis looks at the big folders Kipple doesn't recognise and says, in plain English, what each
 one is, whether it comes back by itself, and whether it's safe to remove.
 
 ## What the user sees
 
+- **Part of the scan, after one yes** (from 1.0.1). On the welcome screen the main button is **Start with AI**, with
+  what AI gets said right under it, and **Start without AI** beside it. Whoever already has Kipple is asked once, on a
+  card under the jar (and once more with Pro, where more is sent and credits are used). Nothing goes out before that
+  yes, and never before the scan is done. Without Pro it's the one free analysis; with Pro every later scan asks only
+  about folders the last analysis hasn't heard of (`AIAnalysisRecord.newFolders`: new ones of 1 GB or more, groups that
+  grew by that much, and folders made again under the same name at most once a day), always on Quick. No window opens by
+  itself: a line under the title says what AI found, with a button to the answers. A later scan that can't reach AI says
+  nothing and asks the next time. Cancel while it works is a no. `aiAnalysisFreeAgreed`, `aiAnalysisWithScan`.
 - **One button on the Storage screen: "AI analysis"** (sparkles). It does everything: finds the big folders Kipple
   doesn't recognise, asks the AI about them, and shows the answers in the jar and the list like any other space hog.
 - **One free analysis for every Mac without Pro** (always Quick, `POST /v1/ai/free`, no license key). The same
@@ -30,8 +38,8 @@ one is, whether it comes back by itself, and whether it's safe to remove.
   **carry on without AI** (every scan, the free "big folders Kipple doesn't recognise" list and cleaning stay free).
 - Credits are charged for what an analysis really used (tokens × list price, rounded up, at least 1), never more
   than the estimate shown before it ran plus a small margin; a failed analysis costs nothing.
-- **Off until the user turns it on.** The first press opens a sheet that says exactly what is sent and asks
-  to turn it on. Settings › AI analysis turns it off again.
+- **Off until the user says yes.** Without the yes above, the first press of the button opens a sheet that says exactly
+  what is sent and asks. Settings › AI analysis turns it off again, or only the part that comes with every scan.
 - **Results** show on the folders' own rows in "Kipple doesn't recognise these" (which then becomes "What AI said"),
   one list, every folder once. A click opens the details, which are two groups:
   - "Found by AI analysis" (review): folders the AI says are rebuildable or not needed. Nothing is pre-selected;
@@ -43,7 +51,7 @@ one is, whether it comes back by itself, and whether it's safe to remove.
 
 ## Privacy
 
-- Sent when the user presses the button: for up to 20 big folders, a short description: the path with the home
+- Sent when the user presses the button, or after a scan once they said yes to that: for up to 20 big folders, a short description: the path with the home
   folder shown as `~`, the user's name replaced by `<user>`, email addresses by `<email>` and phone numbers by
   `<number>` (in paths and file names), whether it is one folder
   or a group of similar folders (with the shared name pattern and how many), size, file and folder counts, the main
