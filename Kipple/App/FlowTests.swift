@@ -668,6 +668,7 @@ enum FlowTests {
         }
         /// The moment a scan ends.
         func scanEnds(_ license: LicenseState) async {
+            model.aiNote = nil   // like `startScan`
             model.loadPreview(report: base, disk: disk, license: license, phase: .finished, fullDiskAccess: true, welcome: false)
             model.lookFurther(after: base, home: home, minimumBytes: minimum)
             await model.waitForUnknownFolders()

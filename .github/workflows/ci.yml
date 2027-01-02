@@ -22,7 +22,7 @@ jobs:
   build-and-test:
     name: Build & test
     runs-on: macos-15   # Apple chip: Intel runners have no GPU, so SwiftUI (Metal) can't draw there and every app-running step crashes
-    timeout-minutes: 55
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
 
@@ -148,8 +148,9 @@ jobs:
         run: |
           set +e
           # Ad-hoc signed (Apple Silicon won't run unsigned code), no hardened runtime: CI-only debug build.
+          # Optimized: the jar's physics settles in every picture, and without it that took most of 15 minutes.
           xcodebuild -project Kipple.xcodeproj -scheme Kipple -configuration Debug \
-            -destination 'platform=macOS' -derivedDataPath build/DebugData \
+            -destination 'platform=macOS' -derivedDataPath build/DebugData SWIFT_OPTIMIZATION_LEVEL=-O \
             CODE_SIGN_IDENTITY=- ENABLE_HARDENED_RUNTIME=NO build > ci-out/build-debug.log 2>&1 \
             || { grep -E 'error:' ci-out/build-debug.log | sort -u; exit 1; }
           APP=build/DebugData/Build/Products/Debug/Kipple.app
@@ -159,7 +160,7 @@ jobs:
             "$APP/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES >> ci-out/screenshots.log 2>&1 &
           pid=$!
           status=124
-          for i in $(seq 1 450); do   # up to 15 minutes: filmstrips + ~70 screens in light and dark took 10 on a slow Mac
+          for i in $(seq 1 660); do   # up to 22 minutes: filmstrips + ~110 screens in light and dark
             if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; status=$?; break; fi
             # Stuck before rendering starts? Capture where the main thread is waiting, then stop.
             if [ "$i" -eq 20 ] && ! grep -q "rendering" ci-out/screenshots.log; then

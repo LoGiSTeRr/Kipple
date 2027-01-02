@@ -10,7 +10,7 @@ struct RootView: View {
     private var updateCardLift: CGFloat {
         switch model.sidebarSelection {
         case .duplicates: 88
-        case .support: 120
+        case .support: 156
         default: 20
         }
     }
@@ -31,6 +31,8 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.3), value: model.hasSeenWelcome)
         .animation(.easeInOut(duration: 0.3), value: model.needsAccessStep)
+        // As big as the window, whatever the screen inside wants: a taller one would push the card out of sight.
+        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
         .overlay(alignment: .bottomTrailing) {
             UpdateCard().padding(.trailing, 24).padding(.bottom, updateCardLift)
         }
@@ -226,9 +228,29 @@ struct WelcomeView: View {
     @State private var askingForHelp = false
 
     var body: some View {
-        VStack(spacing: 26) {
-            Spacer(minLength: 20)
+        // A small window gets the same page drawn tighter; the smallest one scrolls. Nothing is ever cut off.
+        ViewThatFits(in: .vertical) {
+            page(roomy: true)
+            page(roomy: false)
+            ScrollView { page(roomy: false) }
+        }
+        .sheet(isPresented: $askingForHelp) {
+            HelpSheet()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Paper.background)
+        .onAppear {
+            guard !appeared else { return }
+            withAnimation(Motion.spring(.spring(duration: 0.7, bounce: 0.35))) { appeared = true }
+        }
+    }
+
+    private func page(roomy: Bool) -> some View {
+        VStack(spacing: roomy ? 26 : 16) {
+            Spacer(minLength: roomy ? 20 : 0)
             WelcomeArt()
+                .scaleEffect(roomy ? 1 : 0.8, anchor: .bottom)
+                .frame(height: roomy ? nil : 138, alignment: .bottom)
                 .scaleEffect(appeared ? 1 : 0.94)
                 .opacity(appeared ? 1 : 0)
 
@@ -285,18 +307,11 @@ struct WelcomeView: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(Paper.accent)
             }
-            Spacer(minLength: 20)
+            Spacer(minLength: roomy ? 20 : 0)
         }
-        .sheet(isPresented: $askingForHelp) {
-            HelpSheet()
-        }
-        .padding(40)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Paper.background)
-        .onAppear {
-            guard !appeared else { return }
-            withAnimation(Motion.spring(.spring(duration: 0.7, bounce: 0.35))) { appeared = true }
-        }
+        .padding(.horizontal, 40)
+        .padding(.vertical, roomy ? 40 : 20)
+        .frame(maxWidth: .infinity)
     }
 
     /// AI is part of the first look, and this is the yes to it: what AI gets is said right under the button, and

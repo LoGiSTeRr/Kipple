@@ -198,8 +198,11 @@ enum ScreenshotRenderer {
             Shot(name: "01-welcome", size: CGSize(width: 920, height: 780),
                   setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: true) },
                   view: { AnyView(RootView()) }),
-            // The smallest the window gets on a small screen: both buttons and what AI gets still show.
+            // A small screen, where the whole page still shows, and the smallest window, where it scrolls.
             Shot(name: "01-welcome-small", size: CGSize(width: 900, height: 640),
+                  setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: true) },
+                  view: { AnyView(RootView()) }),
+            Shot(name: "01-welcome-smallest", size: CGSize(width: 900, height: 500),
                   setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: true) },
                   view: { AnyView(RootView()) }),
             // Right after Start, before the scan: Full Disk Access, asked for properly.
@@ -858,6 +861,7 @@ enum ScreenshotRenderer {
         for (suffix, appearanceName) in [("light", NSAppearance.Name.aqua), ("dark", NSAppearance.Name.darkAqua)] {
             for scene in scenes where wanted(scene.name) {
                 log("\(scene.name)-\(suffix): model")
+                let started = Date()
                 let model = AppModel()
                 scene.setup(model)
                 let root = scene.view()
@@ -868,7 +872,7 @@ enum ScreenshotRenderer {
                     .background(Color(nsColor: .windowBackgroundColor))
                 snapshot(root, size: scene.size, appearance: NSAppearance(named: appearanceName),
                                to: dir.appendingPathComponent("\(scene.name)-\(suffix).png"))
-                log("rendered \(scene.name)-\(suffix)")
+                log("rendered \(scene.name)-\(suffix) in \(String(format: "%.1f", Date().timeIntervalSince(started))) s")
             }
         }
     }

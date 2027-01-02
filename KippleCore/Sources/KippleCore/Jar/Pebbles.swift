@@ -246,9 +246,15 @@ public enum PebbleBuilder {
                       symbol: symbol, bundleID: nil, itemIDs: [], itemBytes: [], contents: Array(parts.prefix(20)))
     }
 
+    /// Names whose first words say something else: a stone called "iPhone" would be someone's phone.
+    private static let knownShortNames = [
+        "iPhone simulators": "Simulators", "iPhone simulator caches": "Simulators", "Android emulators": "Emulators",
+    ]
+
     /// As many words as fit on a stone: "Final Cut Pro" → "Final Cut".
     public static func shortName(for name: String) -> String {
         guard name.count > 12 else { return name }
+        if let known = knownShortNames[name] { return known }
         var out = ""
         for word in name.split(separator: " ") {
             let next = out.isEmpty ? String(word) : out + " " + word

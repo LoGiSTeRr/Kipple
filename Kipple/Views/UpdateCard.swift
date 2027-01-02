@@ -7,6 +7,7 @@ struct UpdateCard: View {
     @Environment(UpdaterModel.self) private var updater
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsNotes: Bool
+    @State private var notesHeight: CGFloat = 0
 
     /// Screenshots open the notes.
     init(showsNotes: Bool = false) { _showsNotes = State(initialValue: showsNotes) }
@@ -103,8 +104,9 @@ struct UpdateCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { notesHeight = $0 }
         }
-        .frame(height: 170)
+        .frame(height: notesHeight > 0 ? min(170, notesHeight) : 170)   // long notes scroll, short ones leave no gap
     }
 
     /// Nothing to close while Kipple restarts.

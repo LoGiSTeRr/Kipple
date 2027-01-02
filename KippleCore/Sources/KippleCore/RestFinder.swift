@@ -219,9 +219,12 @@ public struct RestFinder: Sendable {
             for item in result.items {
                 if let url = item.url { out.formUnion(PathKey.variants(of: url.path)) }
             }
-            // Simulator runtimes have no path of their own; this is where Xcode keeps them.
+            // Simulator runtimes have no path of their own; this is where Xcode keeps them. Only these: the caches
+            // macOS makes for them lie beside them, can be half as big again, and are in nobody's list.
             if result.culprit.detector == .simulatorRuntimes {
-                out.formUnion(PathKey.variants(of: place("Library/Developer/CoreSimulator").path))
+                for folder in Self.runtimeFolders {
+                    out.formUnion(PathKey.variants(of: place("Library/Developer/CoreSimulator/" + folder).path))
+                }
                 for folder in PathPattern.children(of: place("System/Library/AssetsV2")).urls
                 where folder.lastPathComponent.contains("SimulatorRuntime") {
                     out.formUnion(PathKey.variants(of: folder.path))
@@ -245,6 +248,13 @@ public struct RestFinder: Sendable {
     static let mirroredFolders: Set<String> = [
         "applications", "library", "users", "opt", "private", "usr", "system", "volumes", "cores", "home", "mnt", "nix",
         "tmp", "var", "etc", "bin", "sbin", "dev",
+    ]
+    /// Where simulator runtimes are, in /Library/Developer/CoreSimulator: disk images, newer ones, where those are
+    /// opened, and the ones from before Xcode 14.
+    static let runtimeFolders = ["Images", "Cryptex", "Volumes", "Profiles/Runtimes"]
+    static let simulatorNames = [
+        "Images": "Simulator system versions", "Cryptex": "Simulator system versions",
+        "Caches": "iPhone simulator caches",
     ]
     static let systemNames = [
         "folders": "Temporary files", "db": "System databases", "tmp": "Temporary files", "log": "System logs",
@@ -295,7 +305,13 @@ public struct RestFinder: Sendable {
         if all { for account in otherAccounts() { add(.accounts, account) } }
         for child in children(place("Library")) {
             if Self.openedLibraryFolders.contains(child.lastPathComponent.lowercased()) {
-                for inner in children(child) { add(.library, inner) }
+                for inner in children(child) {
+                    if inner.lastPathComponent == "CoreSimulator" {
+                        for part in children(inner) { add(.library, part, name: Self.simulatorNames[part.lastPathComponent]) }
+                    } else {
+                        add(.library, inner)
+                    }
+                }
             } else {
                 add(.library, child)
             }

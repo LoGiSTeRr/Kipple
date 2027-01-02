@@ -464,7 +464,9 @@ private struct PlaceSection: View {
     private static let minimumRowBytes: Int64 = 500_000_000
 
     var body: some View {
-        let big = place.parts.filter { $0.bytes >= Self.minimumRowBytes }
+        // A place that is one thing with the same name gets a sentence about it, not the same line twice.
+        let isOneThing = place.parts.count == 1 && place.parts[0].name == place.name
+        let big = isOneThing ? [] : place.parts.filter { $0.bytes >= Self.minimumRowBytes }
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Image(systemName: safeSymbol(place.symbol)).font(.system(size: 12, weight: .semibold))
@@ -475,6 +477,12 @@ private struct PlaceSection: View {
             }
             .help(place.summary)
             .padding(.bottom, big.isEmpty ? 0 : 5)
+            if isOneThing {
+                Text(place.summary).font(.caption).foregroundStyle(Paper.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 28).padding(.top, 2)
+            }
             if !big.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(showsAll ? big : Array(big.prefix(Self.maxRows))) { SpacePartRow(part: $0, showsPath: true) }

@@ -78,8 +78,21 @@ final class RestFinderTests: XCTestCase {
         try disk.makeFile("System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/a.dmg", bytes: size)
         let without = try await find(disk, report())
         XCTAssertEqual(Set(without.places.map(\.kind)), [.library, .system])
-        let with = try await find(disk, report([ScanItem(id: "iOS", title: "iOS 26", bytes: 1)], detector: .simulatorRuntimes))
+        let listed = report([ScanItem(id: "iOS", title: "iOS 26", bytes: 1)], detector: .simulatorRuntimes)
+        let with = try await find(disk, listed)
         XCTAssertEqual(with.places, [])
+
+        // What macOS makes for them lies in the same folder, and isn't part of their size (56 GB on a test Mac).
+        try disk.makeFile("Library/Developer/CoreSimulator/Caches/dyld/25A/iOS/cache", bytes: size)
+        let caches = try await find(disk, listed)
+        XCTAssertEqual(caches.places.map(\.kind), [.library])
+        XCTAssertEqual(names(caches, .library), ["iPhone simulator caches"])
+    }
+
+    func testAStoneNeverSaysOnlyTheWrongHalfOfAName() {
+        XCTAssertEqual(PebbleBuilder.shortName(for: "iPhone simulators"), "Simulators")
+        XCTAssertEqual(PebbleBuilder.shortName(for: "iPhone simulator caches"), "Simulators")
+        XCTAssertEqual(PebbleBuilder.shortName(for: "Final Cut Pro"), "Final Cut")
     }
 
     func testWithoutFullDiskAccessOnlyWhatNeverMakesMacOSAsk() async throws {
