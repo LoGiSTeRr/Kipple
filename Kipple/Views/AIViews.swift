@@ -439,7 +439,7 @@ struct AIConsentView: View {
 
                 Text(free
                      ? "Nothing is sent until you press \(yes). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only that this Mac has had its free analysis."
-                     : "Nothing is sent until you press \(yes). After each scan, Kipple then asks AI about what's new: about 1 credit, and none when nothing's new. In Settings you can keep it to the AI analysis button. While it's on, Kipple checks about once a day how many credits are left (license key and this Mac's scrambled ID only). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only your credit balance. Turn it off any time in Settings.")
+                     : "Nothing is sent until you press \(yes). After each scan, Kipple then asks AI about what's new: about 1 credit, none when nothing's new. Settings can turn that off. Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only your credit balance.")
                     .font(.caption)
                     .foregroundStyle(Paper.muted)
                     .fixedSize(horizontal: false, vertical: true)

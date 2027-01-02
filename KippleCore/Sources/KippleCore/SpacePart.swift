@@ -94,6 +94,7 @@ enum PartName {
     static func readable(_ url: URL) -> String {
         var name = url.lastPathComponent
         if let known = known[name] { return known }
+        if let version = simulatorVersion(name) { return version }
         if UUID(uuidString: name) != nil {
             // Simulators, and iPhone apps on a Mac, live in folders with a code for a name.
             if let device = simulatorName(url) { return device }
@@ -112,6 +113,13 @@ enum PartName {
         if parts.count > 2, parts[0] == "com", parts[1] == "apple" { return capitalized(parts[2]) }
         let telling = parts.filter { !noise.contains($0.lowercased()) }
         return telling.last.map(capitalized) ?? name
+    }
+
+    /// What macOS keeps for a simulator's system: "com.apple.CoreSimulator.SimRuntime.iOS-26-2.23C54" → "iOS 26.2".
+    private static func simulatorVersion(_ name: String) -> String? {
+        let prefix = "com.apple.CoreSimulator.SimRuntime."
+        guard name.hasPrefix(prefix), let id = name.dropFirst(prefix.count).split(separator: ".").first else { return nil }
+        return CommandDetectors.runtimeName(String(id))
     }
 
     /// The simulator in ~/Library/Developer/CoreSimulator/Devices/<code>: "iPhone 17 Pro".

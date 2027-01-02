@@ -166,6 +166,9 @@ final class RestFinderTests: XCTestCase {
         XCTAssertEqual(name("\(library)/Containers/com.docker.docker"), "Docker")
         XCTAssertEqual(name("\(library)/Containers/com.apple.Photos"), "Photos")
         XCTAssertEqual(name("\(library)/Developer/CoreSimulator"), "iPhone simulators")
+        let caches = "/Library/Developer/CoreSimulator/Caches/dyld/24H241/com.apple.CoreSimulator.SimRuntime"
+        XCTAssertEqual(name("\(caches).iOS-26-2.23C54"), "iOS 26.2", "not CoreSimulator, four times in a row")
+        XCTAssertEqual(name("\(caches).xrOS-2-5"), "visionOS 2.5")
         XCTAssertEqual(name("\(library)/Application Support/Google"), "Google")
         XCTAssertEqual(name("/Applications/Final Cut Pro.app"), "Final Cut Pro")
         XCTAssertEqual(name("/Users/anna/Pictures/Photos Library.photoslibrary"), "Photos Library")
