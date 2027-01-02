@@ -175,6 +175,19 @@ enum ScreenshotRenderer {
         var frames: [(label: String, step: (AppModel) -> Double?)]
     }
 
+    /// An updater whose card says this.
+    private static func updating(_ card: UpdaterModel.Card) -> UpdaterModel {
+        let updater = UpdaterModel()
+        updater.preview(card)
+        return updater
+    }
+
+    private static let newVersion = UpdaterModel.Offer(version: "1.0.1", notes: [
+        "Kipple 1.0.1 looks at your whole Mac.",
+        "No more gray \"Everything else\" stones. Every stone in the jar is now a real app or folder with its own name and size.",
+        "Click a stone to see what's in it. Where it is, the biggest things inside, and a button that shows it in Finder.",
+    ])
+
     static func render(to dir: URL) {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         log("building sample data")
@@ -406,6 +419,50 @@ enum ScreenshotRenderer {
                       m.sidebarSelection = .history
                   },
                   view: { AnyView(AppShell()) }),
+            // An update: the card in the corner of the window, above the bar and the message field where there is one,
+            // then every state it can be in, and the row in the menu bar panel.
+            Shot(name: "26-update", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.sidebarSelection = .storage
+                  },
+                  view: { AnyView(RootView().environment(updating(.ready(newVersion)))) }),
+            Shot(name: "26b-update-duplicates", size: CGSize(width: 900, height: 700),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.tidy.loadPreview(settings: TidySettings(), folder: sample.downloads, plan: nil, phase: .idle,
+                                         duplicates: sample.duplicates())
+                      m.sidebarSelection = .duplicates
+                  },
+                  view: { AnyView(RootView().environment(updating(.ready(newVersion)))) }),
+            Shot(name: "26c-update-support", size: CGSize(width: 1200, height: 860),
+                  setup: { m in
+                      sample.loaded(m)
+                      m.support.loadPreview([])
+                      m.sidebarSelection = .support
+                  },
+                  view: { AnyView(RootView().environment(updating(.downloading(version: "1.0.1", fraction: 0.62)))) }),
+            Shot(name: "26d-update-states", size: CGSize(width: 400, height: 1300),
+                  setup: sample.loaded,
+                  view: {
+                      let cards: [UpdaterModel.Card] = [
+                          .checking, .upToDate(version: "1.0.0"), .ready(newVersion), .downloading(version: "1.0.1", fraction: 0.4),
+                          .waiting(version: "1.0.1"), .installing(version: "1.0.1"), .updated(version: "1.0.1"),
+                          .failed(.check), .failed(.update),
+                      ]
+                      return AnyView(VStack(spacing: 18) {
+                          ForEach(Array(cards.enumerated()), id: \.offset) { _, card in UpdateCard().environment(updating(card)) }
+                      }.padding(24).background(Paper.background))
+                  }),
+            Shot(name: "26e-update-notes", size: CGSize(width: 400, height: 380),
+                  setup: sample.loaded,
+                  view: { AnyView(UpdateCard(showsNotes: true).environment(updating(.ready(newVersion))).padding(24)) }),
+            Shot(name: "26f-update-menu-bar", size: CGSize(width: 320, height: 380),
+                  setup: {
+                      sample.loaded($0)
+                      $0.lastWatchCheck = Date().addingTimeInterval(-1800)
+                  },
+                  view: { AnyView(MenuBarView().environment(updating(.ready(newVersion)))) }),
             // Hovering one of the private stones without Full Disk Access: the whole amount.
             Shot(name: "04h-storage-hover-private", size: CGSize(width: 980, height: 700),
                   setup: { m in
@@ -751,6 +808,7 @@ enum ScreenshotRenderer {
                 let root = scene.view()
                     .environment(model)
                     .environment(model.tidy)
+                    .environment(UpdaterModel())
                     .frame(width: scene.size.width, height: scene.size.height, alignment: .top)
                     .background(Color(nsColor: .windowBackgroundColor))
                 snapshot(root, size: scene.size, appearance: NSAppearance(named: appearanceName),

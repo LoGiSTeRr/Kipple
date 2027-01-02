@@ -6,6 +6,15 @@ struct RootView: View {
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismissWindow) private var dismissWindow
 
+    /// Above the bar with the button at the bottom of Duplicates, and the field for a message to Daniel.
+    private var updateCardLift: CGFloat {
+        switch model.sidebarSelection {
+        case .duplicates: 88
+        case .support: 120
+        default: 20
+        }
+    }
+
     var body: some View {
         @Bindable var model = model
         ZStack {
@@ -22,6 +31,9 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.3), value: model.hasSeenWelcome)
         .animation(.easeInOut(duration: 0.3), value: model.needsAccessStep)
+        .overlay(alignment: .bottomTrailing) {
+            UpdateCard().padding(.trailing, 24).padding(.bottom, updateCardLift)
+        }
         .sheet(item: $model.sheet) { sheet in
             SheetContent(sheet: sheet)
                 .background(Paper.background)

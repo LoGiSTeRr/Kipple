@@ -251,6 +251,56 @@ jobs:
           # A healthy idle app is near 0%. An update loop pins a core at ~100%.
           awk -v c="$cpu" 'BEGIN { exit (c > 40) ? 1 : 0 }' || { echo "::error::App is busy while idle (${cpu}% CPU), likely an update loop"; exit 1; }
 
+      # A real update, start to finish: an older Kipple finds a newer one in a feed on this Mac, shows its card, gets
+      # the one click, and has to come back by itself as the new version. Same disk image and feed as a release.
+      - name: Kipple updates itself after one click
+        id: update
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          set -euo pipefail
+          APP=build/DebugData/Build/Products/Debug/Kipple.app
+          [ -d "$APP" ] || { echo "debug app missing"; exit 1; }
+          U="$RUNNER_TEMP/update-test"; OUT="$PWD/ci-out/update"
+          rm -rf "$U"; mkdir -p "$U/old" "$U/new" "$U/feed" "$OUT"
+          node scripts/sparkle-keys.mjs --test-pair "$U/keys"
+          PUB=$(cat "$U/keys/public.txt")
+          make_app() { # folder, version, build number
+            cp -R "$APP" "$U/$1/"
+            P="$U/$1/Kipple.app/Contents/Info.plist"
+            /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $2" -c "Set :CFBundleVersion $3" \
+              -c "Set :SUFeedURL http://127.0.0.1:8765/appcast.xml" -c "Set :SUPublicEDKey $PUB" \
+              -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$P"
+            codesign --force --deep --sign - "$U/$1/Kipple.app"
+          }
+          make_app old 1.0.0 10000
+          make_app new 1.0.1 10001
+          hdiutil create -volname Kipple -srcfolder "$U/new" -ov -format UDZO "$U/feed/Kipple-1.0.1.dmg" > /dev/null
+          SIGN=$(find build/DerivedData -type f -name sign_update -perm -u+x | head -1)
+          "$SIGN" --ed-key-file "$U/keys/private.txt" "$U/feed/Kipple-1.0.1.dmg" > "$U/sig.txt"
+          node scripts/make-appcast.mjs 1.0.1 10001 https://127.0.0.1:8765/Kipple-1.0.1.dmg "$U/sig.txt" "$U/feed/appcast.xml" docs/release-notes/1.0.1.md
+          sed -i '' 's#https://127.0.0.1#http://127.0.0.1#g' "$U/feed/appcast.xml"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$U/feed" > "$OUT/server.log" 2>&1 &
+          server=$!
+          defaults delete app.kipple.Kipple > /dev/null 2>&1 || true
+          version() { /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$U/old/Kipple.app/Contents/Info.plist" 2>/dev/null || true; }
+          KIPPLE_UPDATE_TEST="$OUT/steps.txt" "$U/old/Kipple.app/Contents/MacOS/Kipple" -ApplePersistenceIgnoreState YES > "$OUT/app.log" 2>&1 &
+          first=$!
+          for i in $(seq 1 60); do grep -q '^ready' "$OUT/steps.txt" 2>/dev/null && break; sleep 1; done
+          sleep 2; screencapture -x "$OUT/window.png" || true
+          ok=0
+          for i in $(seq 1 120); do
+            again=$(pgrep -f "$U/old/Kipple.app/Contents/MacOS/Kipple" | grep -v "^$first$" | head -1 || true)
+            if [ "$(version)" = "1.0.1" ] && [ -n "$again" ]; then ok=1; break; fi
+            sleep 1
+          done
+          echo "Kipple is $(version) now; opened again: ${again:-no}" | tee -a "$OUT/steps.txt"
+          cat "$OUT/steps.txt"
+          pkill -f "$U/old/Kipple.app/Contents/MacOS/Kipple" || true
+          kill "$server" 2>/dev/null || true
+          [ "$ok" = 1 ] || { tail -30 "$OUT/app.log" "$OUT/server.log"; exit 1; }
+          codesign --verify --deep --strict "$U/old/Kipple.app"
+          grep -q '^downloading' "$OUT/steps.txt" && grep -q '^installing' "$OUT/steps.txt"
+
       - name: Real-disk scan benchmark (read-only scan of the runner's Mac)
         id: benchmark
         if: always() && steps.build.outcome == 'success'
@@ -280,6 +330,7 @@ jobs:
             echo "- Flow tests without internet: ${{ steps.offline.outcome }}"
             echo "- Hero video: ${{ steps.video.outcome }}"
             echo "- Launch smoke test: ${{ steps.smoke.outcome }}"
+            echo "- Updates itself after one click: ${{ steps.update.outcome }}"
             echo "- Real-disk scan: ${{ steps.benchmark.outcome }}"
             echo
             echo "## Build errors"

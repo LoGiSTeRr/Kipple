@@ -23,6 +23,8 @@ struct KippleApp: App {
                     AppDelegate.openCulprit = { model.openCulprit($0) }
                     AppDelegate.openSupport = { model.sidebarSelection = .support }
                     AppDelegate.undoBatch = { model.tidy.undoBatch(id: $0) }
+                    // An update restarts Kipple: never while it works, and not behind an open sheet (macOS won't quit then).
+                    updater.isBusy = { AppDelegate.isBusy() || model.aiIsRunning || model.sheet != nil }
                 }
                 .environment(model)
                 .environment(model.tidy)
@@ -83,6 +85,7 @@ struct KippleApp: App {
         MenuBarExtra(isInserted: $model.menuBarInserted) {
             MenuBarView()
                 .environment(model)
+                .environment(updater)
         } label: {
             Label(model.menuBarTitle, systemImage: "internaldrive")
         }

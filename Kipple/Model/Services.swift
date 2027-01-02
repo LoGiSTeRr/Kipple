@@ -3,7 +3,6 @@ import SwiftUI
 import UserNotifications
 import IOKit
 import CryptoKit
-@preconcurrency import Sparkle
 import KippleCore
 
 // MARK: - License
@@ -165,53 +164,6 @@ struct AppleScriptPrivileged: PrivilegedOperations {
                 throw FixError.failed(error[NSAppleScript.errorMessage] as? String ?? "Something went wrong (\(code)).")
             }
         }
-    }
-}
-
-// MARK: - Updates (Sparkle)
-
-@MainActor
-@Observable
-final class UpdaterModel {
-    @ObservationIgnored private let controller: SPUStandardUpdaterController?
-
-    init() {
-        // Only start Sparkle once a real feed and signing key are configured in Info.plist.
-        let info = Bundle.main.infoDictionary ?? [:]
-        let key = (info["SUPublicEDKey"] as? String) ?? ""
-        let feed = (info["SUFeedURL"] as? String) ?? ""
-        #if DEBUG || KIPPLE_TESTBUILD
-        // Debug and testers' builds never check for updates.
-        let enabled = false
-        #else
-        let enabled = true
-        #endif
-        if enabled, !key.isEmpty, !key.hasPrefix("REPLACE"), feed.hasPrefix("https://") {
-            controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-        } else {
-            controller = nil
-        }
-    }
-
-    var isAvailable: Bool { controller != nil }
-
-    /// Sparkle keeps these settings itself, out of SwiftUI's sight: reading this stored number makes the switches
-    /// observe it, and every change bumps it, so a click redraws them.
-    private var revision = 0
-
-    var automaticallyChecks: Bool {
-        get { _ = revision; return controller?.updater.automaticallyChecksForUpdates ?? false }
-        set { controller?.updater.automaticallyChecksForUpdates = newValue; revision += 1 }
-    }
-
-    /// Downloads updates in the background and installs them when Kipple quits (no window to click).
-    var automaticallyInstalls: Bool {
-        get { _ = revision; return controller?.updater.automaticallyDownloadsUpdates ?? false }
-        set { controller?.updater.automaticallyDownloadsUpdates = newValue; revision += 1 }
-    }
-
-    func checkForUpdates() {
-        controller?.checkForUpdates(nil)
     }
 }
 

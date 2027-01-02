@@ -363,6 +363,7 @@ struct SettingsView: View {
 
 struct MenuBarView: View {
     @Environment(AppModel.self) private var model
+    @Environment(UpdaterModel.self) private var updater
     @Environment(\.openWindow) private var openWindow
     @State private var checking = false
 
@@ -391,6 +392,23 @@ struct MenuBarView: View {
                     Text("\(disk.usedBytes.byteString) used of \(disk.totalBytes.byteString)")
                         .font(.caption).foregroundStyle(Paper.muted)
                 }
+            }
+
+            // A new version: one click, and the card in the window shows the rest.
+            if let offer = updater.offer {
+                Button {
+                    openWindow(id: WindowID.main)
+                    NSApp.activate()
+                    updater.update()
+                } label: {
+                    Label("Kipple \(offer.version) is ready. Update", systemImage: "arrow.down.circle.fill")
+                        .padding(10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Paper.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Paper.accent)
             }
 
             // A reply from Daniel waiting: one click to read it.
