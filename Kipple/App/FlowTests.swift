@@ -460,6 +460,7 @@ enum FlowTests {
         model.aiStore = AIAnalysisStore()
 
         await askAIFlow(model, base: base, disk: disk, home: home, root: root, out: out)
+        await aiWithScanFlow(model, base: base, disk: disk, home: home, root: root)
     }
 
     // MARK: Kipple doesn't recognize these (free), and Ask AI about these
@@ -589,7 +590,7 @@ enum FlowTests {
         model.licenseSheetClosed()
 
         // A Mac the server remembers (Kipple was installed again): the server's word counts, and leads to Pro too.
-        model.previewAI(enabled: false, credits: nil)
+        model.previewAI(enabled: false, credits: nil, freeAgreed: true)
         model.loadPreview(report: base, disk: disk, license: .free, phase: .finished, fullDiskAccess: true, welcome: false)
         check(model.aiFreeAvailable, "installed again, Kipple thinks the free one is there")
         model.runAIAnalysis()
@@ -650,6 +651,121 @@ enum FlowTests {
         model.aiKeyOverride = nil
         model.aiStore = AIAnalysisStore()
         model.aiEnabled = false
+    }
+
+    /// AI as part of the scan: nothing goes out before the yes. After it, the answers come with the scan and no window
+    /// opens by itself. With Pro, later scans ask only about what's new.
+    private static func aiWithScanFlow(_ model: AppModel, base: ScanReport, disk: DiskInfo, home: URL, root: URL) async {
+        lines += ["", "## AI as part of the scan: a yes first, then the answers come by themselves"]
+        let fm = FileManager.default
+        let minimum: Int64 = 2_000_000
+        let fake = FakeAIAnalyzer()
+        model.aiAnalyzer = fake
+        model.aiStore = AIAnalysisStore(url: root.appendingPathComponent("ai-analysis-scan.json"))
+        model.sheet = nil
+        func looking(_ license: LicenseState) {
+            model.loadPreview(report: nil, disk: disk, license: license, phase: .scanning, fullDiskAccess: true, welcome: false)
+        }
+        /// The moment a scan ends.
+        func scanEnds(_ license: LicenseState) async {
+            model.loadPreview(report: base, disk: disk, license: license, phase: .finished, fullDiskAccess: true, welcome: false)
+            model.lookFurther(after: base, home: home, minimumBytes: minimum)
+            await model.waitForUnknownFolders()
+            await model.waitForAIFollowUp()
+            _ = await wait(90) { aiSettled(model) }
+            await model.waitForAIFindings()
+        }
+        func answered() -> Int { model.unknownRows.filter { $0.ai?.verdict != nil }.count }
+        func buying() -> Bool {
+            if case .license = model.sheet { return true }
+            return false
+        }
+
+        // Free, and no answer yet: Kipple asks, and a scan sends nothing.
+        looking(.free)
+        model.previewAI(enabled: false, credits: nil, asks: true)
+        check(model.asksAboutAI && !model.aiComesAfterScan, "while Kipple looks, it asks whether AI may look too")
+        await scanEnds(.free)
+        var freeCalls = await fake.freeCalls
+        check(freeCalls == 0 && answered() == 0 && !model.unknownRows.isEmpty, "without a yes, the scan sends nothing")
+
+        // The yes while Kipple is still looking: nothing goes out before the scan is done, then the answers come.
+        looking(.free)
+        model.previewAI(enabled: false, credits: nil, asks: true)
+        model.useAIWithScan()
+        freeCalls = await fake.freeCalls
+        check(freeCalls == 0 && !model.aiIsRunning && model.aiComesAfterScan && !model.asksAboutAI,
+              "a yes during the scan waits for the scan, and the question is gone")
+        check(model.privacyLine == "Your files stay on your Mac.", "…and Kipple no longer says that nothing leaves the Mac")
+        await scanEnds(.free)
+        freeCalls = await fake.freeCalls
+        check(freeCalls == 1 && model.aiPhase == .done && model.aiFreeUsed, "the answers come with the scan, and it was the free one (\(model.aiPhase))")
+        check(model.sheet == nil && model.aiNoteOpens == AIFindings.reviewCulpritID && model.aiNote?.hasPrefix("AI explained") == true,
+              "no window opens by itself: one line says what AI found (\(model.aiNote ?? "no line"))")
+        let explained = answered()
+        check(explained == model.unknownRows.count, "every folder on the list has its answer (\(explained) of \(model.unknownRows.count))")
+        model.openAIAnswers()
+        if case .detail(let id) = model.sheet {
+            check(id == AIFindings.reviewCulpritID && model.aiNote == nil, "its button opens the answers")
+        } else {
+            check(false, "its button opens the answers")
+        }
+        model.sheet = nil   // Close
+        check(await wait(5) { buying() }, "closing them opens the buy window, like after the button")
+        model.sheet = nil
+        model.licenseSheetClosed()
+        await scanEnds(.free)
+        freeCalls = await fake.freeCalls
+        check(freeCalls == 1 && answered() == explained, "the next scan sends nothing, and the answers are still there")
+
+        // Pro: asked once more, because more is sent and it uses credits. Everything here is explained already.
+        let pro = LicenseState.pro(licensee: "Flow test")
+        model.aiKeyOverride = "flow-test"
+        model.loadPreview(report: base, disk: disk, license: pro, phase: .finished, fullDiskAccess: true, welcome: false)
+        model.previewAI(enabled: true, credits: AISamples.credits(spent: 0), freeUsed: true, withScan: false)
+        await scanEnds(pro)
+        var calls = await fake.calls
+        check(calls == 0 && !model.aiComesAfterScan, "Pro with AI analysis on, but no yes to every scan: nothing is sent")
+        model.useAIWithScan()
+        _ = await wait(90) { aiSettled(model) }
+        calls = await fake.calls
+        check(calls == 0 && model.aiNote?.hasPrefix(AppModel.aiNothingToAnalyze) == true,
+              "the yes doesn't pay for folders AI has explained before (\(model.aiNote ?? "no line"))")
+
+        // Something new since: only that is asked about.
+        func record(_ name: String) {
+            let folder = home.appendingPathComponent(name, isDirectory: true)
+            try? fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            try? Data(repeating: 7, count: 4_000_000).write(to: folder.appendingPathComponent("Take one.mp4"))
+        }
+        record("New Recordings")
+        await scanEnds(pro)
+        calls = await fake.calls
+        let sent = await fake.received
+        let levels = await fake.levels
+        check(calls == 1 && sent.count == 1 && sent.first?.path.contains("New Recordings") == true && levels == [.quick],
+              "a later scan asks only about the new folder, on Quick (\(sent.map(\.path)))")
+        check(model.sheet == nil && model.aiNote?.hasPrefix("AI explained 1 new folder") == true, "…and says so in a line (\(model.aiNote ?? "no line"))")
+        check(answered() == explained + 1, "…the earlier answers are all still there (\(answered()) of \(explained + 1))")
+        await scanEnds(pro)
+        calls = await fake.calls
+        check(calls == 1 && model.aiNote == nil && answered() == explained + 1, "nothing new: nothing sent, nothing said")
+
+        // No internet after a later scan: no fuss, and the next scan asks.
+        record("Even More Recordings")
+        model.aiAnalyzer = OfflineAIAnalyzer()
+        await scanEnds(pro)
+        check(model.aiPhase == .idle && model.aiNote == nil && model.sheet == nil, "without internet a later scan stays quiet")
+        model.aiAnalyzer = fake
+        await scanEnds(pro)
+        calls = await fake.calls
+        check(calls == 2 && answered() == explained + 2, "…and the next one asks")
+
+        for name in ["New Recordings", "Even More Recordings"] { try? fm.removeItem(at: home.appendingPathComponent(name)) }
+        model.aiKeyOverride = nil
+        model.aiStore = AIAnalysisStore()
+        model.sheet = nil
+        model.previewAI(enabled: false, credits: nil)
     }
 
     /// A folder left out with its row's menu: the next analysis doesn't hear about it, not even its name.
@@ -849,6 +965,17 @@ enum FlowTests {
         ctx.endPDFPage()
         ctx.closePDF()
         return data as Data
+    }
+}
+
+/// No internet.
+struct OfflineAIAnalyzer: AIAnalyzing {
+    func status(key: String, machine: String) async throws -> (credits: AICredits?, levels: [AILevelInfo]) {
+        throw AIAnalysisError.network
+    }
+
+    func analyze(key: String, machine: String, level: AILevel, digests: [FolderDigest]) async throws -> AIAnalysisOutcome {
+        throw AIAnalysisError.network
     }
 }
 

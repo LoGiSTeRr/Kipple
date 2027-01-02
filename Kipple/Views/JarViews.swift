@@ -31,8 +31,12 @@ struct StorageJarSection: View {
                     JarInfoView(info: info).environment(model)
                 }
                 .frame(maxWidth: .infinity)
+            if model.asksAboutAI {
+                AIScanCard().transition(.opacity)
+            }
             JarFooter()
         }
+        .animation(.easeOut(duration: 0.2), value: model.asksAboutAI)
         .onChange(of: layout, initial: true) { _, new in jar.layout = new }
     }
 }
@@ -48,6 +52,11 @@ struct JarHeader: View {
     /// that button empties the Trash, cleaning has no other button, so this one stays.
     private var showsCleanUp: Bool {
         model.safeCleanBytes > 0 && !(model.isEmergency && !model.emergencyPlans.isEmpty && !model.trashComesFirst)
+    }
+
+    /// Not while AI works as part of the scan: the card under the title says what it's doing, with its own Cancel.
+    private var showsAI: Bool {
+        AIServices.isOffered && !(model.aiIsRunning && model.aiRunKind == .firstLook)
     }
 
     var body: some View {
@@ -85,13 +94,13 @@ struct JarHeader: View {
                     if stacked {
                         VStack(alignment: .trailing, spacing: 8) {
                             if showsCleanUp { cleanUpButton }
-                            if AIServices.isOffered { AIAnalysisControl() }
+                            if showsAI { AIAnalysisControl() }
                         }
-                        if AIServices.isOffered { AICaption() }
+                        if showsAI { AICaption() }
                     } else {
                         HStack(alignment: .top, spacing: 10) {
                             // The caption belongs to AI analysis: it sits under that button, not under Clean up.
-                            if AIServices.isOffered {
+                            if showsAI {
                                 VStack(spacing: 5) {
                                     AIAnalysisControl()
                                     AICaption()
@@ -860,6 +869,10 @@ struct JarSummary: View {
                 }
                 Text("\(model.progress.filesVisited.formatted()) files so far. \(model.privacyLine)")
                     .font(.caption).foregroundStyle(Paper.muted)
+                if model.aiComesAfterScan {
+                    Label("Next, AI explains the big folders", systemImage: "sparkles")
+                        .font(.caption.weight(.medium)).foregroundStyle(Paper.accent)
+                }
             }
             .font(.callout)
             .foregroundStyle(Paper.ink)

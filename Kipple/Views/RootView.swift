@@ -226,7 +226,7 @@ struct WelcomeView: View {
     @State private var askingForHelp = false
 
     var body: some View {
-        VStack(spacing: 30) {
+        VStack(spacing: 26) {
             Spacer(minLength: 20)
             WelcomeArt()
                 .scaleEffect(appeared ? 1 : 0.94)
@@ -259,13 +259,17 @@ struct WelcomeView: View {
                 promise("lock.fill", Paper.amber, AIServices.isOffered ? "No file uploads" : "Stays on your Mac")
             }
 
-            Button {
-                model.finishWelcome()
-            } label: {
-                Text("Start").frame(minWidth: 170)
+            if AIServices.isOffered {
+                startWithAI
+            } else {
+                Button {
+                    model.finishWelcome()
+                } label: {
+                    Text("Start").frame(minWidth: 170)
+                }
+                .buttonStyle(InkButtonStyle())
+                .keyboardShortcut(.defaultAction)
             }
-            .buttonStyle(InkButtonStyle())
-            .keyboardShortcut(.defaultAction)
 
             VStack(spacing: 6) {
                 Text("A minute or two. Nothing changes while Kipple looks.")
@@ -292,6 +296,36 @@ struct WelcomeView: View {
         .onAppear {
             guard !appeared else { return }
             withAnimation(Motion.spring(.spring(duration: 0.7, bounce: 0.35))) { appeared = true }
+        }
+    }
+
+    /// AI is part of the first look, and this is the yes to it: what AI gets is said right under the button, and
+    /// starting without it is the button beside it.
+    private var startWithAI: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 10) {
+                Button {
+                    model.finishWelcome(withAI: true)
+                } label: {
+                    Label("Start with AI", systemImage: "sparkles").frame(minWidth: 170)
+                }
+                .buttonStyle(InkButtonStyle())
+                .keyboardShortcut(.defaultAction)
+                Button("Start without AI") { model.finishWelcome() }
+                    .buttonStyle(LineButtonStyle())
+            }
+            VStack(spacing: 4) {
+                Text("For big folders Kipple doesn't know, AI gets their place, their size and a few file names. Never what's inside your files. \(model.isPro ? "It uses about 1 credit." : "The first time is free.")")
+                    .font(.callout)
+                    .foregroundStyle(Paper.muted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 520)
+                Button("See exactly what's sent") { model.sheet = .aiConsent(analyzeAfter: true) }
+                    .buttonStyle(.plain)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(Paper.accent)
+            }
         }
     }
 

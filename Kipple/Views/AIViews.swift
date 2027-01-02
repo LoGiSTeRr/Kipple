@@ -213,7 +213,9 @@ struct AINoticeCard: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        if case .failed(let message) = model.aiPhase {
+        if model.aiIsRunning, model.aiRunKind == .firstLook, model.phase != .scanning {
+            AIWorkingCard()
+        } else if case .failed(let message) = model.aiPhase {
             notice(symbol: "exclamationmark.circle.fill", tint: Paper.amber, text: message, retry: true)
         } else if let note = model.aiNote, !model.aiIsRunning {
             notice(symbol: "sparkles", tint: Paper.accent, text: note, retry: false)
@@ -225,6 +227,10 @@ struct AINoticeCard: View {
             Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true)
             Text(text).foregroundStyle(Paper.ink).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
+            if model.aiNoteOpens != nil {
+                Button("See What AI Found") { model.openAIAnswers() }
+                    .buttonStyle(InkButtonStyle(compact: true))
+            }
             if retry && model.canStartAIAnalysis {
                 Button("Try Again") { model.runAIAnalysis() }
                     .buttonStyle(LineButtonStyle(compact: true))
@@ -246,6 +252,91 @@ struct AINoticeCard: View {
         .font(.callout)
         .card(padding: 12, radius: 12)
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// The first look with AI, after a scan: what AI is doing right now, in the place its answer will have.
+struct AIWorkingCard: View {
+    @Environment(AppModel.self) private var model
+    /// The answer takes longer than it usually does: say so, so it doesn't look stuck.
+    @State private var slow = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ProgressView().controlSize(.small)
+            (Text(title).foregroundStyle(Paper.ink) + Text(" " + detail).foregroundStyle(Paper.muted))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button("Cancel") { model.cancelAIAnalysis() }
+                .buttonStyle(LineButtonStyle(compact: true))
+                .help("Stop AI analysis")
+        }
+        .font(.callout)
+        .card(padding: 12, radius: 12)
+        .accessibilityElement(children: .contain)
+        .task(id: model.aiPhase == .asking) {
+            slow = false
+            guard model.aiPhase == .asking else { return }
+            try? await Task.sleep(for: .seconds(45))
+            if !Task.isCancelled { slow = true }
+        }
+    }
+
+    private var title: String {
+        guard case .asking = model.aiPhase else { return "Now AI takes a look." }
+        let count = model.aiAskingCount
+        return "AI is explaining \(count) big folder\(count == 1 ? "" : "s")."
+    }
+
+    private var detail: String {
+        guard case .asking = model.aiPhase else { return "Kipple is picking the big folders it doesn't know." }
+        return slow ? "It's still thinking." : "About 20 seconds. You can look around meanwhile."
+    }
+}
+
+/// Under the jar, for anyone who hasn't said yet whether AI may look too: one question, one click. What AI gets is said
+/// right there, like on the welcome screen.
+struct AIScanCard: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 16) {
+            SymbolTile(name: "sparkles", size: 46, tint: Paper.accent)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline).foregroundStyle(Paper.ink)
+                Text(text)
+                    .foregroundStyle(Paper.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("See exactly what's sent") { model.sheet = .aiConsent(analyzeAfter: true) }
+                    .buttonStyle(.plain)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(Paper.accent)
+            }
+            Spacer(minLength: 8)
+            Button("Not Now") { model.closeAIQuestion() }
+                .buttonStyle(LineButtonStyle())
+                .help("The AI analysis button stays at the top")
+            Button(model.isPro ? "Use AI" : "Explain for Free") { model.useAIWithScan() }
+                .buttonStyle(InkButtonStyle())
+        }
+        .card()
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Paper.accent.opacity(0.25), lineWidth: 1))
+        .accessibilityElement(children: .contain)
+    }
+
+    /// With the real number, as soon as Kipple knows it.
+    private var title: String {
+        let count = model.phase != .scanning && model.unknownPhase == .done
+            ? model.unexplainedUnknownRows.filter(\.canAskAI).count : 0
+        guard count > 0 else { return "Should AI explain your big folders too?" }
+        return "Kipple doesn't know \(count) of your big folders. AI can explain \(count == 1 ? "it" : "them")."
+    }
+
+    private var text: String {
+        let sent = "It gets their place, their size and a few file names, never what's inside your files."
+        return model.isPro
+            ? "AI says what each one is and whether it can go, and does the same for new ones after every scan. \(sent) About 1 credit, and none when nothing's new."
+            : "AI says what each one is and whether it can go. \(sent) The first time is free."
     }
 }
 
@@ -347,8 +438,8 @@ struct AIConsentView: View {
                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Paper.line))
 
                 Text(free
-                     ? "Nothing is sent until you press Analyze for Free. Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only that this Mac has had its free analysis."
-                     : "Folder descriptions are sent only when you press AI analysis. While it's on, Kipple checks about once a day how many credits are left (license key and this Mac's scrambled ID only). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only your credit balance. Turn it off any time in Settings.")
+                     ? "Nothing is sent until you press \(yes). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only that this Mac has had its free analysis."
+                     : "Nothing is sent until you press \(yes). After each scan, Kipple then asks AI about what's new: about 1 credit, and none when nothing's new. In Settings you can keep it to the AI analysis button. While it's on, Kipple checks about once a day how many credits are left (license key and this Mac's scrambled ID only). Kipple's server passes the descriptions to Claude, Anthropic's AI, and keeps only your credit balance. Turn it off any time in Settings.")
                     .font(.caption)
                     .foregroundStyle(Paper.muted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -361,7 +452,7 @@ struct AIConsentView: View {
                     Button {
                         model.acceptAIConsent(analyze: analyzeAfter)
                     } label: {
-                        Text(free ? "Analyze for Free" : analyzeAfter ? "Turn On and Analyze" : "Turn On").padding(.horizontal, 4)
+                        Text(yes).padding(.horizontal, 4)
                     }
                     .buttonStyle(InkButtonStyle())
                     .keyboardShortcut(.defaultAction)
@@ -372,6 +463,12 @@ struct AIConsentView: View {
         .frame(width: 620)
         .background(Paper.background)
         .onExitCommand(perform: close)
+    }
+
+    /// What the yes button says. Before the first scan it starts that scan, with AI.
+    private var yes: String {
+        if !model.hasSeenWelcome { return "Start with AI" }
+        return free ? "Analyze for Free" : analyzeAfter ? "Turn On and Analyze" : "Turn On"
     }
 
     /// "Each analysis uses about 1 credit on Quick, or about 13 on Deep."
@@ -734,22 +831,33 @@ struct AISettingsSection: View {
             })) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Turn on AI analysis")
-                    Text("Explains the big folders Kipple doesn't recognize, in plain English. Only when you press AI analysis on the Storage screen.")
+                    Text("Explains the big folders Kipple doesn't recognize, in plain English.")
                         .font(.caption).foregroundStyle(Paper.muted)
                 }
             }
             .disabled(!model.isPro)
             if !model.isPro {
                 HStack {
-                    Label(model.aiFreeAvailable ? "The first one is free, on the Storage screen. More are part of Kipple Pro."
+                    Label(model.aiComesAfterScan ? "Your free one comes with the next scan. More are part of Kipple Pro."
+                          : model.aiFreeAvailable ? "The first one is free, on the Storage screen. More are part of Kipple Pro."
                           : "Your free analysis is used. More are part of Kipple Pro.",
                           systemImage: model.aiFreeAvailable ? "sparkles" : "lock.fill")
                         .foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
+                    if model.aiComesAfterScan {
+                        Button("Don't") { model.takeBackFreeAI() }.help("Scans stay without AI until you press AI analysis")
+                    }
                     Button("Learn more…") { show(.license) }
                 }
             } else if model.aiEnabled {
+                Toggle(isOn: $model.aiWithScan) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Explain what's new after every scan")
+                        Text("Always Quick: about 1 credit, and none when nothing's new. Off: only when you press AI analysis on the Storage screen.")
+                            .font(.caption).foregroundStyle(Paper.muted)
+                    }
+                }
                 credits
                 Picker(selection: $model.aiLevel) {
                     ForEach(AILevel.allCases, id: \.self) { level in
@@ -774,8 +882,8 @@ struct AISettingsSection: View {
                 VStack(alignment: .leading, spacing: 10) {
                     AIPrivacyList(stacked: true, free: !model.isPro)
                     Text(model.isPro
-                         ? "Folder descriptions go out only when you press AI analysis. The daily check sends no folders at all. With your own Anthropic key, the descriptions go straight from this Mac to Anthropic, and Kipple's server doesn't see them."
-                         : "Folder descriptions go out only when you press AI analysis. Kipple's server passes them to Claude, Anthropic's AI, and keeps only that this Mac has had its free analysis.")
+                         ? "Folder descriptions go out when you press AI analysis, and after a scan if you switched that on. The daily check sends no folders at all. With your own Anthropic key, the descriptions go straight from this Mac to Anthropic, and Kipple's server doesn't see them."
+                         : "Folder descriptions go out once, for your free analysis, and only after you said yes to it. Kipple's server passes them to Claude, Anthropic's AI, and keeps only that this Mac has had its free analysis.")
                         .font(.caption).foregroundStyle(Paper.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }

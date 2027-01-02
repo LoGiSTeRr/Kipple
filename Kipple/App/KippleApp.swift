@@ -290,6 +290,12 @@ enum DefaultsKey {
     static let aiUseOwnKey = "aiAnalysisUseOwnKey"
     /// Without Pro: this Mac has had its one free analysis (the server counts it too, and has the last word).
     static let aiFreeUsed = "aiAnalysisFreeUsed"
+    /// AI as part of the scan: the yes without Pro (for the free analysis), the yes with Pro (after every scan), and
+    /// whether the question was closed with a no.
+    static let aiFreeAgreed = "aiAnalysisFreeAgreed"
+    static let aiWithScan = "aiAnalysisWithScan"
+    static let aiAskClosedFree = "aiAnalysisAskClosedFree"
+    static let aiAskClosedPro = "aiAnalysisAskClosedPro"
     /// The folders the user left out of AI analysis (JSON, on this Mac only).
     static let aiLeftOut = "aiAnalysisLeftOut"
 }

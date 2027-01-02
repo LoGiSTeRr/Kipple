@@ -1559,6 +1559,82 @@ final class AIAnalysisStoreTests: XCTestCase {
         XCTAssertTrue(store.save(nil), "forgetting twice is fine")
     }
 
+    // MARK: A later scan
+
+    private func candidate(_ id: String, _ url: URL, gigabytes: Int64 = 2, identity: String = "1:10") -> SpaceCandidate {
+        SpaceCandidate(id: id, kind: .folder, url: url, members: [url], bytes: gigabytes * 1_000_000_000,
+                       memberBytes: [gigabytes * 1_000_000_000], memberIdentities: [identity])
+    }
+
+    private func said(_ id: String, _ title: String) -> AIVerdict {
+        AIVerdict(id: id, title: title, whatItIs: "x", verdict: .keep, confidence: .high, comesBack: "", advice: "")
+    }
+
+    func testALaterScanAsksOnlyAboutWhatIsNew() {
+        let a = URL(fileURLWithPath: "/x/a"), b = URL(fileURLWithPath: "/x/b"), c = URL(fileURLWithPath: "/x/c")
+        let asked = Date(timeIntervalSince1970: 1_800_000_000)
+        // AI had no answer for b.
+        let record = AIAnalysisRecord(analyzedAt: asked, candidates: [candidate("c1", a), candidate("c2", b)], verdicts: [said("c1", "A")])
+        let soon = asked.addingTimeInterval(3_600)
+        let gigabyte: Int64 = 1_000_000_000
+        XCTAssertTrue(record.newFolders(in: [candidate("c1", b), candidate("c2", a)], minimumBytes: gigabyte, now: soon).isEmpty,
+                      "the same folders in another order: nothing new, and no answer isn't asked again")
+        XCTAssertEqual(record.newFolders(in: [candidate("c1", c), candidate("c2", a)], minimumBytes: gigabyte, now: soon).map(\.url), [c])
+        // Deleted and made again, like a build folder: not at every scan.
+        let remade = candidate("c1", a, identity: "1:99")
+        XCTAssertTrue(record.newFolders(in: [remade], minimumBytes: gigabyte, now: soon).isEmpty)
+        XCTAssertEqual(record.newFolders(in: [remade], minimumBytes: gigabyte, now: asked.addingTimeInterval(90_000)).count, 1)
+        var askedAgain = record
+        askedAgain.askedAt = asked.addingTimeInterval(80_000)
+        XCTAssertTrue(askedAgain.newFolders(in: [remade], minimumBytes: gigabyte, now: asked.addingTimeInterval(90_000)).isEmpty)
+    }
+
+    func testAGroupIsNewOnceItHasGrownEnough() {
+        let parent = URL(fileURLWithPath: "/x/out")
+        func group(_ names: [String]) -> SpaceCandidate {
+            SpaceCandidate(id: "c1", kind: .group, url: parent, members: names.map { parent.appendingPathComponent($0) },
+                           pattern: "bundle-*", bytes: Int64(names.count) * 600_000_000,
+                           memberBytes: names.map { _ in 600_000_000 }, memberIdentities: names.map { "1:" + $0 })
+        }
+        let record = AIAnalysisRecord(analyzedAt: Date(), candidates: [group(["bundle-1", "bundle-2"])], verdicts: [said("c1", "Bundles")])
+        XCTAssertTrue(record.newFolders(in: [group(["bundle-1", "bundle-2", "bundle-3"])], minimumBytes: 1_000_000_000).isEmpty,
+                      "600 MB more isn't worth a credit")
+        XCTAssertEqual(record.newFolders(in: [group(["bundle-1", "bundle-2", "bundle-3", "bundle-4"])], minimumBytes: 1_000_000_000).count, 1)
+    }
+
+    func testNewAnswersJoinTheEarlierOnes() throws {
+        let home = try TempHome()
+        let old = home.path("old"), grown = home.path("grown"), gone = home.path("gone"), new = home.path("new")
+        for url in [old, grown, new] { try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true) }
+        let first = Date(timeIntervalSince1970: 1_800_000_000), later = first.addingTimeInterval(86_400 * 3)
+        let record = AIAnalysisRecord(analyzedAt: first,
+                                      candidates: [candidate("c1", old), candidate("c2", grown), candidate("c3", gone)],
+                                      verdicts: [said("c1", "Old"), said("c2", "Grown"), said("c3", "Gone")])
+        let joined = record.adding([candidate("c1", new), candidate("c2", grown)], verdicts: [said("c1", "New"), said("c2", "Grown, again")], now: later)
+        XCTAssertEqual(joined.analyzedAt, first, "the earlier answers don't last longer than their 30 days")
+        XCTAssertEqual(joined.askedAt, later)
+        XCTAssertEqual(joined.candidates.map(\.url), [new, grown, old])
+        XCTAssertEqual(Set(joined.candidates.map(\.id)).count, 3, "no two folders share an id")
+        func title(_ url: URL) -> String? {
+            joined.candidates.first { $0.url == url }.flatMap { c in joined.verdicts.first { $0.id == c.id }?.title }
+        }
+        XCTAssertEqual(title(old), "Old")
+        XCTAssertEqual(title(new), "New")
+        XCTAssertEqual(title(grown), "Grown, again")
+        // Once more: still one id each, and nothing lost.
+        let third = home.path("third")
+        try FileManager.default.createDirectory(at: third, withIntermediateDirectories: true)
+        let more = joined.adding([candidate("c1", third)], verdicts: [said("c1", "Third")], now: later.addingTimeInterval(60))
+        XCTAssertEqual(Set(more.candidates.map(\.id)).count, 4)
+        XCTAssertEqual(Set(more.verdicts.map(\.title)), ["Old", "New", "Grown, again", "Third"])
+    }
+
+    func testARecordFromBeforeThisVersionStillOpens() throws {
+        let json = #"{"analyzedAt":800000000,"candidates":[],"verdicts":[]}"#
+        let record = try JSONDecoder().decode(AIAnalysisRecord.self, from: Data(json.utf8))
+        XCTAssertNil(record.askedAt)
+    }
+
     func testACorruptFileIsNoRecord() throws {
         let home = try TempHome()
         let file = home.path("ai-analysis.json")

@@ -282,14 +282,62 @@ final class AppModel {
             UserDefaults.standard.set(aiFreeUsed, forKey: DefaultsKey.aiFreeUsed)
         }
     }
-    /// Free said yes to what the free analysis sends. Only until Kipple quits: with Pro more is sent (the license
-    /// key, the daily look at the credits), so Pro is asked by its own sheet.
-    @ObservationIgnored private var aiFreeAgreed = false
+    /// Free said yes to what the free analysis sends. Kept between launches, because macOS can restart Kipple between
+    /// that yes and the first scan (Quit & Reopen, after Full Disk Access). With Pro more is sent (the license key, the
+    /// daily look at the credits), so Pro is asked on its own.
+    private(set) var aiFreeAgreed: Bool {
+        didSet {
+            guard !isPreview else { return }
+            UserDefaults.standard.set(aiFreeAgreed, forKey: DefaultsKey.aiFreeAgreed)
+        }
+    }
+    /// Pro: after every scan AI explains what's new. Off until the user says yes to it, here or in the consent sheet.
+    var aiWithScan: Bool {
+        didSet {
+            guard !isPreview else { return }
+            UserDefaults.standard.set(aiWithScan, forKey: DefaultsKey.aiWithScan)
+        }
+    }
+    /// "May AI look too?" was answered with no: once without Pro, and once with it (that's a different question).
+    private var aiAskClosedFree: Bool {
+        didSet {
+            guard !isPreview else { return }
+            UserDefaults.standard.set(aiAskClosedFree, forKey: DefaultsKey.aiAskClosedFree)
+        }
+    }
+    private var aiAskClosedPro: Bool {
+        didSet {
+            guard !isPreview else { return }
+            UserDefaults.standard.set(aiAskClosedPro, forKey: DefaultsKey.aiAskClosedPro)
+        }
+    }
+    /// How the analysis that's running (or ran last) was started.
+    enum AIRunKind: Equatable {
+        /// With the button: the answers open as soon as they're in.
+        case pressed
+        /// With the scan, the first time after the yes: it shows what it's doing, and the answers wait behind a button.
+        case firstLook
+        /// With a later scan (Pro): only what's new is asked about, and only an answer is worth a line.
+        case followUp
+    }
+    private(set) var aiRunKind: AIRunKind = .pressed
+    /// How many folders AI is being asked about right now.
+    private(set) var aiAskingCount = 0
+    /// The yes was given since the last scan: the next one shows what AI does, even when there are earlier answers.
+    @ObservationIgnored private var aiYesIsFresh = false
+    /// Waits for the folder search of a later scan, then asks about what's new.
+    @ObservationIgnored private var aiFollowUpTask: Task<Void, Never>?
+    /// A scan was wanted while AI was still answering (Full Disk Access came on, say): it runs right after.
+    @ObservationIgnored private var scanAfterAI = false
     /// The free analysis's answers are open for the first time: closing them opens the buy window, once.
     @ObservationIgnored private var aiFreeJustAnswered = false
     var aiPhase: AIPhase = .idle
     /// A friendly word after an analysis that didn't need the server ("everything big is already explained").
-    var aiNote: String? = nil
+    var aiNote: String? = nil {
+        didSet { aiNoteOpens = nil }
+    }
+    /// The answers the note's button opens (after an analysis that came with a scan).
+    private(set) var aiNoteOpens: String? = nil
     /// The last analysis's results and the culprits the path guard gets for them.
     private(set) var aiFindings: AIFindingsResult? = nil
     /// Per analysed folder (by path): which candidate it came from and what the AI said, for the detail sheet.
@@ -406,6 +454,10 @@ final class AppModel {
         aiLevel = defaults.string(forKey: DefaultsKey.aiLevel).flatMap(AILevel.init(rawValue:)) ?? .quick
         aiUseOwnKey = defaults.bool(forKey: DefaultsKey.aiUseOwnKey)
         aiFreeUsed = defaults.bool(forKey: DefaultsKey.aiFreeUsed)
+        aiFreeAgreed = defaults.bool(forKey: DefaultsKey.aiFreeAgreed)
+        aiWithScan = defaults.bool(forKey: DefaultsKey.aiWithScan)
+        aiAskClosedFree = defaults.bool(forKey: DefaultsKey.aiAskClosedFree)
+        aiAskClosedPro = defaults.bool(forKey: DefaultsKey.aiAskClosedPro)
         fullDiskAccess = FullDiskAccess.isGranted()
         disk = DiskInfo.current()
         do {
@@ -576,7 +628,7 @@ final class AppModel {
     /// The short privacy line under a scan. With AI analysis on (or the free one used), folder descriptions do go out
     /// (never files), so "nothing" would be wrong.
     var privacyLine: String {
-        AIServices.isOffered && (aiEnabled || aiFreeUsed) ? "Your files stay on your Mac." : "Nothing leaves your Mac."
+        AIServices.isOffered && (aiEnabled || aiFreeUsed || aiFreeAgreed) ? "Your files stay on your Mac." : "Nothing leaves your Mac."
     }
 
     /// Rows nothing explains yet: no AI answer in the list for them.
@@ -648,7 +700,11 @@ final class AppModel {
 
     // MARK: Scanning
 
-    func finishWelcome() {
+    /// `withAI`: "Start with AI" is the yes to what the welcome screen says AI gets; "Start without AI" is a no.
+    func finishWelcome(withAI: Bool = false) {
+        if AIServices.isOffered {
+            if withAI { agreeToAI() } else { closeAIQuestion() }
+        }
         hasSeenWelcome = true
         refreshFullDiskAccess()
         // Without Full Disk Access the access step comes first (RootView shows it); the scan starts from there.
@@ -695,8 +751,14 @@ final class AppModel {
         // Not while files are moving: the scan would measure them mid-move and bring cleaned items back.
         guard phase != .scanning, !isFixing, !tidy.isBusy, !AutoTidyWatcher.isBusy else { return }
         // Not while AI analysis is on its way: its answers belong to this scan's list (it may start a scan itself).
-        guard !aiIsRunning || aiStartedScan else { return }
+        guard !aiIsRunning || aiStartedScan else {
+            scanAfterAI = true
+            return
+        }
         scanTask?.cancel()
+        aiFollowUpTask?.cancel()
+        aiFollowUpTask = nil
+        aiNote = nil
         // The folder search belongs to the last scan: this one starts a fresh search when it's done.
         unknownTask?.cancel()
         unknownTask = nil
@@ -732,9 +794,7 @@ final class AppModel {
                 AccessibilityNotification.Announcement("Done looking. \(free)" + (safe > 0 ? "; \(safe.byteString) is safe to clean." : ".")).post()
                 // Looked while the person did something else: one bounce in the Dock says the jar is ready.
                 if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
-                // Then, quietly: the big folders nothing on Kipple's list explains, and what AI said about them before.
-                self.findUnknownFolders(for: report)
-                self.bringBackAIFindings()
+                self.lookFurther(after: report)
             } catch is CancellationError {
                 self.phase = self.report == nil ? .idle : .finished
                 self.jar.endScan()
@@ -752,21 +812,65 @@ final class AppModel {
         scanTask?.cancel()
     }
 
+    /// Right after a scan: the big folders nothing on Kipple's list explains, what AI said about them before, and, with
+    /// the user's yes, AI's answers about the ones it hasn't explained yet.
+    /// `home` and `minimumBytes` are for flow tests (a throwaway home with small folders).
+    func lookFurther(after report: ScanReport, home: URL = FileManager.default.homeDirectoryForCurrentUser,
+                     minimumBytes: Int64 = UnknownSpaceFinder.defaultMinimumBytes) {
+        let earlier = savedAIRecord()
+        let asks = aiComesAfterScan && !aiIsRunning
+        // With Pro there may be answers already: then only what's new is asked about, without any fuss.
+        let firstLook = asks && (aiYesIsFresh || !isPro || earlier == nil)
+        findUnknownFolders(for: report, home: home, minimumBytes: minimumBytes, hurry: firstLook)
+        bringBackAIFindings()
+        guard asks else { return }
+        aiYesIsFresh = false
+        if firstLook {
+            startAIAnalysis(level: .quick, free: !isPro, kind: .firstLook, minimumBytes: minimumBytes)
+            return
+        }
+        aiFollowUpTask = Task { [weak self] in
+            await self?.waitForUnknownFolders()
+            // Not while files are moving: the clean finishes its own changes to the list first.
+            while let self, self.isFixing, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(300)) }
+            guard let self, !Task.isCancelled, self.aiComesAfterScan, self.canStartAIAnalysis, self.unknownPhase == .done,
+                  let earlier, !self.newForAI(since: earlier, minimumBytes: minimumBytes).isEmpty else { return }
+            self.startAIAnalysis(level: .quick, free: false, kind: .followUp, minimumBytes: minimumBytes)
+        }
+    }
+
+    /// Waits for what comes after a later scan, up to the question to AI (flow tests).
+    func waitForAIFollowUp() async {
+        await aiFollowUpTask?.value
+    }
+
+    /// The folders on the list AI may be asked about and hasn't been yet.
+    private func newForAI(since earlier: AIAnalysisRecord, minimumBytes: Int64) -> [SpaceCandidate] {
+        earlier.newFolders(in: unknownFolders.filter { PrivatePlaces.name(for: $0.url) == nil && !aiLeftOut.covers($0) },
+                           minimumBytes: minimumBytes)
+    }
+
+    /// The last analysis, if its answers still count.
+    private func savedAIRecord() -> AIAnalysisRecord? {
+        aiStore.load().flatMap { Date().timeIntervalSince($0.analyzedAt) <= Self.aiRecordLifetime ? $0 : nil }
+    }
+
     // MARK: Folders Kipple doesn't recognize
 
     /// After every finished scan: the big folders nothing on Kipple's list explains, looked for quietly in the
     /// background (low priority, read-only, on this Mac). A new scan cancels it; it never holds up the jar or Clean
     /// up. Free: Kipple lists them, and only AI analysis (Pro) says what they are.
     /// `home` and `minimumBytes` are for flow tests (a throwaway home with small folders).
+    /// `hurry`: AI is waiting for the list, and the user for AI.
     func findUnknownFolders(for report: ScanReport, home: URL = FileManager.default.homeDirectoryForCurrentUser,
-                            minimumBytes: Int64 = UnknownSpaceFinder.defaultMinimumBytes) {
+                            minimumBytes: Int64 = UnknownSpaceFinder.defaultMinimumBytes, hurry: Bool = false) {
         unknownTask?.cancel()
         unknownPhase = .looking
         let finder = UnknownSpaceFinder(home: home, catalog: catalog, report: withoutAI(report),
                                         fullDiskAccess: fullDiskAccess, minimumBytes: minimumBytes)
         let reportDate = report.finishedAt
         // Background priority for the whole task: awaiting it never lifts it above the rest of the Mac.
-        unknownTask = Task(priority: .background) { [weak self] in
+        unknownTask = Task(priority: hurry ? .userInitiated : .background) { [weak self] in
             let found = try? await finder.find()
             guard !Task.isCancelled, let self else { return }
             if let found {
@@ -1424,6 +1528,10 @@ final class AppModel {
     /// What that cost: nothing. Said after every analysis that didn't happen.
     static let aiNotCharged = "Nothing was charged."
     static let aiFreeKept = "Your free analysis is still there."
+    /// The server remembers this Mac from before (Kipple was installed again).
+    static let aiFreeWasUsed = "This Mac has already had its free AI analysis. More are part of Kipple Pro."
+    static let aiNoCreditsForScan = "There aren't enough AI credits left, so AI didn't look at what's new. Press AI analysis for the ways to carry on."
+    static let aiNotSaved = "Kipple couldn't save these answers, maybe because the disk is full. They stay until you scan again or quit."
     static let aiOwnKeyMissing = "Kipple couldn't find your Anthropic API key in the Keychain. Add it again in Settings › AI analysis, or switch to credits there. Nothing was sent."
     /// Where the owner explains how to get an Anthropic API key. Placeholder until that page is written.
     static let ownKeyHelpURL = URL(string: "https://kippleclean.app/help/own-key")!
@@ -1524,14 +1632,86 @@ final class AppModel {
         startAIAnalysis(level: level, free: false)
     }
 
-    private func startAIAnalysis(level: AILevel, free: Bool) {
+    // MARK: AI as part of the scan
+
+    /// After this scan AI explains the big folders: the user said yes, and there's an analysis to spend on it.
+    var aiComesAfterScan: Bool {
+        guard AIServices.isOffered else { return false }
+        guard isPro else { return aiFreeAvailable && aiFreeAgreed }
+        guard aiEnabled, aiWithScan else { return false }
+        if aiOwnKeyActive { return true }
+        // Too few left for even the small level: the server would say no at every scan.
+        return aiCredits.map { $0.remaining >= aiLevelInfo(.quick).reserve } ?? true
+    }
+
+    /// The question under the jar, until it's answered: may AI look too? Not when there's nothing left to explain.
+    var asksAboutAI: Bool {
+        guard AIServices.isOffered, !aiIsRunning else { return false }
+        if phase != .scanning {
+            guard report != nil else { return false }
+            if unknownPhase == .done && !unexplainedUnknownRows.contains(where: \.canAskAI) { return false }
+        }
+        return isPro ? !aiWithScan && !aiAskClosedPro && !aiOutOfCredits
+            : aiFreeAvailable && !aiFreeAgreed && !aiAskClosedFree
+    }
+
+    /// Yes: to everything the screen it was said on lists as sent.
+    private func agreeToAI() {
+        if isPro {
+            aiEnabled = true
+            aiWithScan = true
+            Task { await refreshAICredits(force: true) }
+        } else {
+            aiFreeAgreed = true
+        }
+        aiYesIsFresh = true
+    }
+
+    /// The card's yes. While Kipple is still looking, AI waits for the scan to finish.
+    func useAIWithScan() {
+        agreeToAI()
+        guard phase != .scanning, canStartAIAnalysis, report != nil else { return }
+        aiYesIsFresh = false
+        startAIAnalysis(level: .quick, free: !isPro, kind: .firstLook)
+    }
+
+    /// The card's no. The AI analysis button stays where it is.
+    func closeAIQuestion() {
+        if isPro { aiAskClosedPro = true } else { aiAskClosedFree = true }
+    }
+
+    /// Settings, before the free analysis ran: not with the next scan after all.
+    func takeBackFreeAI() {
+        aiFreeAgreed = false
+        aiAskClosedFree = true
+    }
+
+    /// The button of the note after such an analysis.
+    func openAIAnswers() {
+        guard let id = aiNoteOpens, result(id: id) != nil else { return }
+        aiNote = nil
+        sheet = .detail(id)
+    }
+
+    private func startAIAnalysis(level: AILevel, free: Bool, kind: AIRunKind = .pressed,
+                                 minimumBytes: Int64 = UnknownSpaceFinder.defaultMinimumBytes) {
+        aiFollowUpTask?.cancel()
         aiNote = nil
         aiRun += 1
         let run = aiRun
+        aiRunKind = kind
         aiPhase = .finding(.init())
         aiTask = Task { [weak self] in
-            await self?.performAIAnalysis(level: level, free: free, run: run)
+            await self?.performAIAnalysis(level: level, free: free, run: run, kind: kind, minimumBytes: minimumBytes)
+            self?.scanIfWaiting(run)
         }
+    }
+
+    /// The scan that had to wait for AI's answers.
+    private func scanIfWaiting(_ run: Int) {
+        guard run == aiRun, scanAfterAI, !aiIsRunning else { return }
+        scanAfterAI = false
+        startScan()
     }
 
     func cancelAIAnalysis() {
@@ -1539,19 +1719,24 @@ final class AppModel {
         aiTask = nil
         if aiStartedScan && phase == .scanning { cancelScan() }
         aiStartedScan = false
+        // Cancelled is a no for the scans to come too, until the AI analysis button asks again.
+        if aiIsRunning && aiRunKind == .firstLook && !isPro { takeBackFreeAI() }
         aiPhase = .idle
+        scanIfWaiting(aiRun)
     }
 
     /// The consent sheet's yes: on, and (from the Storage button) the analysis that was asked for.
     func acceptAIConsent(analyze: Bool) {
-        if isPro {
-            aiEnabled = true
-            Task { await refreshAICredits(force: true) }
-        } else {
-            aiFreeAgreed = true
-        }
         sheet = nil
-        guard analyze else { return }
+        // The sheet was opened from the welcome screen, to read what's sent: its yes is that screen's yes.
+        if !hasSeenWelcome {
+            finishWelcome(withAI: true)
+            return
+        }
+        agreeToAI()
+        // While Kipple is still looking: right after that.
+        guard analyze, phase != .scanning else { return }
+        aiYesIsFresh = false
         // Let the sheet finish closing first: the results open the detail sheet.
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(450))
@@ -1574,8 +1759,11 @@ final class AppModel {
     private func showAI(_ phase: AIPhase, _ run: Int) { if run == aiRun { aiPhase = phase } }
 
     /// `free`: this Mac's one analysis without Pro (no license key, no credits, always Quick).
-    private func performAIAnalysis(level: AILevel, free: Bool, run: Int) async {
+    /// `kind`: whether it was asked for with the button, or comes with a scan.
+    private func performAIAnalysis(level: AILevel, free: Bool, run: Int, kind: AIRunKind, minimumBytes: Int64) async {
         let kept = free ? Self.aiFreeKept : Self.aiNotCharged
+        // What a later scan couldn't ask this time, it asks the next: no need to bother anyone with it.
+        func failed(_ message: String) -> AIPhase { kind == .followUp ? .idle : .failed(message) }
         // 1. Something to go on: a scan, when there's none yet.
         if report == nil {
             aiStartedScan = true
@@ -1593,6 +1781,11 @@ final class AppModel {
         // what counts as explained, so this analysis looks at those folders again and replaces them. When the list
         // on screen was found for this very scan (and nothing was cleaned since), AI is asked about exactly those.
         let listed: [SpaceCandidate]
+        // With a scan, that list is being made right now.
+        if kind != .pressed, unknownPhase == .looking {
+            await waitForUnknownFolders()
+            if Task.isCancelled { showAI(.idle, run); return }
+        }
         if unknownPhase == .done, unknownReportDate == base.finishedAt, unknownRemoved.isEmpty {
             listed = unknownFolders
         } else {
@@ -1633,8 +1826,17 @@ final class AppModel {
         // Neither about the ones the user left out.
         let askable = listed.filter { PrivatePlaces.name(for: $0.url) == nil }
         let leftOut = aiLeftOut
-        let candidates = askable.filter { !leftOut.covers($0) }
+        let allowed = askable.filter { !leftOut.covers($0) }
+        // With a scan: only what the last analysis hasn't heard of. Its answers about the rest stay.
+        let earlierRecord = kind == .pressed ? nil : savedAIRecord()
+        let candidates = earlierRecord?.newFolders(in: allowed, minimumBytes: minimumBytes) ?? allowed
+        if candidates.isEmpty && !allowed.isEmpty {
+            showAI(.idle, run)
+            if kind == .firstLook { aiNote = Self.aiNothingToAnalyze + " " + kept }
+            return
+        }
         guard !candidates.isEmpty else {
+            if kind == .followUp { showAI(.idle, run); return }
             let note = (!askable.isEmpty ? Self.aiOnlyPrivateOrLeftOut : !listed.isEmpty ? Self.aiOnlyPrivate : fullDiskAccess ? Self.aiNothingToAnalyze : Self.aiNothingWithoutAccess) + " " + kept
             showAI(.done, run)
             aiNote = note
@@ -1673,7 +1875,7 @@ final class AppModel {
             rememberedKey = await license.rememberedKey()
         }
         if !free && ownKey == nil && rememberedKey == nil {
-            showAI(.failed(AIAnalysisError.notPro.errorDescription ?? "AI analysis needs Kipple Pro on this Mac."), run)
+            showAI(failed(AIAnalysisError.notPro.errorDescription ?? "AI analysis needs Kipple Pro on this Mac."), run)
             return
         }
         let analyzer: any AIAnalyzing
@@ -1681,6 +1883,7 @@ final class AppModel {
 
         // 4. The answers. Once they're in, they're kept even if Cancel came in meanwhile: the analysis was paid for.
         aiAskingLevel = level
+        aiAskingCount = digests.count
         showAI(.asking, run)
         AccessibilityNotification.Announcement("Asking AI about \(digests.count) folder\(digests.count == 1 ? "" : "s").").post()
         let answer: AIAnalysisOutcome
@@ -1699,7 +1902,11 @@ final class AppModel {
                 // Used before (Kipple was reinstalled, say): the server remembers this Mac.
                 if case .freeUsed = error { aiFreeUsed = true }
                 if Task.isCancelled { showAI(.idle, run); return }
-                if case .freeUsed = error, sheet == nil {
+                if case .freeUsed = error, kind != .pressed {
+                    // Nobody pressed anything: say it, without opening the buy window over the first scan.
+                    showAI(.idle, run)
+                    aiNote = Self.aiFreeWasUsed
+                } else if case .freeUsed = error, sheet == nil {
                     showAI(.idle, run)
                     needPro(Self.aiProReason) { [weak self] in self?.runAIAnalysis(level: level) }
                 } else {
@@ -1712,7 +1919,10 @@ final class AppModel {
                 setAICredits(credits)
                 if run == aiRun { aiTask = nil }
                 if Task.isCancelled { showAI(.idle, run); return }
-                if sheet == nil {
+                if kind != .pressed {
+                    showAI(.idle, run)
+                    aiNote = Self.aiNoCreditsForScan
+                } else if sheet == nil {
                     showAI(.idle, run)
                     sheet = .aiCredits(.outOfCredits(level))
                 } else {
@@ -1722,11 +1932,16 @@ final class AppModel {
             }
             if case .ownKeyInvalid = error { aiOwnKeyStatus = .failed(Self.ownKeyMessage(error)) }
             if Task.isCancelled { showAI(.idle, run); return }
-            showAI(.failed(error.errorDescription ?? "AI analysis didn't work this time. Nothing was charged."), run)
+            let message = error.errorDescription ?? "AI analysis didn't work this time. Nothing was charged."
+            // Their own key doesn't work (any more): only they can fix that, so it's said with a later scan too.
+            switch error {
+            case .ownKeyInvalid, .ownKeyNoBalance: showAI(.failed(message), run)
+            default: showAI(failed(message), run)
+            }
             return
         } catch {
             if Task.isCancelled || error is CancellationError { showAI(.idle, run); return }
-            showAI(.failed("AI analysis didn't work this time. \(kept) Try again in a moment."), run)
+            showAI(failed("AI analysis didn't work this time. \(kept) Try again in a moment."), run)
             return
         }
         if let credits = answer.credits { setAICredits(credits) }
@@ -1744,7 +1959,11 @@ final class AppModel {
            Date().timeIntervalSince(earlier.analyzedAt) <= Self.aiRecordLifetime {
             verdicts += earlier.answers(for: unanswered)
         }
-        let record = AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: verdicts)
+        let record = earlierRecord?.adding(candidates, verdicts: verdicts)
+            ?? AIAnalysisRecord(analyzedAt: Date(), candidates: candidates, verdicts: verdicts)
+        // The earlier answers may still be on their way back into the list: these replace them.
+        aiRestoreTask?.cancel()
+        aiIsRestoring = false
         let findings = await Task.detached(priority: .userInitiated) {
             AIFindings.build(candidates: record.candidates, verdicts: record.verdicts, analyzedAt: record.analyzedAt)
         }.value
@@ -1754,6 +1973,12 @@ final class AppModel {
         showAI(.done, run)
         if run == aiRun { aiTask = nil }
 
+        if kind != .pressed {
+            aiFreeJustAnswered = free
+            tellAfterScan(about: candidates, verdicts: verdicts, later: kind == .followUp)
+            if !saved { aiNote = Self.aiNotSaved }
+            return
+        }
         let named = findings.results.reduce(0) { $0 + $1.items.count }
         if named == 0 {
             aiNote = "AI analysis looked at \(candidates.count) folder\(candidates.count == 1 ? "" : "s") but couldn't say what they are. Nothing changed."
@@ -1766,7 +1991,7 @@ final class AppModel {
         AccessibilityNotification.Announcement("AI analysis done."
             + (removable.map { " \($0.totalBytes.byteString) may be yours to remove." } ?? "")).post()
         // Paid for, and gone with the next scan if the disk is too full to keep them: say so.
-        if !saved { aiNote = "Kipple couldn't save these answers, maybe because the disk is full. They stay until you scan again or quit." }
+        if !saved { aiNote = Self.aiNotSaved }
         if sheet == nil {
             aiFreeJustAnswered = free
             if removable != nil {
@@ -1778,6 +2003,37 @@ final class AppModel {
             // Another window is open: the answers wait in the list.
             aiNote = "AI analysis is done. Its answers are in the list below."
         }
+    }
+
+    /// After an analysis that came with a scan: what AI found, in a line, with a button to it. No window opens by itself.
+    private func tellAfterScan(about folders: [SpaceCandidate], verdicts: [AIVerdict], later: Bool) {
+        let explained = Set(verdicts.filter { $0.verdict != .unsure }.map(\.id))
+        let named = folders.filter { explained.contains($0.id) }
+        guard !named.isEmpty else {
+            // A later scan has nothing to report then.
+            if !later { aiNote = Self.aiCouldNotSay(folders.count) }
+            return
+        }
+        let members = Set(named.flatMap { $0.members.map(Self.normalizedPath) })
+        let removable = (result(id: AIFindings.reviewCulpritID)?.items ?? [])
+            .filter { $0.url.map { members.contains(Self.normalizedPath($0)) } ?? false }
+            .reduce(Int64(0)) { $0 + $1.bytes }
+        let note = Self.aiExplained(named.count, bytes: named.reduce(Int64(0)) { $0 + $1.bytes }, removable: removable, new: later)
+        aiNote = note
+        aiNoteOpens = removable > 0 ? AIFindings.reviewCulpritID
+            : result(id: AIFindings.keepCulpritID) != nil ? AIFindings.keepCulpritID : nil
+        AccessibilityNotification.Announcement(note).post()
+    }
+
+    /// "AI explained 18 big folders, 96 GB in all. 34.2 GB of it may be yours to remove."
+    static func aiExplained(_ count: Int, bytes: Int64, removable: Int64, new: Bool) -> String {
+        let folders = "\(count) \(new ? "new" : "big") folder\(count == 1 ? "" : "s")"
+        let first = "AI explained \(folders), \(bytes.byteString)\(count == 1 ? "" : " in all")."
+        return first + (removable > 0 ? " \(removable.byteString) of it may be yours to remove." : " Nothing in \(count == 1 ? "it" : "them") looks safe to remove.")
+    }
+
+    static func aiCouldNotSay(_ count: Int) -> String {
+        "AI looked at \(count) big folder\(count == 1 ? "" : "s") but couldn't say what \(count == 1 ? "it is" : "they are"). Nothing changed."
     }
 
     /// Findings into the report (replacing any earlier ones), the jar and the path guard. Not saved here: a real
@@ -2044,6 +2300,9 @@ final class AppModel {
         self.fullDiskAccess = fullDiskAccess
         self.hasSeenWelcome = !welcome
         isPreview = true
+        // Answered, unless previewAI says otherwise.
+        aiAskClosedFree = true
+        aiAskClosedPro = true
         if let report {
             jar.load(report: report, disk: disk, animated: false)
         } else if phase == .scanning {
@@ -2056,8 +2315,16 @@ final class AppModel {
     func previewAI(enabled: Bool, credits: AICredits?, level: AILevel = .quick, ownKeyHint: String? = nil,
                    ownKeyStatus: OwnKeyStatus = .unknown, useOwnKey: Bool = false, lastRun: AIRunCost? = nil,
                    phase: AIPhase = .idle, note: String? = nil, freeUsed: Bool = false,
-                   results: [CulpritResult] = [], info: [String: AIItemInfo] = [:], analyzedAt: Date? = nil) {
+                   results: [CulpritResult] = [], info: [String: AIItemInfo] = [:], analyzedAt: Date? = nil,
+                   withScan: Bool? = nil, freeAgreed: Bool = false, asks: Bool = false, kind: AIRunKind = .pressed,
+                   asking: Int = 0, noteOpens: String? = nil) {
         isPreview = true
+        aiWithScan = withScan ?? enabled
+        aiFreeAgreed = freeAgreed
+        aiRunKind = kind
+        aiAskingCount = asking
+        aiAskClosedFree = !asks
+        aiAskClosedPro = !asks
         aiEnabled = enabled
         aiCredits = credits
         aiLevel = level
@@ -2067,6 +2334,7 @@ final class AppModel {
         aiLastRun = lastRun
         aiPhase = phase
         aiNote = note
+        aiNoteOpens = noteOpens
         aiFreeUsed = freeUsed
         aiItemInfo = info
         aiAnalyzedAt = analyzedAt

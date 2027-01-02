@@ -198,6 +198,10 @@ enum ScreenshotRenderer {
             Shot(name: "01-welcome", size: CGSize(width: 920, height: 780),
                   setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: true) },
                   view: { AnyView(RootView()) }),
+            // The smallest the window gets on a small screen: both buttons and what AI gets still show.
+            Shot(name: "01-welcome-small", size: CGSize(width: 900, height: 640),
+                  setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: true) },
+                  view: { AnyView(RootView()) }),
             // Right after Start, before the scan: Full Disk Access, asked for properly.
             Shot(name: "01b-access", size: CGSize(width: 1000, height: 860),
                   setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: false) },
@@ -548,6 +552,57 @@ enum ScreenshotRenderer {
                   view: { AnyView(DetailHost(id: AIFindings.reviewCulpritID)) }),
             Shot(name: "24c-ai-consent", size: CGSize(width: 620, height: 720),
                   setup: sample.loaded,
+                  view: { AnyView(AIConsentView(analyzeAfter: true)) }),
+            // AI as part of the scan: said during it, asked under the jar (Free and Pro, known and unknown number), at
+            // work, and what it found.
+            Shot(name: "24q-ai-scan-agreed", size: CGSize(width: 980, height: 760),
+                  setup: { m in
+                      m.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .scanning, progress: sample.scanProgress,
+                                    fullDiskAccess: true, welcome: false)
+                      m.previewAI(enabled: false, credits: nil, freeAgreed: true)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24q2-ai-scan-asks", size: CGSize(width: 980, height: 800),
+                  setup: { m in
+                      m.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .scanning, progress: sample.scanProgress,
+                                    fullDiskAccess: true, welcome: false)
+                      m.previewAI(enabled: false, credits: nil, asks: true)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24q3-ai-asks-free", size: CGSize(width: 980, height: 860),
+                  setup: { m in
+                      sample.loadedUnknown(m, license: .free, ai: false)
+                      m.previewAI(enabled: false, credits: nil, asks: true)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24q4-ai-asks-pro-compact", size: CGSize(width: 700, height: 1100),
+                  setup: { m in
+                      sample.loadedUnknown(m, ai: false)
+                      m.previewAI(enabled: true, credits: sample.aiCredits(spent: 13), withScan: false, asks: true)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24q5-ai-first-look", size: CGSize(width: 980, height: 760),
+                  setup: { m in
+                      sample.loadedUnknown(m, license: .free, ai: false)
+                      m.previewAI(enabled: false, credits: nil, phase: .asking, freeAgreed: true, kind: .firstLook, asking: 6)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24q6-ai-first-answer", size: CGSize(width: 980, height: 760),
+                  setup: { m in
+                      sample.loadedUnknown(m, license: .free, ai: true)
+                      let ai = sample.aiFindings()
+                      let named = ai.results.flatMap(\.items).filter { ai.info[$0.id]?.verdict?.verdict != .unsure }
+                      let count = Set(named.compactMap { ai.info[$0.id]?.candidateID }).count
+                      let bytes = named.reduce(Int64(0)) { $0 + $1.bytes }
+                      let removable = ai.results.first { $0.culprit.id == AIFindings.reviewCulpritID }?.totalBytes ?? 0
+                      m.previewAI(enabled: false, credits: nil, lastRun: AIRunCost(charged: 0, remaining: nil, ownKey: false, free: true),
+                                  phase: .done, note: AppModel.aiExplained(count, bytes: bytes, removable: removable, new: false),
+                                  freeUsed: true, results: ai.results, info: ai.info, analyzedAt: Date(), kind: .firstLook,
+                                  noteOpens: AIFindings.reviewCulpritID)
+                  },
+                  view: { AnyView(MainView()) }),
+            Shot(name: "24q7-ai-consent-welcome", size: CGSize(width: 620, height: 720),
+                  setup: { $0.loadPreview(report: nil, disk: sample.disk, license: .free, phase: .idle, fullDiskAccess: false, welcome: true) },
                   view: { AnyView(AIConsentView(analyzeAfter: true)) }),
             Shot(name: "24d-ai-running", size: CGSize(width: 980, height: 700),
                   setup: { m in
@@ -914,6 +969,17 @@ struct SampleData {
     let disk = DiskInfo(totalBytes: 494_380_000_000, availableBytes: 38_200_000_000)
     let lowDisk = DiskInfo(totalBytes: 494_380_000_000, availableBytes: 6_400_000_000)
     let gb: Int64 = 1_000_000_000
+
+    /// Somewhere in the middle of a scan.
+    var scanProgress: ScanProgress.Snapshot {
+        var p = ScanProgress.Snapshot()
+        p.filesVisited = 412_883
+        p.bytesMeasured = 96_400_000_000
+        p.completedJobs = 61
+        p.totalJobs = 140
+        p.currentName = "App caches"
+        return p
+    }
 
     func loaded(_ model: AppModel) { loadedAs(.pro(licensee: "License 7F2A"), model) }
 
