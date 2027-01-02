@@ -1,0 +1,49 @@
+Checking for Updates...
+Found new update! (1.0.1)
+Release notes:
+Kipple 1.0.1 looks at your whole Mac.
+	•	No more gray "Everything else" stones. Every stone in the jar now says what it is and how big: your projects, an app's data, iPhone simulators, Homebrew, games. Before, a big part of a full Mac could be one gray number.
+	•	Click a stone to see what's in it. Where it is, the biggest things inside, and a button that shows it in Finder.
+	•	"The rest of your Mac", at the bottom of the list, goes through every place one by one, with the biggest folders in each.
+	•	What no app can look into is named too. Another person's account on your Mac, for example, or snapshots.
+	•	AI is part of the scan. Say yes once, and AI explains the big folders Kipple doesn't know as soon as it's done looking: what each one is, and whether it can go. The first time is free. With Pro it does the same for new folders after every scan. Without your yes, nothing is sent.
+	•	Updates with one click. From now on, a small card in the corner of the window says when there's a new Kipple. Click Update, and it opens again as the new version.
+Fixed:
+	•	Two stones with the same name could show two different sizes, and neither was the size of anything on your disk.
+	•	iPhone simulators that still work, and the files macOS makes for them, weren't counted anywhere.
+
+Downloading Update...
+Downloading 6611139 bytes...
+Downloaded 16375 out of 6611139 bytes (0%)
+Downloaded 32750 out of 6611139 bytes (0%)
+Downloaded 49125 out of 6611139 bytes (1%)
+Downloaded 311269 out of 6611139 bytes (5%)
+Downloaded 584704 out of 6611139 bytes (9%)
+Downloaded 863223 out of 6611139 bytes (13%)
+Downloaded 1190848 out of 6611139 bytes (18%)
+Downloaded 1452992 out of 6611139 bytes (22%)
+Downloaded 1759141 out of 6611139 bytes (27%)
+Downloaded 2195182 out of 6611139 bytes (33%)
+Downloaded 2464823 out of 6611139 bytes (37%)
+Downloaded 2737006 out of 6611139 bytes (41%)
+Downloaded 3005431 out of 6611139 bytes (45%)
+Downloaded 3365861 out of 6611139 bytes (51%)
+Downloaded 3895104 out of 6611139 bytes (59%)
+Downloaded 4167287 out of 6611139 bytes (63%)
+Downloaded 4439470 out of 6611139 bytes (67%)
+Downloaded 4757056 out of 6611139 bytes (72%)
+Downloaded 5166647 out of 6611139 bytes (78%)
+Downloaded 5532032 out of 6611139 bytes (84%)
+Downloaded 5794176 out of 6611139 bytes (88%)
+Downloaded 6154606 out of 6611139 bytes (93%)
+Downloaded 6611139 out of 6611139 bytes (100%)
+Extracting Update...
+Extracting Update (12%)
+Extracting Update (50%)
+Extracting Update (62%)
+Extracting Update (75%)
+Extracting Update (88%)
+Extracting Update (100%)
+Installing Update...
+Installation Finished.
+Exiting.
